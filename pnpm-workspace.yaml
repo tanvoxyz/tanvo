@@ -5,3 +5,11 @@ allowBuilds:
   esbuild: true
   nx: true
   workerd: true
+minimumReleaseAgeExclude:
+  - '@tanstack/query-core@5.105.0'
+  - srvx@1.0.8
+  - '@tanstack/react-query@5.105.0'
+  - '@tanstack/react-virtual@3.14.23'
+  - '@tanstack/virtual-core@3.19.8'
+  - miniflare@5.20261023.0-beta
+  - wrangler@4.153.0

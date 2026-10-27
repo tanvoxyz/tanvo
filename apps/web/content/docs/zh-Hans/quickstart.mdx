@@ -1,0 +1,66 @@
+---
+title: 快速开始
+description: 五步为第一位客户按用量计费。
+---
+
+<Steps>
+
+<Step>
+
+### 创建 API 密钥
+
+在控制台打开**开发者 → API 密钥**并创建一个密钥。请求以 Bearer 令牌携带它：
+
+```bash
+export TANVO_API_KEY=...
+```
+
+</Step>
+
+<Step>
+
+### 定义计费指标
+
+统计产品处理的 API 调用次数：
+
+```bash
+curl -X POST http://localhost:8080/v1/billable_metrics \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "API calls", "code": "api_calls", "aggregation_type": "AGGREGATION_TYPE_COUNT"}'
+```
+
+</Step>
+
+<Step>
+
+### 创建方案
+
+创建一个按月计费、对 `api_calls` 收费的方案，可在控制台的**方案**中创建，也可使用 API。
+
+</Step>
+
+<Step>
+
+### 为客户订阅
+
+创建客户以及该方案的订阅。事件通过订阅的外部 ID 找到它。
+
+</Step>
+
+<Step>
+
+### 发送事件
+
+```bash
+curl -X POST http://localhost:8080/v1/events \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"transaction_id": "evt_0001", "external_subscription_id": "sub_0001", "code": "api_calls"}'
+```
+
+用量会立即出现在订阅的当前用量中，并在周期结束时出现在其发票上。
+
+</Step>
+
+</Steps>

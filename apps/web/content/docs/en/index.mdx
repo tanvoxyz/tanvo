@@ -1,0 +1,21 @@
+---
+title: Introduction
+description: Tanvo meters usage and bills it — from events to invoices, payments and revenue analytics.
+---
+
+Tanvo is an open-source platform for usage-based billing. You send it the events your product produces; it aggregates them into usage, prices that usage with the plans you define, and issues invoices, credit notes and payments on each customer's billing cycle.
+
+<Cards>
+  <Card title="Quickstart" href="/docs/en/quickstart" description="Send a first event and see it on an invoice." />
+  <Card title="Concepts" href="/docs/en/concepts" description="Metrics, plans, subscriptions and invoices." />
+  <Card title="API reference" href="/docs/en/api" description="Every endpoint of the REST API." />
+</Cards>
+
+## How it fits together
+
+1. **Billable metrics** say how events become usage: count them, sum a property, count unique values, or compute a value with an expression.
+2. **Plans** price usage with charges — standard, graduated, volume, package, percentage — next to a fixed subscription fee.
+3. **Subscriptions** attach a customer to a plan. Each billing period, Tanvo turns the subscription's usage into fees on an invoice.
+4. **Wallets, coupons and credit notes** adjust what a customer pays; **payment providers** collect it.
+
+Everything the console does goes through the same API, over Connect, gRPC or REST.

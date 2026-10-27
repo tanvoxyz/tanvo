@@ -1,0 +1,66 @@
+---
+title: Quickstart
+description: Bill a first customer for usage in five steps.
+---
+
+<Steps>
+
+<Step>
+
+### Create an API key
+
+In the console, open **Developers → API keys** and create a key. Requests carry it as a bearer token:
+
+```bash
+export TANVO_API_KEY=...
+```
+
+</Step>
+
+<Step>
+
+### Define a billable metric
+
+Count the API calls your product serves:
+
+```bash
+curl -X POST http://localhost:8080/v1/billable_metrics \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "API calls", "code": "api_calls", "aggregation_type": "AGGREGATION_TYPE_COUNT"}'
+```
+
+</Step>
+
+<Step>
+
+### Create a plan
+
+Create a monthly plan with a charge on `api_calls`, in the console under **Plans** or with the API.
+
+</Step>
+
+<Step>
+
+### Subscribe a customer
+
+Create a customer and a subscription to the plan. The subscription's external ID is how events find it.
+
+</Step>
+
+<Step>
+
+### Send events
+
+```bash
+curl -X POST http://localhost:8080/v1/events \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"transaction_id": "evt_0001", "external_subscription_id": "sub_0001", "code": "api_calls"}'
+```
+
+The usage appears at once on the subscription's current usage, and on its invoice at the end of the period.
+
+</Step>
+
+</Steps>
