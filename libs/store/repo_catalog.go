@@ -679,6 +679,7 @@ func (r planRepo) List(ctx context.Context, org core.OrganizationID, f catalog.P
 	}
 	rows, err := q.ListPlans(ctx, db.ListPlansParams{
 		OrganizationID: org.UUID(), IncludeChildren: f.IncludeChildren, Statuses: enumStrings(f.Statuses),
+		Intervals: intervalStrings(f.Intervals), Currency: optString(f.Currency.Code()), ParentID: optUUID(f.ParentID), HasParent: f.HasParent,
 		Search: searchArg(f.Search), After: after, ByName: byName, AfterName: afterName, AfterAt: afterAt, Lim: lim,
 	})
 	if err != nil {
@@ -692,6 +693,16 @@ func (r planRepo) List(ctx context.Context, org core.OrganizationID, f catalog.P
 			}
 			return p.ID.String()
 		})
+}
+
+// intervalStrings returns the stored names of intervals (never nil, for
+// array parameters).
+func intervalStrings(intervals []period.Interval) []string {
+	out := make([]string, len(intervals))
+	for i, v := range intervals {
+		out[i] = v.String()
+	}
+	return out
 }
 
 // ---------------------------------------------------------------------------

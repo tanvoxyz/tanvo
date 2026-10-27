@@ -280,7 +280,7 @@ func TestGetAndList(t *testing.T) {
 	if err != nil || got.ID != p.ID {
 		t.Errorf("GetByCode() = %v, %v, want = %s", got, err, p.ID)
 	}
-	page, err := e.Plans.List(h.Ctx, h.OrgID(), "", core.PageRequest{Size: 10})
+	page, err := e.Plans.List(h.Ctx, h.OrgID(), catalog.PlanListFilter{}, core.PageRequest{Size: 10})
 	if err != nil {
 		t.Fatalf("List() error = %v", err)
 	}
@@ -294,7 +294,7 @@ func TestGetAndList(t *testing.T) {
 	if !slices.Equal(ids, want) {
 		t.Errorf("List() = %v, want = %v (parents, pending deletion included)", ids, want)
 	}
-	page, err = e.Plans.List(h.Ctx, h.OrgID(), "silv", core.PageRequest{Size: 10})
+	page, err = e.Plans.List(h.Ctx, h.OrgID(), catalog.PlanListFilter{Search: "silv"}, core.PageRequest{Size: 10})
 	if err != nil || len(page.Items) != 1 || page.Items[0].ID != pending.ID {
 		t.Errorf("List(silv) = %v, %v, want = [%s]", page.Items, err, pending.ID)
 	}

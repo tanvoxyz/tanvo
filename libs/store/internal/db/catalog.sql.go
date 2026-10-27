@@ -2038,22 +2038,30 @@ WHERE p.organization_id = $1
   AND ($2::boolean OR p.parent_id IS NULL)
   AND (CASE WHEN cardinality($3::text[]) = 0 THEN p.status <> 'deleted'
        ELSE p.status = ANY($3::text[]) END)
-  AND ($4::text IS NULL OR p.name ILIKE $4 OR p.code ILIKE $4)
-  AND ($5::uuid IS NULL
-       OR ($6::boolean AND (p.name COLLATE "C" > $7::text COLLATE "C"
-                                  OR (p.name = $7::text
-                                      AND (p.created_at < $8::timestamptz
-                                           OR (p.created_at = $8::timestamptz AND p.id > $5)))))
-       OR (NOT $6::boolean AND p.id > $5))
-ORDER BY CASE WHEN $6::boolean THEN p.name COLLATE "C" END,
-  CASE WHEN $6::boolean THEN p.created_at END DESC, p.id
-LIMIT $9
+  AND (cardinality($4::text[]) = 0 OR p.billing_interval = ANY($4::text[]))
+  AND ($5::text IS NULL OR p.currency = $5)
+  AND ($6::uuid IS NULL OR p.parent_id = $6)
+  AND ($7::boolean IS NULL OR (p.parent_id IS NOT NULL) = $7)
+  AND ($8::text IS NULL OR p.name ILIKE $8 OR p.code ILIKE $8)
+  AND ($9::uuid IS NULL
+       OR ($10::boolean AND (p.name COLLATE "C" > $11::text COLLATE "C"
+                                  OR (p.name = $11::text
+                                      AND (p.created_at < $12::timestamptz
+                                           OR (p.created_at = $12::timestamptz AND p.id > $9)))))
+       OR (NOT $10::boolean AND p.id > $9))
+ORDER BY CASE WHEN $10::boolean THEN p.name COLLATE "C" END,
+  CASE WHEN $10::boolean THEN p.created_at END DESC, p.id
+LIMIT $13
 `
 
 type ListPlansParams struct {
 	OrganizationID  uuid.UUID
 	IncludeChildren bool
 	Statuses        []string
+	Intervals       []string
+	Currency        *string
+	ParentID        *uuid.UUID
+	HasParent       *bool
 	Search          *string
 	After           *uuid.UUID
 	ByName          bool
@@ -2075,6 +2083,10 @@ func (q *Queries) ListPlans(ctx context.Context, arg ListPlansParams) ([]ListPla
 		arg.OrganizationID,
 		arg.IncludeChildren,
 		arg.Statuses,
+		arg.Intervals,
+		arg.Currency,
+		arg.ParentID,
+		arg.HasParent,
 		arg.Search,
 		arg.After,
 		arg.ByName,

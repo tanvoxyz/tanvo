@@ -130,17 +130,18 @@ func (s *Plans) GetPlan(ctx context.Context, req *catalogv1.GetPlanRequest) (*ca
 
 // ListPlans implements PlanService.ListPlans: the original plans, pending
 // deletion included, by name and searched by name or code (lago
-// PlansQuery). The filter fields have no counterpart in lago, so a filter
-// is refused.
+// PlansQuery), narrowed by the filter, which has no counterpart in lago.
 func (s *Plans) ListPlans(ctx context.Context, req *catalogv1.ListPlansRequest) (*catalogv1.ListPlansResponse, error) {
 	p, err := principal(ctx)
 	if err != nil {
 		return nil, err
 	}
-	if req.GetFilter() != "" {
-		return nil, filterError("plans have no filter fields")
+	f, err := planListFilter(req.GetFilter())
+	if err != nil {
+		return nil, err
 	}
-	page, err := s.svc.List(ctx, p.OrganizationID, req.GetSearch(), Page(req.GetPageSize(), req.GetPageToken()))
+	f.Search = req.GetSearch()
+	page, err := s.svc.List(ctx, p.OrganizationID, f, Page(req.GetPageSize(), req.GetPageToken()))
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -502,4 +503,51 @@ func planIDStrings[I fmt.Stringer](ids []I) []string {
 		out[i] = id.String()
 	}
 	return out
+}
+
+var planFilterFields = []string{"status", "interval", "amount.currency", "parent_id", "has_parent"}
+
+// planListFilter parses the filter of ListPlans.
+func planListFilter(s string) (catalog.PlanListFilter, error) {
+	var f catalog.PlanListFilter
+	e, err := ParseFilter(s)
+	if err != nil {
+		return f, err
+	}
+	eq, err := Equalities(e, planFilterFields...)
+	if err != nil {
+		return f, err
+	}
+	statuses, err := FilterEnum[catalogv1.PlanStatus]("status", eq["status"], catalogv1.PlanStatus(0).Descriptor())
+	if err != nil {
+		return f, err
+	}
+	for _, st := range statuses {
+		f.Statuses = append(f.Statuses, planStatuses.Core(st))
+	}
+	intervals, err := FilterEnum[commonv1.Interval]("interval", eq["interval"], commonv1.Interval(0).Descriptor())
+	if err != nil {
+		return f, err
+	}
+	for _, i := range intervals {
+		f.Intervals = append(f.Intervals, planIntervals.Core(i))
+	}
+	if v, err := FilterSingle("amount.currency", eq["amount.currency"]); err != nil {
+		return f, err
+	} else if v != "" {
+		if f.Currency, err = money.LookupCurrency(v); err != nil {
+			return f, filterError(fmt.Sprintf("field \"amount.currency\": unknown currency %q", v))
+		}
+	}
+	parent, err := FilterSingle("parent_id", eq["parent_id"])
+	if err != nil {
+		return f, err
+	}
+	if f.ParentID, err = ParseID[core.PlanID](FilterField, parent); err != nil {
+		return f, err
+	}
+	if f.HasParent, err = FilterBool("has_parent", eq["has_parent"]); err != nil {
+		return f, err
+	}
+	return f, nil
 }

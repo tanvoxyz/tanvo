@@ -3,6 +3,8 @@ package rpc_test
 import (
 	"context"
 	"net/http"
+	"net/url"
+	"slices"
 	"testing"
 
 	"github.com/tanvoxyz/tanvo/apps/server/internal/rpctest"
@@ -273,7 +275,7 @@ func TestListPlans(t *testing.T) {
 	t.Parallel()
 	s := rpctest.New(t)
 	p := s.Fixtures.Plan(period.Monthly, 100, func(p *catalog.Plan) { p.Name = "Gold" })
-	s.Fixtures.Plan(period.Monthly, 90, func(c *catalog.Plan) { c.ParentID, c.Code = p.ID, p.Code })
+	child := s.Fixtures.Plan(period.Monthly, 90, func(c *catalog.Plan) { c.ParentID, c.Code = p.ID, p.Code })
 	pending := s.Fixtures.Plan(period.Monthly, 100, func(p *catalog.Plan) { p.Name = "Silver"; p.Status = catalog.PlanStatusPendingDeletion })
 	s.Fixtures.Plan(period.Monthly, 100, func(p *catalog.Plan) { p.Status = catalog.PlanStatusDeleted })
 	type list struct {
@@ -301,8 +303,37 @@ func TestListPlans(t *testing.T) {
 	if l := decode[list](t, body); status != http.StatusOK || len(l.Plans) != 1 || l.Plans[0].ID != pending.ID.String() {
 		t.Errorf("got status = %d, plans = %+v, want = [%s]", status, l.Plans, pending.ID)
 	}
-	if status, body := s.REST(t, s.APIKey, http.MethodGet, "/v1/plans?filter=code%3D%22x%22", nil); status != http.StatusBadRequest {
-		t.Errorf("got filter status = %d (%s), want = 400", status, body)
+	for _, c := range []struct {
+		filter string
+		want   []string
+	}{
+		{`status = "active"`, []string{p.ID.String()}},
+		{`status = "pending_deletion"`, []string{pending.ID.String()}},
+		{`interval = "yearly"`, nil},
+		{`amount.currency = "` + p.Currency.Code() + `" AND interval = "monthly"`, []string{p.ID.String(), pending.ID.String()}},
+		{`parent_id = "` + p.ID.String() + `"`, []string{child.ID.String()}},
+		{`has_parent = true`, []string{child.ID.String()}},
+		{`has_parent = false AND status = "active"`, []string{p.ID.String()}},
+	} {
+		status, body := s.REST(t, s.APIKey, http.MethodGet, "/v1/plans?filter="+url.QueryEscape(c.filter), nil)
+		if status != http.StatusOK {
+			t.Errorf("filter %s: got status = %d (%s), want = 200", c.filter, status, body)
+			continue
+		}
+		var got []string
+		for _, x := range decode[list](t, body).Plans {
+			got = append(got, x.ID)
+		}
+		slices.Sort(got)
+		slices.Sort(c.want)
+		if !slices.Equal(got, c.want) {
+			t.Errorf("filter %s: got plans = %v, want = %v", c.filter, got, c.want)
+		}
+	}
+	for _, filter := range []string{`code = "x"`, `amount.currency = "XYZ"`, `parent_id = "nope"`, `interval = "hourly"`} {
+		if status, body := s.REST(t, s.APIKey, http.MethodGet, "/v1/plans?filter="+url.QueryEscape(filter), nil); status != http.StatusBadRequest {
+			t.Errorf("filter %s: got status = %d (%s), want = 400", filter, status, body)
+		}
 	}
 }
 

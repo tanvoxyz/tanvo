@@ -5,6 +5,8 @@ import (
 	"time"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
+	"github.com/tanvoxyz/tanvo/libs/money"
+	"github.com/tanvoxyz/tanvo/libs/period"
 )
 
 // MetricListFilter narrows [MetricRepository.List].
@@ -75,6 +77,17 @@ type PlanListFilter struct {
 	// Statuses, when not empty, keeps only plans in these statuses; when
 	// empty, deleted plans are left out.
 	Statuses []PlanStatus
+	// Intervals, when not empty, keeps only plans billed at one of these
+	// intervals.
+	Intervals []period.Interval
+	// Currency, when not zero, keeps only plans in this currency.
+	Currency money.Currency
+	// ParentID, when not zero, keeps only the override plans of this
+	// plan; IncludeChildren must be set for them to be listed.
+	ParentID core.PlanID
+	// HasParent, when set, keeps only override plans (true) or only
+	// original plans (false).
+	HasParent *bool
 	// Search keeps plans whose name or code contains the trimmed term
 	// (case-insensitive, with LIKE wildcards matched literally).
 	Search string

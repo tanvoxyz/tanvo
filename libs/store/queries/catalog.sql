@@ -192,6 +192,10 @@ WHERE p.organization_id = @organization_id
   AND (@include_children::boolean OR p.parent_id IS NULL)
   AND (CASE WHEN cardinality(@statuses::text[]) = 0 THEN p.status <> 'deleted'
        ELSE p.status = ANY(@statuses::text[]) END)
+  AND (cardinality(@intervals::text[]) = 0 OR p.billing_interval = ANY(@intervals::text[]))
+  AND (sqlc.narg(currency)::text IS NULL OR p.currency = sqlc.narg(currency))
+  AND (sqlc.narg(parent_id)::uuid IS NULL OR p.parent_id = sqlc.narg(parent_id))
+  AND (sqlc.narg(has_parent)::boolean IS NULL OR (p.parent_id IS NOT NULL) = sqlc.narg(has_parent))
   AND (sqlc.narg(search)::text IS NULL OR p.name ILIKE sqlc.narg(search) OR p.code ILIKE sqlc.narg(search))
   AND (sqlc.narg(after)::uuid IS NULL
        OR (@by_name::boolean AND (p.name COLLATE "C" > sqlc.narg(after_name)::text COLLATE "C"

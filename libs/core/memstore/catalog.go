@@ -321,6 +321,10 @@ func (r planRepo) List(_ context.Context, org core.OrganizationID, f catalog.Pla
 	rows := r.d.plans.find(func(p *catalog.Plan) bool {
 		return p.OrganizationID == org && (f.IncludeChildren || p.IsParent()) &&
 			(len(f.Statuses) == 0 && !p.Deleted() || slices.Contains(f.Statuses, p.Status)) &&
+			(len(f.Intervals) == 0 || slices.Contains(f.Intervals, p.Interval)) &&
+			(f.Currency.IsZero() || p.Currency == f.Currency) &&
+			(f.ParentID.IsZero() || p.ParentID == f.ParentID) &&
+			(f.HasParent == nil || *f.HasParent == !p.IsParent()) &&
 			matchesNameOrCode(f.Search, p.Name, p.Code)
 	})
 	if f.Order == core.OrderRecent {

@@ -53,17 +53,19 @@ func (s *Service) GetByCode(ctx context.Context, org core.OrganizationID, code s
 	})
 }
 
-// List returns a page of the organization's original plans, pending
-// deletion included, whose name or code contains search, by name (lago
-// PlansQuery with include_pending_deletion).
+// List returns a page of the organization's plans matching f, by name
+// (lago PlansQuery with include_pending_deletion). Override plans are
+// listed only when f names them (ParentID, or HasParent true), and without
+// Statuses the active plans and those pending deletion are; f.Order is
+// ignored.
 //
 // source: app/queries/plans_query.rb:16-27, app/controllers/api/v1/plans_controller.rb:69-77
-func (s *Service) List(ctx context.Context, org core.OrganizationID, search string, page core.PageRequest) (core.Page[*catalog.Plan], error) {
-	f := catalog.PlanListFilter{
-		Statuses: []catalog.PlanStatus{catalog.PlanStatusActive, catalog.PlanStatusPendingDeletion},
-		Search:   search,
-		Order:    core.OrderRecent,
+func (s *Service) List(ctx context.Context, org core.OrganizationID, f catalog.PlanListFilter, page core.PageRequest) (core.Page[*catalog.Plan], error) {
+	if len(f.Statuses) == 0 {
+		f.Statuses = []catalog.PlanStatus{catalog.PlanStatusActive, catalog.PlanStatusPendingDeletion}
 	}
+	f.IncludeChildren = !f.ParentID.IsZero() || f.HasParent != nil && *f.HasParent
+	f.Order = core.OrderRecent
 	return read(ctx, s.d, func(ctx context.Context, r port.Repos) (core.Page[*catalog.Plan], error) {
 		return r.Plans.List(ctx, org, f, page)
 	})

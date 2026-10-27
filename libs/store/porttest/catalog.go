@@ -443,6 +443,13 @@ func testCatalog(t *testing.T, h Harness) {
 			equal(t, "List() pending deletion with children",
 				list(catalog.PlanListFilter{IncludeChildren: true, Statuses: []catalog.PlanStatus{catalog.PlanStatusPendingDeletion}}),
 				[]core.PlanID{full.ID})
+			equal(t, "List() yearly", list(catalog.PlanListFilter{Intervals: []period.Interval{period.Yearly}}), []core.PlanID{full.ID})
+			equal(t, "List() in EUR", list(catalog.PlanListFilter{Currency: money.MustCurrency("EUR")}), []core.PlanID{basic.ID})
+			equal(t, "List() children of a plan",
+				list(catalog.PlanListFilter{IncludeChildren: true, ParentID: full.ID}), []core.PlanID{child.ID, child2.ID})
+			equal(t, "List() children of a plan without any", list(catalog.PlanListFilter{IncludeChildren: true, ParentID: basic.ID}), []core.PlanID{})
+			equal(t, "List() overrides", list(catalog.PlanListFilter{IncludeChildren: true, HasParent: new(true)}), []core.PlanID{child.ID, child2.ID})
+			equal(t, "List() originals", list(catalog.PlanListFilter{IncludeChildren: true, HasParent: new(false)}), []core.PlanID{full.ID, basic.ID})
 			all := listAll(t, 3, func(p core.PageRequest) (core.Page[*catalog.Plan], error) {
 				return r.Plans.List(ctx, org, catalog.PlanListFilter{IncludeChildren: true}, p)
 			})
