@@ -554,7 +554,7 @@ Charge model math (`u` = units after metric rounding):
 * `volume`: the single tier containing `u`: `u × per_unit_amount + flat_amount`; `u = 0` gives 0.
 * `percentage`: `max(u − free_units_per_total_aggregation, 0) × rate / 100` + `max(events − free_units_per_events, 0) × fixed_amount`; when per-transaction bounds are set, each event's amount (`value × rate / 100 + fixed_amount`) is clamped to `[min, max]` and the clamped amounts are summed.
 * `graduated_percentage`: Σ over tiers of (amount falling in the tier × `rate` / 100 + `flat_amount` if any amount falls in the tier).
-* `dynamic`: Σ `precise_total_amount` of the events, in currency units.
+* `dynamic`: Σ `precise_total_amount` of the events, in the currency's minor unit (cents, with fractions allowed), converted to currency units.
 * In-advance fees: the fee for an event is `amount(total with the event) − amount(total without it)` over the current period.
 * The per-unit price shown on a fee is `amount / units` when units > 0.
 

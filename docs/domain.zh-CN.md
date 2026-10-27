@@ -554,7 +554,7 @@ OpenID Connect 登录在跳转到服务商与回调之间保存一个一次性�
 * `volume`：取包含 `u` 的那一档：`u × per_unit_amount + flat_amount`；`u = 0` 时为 0。
 * `percentage`：`max(u − free_units_per_total_aggregation, 0) × rate / 100` + `max(events − free_units_per_events, 0) × fixed_amount`；设置了单笔上下限时，每个事件的金额（`value × rate / 100 + fixed_amount`）先被限制在 `[min, max]` 内，再对限制后的金额求和。
 * `graduated_percentage`：对各档求和（落在该档的金额 × `rate` / 100 + 若该档有金额则加 `flat_amount`）。
-* `dynamic`：事件 `precise_total_amount` 之和，以币种单位计。
+* `dynamic`：事件 `precise_total_amount` 之和，以币种的最小单位（分，可带小数）计，再换算为币种单位。
 * 预付费用：单个事件的费用为当前周期内 `amount(含该事件的总量) − amount(不含该事件的总量)`。
 * 费用上展示的单价在用量 > 0 时为 `amount / units`。
 
