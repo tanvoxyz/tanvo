@@ -15,8 +15,14 @@ export function errorMessage(err: unknown): string {
   return String(err);
 }
 
+// The customer portal has no sign-in: its pages show the expired link instead.
 function onUnauthenticated(err: unknown) {
-  if (typeof window !== "undefined" && isCode(err, Code.Unauthenticated) && !location.pathname.startsWith("/sign-in")) {
+  if (
+    typeof window !== "undefined" &&
+    isCode(err, Code.Unauthenticated) &&
+    !location.pathname.startsWith("/sign-in") &&
+    !location.pathname.startsWith("/customer-portal/")
+  ) {
     location.assign(`/sign-in?redirect=${encodeURIComponent(location.pathname + location.search)}`);
   }
 }
