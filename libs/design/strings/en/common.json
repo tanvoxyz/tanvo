@@ -62,5 +62,21 @@
   "common.hide": {"message": "Hide", "description": "Button hiding a revealed value."},
   "common.commandPlaceholder": {"message": "Search or jump to…", "description": "Placeholder of the command palette's search."},
   "common.commandHint": {"message": "Navigate with ↑↓, open with ↵", "description": "Hint at the bottom of the command palette."},
-  "common.commandPalette": {"message": "Command palette", "description": "Accessible title of the command palette."}
+  "common.commandPalette": {"message": "Command palette", "description": "Accessible title of the command palette."},
+  "common.loadFailed": {"message": "Could not load this", "description": "Title of the error shown when a query fails."},
+  "common.details": {"message": "Details", "description": "Title of a section listing an object's properties."},
+  "common.overview": {"message": "Overview", "description": "Tab showing the summary of an object."},
+  "common.metadata": {"message": "Metadata", "description": "Title of the key-value metadata of an object."},
+  "common.key": {"message": "Key", "description": "Label of a metadata key."},
+  "common.value": {"message": "Value", "description": "Label of a metadata value."},
+  "common.add": {"message": "Add", "description": "Button adding an item to a list."},
+  "common.remove": {"message": "Remove", "description": "Button removing an item from a list."},
+  "common.id": {"message": "ID", "description": "Label of an object's identifier."},
+  "common.days": {"message": "{count, plural, one {# day} other {# days}}", "description": "A number of days."},
+  "common.inherited": {"message": "Inherited ({value})", "description": "Value of a setting that follows the billing entity's; value is the inherited value."},
+  "common.default": {"message": "Default", "description": "Option following the default value."},
+  "common.timezone": {"message": "Time zone", "description": "Label of a time zone."},
+  "common.language": {"message": "Language", "description": "Label of a language."},
+  "common.email": {"message": "Email", "description": "Label of an email address."},
+  "common.unknownError": {"message": "Something went wrong.", "description": "Fallback error message."}
 }

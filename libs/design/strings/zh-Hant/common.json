@@ -62,5 +62,21 @@
   "common.hide": "隱藏",
   "common.commandPlaceholder": "搜尋或跳至…",
   "common.commandHint": "用 ↑↓ 選擇，↵ 開啟",
-  "common.commandPalette": "命令面板"
+  "common.commandPalette": "命令面板",
+  "common.loadFailed": "無法載入",
+  "common.details": "詳情",
+  "common.overview": "概覽",
+  "common.metadata": "中繼資料",
+  "common.key": "鍵",
+  "common.value": "值",
+  "common.add": "新增",
+  "common.remove": "移除",
+  "common.id": "ID",
+  "common.days": "{count, plural, other {# 天}}",
+  "common.inherited": "繼承（{value}）",
+  "common.default": "預設",
+  "common.timezone": "時區",
+  "common.language": "語言",
+  "common.email": "電子郵件",
+  "common.unknownError": "發生錯誤。"
 }

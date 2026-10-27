@@ -1,0 +1,21 @@
+{
+  "errors.valueIsMandatory": "必填",
+  "errors.invalidValue": "此值無效",
+  "errors.valueIsTooLong": "太長",
+  "errors.valueIsTooShort": "太短",
+  "errors.valueIsOutOfRange": "超出允許範圍",
+  "errors.invalidFormat": "格式無效",
+  "errors.invalidEmailFormat": "請輸入有效的電子郵件地址",
+  "errors.countryCodeInvalid": "請選擇有效的國家/地區",
+  "errors.invalidTimezone": "請選擇有效的時區",
+  "errors.currencyInvalid": "請選擇有效的幣別",
+  "errors.currenciesDoesNotMatch": "幣別不一致",
+  "errors.valueAlreadyExist": "已被其他紀錄使用",
+  "errors.duplicatedValue": "重複出現",
+  "errors.tooManyItems": "項目過多",
+  "errors.valueNotAllowed": "不允許",
+  "errors.valueIsImmutable": "已無法修改",
+  "errors.invalidDate": "請選擇未來的日期",
+  "errors.valueIsNegative": "不能為負數",
+  "errors.valueMustBePositive": "必須大於零"
+}

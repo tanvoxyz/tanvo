@@ -62,5 +62,21 @@
   "common.hide": "隐藏",
   "common.commandPlaceholder": "搜索或跳转到…",
   "common.commandHint": "用 ↑↓ 选择，↵ 打开",
-  "common.commandPalette": "命令面板"
+  "common.commandPalette": "命令面板",
+  "common.loadFailed": "无法加载",
+  "common.details": "详情",
+  "common.overview": "概览",
+  "common.metadata": "元数据",
+  "common.key": "键",
+  "common.value": "值",
+  "common.add": "添加",
+  "common.remove": "移除",
+  "common.id": "ID",
+  "common.days": "{count, plural, other {# 天}}",
+  "common.inherited": "继承（{value}）",
+  "common.default": "默认",
+  "common.timezone": "时区",
+  "common.language": "语言",
+  "common.email": "邮箱",
+  "common.unknownError": "出了点问题。"
 }

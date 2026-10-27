@@ -1,0 +1,21 @@
+{
+  "errors.valueIsMandatory": {"message": "Required", "description": "Error of a mandatory field left empty."},
+  "errors.invalidValue": {"message": "This value is not valid", "description": "Error of an invalid value."},
+  "errors.valueIsTooLong": {"message": "Too long", "description": "Error of a value that is too long."},
+  "errors.valueIsTooShort": {"message": "Too short", "description": "Error of a value that is too short."},
+  "errors.valueIsOutOfRange": {"message": "Out of the allowed range", "description": "Error of a number out of range."},
+  "errors.invalidFormat": {"message": "The format is not valid", "description": "Error of a malformed value."},
+  "errors.invalidEmailFormat": {"message": "Enter a valid email address", "description": "Error of a malformed email."},
+  "errors.countryCodeInvalid": {"message": "Choose a valid country", "description": "Error of an unknown country code."},
+  "errors.invalidTimezone": {"message": "Choose a valid time zone", "description": "Error of an unknown time zone."},
+  "errors.currencyInvalid": {"message": "Choose a valid currency", "description": "Error of an unknown currency."},
+  "errors.currenciesDoesNotMatch": {"message": "The currencies do not match", "description": "Error of mismatching currencies."},
+  "errors.valueAlreadyExist": {"message": "Already used by another record", "description": "Error of a value that must be unique."},
+  "errors.duplicatedValue": {"message": "Listed more than once", "description": "Error of a value repeated in a list."},
+  "errors.tooManyItems": {"message": "Too many items", "description": "Error of a list with too many items."},
+  "errors.valueNotAllowed": {"message": "Not allowed", "description": "Error of a forbidden value."},
+  "errors.valueIsImmutable": {"message": "Cannot be changed any more", "description": "Error of a value that can no longer change."},
+  "errors.invalidDate": {"message": "Choose a date in the future", "description": "Error of a date that must be in the future."},
+  "errors.valueIsNegative": {"message": "Cannot be negative", "description": "Error of a negative number."},
+  "errors.valueMustBePositive": {"message": "Must be above zero", "description": "Error of a number that must be positive."}
+}

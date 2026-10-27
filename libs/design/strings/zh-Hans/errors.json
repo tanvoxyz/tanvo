@@ -1,0 +1,21 @@
+{
+  "errors.valueIsMandatory": "必填",
+  "errors.invalidValue": "该值无效",
+  "errors.valueIsTooLong": "太长",
+  "errors.valueIsTooShort": "太短",
+  "errors.valueIsOutOfRange": "超出允许范围",
+  "errors.invalidFormat": "格式无效",
+  "errors.invalidEmailFormat": "请输入有效的邮箱地址",
+  "errors.countryCodeInvalid": "请选择有效的国家/地区",
+  "errors.invalidTimezone": "请选择有效的时区",
+  "errors.currencyInvalid": "请选择有效的币种",
+  "errors.currenciesDoesNotMatch": "币种不一致",
+  "errors.valueAlreadyExist": "已被其他记录使用",
+  "errors.duplicatedValue": "重复出现",
+  "errors.tooManyItems": "项目过多",
+  "errors.valueNotAllowed": "不允许",
+  "errors.valueIsImmutable": "已无法修改",
+  "errors.invalidDate": "请选择将来的日期",
+  "errors.valueIsNegative": "不能为负数",
+  "errors.valueMustBePositive": "必须大于零"
+}
