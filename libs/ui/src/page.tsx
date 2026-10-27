@@ -48,6 +48,7 @@ export function Breadcrumbs({ items }: { items: readonly ReactNode[] }) {
     <nav aria-label="Breadcrumb">
       <ol className="flex items-center gap-1 text-callout text-fg-muted">
         {items.map((item, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: breadcrumbs are positional
           <li key={i} className="flex items-center gap-1">
             {i > 0 && <Icon name="chevronRight" size={12} className="text-fg-subtle" />}
             <span className={cx(i === items.length - 1 ? "text-fg" : "hover:text-fg [&_a]:hover:text-fg")}>{item}</span>
@@ -97,6 +98,7 @@ export function DescriptionList({
     >
       {items.map((item, i) =>
         item && !item.hidden ? (
+          // biome-ignore lint/suspicious/noArrayIndexKey: items are positional
           <div key={i} className="flex min-w-0 flex-col gap-0.5">
             <dt className="text-caption text-fg-muted">{item.label}</dt>
             <dd className="min-w-0 break-words text-body text-fg">{item.value ?? "—"}</dd>

@@ -13,7 +13,7 @@ export const controlClass = cx(
   "has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-fill has-[:disabled]:text-fg-disabled disabled:cursor-not-allowed disabled:bg-fill disabled:text-fg-disabled",
 );
 
-export type InputProps = Omit<ComponentProps<typeof BaseInput>, "className" | "prefix" | "ref"> & {
+export type InputProps = Omit<ComponentProps<typeof BaseInput>, "className" | "prefix" | "ref" | "size"> & {
   /** An icon at the start of the box. */
   icon?: IconName;
   /** Text or a node at the start, such as a currency. */

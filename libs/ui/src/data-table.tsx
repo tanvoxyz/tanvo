@@ -205,6 +205,7 @@ export function DataTable<T extends RowData>({
         <tbody>
           {loading &&
             Array.from({ length: 6 }, (_, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: placeholder rows have no identity
               <tr key={i}>
                 {visible.map((c) => (
                   <td key={c.id} className="h-(--tanvo-row) border-b border-divider px-3 first:pl-6 last:pr-6">

@@ -99,6 +99,7 @@ export function CommandPalette({
       onQueryChange?.("");
     }
   }, [open, onQueryChange]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: resets the highlight whenever the query changes
   useEffect(() => setActive(0), [q]);
   useEffect(() => {
     listRef.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });

@@ -11,6 +11,7 @@ export function SkeletonText({ lines = 3, className }: { lines?: number; classNa
   return (
     <span className={cx("flex flex-col gap-2", className)}>
       {Array.from({ length: lines }, (_, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: placeholder lines have no identity
         <Skeleton key={i} className={cx("h-3.5", i === lines - 1 ? "w-3/5" : "w-full")} />
       ))}
     </span>

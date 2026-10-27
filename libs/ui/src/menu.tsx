@@ -42,15 +42,18 @@ export function Menu({
           <BaseMenu.Popup className={cx(popupClass, "min-w-48 p-1", className)}>
             {items.filter(Boolean).map((e, i) => {
               const entry = e as MenuEntry;
+              // biome-ignore lint/suspicious/noArrayIndexKey: menu entries are positional
               if (entry === "separator") return <BaseMenu.Separator key={`s${i}`} className={separatorClass} />;
               if ("group" in entry)
                 return (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: menu entries are positional
                   <div key={`g${i}`} className={groupLabelClass}>
                     {entry.group}
                   </div>
                 );
               return (
                 <BaseMenu.Item
+                  // biome-ignore lint/suspicious/noArrayIndexKey: menu entries are positional
                   key={i}
                   onClick={entry.onClick}
                   render={entry.render}
