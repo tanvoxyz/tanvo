@@ -3,7 +3,7 @@ import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import { cx } from "./cx.tsx";
 import { Icon } from "./icon.tsx";
 
@@ -19,7 +19,16 @@ type Toggle = {
   "aria-label"?: string;
 };
 
-function Labelled({ label, description, disabled, className, children }: Toggle & { children: ReactNode }) {
+// Base UI renders the control as a span with a role, which a wrapping label
+// does not name: the control points at its label and description by id.
+function Labelled({
+  label,
+  description,
+  disabled,
+  className,
+  ids,
+  children,
+}: Toggle & { ids: Ids; children: ReactNode }) {
   if (!label) return <>{children}</>;
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: the control is the Base UI element inside.
@@ -28,18 +37,40 @@ function Labelled({ label, description, disabled, className, children }: Toggle 
     >
       <span className="flex h-5 items-center">{children}</span>
       <span className="flex flex-col">
-        <span className="text-body text-fg">{label}</span>
-        {description && <span className="text-caption text-fg-muted">{description}</span>}
+        <span id={ids.label} className="text-body text-fg">
+          {label}
+        </span>
+        {description && (
+          <span id={ids.description} className="text-caption text-fg-muted">
+            {description}
+          </span>
+        )}
       </span>
     </label>
   );
 }
 
+type Ids = { label: string; description: string };
+
+// The ids of a control's label and description, and the attributes that point at them.
+function useLabelIds({ label, description }: { label?: ReactNode; description?: ReactNode }) {
+  const id = useId();
+  const ids = { label: `${id}-label`, description: `${id}-description` };
+  return {
+    ids,
+    aria: {
+      "aria-labelledby": label ? ids.label : undefined,
+      "aria-describedby": description ? ids.description : undefined,
+    },
+  };
+}
+
 /** A checkbox, with an optional label. */
 export function Checkbox(props: Toggle & { indeterminate?: boolean }) {
   const { checked, defaultChecked, onCheckedChange, disabled, name, indeterminate } = props;
+  const { ids, aria } = useLabelIds(props);
   return (
-    <Labelled {...props}>
+    <Labelled {...props} ids={ids}>
       <BaseCheckbox.Root
         checked={checked}
         defaultChecked={defaultChecked}
@@ -48,6 +79,7 @@ export function Checkbox(props: Toggle & { indeterminate?: boolean }) {
         name={name}
         indeterminate={indeterminate}
         aria-label={props["aria-label"]}
+        {...aria}
         className={cx(
           "flex size-4 shrink-0 items-center justify-center rounded-xs border border-border-strong bg-surface transition-colors",
           "data-checked:border-accent data-checked:bg-accent data-indeterminate:border-accent data-indeterminate:bg-accent",
@@ -65,8 +97,9 @@ export function Checkbox(props: Toggle & { indeterminate?: boolean }) {
 /** A switch, with an optional label. */
 export function Switch(props: Toggle) {
   const { checked, defaultChecked, onCheckedChange, disabled, name } = props;
+  const { ids, aria } = useLabelIds(props);
   return (
-    <Labelled {...props}>
+    <Labelled {...props} ids={ids}>
       <BaseSwitch.Root
         checked={checked}
         defaultChecked={defaultChecked}
@@ -74,6 +107,7 @@ export function Switch(props: Toggle) {
         disabled={disabled}
         name={name}
         aria-label={props["aria-label"]}
+        {...aria}
         className={cx(
           "relative flex h-5 w-9 shrink-0 rounded-full bg-fill-strong p-0.5 transition-colors duration-150 data-checked:bg-accent",
           !props.label && props.className,
@@ -110,6 +144,7 @@ export function RadioGroup<V extends string>({
   className?: string;
   "aria-label"?: string;
 }) {
+  const id = useId();
   return (
     <BaseRadioGroup
       value={value}
@@ -135,14 +170,22 @@ export function RadioGroup<V extends string>({
             <Radio.Root
               value={o.value}
               disabled={o.disabled}
+              aria-labelledby={`${id}-${o.value}-label`}
+              aria-describedby={o.description ? `${id}-${o.value}-description` : undefined}
               className="flex size-4 items-center justify-center rounded-full border border-border-strong bg-surface data-checked:border-accent data-checked:bg-accent"
             >
               <Radio.Indicator className="size-1.5 rounded-full bg-white data-unchecked:hidden" />
             </Radio.Root>
           </span>
           <span className="flex flex-col">
-            <span className="text-body font-medium text-fg">{o.label}</span>
-            {o.description && <span className="text-caption text-fg-muted">{o.description}</span>}
+            <span id={`${id}-${o.value}-label`} className="text-body font-medium text-fg">
+              {o.label}
+            </span>
+            {o.description && (
+              <span id={`${id}-${o.value}-description`} className="text-caption text-fg-muted">
+                {o.description}
+              </span>
+            )}
           </span>
         </label>
       ))}
