@@ -9,6 +9,7 @@ This is the repository working guide for AI coding agents (and new developers). 
 | [docs/architecture.md](docs/architecture.md) | System design: technology choices, repository structure, dependency direction, API, storage, events, billing engine, jobs, documents, deployment, licensing |
 | [docs/domain.md](docs/domain.md) | Domain model: entities, enumerations, lifecycles, billing rules |
 | [docs/parity.md](docs/parity.md) | Every lago-api feature, its Tanvo module and status; deprecated features left out |
+| [docs/web.md](docs/web.md) | Web console: the console, customer portal and documentation site, design system, deployment |
 | [docs/development.md](docs/development.md) | Toolchain, Nx, Go module conventions, code generation, code quality, CI |
 | [docs/testing.md](docs/testing.md) | Test layers, porting lago-api tests, test infrastructure |
 | [docs/roadmap.md](docs/roadmap.md) | Phases, completion criteria, current status |
@@ -66,6 +67,13 @@ Every Go module also works without Nx: `cd libs/money && mise exec -- go test ./
 ## Rust Conventions
 - Rust is used only where one implementation must run in several hosts (`libs/expression`: the server through WASM on wazero, the browser through wasm-bindgen).
 - Edition 2024; `cargo fmt` and `cargo clippy -- -D warnings` must pass; no `unsafe` outside the WASM ABI boundary.
+
+## TypeScript / Web Conventions
+- `apps/web` (console, customer portal, documentation), `libs/ui` (components) and `libs/design` (tokens, icons, strings) are pnpm packages; see [docs/web.md](docs/web.md).
+- Biome formats and lints; TypeScript is strict; versions in `package.json` are exact.
+- `libs/ui` knows nothing of the API: it takes values and callbacks. API calls live in `apps/web` and go through the Connect transport, never `fetch` to the API by hand.
+- Every user-visible string is a key in `libs/design/strings/<locale>/<area>.json` for `en` (with a description), `zh-Hans` and `zh-Hant`; run `pnpm run generate` in `libs/design` and commit `gen/`.
+- Interactive controls have accessible names; pages work in both themes and at phone width.
 
 ## Protobuf / Connect Conventions
 - Sources in `libs/proto/tanvo/<domain>/v1/`, `edition = "2023"`, package `tanvo.<domain>.v1`.

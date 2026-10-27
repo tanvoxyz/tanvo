@@ -9,6 +9,7 @@
 | [docs/architecture.zh-CN.md](docs/architecture.zh-CN.md) | 系统设计：技术选型、仓库结构、依赖方向、API、存储、事件、计费引擎、任务、文档、部署、许可证 |
 | [docs/domain.zh-CN.md](docs/domain.zh-CN.md) | 领域模型：实体、枚举、生命周期、计费规则 |
 | [docs/parity.zh-CN.md](docs/parity.zh-CN.md) | lago-api 的每项功能、对应的 Tanvo 模块与状态；已废弃的功能不列入 |
+| [docs/web.zh-CN.md](docs/web.zh-CN.md) | Web 控制台：控制台、客户门户与文档站点、设计系统、部署 |
 | [docs/development.zh-CN.md](docs/development.zh-CN.md) | 工具链、Nx、Go 模块约定、代码生成、代码质量、CI |
 | [docs/testing.zh-CN.md](docs/testing.zh-CN.md) | 测试分层、移植 lago-api 测试、测试基础设施 |
 | [docs/roadmap.zh-CN.md](docs/roadmap.zh-CN.md) | 阶段划分、完成标准、当前进度 |
@@ -66,6 +67,13 @@ pnpm nx show projects                              # 列出项目（名称 = 目
 ## Rust 约定
 - Rust 只用于同一份实现必须在多个宿主中运行的场景（`libs/expression`：服务端通过 wazero 上的 WASM，浏览器通过 wasm-bindgen）。
 - Edition 2024；`cargo fmt` 与 `cargo clippy -- -D warnings` 必须通过；WASM ABI 边界之外不使用 `unsafe`。
+
+## TypeScript / Web 约定
+- `apps/web`（控制台、客户门户、文档）、`libs/ui`（组件）与 `libs/design`（令牌、图标、文案）是 pnpm 包；见 [docs/web.zh-CN.md](docs/web.zh-CN.md)。
+- 以 Biome 格式化与检查；TypeScript 为严格模式；`package.json` 中的版本是精确版本。
+- `libs/ui` 对 API 一无所知：它只接收值与回调。API 调用位于 `apps/web`，经由 Connect 传输，从不手写对 API 的 `fetch`。
+- 每条用户可见的文案都是 `libs/design/strings/<locale>/<area>.json` 中的键，覆盖 `en`（带说明）、`zh-Hans` 与 `zh-Hant`；在 `libs/design` 中运行 `pnpm run generate` 并提交 `gen/`。
+- 交互控件都有可访问的名称；页面在两种主题与手机宽度下均可用。
 
 ## Protobuf / Connect 约定
 - 源文件在 `libs/proto/tanvo/<domain>/v1/`，使用 `edition = "2023"`，包名为 `tanvo.<domain>.v1`。
