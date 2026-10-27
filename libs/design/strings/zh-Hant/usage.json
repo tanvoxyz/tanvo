@@ -1,0 +1,23 @@
+{
+  "usage.current": "目前用量",
+  "usage.period": "{from} – {to}",
+  "usage.applyTaxes": "含稅",
+  "usage.projection": "預測",
+  "usage.refresh": "重新整理",
+  "usage.amount": "用量金額",
+  "usage.totalWithTaxes": "含稅總額",
+  "usage.issuing": "開立發票日期",
+  "usage.projectedAmount": "預測金額",
+  "usage.projectedUnits": "預測數量",
+  "usage.charge": "費用",
+  "usage.units": "數量",
+  "usage.events": "事件",
+  "usage.expand": "顯示明細",
+  "usage.collapse": "隱藏明細",
+  "usage.otherFilter": "其他",
+  "usage.ungrouped": "未分組",
+  "usage.noCharges": "尚無用量費用",
+  "usage.noChargesHint": "該方案沒有依用量計費的費用。",
+  "usage.past": "歷史週期",
+  "usage.pastHint": "最近已開立發票週期的用量金額。"
+}

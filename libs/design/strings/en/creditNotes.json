@@ -1,0 +1,270 @@
+{
+  "creditNotes.title": {
+    "message": "Credit notes",
+    "description": "Title."
+  },
+  "creditNotes.description": {
+    "message": "Credits and refunds issued against invoices.",
+    "description": "Description."
+  },
+  "creditNotes.searchPlaceholder": {
+    "message": "Search by number or customer",
+    "description": "Placeholder."
+  },
+  "creditNotes.view": {
+    "message": "Credit note view",
+    "description": "Accessible label."
+  },
+  "creditNotes.view.all": {
+    "message": "All",
+    "description": "View."
+  },
+  "creditNotes.view.credit": {
+    "message": "Credits",
+    "description": "View: credit notes with a credit."
+  },
+  "creditNotes.view.refund": {
+    "message": "Refunds",
+    "description": "View: credit notes with a refund."
+  },
+  "creditNotes.view.offset": {
+    "message": "Offsets",
+    "description": "View: credit notes with an offset."
+  },
+  "creditNotes.view.available": {
+    "message": "Available",
+    "description": "View: credit left."
+  },
+  "creditNotes.view.voided": {
+    "message": "Voided",
+    "description": "View."
+  },
+  "creditNotes.emptyTitle": {
+    "message": "No credit notes yet",
+    "description": "Empty state."
+  },
+  "creditNotes.emptyHint": {
+    "message": "Issue a credit note from a finalized invoice.",
+    "description": "Empty state hint."
+  },
+  "creditNotes.emptyForInvoice": {
+    "message": "No credit notes for this invoice",
+    "description": "Empty state."
+  },
+  "creditNotes.number": {
+    "message": "Number",
+    "description": "Column."
+  },
+  "creditNotes.customer": {
+    "message": "Customer",
+    "description": "Column."
+  },
+  "creditNotes.invoice": {
+    "message": "Invoice",
+    "description": "Column/label."
+  },
+  "creditNotes.issuingDate": {
+    "message": "Issuing date",
+    "description": "Column/label."
+  },
+  "creditNotes.total": {
+    "message": "Total",
+    "description": "Column/label."
+  },
+  "creditNotes.status.draft": {
+    "message": "Draft",
+    "description": "Status."
+  },
+  "creditNotes.credit.available": {
+    "message": "Credit available",
+    "description": "Credit status."
+  },
+  "creditNotes.credit.consumed": {
+    "message": "Credit consumed",
+    "description": "Credit status."
+  },
+  "creditNotes.credit.voided": {
+    "message": "Voided",
+    "description": "Credit status."
+  },
+  "creditNotes.credit.unspecified": {
+    "message": "—",
+    "description": "Unknown credit status."
+  },
+  "creditNotes.refund.pending": {
+    "message": "Refund pending",
+    "description": "Refund status."
+  },
+  "creditNotes.refund.succeeded": {
+    "message": "Refunded",
+    "description": "Refund status."
+  },
+  "creditNotes.refund.failed": {
+    "message": "Refund failed",
+    "description": "Refund status."
+  },
+  "creditNotes.refund.unspecified": {
+    "message": "—",
+    "description": "Unknown refund status."
+  },
+  "creditNotes.reason.duplicatedCharge": {
+    "message": "Duplicated charge",
+    "description": "Reason."
+  },
+  "creditNotes.reason.productUnsatisfactory": {
+    "message": "Product unsatisfactory",
+    "description": "Reason."
+  },
+  "creditNotes.reason.orderChange": {
+    "message": "Order change",
+    "description": "Reason."
+  },
+  "creditNotes.reason.orderCancellation": {
+    "message": "Order cancellation",
+    "description": "Reason."
+  },
+  "creditNotes.reason.fraudulentCharge": {
+    "message": "Fraudulent charge",
+    "description": "Reason."
+  },
+  "creditNotes.reason.other": {
+    "message": "Other",
+    "description": "Reason."
+  },
+  "creditNotes.reason.unspecified": {
+    "message": "—",
+    "description": "Unknown reason."
+  },
+  "creditNotes.reasonLabel": {
+    "message": "Reason",
+    "description": "Field/label."
+  },
+  "creditNotes.resend": {
+    "message": "Resend by email",
+    "description": "Action."
+  },
+  "creditNotes.retrySync": {
+    "message": "Sync to integrations",
+    "description": "Action."
+  },
+  "creditNotes.retryTaxReporting": {
+    "message": "Retry tax reporting",
+    "description": "Action."
+  },
+  "creditNotes.void": {
+    "message": "Void credit note",
+    "description": "Action."
+  },
+  "creditNotes.voidTitle": {
+    "message": "Void credit note {number}?",
+    "description": "Confirm title."
+  },
+  "creditNotes.voidHint": {
+    "message": "The credit left can no longer be used. Refunds already made are not reversed.",
+    "description": "Confirm description."
+  },
+  "creditNotes.voided": {
+    "message": "Credit note voided",
+    "description": "Toast."
+  },
+  "creditNotes.items": {
+    "message": "Items",
+    "description": "Section."
+  },
+  "creditNotes.itemsHint": {
+    "message": "Choose the fees to credit and the amount of each, before taxes.",
+    "description": "Section description."
+  },
+  "creditNotes.couponsAdjustment": {
+    "message": "Coupons adjustment",
+    "description": "Total row."
+  },
+  "creditNotes.creditedToBalance": {
+    "message": "Credited to balance",
+    "description": "Total row/field."
+  },
+  "creditNotes.refunded": {
+    "message": "Refunded",
+    "description": "Total row/field."
+  },
+  "creditNotes.offset": {
+    "message": "Offset against the invoice",
+    "description": "Total row/field."
+  },
+  "creditNotes.offsetApplied": {
+    "message": "Offset",
+    "description": "Status badge: the credit note only offset its invoice."
+  },
+  "creditNotes.balance": {
+    "message": "Credit left",
+    "description": "Label."
+  },
+  "creditNotes.refundedAt": {
+    "message": "Refunded",
+    "description": "Label."
+  },
+  "creditNotes.new": {
+    "message": "New credit note",
+    "description": "Page title."
+  },
+  "creditNotes.newHint": {
+    "message": "Credit fees of invoice {number}.",
+    "description": "Page description."
+  },
+  "creditNotes.noInvoice": {
+    "message": "Open a credit note from an invoice.",
+    "description": "Callout without an invoice."
+  },
+  "creditNotes.issue": {
+    "message": "Issue credit note",
+    "description": "Submit."
+  },
+  "creditNotes.selectAll": {
+    "message": "All fees",
+    "description": "Checkbox selecting every fee."
+  },
+  "creditNotes.feeMax": {
+    "message": "Up to {amount}",
+    "description": "Hint of a fee's creditable amount."
+  },
+  "creditNotes.itemTooHigh": {
+    "message": "An amount is invalid or above its fee.",
+    "description": "Validation."
+  },
+  "creditNotes.noItems": {
+    "message": "Choose at least one fee.",
+    "description": "Validation."
+  },
+  "creditNotes.allocation": {
+    "message": "Allocation",
+    "description": "Section."
+  },
+  "creditNotes.allocationHint": {
+    "message": "Split the total between credit, refund and offset.",
+    "description": "Section description."
+  },
+  "creditNotes.upTo": {
+    "message": "Up to {max}",
+    "description": "Field hint."
+  },
+  "creditNotes.creditTooHigh": {
+    "message": "The credit cannot exceed {max}.",
+    "description": "Validation."
+  },
+  "creditNotes.refundTooHigh": {
+    "message": "The refund cannot exceed {max}.",
+    "description": "Validation."
+  },
+  "creditNotes.offsetTooHigh": {
+    "message": "The offset cannot exceed {max}.",
+    "description": "Validation."
+  },
+  "creditNotes.splitMismatch": {
+    "message": "Credit, refund and offset must add up to {total}.",
+    "description": "Validation."
+  },
+  "creditNotes.created": {
+    "message": "Credit note issued",
+    "description": "Toast."
+  }
+}

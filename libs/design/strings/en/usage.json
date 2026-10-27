@@ -1,0 +1,23 @@
+{
+  "usage.current": {"message": "Current usage", "description": "Section."},
+  "usage.period": {"message": "{from} – {to}", "description": "A billing period."},
+  "usage.applyTaxes": {"message": "Include taxes", "description": "Switch."},
+  "usage.projection": {"message": "Projection", "description": "Switch: show the period-end projection."},
+  "usage.refresh": {"message": "Refresh", "description": "Button."},
+  "usage.amount": {"message": "Usage amount", "description": "Stat."},
+  "usage.totalWithTaxes": {"message": "Total with taxes", "description": "Stat."},
+  "usage.issuing": {"message": "Invoiced on", "description": "Stat: when the period is invoiced."},
+  "usage.projectedAmount": {"message": "Projected amount", "description": "Stat/column."},
+  "usage.projectedUnits": {"message": "Projected units", "description": "Column."},
+  "usage.charge": {"message": "Charge", "description": "Column."},
+  "usage.units": {"message": "Units", "description": "Column."},
+  "usage.events": {"message": "Events", "description": "Column."},
+  "usage.expand": {"message": "Show breakdown", "description": "Button."},
+  "usage.collapse": {"message": "Hide breakdown", "description": "Button."},
+  "usage.otherFilter": {"message": "Other", "description": "Usage of events matching no filter."},
+  "usage.ungrouped": {"message": "No group", "description": "Usage of events without group values."},
+  "usage.noCharges": {"message": "No usage charges", "description": "Empty state."},
+  "usage.noChargesHint": {"message": "The plan has no usage-based charges.", "description": "Empty state hint."},
+  "usage.past": {"message": "Past periods", "description": "Section."},
+  "usage.pastHint": {"message": "Usage amounts of the last invoiced periods.", "description": "Section hint."}
+}
