@@ -1,0 +1,76 @@
+/* The base styles of the components: import after tailwindcss. */
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@tanvo/design/tokens.css";
+@import "@tanvo/design/theme.css";
+
+@source ".";
+
+/* dark: follows the theme tokens: the system's unless data-theme picks one. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+  &:where([data-theme="dark"] *) {
+    @slot;
+  }
+}
+
+@layer base {
+  html {
+    font-family: var(--tanvo-font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--tanvo-color-canvas);
+    color: var(--tanvo-color-fg);
+    font-size: var(--tanvo-type-body-size);
+    line-height: var(--tanvo-type-body-line-height);
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--tanvo-color-border);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--tanvo-color-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--tanvo-color-accent-subtle);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0ms !important;
+      animation-duration: 0ms !important;
+    }
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* The density of tables and lists, chosen in the user menu. */
+@layer base {
+  :root {
+    --tanvo-row: var(--tanvo-layout-row);
+  }
+
+  :root[data-density="compact"] {
+    --tanvo-row: var(--tanvo-layout-row-compact);
+  }
+}
