@@ -1,4 +1,72 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Stub } from "~/components/stub.tsx";
+import { OrderType, QuoteVersionStatus } from "@tanvo/proto/tanvo/quote/v1/quote_pb";
+import { EmptyState } from "@tanvo/ui/empty";
+import { type MessageKey, useT } from "@tanvo/ui/i18n";
+import { PageHeader, Toolbar } from "@tanvo/ui/page";
+import { Main } from "@tanvo/ui/shell";
+import { ButtonLink } from "~/components/link.tsx";
+import { useOrg } from "~/lib/org.tsx";
+import { enumKey, enumValues } from "~/lib/proto.ts";
+import { FilteredEmpty } from "../invoices/-lib.tsx";
+import { FilterSelect, filterSearch, useFilter } from "../plans/-kit.tsx";
+import { filterOf, orderTypeKey, QuotesTabs, QuoteTable } from "./-lib.tsx";
 
-export const Route = createFileRoute("/o/$org/quotes/")({ component: () => <Stub title="nav.quotes" icon="quotes" /> });
+export const Route = createFileRoute("/o/$org/quotes/")({
+  validateSearch: filterSearch(["status", "type"]),
+  component: Quotes,
+});
+
+function Quotes() {
+  const t = useT();
+  const org = useOrg();
+  const status = useFilter("status");
+  const type = useFilter("type");
+  const filter = filterOf({ status, order_type: type });
+  const create = org.can("quotes:create") && (
+    <ButtonLink to="/o/$org/quotes/new" params={{ org: org.id }} variant="primary" icon="add">
+      {t("quotes.new")}
+    </ButtonLink>
+  );
+  return (
+    <Main>
+      <PageHeader title={t("quotes.title")} description={t("quotes.description")} actions={create} />
+      <QuotesTabs />
+      <Toolbar className="pt-4">
+        <FilterSelect
+          name="status"
+          label={t("common.status")}
+          allLabel={t("quotes.allStatuses")}
+          options={enumValues(QuoteVersionStatus).map((s) => {
+            const key = enumKey(QuoteVersionStatus, s);
+            return { value: key, label: t(`quotes.status.${key}` as MessageKey) };
+          })}
+        />
+        <FilterSelect
+          name="type"
+          label={t("quotes.orderType")}
+          allLabel={t("quotes.allOrderTypes")}
+          options={enumValues(OrderType).map((v) => ({
+            value: enumKey(OrderType, v).replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`),
+            label: t(orderTypeKey(v)),
+          }))}
+        />
+      </Toolbar>
+      <QuoteTable
+        label={t("quotes.title")}
+        filter={filter}
+        empty={
+          filter ? (
+            <FilteredEmpty />
+          ) : (
+            <EmptyState
+              icon="quotes"
+              title={t("quotes.emptyTitle")}
+              description={t("quotes.emptyHint")}
+              actions={create}
+            />
+          )
+        }
+      />
+    </Main>
+  );
+}
