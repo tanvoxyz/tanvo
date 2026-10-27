@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Stub } from "~/components/stub.tsx";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/o/$org/settings/")({
-  component: () => <Stub title="nav.settings" icon="settings" />,
+  beforeLoad: ({ params }) => {
+    throw redirect({ to: "/o/$org/settings/organization", params, replace: true });
+  },
 });
