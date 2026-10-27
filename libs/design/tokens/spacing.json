@@ -1,0 +1,14 @@
+{
+  "spacing": {
+    "$description": "Spacing steps on a 4 px grid.",
+    "$type": "dimension",
+    "xxs": { "$value": { "value": 2, "unit": "px" } },
+    "xs": { "$value": { "value": 4, "unit": "px" } },
+    "sm": { "$value": { "value": 8, "unit": "px" } },
+    "md": { "$value": { "value": 12, "unit": "px" } },
+    "lg": { "$value": { "value": 16, "unit": "px" } },
+    "xl": { "$value": { "value": 24, "unit": "px" } },
+    "xxl": { "$value": { "value": 32, "unit": "px" } },
+    "xxxl": { "$value": { "value": 48, "unit": "px" } }
+  }
+}

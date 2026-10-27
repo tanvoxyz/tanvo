@@ -1,0 +1,18 @@
+{
+  "motion": {
+    "duration": {
+      "$description": "Durations of transitions; reduced motion turns them off.",
+      "$type": "duration",
+      "fast": { "$value": { "value": 120, "unit": "ms" }, "$description": "Hover, press and focus." },
+      "normal": { "$value": { "value": 200, "unit": "ms" }, "$description": "Popovers, menus and tooltips." },
+      "slow": { "$value": { "value": 320, "unit": "ms" }, "$description": "Dialogs, drawers and page transitions." }
+    },
+    "easing": {
+      "$description": "Easing curves.",
+      "$type": "cubicBezier",
+      "standard": { "$value": [0.2, 0, 0, 1], "$description": "Elements moving within the screen." },
+      "enter": { "$value": [0, 0, 0, 1], "$description": "Elements entering the screen." },
+      "exit": { "$value": [0.3, 0, 1, 1], "$description": "Elements leaving the screen." }
+    }
+  }
+}

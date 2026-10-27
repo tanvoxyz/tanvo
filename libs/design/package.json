@@ -1,0 +1,39 @@
+{
+  "name": "@tanvo/design",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    "./tokens": "./gen/ts/tokens.ts",
+    "./tokens.css": "./gen/ts/tokens.css",
+    "./theme.css": "./gen/ts/theme.css",
+    "./icons": "./gen/ts/icons.ts",
+    "./strings": "./gen/ts/strings.ts",
+    "./brand/*": "./brand/*"
+  },
+  "scripts": {
+    "generate": "node build/build.js",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@formatjs/icu-messageformat-parser": "3.5.21",
+    "@phosphor-icons/core": "2.1.1",
+    "style-dictionary": "5.6.1",
+    "typescript": "7.0.2"
+  },
+  "nx": {
+    "name": "design",
+    "targets": {
+      "generate": {
+        "cache": true,
+        "inputs": ["{projectRoot}/tokens/**/*", "{projectRoot}/icons/icons.json", "{projectRoot}/strings/**/*", "{projectRoot}/build/**/*"],
+        "outputs": ["{projectRoot}/gen", "{projectRoot}/icons/svg"]
+      },
+      "build": {
+        "command": "tsc -p tsconfig.json",
+        "options": { "cwd": "{projectRoot}" }
+      }
+    }
+  }
+}

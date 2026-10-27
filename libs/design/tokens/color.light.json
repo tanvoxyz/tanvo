@@ -1,0 +1,217 @@
+{
+  "color": {
+    "$description": "The semantic colors of the light theme.",
+    "$type": "color",
+    "background": {
+      "$value": "{palette.neutral.0}",
+      "$description": "Background of the content area and of tables."
+    },
+    "canvas": {
+      "$value": "{palette.neutral.50}",
+      "$description": "Background behind the content: the app shell around the sidebar and the page."
+    },
+    "sidebar": {
+      "$value": "{palette.neutral.50}",
+      "$description": "Background of the sidebar."
+    },
+    "surface": {
+      "$value": "{palette.neutral.50}",
+      "$description": "Background of quiet panels inside the content: table headers, summary cards, code."
+    },
+    "surfaceRaised": {
+      "$value": "{palette.neutral.0}",
+      "$description": "Background of cards and inputs above the content."
+    },
+    "overlay": {
+      "$value": "{palette.neutral.0}",
+      "$description": "Background of popovers, menus, dialogs and drawers."
+    },
+    "scrim": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0431,
+          0.0549,
+          0.0667
+        ],
+        "alpha": 0.4,
+        "hex": "#0B0E11"
+      },
+      "$description": "Translucent layer behind a modal dialog or drawer."
+    },
+    "border": {
+      "$value": "{palette.neutral.200}",
+      "$description": "Borders of inputs, cards and tables."
+    },
+    "borderStrong": {
+      "$value": "{palette.neutral.300}",
+      "$description": "Borders of hovered inputs and of separated groups."
+    },
+    "divider": {
+      "$value": "{palette.neutral.150}",
+      "$description": "Hairlines between rows and sections."
+    },
+    "fg": {
+      "$value": "{palette.neutral.900}",
+      "$description": "Primary text and icons."
+    },
+    "fgMuted": {
+      "$value": "{palette.neutral.600}",
+      "$description": "Secondary text: labels, descriptions, column headers."
+    },
+    "fgSubtle": {
+      "$value": "{palette.neutral.500}",
+      "$description": "Tertiary text: placeholders, hints, timestamps."
+    },
+    "fgDisabled": {
+      "$value": "{palette.neutral.400}",
+      "$description": "Text and icons of disabled controls."
+    },
+    "button": {
+      "$value": "{palette.neutral.900}",
+      "$description": "Fill of the primary button: ink, not the accent."
+    },
+    "buttonHover": {
+      "$value": "{palette.neutral.700}",
+      "$description": "Fill of the hovered primary button."
+    },
+    "onButton": {
+      "$value": "{palette.neutral.0}",
+      "$description": "Text and icons on the primary button."
+    },
+    "accent": {
+      "$value": "{palette.jade.700}",
+      "$description": "The accent: links, focus, selection, the active navigation item, switches and progress."
+    },
+    "accentHover": {
+      "$value": "{palette.jade.800}",
+      "$description": "The hovered accent."
+    },
+    "onAccent": {
+      "$value": "{palette.neutral.0}",
+      "$description": "Text and icons on the accent."
+    },
+    "accentFg": {
+      "$value": "{palette.jade.700}",
+      "$description": "Text in the accent color: links and the active navigation item."
+    },
+    "accentSubtle": {
+      "$value": "{palette.jade.50}",
+      "$description": "Tinted background of selected rows and the active navigation item."
+    },
+    "focus": {
+      "$value": "{palette.jade.500}",
+      "$description": "Keyboard focus ring."
+    },
+    "fill": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0784,
+          0.0941,
+          0.1137
+        ],
+        "alpha": 0.05,
+        "hex": "#14181D"
+      },
+      "$description": "Translucent fill of hovered rows, ghost buttons and secondary controls."
+    },
+    "fillStrong": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0784,
+          0.0941,
+          0.1137
+        ],
+        "alpha": 0.09,
+        "hex": "#14181D"
+      },
+      "$description": "Translucent fill of pressed and selected secondary controls."
+    },
+    "success": {
+      "$value": "{palette.green.500}",
+      "$description": "Solid color of the success status: dots, icons, chart marks."
+    },
+    "successFg": {
+      "$value": "{palette.green.700}",
+      "$description": "Text of the success status on its subtle background and on the page."
+    },
+    "successSubtle": {
+      "$value": "{palette.green.50}",
+      "$description": "Tinted background of success badges and banners."
+    },
+    "warning": {
+      "$value": "{palette.amber.500}",
+      "$description": "Solid color of the warning status: dots, icons, chart marks."
+    },
+    "warningFg": {
+      "$value": "{palette.amber.700}",
+      "$description": "Text of the warning status on its subtle background and on the page."
+    },
+    "warningSubtle": {
+      "$value": "{palette.amber.50}",
+      "$description": "Tinted background of warning badges and banners."
+    },
+    "danger": {
+      "$value": "{palette.red.500}",
+      "$description": "Solid color of the danger status: dots, icons, chart marks."
+    },
+    "dangerFg": {
+      "$value": "{palette.red.700}",
+      "$description": "Text of the danger status on its subtle background and on the page."
+    },
+    "dangerSubtle": {
+      "$value": "{palette.red.50}",
+      "$description": "Tinted background of danger badges and banners."
+    },
+    "info": {
+      "$value": "{palette.blue.500}",
+      "$description": "Solid color of the info status: dots, icons, chart marks."
+    },
+    "infoFg": {
+      "$value": "{palette.blue.700}",
+      "$description": "Text of the info status on its subtle background and on the page."
+    },
+    "infoSubtle": {
+      "$value": "{palette.blue.50}",
+      "$description": "Tinted background of info badges and banners."
+    },
+    "violet": {
+      "$value": "{palette.violet.500}",
+      "$description": "Solid color of the violet status: dots, icons, chart marks."
+    },
+    "violetFg": {
+      "$value": "{palette.violet.700}",
+      "$description": "Text of the violet status on its subtle background and on the page."
+    },
+    "violetSubtle": {
+      "$value": "{palette.violet.50}",
+      "$description": "Tinted background of violet badges and banners."
+    },
+    "chart1": {
+      "$value": "{palette.jade.500}",
+      "$description": "Color of the chart series 1."
+    },
+    "chart2": {
+      "$value": "{palette.blue.500}",
+      "$description": "Color of the chart series 2."
+    },
+    "chart3": {
+      "$value": "{palette.violet.500}",
+      "$description": "Color of the chart series 3."
+    },
+    "chart4": {
+      "$value": "{palette.amber.500}",
+      "$description": "Color of the chart series 4."
+    },
+    "chart5": {
+      "$value": "{palette.red.400}",
+      "$description": "Color of the chart series 5."
+    },
+    "chart6": {
+      "$value": "{palette.neutral.450}",
+      "$description": "Color of the chart series 6."
+    }
+  }
+}

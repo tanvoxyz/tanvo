@@ -1,0 +1,15 @@
+{
+  "typography": {
+    "$description": "The type scale of the console, for desktop windows: a 14 px body, as dense as a finance tool needs. The family is Geist; figures in tables and amounts use Geist Mono or tabular figures.",
+    "$type": "typography",
+    "display": { "$value": { "fontSize": { "value": 30, "unit": "px" }, "lineHeight": 1.2, "fontWeight": 600, "letterSpacing": { "value": -0.6, "unit": "px" } }, "$description": "Large figures of the dashboard and the analytics." },
+    "title1": { "$value": { "fontSize": { "value": 24, "unit": "px" }, "lineHeight": 1.3333, "fontWeight": 600, "letterSpacing": { "value": -0.4, "unit": "px" } }, "$description": "Title of a page." },
+    "title2": { "$value": { "fontSize": { "value": 18, "unit": "px" }, "lineHeight": 1.5556, "fontWeight": 600, "letterSpacing": { "value": -0.2, "unit": "px" } }, "$description": "Title of a section, a dialog or a drawer." },
+    "title3": { "$value": { "fontSize": { "value": 16, "unit": "px" }, "lineHeight": 1.5, "fontWeight": 600, "letterSpacing": { "value": -0.1, "unit": "px" } }, "$description": "Title of a card or a group of fields." },
+    "headline": { "$value": { "fontSize": { "value": 14, "unit": "px" }, "lineHeight": 1.4286, "fontWeight": 550, "letterSpacing": { "value": 0, "unit": "px" } }, "$description": "Emphasized body text: names in lists, labels of fields." },
+    "body": { "$value": { "fontSize": { "value": 14, "unit": "px" }, "lineHeight": 1.4286, "fontWeight": 400, "letterSpacing": { "value": 0, "unit": "px" } }, "$description": "Body text, table cells and inputs." },
+    "callout": { "$value": { "fontSize": { "value": 13, "unit": "px" }, "lineHeight": 1.3846, "fontWeight": 400, "letterSpacing": { "value": 0, "unit": "px" } }, "$description": "Descriptions under fields and secondary lines of rows." },
+    "caption": { "$value": { "fontSize": { "value": 12, "unit": "px" }, "lineHeight": 1.3333, "fontWeight": 500, "letterSpacing": { "value": 0, "unit": "px" } }, "$description": "Badges, column headers and metadata." },
+    "overline": { "$value": { "fontSize": { "value": 11, "unit": "px" }, "lineHeight": 1.4545, "fontWeight": 600, "letterSpacing": { "value": 0.4, "unit": "px" } }, "$description": "Uppercase labels of navigation groups." }
+  }
+}
