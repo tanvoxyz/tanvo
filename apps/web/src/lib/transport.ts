@@ -58,3 +58,44 @@ const create = createIsomorphicFn().server(serverTransport).client(browserTransp
 export function createTransport(organizationId?: string): Transport {
   return addStaticKeyToTransport(create(organizationId), organizationId ? `org:${organizationId}` : "user");
 }
+
+/** The header carrying a customer portal token to the console server's proxy. */
+export const portalTokenHeader = "X-Tanvo-Portal-Token";
+
+const serverPortalTransport = (token: string): Transport =>
+  createConnectTransport({
+    baseUrl: apiUrl(),
+    useBinaryFormat: true,
+    interceptors: [
+      (next) => (req) => {
+        req.header.set("authorization", `Bearer ${token}`);
+        const lang = getRequest().headers.get("accept-language");
+        if (lang) req.header.set("accept-language", lang);
+        return next(req);
+      },
+    ],
+    fetch: serverFetch,
+  });
+
+const browserPortalTransport = (token: string): Transport =>
+  createConnectTransport({
+    baseUrl: "/api/connect",
+    useBinaryFormat: true,
+    interceptors: [
+      (next) => (req) => {
+        req.header.set(portalTokenHeader, token);
+        return next(req);
+      },
+    ],
+  });
+
+const createPortal = createIsomorphicFn().server(serverPortalTransport).client(browserPortalTransport);
+
+/**
+ * A transport of the customer portal, authenticated by the portal token
+ * of its link rather than a member's session. Its query key is the
+ * token's, so that two portals never share a cache entry.
+ */
+export function createPortalTransport(token: string): Transport {
+  return addStaticKeyToTransport(createPortal(token), `portal:${token.slice(-16)}`);
+}
