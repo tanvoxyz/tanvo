@@ -30664,7 +30664,10 @@ components:
         invoice_display_name:
           type: string
           title: invoice_display_name
-          description: The invoice line name.
+          description: |-
+            The invoice line name: the fee's display name, else the name of what
+             it bills (the charge, add-on, fixed charge, wallet transaction or
+             subscription).
           readOnly: true
         description:
           type: string

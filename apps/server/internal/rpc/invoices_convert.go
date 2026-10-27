@@ -197,8 +197,8 @@ func feeProto(v invoicing.FeeView) *invoicev1.Fee {
 		OriginalFeeId:            idString(f.OriginalFeeID),
 		PresentationBreakdowns:   PresentationBreakdowns(v.PresentationBreakdowns),
 	}
-	if f.InvoiceDisplayName != nil {
-		b.InvoiceDisplayName = new(*f.InvoiceDisplayName)
+	if v.InvoiceName != "" {
+		b.InvoiceDisplayName = new(v.InvoiceName)
 	}
 	if f.Description != nil {
 		b.Description = new(*f.Description)

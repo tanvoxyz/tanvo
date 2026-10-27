@@ -6,8 +6,10 @@ import (
 	"fmt"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
+	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/core/subscription"
 )
 
 // FeeView is a fee with what the API shows beside it (lago
@@ -20,6 +22,10 @@ type FeeView struct {
 	CustomerID core.CustomerID
 	// BillableMetricCode is the code of the metric of a charge fee.
 	BillableMetricCode string
+	// InvoiceName is the fee's name on invoices: its display name, else the
+	// name of what it bills (lago Fee#invoice_name, which
+	// V1::FeeSerializer shows as invoice_display_name).
+	InvoiceName string
 	// TrueUpFeeID is the commitment true-up fee completing the fee.
 	TrueUpFeeID core.FeeID
 	// Adjusted marks a fee adjusted on its draft invoice.
@@ -74,7 +80,7 @@ type InvoiceView struct {
 }
 
 // viewer loads the related records of views in one transaction, caching
-// metric codes, customers and labels.
+// metric codes, customers, labels and the records fees are named after.
 type viewer struct {
 	r       port.Repos
 	org     core.OrganizationID
@@ -82,6 +88,12 @@ type viewer struct {
 	keys    map[core.ChargeID][]string
 	subCust map[core.SubscriptionID]core.CustomerID
 	invCust map[core.InvoiceID]core.CustomerID
+	charges map[core.ChargeID]*catalog.Charge
+	metrics map[core.BillableMetricID]*catalog.BillableMetric
+	fixed   map[core.FixedChargeID]*catalog.FixedCharge
+	addOns  map[core.AddOnID]*catalog.AddOn
+	subs    map[core.SubscriptionID]*subscription.Subscription
+	plans   map[core.PlanID]*catalog.Plan
 }
 
 func newViewer(r port.Repos, org core.OrganizationID) *viewer {
@@ -91,6 +103,12 @@ func newViewer(r port.Repos, org core.OrganizationID) *viewer {
 		keys:    map[core.ChargeID][]string{},
 		subCust: map[core.SubscriptionID]core.CustomerID{},
 		invCust: map[core.InvoiceID]core.CustomerID{},
+		charges: map[core.ChargeID]*catalog.Charge{},
+		metrics: map[core.BillableMetricID]*catalog.BillableMetric{},
+		fixed:   map[core.FixedChargeID]*catalog.FixedCharge{},
+		addOns:  map[core.AddOnID]*catalog.AddOn{},
+		subs:    map[core.SubscriptionID]*subscription.Subscription{},
+		plans:   map[core.PlanID]*catalog.Plan{},
 	}
 }
 
@@ -108,23 +126,145 @@ func (v *viewer) metricCode(ctx context.Context, id core.ChargeID) (string, erro
 		return code, nil
 	}
 	code := ""
-	c, err := v.r.Charges.Get(ctx, v.org, id)
+	c, err := v.charge(ctx, id)
 	if err != nil {
-		if err := ignoreNotFound(err); err != nil {
-			return "", fmt.Errorf("get charge %s: %w", id, err)
-		}
-	} else {
+		return "", err
+	}
+	if c != nil {
 		v.keys[id] = c.Properties.PresentationGroupKeysDisplayedInInvoice()
-		ms, err := v.r.Metrics.ListByIDs(ctx, v.org, []core.BillableMetricID{c.BillableMetricID})
-		if err := ignoreNotFound(err); err != nil {
-			return "", fmt.Errorf("get metric %s: %w", c.BillableMetricID, err)
+		m, err := v.metric(ctx, c.BillableMetricID)
+		if err != nil {
+			return "", err
 		}
-		if len(ms) > 0 {
-			code = ms[0].Code
+		if m != nil {
+			code = m.Code
 		}
 	}
 	v.codes[id] = code
 	return code, nil
+}
+
+// cached returns the record of id from cache, else from get; nil when gone.
+func cached[K comparable, V any](ctx context.Context, cache map[K]*V, id K, what string, get func(context.Context, K) (*V, error)) (*V, error) {
+	if x, ok := cache[id]; ok {
+		return x, nil
+	}
+	x, err := get(ctx, id)
+	if err != nil {
+		if err := ignoreNotFound(err); err != nil {
+			return nil, fmt.Errorf("get %s %v: %w", what, id, err)
+		}
+		x = nil
+	}
+	cache[id] = x
+	return x, nil
+}
+
+func (v *viewer) charge(ctx context.Context, id core.ChargeID) (*catalog.Charge, error) {
+	return cached(ctx, v.charges, id, "charge", func(ctx context.Context, id core.ChargeID) (*catalog.Charge, error) {
+		return v.r.Charges.Get(ctx, v.org, id)
+	})
+}
+
+func (v *viewer) metric(ctx context.Context, id core.BillableMetricID) (*catalog.BillableMetric, error) {
+	return cached(ctx, v.metrics, id, "metric", func(ctx context.Context, id core.BillableMetricID) (*catalog.BillableMetric, error) {
+		ms, err := v.r.Metrics.ListByIDs(ctx, v.org, []core.BillableMetricID{id})
+		if err != nil || len(ms) == 0 {
+			return nil, err
+		}
+		return ms[0], nil
+	})
+}
+
+func (v *viewer) fixedCharge(ctx context.Context, id core.FixedChargeID) (*catalog.FixedCharge, error) {
+	return cached(ctx, v.fixed, id, "fixed charge", func(ctx context.Context, id core.FixedChargeID) (*catalog.FixedCharge, error) {
+		return v.r.FixedCharges.Get(ctx, v.org, id)
+	})
+}
+
+func (v *viewer) addOn(ctx context.Context, id core.AddOnID) (*catalog.AddOn, error) {
+	return cached(ctx, v.addOns, id, "add-on", func(ctx context.Context, id core.AddOnID) (*catalog.AddOn, error) {
+		return v.r.AddOns.Get(ctx, v.org, id)
+	})
+}
+
+func (v *viewer) subscription(ctx context.Context, id core.SubscriptionID) (*subscription.Subscription, error) {
+	return cached(ctx, v.subs, id, "subscription", func(ctx context.Context, id core.SubscriptionID) (*subscription.Subscription, error) {
+		return v.r.Subscriptions.Get(ctx, v.org, id)
+	})
+}
+
+func (v *viewer) plan(ctx context.Context, id core.PlanID) (*catalog.Plan, error) {
+	return cached(ctx, v.plans, id, "plan", func(ctx context.Context, id core.PlanID) (*catalog.Plan, error) {
+		return v.r.Plans.Get(ctx, v.org, id)
+	})
+}
+
+// invoiceName returns f's name on invoices, loading the records of its
+// type it is named after (lago Fee#invoice_name); records gone leave the
+// fallbacks.
+func (v *viewer) invoiceName(ctx context.Context, f *invoice.Fee) (string, error) {
+	var (
+		refs invoice.FeeRefs
+		err  error
+	)
+	if !f.SubscriptionID.IsZero() {
+		if refs.Subscription, err = v.subscription(ctx, f.SubscriptionID); err != nil {
+			return "", err
+		}
+		if refs.Subscription != nil {
+			if refs.Plan, err = v.plan(ctx, refs.Subscription.PlanID); err != nil {
+				return "", err
+			}
+		}
+		if refs.Plan == nil {
+			refs.Subscription = nil
+		}
+	}
+	switch f.Type {
+	case core.FeeTypeCharge:
+		if f.ChargeID.IsZero() {
+			break
+		}
+		if refs.Charge, err = v.charge(ctx, f.ChargeID); err != nil {
+			return "", err
+		}
+		if refs.Charge != nil {
+			if refs.Metric, err = v.metric(ctx, refs.Charge.BillableMetricID); err != nil {
+				return "", err
+			}
+		}
+	case core.FeeTypeAddOn:
+		if !f.AddOnID.IsZero() {
+			if refs.AddOn, err = v.addOn(ctx, f.AddOnID); err != nil {
+				return "", err
+			}
+		}
+	case core.FeeTypeFixedCharge:
+		id := f.AddOnID
+		if !f.FixedChargeID.IsZero() {
+			if refs.FixedCharge, err = v.fixedCharge(ctx, f.FixedChargeID); err != nil {
+				return "", err
+			}
+			if id.IsZero() && refs.FixedCharge != nil {
+				id = refs.FixedCharge.AddOnID
+			}
+		}
+		if !id.IsZero() {
+			if refs.AddOn, err = v.addOn(ctx, id); err != nil {
+				return "", err
+			}
+		}
+	case core.FeeTypeCredit:
+		if !f.WalletTransactionID.IsZero() {
+			wt, err := v.r.WalletTransactions.Get(ctx, v.org, f.WalletTransactionID)
+			if err := ignoreNotFound(err); err != nil {
+				return "", fmt.Errorf("get wallet transaction %s: %w", f.WalletTransactionID, err)
+			}
+			refs.WalletTransaction = wt
+		}
+	}
+	return refs.InvoiceName(f), nil
 }
 
 // customer returns the customer of f.
@@ -176,6 +316,9 @@ func (v *viewer) fees(ctx context.Context, fs []*invoice.Fee, siblings map[core.
 				return nil, err
 			}
 			fv.PresentationBreakdowns = invoice.DisplayedPresentationBreakdowns(f.PresentationBreakdowns, v.keys[f.ChargeID])
+		}
+		if fv.InvoiceName, err = v.invoiceName(ctx, f); err != nil {
+			return nil, err
 		}
 		if !f.InvoiceID.IsZero() {
 			sib, ok := siblings[f.InvoiceID]

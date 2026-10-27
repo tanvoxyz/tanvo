@@ -2236,7 +2236,9 @@ type Fee_builder struct {
 	WalletTransactionId *string
 	// The grouping values.
 	GroupedBy map[string]string
-	// The invoice line name.
+	// The invoice line name: the fee's display name, else the name of what
+	// it bills (the charge, add-on, fixed charge, wallet transaction or
+	// subscription).
 	InvoiceDisplayName *string
 	// A description.
 	Description *string

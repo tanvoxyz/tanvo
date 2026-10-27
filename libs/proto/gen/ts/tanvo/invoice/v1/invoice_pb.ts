@@ -250,7 +250,9 @@ export type Fee = Message<"tanvo.invoice.v1.Fee"> & {
   groupedBy: { [key: string]: string };
 
   /**
-   * The invoice line name.
+   * The invoice line name: the fee's display name, else the name of what
+   * it bills (the charge, add-on, fixed charge, wallet transaction or
+   * subscription).
    *
    * @generated from field: string invoice_display_name = 14;
    */

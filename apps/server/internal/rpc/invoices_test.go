@@ -2,6 +2,7 @@ package rpc_test
 
 import (
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 
@@ -15,16 +16,17 @@ import (
 
 // restInvoice is the JSON of an invoice in a REST response.
 type restInvoice struct {
-	ID                   string  `json:"id"`
-	CustomerID           string  `json:"customer_id"`
-	InvoiceType          string  `json:"invoice_type"`
-	Status               string  `json:"status"`
-	PaymentStatus        string  `json:"payment_status"`
-	Currency             string  `json:"currency"`
-	FeesAmount           cnMoney `json:"fees_amount"`
-	TaxesAmount          cnMoney `json:"taxes_amount"`
-	TotalAmount          cnMoney `json:"total_amount"`
-	PaymentDisputeLostAt string  `json:"payment_dispute_lost_at"`
+	ID                   string    `json:"id"`
+	CustomerID           string    `json:"customer_id"`
+	InvoiceType          string    `json:"invoice_type"`
+	Status               string    `json:"status"`
+	PaymentStatus        string    `json:"payment_status"`
+	Currency             string    `json:"currency"`
+	FeesAmount           cnMoney   `json:"fees_amount"`
+	Fees                 []restFee `json:"fees"`
+	TaxesAmount          cnMoney   `json:"taxes_amount"`
+	TotalAmount          cnMoney   `json:"total_amount"`
+	PaymentDisputeLostAt string    `json:"payment_dispute_lost_at"`
 }
 
 func invoiceDecode(t *testing.T, body []byte) restInvoice {
@@ -81,6 +83,15 @@ func TestCreateInvoice(t *testing.T) {
 		}
 		if inv.TaxesAmount.Amount != "4.80" || inv.TotalAmount.Amount != "32.80" {
 			t.Errorf("taxes, total = %s, %s, want = 4.80, 32.80", inv.TaxesAmount.Amount, inv.TotalAmount.Amount)
+		}
+		// A fee without a display name shows its add-on's invoice name
+		// (app/models/fee.rb:172).
+		var names []string
+		for _, fee := range inv.Fees {
+			names = append(names, fee.InvoiceDisplayName)
+		}
+		if want := []string{"Invoice item #1", second.InvoiceName()}; !slices.Equal(names, want) {
+			t.Errorf("fee names got = %q, want = %q", names, want)
 		}
 	})
 	tests := []struct {
