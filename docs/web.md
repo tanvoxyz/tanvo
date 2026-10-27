@@ -1,0 +1,88 @@
+# Tanvo Web Console
+
+> English | [简体中文](web.zh-CN.md)
+
+The design of `apps/web`, the administration console (phase 6 of the [Roadmap](roadmap.md)), and of the libraries it is built from: `libs/design` (tokens, icons, brand, strings), `libs/ui` (React components) and the TypeScript package of `libs/proto`.
+
+## 1. Scope
+
+The console covers every page of lago's front end at release v1.55.0 except the staff administration pages and the legacy analytics, on Tanvo's own API and design. It talks to the server only through the Connect API that public clients use ([Architecture §4](architecture.md#4-contracts-and-api-libsproto-appsserver)); there is no private console API. The pages and their status are listed in [Parity](parity.md).
+
+## 2. Technology
+
+| Concern | Choice |
+| :--- | :--- |
+| Framework | TanStack Start (server rendering, server routes) with TanStack Router (typed file routes, search params) |
+| Data | TanStack Query through `@connectrpc/connect-query`, on `@connectrpc/connect-web` and protobuf-es (`@tanvo/proto`) |
+| Forms and tables | TanStack Form; TanStack Table and Virtual |
+| Components | Base UI primitives styled with Tailwind CSS v4, in `libs/ui` |
+| Charts | SVG charts of `libs/ui` (no chart library) |
+| Documentation | Fumadocs under `/docs` |
+| Server | srvx on Node (`server.mjs`), or Cloudflare Workers |
+| Quality | Biome (format and lint), TypeScript, Vitest, Playwright |
+
+## 3. Structure
+
+```text
+libs/design/      tokens/ (DTCG JSON), icons/, brand/, strings/<locale>/<area>.json,
+                  build/ → gen/ts (tokens.css, theme.css, icons.ts, strings.ts)
+libs/ui/          src/ components, gallery/ (the component gallery), tests
+libs/proto/       gen/ts: protobuf-es messages and service descriptors
+apps/web/src/
+  routes/         file routes: _auth/ (sign-in, sign-up, invitations, password),
+                  o/$org/ (the console of an organization), api/connect.$ (the proxy)
+  components/     shell, navigation, form kit, page layouts, search, links
+  lib/            transport, loaders, lists, query client, preferences, server/ (session, proxy, config)
+```
+
+`libs/ui` knows nothing of the API: it takes values and callbacks. Everything that calls the API lives in `apps/web`.
+
+## 4. Design System
+
+* **Tokens** (`libs/design/tokens`) are DTCG JSON: a palette of cool grays, jade (the accent) and the status and chart hues; semantic colors for the light and dark themes; typography, spacing, radius, elevation, layout and motion. The build emits CSS variables (`--tanvo-*`) and a Tailwind theme that maps them to utilities (`bg-surface`, `text-fg-muted`, `text-title-2`).
+* **Themes** follow the system unless the member picks light or dark (`data-theme` on `<html>`); dark colors are their own steps of the palette, not inversions. Two densities change row and control heights.
+* **Components** are specified in [libs/design/components.md](../libs/design/components.md) and implemented in `libs/ui`; the gallery shows each in every state, locale and theme.
+* **Icons** are Phosphor icons chosen by name in `libs/design/icons/icons.json`, emitted as one typed set.
+* **Charts** use a categorical order validated for color-vision deficiencies in both themes; payment states use the status colors.
+
+## 5. Data
+
+* **Session proxy.** The browser never holds the session token. It calls `/api/connect/<service>/<method>` on the console's origin; the console server forwards the call to the API server (`TANVO_API_URL`) with the token from the `tanvo_session` cookie (httpOnly, Secure over HTTPS, SameSite Lax). The RPCs that open a session (sign-up, password sign-in, OIDC sign-in, accepting an invitation, resetting a password) have their token moved from the response into the cookie; SignOut clears it.
+* **Organization.** Every page under `/o/$org` sends the organization in `X-Tanvo-Organization`. The organization layout loads the member and their permissions once; pages hide actions the member's role does not grant, and the server enforces them regardless.
+* **Server rendering.** Each request has its own query client; route loaders fetch what the page needs (`ensure`) with a transport that calls the API directly from the console server, and the browser hydrates the same cache, keyed by organization, so the first paint has data and no request repeats. Pages read the cache with `useSuspenseQuery`.
+* **Lists** page with the AIP fields `page_size`, `page_token` and `next_page_token`; search and filters live in the URL so that a list can be shared and restored.
+* **Writes** are mutations followed by invalidation. Updates send an `update_mask` of the changed fields only. Server validation errors (field violations) are shown on their fields, translated by reason; other errors become toasts.
+* **Presence.** Proto fields have explicit presence: the console leaves empty optional values unset rather than sending empty strings.
+
+## 6. Routes and URLs
+
+| Path | Content |
+| :--- | :--- |
+| `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password/$token`, `/invitation/$token`, `/auth/$provider/callback` | Authentication |
+| `/` | Redirects to the member's first organization |
+| `/o/$org/…` | The console of an organization: dashboard, customers, subscriptions, invoices, payments, credit notes, quotes, contracts, catalog, analytics, developers, settings |
+| `/api/connect/*` | The Connect proxy |
+| `/docs/$locale/…` | The documentation |
+
+Console URLs carry no locale: the language is the member's preference, so a link works for every member. Documentation URLs do carry one, so that each language is indexed.
+
+## 7. Languages
+
+The console speaks English, Simplified Chinese and Traditional Chinese. Strings live in `libs/design/strings/<locale>/<area>.json`, one file per area of the console; English entries carry a description for translators. Messages use `{name}` arguments and ICU plurals with the CLDR categories; the build checks that every locale has every key with the same arguments. The member's locale, theme and density are cookies, so the server renders the page in them; the locale defaults to the browser's languages. Amounts, dates and numbers are formatted with `Intl` in the member's locale; a customer's documents use the customer's document locale, which the console only chooses.
+
+## 8. Deployment
+
+The same build runs as a Node server or a Cloudflare Worker (`TANVO_WEB_TARGET=cloudflare`).
+
+| Variable | Default | Meaning |
+| :--- | :--- | :--- |
+| `TANVO_API_URL` | `http://localhost:8080` | Origin of the API server the console calls |
+| `PORT`, `HOST` | `3000`, all interfaces | Listening address (Node) |
+| `TANVO_WEB_TRUST_PROXY` | | `true`, `loopback` or a list of proxy addresses whose forwarded headers are trusted (Node) |
+| `TANVO_WEB_INSECURE_COOKIES` | | `1` drops the Secure flag even over HTTPS, for local setups behind a TLS-terminating proxy |
+
+On Node, `server.mjs` serves the hashed assets with a year-long immutable cache and everything else through the TanStack Start handler. On Workers, `wrangler.jsonc` sets `TANVO_API_URL` per environment.
+
+## 9. Quality
+
+`pnpm nx run-many -t lint test` runs Biome and TypeScript over `apps/web` and `libs/ui`, and the Vitest suites of `libs/ui` (message formatting, chart scales, components in jsdom). Pages are checked in a browser against a local server, in both themes and at phone width.
