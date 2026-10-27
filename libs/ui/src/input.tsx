@@ -1,4 +1,5 @@
 // Text inputs and text areas.
+import { Field as BaseField } from "@base-ui/react/field";
 import { Input as BaseInput } from "@base-ui/react/input";
 import { type ComponentProps, forwardRef, type ReactNode } from "react";
 import { cx } from "./cx.tsx";
@@ -55,17 +56,22 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   );
 });
 
-/** A multi-line text input. */
+/** A multi-line text input; inside a Field it takes the field's label and errors. */
 export const Textarea = forwardRef<HTMLTextAreaElement, ComponentProps<"textarea">>(function Textarea(
   { className, rows = 3, ...props },
   ref,
 ) {
+  // As a field's control, so that the field's label and errors name and describe it.
   return (
-    <textarea
-      ref={ref}
-      rows={rows}
-      className={cx(controlClass, "px-3 py-2 focus:outline-none", className)}
-      {...props}
+    <BaseField.Control
+      render={
+        <textarea
+          ref={ref}
+          rows={rows}
+          className={cx(controlClass, "px-3 py-2 focus:outline-none", className)}
+          {...props}
+        />
+      }
     />
   );
 });

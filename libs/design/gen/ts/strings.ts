@@ -297,6 +297,7 @@ export type MessageKey =
   | 'common.empty'
   | 'common.noResults'
   | 'common.noResultsHint'
+  | 'common.showOptions'
   | 'common.errorTitle'
   | 'common.errorHint'
   | 'common.notFound'

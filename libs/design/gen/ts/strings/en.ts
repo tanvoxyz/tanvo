@@ -287,6 +287,7 @@ export const messages: Messages = {
   "common.empty": "Nothing here yet",
   "common.noResults": "No results",
   "common.noResultsHint": "Try another search or clear the filters.",
+  "common.showOptions": "Show options",
   "common.errorTitle": "Something went wrong",
   "common.errorHint": "The request failed. Try again, and contact support if it keeps failing.",
   "common.notFound": "Page not found",

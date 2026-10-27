@@ -39,6 +39,7 @@
   "common.empty": "這裡還沒有內容",
   "common.noResults": "沒有結果",
   "common.noResultsHint": "換個關鍵字，或清除篩選條件。",
+  "common.showOptions": "顯示選項",
   "common.errorTitle": "發生錯誤",
   "common.errorHint": "請求失敗。請重試；若持續失敗，請聯絡支援。",
   "common.notFound": "找不到頁面",

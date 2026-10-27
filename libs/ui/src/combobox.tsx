@@ -62,7 +62,10 @@ export function Combobox({
           className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-fg-subtle"
         />
         {loading && <Spinner size={14} className="text-fg-subtle" />}
-        <BaseCombobox.Trigger className="flex size-7 items-center justify-center rounded-sm text-fg-subtle hover:bg-fill">
+        <BaseCombobox.Trigger
+          aria-label={t("common.showOptions")}
+          className="flex size-7 items-center justify-center rounded-sm text-fg-subtle hover:bg-fill"
+        >
           <Icon name="chevronUpDown" size={14} />
         </BaseCombobox.Trigger>
       </BaseCombobox.InputGroup>

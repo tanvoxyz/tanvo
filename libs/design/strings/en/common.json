@@ -39,6 +39,7 @@
   "common.empty": {"message": "Nothing here yet", "description": "Title of an empty list."},
   "common.noResults": {"message": "No results", "description": "Title of a list whose filters or search match nothing."},
   "common.noResultsHint": {"message": "Try another search or clear the filters.", "description": "Hint under No results."},
+  "common.showOptions": {"message": "Show options", "description": "Accessible name of the button that opens the list of a searchable select."},
   "common.errorTitle": {"message": "Something went wrong", "description": "Title of an unexpected error."},
   "common.errorHint": {"message": "The request failed. Try again, and contact support if it keeps failing.", "description": "Description of an unexpected error."},
   "common.notFound": {"message": "Page not found", "description": "Title of the page shown for an unknown address."},
