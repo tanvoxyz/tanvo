@@ -1,0 +1,6 @@
+dist/
+.wrangler/
+.source/
+.tanstack/
+test-results/
+playwright-report/

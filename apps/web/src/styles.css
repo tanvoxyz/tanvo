@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "@tanvo/ui/styles.css";
+
+@source "../../../libs/ui/src";
+@source ".";
