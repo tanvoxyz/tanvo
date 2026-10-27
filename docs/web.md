@@ -52,6 +52,7 @@ apps/web/src/
 * **Server rendering.** Each request has its own query client; route loaders fetch what the page needs (`ensure`) with a transport that calls the API directly from the console server, and the browser hydrates the same cache, keyed by organization, so the first paint has data and no request repeats. Pages read the cache with `useSuspenseQuery`.
 * **Lists** page with the AIP fields `page_size`, `page_token` and `next_page_token`; search and filters live in the URL so that a list can be shared and restored.
 * **Writes** are mutations followed by invalidation. Updates send an `update_mask` of the changed fields only. Server validation errors (field violations) are shown on their fields, translated by reason; other errors become toasts.
+* **Customer portal.** The portal's pages send the token of their link in `X-Tanvo-Portal-Token`; the proxy forwards it as the credential of `CustomerPortalService` calls only. An expired link shows its own page rather than the sign-in page.
 * **Presence.** Proto fields have explicit presence: the console leaves empty optional values unset rather than sending empty strings.
 
 ## 6. Routes and URLs
@@ -61,6 +62,7 @@ apps/web/src/
 | `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password/$token`, `/invitation/$token`, `/auth/$provider/callback` | Authentication |
 | `/` | Redirects to the member's first organization |
 | `/o/$org/…` | The console of an organization: dashboard, customers, subscriptions, invoices, payments, credit notes, quotes, contracts, catalog, analytics, developers, settings |
+| `/customer-portal/$token/…` | The customer portal, opened by a link from `CustomerService.GeneratePortalUrl` (valid 12 hours) |
 | `/api/connect/*` | The Connect proxy |
 | `/docs/$locale/…` | The documentation |
 
@@ -86,4 +88,4 @@ The container image is built from the repository root with `docker build -f apps
 
 ## 9. Quality
 
-`pnpm nx run-many -t lint test` runs Biome and TypeScript over `apps/web` and `libs/ui`, and the Vitest suites of `libs/ui` (message formatting, chart scales, components in jsdom). Pages are checked in a browser against a local server, in both themes and at phone width.
+`pnpm nx run-many -t lint test` runs Biome and TypeScript over `apps/web` and `libs/ui`, and the Vitest suites (message formatting, chart scales and components in jsdom in `libs/ui`; the console server's libraries in `apps/web`). `pnpm nx e2e web` builds the console, then runs Playwright requests against the built Node server, with no API server: the pages served without the API, the documentation in each language, the proxy when the API is unreachable (Connect `unavailable`, HTTP 503), the refusal of cross-site calls and the caching of assets. Pages are checked in a browser against a local server, in both themes and at phone width.

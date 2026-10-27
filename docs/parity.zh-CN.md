@@ -894,7 +894,7 @@ v1.55.0 中只有准入检查可达（`config/routes/shared_api.rb:174`）：路
 | 收入流（总收入、净收入、优惠券、各类费用、收入抵减与额度），按客户、按套餐 | Data API（`revenue_streams_service.rb`、`revenue_streams/`） | ee/analytics | 已完成 | `GetRevenueStreams`、`ListRevenueStreamsByCustomer`、`ListRevenueStreamsByPlan`（领域 §25.3），按总收入或净收入排序。发票级的抵减金额（优惠券、贷项通知单、赠送的预付额度、渐进计费抵扣）与已购预付额度按金额比例分摊到发票的各费用；贷项通知单与预付额度是发票上含税的金额，因此有税的发票上净收入会少计其税额部分。测试：ee/analytics `store` |
 | 预付额度（购买、赠送、消耗、作废；金额与数量） | Data API（`prepaid_credits_service.rb`） | ee/analytics | 已完成 | `GetPrepaidCredits`（领域 §25.4），取自已结算的钱包交易，按结算日计。测试：ee/analytics `store` |
 | 用量、已开票用量与聚合金额，按日、周或月 | Data API（`usages_service.rb`、`usages/`）、`app/controllers/api/v1/data_api/usages_controller.rb` | ee/analytics | 已完成 | `GetUsage`、`GetUsageAmounts` 与 `GetInvoicedUsage`（领域 §25.5）：用量取自每日用量增量（`exports_daily_usages`），已开票用量取自计费项费用，支持 lago 的 `billable_metric_code`、`grouped_by` 与过滤值。没有许可证时 lago 把用量限制为 30 天、按日（`usages_service.rb:25-38`）；Tanvo 没有许可证时不提供 Data API，有许可证时没有此限制。测试：ee/analytics `store` |
-| 嵌入式仪表盘（分析、收入确认） | `app/services/auth/superset_service.rb`、`app/graphql/resolvers/superset/`（`SUPERSET_URL`） | ee/analytics、apps/web | 计划中 | 由控制台基于 Data API 绘制图表（第 6 阶段），不嵌入 Superset；仪表盘的查询位于 Lago 私有的 Superset 中 |
+| 嵌入式仪表盘（分析、收入确认） | `app/services/auth/superset_service.rb`、`app/graphql/resolvers/superset/`（`SUPERSET_URL`） | ee/analytics、apps/web | 已完成 | 由控制台基于 Data API 绘制图表（§1.51），不嵌入 Superset；仪表盘的查询位于 Lago 私有的 Superset 中 |
 | 收入确认 | `revenue_recognition` 之后的 Superset 仪表盘 “Revenue Recognition”（前端 `src/pages/dashboards/RevenueRecognition.tsx`） | ee/analytics | 已完成 | `GetRevenueRecognition`（领域 §25.6）：按期间的已开票、已确认与递延净收入，每笔费用在其服务期内直线确认，没有服务期则在开票当天确认；由于 Lago 的查询不公开，定义由 Tanvo 制定。确认计划按费用存储在 `analytics` 模式中；一个周期的已确认与递延金额基于全部计划计算，复杂度为 O(周期数 × 费用数)。测试：ee/analytics `store` |
 
 ### 1.45 日志
@@ -919,7 +919,7 @@ v1.55.0 中只有准入检查可达（`config/routes/shared_api.rb:174`）：路
 | 门户中的订阅与当前用量 | `app/graphql/resolvers/customer_portal/subscription*_resolver.rb`、`customers/usage_resolver.rb`、`customers/projected_usage_resolver.rb` | libs/billing/subscriptions、apps/server | 已完成 | `ListPortalSubscriptions`（默认所有状态；`status`、`plan_code` 与 `currency` 过滤）、`GetPortalSubscription`、`GetPortalCurrentUsage`（不含税，按需包含预测）（与所有当前用量一样使用用量缓存） |
 | 门户中的钱包与钱包充值 | `app/graphql/resolvers/customer_portal/wallet*_resolver.rb`、`app/graphql/mutations/customer_portal/wallet_transactions/create.rb` | apps/server | 已完成 | `ListPortalWallets`（默认活跃，单个 `status` 值，按扣减顺序，分页令牌）、`GetPortalWallet`（余额、进行中余额、付费充值上下限）与 `TopUpPortalWallet`（仅付费额度；没有时不创建任何交易；其他客户的钱包在 `wallet_id` 上为 `wallet_not_found`） |
 | 门户中的逾期余额与发票回款 | `app/graphql/resolvers/customer_portal/analytics/` | libs/billing/analytics、libs/store、apps/server | 已完成 | `GetPortalOverdueBalance` 与 `GetPortalInvoiceCollection` 使用客户的币种，限定于该客户（发票回款查询新增客户过滤）；没有缓存 |
-| 门户用户界面 | Lago 前端 | apps/web | 计划中 | |
+| 门户用户界面 | Lago 前端（`front/src/pages/customerPortal/`） | apps/web | 已完成 | §1.51 |
 
 ### 1.47 文档、电子发票与邮件
 
@@ -1004,6 +1004,28 @@ Lago 的每个时钟任务都成为一个 River 周期任务，或一个在到�
 
 ---
 
+### 1.51 控制台
+
+Lago 前端（`front/src/pages/`）的管理控制台与客户门户，在 `apps/web` 中基于公开的 Connect API 重建（[Web](web.zh-CN.md)）。员工管理（`pages/admin/`）与旧版分析页（`OldAnalytics.tsx`）不移植（§2）。每个页面都支持英语、简体中文与繁体中文，亮色与暗色主题，以及手机宽度。
+
+| 功能 | Lago 源码 | Tanvo 模块 | 状态 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| 注册、登录（密码、Google、OIDC）、邀请、重置密码 | `pages/auth/`、`Invitation.tsx`、`InvitationInit.tsx` | apps/web | 已完成 | 会话令牌保存在控制台服务器设置的 httpOnly Cookie 中，从不进入浏览器存储（web §5） |
+| 首页与组织切换 | `pages/home/` | apps/web | 已完成 | |
+| 客户：列表、创建、编辑、概览、订阅、发票、付款、贷记单、用量、钱包、报价、合同、设置、逾期付款请求 | `CustomersList.tsx`、`CustomerDetails.tsx`、`pages/createCustomers/`、`CustomerRequestOverduePayment/`、`pages/wallet/` | apps/web | 已完成 | 偏差：其他资源的列表响应不带客户名称，因此显示客户名称的页面另行获取；日期以 UTC 日期输入 |
+| 订阅：列表、创建、编辑、变更套餐、概览、用量、发票、功能权益、用量告警 | `SubscriptionsPage.tsx`、`pages/subscriptions/`、`AlertForm.tsx`、`pages/alertForm/` | apps/web | 已完成 | 周期结束显示为其最后一刻（周期为半开区间）。缺口：`ListInvoices` 没有订阅过滤，因此订阅的发票是其客户的发票在页面上过滤所得 |
+| 发票：列表、一次性发票、详情（费用、抵扣、税）、重新生成、作废、付款、贷记单 | `InvoicesPage.tsx`、`CustomerInvoiceDetails.tsx`、`CreateInvoice.tsx`、`CustomerInvoiceRegenerate.tsx`、`CustomerInvoiceVoid.tsx`、`pages/invoiceDetails/` | apps/web | 已完成 | 费用显示服务器解析出的名称（`Fee.invoice_display_name`），与 PDF 一致 |
+| 付款：列表、手动付款、详情 | `PaymentsPage.tsx`、`CreatePayment.tsx`、`PaymentDetails.tsx` | apps/web | 已完成 | 手动付款的日期是日期，显示时不带时间 |
+| 贷记单：列表、创建、详情 | `CreditNotesPage.tsx`、`pages/createCreditNote/`、`pages/creditNoteDetails/` | apps/web | 已完成 | |
+| 产品目录：计费指标、套餐（收费项、固定收费、覆盖套餐、费率卡、承诺、阈值）、产品与费率卡、附加项、优惠券、功能 | `BillableMetric*.tsx`、`Plan*.tsx`、`CreatePlan.tsx`、`pages/catalog/`、`AddOn*.tsx`、`Coupon*.tsx`、`pages/features/` | apps/web | 已完成 | 表达式在浏览器中由与服务器相同的 WASM 模块校验（libs/expression）。缺口：计价单位不能删除；附加项没有活动日志 |
+| 报价、版本、订单表（签署）与订单（执行） | `pages/quotes/` | apps/web | 已完成 | 偏差：版本需显式保存，批准版本后进入其订单表；费率卡在侧边面板中打开。缺口：报价与订单表没有 PDF；`ListQuotes` 不支持搜索；订单表与订单不带报价编号，因此其页面另行获取；编辑器不能编辑收费覆盖与钱包规则 |
+| 合同及其费率卡 | `pages/contracts/` | apps/web | 已完成 | 缺口：合同不能按套餐过滤 |
+| 分析：收入、MRR、用量（按指标）、预付额度、发票、收入确认 | `AnalyticsV2.tsx`、`pages/analytics/`、`pages/dashboards/` | apps/web | 已完成 | 图表的数据经控制台服务器来自 Data API，服务器以成员的会话换取服务令牌（web §5）；没有分析服务时，页面退回核心 `AnalyticsService` 的报表，过滤条件较少，并予以说明。偏差：每个数字都与上一周期比较；逾期数字是最近一个月的余额；收入确认单独成为一个标签页。缺口：没有按客户的用量，也没有 `grouped_by` 分组 |
+| 开发者：API 密钥、Webhook（端点、投递、重试）、事件、API 日志与活动日志 | `pages/developers/` | apps/web | 已完成 | 缺口：Webhook 密钥不能轮换 |
+| 设置：组织、开票主体（开票、税、催收、邮件、版块）、税、发票设置与计价单位、催收活动、集成（含映射与条目）、身份验证（OIDC）、团队（成员、邀请、角色）、安全日志、用量归因 | `pages/settings/`、`CreateTax.tsx`、`pages/createTax/` | apps/web | 已完成 | 偏差：集成的 OAuth 回调按组织区分（`/o/$org/settings/integrations/callback`）。缺口：API 中组织名称只读；集成不显示连接状态；数据导出没有页面 |
+| 客户门户：概览（订阅、用量、钱包、发票、逾期余额）、按订阅的用量、钱包充值、客户信息 | `pages/customerPortal/` | apps/web | 已完成 | `/customer-portal/$token`；控制台服务器只以链接的令牌转发门户自己的服务。偏差：用量卡片显示用量金额；客户信息表单包含单据语言；已生成的发票可下载 XML；充值以额度输入。缺口：未付发票没有付款链接（没有返回它的 RPC）；订阅不显示套餐详情；没有历史用量 |
+| 带 API 参考的文档站点 | lago 的文档是独立站点 | apps/web | 已完成 | Tanvo 新增：`/docs/<lang>` 下的 Fumadocs，参考由 OpenAPI 文档生成 |
+
 ## 2. 已废弃且不移植
 
 Lago 自己标记为废弃、只为旧数据保留，或作为死代码保留的部分。Tanvo 没有 Lago 数据需要读取，因此这些都不移植。移植的测试用例若涉及它们，则列在 `skipped` 下并引用本节（[测试策略 §2](testing.zh-CN.md)）。
@@ -1026,6 +1048,8 @@ Lago 自己标记为废弃、只为旧数据保留，或作为死代码保留的
 | 开关 `wallet_traceability`、`x402_reservation_counter_disabled`、`fixed_charge_usage_delta_migration` | `app/models/organization.rb` | 未使用或只用于迁移的开关 |
 | 已触发告警的 `resolved` 与种子类型 | `app/models/usage_monitoring/triggered_alert.rb` | v1.55.0 中从未产生：已触发告警的 `kind`（`triggered`、`resolved`、`seeded`）、`in_alarm_thresholds` 和 `fully_resolved` 列存在，但没有任何代码写入已解决或种子告警，也不发送 `alert.resolved` |
 | 管理 REST 控制器（只限本地） | `app/controllers/admin/` | 由 `tanvo admin` 取代 |
+| 前端的员工管理页面 | `front/src/pages/admin/`（Lago 自己员工的组织、比较与审计日志页面） | 用于运营 Lago 的云服务，而非客户的计费；安装由 `tanvo admin` 管理 |
+| 旧版分析页 | `front/src/pages/OldAnalytics.tsx`，对未启用新版分析的组织代替 `AnalyticsV2.tsx` 显示 | 由 §1.51 的分析页取代，后者绘制相同的报表 |
 | `customers.vat_rate`、`billing_entities.vat_rate` | `db/structure.sql` | 由税取代 |
 | `billing_entities.archived_at`、不起作用的 `destroyBillingEntity` mutation | `app/models/billing_entity.rb`、`app/graphql/mutations/billing_entities/` | 未使用 |
 | GraphQL `providerCustomer` 与各提供者的 `*Customer` 字段；单数的 `provider_customer` 输入 | `app/graphql/types/customers/` | 由连接列表取代 |

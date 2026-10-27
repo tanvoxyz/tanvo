@@ -52,6 +52,7 @@ apps/web/src/
 * **服务端渲染。** 每个请求有自己的查询客户端；路由加载器以从控制台服务器直接调用 API 的传输获取页面所需数据（`ensure`），浏览器对同一缓存（按组织分键）进行水合，因此首次绘制即有数据，且不会重复请求。页面通过 `useSuspenseQuery` 读取缓存。
 * **列表**使用 AIP 字段 `page_size`、`page_token` 与 `next_page_token` 分页；搜索与筛选保存在 URL 中，以便列表可以分享与恢复。
 * **写入**是变更后接失效刷新。更新只发送已更改字段的 `update_mask`。服务器校验错误（字段违规）显示在对应字段上，并按原因翻译；其他错误变为提示消息。
+* **客户门户。** 门户页面在 `X-Tanvo-Portal-Token` 中发送其链接的令牌；代理只把它作为 `CustomerPortalService` 调用的凭据转发。链接过期时显示专门的页面，而不是登录页。
 * **存在性。** Proto 字段具有显式存在性：控制台把空的可选值保持为未设置，而不是发送空字符串。
 
 ## 6. 路由与 URL
@@ -61,6 +62,7 @@ apps/web/src/
 | `/sign-in`、`/sign-up`、`/forgot-password`、`/reset-password/$token`、`/invitation/$token`、`/auth/$provider/callback` | 身份验证 |
 | `/` | 重定向到成员的第一个组织 |
 | `/o/$org/…` | 某个组织的控制台：仪表盘、客户、订阅、发票、付款、贷记单、报价、合同、产品目录、分析、开发者、设置 |
+| `/customer-portal/$token/…` | 客户门户，由 `CustomerService.GeneratePortalUrl` 生成的链接打开（12 小时内有效） |
 | `/api/connect/*` | Connect 代理 |
 | `/docs/$locale/…` | 文档 |
 
@@ -86,4 +88,4 @@ apps/web/src/
 
 ## 9. 质量
 
-`pnpm nx run-many -t lint test` 对 `apps/web` 与 `libs/ui` 运行 Biome 与 TypeScript，以及 `libs/ui` 的 Vitest 测试集（消息格式化、图表刻度、jsdom 中的组件）。页面在本地服务器上于浏览器中检查，覆盖两种主题与手机宽度。
+`pnpm nx run-many -t lint test` 对 `apps/web` 与 `libs/ui` 运行 Biome 与 TypeScript，以及 Vitest 测试集（`libs/ui` 的消息格式化、图表刻度与 jsdom 中的组件；`apps/web` 的控制台服务器库）。`pnpm nx e2e web` 先构建，再以 Playwright 对构建出的 Node 服务器发起请求，无需 API 服务器：无 API 时提供的页面、各语言的文档、API 不可达时的代理（Connect `unavailable`，HTTP 503）、跨站调用的拒绝以及静态资源的缓存。页面在本地服务器上于浏览器中检查，覆盖两种主题与手机宽度。
