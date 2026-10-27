@@ -9,6 +9,7 @@ import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { apiUrl } from "./server/config.ts";
 import { readCookie, sessionCookie } from "./server/session.ts";
+import { fetchUpstream } from "./server/upstream.ts";
 
 /** The header naming the organization a session acts in. */
 export const organizationHeader = "X-Tanvo-Organization";
@@ -22,7 +23,8 @@ function withOrganization(organizationId: string | undefined): Interceptor {
 
 // Cloudflare Workers rejects redirect: "error", which connect-web sets; the
 // API never redirects, and a redirect it sent would fail as a bad response.
-const serverFetch: typeof fetch = (input, init) => fetch(input, { ...init, redirect: "manual" });
+// An unreachable API server is an "unavailable" error.
+const serverFetch: typeof fetch = (input, init) => fetchUpstream(input, { ...init, redirect: "manual" });
 
 const serverTransport = (organizationId?: string): Transport => {
   const request = getRequest();

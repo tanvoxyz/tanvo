@@ -14,6 +14,7 @@ import {
 } from "@tanvo/proto/tanvo/access/v1/auth_pb";
 import { apiUrl } from "./config.ts";
 import { clearCookieHeader, cookieHeader, readCookie, sessionCookie } from "./session.ts";
+import { fetchUpstream } from "./upstream.ts";
 
 /** The path the browser calls the API on. */
 export const connectPrefix = "/api/connect/";
@@ -86,7 +87,7 @@ export async function proxyConnect(
 
   const url = new URL(request.url);
   const target = `${opts.base ?? apiUrl()}/${procedure}${url.search}`;
-  const upstream = await fetch(target, {
+  const upstream = await fetchUpstream(target, {
     method: request.method,
     headers,
     body: request.method === "POST" ? request.body : undefined,

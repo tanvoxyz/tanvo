@@ -7,6 +7,7 @@ import { DataApiService } from "@tanvo/proto/tanvo/dataapi/v1/data_api_pb";
 import { analyticsUrl, apiUrl } from "./config.ts";
 import { proxyConnect } from "./proxy.ts";
 import { readCookie, sessionCookie } from "./session.ts";
+import { fetchUpstream } from "./upstream.ts";
 
 /** Whether procedure is a method of the Data API. */
 export function isDataApi(procedure: string): boolean {
@@ -48,7 +49,7 @@ async function mint(
   session: string,
   org: string,
 ): Promise<{ token: string; expires: number } | Response> {
-  const res = await fetch(`${apiUrl()}/${procedure}`, {
+  const res = await fetchUpstream(`${apiUrl()}/${procedure}`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
