@@ -61,6 +61,13 @@
     "wrangler": "4.153.0"
   },
   "nx": {
-    "name": "web"
+    "name": "web",
+    "targets": {
+      "e2e": {
+        "dependsOn": [
+          "build"
+        ]
+      }
+    }
   }
 }

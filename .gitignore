@@ -23,3 +23,5 @@ coverage/
 !.vscode/extensions.json
 
 .env.local
+test-results/
+playwright-report/

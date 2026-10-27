@@ -118,7 +118,7 @@ Generated files are committed and never edited by hand; CI fails when they are s
 `.github/workflows/ci.yml` runs on pull requests and on `main`:
 
 1. Set up mise (pinned tools) and the Go, pnpm and Cargo caches.
-2. `pnpm nx affected -t buf-lint lint tidy-check build test migrate-check migrate-lint sqlc-check` (`run-many` on `main` and when the CI or the toolchain changed). `store:migrate-check` fails when `libs/store/schema/` has a change without its migration, `store:sqlc-check` (`sqlc diff`) when `libs/store/internal/db/` is stale, and `store:migrate-lint` on an unsafe new migration (§4.1).
+2. `pnpm nx affected -t buf-lint lint tidy-check build test e2e test-replicated migrate-check migrate-lint sqlc-check` (`run-many` on `main` and when the CI or the toolchain changed). `store:migrate-check` fails when `libs/store/schema/` has a change without its migration, `store:sqlc-check` (`sqlc diff`) when `libs/store/internal/db/` is stale, and `store:migrate-lint` on an unsafe new migration (§4.1).
 3. Regenerate (`generate` targets such as `proto:generate`, and `expression:wasm`) and fail on `git diff`.
 4. Integration tests with PostgreSQL, ClickHouse and Redpanda containers (Linux runners).
 

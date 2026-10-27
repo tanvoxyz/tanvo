@@ -118,7 +118,7 @@ pnpm nx graph                                       # 依赖图
 `.github/workflows/ci.yml` 在 PR 和 `main` 上运行：
 
 1. 配置 mise（锁定版本的工具）以及 Go、pnpm 与 Cargo 的缓存。
-2. `pnpm nx affected -t buf-lint lint tidy-check build test migrate-check migrate-lint sqlc-check`（在 `main` 上以及 CI 或工具链变更时为 `run-many`）。`libs/store/schema/` 有变更却缺少对应迁移时 `store:migrate-check` 失败，`libs/store/internal/db/` 过时时 `store:sqlc-check`（`sqlc diff`）失败，新迁移不安全时 `store:migrate-lint` 失败（§4.1）。
+2. `pnpm nx affected -t buf-lint lint tidy-check build test e2e test-replicated migrate-check migrate-lint sqlc-check`（在 `main` 上以及 CI 或工具链变更时为 `run-many`）。`libs/store/schema/` 有变更却缺少对应迁移时 `store:migrate-check` 失败，`libs/store/internal/db/` 过时时 `store:sqlc-check`（`sqlc diff`）失败，新迁移不安全时 `store:migrate-lint` 失败（§4.1）。
 3. 重新生成（`proto:generate` 等 `generate` target，以及 `expression:wasm`），`git diff` 有差异即失败。
 4. 使用 PostgreSQL、ClickHouse 与 Redpanda 容器的集成测试（Linux runner）。
 
