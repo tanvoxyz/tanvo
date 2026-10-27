@@ -198,15 +198,15 @@
       "$description": "Color of the chart series 2."
     },
     "chart3": {
-      "$value": "{palette.violet.500}",
+      "$value": "{palette.amber.500}",
       "$description": "Color of the chart series 3."
     },
     "chart4": {
-      "$value": "{palette.amber.500}",
+      "$value": "{palette.violet.500}",
       "$description": "Color of the chart series 4."
     },
     "chart5": {
-      "$value": "{palette.red.400}",
+      "$value": "{palette.red.500}",
       "$description": "Color of the chart series 5."
     },
     "chart6": {

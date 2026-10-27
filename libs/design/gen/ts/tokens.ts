@@ -44,9 +44,9 @@ export const themes = {
     "violetSubtle": "#F5F3FF",
     "chart1": "#12A882",
     "chart2": "#3A71EE",
-    "chart3": "#7C5FEC",
-    "chart4": "#E08E0B",
-    "chart5": "#F27171",
+    "chart3": "#E08E0B",
+    "chart4": "#7C5FEC",
+    "chart5": "#E14646",
     "chart6": "#858E98"
   },
   "dark": {
@@ -90,11 +90,11 @@ export const themes = {
     "violet": "#9C86F5",
     "violetFg": "#BCAEFA",
     "violetSubtle": "rgb(156 134 245 / 0.14)",
-    "chart1": "#33C79E",
-    "chart2": "#5F92F7",
-    "chart3": "#9C86F5",
-    "chart4": "#F8AE2E",
-    "chart5": "#F27171",
+    "chart1": "#12A882",
+    "chart2": "#3A71EE",
+    "chart3": "#B86D06",
+    "chart4": "#7C5FEC",
+    "chart5": "#E14646",
     "chart6": "#858E98"
   }
 } as const;

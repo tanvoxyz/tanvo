@@ -47,9 +47,9 @@
   --tanvo-color-violet-subtle: #F5F3FF;
   --tanvo-color-chart-1: #12A882;
   --tanvo-color-chart-2: #3A71EE;
-  --tanvo-color-chart-3: #7C5FEC;
-  --tanvo-color-chart-4: #E08E0B;
-  --tanvo-color-chart-5: #F27171;
+  --tanvo-color-chart-3: #E08E0B;
+  --tanvo-color-chart-4: #7C5FEC;
+  --tanvo-color-chart-5: #E14646;
   --tanvo-color-chart-6: #858E98;
   --tanvo-type-display-size: 30px;
   --tanvo-type-display-line-height: 36px;
@@ -164,11 +164,11 @@
     --tanvo-color-violet: #9C86F5;
     --tanvo-color-violet-fg: #BCAEFA;
     --tanvo-color-violet-subtle: rgb(156 134 245 / 0.14);
-    --tanvo-color-chart-1: #33C79E;
-    --tanvo-color-chart-2: #5F92F7;
-    --tanvo-color-chart-3: #9C86F5;
-    --tanvo-color-chart-4: #F8AE2E;
-    --tanvo-color-chart-5: #F27171;
+    --tanvo-color-chart-1: #12A882;
+    --tanvo-color-chart-2: #3A71EE;
+    --tanvo-color-chart-3: #B86D06;
+    --tanvo-color-chart-4: #7C5FEC;
+    --tanvo-color-chart-5: #E14646;
     --tanvo-color-chart-6: #858E98;
   }
 }
@@ -219,10 +219,10 @@
   --tanvo-color-violet: #9C86F5;
   --tanvo-color-violet-fg: #BCAEFA;
   --tanvo-color-violet-subtle: rgb(156 134 245 / 0.14);
-  --tanvo-color-chart-1: #33C79E;
-  --tanvo-color-chart-2: #5F92F7;
-  --tanvo-color-chart-3: #9C86F5;
-  --tanvo-color-chart-4: #F8AE2E;
-  --tanvo-color-chart-5: #F27171;
+  --tanvo-color-chart-1: #12A882;
+  --tanvo-color-chart-2: #3A71EE;
+  --tanvo-color-chart-3: #B86D06;
+  --tanvo-color-chart-4: #7C5FEC;
+  --tanvo-color-chart-5: #E14646;
   --tanvo-color-chart-6: #858E98;
 }

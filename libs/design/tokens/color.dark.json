@@ -244,23 +244,23 @@
       "$description": "Tinted background of violet badges and banners."
     },
     "chart1": {
-      "$value": "{palette.jade.400}",
+      "$value": "{palette.jade.500}",
       "$description": "Color of the chart series 1."
     },
     "chart2": {
-      "$value": "{palette.blue.400}",
+      "$value": "{palette.blue.500}",
       "$description": "Color of the chart series 2."
     },
     "chart3": {
-      "$value": "{palette.violet.400}",
+      "$value": "{palette.amber.600}",
       "$description": "Color of the chart series 3."
     },
     "chart4": {
-      "$value": "{palette.amber.400}",
+      "$value": "{palette.violet.500}",
       "$description": "Color of the chart series 4."
     },
     "chart5": {
-      "$value": "{palette.red.400}",
+      "$value": "{palette.red.500}",
       "$description": "Color of the chart series 5."
     },
     "chart6": {
