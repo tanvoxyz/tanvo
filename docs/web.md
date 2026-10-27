@@ -82,7 +82,7 @@ The same build runs as a Node server or a Cloudflare Worker (`TANVO_WEB_TARGET=c
 | `TANVO_WEB_TRUST_PROXY` | | `true`, `loopback` or a list of proxy addresses whose forwarded headers are trusted (Node) |
 | `TANVO_WEB_INSECURE_COOKIES` | | `1` drops the Secure flag even over HTTPS, for local setups behind a TLS-terminating proxy |
 
-On Node, `server.mjs` serves the hashed assets with a year-long immutable cache and everything else through the TanStack Start handler. On Workers, `wrangler.jsonc` sets `TANVO_API_URL` per environment.
+The container image is built from the repository root with `docker build -f apps/web/Dockerfile .` (the `NODE` build argument picks the Node base image) and runs `server.mjs` as an unprivileged user on port 3000. On Node, `server.mjs` serves the hashed assets with a year-long immutable cache and everything else through the TanStack Start handler. On Workers, `wrangler.jsonc` sets `TANVO_API_URL` per environment.
 
 ## 9. Quality
 

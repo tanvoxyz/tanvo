@@ -82,7 +82,7 @@ apps/web/src/
 | `TANVO_WEB_TRUST_PROXY` | | `true`、`loopback` 或一组代理地址，信任其转发头（Node） |
 | `TANVO_WEB_INSECURE_COOKIES` | | `1` 表示即使在 HTTPS 下也去掉 Secure 标志，用于位于终止 TLS 的代理之后的本地环境 |
 
-在 Node 上，`server.mjs` 以一年期的 immutable 缓存提供带哈希的静态资源，其余请求交给 TanStack Start 处理器。在 Workers 上，`wrangler.jsonc` 按环境设置 `TANVO_API_URL`。
+容器镜像在仓库根目录以 `docker build -f apps/web/Dockerfile .` 构建（构建参数 `NODE` 选择 Node 基础镜像），以非特权用户在 3000 端口运行 `server.mjs`。在 Node 上，`server.mjs` 以一年期的 immutable 缓存提供带哈希的静态资源，其余请求交给 TanStack Start 处理器。在 Workers 上，`wrangler.jsonc` 按环境设置 `TANVO_API_URL`。
 
 ## 9. 质量
 
