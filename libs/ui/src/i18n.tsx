@@ -107,6 +107,16 @@ export function I18nProvider({ value, children }: { value: I18n; children: React
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
+/**
+ * Shows the dates of children in timeZone, such as a customer's, rather
+ * than the surrounding one; an empty timeZone keeps the surrounding one.
+ */
+export function InTimeZone({ timeZone, children }: { timeZone: string | undefined; children: ReactNode }) {
+  const outer = useI18n();
+  const value = useMemo(() => (timeZone ? { ...outer, timeZone } : outer), [outer, timeZone]);
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
 /** The current locale, its messages and time zone. */
 export function useI18n(): I18n {
   const v = useContext(I18nContext);
