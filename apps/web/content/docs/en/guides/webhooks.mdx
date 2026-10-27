@@ -1,0 +1,154 @@
+---
+title: Webhooks
+description: Receive billing events at your endpoint, verify their signatures and handle retries.
+---
+
+Tanvo posts a JSON message to your endpoints when something happens: an invoice is finalized, a subscription starts, a payment fails. Messages are signed following the [Standard Webhooks](https://www.standardwebhooks.com) specification.
+
+## Add an endpoint
+
+```bash
+curl -X POST http://localhost:8080/v1/webhook_endpoints \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://example.com/tanvo/webhooks",
+    "name": "Billing",
+    "event_types": ["invoice.created", "subscription.terminated"]
+  }'
+```
+
+Leave `event_types` out to receive every type; `GET /v1/webhook_event_types` lists them. The response's `webhook_endpoint.secret` (`whsec_…`) is shown only once: store it to verify messages. An organization has at most 10 endpoints. In the console, endpoints are under **Developers → Webhooks**.
+
+<Callout type="info">
+Endpoints must use HTTPS on a public address. A self-hosted server with `TANVO_WEBHOOKS_ALLOW_PRIVATE=true` also delivers to private addresses and plain HTTP.
+</Callout>
+
+## The message
+
+Each delivery is a `POST` with `Content-Type: application/json`:
+
+```json
+{
+  "type": "invoice.created",
+  "timestamp": "2026-11-01T00:00:12Z",
+  "organization_id": "0f8e5c1a-…",
+  "object_type": "invoice",
+  "data": { "id": "…", "number": "ACM-001-004", "status": "INVOICE_STATUS_FINALIZED" }
+}
+```
+
+`data` is the object in the same form as the API returns it.
+
+## Verify the signature
+
+Three headers come with each delivery:
+
+| Header | Content |
+| :--- | :--- |
+| `webhook-id` | The message ID, the same on every attempt |
+| `webhook-timestamp` | The attempt time, in Unix seconds |
+| `webhook-signature` | One or more space-separated `v1,<base64 signature>` |
+
+The signature is the HMAC-SHA256 of `{webhook-id}.{webhook-timestamp}.{body}`, keyed by the secret without its `whsec_` prefix, base64-decoded. Compute it over the raw body, before any JSON parsing, and reject timestamps more than 5 minutes away from your clock.
+
+<Tabs items={["Node.js", "Go"]}>
+
+<Tab value="Node.js">
+
+```js
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+export function verify(secret, headers, rawBody) {
+  const id = headers["webhook-id"];
+  const ts = headers["webhook-timestamp"];
+  const sigs = headers["webhook-signature"];
+  if (!id || !ts || !sigs) return false;
+  if (Math.abs(Date.now() / 1000 - Number(ts)) > 300) return false;
+
+  const key = Buffer.from(secret.replace(/^whsec_/, ""), "base64");
+  const expected = createHmac("sha256", key).update(`${id}.${ts}.`).update(rawBody).digest();
+
+  return sigs.split(" ").some((s) => {
+    const [version, value] = s.split(",");
+    if (version !== "v1" || !value) return false;
+    const given = Buffer.from(value, "base64");
+    return given.length === expected.length && timingSafeEqual(given, expected);
+  });
+}
+```
+
+</Tab>
+
+<Tab value="Go">
+
+```go
+func verify(secret string, h http.Header, body []byte) bool {
+	id, ts, sigs := h.Get("webhook-id"), h.Get("webhook-timestamp"), h.Get("webhook-signature")
+	sec, err := strconv.ParseInt(ts, 10, 64)
+	if id == "" || sigs == "" || err != nil {
+		return false
+	}
+	if d := time.Since(time.Unix(sec, 0)); d > 5*time.Minute || d < -5*time.Minute {
+		return false
+	}
+	key, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(secret, "whsec_"))
+	if err != nil {
+		return false
+	}
+	mac := hmac.New(sha256.New, key)
+	fmt.Fprintf(mac, "%s.%s.", id, ts)
+	mac.Write(body)
+	expected := mac.Sum(nil)
+	for _, s := range strings.Fields(sigs) {
+		version, value, ok := strings.Cut(s, ",")
+		if !ok || version != "v1" {
+			continue
+		}
+		if given, err := base64.StdEncoding.DecodeString(value); err == nil && hmac.Equal(given, expected) {
+			return true
+		}
+	}
+	return false
+}
+```
+
+</Tab>
+
+</Tabs>
+
+Any Standard Webhooks library verifies these messages too.
+
+## Respond and retry
+
+Answer with `200`, `201`, `202` or `204` quickly, and do the work afterwards. Any other answer, or no answer within the timeout, fails the attempt. Tanvo makes up to three attempts with exponential backoff.
+
+A message can arrive more than once, so deduplicate on `webhook-id`. Messages can also arrive out of order: compare the object's state, not the arrival order.
+
+The deliveries of an endpoint, with their status and the response received, are kept for 90 days:
+
+```bash
+curl http://localhost:8080/v1/webhook_endpoints/$ENDPOINT_ID/deliveries \
+  -H "Authorization: Bearer $TANVO_API_KEY"
+
+curl -X POST http://localhost:8080/v1/webhook_endpoints/$ENDPOINT_ID/deliveries/$DELIVERY_ID:retry \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" -d '{}'
+```
+
+## Event types
+
+| Group | Types |
+| :--- | :--- |
+| Customers | `customer.created`, `customer.updated`, `customer.vies_check`, `customer.checkout_url_generated`, `customer.payment_provider_created`, `customer.payment_provider_error`, … |
+| Subscriptions | `subscription.started`, `subscription.incomplete`, `subscription.updated`, `subscription.trial_ended`, `subscription.termination_alert`, `subscription.terminated`, `subscription.canceled`, `subscription.usage_threshold_reached` |
+| Events | `events.errors` |
+| Invoices | `invoice.drafted`, `invoice.created`, `invoice.generated`, `invoice.one_off_created`, `invoice.paid_credit_added`, `invoice.voided`, `invoice.payment_status_updated`, `invoice.payment_overdue`, `invoice.payment_failure`, … |
+| Credit notes | `credit_note.created`, `credit_note.generated`, `credit_note.refund_failure` |
+| Payments | `payment.succeeded`, `payment.requires_action`, `payment_receipt.created`, `payment_provider.error`, … |
+| Wallets | `wallet.created`, `wallet.updated`, `wallet.terminated`, `wallet.depleted_ongoing_balance`, `wallet_transaction.created`, `wallet_transaction.updated`, `wallet_transaction.payment_failure` |
+| Catalog | `billable_metric.*`, `plan.*`, `feature.*` (`created`, `updated`, `deleted`) |
+| Quotes and orders | `quote.created`, `quote.approved`, `order_form.signed`, `order.executed`, … |
+| Other | `alert.triggered`, `fee.created`, `dunning_campaign.finished`, `integration.provider_error` |
+
+`invoice.created` is sent when an invoice is finalized; `invoice.generated` follows once its PDF is ready.

@@ -1,0 +1,89 @@
+---
+title: Customers and billing entities
+description: Who you bill, who issues the documents, and how their settings combine.
+---
+
+A **customer** is who you bill. A **billing entity** is the legal entity that issues the customer's invoices, credit notes and receipts. Every organization has a default billing entity; add more when you invoice from several companies or countries.
+
+## Customers
+
+```bash
+curl -X POST http://localhost:8080/v1/customers \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "external_id": "customer-1",
+    "name": "Acme Inc.",
+    "email": "billing@acme.example",
+    "currency": "EUR",
+    "timezone": "Europe/Paris",
+    "billing_address": {"line1": "1 rue de la Paix", "city": "Paris", "zipcode": "75002", "country": "FR"}
+  }'
+```
+
+`external_id` is your own ID for the customer; requests can use `external_id:customer-1` wherever they take a customer.
+
+| Field | Meaning |
+| :--- | :--- |
+| `customer_type` | `CUSTOMER_TYPE_COMPANY` or `CUSTOMER_TYPE_INDIVIDUAL` |
+| `account_type` | `ACCOUNT_TYPE_CUSTOMER`, or `ACCOUNT_TYPE_PARTNER` for a partner whose invoices are self-billed |
+| `name`, `firstname`, `lastname`, `legal_name`, `legal_number` | Names printed on documents |
+| `tax_identification_number` | The customer's tax ID |
+| `email` | One or more addresses, comma-separated |
+| `billing_address`, `shipping_address` | `line1`, `line2`, `city`, `state`, `zipcode`, `country` |
+| `currency` | The default currency of new subscriptions, wallets and invoices; a customer can be billed in several |
+| `timezone` | An IANA time zone; billing days and periods follow it |
+| `document_locale` | The language of documents and emails |
+| `billing_entity_id` | The issuing billing entity; the default one if unset |
+| `tax_ids` | Taxes applied when nothing more specific does |
+| `metadata` | Up to 5 `key`/`value` items, each with `display_in_invoice` |
+
+Deleting a customer terminates its subscriptions, wallets and coupons; its invoices remain.
+
+## Billing entities
+
+```bash
+curl -X POST http://localhost:8080/v1/billing_entities \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "acme_fr",
+    "name": "Acme France SAS",
+    "default_currency": "EUR",
+    "timezone": "Europe/Paris",
+    "document_number_prefix": "ACMFR",
+    "address": {"line1": "1 rue de la Paix", "city": "Paris", "zipcode": "75002", "country": "FR"}
+  }'
+```
+
+| Field | Meaning |
+| :--- | :--- |
+| `legal_name`, `legal_number`, `tax_identification_number`, `email`, `address`, `logo` | What documents print about the issuer |
+| `document_numbering`, `document_number_prefix` | Invoice numbers; see [Invoices](/docs/en/concepts/invoices#numbering) |
+| `invoice_footer` | Text printed at the bottom of invoices |
+| `email_settings` | The documents emailed to customers: `EMAIL_SETTING_INVOICE_FINALIZED`, `EMAIL_SETTING_CREDIT_NOTE_CREATED`, `EMAIL_SETTING_PAYMENT_RECEIPT_CREATED` |
+| `eu_tax_management` | Maintains EU VAT taxes and picks each customer's from its country and VIES-checked tax ID |
+| `einvoicing` | Embeds a Factur-X / ZUGFeRD e-invoice in PDFs, for entities in France or Germany |
+| `tax_ids` | Default taxes, the last fallback |
+
+A billing entity is never deleted: `:archive` stops it from taking new customers and subscriptions, and its documents keep referring to it.
+
+## How settings combine
+
+Several settings exist on both objects. The customer's value wins; when it is unset, the billing entity's applies:
+
+| Setting | Effect |
+| :--- | :--- |
+| `timezone` | Billing days and period boundaries (UTC when neither sets one) |
+| `document_locale` | Language of documents |
+| `invoice_grace_period_days` | Days an invoice stays a draft |
+| `net_payment_term_days` | Days from issuing to the due date |
+| `issuing_date_anchor`, `issuing_date_adjustment` | The issuing date of periodic invoices |
+| `finalize_zero_amount_invoice` | Whether zero-amount invoices are finalized; on the customer, `ZERO_AMOUNT_FINALIZATION_INHERIT`, `_SKIP` or `_FINALIZE` |
+
+Taxes resolve from the most specific owner: an invoice line's own taxes, then the add-on's, the charge's, the fixed charge's, the commitment's, the plan's, the customer's, and finally the billing entity's.
+
+## Links for the customer
+
+- `POST /v1/customers/{customer_id}:generate_portal_url` returns a `portal_url` to the [customer portal](/docs/en/guides/customer-portal).
+- `POST /v1/customers/{customer_id}:generate_checkout_url` with an `integration_id` returns a `checkout_url` where the customer saves a payment method with a [payment provider](/docs/en/guides/payment-providers).

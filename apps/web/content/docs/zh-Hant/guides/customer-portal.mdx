@@ -1,0 +1,41 @@
+---
+title: 客戶入口
+description: 給客戶一個連結，讓他們查看發票、用量與錢包，並更新帳單資料。
+---
+
+客戶入口是控制台中的一個頁面，客戶不需要帳戶即可開啟。它只顯示該客戶自己的內容：
+
+- 發票及其 PDF，以及逾期餘額
+- 訂閱及其當期用量
+- 錢包、餘額，以及以付費額度儲值
+- 帳單資料，客戶可以更新：姓名、法定名稱、統一編號、電子郵件、帳單與收件地址，以及單據語言
+
+## 產生連結
+
+```bash
+curl -X POST http://localhost:8080/v1/customers/external_id%3Acustomer-1:generate_portal_url \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" -d '{}'
+```
+
+```json
+{
+  "portal_url": "https://billing.example.com/customer-portal/…",
+  "expires_at": "2026-10-27T21:30:00Z"
+}
+```
+
+連結的有效期為 12 小時。每次客戶需要時再產生，例如放在你產品中的**帳單**按鈕後面，而不要儲存它。在控制台中，客戶頁面上有相同的操作。
+
+## 錢包儲值
+
+客戶可以在入口中為自己的某個錢包購買額度。購買遵循錢包的最低與最高儲值金額，並產生一張額度發票；發票付清後額度入帳。
+
+## 設定
+
+在自行架設的安裝中，入口需要：
+
+- `TANVO_SECRET_KEY`，伺服器從中衍生簽署入口連結的金鑰。未設定時入口會停用。
+- `TANVO_APP_URL`，控制台的公開 URL，作為連結的開頭：`<TANVO_APP_URL>/customer-portal/<token>`。
+
+入口以連結中的權杖作為 Bearer 權杖呼叫 `/v1/portal/` 下的 API，因此同一個權杖永遠無法存取其他客戶。

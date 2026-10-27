@@ -1,0 +1,124 @@
+---
+title: Plans and charges
+description: A subscription fee, usage charges priced by charge models, fixed charges, commitments and thresholds.
+---
+
+A plan is what a customer subscribes to: a base fee per billing interval, and charges that price the usage of billable metrics.
+
+```bash
+curl -X POST http://localhost:8080/v1/plans \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Pro",
+    "code": "pro",
+    "interval": "INTERVAL_MONTHLY",
+    "amount": {"currency": "EUR", "amount": "49"},
+    "pay_in_advance": true,
+    "charges": [
+      {
+        "billable_metric_id": "code:api_calls",
+        "charge_model": "CHARGE_MODEL_STANDARD",
+        "properties": {"standard": {"amount": "0.002"}}
+      }
+    ]
+  }'
+```
+
+## The plan
+
+| Field | Meaning |
+| :--- | :--- |
+| `interval` | `INTERVAL_WEEKLY`, `INTERVAL_MONTHLY`, `INTERVAL_QUARTERLY`, `INTERVAL_SEMIANNUAL` or `INTERVAL_YEARLY` |
+| `amount` | The base fee per period; its currency is the plan's |
+| `pay_in_advance` | Bills the base fee at the start of the period instead of the end |
+| `trial_period_days` | Whole days without the base fee; usage is still billed |
+| `bill_charges_monthly` | On yearly and semiannual plans, bills usage charges every month |
+| `bill_fixed_charges_monthly` | The same for fixed charges |
+| `tax_ids` | Taxes of the plan's fees, when nothing more specific applies |
+
+Charges can be sent with the plan, or added later under `/v1/plans/{plan_id}/charges`. Once a plan has subscriptions, its code, interval, currency, `pay_in_advance`, trial and monthly billing settings are locked.
+
+## Charge models
+
+`properties` holds the prices of the chosen `charge_model`:
+
+| `charge_model` | Price | `properties` |
+| :--- | :--- | :--- |
+| `CHARGE_MODEL_STANDARD` | Units × amount | `{"standard": {"amount": "0.5"}}` |
+| `CHARGE_MODEL_PACKAGE` | Each started package of units at one amount, after free units | `{"package": {"amount": "10", "package_size": 1000, "free_units": 100}}` |
+| `CHARGE_MODEL_GRADUATED` | Each tier prices the units that fall in it | `{"graduated": {"ranges": [...]}}` |
+| `CHARGE_MODEL_VOLUME` | All units at the price of the tier the total reaches | `{"volume": {"ranges": [...]}}` |
+| `CHARGE_MODEL_PERCENTAGE` | A rate of the summed amount, plus a fixed amount per event | `{"percentage": {"rate": "1.5", "fixed_amount": "0.25"}}` |
+| `CHARGE_MODEL_GRADUATED_PERCENTAGE` | Graduated tiers of rates | `{"graduated_percentage": {"ranges": [...]}}` |
+| `CHARGE_MODEL_DYNAMIC` | The sum of the `precise_total_amount` each event carries, in minor units (cents) | `{"dynamic": {}}` |
+
+Tiers are listed in order. The first starts at 0, each next one starts where the previous one ends, and the last has no `to_value`:
+
+```json
+"graduated": {
+  "ranges": [
+    {"from_value": "0", "to_value": "1000", "per_unit_amount": "0", "flat_amount": "0"},
+    {"from_value": "1000", "to_value": "10000", "per_unit_amount": "0.01", "flat_amount": "0"},
+    {"from_value": "10000", "per_unit_amount": "0.005", "flat_amount": "20"}
+  ]
+}
+```
+
+`flat_amount` is charged once when any unit falls in the tier. Percentage tiers carry a `rate` in percent instead of `per_unit_amount`.
+
+The percentage model also takes `free_units_per_events`, `free_units_per_total_aggregation`, and `per_transaction_min_amount` and `per_transaction_max_amount` to clamp each event's amount. The dynamic model needs a `SUM` metric.
+
+## Billing a charge
+
+| Field | Meaning |
+| :--- | :--- |
+| `pay_in_advance` | Bills a fee for each event as it arrives, instead of the usage at the period end. Not with the volume model. |
+| `invoiceable` | With `false`, in-advance fees are created without an invoice; `regroup_paid_fees: REGROUP_PAID_FEES_INVOICE` puts the paid ones on one invoice at the period end |
+| `prorated` | Prorates a recurring metric by the days each unit was present |
+| `min_amount` | A minimum per period, in arrears; a true-up fee fills the difference |
+| `invoice_display_name` | The line name on invoices |
+| `tax_ids` | The charge's taxes |
+
+## Charge filters
+
+When the metric declares [filters](/docs/en/concepts/billable-metrics#filters), a charge can price slices of its events with their own properties:
+
+```json
+"filters": [
+  {
+    "values": {"region": {"values": ["eu"]}},
+    "properties": {"standard": {"amount": "0.003"}},
+    "invoice_display_name": "API calls (EU)"
+  }
+]
+```
+
+An event matches a filter when, for every key, its property is one of the values; `__ALL_FILTER_VALUES__` matches any value of the key. When several filters match, the one with more keys wins, then the one with fewer values. Events that match no filter are priced by the charge's own properties.
+
+## Grouping
+
+Every model takes a `grouping` beside its prices:
+
+- `pricing_group_keys` prices each combination of these event properties separately, such as one fee per `workspace_id`.
+- `presentation_group_keys` (at most two) breaks a fee down on the invoice without changing its price.
+
+```json
+"properties": {
+  "standard": {"amount": "0.002"},
+  "grouping": {"pricing_group_keys": ["workspace_id"]}
+}
+```
+
+## Fixed charges
+
+A fixed charge bills a quantity of an add-on every period, such as seats or a support package. It takes an `add_on_id`, a `charge_model` (`FIXED_CHARGE_MODEL_STANDARD`, `FIXED_CHARGE_MODEL_GRADUATED` or `FIXED_CHARGE_MODEL_VOLUME`), `properties`, default `units`, `pay_in_advance` and `prorated`. A subscription can change its units; with `apply_units_immediately` the change applies at once, otherwise from the next period.
+
+## Commitments and thresholds
+
+- `minimum_commitment` is a minimum spend per period (`commitment_type: COMMITMENT_TYPE_MINIMUM_COMMITMENT`, an `amount`). When the subscription's fees of the period fall short, the next invoice adds a true-up fee for the difference.
+- `usage_thresholds` bill usage early: when the usage of the current period reaches a threshold's `amount`, Tanvo issues a progressive billing invoice. A threshold with `recurring: true` repeats every time usage grows by that amount beyond the largest fixed threshold. The period-end invoice deducts what was already billed.
+
+## Overrides
+
+A subscription can override the plan's amount, name, trial, taxes, charges, fixed charges, commitment and thresholds with `plan_overrides`. Tanvo keeps the overrides as a child plan used by that subscription alone; the rest is inherited.

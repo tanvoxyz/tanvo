@@ -1,0 +1,134 @@
+---
+title: Wallets and credits
+description: Prepaid credits, coupons and credit notes — what reduces what a customer pays.
+---
+
+Three objects lower an invoice's total: coupons before taxes, then credit notes and wallet credits after taxes.
+
+## Wallets
+
+A wallet holds prepaid credits in one currency. `rate_amount` is the price of one credit; invoices draw the credits down when they are finalized.
+
+```bash
+curl -X POST http://localhost:8080/v1/wallets \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer_id": "external_id:customer-1",
+    "name": "Prepaid",
+    "currency": "EUR",
+    "rate_amount": "1",
+    "paid_credits": "100",
+    "granted_credits": "20"
+  }'
+```
+
+- **Paid credits** are bought: Tanvo issues a credit invoice, and the credits are pending until it is paid. With `invoice_requires_successful_payment`, that invoice also waits unfinalized for the payment.
+- **Granted credits** are free and available at once.
+- `paid_top_up_min_amount` and `paid_top_up_max_amount` bound each purchase.
+- `priority` (1 to 50, lower first) orders the customer's wallets; `expires_at` terminates the wallet.
+- `allowed_fee_types` (such as `FEE_TYPE_CHARGE`) and `billable_metric_ids` limit which fees a wallet pays; empty means all.
+
+`balance_amount` and `credits_balance` are what is left after invoices. `ongoing_balance_amount` and `credits_ongoing_balance` also subtract the current usage not yet invoiced, so they show what will be left.
+
+### Transactions
+
+Top up, grant or void credits with a transaction:
+
+```bash
+curl -X POST http://localhost:8080/v1/wallets/$WALLET_ID/transactions \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"paid_credits": "50", "granted_credits": "5"}'
+```
+
+`voided_credits` removes credits. On a `traceable` wallet, which records which top-up each consumption came from, `voided_transaction_id` voids what is left of one top-up. `POST /v1/wallet_transactions/{id}:generate_payment_url` returns a checkout link for a pending purchase.
+
+### Automatic top-ups
+
+Recurring transaction rules top a wallet up on their own:
+
+```bash
+curl -X PUT http://localhost:8080/v1/wallets/$WALLET_ID/recurring_transaction_rules \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "recurring_transaction_rules": [
+      {
+        "trigger": "RECURRING_TRIGGER_THRESHOLD",
+        "threshold_credits": "10",
+        "method": "RECURRING_METHOD_TARGET",
+        "target_ongoing_balance": "100"
+      }
+    ]
+  }'
+```
+
+| Field | Meaning |
+| :--- | :--- |
+| `trigger` | `RECURRING_TRIGGER_INTERVAL` runs every `interval` from `started_at`; `RECURRING_TRIGGER_THRESHOLD` runs when the ongoing credits fall to `threshold_credits` |
+| `method` | `RECURRING_METHOD_FIXED` adds `paid_credits` and `granted_credits`; `RECURRING_METHOD_TARGET` tops up to `target_ongoing_balance` |
+| `grants_target_top_up` | Grants the target top-up instead of selling it |
+
+A wallet takes at most five rules; the request replaces the whole list. `:terminate` ends a wallet and its rules.
+
+## Coupons
+
+A coupon is a discount you define once and apply to customers.
+
+```bash
+curl -X POST http://localhost:8080/v1/coupons \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Launch",
+    "code": "launch",
+    "coupon_type": "COUPON_TYPE_PERCENTAGE",
+    "percentage_rate": "20",
+    "frequency": "COUPON_FREQUENCY_RECURRING",
+    "frequency_duration": 3,
+    "expiration": "COUPON_EXPIRATION_NO_EXPIRATION"
+  }'
+```
+
+| Field | Values |
+| :--- | :--- |
+| `coupon_type` | `COUPON_TYPE_FIXED_AMOUNT` with an `amount`, or `COUPON_TYPE_PERCENTAGE` with a `percentage_rate` |
+| `frequency` | `COUPON_FREQUENCY_ONCE`, `COUPON_FREQUENCY_RECURRING` for `frequency_duration` billing periods, or `COUPON_FREQUENCY_FOREVER` |
+| `expiration` | `COUPON_EXPIRATION_NO_EXPIRATION`, or `COUPON_EXPIRATION_TIME_LIMIT` until `expiration_at` |
+| `reusable` | Lets the coupon be applied to the same customer more than once |
+| `limited_plan_ids`, `limited_billable_metric_ids` | Limits the discount to the fees of these plans, or of these metrics |
+
+Apply it to a customer, optionally overriding its amount, rate or frequency:
+
+```bash
+curl -X POST http://localhost:8080/v1/applied_coupons \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"customer_id": "external_id:customer-1", "coupon_id": "code:launch"}'
+```
+
+A once fixed-amount coupon larger than an invoice carries the rest over to the next invoices. A fixed amount applies only to invoices in its currency.
+
+## Credit notes
+
+A credit note gives back part of a finalized invoice, fee by fee, as a credit on later invoices, a refund through the payment provider, or an offset against what the invoice still owes:
+
+```bash
+curl -X POST http://localhost:8080/v1/credit_notes \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "invoice_id": "'$INVOICE_ID'",
+    "reason": "CREDIT_NOTE_REASON_PRODUCT_UNSATISFACTORY",
+    "items": [{"fee_id": "'$FEE_ID'", "amount": "10"}],
+    "credit_amount": {"currency": "EUR", "amount": "12"}
+  }'
+```
+
+- Items are amounts before taxes; the taxes of the items are added, so `credit_amount + refund_amount + offset_amount` equals the items plus their taxes.
+- A refund cannot exceed what was paid on the invoice.
+- `POST /v1/credit_notes:estimate` computes the amounts for a set of items without creating anything.
+- The credit balance (`balance_amount`) is used by later invoices, oldest credit note first. `:void` cancels what is left of it.
+
+Tanvo also creates credit notes itself when a subscription paid in advance is terminated or upgraded before the end of its period.

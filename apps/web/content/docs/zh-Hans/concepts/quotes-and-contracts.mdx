@@ -1,0 +1,95 @@
+---
+title: 报价与合同
+description: 从提案到签署的订单再到订阅，以及按费率卡定价的合同。
+---
+
+## 从报价到订单
+
+一笔销售依次经过三种单据，每种都按组织和年份编号：
+
+| 单据 | 编号 | 状态 |
+| :--- | :--- | :--- |
+| 报价 | `QT-<YYYY>-<NNNN>` | 每个版本：`QUOTE_VERSION_STATUS_DRAFT`、`_APPROVED`、`_VOIDED` |
+| 订单表 | `OF-<YYYY>-<NNNN>` | `ORDER_FORM_STATUS_GENERATED`、`_SIGNED`、`_EXPIRED`、`_VOIDED` |
+| 订单 | `OR-<YYYY>-<NNNN>` | `ORDER_STATUS_CREATED`、`_EXECUTED`、`_FAILED` |
+
+<Steps>
+
+<Step>
+
+### 起草报价
+
+报价针对一位客户，带有 `order_type`：`ORDER_TYPE_SUBSCRIPTION_CREATION`、`ORDER_TYPE_SUBSCRIPTION_AMENDMENT`（附上所修改的 `subscription_id`）或 `ORDER_TYPE_ONE_OFF`。
+
+```bash
+curl -X POST http://localhost:8080/v1/quotes \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer_id": "external_id:customer-1",
+    "order_type": "ORDER_TYPE_SUBSCRIPTION_CREATION",
+    "current_version": {"currency": "EUR", "content": "Proposal for {{customer_name}}"}
+  }'
+```
+
+它的版本保存单据的 `content`（可含 `{{variable}}` 变量）以及 `billing_items`：带覆盖的方案、附加项、优惠券、钱包额度与商业条款。只有草稿版本可以编辑；`:clone` 以它为基础开始一个新草稿。
+
+</Step>
+
+<Step>
+
+### 批准
+
+`POST /v1/quotes/{quote_id}/versions/{version_id}:approve` 冻结该版本并生成订单表，订单表若未签署将在 `expires_at` 过期。
+
+</Step>
+
+<Step>
+
+### 签署订单表
+
+`POST /v1/order_forms/{order_form_id}:sign` 记录签署并创建订单。它可以通过 `signed_document` 以 data URL 附上已签署的 PDF，并设置订单的 `execution_mode` 与未来的 `execute_at`。
+
+</Step>
+
+<Step>
+
+### 执行订单
+
+`POST /v1/orders/{order_id}:execute` 落实所售内容：创建或修改订阅，或开具一次性发票。使用 `EXECUTION_MODE_ORDER_ONLY` 时，订单只记录而不落实。带 `execute_at` 的订单到时自动执行。执行失败不会改变任何内容，可以再次执行。
+
+</Step>
+
+</Steps>
+
+作废订单表或任其过期，也会作废其报价版本。
+
+## 合同
+
+合同是按**费率卡**而非方案收费项定价的订阅。其背后的目录由以下部分组成：
+
+- **产品**（`/v1/products`）：你所销售的内容，由计费指标计量或按单位销售，并以过滤器区分其变体。
+- **费率卡**（`/v1/rate_cards`）：某个产品或其某个过滤器在一种币种下的价格，是一条带生效日期的费率时间线。
+- **带费率卡的方案**（`/v1/plans/{plan_id}/rate_cards`），可选择划分为多个费率阶段。
+
+```bash
+curl -X POST http://localhost:8080/v1/contracts \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "external_id": "contract-acme-2027",
+    "external_customer_id": "customer-1",
+    "plan_code": "enterprise",
+    "started_at": "2027-01-01T00:00:00Z",
+    "ended_at": "2027-12-31T00:00:00Z"
+  }'
+```
+
+合同以其 `external_id` 寻址；其费率卡位于 `/v1/contracts/{external_id}/rate_cards/{rate_card_code}`，费率阶段位于 `.../rate_phases`。
+
+- 已到开始时间的合同为活跃状态；否则为待定状态，可完全编辑。
+- 活跃合同只接受对名称、采购订单号、结束日期、开票主体、发票合并、付款方式与发票分节的修改。
+- `ended_at` 会结束合同的所有费率卡。
+- `DELETE /v1/contracts/{external_id}` 终止活跃合同、取消待定合同；合同永不删除。
+
+事件到达合同的方式与订阅相同：把其外部 ID 作为 `external_subscription_id` 或 `external_contract_id` 发送。

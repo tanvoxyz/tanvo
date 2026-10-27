@@ -1,0 +1,142 @@
+---
+title: API overview
+description: Base URL, authentication, protocols, pagination, filters, errors and idempotency.
+---
+
+Everything the console does goes through one API. The pages that follow this one describe each endpoint; this page covers what they have in common.
+
+## Base URL
+
+The server listens on `TANVO_HTTP_ADDR` (`:8080` by default). REST paths start with `/v1/`:
+
+```bash
+curl http://localhost:8080/v1/customers \
+  -H "Authorization: Bearer $TANVO_API_KEY"
+```
+
+## Authentication
+
+Every request carries a bearer token in the `Authorization` header. An API key belongs to one organization; create it in the console under **Developers → API keys**. A key can be limited to read or write access per resource; a key without limits has full access. A request the key does not allow fails with `PERMISSION_DENIED`.
+
+A request without a token fails with `UNAUTHENTICATED` (HTTP 401).
+
+## Protocols
+
+One handler serves the same services over several protocols:
+
+| Protocol | Address |
+| :--- | :--- |
+| REST/JSON | The path of each RPC's HTTP rule, such as `POST /v1/events` |
+| Connect | `POST /<package>.<Service>/<Method>`, such as `/tanvo.event.v1.EventService/IngestEvent` |
+| gRPC and gRPC-Web | The same service and method names |
+
+```bash
+# REST
+curl -X POST http://localhost:8080/v1/events \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"transaction_id": "evt_0001", "external_subscription_id": "sub_0001", "code": "api_calls"}'
+
+# Connect
+curl -X POST http://localhost:8080/tanvo.event.v1.EventService/IngestEvent \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"event": {"transaction_id": "evt_0001", "external_subscription_id": "sub_0001", "code": "api_calls"}}'
+```
+
+In REST, the body of a create or update is the resource itself (as above), while in Connect it is the whole request message. Responses wrap the resource in its name, such as `{"event": {...}}`.
+
+<Callout type="info">
+gRPC needs HTTP/2. The server's own listener speaks HTTP/1.1 without TLS, so use Connect or gRPC-Web over it.
+</Callout>
+
+## JSON
+
+- Field names are snake_case on every protocol: `external_subscription_id`, `next_page_token`.
+- Enumeration values are written in full: `AGGREGATION_TYPE_COUNT`, `INTERVAL_MONTHLY`.
+- Amounts of money are an object with a currency and a decimal string in major units: `{"currency": "EUR", "amount": "19.99"}`.
+- Times are RFC 3339 strings in UTC.
+- Where a request refers to a resource, it takes its ID or a prefixed key: `external_id:customer-1` for a customer, `code:pro` for a plan or a billable metric. In a URL path, write the colon as `%3A`: `/v1/customers/external_id%3Acustomer-1`.
+
+## Updates
+
+Updates are `PATCH` requests with an `update_mask` listing the fields to change; fields outside the mask are left alone:
+
+```bash
+curl -X PATCH "http://localhost:8080/v1/customers/external_id%3Acustomer-1?update_mask=name,email" \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Acme Inc.", "email": "billing@acme.example"}'
+```
+
+## Pagination
+
+List requests take `page_size` (20 by default, at most 1000) and `page_token`. A response with more results has a `next_page_token`; pass it as `page_token` to get the next page, with the same other parameters. The last page has no `next_page_token`.
+
+```bash
+curl "http://localhost:8080/v1/invoices?page_size=100&page_token=$NEXT" \
+  -H "Authorization: Bearer $TANVO_API_KEY"
+```
+
+## Filters
+
+Lists take a `filter` in the [AIP-160](https://google.aip.dev/160) syntax. Each list documents the fields it accepts:
+
+```text
+status = INVOICE_STATUS_DRAFT
+external_subscription_id = "sub_0001" AND timestamp >= "2026-01-01T00:00:00Z"
+amount >= 20 AND amount <= 30
+```
+
+Some lists also take an `order_by`, such as `created_at desc`.
+
+## Errors
+
+A failed request returns a status code, a message and details. Over REST the HTTP status follows the code:
+
+```json
+{
+  "code": 16,
+  "message": "missing credential: send Authorization: Bearer <token>",
+  "details": [
+    {
+      "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+      "reason": "unauthenticated",
+      "domain": "tanvo.xyz",
+      "metadata": {}
+    }
+  ]
+}
+```
+
+Over Connect, `code` is the name of the status, such as `"unauthenticated"`. The `ErrorInfo` detail carries a stable `reason` to branch on; a request that fails validation carries a `BadRequest` detail with one violation per field.
+
+| Code | HTTP | When |
+| :--- | :--- | :--- |
+| `INVALID_ARGUMENT` | 400 | The request is malformed or fails validation (reason `validation_errors`) |
+| `UNAUTHENTICATED` | 401 | No token, or a token that is not valid |
+| `PERMISSION_DENIED` | 403 | The key does not allow the action |
+| `NOT_FOUND` | 404 | The resource does not exist in the organization (reason such as `customer_not_found`) |
+| `FAILED_PRECONDITION` | 400 | The resource's state does not allow the action (reason such as `not_voidable`), or a provider refused it |
+| `ALREADY_EXISTS` | 409 | The write conflicts with an existing resource |
+| `ABORTED` | 409 | The same idempotency key is still being processed |
+| `UNAVAILABLE` | 503 | A dependency is unavailable; retry later |
+
+## Idempotency
+
+Send an `Idempotency-Key` header (at most 255 bytes) to make a request with side effects safe to retry. Tanvo runs it once per organization and key, and replays the first response to any retry for 24 hours.
+
+```bash
+curl -X POST http://localhost:8080/v1/invoices \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Idempotency-Key: 6f1c2a1e-one-off-0001" \
+  -H "Content-Type: application/json" \
+  -d @invoice.json
+```
+
+- Reusing a key with a different request fails with `INVALID_ARGUMENT` and the reason `idempotency_key_reused`.
+- A retry while the first request is still running fails with `ABORTED` and the reason `idempotency_key_in_progress`.
+- A request that fails releases its key, so it can be retried with the same key.
+- Reads and streaming calls ignore the header.
+
+Events need no key: their transaction ID already makes them idempotent.

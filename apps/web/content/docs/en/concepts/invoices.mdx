@@ -1,0 +1,105 @@
+---
+title: Invoices
+description: How fees become invoices — types, statuses, grace periods, deductions, numbering and voiding.
+---
+
+An invoice collects the fees a customer owes. Tanvo issues subscription invoices on each billing day; you can also issue one-off invoices for add-ons.
+
+## Types
+
+| `invoice_type` | Issued for |
+| :--- | :--- |
+| `INVOICE_TYPE_SUBSCRIPTION` | Periodic billing, a subscription's start, a plan change or a termination |
+| `INVOICE_TYPE_ADVANCE_CHARGES` | In-advance fees paid outside Tanvo, regrouped at the period end |
+| `INVOICE_TYPE_PROGRESSIVE_BILLING` | Usage that reached a usage threshold during the period |
+| `INVOICE_TYPE_CREDIT` | A purchase of wallet credits |
+| `INVOICE_TYPE_ONE_OFF` | Add-ons invoiced on demand |
+
+## Statuses
+
+| `status` | Meaning |
+| :--- | :--- |
+| `INVOICE_STATUS_DRAFT` | Open to changes during the grace period; numbered `<prefix>-DRAFT` |
+| `INVOICE_STATUS_OPEN` | Built, waiting for a payment or for taxes before it is finalized |
+| `INVOICE_STATUS_FINALIZED` | Numbered, immutable, rendered as a PDF and payable |
+| `INVOICE_STATUS_CLOSED` | A zero-amount invoice that was not finalized |
+| `INVOICE_STATUS_VOIDED` | Canceled after finalization |
+| `INVOICE_STATUS_FAILED` | Tax computation failed; it can be retried |
+
+`payment_status` tracks payment separately: `PAYMENT_STATUS_PENDING`, `PAYMENT_STATUS_PROCESSING`, `PAYMENT_STATUS_SUCCEEDED` or `PAYMENT_STATUS_FAILED`. A finalized invoice still unpaid after its due date is marked `payment_overdue`.
+
+## Grace period and drafts
+
+With an `invoice_grace_period_days` greater than 0 (on the customer, else the billing entity), subscription invoices are created as drafts and finalized when the grace period ends. Until then, events that arrive are added on each refresh, and you can adjust fees or finalize early:
+
+```bash
+curl -X POST http://localhost:8080/v1/invoices/$INVOICE_ID:refresh \
+  -H "Authorization: Bearer $TANVO_API_KEY" -H "Content-Type: application/json" -d '{}'
+curl -X POST http://localhost:8080/v1/invoices/$INVOICE_ID:finalize \
+  -H "Authorization: Bearer $TANVO_API_KEY" -H "Content-Type: application/json" -d '{}'
+```
+
+A draft can also be deleted; its periods are not billed again. Coupons, credit notes and wallet credits are applied only at finalization, so a draft never consumes balances.
+
+## Dates
+
+- The issuing date follows the billing day, adjusted by `issuing_date_anchor` (`ISSUING_DATE_ANCHOR_CURRENT_PERIOD_END` or `ISSUING_DATE_ANCHOR_NEXT_PERIOD_START`) and `issuing_date_adjustment` (`ISSUING_DATE_ADJUSTMENT_KEEP_ANCHOR` or `ISSUING_DATE_ADJUSTMENT_ALIGN_WITH_FINALIZATION_DATE`), set on the customer or the billing entity.
+- The payment due date is the issuing date plus `net_payment_term_days`.
+- A zero-amount invoice is finalized or closed according to `finalize_zero_amount_invoice`.
+
+## Totals and deductions
+
+Fees are summed, then reduced in this order, each step capped at what is left:
+
+1. Progressive billing already invoiced in the period
+2. Coupons
+3. Taxes are added
+4. Credit notes with an available balance
+5. Wallet credits
+
+When nothing is left to pay, the invoice is marked paid. One-off invoices receive no coupons, credit notes or wallet credits.
+
+## One-off invoices
+
+```bash
+curl -X POST http://localhost:8080/v1/invoices \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer_id": "external_id:customer-1",
+    "currency": "EUR",
+    "fees": [{"add_on_id": "code:onboarding", "units": "1"}]
+  }'
+```
+
+Each line takes an add-on, and optionally `units`, `unit_amount` (default the add-on's amount), `invoice_display_name`, `description`, `tax_ids` and a service `period`. One-off invoices are finalized at once.
+
+`POST /v1/invoices:preview` computes an invoice without creating it, for example to show a customer what a plan would cost.
+
+## Numbering
+
+Numbers are given at finalization and never reused. The billing entity's `document_numbering` picks the format:
+
+| Numbering | Format |
+| :--- | :--- |
+| `DOCUMENT_NUMBERING_PER_CUSTOMER` | `<prefix>-<customer sequence>-<invoice sequence>`, such as `ACM-001-004` |
+| `DOCUMENT_NUMBERING_PER_BILLING_ENTITY` | `<prefix>-<YYYYMM>-<sequence>`; the sequence runs across months |
+
+Credit notes are numbered `<invoice number>-CN<sequence>`.
+
+## Voiding and regenerating
+
+A finalized invoice can be voided while nothing has been paid on it and it has no credit notes:
+
+```bash
+curl -X POST http://localhost:8080/v1/invoices/$INVOICE_ID:void \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+Voiding gives back the coupons the invoice consumed, and its wallet credits unless a credit note is created. With `generate_credit_note: true` and a `credit_amount` or `refund_amount`, the same request creates a credit note for that amount. `:regenerate` builds a new invoice for the same periods with the current plan and events.
+
+## Documents
+
+`:download` returns a signed link to the invoice PDF (and to the e-invoice XML, when there is one), and `:resend` sends it again by email. Documents are rendered in the customer's `document_locale`, else the billing entity's. A billing entity with e-invoicing embeds the Factur-X / ZUGFeRD XML in the PDF.

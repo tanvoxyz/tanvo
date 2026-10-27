@@ -1,0 +1,95 @@
+---
+title: Quotes and contracts
+description: From a proposal to a signed order to a subscription, and contracts priced by rate cards.
+---
+
+## From quote to order
+
+A sale moves through three documents, each numbered per organization and year:
+
+| Document | Number | Statuses |
+| :--- | :--- | :--- |
+| Quote | `QT-<YYYY>-<NNNN>` | Each version: `QUOTE_VERSION_STATUS_DRAFT`, `_APPROVED`, `_VOIDED` |
+| Order form | `OF-<YYYY>-<NNNN>` | `ORDER_FORM_STATUS_GENERATED`, `_SIGNED`, `_EXPIRED`, `_VOIDED` |
+| Order | `OR-<YYYY>-<NNNN>` | `ORDER_STATUS_CREATED`, `_EXECUTED`, `_FAILED` |
+
+<Steps>
+
+<Step>
+
+### Draft a quote
+
+A quote is for one customer and has an `order_type`: `ORDER_TYPE_SUBSCRIPTION_CREATION`, `ORDER_TYPE_SUBSCRIPTION_AMENDMENT` (with the `subscription_id` it amends) or `ORDER_TYPE_ONE_OFF`.
+
+```bash
+curl -X POST http://localhost:8080/v1/quotes \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer_id": "external_id:customer-1",
+    "order_type": "ORDER_TYPE_SUBSCRIPTION_CREATION",
+    "current_version": {"currency": "EUR", "content": "Proposal for {{customer_name}}"}
+  }'
+```
+
+Its version holds the document's `content`, with `{{variable}}` mentions, and the `billing_items`: the plans with their overrides, add-ons, coupons, wallet credits and commercial terms. Only a draft version can be edited; `:clone` starts a new draft from it.
+
+</Step>
+
+<Step>
+
+### Approve it
+
+`POST /v1/quotes/{quote_id}/versions/{version_id}:approve` freezes the version and generates an order form, which expires unsigned at `expires_at`.
+
+</Step>
+
+<Step>
+
+### Sign the order form
+
+`POST /v1/order_forms/{order_form_id}:sign` records the signature and creates an order. It can attach the signed PDF as a data URL in `signed_document`, and set the order's `execution_mode` and an `execute_at` in the future.
+
+</Step>
+
+<Step>
+
+### Execute the order
+
+`POST /v1/orders/{order_id}:execute` applies what was sold: it creates or amends the subscription, or issues the one-off invoice. With `EXECUTION_MODE_ORDER_ONLY` the order is recorded without being applied. An order with an `execute_at` runs on its own when the time comes. A failed execution changes nothing and can be run again.
+
+</Step>
+
+</Steps>
+
+Voiding an order form, or letting it expire, voids its quote version too.
+
+## Contracts
+
+A contract is a subscription priced by **rate cards** instead of a plan's charges. The catalog behind it is made of:
+
+- **Products** (`/v1/products`): what you sell, metered by a billable metric or sold in units, with filters for its variants.
+- **Rate cards** (`/v1/rate_cards`): the price of a product, or of one of its filters, in one currency, as a timeline of rates with their effective dates.
+- **Plans with rate cards** (`/v1/plans/{plan_id}/rate_cards`), optionally split into rate phases.
+
+```bash
+curl -X POST http://localhost:8080/v1/contracts \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "external_id": "contract-acme-2027",
+    "external_customer_id": "customer-1",
+    "plan_code": "enterprise",
+    "started_at": "2027-01-01T00:00:00Z",
+    "ended_at": "2027-12-31T00:00:00Z"
+  }'
+```
+
+A contract is addressed by its `external_id`; its rate cards are under `/v1/contracts/{external_id}/rate_cards/{rate_card_code}`, and their phases under `.../rate_phases`.
+
+- A contract whose start has come is active; otherwise it is pending, and fully editable.
+- An active contract accepts changes to its name, purchase order number, end date, billing entity, invoice grouping, payment method and invoice sections only.
+- `ended_at` ends every rate card of the contract.
+- `DELETE /v1/contracts/{external_id}` terminates an active contract and cancels a pending one; contracts are never deleted.
+
+Events reach a contract like a subscription: send its external ID as `external_subscription_id`, or as `external_contract_id`.

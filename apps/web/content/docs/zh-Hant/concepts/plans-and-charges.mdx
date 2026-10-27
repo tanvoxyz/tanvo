@@ -1,0 +1,124 @@
+---
+title: 方案與收費項
+description: 訂閱費、依收費模型定價的用量收費項、固定收費項、最低消費承諾與門檻。
+---
+
+方案是客戶訂閱的對象：每個計費間隔的基本費，以及為計費指標用量定價的收費項。
+
+```bash
+curl -X POST http://localhost:8080/v1/plans \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Pro",
+    "code": "pro",
+    "interval": "INTERVAL_MONTHLY",
+    "amount": {"currency": "EUR", "amount": "49"},
+    "pay_in_advance": true,
+    "charges": [
+      {
+        "billable_metric_id": "code:api_calls",
+        "charge_model": "CHARGE_MODEL_STANDARD",
+        "properties": {"standard": {"amount": "0.002"}}
+      }
+    ]
+  }'
+```
+
+## 方案
+
+| 欄位 | 意義 |
+| :--- | :--- |
+| `interval` | `INTERVAL_WEEKLY`、`INTERVAL_MONTHLY`、`INTERVAL_QUARTERLY`、`INTERVAL_SEMIANNUAL` 或 `INTERVAL_YEARLY` |
+| `amount` | 每個週期的基本費；其幣別即方案的幣別 |
+| `pay_in_advance` | 在週期開始而非結束時收取基本費 |
+| `trial_period_days` | 免收基本費的整天數；用量照常計費 |
+| `bill_charges_monthly` | 在年度與半年方案上，每月對用量收費項計費 |
+| `bill_fixed_charges_monthly` | 對固定收費項同樣如此 |
+| `tax_ids` | 沒有更具體的設定時，方案費用適用的稅 |
+
+收費項可以隨方案一起傳送，也可以之後在 `/v1/plans/{plan_id}/charges` 下新增。方案一旦有訂閱，其代碼、間隔、幣別、`pay_in_advance`、試用與按月計費設定即被鎖定。
+
+## 收費模型
+
+`properties` 保存所選 `charge_model` 的價格：
+
+| `charge_model` | 價格 | `properties` |
+| :--- | :--- | :--- |
+| `CHARGE_MODEL_STANDARD` | 數量 × 單價 | `{"standard": {"amount": "0.5"}}` |
+| `CHARGE_MODEL_PACKAGE` | 扣除免費數量後，每個開始使用的套組以一個金額計費 | `{"package": {"amount": "10", "package_size": 1000, "free_units": 100}}` |
+| `CHARGE_MODEL_GRADUATED` | 每一級為落入其中的數量定價 | `{"graduated": {"ranges": [...]}}` |
+| `CHARGE_MODEL_VOLUME` | 所有數量依總量所達級距的價格計費 | `{"volume": {"ranges": [...]}}` |
+| `CHARGE_MODEL_PERCENTAGE` | 加總金額的一個比例，加上每個事件的固定金額 | `{"percentage": {"rate": "1.5", "fixed_amount": "0.25"}}` |
+| `CHARGE_MODEL_GRADUATED_PERCENTAGE` | 依比例的累進級距 | `{"graduated_percentage": {"ranges": [...]}}` |
+| `CHARGE_MODEL_DYNAMIC` | 每個事件攜帶的 `precise_total_amount` 總和，以最小貨幣單位（分）計 | `{"dynamic": {}}` |
+
+級距依序列出。第一級從 0 開始，之後每一級從上一級結束處開始，最後一級沒有 `to_value`：
+
+```json
+"graduated": {
+  "ranges": [
+    {"from_value": "0", "to_value": "1000", "per_unit_amount": "0", "flat_amount": "0"},
+    {"from_value": "1000", "to_value": "10000", "per_unit_amount": "0.01", "flat_amount": "0"},
+    {"from_value": "10000", "per_unit_amount": "0.005", "flat_amount": "20"}
+  ]
+}
+```
+
+只要有數量落入某一級，就收取一次該級的 `flat_amount`。百分比級距使用以百分比表示的 `rate`，而非 `per_unit_amount`。
+
+百分比模型也接受 `free_units_per_events`、`free_units_per_total_aggregation`，以及用來限制每個事件金額的 `per_transaction_min_amount` 與 `per_transaction_max_amount`。動態模型需要 `SUM` 指標。
+
+## 收費項的計費方式
+
+| 欄位 | 意義 |
+| :--- | :--- |
+| `pay_in_advance` | 每個事件到達時即產生費用，而不是在週期結束時對用量計費。不適用於數量級距模型。 |
+| `invoiceable` | 為 `false` 時，預付費用不開立發票；`regroup_paid_fees: REGROUP_PAID_FEES_INVOICE` 會在週期結束時把已付費用合併到一張發票上 |
+| `prorated` | 依每個單位存在的天數對循環指標按比例計費 |
+| `min_amount` | 每個週期的最低金額，後付；差額由補足費用補齊 |
+| `invoice_display_name` | 發票上的品項名稱 |
+| `tax_ids` | 收費項的稅 |
+
+## 收費項篩選條件
+
+當指標宣告了[篩選條件](/docs/zh-Hant/concepts/billable-metrics#篩選條件)時，收費項可以用各自的屬性為其事件的不同切片定價：
+
+```json
+"filters": [
+  {
+    "values": {"region": {"values": ["eu"]}},
+    "properties": {"standard": {"amount": "0.003"}},
+    "invoice_display_name": "API calls (EU)"
+  }
+]
+```
+
+當事件每個鍵的屬性都是所列值之一時，事件符合該篩選條件；`__ALL_FILTER_VALUES__` 符合該鍵的任意值。多個篩選條件同時符合時，鍵較多者優先，其次是值較少者。不符合任何篩選條件的事件依收費項本身的屬性定價。
+
+## 分組
+
+每種模型都可以在價格旁加上 `grouping`：
+
+- `pricing_group_keys` 對這些事件屬性的每種組合分別定價，例如每個 `workspace_id` 一筆費用。
+- `presentation_group_keys`（最多兩個）在發票上拆分費用，不改變價格。
+
+```json
+"properties": {
+  "standard": {"amount": "0.002"},
+  "grouping": {"pricing_group_keys": ["workspace_id"]}
+}
+```
+
+## 固定收費項
+
+固定收費項在每個週期對一定數量的附加項目計費，例如席次或支援服務包。它接受 `add_on_id`、`charge_model`（`FIXED_CHARGE_MODEL_STANDARD`、`FIXED_CHARGE_MODEL_GRADUATED` 或 `FIXED_CHARGE_MODEL_VOLUME`）、`properties`、預設 `units`、`pay_in_advance` 與 `prorated`。訂閱可以修改其數量；使用 `apply_units_immediately` 時立即生效，否則自下一週期起生效。
+
+## 最低消費承諾與門檻
+
+- `minimum_commitment` 是每個週期的最低消費（`commitment_type: COMMITMENT_TYPE_MINIMUM_COMMITMENT`，加上一個 `amount`）。當訂閱在該週期的費用不足時，下一張發票會加上差額的補足費用。
+- `usage_thresholds` 提前對用量計費：當期用量達到某個門檻的 `amount` 時，Tanvo 開立一張漸進計費發票。`recurring: true` 的門檻在用量超過最大固定門檻後，每增加該金額就重複一次。週期結束的發票會扣除已計費的部分。
+
+## 覆寫
+
+訂閱可以用 `plan_overrides` 覆寫方案的金額、名稱、試用、稅、收費項、固定收費項、最低消費承諾與門檻。Tanvo 把這些覆寫保存為僅供該訂閱使用的子方案，其餘部分沿用原方案。

@@ -1,0 +1,95 @@
+---
+title: 報價與合約
+description: 從提案到簽署的訂單再到訂閱，以及依費率卡定價的合約。
+---
+
+## 從報價到訂單
+
+一筆銷售依序經過三種單據，每種都依組織與年份編號：
+
+| 單據 | 編號 | 狀態 |
+| :--- | :--- | :--- |
+| 報價 | `QT-<YYYY>-<NNNN>` | 每個版本：`QUOTE_VERSION_STATUS_DRAFT`、`_APPROVED`、`_VOIDED` |
+| 訂購單 | `OF-<YYYY>-<NNNN>` | `ORDER_FORM_STATUS_GENERATED`、`_SIGNED`、`_EXPIRED`、`_VOIDED` |
+| 訂單 | `OR-<YYYY>-<NNNN>` | `ORDER_STATUS_CREATED`、`_EXECUTED`、`_FAILED` |
+
+<Steps>
+
+<Step>
+
+### 草擬報價
+
+報價針對一位客戶，帶有 `order_type`：`ORDER_TYPE_SUBSCRIPTION_CREATION`、`ORDER_TYPE_SUBSCRIPTION_AMENDMENT`（附上所修改的 `subscription_id`）或 `ORDER_TYPE_ONE_OFF`。
+
+```bash
+curl -X POST http://localhost:8080/v1/quotes \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer_id": "external_id:customer-1",
+    "order_type": "ORDER_TYPE_SUBSCRIPTION_CREATION",
+    "current_version": {"currency": "EUR", "content": "Proposal for {{customer_name}}"}
+  }'
+```
+
+它的版本保存單據的 `content`（可含 `{{variable}}` 變數）以及 `billing_items`：附覆寫的方案、附加項目、優惠券、錢包額度與商業條款。只有草稿版本可以編輯；`:clone` 以它為基礎開始一份新草稿。
+
+</Step>
+
+<Step>
+
+### 核准
+
+`POST /v1/quotes/{quote_id}/versions/{version_id}:approve` 凍結該版本並產生訂購單，訂購單若未簽署將於 `expires_at` 過期。
+
+</Step>
+
+<Step>
+
+### 簽署訂購單
+
+`POST /v1/order_forms/{order_form_id}:sign` 記錄簽署並建立訂單。它可以透過 `signed_document` 以 data URL 附上已簽署的 PDF，並設定訂單的 `execution_mode` 與未來的 `execute_at`。
+
+</Step>
+
+<Step>
+
+### 執行訂單
+
+`POST /v1/orders/{order_id}:execute` 落實所售內容：建立或修改訂閱，或開立一次性發票。使用 `EXECUTION_MODE_ORDER_ONLY` 時，訂單只記錄而不落實。附 `execute_at` 的訂單到時會自動執行。執行失敗不會改變任何內容，可以再次執行。
+
+</Step>
+
+</Steps>
+
+作廢訂購單或任其過期，也會作廢其報價版本。
+
+## 合約
+
+合約是依**費率卡**而非方案收費項定價的訂閱。其背後的目錄由以下部分組成：
+
+- **產品**（`/v1/products`）：你所銷售的內容，由計費指標計量或依單位銷售，並以篩選條件區分其變體。
+- **費率卡**（`/v1/rate_cards`）：某個產品或其某個篩選條件在一種幣別下的價格，是一條附生效日期的費率時間軸。
+- **附費率卡的方案**（`/v1/plans/{plan_id}/rate_cards`），可選擇分成多個費率階段。
+
+```bash
+curl -X POST http://localhost:8080/v1/contracts \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "external_id": "contract-acme-2027",
+    "external_customer_id": "customer-1",
+    "plan_code": "enterprise",
+    "started_at": "2027-01-01T00:00:00Z",
+    "ended_at": "2027-12-31T00:00:00Z"
+  }'
+```
+
+合約以其 `external_id` 定址；其費率卡位於 `/v1/contracts/{external_id}/rate_cards/{rate_card_code}`，費率階段位於 `.../rate_phases`。
+
+- 已到開始時間的合約為生效狀態；否則為待定狀態，可完全編輯。
+- 生效中的合約只接受對名稱、採購單號、結束日期、開票主體、發票合併、付款方式與發票區段的修改。
+- `ended_at` 會結束合約的所有費率卡。
+- `DELETE /v1/contracts/{external_id}` 終止生效中的合約、取消待定合約；合約永不刪除。
+
+事件到達合約的方式與訂閱相同：把其外部 ID 作為 `external_subscription_id` 或 `external_contract_id` 傳送。

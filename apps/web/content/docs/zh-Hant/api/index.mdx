@@ -1,0 +1,142 @@
+---
+title: API 概覽
+description: 基礎 URL、驗證、協定、分頁、篩選、錯誤與冪等。
+---
+
+控制台的一切操作都透過同一套 API 完成。本頁之後的各頁逐一說明每個端點；本頁介紹它們的共同約定。
+
+## 基礎 URL
+
+伺服器監聽 `TANVO_HTTP_ADDR`（預設 `:8080`）。REST 路徑以 `/v1/` 開頭：
+
+```bash
+curl http://localhost:8080/v1/customers \
+  -H "Authorization: Bearer $TANVO_API_KEY"
+```
+
+## 驗證
+
+每個請求都在 `Authorization` 標頭中攜帶 Bearer 權杖。API 金鑰屬於一個組織，在控制台的**開發者 → API 金鑰**中建立。金鑰可以依資源限制為唯讀或讀寫；不加限制的金鑰擁有全部權限。金鑰不允許的請求以 `PERMISSION_DENIED` 失敗。
+
+未帶權杖的請求以 `UNAUTHENTICATED`（HTTP 401）失敗。
+
+## 協定
+
+同一個處理器以多種協定提供相同的服務：
+
+| 協定 | 位址 |
+| :--- | :--- |
+| REST/JSON | 每個 RPC 的 HTTP 規則所定義的路徑，如 `POST /v1/events` |
+| Connect | `POST /<package>.<Service>/<Method>`，如 `/tanvo.event.v1.EventService/IngestEvent` |
+| gRPC 與 gRPC-Web | 相同的服務名稱與方法名稱 |
+
+```bash
+# REST
+curl -X POST http://localhost:8080/v1/events \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"transaction_id": "evt_0001", "external_subscription_id": "sub_0001", "code": "api_calls"}'
+
+# Connect
+curl -X POST http://localhost:8080/tanvo.event.v1.EventService/IngestEvent \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"event": {"transaction_id": "evt_0001", "external_subscription_id": "sub_0001", "code": "api_calls"}}'
+```
+
+在 REST 中，建立或更新請求的本文就是資源本身（如上所示）；在 Connect 中則是完整的請求訊息。回應以資源名稱包裹資源，如 `{"event": {...}}`。
+
+<Callout type="info">
+gRPC 需要 HTTP/2。伺服器本身的監聽器使用不含 TLS 的 HTTP/1.1，因此直接連線時請使用 Connect 或 gRPC-Web。
+</Callout>
+
+## JSON
+
+- 所有協定的欄位名稱都是 snake_case：`external_subscription_id`、`next_page_token`。
+- 列舉值寫全名：`AGGREGATION_TYPE_COUNT`、`INTERVAL_MONTHLY`。
+- 金額是一個物件，包含幣別和以主單位表示的十進位字串：`{"currency": "EUR", "amount": "19.99"}`。
+- 時間是 UTC 的 RFC 3339 字串。
+- 請求參照資源時，可以用它的 ID，也可以用帶前綴的鍵：客戶用 `external_id:customer-1`，方案或計費指標用 `code:pro`。在 URL 路徑中，冒號要寫成 `%3A`：`/v1/customers/external_id%3Acustomer-1`。
+
+## 更新
+
+更新使用 `PATCH` 請求，並以 `update_mask` 列出要修改的欄位；遮罩之外的欄位維持不變：
+
+```bash
+curl -X PATCH "http://localhost:8080/v1/customers/external_id%3Acustomer-1?update_mask=name,email" \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Acme Inc.", "email": "billing@acme.example"}'
+```
+
+## 分頁
+
+列表請求接受 `page_size`（預設 20，最多 1000）和 `page_token`。還有更多結果時，回應帶有 `next_page_token`；將它作為 `page_token`、其他參數維持不變，即可取得下一頁。最後一頁沒有 `next_page_token`。
+
+```bash
+curl "http://localhost:8080/v1/invoices?page_size=100&page_token=$NEXT" \
+  -H "Authorization: Bearer $TANVO_API_KEY"
+```
+
+## 篩選
+
+列表接受 [AIP-160](https://google.aip.dev/160) 語法的 `filter`。每個列表各自說明可用的欄位：
+
+```text
+status = INVOICE_STATUS_DRAFT
+external_subscription_id = "sub_0001" AND timestamp >= "2026-01-01T00:00:00Z"
+amount >= 20 AND amount <= 30
+```
+
+部分列表還接受 `order_by`，如 `created_at desc`。
+
+## 錯誤
+
+失敗的請求回傳狀態碼、訊息與詳細資訊。在 REST 中，HTTP 狀態依狀態碼而定：
+
+```json
+{
+  "code": 16,
+  "message": "missing credential: send Authorization: Bearer <token>",
+  "details": [
+    {
+      "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+      "reason": "unauthenticated",
+      "domain": "tanvo.xyz",
+      "metadata": {}
+    }
+  ]
+}
+```
+
+在 Connect 中，`code` 是狀態名稱，如 `"unauthenticated"`。`ErrorInfo` 詳細資訊帶有穩定的 `reason`，可據以分支處理；未通過驗證的請求帶有 `BadRequest` 詳細資訊，每個欄位一筆違規。
+
+| 狀態碼 | HTTP | 情境 |
+| :--- | :--- | :--- |
+| `INVALID_ARGUMENT` | 400 | 請求格式錯誤或未通過驗證（reason 為 `validation_errors`） |
+| `UNAUTHENTICATED` | 401 | 沒有權杖，或權杖無效 |
+| `PERMISSION_DENIED` | 403 | 金鑰不允許該操作 |
+| `NOT_FOUND` | 404 | 組織中不存在該資源（reason 如 `customer_not_found`） |
+| `FAILED_PRECONDITION` | 400 | 資源的狀態不允許該操作（reason 如 `not_voidable`），或服務商拒絕了它 |
+| `ALREADY_EXISTS` | 409 | 寫入與既有資源衝突 |
+| `ABORTED` | 409 | 相同冪等鍵的請求仍在處理中 |
+| `UNAVAILABLE` | 503 | 相依服務暫時無法使用，請稍後重試 |
+
+## 冪等
+
+傳送 `Idempotency-Key` 標頭（不超過 255 位元組），即可安全地重試有副作用的請求。Tanvo 對每個組織和鍵只執行一次，並在 24 小時內對任何重試重播第一次的回應。
+
+```bash
+curl -X POST http://localhost:8080/v1/invoices \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Idempotency-Key: 6f1c2a1e-one-off-0001" \
+  -H "Content-Type: application/json" \
+  -d @invoice.json
+```
+
+- 以同一個鍵傳送不同的請求，以 `INVALID_ARGUMENT` 失敗，reason 為 `idempotency_key_reused`。
+- 第一個請求仍在執行時重試，以 `ABORTED` 失敗，reason 為 `idempotency_key_in_progress`。
+- 失敗的請求會釋放它的鍵，因此可以用同一個鍵重試。
+- 讀取與串流呼叫會忽略該標頭。
+
+事件不需要冪等鍵：它們的交易 ID 已使其冪等。

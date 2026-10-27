@@ -1,0 +1,96 @@
+---
+title: Sending events
+description: Report usage one event at a time or in batches, retry safely, and check what was received.
+---
+
+An event is one fact of usage. It names the subscription it bills, the billable metric it feeds, and the properties the metric aggregates.
+
+```bash
+curl -X POST http://localhost:8080/v1/events \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "transaction_id": "req_7f3a9c",
+    "external_subscription_id": "sub_0001",
+    "code": "storage_gb",
+    "timestamp": "2026-10-27T09:30:00Z",
+    "properties": {"gb": "12.5", "region": "eu"}
+  }'
+```
+
+| Field | Meaning |
+| :--- | :--- |
+| `transaction_id` | Your unique ID for the event; it makes the event idempotent |
+| `external_subscription_id` | The subscription's `external_id`; `external_contract_id` is accepted for contracts |
+| `code` | The billable metric's code |
+| `timestamp` | When the usage happened, in RFC 3339; the time of receipt by default |
+| `properties` | The aggregated field, filter values and expression inputs |
+| `precise_total_amount` | The event's amount for a dynamic charge, in minor units (cents) as a decimal string |
+
+Numbers in `properties` are kept exactly as sent, as decimal text: send them as JSON numbers or strings.
+
+## Retries and duplicates
+
+Events are deduplicated by subscription and `transaction_id`. Sending the same event again is safe: the response is the stored event with `"duplicate": true`, whatever the new code or timestamp. Retry on a timeout or a 5xx with the same transaction ID; no `Idempotency-Key` is needed.
+
+## Batches
+
+Send up to 100 events in one request. Each is validated and stored on its own:
+
+```bash
+curl -X POST http://localhost:8080/v1/events:batch \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "events": [
+      {"transaction_id": "req_0001", "external_subscription_id": "sub_0001", "code": "api_calls"},
+      {"transaction_id": "req_0002", "external_subscription_id": "sub_0001", "code": "api_calls"}
+    ]
+  }'
+```
+
+The response has one entry in `results` per event, in request order, with the `event` and `duplicate` flag when it was accepted, or its `errors` by field when it was rejected.
+
+## Which subscription bills an event
+
+An event is billed by the subscription with that external ID that was active at the event's `timestamp`: started at or before it, and not terminated before it. Pending, incomplete and canceled subscriptions receive no events. Send events with past timestamps while the period is still open, or while its invoice is a draft in its grace period, and they are billed.
+
+## Problems after ingestion
+
+An event is accepted as long as it is well formed. Problems found afterwards are reported once an hour in an `events.errors` [webhook](/docs/en/guides/webhooks):
+
+| Error | Cause |
+| :--- | :--- |
+| `invalid_code` | No billable metric has the event's code |
+| `missing_aggregation_property` | The metric's field is missing, or not a number where one is needed |
+| `invalid_filter_values` | A filter property has a value the metric does not declare |
+
+## Checking events
+
+```bash
+# One event
+curl "http://localhost:8080/v1/events/req_7f3a9c?external_subscription_id=sub_0001" \
+  -H "Authorization: Bearer $TANVO_API_KEY"
+
+# Recent events of a subscription, newest first
+curl -G http://localhost:8080/v1/events \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  --data-urlencode 'filter=external_subscription_id = "sub_0001" AND code = "storage_gb"'
+```
+
+The console lists them under **Developers → Events**.
+
+## Usage so far
+
+The current period's usage, priced, is available at once:
+
+```bash
+curl http://localhost:8080/v1/customers/external_id%3Acustomer-1/subscriptions/external_id%3Asub_0001/usage:current \
+  -H "Authorization: Bearer $TANVO_API_KEY"
+```
+
+`usage:past` returns the usage of invoiced periods, and `usage:daily` and `usage:hourly` break it down over time.
+
+## Estimating fees
+
+`POST /v1/events:estimate_fees` returns the fees an event would create on charges billed in advance, without storing it; `POST /v1/events:estimate_instant_fees` does the same for up to 100 events. Use them to show a price before an action.

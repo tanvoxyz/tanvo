@@ -1,0 +1,91 @@
+---
+title: 订阅
+description: 客户使用某个方案——其周期、试用、方案变更与终止。
+---
+
+订阅自某个开始日期起把客户关联到方案。它的 `external_id` 就是你的事件中携带的 `external_subscription_id`。
+
+```bash
+curl -X POST http://localhost:8080/v1/subscriptions \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "external_id": "sub_0001",
+    "customer_id": "external_id:customer-1",
+    "plan_id": "code:pro",
+    "billing_time": "BILLING_TIME_ANNIVERSARY"
+  }'
+```
+
+## 生命周期
+
+| `status` | 含义 |
+| :--- | :--- |
+| `SUBSCRIPTION_STATUS_PENDING` | `subscription_at` 在未来；届时激活 |
+| `SUBSCRIPTION_STATUS_INCOMPLETE` | 等待其激活规则要求的付款 |
+| `SUBSCRIPTION_STATUS_ACTIVE` | 每个周期计费并接收事件 |
+| `SUBSCRIPTION_STATUS_TERMINATED` | 已结束；最后一个周期已计费 |
+| `SUBSCRIPTION_STATUS_CANCELED` | 在开始之前就已结束 |
+
+`subscription_at` 为当前或过去时间时，订阅立即激活；过去的日期会从该日期起计费。`ending_at` 到达时自动终止订阅。
+
+在 `activation_rules` 中加入激活规则 `{"rule_type": "ACTIVATION_RULE_TYPE_PAYMENT", "timeout_hours": 48}` 后，开始时产生待付发票的订阅会保持 `INCOMPLETE`，直到该发票付清；付款失败或超时则订阅被取消。
+
+## 计费周期
+
+`billing_time` 决定周期何时开始：
+
+- `BILLING_TIME_CALENDAR`（默认）按日历对齐周期：周从周一开始，月从 1 日开始，季度从 1 月、4 月、7 月和 10 月 1 日开始，半年从 1 月 1 日和 7 月 1 日开始，年从 1 月 1 日开始。第一个周期按比例计算到下一个边界。
+- `BILLING_TIME_ANNIVERSARY` 让每个周期从 `subscription_at` 的那一天开始。某月没有的日期落在该月最后一天：1 月 31 日、2 月 28 日、3 月 31 日。
+
+周期在客户时区（否则开票主体时区，再否则 UTC）的零点开始和结束。事件属于满足 `start ≤ timestamp < end` 的周期。
+
+方案为 `pay_in_advance` 时，基础费在周期开始时收取，否则在周期结束时收取。用量收费项在周期结束时计费，预付收费项除外，它们对每个事件产生一笔费用。`current_period_started_at`、`current_period_ended_at` 与 `next_billing_at` 显示订阅当前所处的位置。
+
+## 试用
+
+在方案的 `trial_period_days` 内不收基础费；用量收费项照常计费。试用期从该外部 ID 第一次开始时算起，因此跨方案变更延续；复用已终止订阅外部 ID 的新订阅不会获得新的试用期。
+
+## 更换方案
+
+```bash
+curl -X POST http://localhost:8080/v1/subscriptions/external_id%3Asub_0001:change_plan \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"plan_id": "code:business"}'
+```
+
+方案按年度金额比较：
+
+- **升级**（新方案价格相同或更高）立即生效。旧订阅的周期计费到变更时刻，与新订阅的开始费用在同一张发票上；已付的预付费用按未使用的天数贷记。
+- **降级**在当前周期结束时生效：新订阅以待定状态等待，当前订阅继续运行到那时。
+
+待定订阅会就地更换方案。
+
+## 覆盖
+
+`plan_overrides` 让单个订阅拥有自己的金额、试用、税、收费项、固定收费项、承诺消费或用量阈值，而无需新建方案。订阅的收费项与固定收费项也可以在 `/v1/subscriptions/{subscription_id}/charges` 与 `/fixed_charges` 下管理。
+
+## 终止
+
+```bash
+curl -X POST http://localhost:8080/v1/subscriptions/external_id%3Asub_0001:terminate \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"on_termination_invoice": "TERMINATION_INVOICE_GENERATE", "on_termination_credit_note": "TERMINATION_CREDIT_NOTE_CREDIT"}'
+```
+
+终止活跃订阅会把到当前为止的用量与后付费用开在一张终止发票上（除非使用 `TERMINATION_INVOICE_SKIP`）。对于预付方案，周期中未使用的部分由 `on_termination_credit_note` 处理：
+
+| 值 | 未使用的部分 |
+| :--- | :--- |
+| `TERMINATION_CREDIT_NOTE_CREDIT` | 贷记到客户余额（默认） |
+| `TERMINATION_CREDIT_NOTE_REFUND` | 在已付金额以内退款；其余贷记 |
+| `TERMINATION_CREDIT_NOTE_OFFSET` | 抵销发票尚欠的金额；其余贷记 |
+| `TERMINATION_CREDIT_NOTE_SKIP` | 不贷记 |
+
+终止待定订阅即取消它；`:cancel` 取消待定或未完成的订阅。
+
+## 发票合并
+
+同一客户在同一天计费的订阅，若币种、开票主体、付款方式与采购订单号相同，则共用一张发票。设置 `consolidate_invoice: false` 可让订阅单独开票。

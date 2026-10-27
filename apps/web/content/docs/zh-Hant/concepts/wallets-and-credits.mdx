@@ -1,0 +1,134 @@
+---
+title: 錢包與額度
+description: 預付額度、優惠券與貸項通知單——哪些項目會降低客戶的應付金額。
+---
+
+有三種物件會降低發票總額：稅前的優惠券，以及稅後的貸項通知單與錢包額度。
+
+## 錢包
+
+錢包以一種幣別保存預付額度。`rate_amount` 是一個額度單位的價格；發票在定案時扣抵額度。
+
+```bash
+curl -X POST http://localhost:8080/v1/wallets \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer_id": "external_id:customer-1",
+    "name": "Prepaid",
+    "currency": "EUR",
+    "rate_amount": "1",
+    "paid_credits": "100",
+    "granted_credits": "20"
+  }'
+```
+
+- **付費額度**需要購買：Tanvo 開立一張額度發票，額度在發票付清前處於待定狀態。啟用 `invoice_requires_successful_payment` 時，該發票也會在付款前維持未定案。
+- **贈送額度**免費，立即可用。
+- `paid_top_up_min_amount` 與 `paid_top_up_max_amount` 限定每次購買的範圍。
+- `priority`（1 到 50，越小越優先）為客戶的多個錢包排序；`expires_at` 到達時終止錢包。
+- `allowed_fee_types`（如 `FEE_TYPE_CHARGE`）與 `billable_metric_ids` 限制錢包可支付的費用；空白表示全部。
+
+`balance_amount` 與 `credits_balance` 是發票扣抵後的餘額。`ongoing_balance_amount` 與 `credits_ongoing_balance` 還會減去尚未開立發票的當期用量，顯示最終將剩下多少。
+
+### 交易
+
+用交易儲值、贈送或作廢額度：
+
+```bash
+curl -X POST http://localhost:8080/v1/wallets/$WALLET_ID/transactions \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"paid_credits": "50", "granted_credits": "5"}'
+```
+
+`voided_credits` 移除額度。在 `traceable` 錢包上（記錄每次消耗來自哪一筆儲值），`voided_transaction_id` 作廢某筆儲值的剩餘部分。`POST /v1/wallet_transactions/{id}:generate_payment_url` 為待付的購買回傳付款連結。
+
+### 自動儲值
+
+循環交易規則會自動為錢包儲值：
+
+```bash
+curl -X PUT http://localhost:8080/v1/wallets/$WALLET_ID/recurring_transaction_rules \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "recurring_transaction_rules": [
+      {
+        "trigger": "RECURRING_TRIGGER_THRESHOLD",
+        "threshold_credits": "10",
+        "method": "RECURRING_METHOD_TARGET",
+        "target_ongoing_balance": "100"
+      }
+    ]
+  }'
+```
+
+| 欄位 | 意義 |
+| :--- | :--- |
+| `trigger` | `RECURRING_TRIGGER_INTERVAL` 自 `started_at` 起每隔 `interval` 執行一次；`RECURRING_TRIGGER_THRESHOLD` 在即時額度降到 `threshold_credits` 時執行 |
+| `method` | `RECURRING_METHOD_FIXED` 增加 `paid_credits` 與 `granted_credits`；`RECURRING_METHOD_TARGET` 儲值到 `target_ongoing_balance` |
+| `grants_target_top_up` | 以贈送而非出售的方式補足目標額度 |
+
+一個錢包最多五條規則；請求會取代整份清單。`:terminate` 終止錢包及其規則。
+
+## 優惠券
+
+優惠券是定義一次、套用到多位客戶的折扣。
+
+```bash
+curl -X POST http://localhost:8080/v1/coupons \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Launch",
+    "code": "launch",
+    "coupon_type": "COUPON_TYPE_PERCENTAGE",
+    "percentage_rate": "20",
+    "frequency": "COUPON_FREQUENCY_RECURRING",
+    "frequency_duration": 3,
+    "expiration": "COUPON_EXPIRATION_NO_EXPIRATION"
+  }'
+```
+
+| 欄位 | 值 |
+| :--- | :--- |
+| `coupon_type` | `COUPON_TYPE_FIXED_AMOUNT` 搭配 `amount`，或 `COUPON_TYPE_PERCENTAGE` 搭配 `percentage_rate` |
+| `frequency` | `COUPON_FREQUENCY_ONCE`、在 `frequency_duration` 個計費週期內的 `COUPON_FREQUENCY_RECURRING`，或 `COUPON_FREQUENCY_FOREVER` |
+| `expiration` | `COUPON_EXPIRATION_NO_EXPIRATION`，或直到 `expiration_at` 的 `COUPON_EXPIRATION_TIME_LIMIT` |
+| `reusable` | 允許同一位客戶多次套用該優惠券 |
+| `limited_plan_ids`、`limited_billable_metric_ids` | 把折扣限定於這些方案或這些指標的費用 |
+
+把它套用到客戶，可選擇覆寫其金額、比例或頻率：
+
+```bash
+curl -X POST http://localhost:8080/v1/applied_coupons \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"customer_id": "external_id:customer-1", "coupon_id": "code:launch"}'
+```
+
+金額大於發票的一次性固定金額優惠券，會把剩餘部分結轉到之後的發票。固定金額只適用於同幣別的發票。
+
+## 貸項通知單
+
+貸項通知單依費用逐項退還已定案發票的一部分，方式可以是貸記到之後的發票、透過金流服務商退款，或沖抵發票尚欠的金額：
+
+```bash
+curl -X POST http://localhost:8080/v1/credit_notes \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "invoice_id": "'$INVOICE_ID'",
+    "reason": "CREDIT_NOTE_REASON_PRODUCT_UNSATISFACTORY",
+    "items": [{"fee_id": "'$FEE_ID'", "amount": "10"}],
+    "credit_amount": {"currency": "EUR", "amount": "12"}
+  }'
+```
+
+- 各品項金額為稅前金額；系統會加上各品項的稅，因此 `credit_amount + refund_amount + offset_amount` 等於品項金額加其稅額。
+- 退款不得超過發票上已付的金額。
+- `POST /v1/credit_notes:estimate` 為一組品項計算金額，不建立任何內容。
+- 貸記餘額（`balance_amount`）由之後的發票使用，最早的貸項通知單優先。`:void` 取消其剩餘部分。
+
+當預付訂閱在週期結束前被終止或升級時，Tanvo 也會自動建立貸項通知單。

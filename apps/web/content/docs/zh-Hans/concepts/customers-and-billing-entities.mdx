@@ -1,0 +1,89 @@
+---
+title: 客户与开票主体
+description: 向谁计费、由谁开具单据，以及两者的设置如何组合。
+---
+
+**客户**是你向其计费的对象。**开票主体**是为客户开具发票、贷项通知单与收据的法律实体。每个组织都有一个默认开票主体；当你从多家公司或多个国家开票时，可以添加更多。
+
+## 客户
+
+```bash
+curl -X POST http://localhost:8080/v1/customers \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "external_id": "customer-1",
+    "name": "Acme Inc.",
+    "email": "billing@acme.example",
+    "currency": "EUR",
+    "timezone": "Europe/Paris",
+    "billing_address": {"line1": "1 rue de la Paix", "city": "Paris", "zipcode": "75002", "country": "FR"}
+  }'
+```
+
+`external_id` 是你为客户定义的 ID；凡是接受客户的请求都可以使用 `external_id:customer-1`。
+
+| 字段 | 含义 |
+| :--- | :--- |
+| `customer_type` | `CUSTOMER_TYPE_COMPANY` 或 `CUSTOMER_TYPE_INDIVIDUAL` |
+| `account_type` | `ACCOUNT_TYPE_CUSTOMER`，或用于自开票合作伙伴的 `ACCOUNT_TYPE_PARTNER` |
+| `name`、`firstname`、`lastname`、`legal_name`、`legal_number` | 印在单据上的名称 |
+| `tax_identification_number` | 客户的税号 |
+| `email` | 一个或多个地址，以逗号分隔 |
+| `billing_address`、`shipping_address` | `line1`、`line2`、`city`、`state`、`zipcode`、`country` |
+| `currency` | 新订阅、钱包与发票的默认币种；客户可以用多种币种计费 |
+| `timezone` | IANA 时区；计费日与周期以它为准 |
+| `document_locale` | 单据与邮件的语言 |
+| `billing_entity_id` | 开票的开票主体；未设置时为默认开票主体 |
+| `tax_ids` | 没有更具体设置时适用的税 |
+| `metadata` | 最多 5 个 `key`/`value` 项，每项带 `display_in_invoice` |
+
+删除客户会终止其订阅、钱包与优惠券；其发票保留。
+
+## 开票主体
+
+```bash
+curl -X POST http://localhost:8080/v1/billing_entities \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "acme_fr",
+    "name": "Acme France SAS",
+    "default_currency": "EUR",
+    "timezone": "Europe/Paris",
+    "document_number_prefix": "ACMFR",
+    "address": {"line1": "1 rue de la Paix", "city": "Paris", "zipcode": "75002", "country": "FR"}
+  }'
+```
+
+| 字段 | 含义 |
+| :--- | :--- |
+| `legal_name`、`legal_number`、`tax_identification_number`、`email`、`address`、`logo` | 单据上印出的开票方信息 |
+| `document_numbering`、`document_number_prefix` | 发票编号；参见[发票](/docs/zh-Hans/concepts/invoices#编号) |
+| `invoice_footer` | 印在发票底部的文字 |
+| `email_settings` | 通过邮件发给客户的单据：`EMAIL_SETTING_INVOICE_FINALIZED`、`EMAIL_SETTING_CREDIT_NOTE_CREATED`、`EMAIL_SETTING_PAYMENT_RECEIPT_CREATED` |
+| `eu_tax_management` | 维护欧盟增值税，并根据客户所在国家及经 VIES 校验的税号为其选择税率 |
+| `einvoicing` | 在 PDF 中嵌入 Factur-X / ZUGFeRD 电子发票，适用于法国或德国的主体 |
+| `tax_ids` | 默认税，作为最后的兜底 |
+
+开票主体永不删除：`:archive` 使其不再接受新客户与新订阅，其单据仍引用它。
+
+## 设置如何组合
+
+有些设置同时存在于两种对象上。客户的值优先；未设置时适用开票主体的值：
+
+| 设置 | 作用 |
+| :--- | :--- |
+| `timezone` | 计费日与周期边界（两者都未设置时为 UTC） |
+| `document_locale` | 单据语言 |
+| `invoice_grace_period_days` | 发票保持草稿的天数 |
+| `net_payment_term_days` | 从开票到到期的天数 |
+| `issuing_date_anchor`、`issuing_date_adjustment` | 周期发票的开票日期 |
+| `finalize_zero_amount_invoice` | 零金额发票是否定稿；客户上取 `ZERO_AMOUNT_FINALIZATION_INHERIT`、`_SKIP` 或 `_FINALIZE` |
+
+税从最具体的归属方开始确定：发票行自身的税，然后是附加项、收费项、固定收费项、承诺消费、方案、客户，最后是开票主体。
+
+## 给客户的链接
+
+- `POST /v1/customers/{customer_id}:generate_portal_url` 返回通往[客户门户](/docs/zh-Hans/guides/customer-portal)的 `portal_url`。
+- `POST /v1/customers/{customer_id}:generate_checkout_url` 加上 `integration_id`，返回一个 `checkout_url`，客户可在其中向[支付服务商](/docs/zh-Hans/guides/payment-providers)保存付款方式。

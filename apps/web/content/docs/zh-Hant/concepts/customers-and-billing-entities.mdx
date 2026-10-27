@@ -1,0 +1,89 @@
+---
+title: 客戶與開票主體
+description: 向誰計費、由誰開立單據，以及兩者的設定如何組合。
+---
+
+**客戶**是你向其計費的對象。**開票主體**是為客戶開立發票、貸項通知單與收據的法律實體。每個組織都有一個預設開票主體；當你從多家公司或多個國家開立發票時，可以再新增。
+
+## 客戶
+
+```bash
+curl -X POST http://localhost:8080/v1/customers \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "external_id": "customer-1",
+    "name": "Acme Inc.",
+    "email": "billing@acme.example",
+    "currency": "EUR",
+    "timezone": "Europe/Paris",
+    "billing_address": {"line1": "1 rue de la Paix", "city": "Paris", "zipcode": "75002", "country": "FR"}
+  }'
+```
+
+`external_id` 是你為客戶定義的 ID；凡是接受客戶的請求都可以使用 `external_id:customer-1`。
+
+| 欄位 | 意義 |
+| :--- | :--- |
+| `customer_type` | `CUSTOMER_TYPE_COMPANY` 或 `CUSTOMER_TYPE_INDIVIDUAL` |
+| `account_type` | `ACCOUNT_TYPE_CUSTOMER`，或用於自行開立發票之合作夥伴的 `ACCOUNT_TYPE_PARTNER` |
+| `name`、`firstname`、`lastname`、`legal_name`、`legal_number` | 印在單據上的名稱 |
+| `tax_identification_number` | 客戶的統一編號 |
+| `email` | 一個或多個地址，以逗號分隔 |
+| `billing_address`、`shipping_address` | `line1`、`line2`、`city`、`state`、`zipcode`、`country` |
+| `currency` | 新訂閱、錢包與發票的預設幣別；客戶可以用多種幣別計費 |
+| `timezone` | IANA 時區；計費日與週期以它為準 |
+| `document_locale` | 單據與電子郵件的語言 |
+| `billing_entity_id` | 開立發票的開票主體；未設定時為預設開票主體 |
+| `tax_ids` | 沒有更具體設定時適用的稅 |
+| `metadata` | 最多 5 個 `key`/`value` 項目，每項附 `display_in_invoice` |
+
+刪除客戶會終止其訂閱、錢包與優惠券；其發票會保留。
+
+## 開票主體
+
+```bash
+curl -X POST http://localhost:8080/v1/billing_entities \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "acme_fr",
+    "name": "Acme France SAS",
+    "default_currency": "EUR",
+    "timezone": "Europe/Paris",
+    "document_number_prefix": "ACMFR",
+    "address": {"line1": "1 rue de la Paix", "city": "Paris", "zipcode": "75002", "country": "FR"}
+  }'
+```
+
+| 欄位 | 意義 |
+| :--- | :--- |
+| `legal_name`、`legal_number`、`tax_identification_number`、`email`、`address`、`logo` | 單據上印出的開立方資訊 |
+| `document_numbering`、`document_number_prefix` | 發票編號；請參閱[發票](/docs/zh-Hant/concepts/invoices#編號) |
+| `invoice_footer` | 印在發票底部的文字 |
+| `email_settings` | 以電子郵件寄給客戶的單據：`EMAIL_SETTING_INVOICE_FINALIZED`、`EMAIL_SETTING_CREDIT_NOTE_CREATED`、`EMAIL_SETTING_PAYMENT_RECEIPT_CREATED` |
+| `eu_tax_management` | 維護歐盟加值稅，並依客戶所在國家及經 VIES 驗證的稅號為其選擇稅率 |
+| `einvoicing` | 在 PDF 中嵌入 Factur-X / ZUGFeRD 電子發票，適用於法國或德國的主體 |
+| `tax_ids` | 預設稅，作為最後的備援 |
+
+開票主體永不刪除：`:archive` 使其不再接受新客戶與新訂閱，其單據仍會參照它。
+
+## 設定如何組合
+
+有些設定同時存在於兩種物件上。客戶的值優先；未設定時套用開票主體的值：
+
+| 設定 | 作用 |
+| :--- | :--- |
+| `timezone` | 計費日與週期邊界（兩者都未設定時為 UTC） |
+| `document_locale` | 單據語言 |
+| `invoice_grace_period_days` | 發票維持草稿的天數 |
+| `net_payment_term_days` | 從開立到到期的天數 |
+| `issuing_date_anchor`、`issuing_date_adjustment` | 週期發票的開立日期 |
+| `finalize_zero_amount_invoice` | 零金額發票是否定案；客戶上取 `ZERO_AMOUNT_FINALIZATION_INHERIT`、`_SKIP` 或 `_FINALIZE` |
+
+稅從最具體的歸屬對象開始決定：發票品項本身的稅，接著是附加項目、收費項、固定收費項、最低消費承諾、方案、客戶，最後是開票主體。
+
+## 給客戶的連結
+
+- `POST /v1/customers/{customer_id}:generate_portal_url` 回傳通往[客戶入口](/docs/zh-Hant/guides/customer-portal)的 `portal_url`。
+- `POST /v1/customers/{customer_id}:generate_checkout_url` 加上 `integration_id`，回傳一個 `checkout_url`，客戶可在其中向[金流服務商](/docs/zh-Hant/guides/payment-providers)儲存付款方式。

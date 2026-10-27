@@ -1,0 +1,104 @@
+---
+title: Payment providers
+description: Connect Stripe, Adyen, GoCardless, Cashfree, MoneyHash or Flutterwave, and collect invoices automatically.
+---
+
+A payment provider collects finalized invoices from the customer's saved payment method. Tanvo supports Stripe, Adyen, GoCardless, Cashfree, MoneyHash and Flutterwave. In the console, they are under **Settings → Integrations**.
+
+## Connect a provider
+
+An integration holds the provider's credentials, under the field named after the provider:
+
+```bash
+curl -X POST http://localhost:8080/v1/integrations \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "stripe",
+    "name": "Stripe",
+    "stripe": {
+      "secret_key": "sk_test_…",
+      "success_redirect_url": "https://example.com/billing/done"
+    }
+  }'
+```
+
+| Provider | Settings |
+| :--- | :--- |
+| `stripe` | `secret_key`, `success_redirect_url`, `supports_3ds`, `require_terms_of_service_consent` |
+| `adyen` | `api_key`, `merchant_account`, `live_prefix`, `hmac_key`, `success_redirect_url` |
+| `gocardless` | `success_redirect_url`; connected by OAuth |
+| `cashfree` | `client_id`, `client_secret`, `success_redirect_url` |
+| `moneyhash` | `api_key`, `flow_id` |
+| `flutterwave` | `secret_key`, `success_redirect_url` |
+
+`success_redirect_url` is where the customer lands after paying through a checkout link.
+
+<Callout type="warn">
+A self-hosted server stores provider credentials encrypted, so it needs `TANVO_SECRET_KEY`; without it, creating an integration fails. Changing the key later makes the stored credentials unreadable.
+</Callout>
+
+### GoCardless
+
+GoCardless is connected by OAuth with the installation's GoCardless partner application, set on the server with `TANVO_GOCARDLESS_CLIENT_ID` and `TANVO_GOCARDLESS_CLIENT_SECRET` (`TANVO_GOCARDLESS_SANDBOX=true` for the sandbox). After creating the integration:
+
+```bash
+curl -X POST http://localhost:8080/v1/integrations/code%3Agocardless:start_oauth \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"redirect_uri": "https://example.com/gocardless/callback"}'
+```
+
+Send the merchant to the returned `authorization_url`. GoCardless redirects back with a `code`, which `:complete_oauth` exchanges with `{"code": "…"}`.
+
+## Provider webhooks
+
+Providers report payment results to `<TANVO_API_URL>/webhooks/<provider>/<integration_id>`, so a self-hosted server needs `TANVO_API_URL` set to its public address.
+
+| Provider | Setup |
+| :--- | :--- |
+| Stripe | The endpoint is registered in Stripe automatically. |
+| Adyen | Add the endpoint in the Adyen Customer Area, and set its HMAC key as `hmac_key`. |
+| GoCardless | Add the endpoint in GoCardless with the integration's generated `webhook_secret`. |
+| Cashfree | Add the endpoint in the Cashfree dashboard; deliveries are signed with the client secret. |
+| MoneyHash | Nothing to do: the endpoint is sent with each payment. |
+| Flutterwave | Add the endpoint in the Flutterwave dashboard with the integration's generated `webhook_secret`. |
+
+## Connect a customer
+
+A customer pays through a connection to the integration. With `sync_with_provider` and no `external_customer_id`, Tanvo creates the customer in the provider; to use an existing one, send its ID as `external_customer_id`.
+
+```bash
+curl -X PUT http://localhost:8080/v1/customers/external_id%3Acustomer-1/connections/code%3Astripe \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "sync_with_provider": true,
+    "is_default": true,
+    "provider_payment_methods": ["card", "sepa_debit"]
+  }'
+```
+
+`is_default` marks the connection that pays the customer's invoices, and `provider_payment_methods` limits the payment method types offered at checkout.
+
+## Save a payment method
+
+A checkout link lets the customer save a payment method in the provider's hosted page:
+
+```bash
+curl -X POST http://localhost:8080/v1/customers/external_id%3Acustomer-1:generate_checkout_url \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" -d '{}'
+```
+
+The response has the `checkout_url` and its `expires_at`. The customer's saved methods are listed under `GET /v1/customers/{customer_id}/payment_methods`, and `:set_default` picks the one to charge.
+
+## Collecting invoices
+
+When an invoice is finalized, Tanvo charges the customer's default payment method. The result arrives through the provider's webhook and updates the invoice's `payment_status`; Tanvo then sends `invoice.payment_status_updated`, or `invoice.payment_failure` when the payment fails.
+
+- `POST /v1/invoices/{invoice_id}:retry_payment` tries a failed payment again.
+- `POST /v1/payments` records a payment received outside the provider, with the `invoice_id`, `amount` and `reference`.
+- `POST /v1/payment_requests` asks a customer to pay several overdue invoices at once.
+
+Every succeeded payment gets a payment receipt, under `/v1/payment_receipts`.

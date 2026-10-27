@@ -1,1 +1,15 @@
-{ "title": "Tanvo", "pages": ["index", "quickstart", "---概念---", "concepts", "---参考---", "api"] }
+{
+  "title": "Tanvo",
+  "pages": [
+    "index",
+    "quickstart",
+    "---概念---",
+    "concepts",
+    "---指南---",
+    "...guides",
+    "---自托管---",
+    "...self-hosting",
+    "---参考---",
+    "api"
+  ]
+}

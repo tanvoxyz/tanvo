@@ -1,0 +1,77 @@
+---
+title: Billable metrics
+description: How events of one code aggregate into a quantity to price.
+---
+
+A billable metric turns the events that carry its `code` into one number per billing period: the quantity a charge prices. Events reach a metric through their `code`, and a subscription through their `external_subscription_id`.
+
+```bash
+curl -X POST http://localhost:8080/v1/billable_metrics \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Storage",
+    "code": "storage_gb",
+    "aggregation_type": "AGGREGATION_TYPE_SUM",
+    "field_name": "gb",
+    "recurring": true
+  }'
+```
+
+## Aggregations
+
+`field_name` names the event property aggregated; it is required for every type except `COUNT`.
+
+| `aggregation_type` | Value over a period | Recurring |
+| :--- | :--- | :--- |
+| `AGGREGATION_TYPE_COUNT` | The number of events | Not allowed |
+| `AGGREGATION_TYPE_SUM` | The sum of the field | Carries the running total into the next periods |
+| `AGGREGATION_TYPE_MAX` | The largest value of the field | Not allowed |
+| `AGGREGATION_TYPE_UNIQUE_COUNT` | The number of distinct values of the field | Values stay counted until removed |
+| `AGGREGATION_TYPE_WEIGHTED_SUM` | The field weighted by the time each value was held | The last value carries over |
+| `AGGREGATION_TYPE_LATEST` | The field of the latest event | Not allowed |
+
+- A **recurring** metric (`recurring: true`) does not start again at zero each period: seats or storage carry over until they change.
+- `WEIGHTED_SUM` needs `weighted_interval: WEIGHTED_INTERVAL_SECONDS`.
+- For `UNIQUE_COUNT`, an event with the property `operation_type: "remove"` removes its value; any other event adds it.
+- For `SUM`, `MAX`, `WEIGHTED_SUM` and `LATEST`, the field must be a decimal number.
+
+Only `COUNT`, `SUM` and `UNIQUE_COUNT` metrics can back charges billed in advance.
+
+## Rounding
+
+`rounding_function` rounds the aggregated value of the period, not each event, before it is priced: `ROUNDING_FUNCTION_ROUND` (half away from zero), `ROUNDING_FUNCTION_FLOOR` or `ROUNDING_FUNCTION_CEIL`. `rounding_precision` is the number of decimals kept, from -15 to 15; a negative precision rounds to tens, hundreds and so on.
+
+## Expressions
+
+An `expression` computes the aggregated field from each event when it is ingested; its result is stored as the `field_name` property. Expressions use decimal arithmetic (`+ - * /`), number and `'string'` literals, `event.code`, `event.timestamp`, `event.properties.<name>`, and the functions `concat`, `round`, `ceil`, `floor`, `least` and `greatest`.
+
+```bash
+curl -X POST http://localhost:8080/v1/billable_metrics:evaluate_expression \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "expression": "round(event.properties.duration / 60, 0)",
+    "code": "calls",
+    "properties": {"duration": "125"}
+  }'
+```
+
+The response's `value` is the result for the sample event, here 2. Nothing is saved.
+
+## Filters
+
+`filters` declare the dimensions a charge can price differently, each an event property and its allowed values (at most 50 filters per metric):
+
+```json
+"filters": [
+  {"key": "region", "values": ["eu", "us"]},
+  {"key": "tier", "values": ["standard", "premium"]}
+]
+```
+
+A charge then prices `region = eu` apart from `region = us`; see [Plans and charges](/docs/en/concepts/plans-and-charges#charge-filters).
+
+## Changes
+
+Once a plan uses the metric, only its name, description and filters can change. Removing a filter value removes it from the charge filters that use it. Deleting a metric removes its charges from every plan and refreshes the draft invoices that bill it; its events are kept.

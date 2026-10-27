@@ -1,0 +1,104 @@
+---
+title: 支付服务商
+description: 连接 Stripe、Adyen、GoCardless、Cashfree、MoneyHash 或 Flutterwave，自动收取发票款项。
+---
+
+支付服务商从客户保存的付款方式中收取已定稿发票的款项。Tanvo 支持 Stripe、Adyen、GoCardless、Cashfree、MoneyHash 与 Flutterwave。在控制台中，它们位于**设置 → 集成**。
+
+## 连接服务商
+
+集成在以服务商命名的字段下保存其凭据：
+
+```bash
+curl -X POST http://localhost:8080/v1/integrations \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "stripe",
+    "name": "Stripe",
+    "stripe": {
+      "secret_key": "sk_test_…",
+      "success_redirect_url": "https://example.com/billing/done"
+    }
+  }'
+```
+
+| 服务商 | 设置 |
+| :--- | :--- |
+| `stripe` | `secret_key`、`success_redirect_url`、`supports_3ds`、`require_terms_of_service_consent` |
+| `adyen` | `api_key`、`merchant_account`、`live_prefix`、`hmac_key`、`success_redirect_url` |
+| `gocardless` | `success_redirect_url`；通过 OAuth 连接 |
+| `cashfree` | `client_id`、`client_secret`、`success_redirect_url` |
+| `moneyhash` | `api_key`、`flow_id` |
+| `flutterwave` | `secret_key`、`success_redirect_url` |
+
+`success_redirect_url` 是客户通过付款链接付款后跳转到的地址。
+
+<Callout type="warn">
+自托管服务器会加密保存服务商凭据，因此需要 `TANVO_SECRET_KEY`；未设置时创建集成会失败。之后更换该密钥会使已保存的凭据无法读取。
+</Callout>
+
+### GoCardless
+
+GoCardless 通过 OAuth 连接到本安装的 GoCardless 合作伙伴应用，该应用在服务器上以 `TANVO_GOCARDLESS_CLIENT_ID` 与 `TANVO_GOCARDLESS_CLIENT_SECRET` 设置（沙盒环境另设 `TANVO_GOCARDLESS_SANDBOX=true`）。创建集成后：
+
+```bash
+curl -X POST http://localhost:8080/v1/integrations/code%3Agocardless:start_oauth \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"redirect_uri": "https://example.com/gocardless/callback"}'
+```
+
+把商户引导到返回的 `authorization_url`。GoCardless 带着一个 `code` 重定向回来，再用 `{"code": "…"}` 调用 `:complete_oauth` 完成交换。
+
+## 服务商 Webhook
+
+服务商把付款结果报告到 `<TANVO_API_URL>/webhooks/<provider>/<integration_id>`，因此自托管服务器需要把 `TANVO_API_URL` 设为其公开地址。
+
+| 服务商 | 设置方法 |
+| :--- | :--- |
+| Stripe | 端点会自动在 Stripe 中注册。 |
+| Adyen | 在 Adyen Customer Area 中添加端点，并把其 HMAC 密钥设为 `hmac_key`。 |
+| GoCardless | 在 GoCardless 中添加端点，使用集成生成的 `webhook_secret`。 |
+| Cashfree | 在 Cashfree 控制台中添加端点；投递以客户端密钥签名。 |
+| MoneyHash | 无需操作：端点随每笔付款一起发送。 |
+| Flutterwave | 在 Flutterwave 控制台中添加端点，使用集成生成的 `webhook_secret`。 |
+
+## 连接客户
+
+客户通过与集成的连接付款。启用 `sync_with_provider` 且没有 `external_customer_id` 时，Tanvo 会在服务商处创建该客户；要使用已有客户，把其 ID 作为 `external_customer_id` 发送。
+
+```bash
+curl -X PUT http://localhost:8080/v1/customers/external_id%3Acustomer-1/connections/code%3Astripe \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "sync_with_provider": true,
+    "is_default": true,
+    "provider_payment_methods": ["card", "sepa_debit"]
+  }'
+```
+
+`is_default` 标记为客户发票付款的连接，`provider_payment_methods` 限定付款页提供的付款方式类型。
+
+## 保存付款方式
+
+付款方式设置链接让客户在服务商的托管页面中保存付款方式：
+
+```bash
+curl -X POST http://localhost:8080/v1/customers/external_id%3Acustomer-1:generate_checkout_url \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" -d '{}'
+```
+
+响应包含 `checkout_url` 及其 `expires_at`。客户已保存的付款方式列在 `GET /v1/customers/{customer_id}/payment_methods` 下，`:set_default` 选择要扣款的那一个。
+
+## 收取发票款项
+
+发票定稿时，Tanvo 从客户的默认付款方式扣款。结果通过服务商的 Webhook 返回并更新发票的 `payment_status`；随后 Tanvo 发送 `invoice.payment_status_updated`，付款失败时发送 `invoice.payment_failure`。
+
+- `POST /v1/invoices/{invoice_id}:retry_payment` 重试失败的付款。
+- `POST /v1/payments` 记录在服务商之外收到的付款，带 `invoice_id`、`amount` 与 `reference`。
+- `POST /v1/payment_requests` 请客户一次性支付多张逾期发票。
+
+每笔成功的付款都会生成一张付款收据，位于 `/v1/payment_receipts` 下。

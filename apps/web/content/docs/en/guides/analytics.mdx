@@ -1,0 +1,125 @@
+---
+title: Analytics
+description: Monthly revenue, MRR, collections and usage from the core API, and detailed reports from the Data API.
+---
+
+Tanvo reports on billing in two places:
+
+- The **core analytics**, part of every server: monthly series of revenue, MRR, invoice collection, invoiced usage and overdue balance.
+- The **Data API**, served by the separate `tanvo-analytics` service of the enterprise edition: reports over any range and granularity, by plan, customer and billable metric.
+
+The console's **Analytics** page shows both when they are available.
+
+## Core analytics
+
+| Endpoint | Series per month |
+| :--- | :--- |
+| `GET /v1/analytics/gross_revenue` | Finalized invoice totals net of credit notes, per currency and billing entity |
+| `GET /v1/analytics/mrr` | Subscription fees normalized to one month |
+| `GET /v1/analytics/invoice_collection` | Invoices issued, by payment status |
+| `GET /v1/analytics/invoiced_usage` | Usage invoiced, by billable metric |
+| `GET /v1/analytics/overdue_balance` | The overdue balance at the end of the month, with its invoices |
+
+```bash
+curl "http://localhost:8080/v1/analytics/mrr?scope.currency=EUR&scope.months=6" \
+  -H "Authorization: Bearer $TANVO_API_KEY"
+```
+
+```json
+{
+  "points": [
+    {"month": {"year": 2026, "month": 5, "day": 1}, "amount": {"currency": "EUR", "amount": "12450"}},
+    …
+  ]
+}
+```
+
+Every series covers the last `scope.months` months (12 by default), oldest first, in UTC. `scope.currency` keeps one currency, otherwise each currency has its own points, and `scope.billing_entity_id` keeps one billing entity. The gross revenue and the overdue balance can also be restricted to one `customer_id`; with it, `expire_cache=true` recomputes the customer's cached figures first.
+
+## Data API
+
+<Callout type="info">
+The Data API is part of the enterprise edition, licensed under the Elastic License 2.0. `tanvo-analytics` needs a license key; a server without it keeps the core analytics.
+</Callout>
+
+| Report | REST path |
+| :--- | :--- |
+| MRR at the start and end of each period, and its movements | `/v1/data_api/mrr` |
+| MRR by plan | `/v1/data_api/mrr/plans` |
+| Revenue by kind of fee | `/v1/data_api/revenue_streams` |
+| Revenue by customer or plan | `/v1/data_api/revenue_streams/customers`, `/v1/data_api/revenue_streams/plans` |
+| Prepaid credits purchased, offered, consumed and voided | `/v1/data_api/prepaid_credits` |
+| Usage by billable metric, and its amounts | `/v1/data_api/usage`, `/v1/data_api/usage/amounts` |
+| Usage invoiced | `/v1/data_api/usage/invoiced` |
+| Revenue invoiced and recognized | `/v1/data_api/revenue_recognition` |
+
+<Steps>
+
+<Step>
+
+### Get a token
+
+The Data API does not accept API keys. Exchange yours for a token valid for 15 minutes:
+
+```bash
+curl -X POST http://localhost:8080/v1/analytics/data_api_tokens \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" -d '{}'
+```
+
+The response has the `token` and its `expires_at`.
+
+</Step>
+
+<Step>
+
+### Call a report
+
+Send the token as the bearer token to `tanvo-analytics`: on the API's host behind an ingress, or directly on its own port, `8090` by default. Each report takes a `filter`:
+
+```bash
+curl -X POST http://localhost:8090/tanvo.dataapi.v1.DataApiService/GetMrr \
+  -H "Authorization: Bearer $DATA_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "filter": {
+      "from_date": {"year": 2026, "month": 1, "day": 1},
+      "to_date": {"year": 2026, "month": 9, "day": 30},
+      "time_granularity": "TIME_GRANULARITY_MONTHLY",
+      "currency": "EUR"
+    }
+  }'
+```
+
+</Step>
+
+</Steps>
+
+| Filter | Meaning |
+| :--- | :--- |
+| `from_date`, `to_date` | The range, both days included; by default the last 12 periods up to today |
+| `time_granularity` | `TIME_GRANULARITY_DAILY`, `_WEEKLY` or `_MONTHLY`; monthly by default, daily for usage. At most 1000 periods. |
+| `currency` | One currency; otherwise each currency has its own points |
+| `customer_country`, `customer_type`, `is_customer_tin_empty` | Restrict the customers |
+| `external_customer_id`, `external_subscription_id`, `billing_entity_code`, `plan_code` | One customer, subscription, billing entity or plan |
+
+The usage reports also take `billable_metric_code` and `is_billable_metric_recurring`.
+
+## Running the Data API
+
+On a self-hosted installation:
+
+1. Generate the core's signing key with `tanvo admin service-token-key generate` and set it as `TANVO_SERVICE_TOKEN_KEYS` on the server. Without it, creating a token fails with `not_configured`.
+2. Create the analytics role's schema and grants with `tanvo admin grant-analytics <role>`.
+3. Run `tanvo-analytics serve` with:
+
+| Variable | Meaning |
+| :--- | :--- |
+| `TANVO_ANALYTICS_DATABASE_URL` | The core database's primary, connected as the analytics role (required) |
+| `TANVO_ANALYTICS_REPLICA_URL` | A replica to serve the reports from |
+| `TANVO_ANALYTICS_TOKEN_KEYS` | The output of `tanvo admin service-token-key public` |
+| `TANVO_LICENSE_KEY` | The license key |
+| `TANVO_ANALYTICS_LISTEN` | The listen address, `:8090` by default |
+| `TANVO_ANALYTICS_REFRESH_INTERVAL` | How often changed organizations are rebuilt, `5m` by default |
+
+Route `/v1/data_api/` and `/tanvo.dataapi.v1.DataApiService/` to `tanvo-analytics` on the same host as the API, and point the console's `TANVO_ANALYTICS_URL` at it when it is served elsewhere. `tanvo-analytics rebuild --organization <id>` recomputes one organization's reports.

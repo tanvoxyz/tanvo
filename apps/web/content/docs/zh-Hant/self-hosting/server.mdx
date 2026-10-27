@@ -1,0 +1,140 @@
+---
+title: 伺服器
+description: 建置並執行 tanvo 伺服器，建立第一個組織，並進行設定。
+---
+
+伺服器是一個靜態二進位檔 `tanvo`，它提供 API、執行背景工作，並在使用 Kafka 時消費事件。它需要 PostgreSQL 17 或更新版本；其他相依項目皆為選用。
+
+<Steps>
+
+<Step>
+
+### 建置
+
+在儲存庫的複本中，使用 `mise.toml` 指定的工具鏈：
+
+```bash
+mise install
+cd apps/server
+CGO_ENABLED=0 go build ./cmd/tanvo
+./tanvo version
+```
+
+若要產生發票 PDF，請在同一主機上安裝 [Typst](https://typst.app)；中文單據還需要 Noto CJK 字型。
+
+</Step>
+
+<Step>
+
+### 啟動
+
+```bash
+export TANVO_DATABASE_URL="postgres://tanvo:…@localhost:5432/tanvo"
+export TANVO_SECRET_KEY="$(openssl rand -base64 32)"
+export TANVO_APP_URL="https://billing.example.com"
+export TANVO_API_URL="https://api.billing.example.com"
+./tanvo serve
+```
+
+伺服器啟動時套用資料庫遷移，接著監聽 `:8080`。
+
+</Step>
+
+<Step>
+
+### 建立第一個組織
+
+```bash
+TANVO_BOOTSTRAP_PASSWORD='…' ./tanvo admin bootstrap \
+  --organization-name "Acme" --email admin@example.com
+```
+
+它會建立組織及其管理員使用者，並印出 `organization_id`、`user_id` 與只顯示一次的 `api_key`。再次執行不會改變任何內容。`--password-stdin` 改為從標準輸入讀取密碼，`TANVO_BOOTSTRAP_API_KEY` 指定要建立的 API 金鑰。
+
+</Step>
+
+</Steps>
+
+## 角色
+
+`tanvo serve` 預設執行所有角色。若要分別擴充，可以用 `--role`（或 `TANVO_ROLE`）執行多個處理程序：
+
+| 角色 | 工作 |
+| :--- | :--- |
+| `api` | 提供 API |
+| `worker` | 執行背景工作：計費、單據、電子郵件、Webhook。`--queues` 將其限定於部分佇列。 |
+| `consumer` | 從 Kafka 消費事件；僅在設定了 `TANVO_KAFKA_BROKERS` 時屬於 `all` |
+
+每個角色都在 `TANVO_HTTP_ADDR` 上回應 `/healthz`（處理程序存活）與 `/readyz`（相依服務可連線）。設定 `TANVO_MIGRATE_ON_START=false` 時，請在升級前執行 `tanvo migrate`。
+
+## 設定
+
+設定來自 `TANVO_*` 環境變數，或來自以 `--config`（或 `TANVO_CONFIG`）指定的 TOML 檔案，其鍵為去掉前綴的小寫變數名稱（`database_url`）。環境變數優先於檔案。
+
+| 變數 | 意義 |
+| :--- | :--- |
+| `TANVO_DATABASE_URL` | PostgreSQL URL（必填） |
+| `TANVO_HTTP_ADDR` | 監聽位址，預設 `:8080` |
+| `TANVO_SECRET_KEY` | 至少 32 個隨機位元組的 base64。簽署客戶入口連結並加密整合憑證；未設定時，客戶入口、SSO 與整合皆無法使用。更換它會使入口連結與已保存的憑證失效。 |
+| `TANVO_APP_URL` | 控制台的公開 URL，用於電子郵件與入口連結 |
+| `TANVO_API_URL` | API 的公開 URL，用於檔案連結與金流服務商 Webhook |
+| `TANVO_DISABLE_SIGNUP` | `true` 關閉自助註冊 |
+| `TANVO_GOOGLE_AUTH_CLIENT_ID`、`TANVO_GOOGLE_AUTH_CLIENT_SECRET` | Google 登入 |
+| `TANVO_LOG_LEVEL`、`TANVO_LOG_FORMAT` | `debug`、`info`、`warn` 或 `error`；`json` 或 `text` |
+
+### 電子郵件
+
+| 變數 | 意義 |
+| :--- | :--- |
+| `TANVO_SMTP_HOST` | SMTP 伺服器；未設定時不寄送電子郵件 |
+| `TANVO_SMTP_PORT` | 預設 `587` |
+| `TANVO_SMTP_USERNAME`、`TANVO_SMTP_PASSWORD` | SMTP 憑證 |
+| `TANVO_SMTP_SECURITY` | `starttls`（預設）、`starttls_optional`、`tls` 或 `none` |
+| `TANVO_MAIL_FROM` | 寄件者地址 |
+
+### 單據
+
+發票、貸項通知單與收據的 PDF、電子發票、標誌與匯出檔案由物件儲存後端保存。沒有後端時不會產生任何單據。
+
+| 變數 | 意義 |
+| :--- | :--- |
+| `TANVO_BLOB_BACKEND` | `local`、`s3`（任何相容 S3 的服務）或 `gcs`；需要 `TANVO_SECRET_KEY` 與 `TANVO_API_URL` |
+| `TANVO_BLOB_LOCAL_ROOT` | `local` 後端的目錄 |
+| `TANVO_BLOB_ENDPOINT`、`TANVO_BLOB_REGION`、`TANVO_BLOB_BUCKET` | `s3` 的服務位址、區域與儲存貯體（`gcs` 只需儲存貯體） |
+| `TANVO_BLOB_ACCESS_KEY_ID`、`TANVO_BLOB_SECRET_ACCESS_KEY` | 憑證（`gcs` 使用 HMAC 金鑰） |
+| `TANVO_BLOB_PATH_STYLE` | `true` 在路徑中定址儲存貯體，MinIO 通常需要 |
+| `TANVO_TYPST_PATH` | `typst` 執行檔；預設取 `PATH` 中的 `typst` |
+| `TANVO_DOCUMENTS_FONT_PATHS` | 額外的字型目錄，如 Noto CJK 的目錄 |
+| `TANVO_DISABLE_PDF_GENERATION` | `true` 不產生 PDF；仍會產生電子發票 XML |
+
+### 水平擴充
+
+| 變數 | 意義 |
+| :--- | :--- |
+| `TANVO_CACHE_URL` | 各處理程序共用的 Redis 或 Valkey 伺服器（`redis://`、`rediss://`、`valkey://`、`valkeys://`、`unix://`）；未設定時每個處理程序各自快取 |
+| `TANVO_INGEST_MODE` | `postgres`（預設）把事件存入 PostgreSQL；`kafka` 透過 Kafka 送入 ClickHouse |
+| `TANVO_KAFKA_BROKERS` | Kafka 種子 broker，以逗號分隔 |
+| `TANVO_CLICKHOUSE_URL` | `kafka` 模式的 ClickHouse DSN（`clickhouse://`） |
+
+### 整合
+
+| 變數 | 意義 |
+| :--- | :--- |
+| `TANVO_GOCARDLESS_CLIENT_ID`、`TANVO_GOCARDLESS_CLIENT_SECRET`、`TANVO_GOCARDLESS_SANDBOX` | 商家所連接的 GoCardless 合作夥伴應用程式 |
+| `TANVO_XERO_CLIENT_ID`、`TANVO_XERO_CLIENT_SECRET` | Xero 應用程式 |
+| `TANVO_HUBSPOT_CLIENT_ID`、`TANVO_HUBSPOT_CLIENT_SECRET` | HubSpot 應用程式 |
+| `TANVO_SERVICE_TOKEN_KEYS` | 簽署 [Data API](/docs/zh-Hant/guides/analytics#執行-data-api) 的權杖 |
+| `TANVO_WEBHOOKS_ALLOW_PRIVATE` | `true` 允許 Webhook 端點使用私有位址與一般 HTTP |
+| `TANVO_WEBHOOKS_TIMEOUT` | 單次 Webhook 傳遞的逾時 |
+
+### 遙測
+
+追蹤、指標與日誌遵循 OpenTelemetry，由標準的 `OTEL_*` 變數設定，例如 `OTEL_EXPORTER_OTLP_ENDPOINT`。`TANVO_METRICS_ENDPOINT=true` 也會在 `/metrics` 以 Prometheus 格式提供指標。
+
+## 維護
+
+| 指令 | 工作 |
+| :--- | :--- |
+| `tanvo migrate` | 套用資料庫 schema，設定了 ClickHouse 時也套用其 schema |
+| `tanvo events reprocess --organization <id>` | 列出因開始後新增了收費項或收費項篩選條件、其事件可能需要重新補全的訂閱；`--reprocess` 執行補全 |
+| `tanvo events replay-dead-letters --organization <id>` | 統計 Kafka 管線無法處理的事件，可選擇只統計在 `--from` 與 `--to` 之間失敗或具有某個 `--error-code` 的事件；`--replay` 重新產生它們 |

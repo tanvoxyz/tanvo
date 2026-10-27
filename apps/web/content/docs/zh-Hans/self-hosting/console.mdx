@@ -1,0 +1,51 @@
+---
+title: 控制台
+description: 用 Node.js、容器或 Cloudflare Workers 运行 Web 控制台。
+---
+
+控制台是一个带有自身小型服务器的 Web 应用，代表已登录用户调用 API。它也提供本文档与客户门户。
+
+## Node.js
+
+在仓库根目录：
+
+```bash
+pnpm install
+pnpm --filter @tanvo/web build
+cd apps/web
+TANVO_API_URL=http://localhost:8080 node server.mjs
+```
+
+| 变量 | 含义 |
+| :--- | :--- |
+| `TANVO_API_URL` | API 服务器，默认 `http://localhost:8080` |
+| `TANVO_ANALYTICS_URL` | [Data API](/docs/zh-Hans/guides/analytics#data-api) 服务；默认为 API 服务器，即位于同时路由两者的入口网关之后 |
+| `PORT`、`HOST` | 监听端口（默认 `3000`）与地址（默认所有网络接口） |
+| `TANVO_WEB_TRUST_PROXY` | 信任前置代理的转发头：`true`、`loopback`，或以逗号分隔的地址列表 |
+| `TANVO_WEB_INSECURE_COOKIES` | `1` 从不把会话 Cookie 标记为 `Secure`；否则只要通过 HTTPS 访问控制台就会标记 |
+
+在终止 TLS 的代理之后，请设置 `TANVO_WEB_TRUST_PROXY`，让控制台看到原始地址与协议。把服务器的 `TANVO_APP_URL` 设为控制台的公开 URL，使邮件与门户链接指向它。
+
+## 容器
+
+`apps/web/Dockerfile` 构建 Node.js 服务器的镜像。在仓库根目录构建：
+
+```bash
+docker build -f apps/web/Dockerfile -t tanvo-web .
+docker run -p 3000:3000 -e TANVO_API_URL=http://api.internal:8080 tanvo-web
+```
+
+镜像以 `node` 用户在 3000 端口运行。构建参数 `NODE` 可选择其他 Node.js 基础镜像。
+
+<Callout type="info">
+仓库中没有 API 服务器的容器镜像：请按[服务器](/docs/zh-Hans/self-hosting/server)中的说明构建 `tanvo` 二进制文件，并按你的平台需要打包。
+</Callout>
+
+## Cloudflare Workers
+
+```bash
+cd apps/web
+pnpm run deploy
+```
+
+`deploy` 为 Workers 构建并运行 `wrangler deploy`。在 `wrangler.jsonc` 中，或作为 Worker 的变量，把 `TANVO_API_URL` 设为 API 的公开 URL。

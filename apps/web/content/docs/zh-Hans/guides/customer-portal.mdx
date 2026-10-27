@@ -1,0 +1,41 @@
+---
+title: 客户门户
+description: 给客户一个链接，让其查看发票、用量与钱包，并更新账单信息。
+---
+
+客户门户是控制台中的一个页面，客户无需账户即可打开。它只显示该客户自己的内容：
+
+- 发票及其 PDF，以及逾期余额
+- 订阅及其当前用量
+- 钱包、余额，以及用付费额度充值
+- 账单信息，客户可以更新：姓名、法定名称、税号、邮箱、账单与收货地址，以及单据语言
+
+## 生成链接
+
+```bash
+curl -X POST http://localhost:8080/v1/customers/external_id%3Acustomer-1:generate_portal_url \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" -d '{}'
+```
+
+```json
+{
+  "portal_url": "https://billing.example.com/customer-portal/…",
+  "expires_at": "2026-10-27T21:30:00Z"
+}
+```
+
+链接有效期为 12 小时。每次客户需要时再生成，例如放在你产品中的**账单**按钮后面，而不要存储它。在控制台中，客户页面上有同样的操作。
+
+## 钱包充值
+
+客户可以在门户中为自己的某个钱包购买额度。购买遵循钱包的最低与最高充值金额，并生成一张额度发票；发票付清后额度到账。
+
+## 配置
+
+在自托管安装中，门户需要：
+
+- `TANVO_SECRET_KEY`，服务器从中派生签署门户链接的密钥。未设置时门户被禁用。
+- `TANVO_APP_URL`，控制台的公开 URL，作为链接的开头：`<TANVO_APP_URL>/customer-portal/<token>`。
+
+门户以链接中的令牌作为 Bearer 令牌调用 `/v1/portal/` 下的 API，因此同一个令牌永远无法访问其他客户。

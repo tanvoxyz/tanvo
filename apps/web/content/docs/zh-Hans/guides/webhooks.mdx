@@ -1,0 +1,154 @@
+---
+title: Webhook
+description: 在你的端点接收计费事件，验证签名并处理重试。
+---
+
+当有事情发生时，Tanvo 会向你的端点发送一条 JSON 消息：发票定稿、订阅开始、付款失败。消息按照 [Standard Webhooks](https://www.standardwebhooks.com) 规范签名。
+
+## 添加端点
+
+```bash
+curl -X POST http://localhost:8080/v1/webhook_endpoints \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://example.com/tanvo/webhooks",
+    "name": "Billing",
+    "event_types": ["invoice.created", "subscription.terminated"]
+  }'
+```
+
+省略 `event_types` 即接收所有类型；`GET /v1/webhook_event_types` 列出全部类型。响应中的 `webhook_endpoint.secret`（`whsec_…`）只显示一次：请保存它以验证消息。一个组织最多有 10 个端点。在控制台中，端点位于**开发者 → Webhook**。
+
+<Callout type="info">
+端点必须在公网地址上使用 HTTPS。设置了 `TANVO_WEBHOOKS_ALLOW_PRIVATE=true` 的自托管服务器也会投递到私有地址和普通 HTTP。
+</Callout>
+
+## 消息
+
+每次投递都是一个 `Content-Type: application/json` 的 `POST`：
+
+```json
+{
+  "type": "invoice.created",
+  "timestamp": "2026-11-01T00:00:12Z",
+  "organization_id": "0f8e5c1a-…",
+  "object_type": "invoice",
+  "data": { "id": "…", "number": "ACM-001-004", "status": "INVOICE_STATUS_FINALIZED" }
+}
+```
+
+`data` 是与 API 返回形式相同的对象。
+
+## 验证签名
+
+每次投递附带三个头：
+
+| 头 | 内容 |
+| :--- | :--- |
+| `webhook-id` | 消息 ID，每次尝试都相同 |
+| `webhook-timestamp` | 尝试时间，Unix 秒 |
+| `webhook-signature` | 一个或多个以空格分隔的 `v1,<base64 签名>` |
+
+签名是 `{webhook-id}.{webhook-timestamp}.{body}` 的 HMAC-SHA256，密钥是去掉 `whsec_` 前缀后经 base64 解码的端点密钥。请在任何 JSON 解析之前对原始请求体计算，并拒绝与你的时钟相差超过 5 分钟的时间戳。
+
+<Tabs items={["Node.js", "Go"]}>
+
+<Tab value="Node.js">
+
+```js
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+export function verify(secret, headers, rawBody) {
+  const id = headers["webhook-id"];
+  const ts = headers["webhook-timestamp"];
+  const sigs = headers["webhook-signature"];
+  if (!id || !ts || !sigs) return false;
+  if (Math.abs(Date.now() / 1000 - Number(ts)) > 300) return false;
+
+  const key = Buffer.from(secret.replace(/^whsec_/, ""), "base64");
+  const expected = createHmac("sha256", key).update(`${id}.${ts}.`).update(rawBody).digest();
+
+  return sigs.split(" ").some((s) => {
+    const [version, value] = s.split(",");
+    if (version !== "v1" || !value) return false;
+    const given = Buffer.from(value, "base64");
+    return given.length === expected.length && timingSafeEqual(given, expected);
+  });
+}
+```
+
+</Tab>
+
+<Tab value="Go">
+
+```go
+func verify(secret string, h http.Header, body []byte) bool {
+	id, ts, sigs := h.Get("webhook-id"), h.Get("webhook-timestamp"), h.Get("webhook-signature")
+	sec, err := strconv.ParseInt(ts, 10, 64)
+	if id == "" || sigs == "" || err != nil {
+		return false
+	}
+	if d := time.Since(time.Unix(sec, 0)); d > 5*time.Minute || d < -5*time.Minute {
+		return false
+	}
+	key, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(secret, "whsec_"))
+	if err != nil {
+		return false
+	}
+	mac := hmac.New(sha256.New, key)
+	fmt.Fprintf(mac, "%s.%s.", id, ts)
+	mac.Write(body)
+	expected := mac.Sum(nil)
+	for _, s := range strings.Fields(sigs) {
+		version, value, ok := strings.Cut(s, ",")
+		if !ok || version != "v1" {
+			continue
+		}
+		if given, err := base64.StdEncoding.DecodeString(value); err == nil && hmac.Equal(given, expected) {
+			return true
+		}
+	}
+	return false
+}
+```
+
+</Tab>
+
+</Tabs>
+
+任何 Standard Webhooks 库也能验证这些消息。
+
+## 响应与重试
+
+尽快以 `200`、`201`、`202` 或 `204` 响应，之后再处理。其他任何响应，或超时未响应，都会使本次尝试失败。Tanvo 最多尝试三次，采用指数退避。
+
+同一条消息可能到达不止一次，请按 `webhook-id` 去重。消息也可能乱序到达：请比较对象的状态，而不是到达顺序。
+
+端点的投递记录（包括状态与收到的响应）保留 90 天：
+
+```bash
+curl http://localhost:8080/v1/webhook_endpoints/$ENDPOINT_ID/deliveries \
+  -H "Authorization: Bearer $TANVO_API_KEY"
+
+curl -X POST http://localhost:8080/v1/webhook_endpoints/$ENDPOINT_ID/deliveries/$DELIVERY_ID:retry \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" -d '{}'
+```
+
+## 事件类型
+
+| 分组 | 类型 |
+| :--- | :--- |
+| 客户 | `customer.created`、`customer.updated`、`customer.vies_check`、`customer.checkout_url_generated`、`customer.payment_provider_created`、`customer.payment_provider_error`、… |
+| 订阅 | `subscription.started`、`subscription.incomplete`、`subscription.updated`、`subscription.trial_ended`、`subscription.termination_alert`、`subscription.terminated`、`subscription.canceled`、`subscription.usage_threshold_reached` |
+| 事件 | `events.errors` |
+| 发票 | `invoice.drafted`、`invoice.created`、`invoice.generated`、`invoice.one_off_created`、`invoice.paid_credit_added`、`invoice.voided`、`invoice.payment_status_updated`、`invoice.payment_overdue`、`invoice.payment_failure`、… |
+| 贷项通知单 | `credit_note.created`、`credit_note.generated`、`credit_note.refund_failure` |
+| 付款 | `payment.succeeded`、`payment.requires_action`、`payment_receipt.created`、`payment_provider.error`、… |
+| 钱包 | `wallet.created`、`wallet.updated`、`wallet.terminated`、`wallet.depleted_ongoing_balance`、`wallet_transaction.created`、`wallet_transaction.updated`、`wallet_transaction.payment_failure` |
+| 目录 | `billable_metric.*`、`plan.*`、`feature.*`（`created`、`updated`、`deleted`） |
+| 报价与订单 | `quote.created`、`quote.approved`、`order_form.signed`、`order.executed`、… |
+| 其他 | `alert.triggered`、`fee.created`、`dunning_campaign.finished`、`integration.provider_error` |
+
+`invoice.created` 在发票定稿时发送；PDF 就绪后随之发送 `invoice.generated`。

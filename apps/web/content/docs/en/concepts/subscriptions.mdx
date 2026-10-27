@@ -1,0 +1,91 @@
+---
+title: Subscriptions
+description: A customer on a plan — its periods, trial, plan changes and termination.
+---
+
+A subscription attaches a customer to a plan from a start date. Its `external_id` is what your events carry as `external_subscription_id`.
+
+```bash
+curl -X POST http://localhost:8080/v1/subscriptions \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "external_id": "sub_0001",
+    "customer_id": "external_id:customer-1",
+    "plan_id": "code:pro",
+    "billing_time": "BILLING_TIME_ANNIVERSARY"
+  }'
+```
+
+## Lifecycle
+
+| `status` | Meaning |
+| :--- | :--- |
+| `SUBSCRIPTION_STATUS_PENDING` | `subscription_at` is in the future; it activates then |
+| `SUBSCRIPTION_STATUS_INCOMPLETE` | Waiting for the payment its activation rule requires |
+| `SUBSCRIPTION_STATUS_ACTIVE` | Billed every period and receiving events |
+| `SUBSCRIPTION_STATUS_TERMINATED` | Ended; its last period has been billed |
+| `SUBSCRIPTION_STATUS_CANCELED` | Ended before it ever started |
+
+A `subscription_at` now or in the past activates the subscription at once; a past date bills from that date. `ending_at` terminates it automatically.
+
+With an activation rule `{"rule_type": "ACTIVATION_RULE_TYPE_PAYMENT", "timeout_hours": 48}` in `activation_rules`, a subscription whose start produces an invoice to pay stays `INCOMPLETE` until that invoice is paid, and is canceled when the payment fails or the timeout passes.
+
+## Billing periods
+
+`billing_time` sets when periods start:
+
+- `BILLING_TIME_CALENDAR` (the default) aligns periods on the calendar: weeks start on Monday, months on the 1st, quarters on 1 January, April, July and October, half-years on 1 January and 1 July, years on 1 January. The first period is prorated up to the next boundary.
+- `BILLING_TIME_ANNIVERSARY` starts each period on the day of `subscription_at`. A day that a month lacks falls on its last day: 31 January, 28 February, 31 March.
+
+Periods start and end at midnight in the customer's time zone, else the billing entity's, else UTC. An event belongs to the period with `start ≤ timestamp < end`.
+
+The plan's base fee is billed at the start of the period when the plan is `pay_in_advance`, else at its end. Usage charges are billed at the end of the period, except charges billed in advance, which produce a fee for each event. `current_period_started_at`, `current_period_ended_at` and `next_billing_at` show where a subscription stands.
+
+## Trials
+
+During the plan's `trial_period_days` no base fee is charged; usage charges are billed as usual. The trial is counted from the first start of the external ID, so it carries across plan changes, and a new subscription reusing a terminated one's external ID gets no new trial.
+
+## Changing the plan
+
+```bash
+curl -X POST http://localhost:8080/v1/subscriptions/external_id%3Asub_0001:change_plan \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"plan_id": "code:business"}'
+```
+
+Plans are compared by their yearly amount:
+
+- An **upgrade** (the new plan costs the same or more) applies at once. The old subscription's period is billed up to the change on the same invoice as the new subscription's start, and an in-advance fee already paid is credited for the unused days.
+- A **downgrade** applies at the end of the current period: the new subscription waits as pending, and the current one keeps running until then.
+
+A pending subscription changes plan in place.
+
+## Overrides
+
+`plan_overrides` gives one subscription its own amount, trial, taxes, charges, fixed charges, commitment or usage thresholds without a new plan. Charges and fixed charges of a subscription can also be managed under `/v1/subscriptions/{subscription_id}/charges` and `/fixed_charges`.
+
+## Terminating
+
+```bash
+curl -X POST http://localhost:8080/v1/subscriptions/external_id%3Asub_0001:terminate \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"on_termination_invoice": "TERMINATION_INVOICE_GENERATE", "on_termination_credit_note": "TERMINATION_CREDIT_NOTE_CREDIT"}'
+```
+
+Terminating an active subscription bills its usage and in-arrears fees up to now on a termination invoice (unless `TERMINATION_INVOICE_SKIP`). For a plan paid in advance, the unused part of the period is handled by `on_termination_credit_note`:
+
+| Value | Unused part |
+| :--- | :--- |
+| `TERMINATION_CREDIT_NOTE_CREDIT` | Credited to the customer's balance (the default) |
+| `TERMINATION_CREDIT_NOTE_REFUND` | Refunded up to what was paid; the rest is credited |
+| `TERMINATION_CREDIT_NOTE_OFFSET` | Offset against what the invoice still owes; the rest is credited |
+| `TERMINATION_CREDIT_NOTE_SKIP` | Not credited |
+
+Terminating a pending subscription cancels it; `:cancel` cancels a pending or incomplete one.
+
+## Invoice grouping
+
+Subscriptions of one customer billed on the same day share an invoice when they have the same currency, billing entity, payment method and purchase order number. Set `consolidate_invoice: false` to bill a subscription on its own invoice.

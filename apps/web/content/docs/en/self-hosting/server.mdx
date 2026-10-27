@@ -1,0 +1,140 @@
+---
+title: Server
+description: Build and run the tanvo server, create the first organization, and configure it.
+---
+
+The server is one static binary, `tanvo`, that serves the API, runs the background jobs and, with Kafka, consumes events. It needs PostgreSQL 17 or later; everything else is optional.
+
+<Steps>
+
+<Step>
+
+### Build it
+
+From a clone of the repository, with the toolchain of `mise.toml`:
+
+```bash
+mise install
+cd apps/server
+CGO_ENABLED=0 go build ./cmd/tanvo
+./tanvo version
+```
+
+To render invoice PDFs, install [Typst](https://typst.app) on the same host, and Noto CJK fonts for Chinese documents.
+
+</Step>
+
+<Step>
+
+### Start it
+
+```bash
+export TANVO_DATABASE_URL="postgres://tanvo:…@localhost:5432/tanvo"
+export TANVO_SECRET_KEY="$(openssl rand -base64 32)"
+export TANVO_APP_URL="https://billing.example.com"
+export TANVO_API_URL="https://api.billing.example.com"
+./tanvo serve
+```
+
+The server applies its database migrations on start, then listens on `:8080`.
+
+</Step>
+
+<Step>
+
+### Create the first organization
+
+```bash
+TANVO_BOOTSTRAP_PASSWORD='…' ./tanvo admin bootstrap \
+  --organization-name "Acme" --email admin@example.com
+```
+
+It creates the organization with its admin user, and prints the `organization_id`, the `user_id` and an `api_key`, shown only once. Running it again changes nothing. `--password-stdin` reads the password from standard input instead, and `TANVO_BOOTSTRAP_API_KEY` sets the API key to create.
+
+</Step>
+
+</Steps>
+
+## Roles
+
+`tanvo serve` runs every role by default. To scale them apart, run several processes with `--role` (or `TANVO_ROLE`):
+
+| Role | Work |
+| :--- | :--- |
+| `api` | Serves the API |
+| `worker` | Runs the background jobs: billing, documents, emails, webhooks. `--queues` limits it to some queues. |
+| `consumer` | Consumes events from Kafka; part of `all` only when `TANVO_KAFKA_BROKERS` is set |
+
+Every role answers `/healthz` (the process is up) and `/readyz` (its dependencies are reachable) on `TANVO_HTTP_ADDR`. With `TANVO_MIGRATE_ON_START=false`, run `tanvo migrate` before upgrading instead.
+
+## Configuration
+
+Settings come from `TANVO_*` environment variables, or from a TOML file given with `--config` (or `TANVO_CONFIG`) whose keys are the variable names without the prefix, in lower case (`database_url`). The environment wins over the file.
+
+| Variable | Meaning |
+| :--- | :--- |
+| `TANVO_DATABASE_URL` | The PostgreSQL URL (required) |
+| `TANVO_HTTP_ADDR` | The listen address, `:8080` by default |
+| `TANVO_SECRET_KEY` | Base64 of at least 32 random bytes. Signs customer portal links and encrypts integration credentials; without it, the customer portal, SSO and integrations are unavailable. Changing it invalidates the portal links and the stored credentials. |
+| `TANVO_APP_URL` | The console's public URL, used in email and portal links |
+| `TANVO_API_URL` | The API's public URL, used in file links and payment provider webhooks |
+| `TANVO_DISABLE_SIGNUP` | `true` turns off self sign-up |
+| `TANVO_GOOGLE_AUTH_CLIENT_ID`, `TANVO_GOOGLE_AUTH_CLIENT_SECRET` | Google sign-in |
+| `TANVO_LOG_LEVEL`, `TANVO_LOG_FORMAT` | `debug`, `info`, `warn` or `error`; `json` or `text` |
+
+### Email
+
+| Variable | Meaning |
+| :--- | :--- |
+| `TANVO_SMTP_HOST` | The SMTP server; unset, emails are not sent |
+| `TANVO_SMTP_PORT` | `587` by default |
+| `TANVO_SMTP_USERNAME`, `TANVO_SMTP_PASSWORD` | The SMTP credentials |
+| `TANVO_SMTP_SECURITY` | `starttls` (default), `starttls_optional`, `tls` or `none` |
+| `TANVO_MAIL_FROM` | The sender address |
+
+### Documents
+
+Invoice, credit note and receipt PDFs, e-invoices, logos and exports are stored by a blob backend. Without one, no document is generated.
+
+| Variable | Meaning |
+| :--- | :--- |
+| `TANVO_BLOB_BACKEND` | `local`, `s3` (any S3-compatible service) or `gcs`; needs `TANVO_SECRET_KEY` and `TANVO_API_URL` |
+| `TANVO_BLOB_LOCAL_ROOT` | The directory of the `local` backend |
+| `TANVO_BLOB_ENDPOINT`, `TANVO_BLOB_REGION`, `TANVO_BLOB_BUCKET` | The service, region and bucket of `s3` (`gcs` needs only the bucket) |
+| `TANVO_BLOB_ACCESS_KEY_ID`, `TANVO_BLOB_SECRET_ACCESS_KEY` | The credentials (HMAC keys for `gcs`) |
+| `TANVO_BLOB_PATH_STYLE` | `true` addresses the bucket in the path, as MinIO usually needs |
+| `TANVO_TYPST_PATH` | The `typst` executable; `typst` from `PATH` by default |
+| `TANVO_DOCUMENTS_FONT_PATHS` | Extra font directories, such as Noto CJK's |
+| `TANVO_DISABLE_PDF_GENERATION` | `true` renders no PDF; e-invoice XML is still made |
+
+### Scaling out
+
+| Variable | Meaning |
+| :--- | :--- |
+| `TANVO_CACHE_URL` | A Redis or Valkey server (`redis://`, `rediss://`, `valkey://`, `valkeys://`, `unix://`) shared by the processes; unset, each process keeps its own cache |
+| `TANVO_INGEST_MODE` | `postgres` (default) stores events in PostgreSQL; `kafka` sends them through Kafka to ClickHouse |
+| `TANVO_KAFKA_BROKERS` | The Kafka seed brokers, comma-separated |
+| `TANVO_CLICKHOUSE_URL` | The ClickHouse DSN (`clickhouse://`) of the `kafka` mode |
+
+### Integrations
+
+| Variable | Meaning |
+| :--- | :--- |
+| `TANVO_GOCARDLESS_CLIENT_ID`, `TANVO_GOCARDLESS_CLIENT_SECRET`, `TANVO_GOCARDLESS_SANDBOX` | The GoCardless partner application merchants connect to |
+| `TANVO_XERO_CLIENT_ID`, `TANVO_XERO_CLIENT_SECRET` | The Xero app |
+| `TANVO_HUBSPOT_CLIENT_ID`, `TANVO_HUBSPOT_CLIENT_SECRET` | The HubSpot app |
+| `TANVO_SERVICE_TOKEN_KEYS` | Signs the tokens of the [Data API](/docs/en/guides/analytics#running-the-data-api) |
+| `TANVO_WEBHOOKS_ALLOW_PRIVATE` | `true` lets webhook endpoints use private addresses and plain HTTP |
+| `TANVO_WEBHOOKS_TIMEOUT` | The timeout of a webhook delivery |
+
+### Telemetry
+
+Traces, metrics and logs follow OpenTelemetry and are configured by the standard `OTEL_*` variables, such as `OTEL_EXPORTER_OTLP_ENDPOINT`. `TANVO_METRICS_ENDPOINT=true` also serves the metrics in the Prometheus format at `/metrics`.
+
+## Maintenance
+
+| Command | Work |
+| :--- | :--- |
+| `tanvo migrate` | Applies the database schemas, and ClickHouse's when configured |
+| `tanvo events reprocess --organization <id>` | Lists the subscriptions whose events may need enriching again, because a charge or charge filter was added after they started; `--reprocess` does it |
+| `tanvo events replay-dead-letters --organization <id>` | Counts the events the Kafka pipeline could not process, optionally only those failed between `--from` and `--to` or with one `--error-code`; `--replay` produces them again |

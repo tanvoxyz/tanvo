@@ -1,0 +1,77 @@
+---
+title: 计费指标
+description: 同一代码的事件如何汇总为一个待定价的数量。
+---
+
+计费指标把带有其 `code` 的事件在每个计费周期汇总为一个数：收费项为之定价的数量。事件通过 `code` 关联指标，通过 `external_subscription_id` 关联订阅。
+
+```bash
+curl -X POST http://localhost:8080/v1/billable_metrics \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Storage",
+    "code": "storage_gb",
+    "aggregation_type": "AGGREGATION_TYPE_SUM",
+    "field_name": "gb",
+    "recurring": true
+  }'
+```
+
+## 聚合方式
+
+`field_name` 指定被聚合的事件属性；除 `COUNT` 外的所有类型都必须提供。
+
+| `aggregation_type` | 周期内的值 | 循环 |
+| :--- | :--- | :--- |
+| `AGGREGATION_TYPE_COUNT` | 事件数 | 不允许 |
+| `AGGREGATION_TYPE_SUM` | 字段之和 | 累计值延续到后续周期 |
+| `AGGREGATION_TYPE_MAX` | 字段的最大值 | 不允许 |
+| `AGGREGATION_TYPE_UNIQUE_COUNT` | 字段不同值的个数 | 值在移除前一直被计入 |
+| `AGGREGATION_TYPE_WEIGHTED_SUM` | 按每个值持续时间加权的字段 | 最后一个值延续 |
+| `AGGREGATION_TYPE_LATEST` | 最新事件的字段 | 不允许 |
+
+- **循环**指标（`recurring: true`）不会在每个周期从零开始：席位或存储量会一直延续，直到发生变化。
+- `WEIGHTED_SUM` 需要 `weighted_interval: WEIGHTED_INTERVAL_SECONDS`。
+- 对于 `UNIQUE_COUNT`，属性为 `operation_type: "remove"` 的事件移除其值；其他事件则添加。
+- 对于 `SUM`、`MAX`、`WEIGHTED_SUM` 与 `LATEST`，字段必须是十进制数。
+
+只有 `COUNT`、`SUM` 与 `UNIQUE_COUNT` 指标可以用于预付收费项。
+
+## 取整
+
+`rounding_function` 在定价前对周期的聚合值（而非每个事件）取整：`ROUNDING_FUNCTION_ROUND`（四舍五入，远离零）、`ROUNDING_FUNCTION_FLOOR` 或 `ROUNDING_FUNCTION_CEIL`。`rounding_precision` 是保留的小数位数，范围 -15 到 15；负数精度取整到十位、百位等。
+
+## 表达式
+
+`expression` 在事件接收时从每个事件计算出被聚合的字段，结果存为 `field_name` 属性。表达式支持十进制算术（`+ - * /`）、数字与 `'string'` 字面量、`event.code`、`event.timestamp`、`event.properties.<name>`，以及函数 `concat`、`round`、`ceil`、`floor`、`least` 与 `greatest`。
+
+```bash
+curl -X POST http://localhost:8080/v1/billable_metrics:evaluate_expression \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "expression": "round(event.properties.duration / 60, 0)",
+    "code": "calls",
+    "properties": {"duration": "125"}
+  }'
+```
+
+响应中的 `value` 是示例事件的结果，此处为 2。不会保存任何内容。
+
+## 过滤器
+
+`filters` 声明收费项可以分别定价的维度，每个维度是一个事件属性及其允许的值（每个指标最多 50 个过滤器）：
+
+```json
+"filters": [
+  {"key": "region", "values": ["eu", "us"]},
+  {"key": "tier", "values": ["standard", "premium"]}
+]
+```
+
+这样收费项就可以把 `region = eu` 与 `region = us` 分开定价；参见[方案与收费项](/docs/zh-Hans/concepts/plans-and-charges#收费项过滤器)。
+
+## 变更
+
+指标被方案使用后，只能修改名称、描述与过滤器。移除某个过滤器值，会把它从使用它的收费项过滤器中移除。删除指标会把它的收费项从所有方案中移除，并刷新为其计费的草稿发票；其事件会保留。

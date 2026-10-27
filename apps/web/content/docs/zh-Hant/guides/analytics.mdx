@@ -1,0 +1,125 @@
+---
+title: 分析
+description: 來自核心 API 的每月營收、MRR、收款與用量，以及來自 Data API 的詳細報表。
+---
+
+Tanvo 在兩處提供計費報表：
+
+- **核心分析**，每個伺服器都具備：營收、MRR、發票收款、已開立發票用量與逾期餘額的每月序列。
+- **Data API**，由企業版中獨立的 `tanvo-analytics` 服務提供：任意範圍與粒度的報表，可依方案、客戶與計費指標劃分。
+
+控制台的**分析**頁面在兩者可用時都會顯示。
+
+## 核心分析
+
+| 端點 | 每月序列 |
+| :--- | :--- |
+| `GET /v1/analytics/gross_revenue` | 已定案發票總額扣除貸項通知單，依幣別與開票主體 |
+| `GET /v1/analytics/mrr` | 換算為一個月的訂閱費用 |
+| `GET /v1/analytics/invoice_collection` | 已開立的發票，依付款狀態 |
+| `GET /v1/analytics/invoiced_usage` | 已開立發票的用量，依計費指標 |
+| `GET /v1/analytics/overdue_balance` | 月底的逾期餘額及其發票 |
+
+```bash
+curl "http://localhost:8080/v1/analytics/mrr?scope.currency=EUR&scope.months=6" \
+  -H "Authorization: Bearer $TANVO_API_KEY"
+```
+
+```json
+{
+  "points": [
+    {"month": {"year": 2026, "month": 5, "day": 1}, "amount": {"currency": "EUR", "amount": "12450"}},
+    …
+  ]
+}
+```
+
+每個序列涵蓋最近 `scope.months` 個月（預設 12），依時間先後排列，以 UTC 計。`scope.currency` 只保留一種幣別，否則每種幣別各有自己的資料點；`scope.billing_entity_id` 只保留一個開票主體。總營收與逾期餘額也可以限定為一個 `customer_id`；此時 `expire_cache=true` 會先重新計算該客戶的快取資料。
+
+## Data API
+
+<Callout type="info">
+Data API 屬於企業版，採用 Elastic License 2.0 授權。`tanvo-analytics` 需要授權金鑰；沒有它的伺服器仍保有核心分析。
+</Callout>
+
+| 報表 | REST 路徑 |
+| :--- | :--- |
+| 每個週期開始與結束時的 MRR 及其變動 | `/v1/data_api/mrr` |
+| 依方案的 MRR | `/v1/data_api/mrr/plans` |
+| 依費用類別的營收 | `/v1/data_api/revenue_streams` |
+| 依客戶或方案的營收 | `/v1/data_api/revenue_streams/customers`、`/v1/data_api/revenue_streams/plans` |
+| 已購買、贈送、消耗與作廢的預付額度 | `/v1/data_api/prepaid_credits` |
+| 依計費指標的用量及其金額 | `/v1/data_api/usage`、`/v1/data_api/usage/amounts` |
+| 已開立發票的用量 | `/v1/data_api/usage/invoiced` |
+| 已開立發票與已認列的營收 | `/v1/data_api/revenue_recognition` |
+
+<Steps>
+
+<Step>
+
+### 取得權杖
+
+Data API 不接受 API 金鑰。用你的金鑰換取一個 15 分鐘內有效的權杖：
+
+```bash
+curl -X POST http://localhost:8080/v1/analytics/data_api_tokens \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" -d '{}'
+```
+
+回應包含 `token` 及其 `expires_at`。
+
+</Step>
+
+<Step>
+
+### 呼叫報表
+
+把權杖作為 Bearer 權杖傳送給 `tanvo-analytics`：在入口閘道後與 API 同一主機，或直接使用其自身的連接埠（預設 `8090`）。每個報表接受一個 `filter`：
+
+```bash
+curl -X POST http://localhost:8090/tanvo.dataapi.v1.DataApiService/GetMrr \
+  -H "Authorization: Bearer $DATA_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "filter": {
+      "from_date": {"year": 2026, "month": 1, "day": 1},
+      "to_date": {"year": 2026, "month": 9, "day": 30},
+      "time_granularity": "TIME_GRANULARITY_MONTHLY",
+      "currency": "EUR"
+    }
+  }'
+```
+
+</Step>
+
+</Steps>
+
+| 篩選條件 | 意義 |
+| :--- | :--- |
+| `from_date`、`to_date` | 範圍，包含首尾兩天；預設為截至今天的最近 12 個週期 |
+| `time_granularity` | `TIME_GRANULARITY_DAILY`、`_WEEKLY` 或 `_MONTHLY`；預設按月，用量報表預設按日。最多 1000 個週期。 |
+| `currency` | 一種幣別；否則每種幣別各有自己的資料點 |
+| `customer_country`、`customer_type`、`is_customer_tin_empty` | 限定客戶 |
+| `external_customer_id`、`external_subscription_id`、`billing_entity_code`、`plan_code` | 一位客戶、一個訂閱、開票主體或方案 |
+
+用量報表也接受 `billable_metric_code` 與 `is_billable_metric_recurring`。
+
+## 執行 Data API
+
+在自行架設的安裝中：
+
+1. 以 `tanvo admin service-token-key generate` 產生核心服務的簽章金鑰，並在伺服器上設為 `TANVO_SERVICE_TOKEN_KEYS`。未設定時，建立權杖會以 `not_configured` 失敗。
+2. 以 `tanvo admin grant-analytics <role>` 為分析角色建立 schema 與授權。
+3. 以下列變數執行 `tanvo-analytics serve`：
+
+| 變數 | 意義 |
+| :--- | :--- |
+| `TANVO_ANALYTICS_DATABASE_URL` | 核心資料庫的主要節點，以分析角色連線（必填） |
+| `TANVO_ANALYTICS_REPLICA_URL` | 用來提供報表的唯讀複本 |
+| `TANVO_ANALYTICS_TOKEN_KEYS` | `tanvo admin service-token-key public` 的輸出 |
+| `TANVO_LICENSE_KEY` | 授權金鑰 |
+| `TANVO_ANALYTICS_LISTEN` | 監聽位址，預設 `:8090` |
+| `TANVO_ANALYTICS_REFRESH_INTERVAL` | 重建有變更之組織的頻率，預設 `5m` |
+
+把 `/v1/data_api/` 與 `/tanvo.dataapi.v1.DataApiService/` 路由到與 API 同一主機上的 `tanvo-analytics`；若它部署在別處，則把控制台的 `TANVO_ANALYTICS_URL` 指向它。`tanvo-analytics rebuild --organization <id>` 會重新計算一個組織的報表。

@@ -1,0 +1,124 @@
+---
+title: 方案与收费项
+description: 订阅费、按收费模型定价的用量收费项、固定收费项、承诺消费与阈值。
+---
+
+方案是客户订阅的对象：每个计费间隔的基础费，以及为计费指标用量定价的收费项。
+
+```bash
+curl -X POST http://localhost:8080/v1/plans \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Pro",
+    "code": "pro",
+    "interval": "INTERVAL_MONTHLY",
+    "amount": {"currency": "EUR", "amount": "49"},
+    "pay_in_advance": true,
+    "charges": [
+      {
+        "billable_metric_id": "code:api_calls",
+        "charge_model": "CHARGE_MODEL_STANDARD",
+        "properties": {"standard": {"amount": "0.002"}}
+      }
+    ]
+  }'
+```
+
+## 方案
+
+| 字段 | 含义 |
+| :--- | :--- |
+| `interval` | `INTERVAL_WEEKLY`、`INTERVAL_MONTHLY`、`INTERVAL_QUARTERLY`、`INTERVAL_SEMIANNUAL` 或 `INTERVAL_YEARLY` |
+| `amount` | 每个周期的基础费；其币种即方案的币种 |
+| `pay_in_advance` | 在周期开始而非结束时收取基础费 |
+| `trial_period_days` | 免收基础费的整天数；用量照常计费 |
+| `bill_charges_monthly` | 在年度与半年方案上，每月对用量收费项计费 |
+| `bill_fixed_charges_monthly` | 对固定收费项同样如此 |
+| `tax_ids` | 没有更具体的设置时，方案费用适用的税 |
+
+收费项可以随方案一起发送，也可以之后在 `/v1/plans/{plan_id}/charges` 下添加。方案一旦有订阅，其代码、间隔、币种、`pay_in_advance`、试用与按月计费设置即被锁定。
+
+## 收费模型
+
+`properties` 保存所选 `charge_model` 的价格：
+
+| `charge_model` | 价格 | `properties` |
+| :--- | :--- | :--- |
+| `CHARGE_MODEL_STANDARD` | 数量 × 单价 | `{"standard": {"amount": "0.5"}}` |
+| `CHARGE_MODEL_PACKAGE` | 扣除免费数量后，每个开始使用的套餐按一个金额计费 | `{"package": {"amount": "10", "package_size": 1000, "free_units": 100}}` |
+| `CHARGE_MODEL_GRADUATED` | 每一档为落入其中的数量定价 | `{"graduated": {"ranges": [...]}}` |
+| `CHARGE_MODEL_VOLUME` | 所有数量按总量所达档位的价格计费 | `{"volume": {"ranges": [...]}}` |
+| `CHARGE_MODEL_PERCENTAGE` | 汇总金额的一个比例，加上每个事件的固定金额 | `{"percentage": {"rate": "1.5", "fixed_amount": "0.25"}}` |
+| `CHARGE_MODEL_GRADUATED_PERCENTAGE` | 按比例的阶梯档位 | `{"graduated_percentage": {"ranges": [...]}}` |
+| `CHARGE_MODEL_DYNAMIC` | 每个事件携带的 `precise_total_amount` 之和，以最小货币单位（分）计 | `{"dynamic": {}}` |
+
+档位按顺序列出。第一档从 0 开始，之后每一档从上一档结束处开始，最后一档没有 `to_value`：
+
+```json
+"graduated": {
+  "ranges": [
+    {"from_value": "0", "to_value": "1000", "per_unit_amount": "0", "flat_amount": "0"},
+    {"from_value": "1000", "to_value": "10000", "per_unit_amount": "0.01", "flat_amount": "0"},
+    {"from_value": "10000", "per_unit_amount": "0.005", "flat_amount": "20"}
+  ]
+}
+```
+
+只要有数量落入某档，就收取一次该档的 `flat_amount`。百分比档位使用以百分比表示的 `rate`，而非 `per_unit_amount`。
+
+百分比模型还接受 `free_units_per_events`、`free_units_per_total_aggregation`，以及用于限制每个事件金额的 `per_transaction_min_amount` 与 `per_transaction_max_amount`。动态模型需要 `SUM` 指标。
+
+## 收费项的计费方式
+
+| 字段 | 含义 |
+| :--- | :--- |
+| `pay_in_advance` | 每个事件到达时即产生费用，而不是在周期结束时对用量计费。不适用于批量模型。 |
+| `invoiceable` | 为 `false` 时，预付费用不开发票；`regroup_paid_fees: REGROUP_PAID_FEES_INVOICE` 会在周期结束时把已付费用合并到一张发票上 |
+| `prorated` | 按每个单位存在的天数对循环指标按比例计费 |
+| `min_amount` | 每个周期的最低金额，后付；差额由补足费用补齐 |
+| `invoice_display_name` | 发票上的行名称 |
+| `tax_ids` | 收费项的税 |
+
+## 收费项过滤器
+
+当指标声明了[过滤器](/docs/zh-Hans/concepts/billable-metrics#过滤器)时，收费项可以用各自的属性为其事件的不同切片定价：
+
+```json
+"filters": [
+  {
+    "values": {"region": {"values": ["eu"]}},
+    "properties": {"standard": {"amount": "0.003"}},
+    "invoice_display_name": "API calls (EU)"
+  }
+]
+```
+
+当事件的每个键的属性都是所列值之一时，事件匹配该过滤器；`__ALL_FILTER_VALUES__` 匹配该键的任意值。多个过滤器同时匹配时，键更多的胜出，其次是值更少的。不匹配任何过滤器的事件按收费项自身的属性定价。
+
+## 分组
+
+每种模型都可以在价格旁加上 `grouping`：
+
+- `pricing_group_keys` 对这些事件属性的每种组合分别定价，例如每个 `workspace_id` 一笔费用。
+- `presentation_group_keys`（最多两个）在发票上拆分费用，不改变价格。
+
+```json
+"properties": {
+  "standard": {"amount": "0.002"},
+  "grouping": {"pricing_group_keys": ["workspace_id"]}
+}
+```
+
+## 固定收费项
+
+固定收费项在每个周期对一定数量的附加项计费，例如席位或支持服务包。它接受 `add_on_id`、`charge_model`（`FIXED_CHARGE_MODEL_STANDARD`、`FIXED_CHARGE_MODEL_GRADUATED` 或 `FIXED_CHARGE_MODEL_VOLUME`）、`properties`、默认 `units`、`pay_in_advance` 与 `prorated`。订阅可以修改其数量；使用 `apply_units_immediately` 时立即生效，否则从下一周期起生效。
+
+## 承诺消费与阈值
+
+- `minimum_commitment` 是每个周期的最低消费（`commitment_type: COMMITMENT_TYPE_MINIMUM_COMMITMENT`，加一个 `amount`）。当订阅在该周期的费用不足时，下一张发票会加上差额的补足费用。
+- `usage_thresholds` 提前对用量计费：当前周期的用量达到某个阈值的 `amount` 时，Tanvo 开具一张渐进计费发票。`recurring: true` 的阈值在用量超过最大固定阈值后，每增长该金额就重复一次。周期结束的发票会扣除已计费的部分。
+
+## 覆盖
+
+订阅可以用 `plan_overrides` 覆盖方案的金额、名称、试用、税、收费项、固定收费项、承诺消费与阈值。Tanvo 把这些覆盖保存为仅供该订阅使用的子方案，其余部分继承原方案。

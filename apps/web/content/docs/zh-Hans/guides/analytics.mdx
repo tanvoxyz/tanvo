@@ -1,0 +1,125 @@
+---
+title: 分析
+description: 来自核心 API 的月度收入、MRR、回款与用量，以及来自 Data API 的详细报表。
+---
+
+Tanvo 在两处提供计费报表：
+
+- **核心分析**，每个服务器都具备：收入、MRR、发票回款、已开票用量与逾期余额的月度序列。
+- **Data API**，由企业版中独立的 `tanvo-analytics` 服务提供：任意范围与粒度的报表，可按方案、客户与计费指标划分。
+
+控制台的**分析**页面在两者可用时都会展示。
+
+## 核心分析
+
+| 端点 | 每月序列 |
+| :--- | :--- |
+| `GET /v1/analytics/gross_revenue` | 已定稿发票总额扣除贷项通知单，按币种与开票主体 |
+| `GET /v1/analytics/mrr` | 折算为一个月的订阅费用 |
+| `GET /v1/analytics/invoice_collection` | 已开具的发票，按付款状态 |
+| `GET /v1/analytics/invoiced_usage` | 已开票的用量，按计费指标 |
+| `GET /v1/analytics/overdue_balance` | 月末的逾期余额及其发票 |
+
+```bash
+curl "http://localhost:8080/v1/analytics/mrr?scope.currency=EUR&scope.months=6" \
+  -H "Authorization: Bearer $TANVO_API_KEY"
+```
+
+```json
+{
+  "points": [
+    {"month": {"year": 2026, "month": 5, "day": 1}, "amount": {"currency": "EUR", "amount": "12450"}},
+    …
+  ]
+}
+```
+
+每个序列覆盖最近 `scope.months` 个月（默认 12），按时间先后排列，以 UTC 计。`scope.currency` 只保留一种币种，否则每种币种各有自己的数据点；`scope.billing_entity_id` 只保留一个开票主体。总收入与逾期余额还可以限定到一个 `customer_id`；此时 `expire_cache=true` 会先重新计算该客户的缓存数据。
+
+## Data API
+
+<Callout type="info">
+Data API 属于企业版，采用 Elastic License 2.0 授权。`tanvo-analytics` 需要许可证密钥；没有它的服务器仍保留核心分析。
+</Callout>
+
+| 报表 | REST 路径 |
+| :--- | :--- |
+| 每个周期开始与结束时的 MRR 及其变动 | `/v1/data_api/mrr` |
+| 按方案的 MRR | `/v1/data_api/mrr/plans` |
+| 按费用类别的收入 | `/v1/data_api/revenue_streams` |
+| 按客户或方案的收入 | `/v1/data_api/revenue_streams/customers`、`/v1/data_api/revenue_streams/plans` |
+| 已购买、赠送、消耗与作废的预付额度 | `/v1/data_api/prepaid_credits` |
+| 按计费指标的用量及其金额 | `/v1/data_api/usage`、`/v1/data_api/usage/amounts` |
+| 已开票的用量 | `/v1/data_api/usage/invoiced` |
+| 已开票与已确认的收入 | `/v1/data_api/revenue_recognition` |
+
+<Steps>
+
+<Step>
+
+### 获取令牌
+
+Data API 不接受 API 密钥。用你的密钥换取一个 15 分钟有效的令牌：
+
+```bash
+curl -X POST http://localhost:8080/v1/analytics/data_api_tokens \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" -d '{}'
+```
+
+响应包含 `token` 及其 `expires_at`。
+
+</Step>
+
+<Step>
+
+### 调用报表
+
+把令牌作为 Bearer 令牌发送给 `tanvo-analytics`：在入口网关后与 API 同一主机，或直接使用其自身端口（默认 `8090`）。每个报表接受一个 `filter`：
+
+```bash
+curl -X POST http://localhost:8090/tanvo.dataapi.v1.DataApiService/GetMrr \
+  -H "Authorization: Bearer $DATA_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "filter": {
+      "from_date": {"year": 2026, "month": 1, "day": 1},
+      "to_date": {"year": 2026, "month": 9, "day": 30},
+      "time_granularity": "TIME_GRANULARITY_MONTHLY",
+      "currency": "EUR"
+    }
+  }'
+```
+
+</Step>
+
+</Steps>
+
+| 过滤条件 | 含义 |
+| :--- | :--- |
+| `from_date`、`to_date` | 范围，包含首尾两天；默认为截至今天的最近 12 个周期 |
+| `time_granularity` | `TIME_GRANULARITY_DAILY`、`_WEEKLY` 或 `_MONTHLY`；默认按月，用量报表默认按日。最多 1000 个周期。 |
+| `currency` | 一种币种；否则每种币种各有自己的数据点 |
+| `customer_country`、`customer_type`、`is_customer_tin_empty` | 限定客户 |
+| `external_customer_id`、`external_subscription_id`、`billing_entity_code`、`plan_code` | 一个客户、订阅、开票主体或方案 |
+
+用量报表还接受 `billable_metric_code` 与 `is_billable_metric_recurring`。
+
+## 运行 Data API
+
+在自托管安装中：
+
+1. 用 `tanvo admin service-token-key generate` 生成核心服务的签名密钥，并在服务器上设为 `TANVO_SERVICE_TOKEN_KEYS`。未设置时，创建令牌会以 `not_configured` 失败。
+2. 用 `tanvo admin grant-analytics <role>` 为分析角色创建 schema 与授权。
+3. 以如下变量运行 `tanvo-analytics serve`：
+
+| 变量 | 含义 |
+| :--- | :--- |
+| `TANVO_ANALYTICS_DATABASE_URL` | 核心数据库的主库，以分析角色连接（必填） |
+| `TANVO_ANALYTICS_REPLICA_URL` | 用于提供报表的只读副本 |
+| `TANVO_ANALYTICS_TOKEN_KEYS` | `tanvo admin service-token-key public` 的输出 |
+| `TANVO_LICENSE_KEY` | 许可证密钥 |
+| `TANVO_ANALYTICS_LISTEN` | 监听地址，默认 `:8090` |
+| `TANVO_ANALYTICS_REFRESH_INTERVAL` | 重建有变更的组织的频率，默认 `5m` |
+
+把 `/v1/data_api/` 与 `/tanvo.dataapi.v1.DataApiService/` 路由到与 API 同一主机上的 `tanvo-analytics`；若它部署在别处，则把控制台的 `TANVO_ANALYTICS_URL` 指向它。`tanvo-analytics rebuild --organization <id>` 重新计算一个组织的报表。

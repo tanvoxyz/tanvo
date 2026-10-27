@@ -1,0 +1,41 @@
+---
+title: Customer portal
+description: Give a customer a link to see their invoices, usage and wallets, and update their billing details.
+---
+
+The customer portal is a page of the console that one customer can open without an account. It shows that customer only:
+
+- Invoices, with their PDFs, and the overdue balance
+- Subscriptions and their current usage
+- Wallets, their balances, and top-ups with paid credits
+- Billing details, which the customer can update: names, legal name, tax ID, email, billing and shipping addresses, and document language
+
+## Generate a link
+
+```bash
+curl -X POST http://localhost:8080/v1/customers/external_id%3Acustomer-1:generate_portal_url \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" -d '{}'
+```
+
+```json
+{
+  "portal_url": "https://billing.example.com/customer-portal/…",
+  "expires_at": "2026-10-27T21:30:00Z"
+}
+```
+
+The link is valid for 12 hours. Generate one each time a customer asks for it, for example behind a **Billing** button in your product, rather than storing it. In the console, the customer's page has the same action.
+
+## Wallet top-ups
+
+From the portal, a customer can buy credits for one of their wallets. The purchase follows the wallet's minimum and maximum top-up amounts and creates a credit invoice; the credits arrive when it is paid.
+
+## Configuration
+
+On a self-hosted installation, the portal needs:
+
+- `TANVO_SECRET_KEY`, from which the server derives the key that signs portal links. Without it, the portal is disabled.
+- `TANVO_APP_URL`, the public URL of the console, which starts the link: `<TANVO_APP_URL>/customer-portal/<token>`.
+
+The portal calls the API under `/v1/portal/` with the link's token as its bearer token, so the same token never gives access to another customer.

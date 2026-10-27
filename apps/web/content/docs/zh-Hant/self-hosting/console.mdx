@@ -1,0 +1,51 @@
+---
+title: 控制台
+description: 以 Node.js、容器或 Cloudflare Workers 執行網頁控制台。
+---
+
+控制台是一個附有小型伺服器的網頁應用程式，代表已登入的使用者呼叫 API。它也提供本文件與客戶入口。
+
+## Node.js
+
+在儲存庫根目錄：
+
+```bash
+pnpm install
+pnpm --filter @tanvo/web build
+cd apps/web
+TANVO_API_URL=http://localhost:8080 node server.mjs
+```
+
+| 變數 | 意義 |
+| :--- | :--- |
+| `TANVO_API_URL` | API 伺服器，預設 `http://localhost:8080` |
+| `TANVO_ANALYTICS_URL` | [Data API](/docs/zh-Hant/guides/analytics#data-api) 服務；預設為 API 伺服器，即位於同時路由兩者的入口閘道之後 |
+| `PORT`、`HOST` | 監聽連接埠（預設 `3000`）與位址（預設所有網路介面） |
+| `TANVO_WEB_TRUST_PROXY` | 信任前端代理的轉送標頭：`true`、`loopback`，或以逗號分隔的位址清單 |
+| `TANVO_WEB_INSECURE_COOKIES` | `1` 從不把工作階段 Cookie 標記為 `Secure`；否則只要透過 HTTPS 存取控制台就會標記 |
+
+在終止 TLS 的代理之後，請設定 `TANVO_WEB_TRUST_PROXY`，讓控制台看到原始位址與通訊協定。把伺服器的 `TANVO_APP_URL` 設為控制台的公開 URL，讓電子郵件與入口連結指向它。
+
+## 容器
+
+`apps/web/Dockerfile` 建置 Node.js 伺服器的映像檔。在儲存庫根目錄建置：
+
+```bash
+docker build -f apps/web/Dockerfile -t tanvo-web .
+docker run -p 3000:3000 -e TANVO_API_URL=http://api.internal:8080 tanvo-web
+```
+
+映像檔以 `node` 使用者在 3000 連接埠執行。建置參數 `NODE` 可選擇其他 Node.js 基礎映像檔。
+
+<Callout type="info">
+儲存庫中沒有 API 伺服器的容器映像檔：請依[伺服器](/docs/zh-Hant/self-hosting/server)中的說明建置 `tanvo` 二進位檔，並依你的平台需求封裝。
+</Callout>
+
+## Cloudflare Workers
+
+```bash
+cd apps/web
+pnpm run deploy
+```
+
+`deploy` 為 Workers 建置並執行 `wrangler deploy`。在 `wrangler.jsonc` 中，或作為 Worker 的變數，把 `TANVO_API_URL` 設為 API 的公開 URL。

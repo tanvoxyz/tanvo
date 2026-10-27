@@ -1,0 +1,77 @@
+---
+title: 計費指標
+description: 同一代碼的事件如何彙總為一個待定價的數量。
+---
+
+計費指標把帶有其 `code` 的事件在每個計費週期彙總為一個數字：收費項為之定價的數量。事件透過 `code` 對應到指標，透過 `external_subscription_id` 對應到訂閱。
+
+```bash
+curl -X POST http://localhost:8080/v1/billable_metrics \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Storage",
+    "code": "storage_gb",
+    "aggregation_type": "AGGREGATION_TYPE_SUM",
+    "field_name": "gb",
+    "recurring": true
+  }'
+```
+
+## 彙總方式
+
+`field_name` 指定被彙總的事件屬性；除 `COUNT` 外的所有類型都必須提供。
+
+| `aggregation_type` | 週期內的值 | 循環 |
+| :--- | :--- | :--- |
+| `AGGREGATION_TYPE_COUNT` | 事件數 | 不允許 |
+| `AGGREGATION_TYPE_SUM` | 欄位總和 | 累計值延續到後續週期 |
+| `AGGREGATION_TYPE_MAX` | 欄位的最大值 | 不允許 |
+| `AGGREGATION_TYPE_UNIQUE_COUNT` | 欄位不重複值的個數 | 值在移除前持續計入 |
+| `AGGREGATION_TYPE_WEIGHTED_SUM` | 依每個值持續時間加權的欄位 | 最後一個值延續 |
+| `AGGREGATION_TYPE_LATEST` | 最新事件的欄位 | 不允許 |
+
+- **循環**指標（`recurring: true`）不會在每個週期從零開始：席次或儲存量會一直延續，直到有所變更。
+- `WEIGHTED_SUM` 需要 `weighted_interval: WEIGHTED_INTERVAL_SECONDS`。
+- 對於 `UNIQUE_COUNT`，屬性為 `operation_type: "remove"` 的事件會移除其值；其他事件則加入。
+- 對於 `SUM`、`MAX`、`WEIGHTED_SUM` 與 `LATEST`，欄位必須是十進位數字。
+
+只有 `COUNT`、`SUM` 與 `UNIQUE_COUNT` 指標可以用於預付收費項。
+
+## 捨入
+
+`rounding_function` 在定價前對週期的彙總值（而非每個事件）進行捨入：`ROUNDING_FUNCTION_ROUND`（四捨五入，遠離零）、`ROUNDING_FUNCTION_FLOOR` 或 `ROUNDING_FUNCTION_CEIL`。`rounding_precision` 是保留的小數位數，範圍 -15 到 15；負數精度會捨入到十位、百位等。
+
+## 運算式
+
+`expression` 在接收事件時從每個事件計算出被彙總的欄位，結果存為 `field_name` 屬性。運算式支援十進位算術（`+ - * /`）、數字與 `'string'` 常值、`event.code`、`event.timestamp`、`event.properties.<name>`，以及函式 `concat`、`round`、`ceil`、`floor`、`least` 與 `greatest`。
+
+```bash
+curl -X POST http://localhost:8080/v1/billable_metrics:evaluate_expression \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "expression": "round(event.properties.duration / 60, 0)",
+    "code": "calls",
+    "properties": {"duration": "125"}
+  }'
+```
+
+回應中的 `value` 是範例事件的結果，此處為 2。不會儲存任何內容。
+
+## 篩選條件
+
+`filters` 宣告收費項可以分別定價的維度，每個維度是一個事件屬性及其允許的值（每個指標最多 50 個篩選條件）：
+
+```json
+"filters": [
+  {"key": "region", "values": ["eu", "us"]},
+  {"key": "tier", "values": ["standard", "premium"]}
+]
+```
+
+如此收費項就能把 `region = eu` 與 `region = us` 分開定價；請參閱[方案與收費項](/docs/zh-Hant/concepts/plans-and-charges#收費項篩選條件)。
+
+## 變更
+
+指標被方案使用後，只能修改名稱、說明與篩選條件。移除某個篩選值，會將其從使用它的收費項篩選條件中移除。刪除指標會把其收費項從所有方案中移除，並重新整理為其計費的草稿發票；其事件會保留。

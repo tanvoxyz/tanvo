@@ -1,0 +1,105 @@
+---
+title: 發票
+description: 費用如何變成發票——類型、狀態、寬限期、扣抵、編號與作廢。
+---
+
+發票彙集客戶應付的費用。Tanvo 在每個計費日開立訂閱發票；你也可以為附加項目開立一次性發票。
+
+## 類型
+
+| `invoice_type` | 開立原因 |
+| :--- | :--- |
+| `INVOICE_TYPE_SUBSCRIPTION` | 週期計費、訂閱開始、方案變更或終止 |
+| `INVOICE_TYPE_ADVANCE_CHARGES` | 在 Tanvo 之外支付的預付費用，於週期結束時合併 |
+| `INVOICE_TYPE_PROGRESSIVE_BILLING` | 週期內達到用量門檻的用量 |
+| `INVOICE_TYPE_CREDIT` | 購買錢包額度 |
+| `INVOICE_TYPE_ONE_OFF` | 依需求開立的附加項目 |
+
+## 狀態
+
+| `status` | 意義 |
+| :--- | :--- |
+| `INVOICE_STATUS_DRAFT` | 在寬限期內可修改；編號為 `<prefix>-DRAFT` |
+| `INVOICE_STATUS_OPEN` | 已建立，等待付款或稅額後再定案 |
+| `INVOICE_STATUS_FINALIZED` | 已編號、不可修改、已產生 PDF，可付款 |
+| `INVOICE_STATUS_CLOSED` | 未定案的零金額發票 |
+| `INVOICE_STATUS_VOIDED` | 定案後被作廢 |
+| `INVOICE_STATUS_FAILED` | 稅額計算失敗；可以重試 |
+
+`payment_status` 另外追蹤付款：`PAYMENT_STATUS_PENDING`、`PAYMENT_STATUS_PROCESSING`、`PAYMENT_STATUS_SUCCEEDED` 或 `PAYMENT_STATUS_FAILED`。已定案的發票超過到期日仍未付清，會被標記為 `payment_overdue`。
+
+## 寬限期與草稿
+
+當 `invoice_grace_period_days` 大於 0（客戶上的設定，否則取開票主體的）時，訂閱發票會先建立為草稿，並在寬限期結束時定案。在此之前，每次重新整理都會加入新到達的事件，你也可以調整費用或提前定案：
+
+```bash
+curl -X POST http://localhost:8080/v1/invoices/$INVOICE_ID:refresh \
+  -H "Authorization: Bearer $TANVO_API_KEY" -H "Content-Type: application/json" -d '{}'
+curl -X POST http://localhost:8080/v1/invoices/$INVOICE_ID:finalize \
+  -H "Authorization: Bearer $TANVO_API_KEY" -H "Content-Type: application/json" -d '{}'
+```
+
+草稿也可以刪除；其週期不會再次計費。優惠券、貸項通知單與錢包額度只在定案時套用，因此草稿從不消耗餘額。
+
+## 日期
+
+- 開立日期依計費日而定，並由客戶或開票主體上的 `issuing_date_anchor`（`ISSUING_DATE_ANCHOR_CURRENT_PERIOD_END` 或 `ISSUING_DATE_ANCHOR_NEXT_PERIOD_START`）與 `issuing_date_adjustment`（`ISSUING_DATE_ADJUSTMENT_KEEP_ANCHOR` 或 `ISSUING_DATE_ADJUSTMENT_ALIGN_WITH_FINALIZATION_DATE`）調整。
+- 付款到期日為開立日期加上 `net_payment_term_days`。
+- 零金額發票依 `finalize_zero_amount_invoice` 定案或關閉。
+
+## 總額與扣抵
+
+費用先加總，再依下列順序扣減，每一步都以剩餘金額為上限：
+
+1. 本週期已開立的漸進計費
+2. 優惠券
+3. 加上稅
+4. 有可用餘額的貸項通知單
+5. 錢包額度
+
+不需再付款時，發票即標記為已付。一次性發票不套用優惠券、貸項通知單或錢包額度。
+
+## 一次性發票
+
+```bash
+curl -X POST http://localhost:8080/v1/invoices \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer_id": "external_id:customer-1",
+    "currency": "EUR",
+    "fees": [{"add_on_id": "code:onboarding", "units": "1"}]
+  }'
+```
+
+每個品項取一個附加項目，可選填 `units`、`unit_amount`（預設為附加項目的金額）、`invoice_display_name`、`description`、`tax_ids` 與服務期間 `period`。一次性發票立即定案。
+
+`POST /v1/invoices:preview` 計算一張發票但不建立它，例如向客戶展示某個方案的費用。
+
+## 編號
+
+編號在定案時給定，永不重複使用。開票主體的 `document_numbering` 決定格式：
+
+| 編號方式 | 格式 |
+| :--- | :--- |
+| `DOCUMENT_NUMBERING_PER_CUSTOMER` | `<prefix>-<客戶序號>-<發票序號>`，如 `ACM-001-004` |
+| `DOCUMENT_NUMBERING_PER_BILLING_ENTITY` | `<prefix>-<YYYYMM>-<序號>`；序號跨月連續 |
+
+貸項通知單編號為 `<發票編號>-CN<序號>`。
+
+## 作廢與重新產生
+
+已定案的發票在尚未收到任何付款且沒有貸項通知單時可以作廢：
+
+```bash
+curl -X POST http://localhost:8080/v1/invoices/$INVOICE_ID:void \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+作廢會歸還發票消耗的優惠券，以及其錢包額度（除非建立了貸項通知單）。使用 `generate_credit_note: true` 並提供 `credit_amount` 或 `refund_amount` 時，同一個請求會為該金額建立貸項通知單。`:regenerate` 以目前的方案與事件為相同週期產生一張新發票。
+
+## 單據
+
+`:download` 回傳發票 PDF 的簽署連結（有電子發票時也包含其 XML），`:resend` 再次以電子郵件寄送。單據以客戶的 `document_locale`（否則開票主體的）語言產生。啟用電子發票的開票主體會在 PDF 中嵌入 Factur-X / ZUGFeRD XML。

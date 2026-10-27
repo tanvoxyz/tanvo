@@ -1,0 +1,96 @@
+---
+title: 发送事件
+description: 逐个或批量上报用量，安全重试，并检查收到的内容。
+---
+
+事件是一条用量事实。它指明计费的订阅、所输入的计费指标，以及指标要聚合的属性。
+
+```bash
+curl -X POST http://localhost:8080/v1/events \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "transaction_id": "req_7f3a9c",
+    "external_subscription_id": "sub_0001",
+    "code": "storage_gb",
+    "timestamp": "2026-10-27T09:30:00Z",
+    "properties": {"gb": "12.5", "region": "eu"}
+  }'
+```
+
+| 字段 | 含义 |
+| :--- | :--- |
+| `transaction_id` | 你为事件定义的唯一 ID；它使事件幂等 |
+| `external_subscription_id` | 订阅的 `external_id`；合同也接受 `external_contract_id` |
+| `code` | 计费指标的代码 |
+| `timestamp` | 用量发生的时间，RFC 3339 格式；默认为接收时间 |
+| `properties` | 被聚合的字段、过滤值与表达式输入 |
+| `precise_total_amount` | 动态收费项的事件金额，以最小货币单位（分）表示的十进制字符串 |
+
+`properties` 中的数字按原样以十进制文本保存：可以作为 JSON 数字或字符串发送。
+
+## 重试与重复
+
+事件按订阅与 `transaction_id` 去重。再次发送同一事件是安全的：无论新的代码或时间戳如何，响应都是已存储的事件并带 `"duplicate": true`。遇到超时或 5xx 时用同一个交易 ID 重试即可；无需 `Idempotency-Key`。
+
+## 批量
+
+一次请求最多发送 100 个事件。每个事件单独校验和存储：
+
+```bash
+curl -X POST http://localhost:8080/v1/events:batch \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "events": [
+      {"transaction_id": "req_0001", "external_subscription_id": "sub_0001", "code": "api_calls"},
+      {"transaction_id": "req_0002", "external_subscription_id": "sub_0001", "code": "api_calls"}
+    ]
+  }'
+```
+
+响应的 `results` 中按请求顺序为每个事件给出一项：接受时带 `event` 与 `duplicate` 标志，拒绝时按字段给出 `errors`。
+
+## 哪个订阅为事件计费
+
+事件由在其 `timestamp` 时处于活跃状态、且具有该外部 ID 的订阅计费：在此时间或之前开始，且未在此之前终止。待定、未完成与已取消的订阅不接收事件。只要周期仍未结束，或其发票仍是宽限期内的草稿，就可以发送带过去时间戳的事件，它们会被计费。
+
+## 接收后发现的问题
+
+只要格式正确，事件就会被接受。之后发现的问题每小时通过一次 `events.errors` [Webhook](/docs/zh-Hans/guides/webhooks) 报告：
+
+| 错误 | 原因 |
+| :--- | :--- |
+| `invalid_code` | 没有计费指标使用该事件的代码 |
+| `missing_aggregation_property` | 缺少指标的字段，或在需要数字处不是数字 |
+| `invalid_filter_values` | 过滤属性的值不在指标声明的值中 |
+
+## 检查事件
+
+```bash
+# One event
+curl "http://localhost:8080/v1/events/req_7f3a9c?external_subscription_id=sub_0001" \
+  -H "Authorization: Bearer $TANVO_API_KEY"
+
+# Recent events of a subscription, newest first
+curl -G http://localhost:8080/v1/events \
+  -H "Authorization: Bearer $TANVO_API_KEY" \
+  --data-urlencode 'filter=external_subscription_id = "sub_0001" AND code = "storage_gb"'
+```
+
+控制台在**开发者 → 事件**中列出它们。
+
+## 目前的用量
+
+当前周期已定价的用量可以立即获取：
+
+```bash
+curl http://localhost:8080/v1/customers/external_id%3Acustomer-1/subscriptions/external_id%3Asub_0001/usage:current \
+  -H "Authorization: Bearer $TANVO_API_KEY"
+```
+
+`usage:past` 返回已开票周期的用量，`usage:daily` 与 `usage:hourly` 按时间细分。
+
+## 估算费用
+
+`POST /v1/events:estimate_fees` 返回一个事件将在预付收费项上产生的费用，但不存储该事件；`POST /v1/events:estimate_instant_fees` 对最多 100 个事件做同样的事。可以用它们在操作前展示价格。
