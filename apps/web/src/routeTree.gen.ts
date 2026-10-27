@@ -14,32 +14,179 @@ import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
+import { Route as ApiSearchRouteImport } from './routes/api/search'
+import { Route as CustomerPortalTokenRouteRouteImport } from './routes/customer-portal/$token/route'
+import { Route as DocsIndexRouteImport } from './routes/docs/index'
 import { Route as OOrgRouteRouteImport } from './routes/o/$org/route'
 import { Route as AuthInvitationTokenRouteImport } from './routes/_auth/invitation.$token'
 import { Route as AuthResetPasswordTokenRouteImport } from './routes/_auth/reset-password.$token'
 import { Route as ApiConnectSplatRouteImport } from './routes/api/connect.$'
 import { Route as AuthProviderCallbackRouteImport } from './routes/auth/$provider.callback'
+import { Route as CustomerPortalTokenIndexRouteImport } from './routes/customer-portal/$token/index'
+import { Route as CustomerPortalTokenInformationRouteImport } from './routes/customer-portal/$token/information'
+import { Route as DocsLangSplatRouteImport } from './routes/docs/$lang/$'
 import { Route as OOrgIndexRouteImport } from './routes/o/$org/index'
+import { Route as OOrgAnalyticsRouteRouteImport } from './routes/o/$org/analytics/route'
+import { Route as OOrgDevelopersRouteRouteImport } from './routes/o/$org/developers/route'
+import { Route as OOrgSettingsRouteRouteImport } from './routes/o/$org/settings/route'
+import { Route as CustomerPortalTokenUsageSubscriptionIdRouteImport } from './routes/customer-portal/$token/usage.$subscriptionId'
+import { Route as CustomerPortalTokenWalletsWalletIdRouteImport } from './routes/customer-portal/$token/wallets.$walletId'
 import { Route as OOrgAddOnsIndexRouteImport } from './routes/o/$org/add-ons/index'
+import { Route as OOrgAddOnsAddOnIdRouteImport } from './routes/o/$org/add-ons/$addOnId'
+import { Route as OOrgAddOnsNewRouteImport } from './routes/o/$org/add-ons/new'
 import { Route as OOrgAnalyticsIndexRouteImport } from './routes/o/$org/analytics/index'
+import { Route as OOrgAnalyticsInvoicesRouteImport } from './routes/o/$org/analytics/invoices'
+import { Route as OOrgAnalyticsMrrRouteImport } from './routes/o/$org/analytics/mrr'
+import { Route as OOrgAnalyticsPrepaidCreditsRouteImport } from './routes/o/$org/analytics/prepaid-credits'
+import { Route as OOrgAnalyticsRevenueRecognitionRouteImport } from './routes/o/$org/analytics/revenue-recognition'
 import { Route as OOrgBillableMetricsIndexRouteImport } from './routes/o/$org/billable-metrics/index'
+import { Route as OOrgBillableMetricsMetricIdRouteRouteImport } from './routes/o/$org/billable-metrics/$metricId/route'
+import { Route as OOrgBillableMetricsNewRouteImport } from './routes/o/$org/billable-metrics/new'
 import { Route as OOrgContractsIndexRouteImport } from './routes/o/$org/contracts/index'
+import { Route as OOrgContractsExternalIdRouteRouteImport } from './routes/o/$org/contracts/$externalId/route'
+import { Route as OOrgContractsNewRouteImport } from './routes/o/$org/contracts/new'
 import { Route as OOrgCouponsIndexRouteImport } from './routes/o/$org/coupons/index'
+import { Route as OOrgCouponsCouponIdRouteRouteImport } from './routes/o/$org/coupons/$couponId/route'
+import { Route as OOrgCouponsNewRouteImport } from './routes/o/$org/coupons/new'
 import { Route as OOrgCreditNotesIndexRouteImport } from './routes/o/$org/credit-notes/index'
+import { Route as OOrgCreditNotesCreditNoteIdRouteImport } from './routes/o/$org/credit-notes/$creditNoteId'
+import { Route as OOrgCreditNotesNewRouteImport } from './routes/o/$org/credit-notes/new'
 import { Route as OOrgCustomersIndexRouteImport } from './routes/o/$org/customers/index'
 import { Route as OOrgCustomersCustomerIdRouteRouteImport } from './routes/o/$org/customers/$customerId/route'
 import { Route as OOrgCustomersNewRouteImport } from './routes/o/$org/customers/new'
 import { Route as OOrgDevelopersIndexRouteImport } from './routes/o/$org/developers/index'
+import { Route as OOrgDevelopersActivityLogsRouteImport } from './routes/o/$org/developers/activity-logs'
+import { Route as OOrgDevelopersApiKeysRouteImport } from './routes/o/$org/developers/api-keys'
+import { Route as OOrgDevelopersApiLogsRouteImport } from './routes/o/$org/developers/api-logs'
+import { Route as OOrgDevelopersEventsRouteImport } from './routes/o/$org/developers/events'
 import { Route as OOrgFeaturesIndexRouteImport } from './routes/o/$org/features/index'
+import { Route as OOrgFeaturesFeatureIdRouteRouteImport } from './routes/o/$org/features/$featureId/route'
+import { Route as OOrgFeaturesNewRouteImport } from './routes/o/$org/features/new'
 import { Route as OOrgInvoicesIndexRouteImport } from './routes/o/$org/invoices/index'
+import { Route as OOrgInvoicesInvoiceIdRouteRouteImport } from './routes/o/$org/invoices/$invoiceId/route'
+import { Route as OOrgInvoicesNewRouteImport } from './routes/o/$org/invoices/new'
 import { Route as OOrgPaymentsIndexRouteImport } from './routes/o/$org/payments/index'
+import { Route as OOrgPaymentsPaymentIdRouteImport } from './routes/o/$org/payments/$paymentId'
+import { Route as OOrgPaymentsNewRouteImport } from './routes/o/$org/payments/new'
 import { Route as OOrgPlansIndexRouteImport } from './routes/o/$org/plans/index'
+import { Route as OOrgPlansPlanIdRouteRouteImport } from './routes/o/$org/plans/$planId/route'
+import { Route as OOrgPlansNewRouteImport } from './routes/o/$org/plans/new'
 import { Route as OOrgProductsIndexRouteImport } from './routes/o/$org/products/index'
+import { Route as OOrgProductsProductIdRouteRouteImport } from './routes/o/$org/products/$productId/route'
+import { Route as OOrgProductsCategoriesRouteImport } from './routes/o/$org/products/categories'
 import { Route as OOrgQuotesIndexRouteImport } from './routes/o/$org/quotes/index'
+import { Route as OOrgQuotesQuoteIdRouteRouteImport } from './routes/o/$org/quotes/$quoteId/route'
+import { Route as OOrgQuotesNewRouteImport } from './routes/o/$org/quotes/new'
 import { Route as OOrgSettingsIndexRouteImport } from './routes/o/$org/settings/index'
+import { Route as OOrgSettingsAttributionRouteImport } from './routes/o/$org/settings/attribution'
+import { Route as OOrgSettingsInvoicesRouteRouteImport } from './routes/o/$org/settings/invoices/route'
+import { Route as OOrgSettingsOrganizationRouteImport } from './routes/o/$org/settings/organization'
+import { Route as OOrgSettingsSecurityLogsRouteImport } from './routes/o/$org/settings/security-logs'
+import { Route as OOrgSettingsTaxesRouteImport } from './routes/o/$org/settings/taxes'
+import { Route as OOrgSettingsTeamRouteRouteImport } from './routes/o/$org/settings/team/route'
 import { Route as OOrgSubscriptionsIndexRouteImport } from './routes/o/$org/subscriptions/index'
+import { Route as OOrgSubscriptionsSubscriptionIdRouteRouteImport } from './routes/o/$org/subscriptions/$subscriptionId/route'
+import { Route as OOrgSubscriptionsNewRouteImport } from './routes/o/$org/subscriptions/new'
+import { Route as OOrgAddOnsAddOnIdEditRouteImport } from './routes/o/$org/add-ons/$addOnId_.edit'
+import { Route as OOrgAnalyticsUsageIndexRouteImport } from './routes/o/$org/analytics/usage/index'
+import { Route as OOrgAnalyticsUsageMetricCodeRouteImport } from './routes/o/$org/analytics/usage/$metricCode'
+import { Route as OOrgBillableMetricsMetricIdIndexRouteImport } from './routes/o/$org/billable-metrics/$metricId/index'
+import { Route as OOrgBillableMetricsMetricIdActivityRouteImport } from './routes/o/$org/billable-metrics/$metricId/activity'
+import { Route as OOrgBillableMetricsMetricIdEditRouteImport } from './routes/o/$org/billable-metrics/$metricId_.edit'
+import { Route as OOrgContractsExternalIdIndexRouteImport } from './routes/o/$org/contracts/$externalId/index'
+import { Route as OOrgContractsExternalIdRateCardsRouteImport } from './routes/o/$org/contracts/$externalId/rate-cards'
+import { Route as OOrgContractsExternalIdEditRouteImport } from './routes/o/$org/contracts/$externalId_.edit'
+import { Route as OOrgCouponsCouponIdIndexRouteImport } from './routes/o/$org/coupons/$couponId/index'
+import { Route as OOrgCouponsCouponIdActivityRouteImport } from './routes/o/$org/coupons/$couponId/activity'
+import { Route as OOrgCouponsCouponIdCustomersRouteImport } from './routes/o/$org/coupons/$couponId/customers'
+import { Route as OOrgCouponsCouponIdEditRouteImport } from './routes/o/$org/coupons/$couponId_.edit'
 import { Route as OOrgCustomersCustomerIdIndexRouteImport } from './routes/o/$org/customers/$customerId/index'
+import { Route as OOrgCustomersCustomerIdContractsRouteImport } from './routes/o/$org/customers/$customerId/contracts'
+import { Route as OOrgCustomersCustomerIdCreditNotesRouteImport } from './routes/o/$org/customers/$customerId/credit-notes'
+import { Route as OOrgCustomersCustomerIdInvoicesRouteImport } from './routes/o/$org/customers/$customerId/invoices'
+import { Route as OOrgCustomersCustomerIdPaymentsRouteImport } from './routes/o/$org/customers/$customerId/payments'
+import { Route as OOrgCustomersCustomerIdQuotesRouteImport } from './routes/o/$org/customers/$customerId/quotes'
+import { Route as OOrgCustomersCustomerIdSettingsRouteImport } from './routes/o/$org/customers/$customerId/settings'
+import { Route as OOrgCustomersCustomerIdSubscriptionsRouteImport } from './routes/o/$org/customers/$customerId/subscriptions'
+import { Route as OOrgCustomersCustomerIdUsageRouteImport } from './routes/o/$org/customers/$customerId/usage'
 import { Route as OOrgCustomersCustomerIdEditRouteImport } from './routes/o/$org/customers/$customerId_.edit'
+import { Route as OOrgCustomersCustomerIdRequestPaymentRouteImport } from './routes/o/$org/customers/$customerId_.request-payment'
+import { Route as OOrgDevelopersWebhooksIndexRouteImport } from './routes/o/$org/developers/webhooks/index'
+import { Route as OOrgDevelopersWebhooksEndpointIdRouteImport } from './routes/o/$org/developers/webhooks/$endpointId'
+import { Route as OOrgFeaturesFeatureIdIndexRouteImport } from './routes/o/$org/features/$featureId/index'
+import { Route as OOrgFeaturesFeatureIdActivityRouteImport } from './routes/o/$org/features/$featureId/activity'
+import { Route as OOrgFeaturesFeatureIdEditRouteImport } from './routes/o/$org/features/$featureId_.edit'
+import { Route as OOrgInvoicesInvoiceIdIndexRouteImport } from './routes/o/$org/invoices/$invoiceId/index'
+import { Route as OOrgInvoicesInvoiceIdCreditNotesRouteImport } from './routes/o/$org/invoices/$invoiceId/credit-notes'
+import { Route as OOrgInvoicesInvoiceIdPaymentsRouteImport } from './routes/o/$org/invoices/$invoiceId/payments'
+import { Route as OOrgInvoicesInvoiceIdRegenerateRouteImport } from './routes/o/$org/invoices/$invoiceId_.regenerate'
+import { Route as OOrgInvoicesInvoiceIdVoidRouteImport } from './routes/o/$org/invoices/$invoiceId_.void'
+import { Route as OOrgPlansPlanIdIndexRouteImport } from './routes/o/$org/plans/$planId/index'
+import { Route as OOrgPlansPlanIdActivityRouteImport } from './routes/o/$org/plans/$planId/activity'
+import { Route as OOrgPlansPlanIdOverridesRouteImport } from './routes/o/$org/plans/$planId/overrides'
+import { Route as OOrgPlansPlanIdRateCardsRouteImport } from './routes/o/$org/plans/$planId/rate-cards'
+import { Route as OOrgPlansPlanIdSubscriptionsRouteImport } from './routes/o/$org/plans/$planId/subscriptions'
+import { Route as OOrgPlansPlanIdEditRouteImport } from './routes/o/$org/plans/$planId_.edit'
+import { Route as OOrgProductsProductIdIndexRouteImport } from './routes/o/$org/products/$productId/index'
+import { Route as OOrgProductsProductIdActivityRouteImport } from './routes/o/$org/products/$productId/activity'
+import { Route as OOrgProductsProductIdRateCardsRouteImport } from './routes/o/$org/products/$productId/rate-cards'
+import { Route as OOrgProductsRateCardsIndexRouteImport } from './routes/o/$org/products/rate-cards/index'
+import { Route as OOrgProductsRateCardsRateCardIdRouteRouteImport } from './routes/o/$org/products/rate-cards/$rateCardId/route'
+import { Route as OOrgProductsRateCardsNewRouteImport } from './routes/o/$org/products/rate-cards/new'
+import { Route as OOrgQuotesQuoteIdIndexRouteImport } from './routes/o/$org/quotes/$quoteId/index'
+import { Route as OOrgQuotesQuoteIdActivityRouteImport } from './routes/o/$org/quotes/$quoteId/activity'
+import { Route as OOrgQuotesQuoteIdOrderFormsRouteImport } from './routes/o/$org/quotes/$quoteId/order-forms'
+import { Route as OOrgQuotesQuoteIdOrdersRouteImport } from './routes/o/$org/quotes/$quoteId/orders'
+import { Route as OOrgQuotesOrderFormsIndexRouteImport } from './routes/o/$org/quotes/order-forms/index'
+import { Route as OOrgQuotesOrderFormsOrderFormIdRouteImport } from './routes/o/$org/quotes/order-forms/$orderFormId'
+import { Route as OOrgQuotesOrdersIndexRouteImport } from './routes/o/$org/quotes/orders/index'
+import { Route as OOrgQuotesOrdersOrderIdRouteImport } from './routes/o/$org/quotes/orders/$orderId'
+import { Route as OOrgSettingsAuthenticationIndexRouteImport } from './routes/o/$org/settings/authentication/index'
+import { Route as OOrgSettingsAuthenticationConnectionIdRouteImport } from './routes/o/$org/settings/authentication/$connectionId'
+import { Route as OOrgSettingsAuthenticationNewRouteImport } from './routes/o/$org/settings/authentication/new'
+import { Route as OOrgSettingsBillingEntitiesIndexRouteImport } from './routes/o/$org/settings/billing-entities/index'
+import { Route as OOrgSettingsBillingEntitiesEntityIdRouteRouteImport } from './routes/o/$org/settings/billing-entities/$entityId/route'
+import { Route as OOrgSettingsBillingEntitiesNewRouteImport } from './routes/o/$org/settings/billing-entities/new'
+import { Route as OOrgSettingsDunningIndexRouteImport } from './routes/o/$org/settings/dunning/index'
+import { Route as OOrgSettingsDunningCampaignIdRouteImport } from './routes/o/$org/settings/dunning/$campaignId'
+import { Route as OOrgSettingsDunningNewRouteImport } from './routes/o/$org/settings/dunning/new'
+import { Route as OOrgSettingsIntegrationsIndexRouteImport } from './routes/o/$org/settings/integrations/index'
+import { Route as OOrgSettingsIntegrationsIntegrationIdRouteRouteImport } from './routes/o/$org/settings/integrations/$integrationId/route'
+import { Route as OOrgSettingsIntegrationsCallbackRouteImport } from './routes/o/$org/settings/integrations/callback'
+import { Route as OOrgSettingsIntegrationsNewRouteImport } from './routes/o/$org/settings/integrations/new'
+import { Route as OOrgSettingsInvoicesIndexRouteImport } from './routes/o/$org/settings/invoices/index'
+import { Route as OOrgSettingsInvoicesPricingUnitsRouteImport } from './routes/o/$org/settings/invoices/pricing-units'
+import { Route as OOrgSettingsTeamIndexRouteImport } from './routes/o/$org/settings/team/index'
+import { Route as OOrgSettingsTeamInvitationsRouteImport } from './routes/o/$org/settings/team/invitations'
+import { Route as OOrgSettingsTeamRolesRouteImport } from './routes/o/$org/settings/team/roles'
+import { Route as OOrgSubscriptionsSubscriptionIdIndexRouteImport } from './routes/o/$org/subscriptions/$subscriptionId/index'
+import { Route as OOrgSubscriptionsSubscriptionIdAlertsRouteImport } from './routes/o/$org/subscriptions/$subscriptionId/alerts'
+import { Route as OOrgSubscriptionsSubscriptionIdEntitlementsRouteImport } from './routes/o/$org/subscriptions/$subscriptionId/entitlements'
+import { Route as OOrgSubscriptionsSubscriptionIdInvoicesRouteImport } from './routes/o/$org/subscriptions/$subscriptionId/invoices'
+import { Route as OOrgSubscriptionsSubscriptionIdUsageRouteImport } from './routes/o/$org/subscriptions/$subscriptionId/usage'
+import { Route as OOrgSubscriptionsSubscriptionIdChangePlanRouteImport } from './routes/o/$org/subscriptions/$subscriptionId_.change-plan'
+import { Route as OOrgSubscriptionsSubscriptionIdEditRouteImport } from './routes/o/$org/subscriptions/$subscriptionId_.edit'
+import { Route as OOrgCustomersCustomerIdWalletsIndexRouteImport } from './routes/o/$org/customers/$customerId/wallets/index'
+import { Route as OOrgCustomersCustomerIdWalletsWalletIdRouteImport } from './routes/o/$org/customers/$customerId/wallets/$walletId'
+import { Route as OOrgCustomersCustomerIdWalletsNewRouteImport } from './routes/o/$org/customers/$customerId_.wallets.new'
+import { Route as OOrgProductsRateCardsRateCardIdIndexRouteImport } from './routes/o/$org/products/rate-cards/$rateCardId/index'
+import { Route as OOrgProductsRateCardsRateCardIdActivityRouteImport } from './routes/o/$org/products/rate-cards/$rateCardId/activity'
+import { Route as OOrgProductsRateCardsRateCardIdEditRouteImport } from './routes/o/$org/products/rate-cards/$rateCardId_.edit'
+import { Route as OOrgQuotesQuoteIdVersionsVersionIdRouteImport } from './routes/o/$org/quotes/$quoteId_.versions.$versionId'
+import { Route as OOrgQuotesOrderFormsOrderFormIdSignRouteImport } from './routes/o/$org/quotes/order-forms/$orderFormId_.sign'
+import { Route as OOrgSettingsBillingEntitiesEntityIdIndexRouteImport } from './routes/o/$org/settings/billing-entities/$entityId/index'
+import { Route as OOrgSettingsBillingEntitiesEntityIdDunningRouteImport } from './routes/o/$org/settings/billing-entities/$entityId/dunning'
+import { Route as OOrgSettingsBillingEntitiesEntityIdEmailsRouteImport } from './routes/o/$org/settings/billing-entities/$entityId/emails'
+import { Route as OOrgSettingsBillingEntitiesEntityIdInvoicingRouteImport } from './routes/o/$org/settings/billing-entities/$entityId/invoicing'
+import { Route as OOrgSettingsBillingEntitiesEntityIdSectionsRouteImport } from './routes/o/$org/settings/billing-entities/$entityId/sections'
+import { Route as OOrgSettingsBillingEntitiesEntityIdTaxesRouteImport } from './routes/o/$org/settings/billing-entities/$entityId/taxes'
+import { Route as OOrgSettingsBillingEntitiesEntityIdEditRouteImport } from './routes/o/$org/settings/billing-entities/$entityId_.edit'
+import { Route as OOrgSettingsIntegrationsIntegrationIdIndexRouteImport } from './routes/o/$org/settings/integrations/$integrationId/index'
+import { Route as OOrgSettingsIntegrationsIntegrationIdItemsRouteImport } from './routes/o/$org/settings/integrations/$integrationId/items'
+import { Route as OOrgSettingsIntegrationsIntegrationIdMappingsRouteImport } from './routes/o/$org/settings/integrations/$integrationId/mappings'
+import { Route as OOrgCustomersCustomerIdWalletsWalletIdEditRouteImport } from './routes/o/$org/customers/$customerId_.wallets.$walletId_.edit'
+import { Route as OOrgCustomersCustomerIdWalletsWalletIdTopUpRouteImport } from './routes/o/$org/customers/$customerId_.wallets.$walletId_.top-up'
+import { Route as OOrgQuotesQuoteIdVersionsVersionIdEditRouteImport } from './routes/o/$org/quotes/$quoteId_.versions.$versionId_.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +211,22 @@ const AuthSignUpRoute = AuthSignUpRouteImport.update({
   id: '/sign-up',
   path: '/sign-up',
   getParentRoute: () => AuthRouteRoute,
+} as any)
+const ApiSearchRoute = ApiSearchRouteImport.update({
+  id: '/api/search',
+  path: '/api/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CustomerPortalTokenRouteRoute =
+  CustomerPortalTokenRouteRouteImport.update({
+    id: '/customer-portal/$token',
+    path: '/customer-portal/$token',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DocsIndexRoute = DocsIndexRouteImport.update({
+  id: '/docs/',
+  path: '/docs/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const OOrgRouteRoute = OOrgRouteRouteImport.update({
   id: '/o/$org',
@@ -90,30 +253,128 @@ const AuthProviderCallbackRoute = AuthProviderCallbackRouteImport.update({
   path: '/auth/$provider/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CustomerPortalTokenIndexRoute =
+  CustomerPortalTokenIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => CustomerPortalTokenRouteRoute,
+  } as any)
+const CustomerPortalTokenInformationRoute =
+  CustomerPortalTokenInformationRouteImport.update({
+    id: '/information',
+    path: '/information',
+    getParentRoute: () => CustomerPortalTokenRouteRoute,
+  } as any)
+const DocsLangSplatRoute = DocsLangSplatRouteImport.update({
+  id: '/docs/$lang/$',
+  path: '/docs/$lang/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OOrgIndexRoute = OOrgIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => OOrgRouteRoute,
 } as any)
+const OOrgAnalyticsRouteRoute = OOrgAnalyticsRouteRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
+const OOrgDevelopersRouteRoute = OOrgDevelopersRouteRouteImport.update({
+  id: '/developers',
+  path: '/developers',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
+const OOrgSettingsRouteRoute = OOrgSettingsRouteRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
+const CustomerPortalTokenUsageSubscriptionIdRoute =
+  CustomerPortalTokenUsageSubscriptionIdRouteImport.update({
+    id: '/usage/$subscriptionId',
+    path: '/usage/$subscriptionId',
+    getParentRoute: () => CustomerPortalTokenRouteRoute,
+  } as any)
+const CustomerPortalTokenWalletsWalletIdRoute =
+  CustomerPortalTokenWalletsWalletIdRouteImport.update({
+    id: '/wallets/$walletId',
+    path: '/wallets/$walletId',
+    getParentRoute: () => CustomerPortalTokenRouteRoute,
+  } as any)
 const OOrgAddOnsIndexRoute = OOrgAddOnsIndexRouteImport.update({
   id: '/add-ons/',
   path: '/add-ons/',
   getParentRoute: () => OOrgRouteRoute,
 } as any)
-const OOrgAnalyticsIndexRoute = OOrgAnalyticsIndexRouteImport.update({
-  id: '/analytics/',
-  path: '/analytics/',
+const OOrgAddOnsAddOnIdRoute = OOrgAddOnsAddOnIdRouteImport.update({
+  id: '/add-ons/$addOnId',
+  path: '/add-ons/$addOnId',
   getParentRoute: () => OOrgRouteRoute,
 } as any)
+const OOrgAddOnsNewRoute = OOrgAddOnsNewRouteImport.update({
+  id: '/add-ons/new',
+  path: '/add-ons/new',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
+const OOrgAnalyticsIndexRoute = OOrgAnalyticsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => OOrgAnalyticsRouteRoute,
+} as any)
+const OOrgAnalyticsInvoicesRoute = OOrgAnalyticsInvoicesRouteImport.update({
+  id: '/invoices',
+  path: '/invoices',
+  getParentRoute: () => OOrgAnalyticsRouteRoute,
+} as any)
+const OOrgAnalyticsMrrRoute = OOrgAnalyticsMrrRouteImport.update({
+  id: '/mrr',
+  path: '/mrr',
+  getParentRoute: () => OOrgAnalyticsRouteRoute,
+} as any)
+const OOrgAnalyticsPrepaidCreditsRoute =
+  OOrgAnalyticsPrepaidCreditsRouteImport.update({
+    id: '/prepaid-credits',
+    path: '/prepaid-credits',
+    getParentRoute: () => OOrgAnalyticsRouteRoute,
+  } as any)
+const OOrgAnalyticsRevenueRecognitionRoute =
+  OOrgAnalyticsRevenueRecognitionRouteImport.update({
+    id: '/revenue-recognition',
+    path: '/revenue-recognition',
+    getParentRoute: () => OOrgAnalyticsRouteRoute,
+  } as any)
 const OOrgBillableMetricsIndexRoute =
   OOrgBillableMetricsIndexRouteImport.update({
     id: '/billable-metrics/',
     path: '/billable-metrics/',
     getParentRoute: () => OOrgRouteRoute,
   } as any)
+const OOrgBillableMetricsMetricIdRouteRoute =
+  OOrgBillableMetricsMetricIdRouteRouteImport.update({
+    id: '/billable-metrics/$metricId',
+    path: '/billable-metrics/$metricId',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgBillableMetricsNewRoute = OOrgBillableMetricsNewRouteImport.update({
+  id: '/billable-metrics/new',
+  path: '/billable-metrics/new',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
 const OOrgContractsIndexRoute = OOrgContractsIndexRouteImport.update({
   id: '/contracts/',
   path: '/contracts/',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
+const OOrgContractsExternalIdRouteRoute =
+  OOrgContractsExternalIdRouteRouteImport.update({
+    id: '/contracts/$externalId',
+    path: '/contracts/$externalId',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgContractsNewRoute = OOrgContractsNewRouteImport.update({
+  id: '/contracts/new',
+  path: '/contracts/new',
   getParentRoute: () => OOrgRouteRoute,
 } as any)
 const OOrgCouponsIndexRoute = OOrgCouponsIndexRouteImport.update({
@@ -121,9 +382,31 @@ const OOrgCouponsIndexRoute = OOrgCouponsIndexRouteImport.update({
   path: '/coupons/',
   getParentRoute: () => OOrgRouteRoute,
 } as any)
+const OOrgCouponsCouponIdRouteRoute =
+  OOrgCouponsCouponIdRouteRouteImport.update({
+    id: '/coupons/$couponId',
+    path: '/coupons/$couponId',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgCouponsNewRoute = OOrgCouponsNewRouteImport.update({
+  id: '/coupons/new',
+  path: '/coupons/new',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
 const OOrgCreditNotesIndexRoute = OOrgCreditNotesIndexRouteImport.update({
   id: '/credit-notes/',
   path: '/credit-notes/',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
+const OOrgCreditNotesCreditNoteIdRoute =
+  OOrgCreditNotesCreditNoteIdRouteImport.update({
+    id: '/credit-notes/$creditNoteId',
+    path: '/credit-notes/$creditNoteId',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgCreditNotesNewRoute = OOrgCreditNotesNewRouteImport.update({
+  id: '/credit-notes/new',
+  path: '/credit-notes/new',
   getParentRoute: () => OOrgRouteRoute,
 } as any)
 const OOrgCustomersIndexRoute = OOrgCustomersIndexRouteImport.update({
@@ -143,13 +426,45 @@ const OOrgCustomersNewRoute = OOrgCustomersNewRouteImport.update({
   getParentRoute: () => OOrgRouteRoute,
 } as any)
 const OOrgDevelopersIndexRoute = OOrgDevelopersIndexRouteImport.update({
-  id: '/developers/',
-  path: '/developers/',
-  getParentRoute: () => OOrgRouteRoute,
+  id: '/',
+  path: '/',
+  getParentRoute: () => OOrgDevelopersRouteRoute,
+} as any)
+const OOrgDevelopersActivityLogsRoute =
+  OOrgDevelopersActivityLogsRouteImport.update({
+    id: '/activity-logs',
+    path: '/activity-logs',
+    getParentRoute: () => OOrgDevelopersRouteRoute,
+  } as any)
+const OOrgDevelopersApiKeysRoute = OOrgDevelopersApiKeysRouteImport.update({
+  id: '/api-keys',
+  path: '/api-keys',
+  getParentRoute: () => OOrgDevelopersRouteRoute,
+} as any)
+const OOrgDevelopersApiLogsRoute = OOrgDevelopersApiLogsRouteImport.update({
+  id: '/api-logs',
+  path: '/api-logs',
+  getParentRoute: () => OOrgDevelopersRouteRoute,
+} as any)
+const OOrgDevelopersEventsRoute = OOrgDevelopersEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => OOrgDevelopersRouteRoute,
 } as any)
 const OOrgFeaturesIndexRoute = OOrgFeaturesIndexRouteImport.update({
   id: '/features/',
   path: '/features/',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
+const OOrgFeaturesFeatureIdRouteRoute =
+  OOrgFeaturesFeatureIdRouteRouteImport.update({
+    id: '/features/$featureId',
+    path: '/features/$featureId',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgFeaturesNewRoute = OOrgFeaturesNewRouteImport.update({
+  id: '/features/new',
+  path: '/features/new',
   getParentRoute: () => OOrgRouteRoute,
 } as any)
 const OOrgInvoicesIndexRoute = OOrgInvoicesIndexRouteImport.update({
@@ -157,9 +472,30 @@ const OOrgInvoicesIndexRoute = OOrgInvoicesIndexRouteImport.update({
   path: '/invoices/',
   getParentRoute: () => OOrgRouteRoute,
 } as any)
+const OOrgInvoicesInvoiceIdRouteRoute =
+  OOrgInvoicesInvoiceIdRouteRouteImport.update({
+    id: '/invoices/$invoiceId',
+    path: '/invoices/$invoiceId',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgInvoicesNewRoute = OOrgInvoicesNewRouteImport.update({
+  id: '/invoices/new',
+  path: '/invoices/new',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
 const OOrgPaymentsIndexRoute = OOrgPaymentsIndexRouteImport.update({
   id: '/payments/',
   path: '/payments/',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
+const OOrgPaymentsPaymentIdRoute = OOrgPaymentsPaymentIdRouteImport.update({
+  id: '/payments/$paymentId',
+  path: '/payments/$paymentId',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
+const OOrgPaymentsNewRoute = OOrgPaymentsNewRouteImport.update({
+  id: '/payments/new',
+  path: '/payments/new',
   getParentRoute: () => OOrgRouteRoute,
 } as any)
 const OOrgPlansIndexRoute = OOrgPlansIndexRouteImport.update({
@@ -167,9 +503,30 @@ const OOrgPlansIndexRoute = OOrgPlansIndexRouteImport.update({
   path: '/plans/',
   getParentRoute: () => OOrgRouteRoute,
 } as any)
+const OOrgPlansPlanIdRouteRoute = OOrgPlansPlanIdRouteRouteImport.update({
+  id: '/plans/$planId',
+  path: '/plans/$planId',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
+const OOrgPlansNewRoute = OOrgPlansNewRouteImport.update({
+  id: '/plans/new',
+  path: '/plans/new',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
 const OOrgProductsIndexRoute = OOrgProductsIndexRouteImport.update({
   id: '/products/',
   path: '/products/',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
+const OOrgProductsProductIdRouteRoute =
+  OOrgProductsProductIdRouteRouteImport.update({
+    id: '/products/$productId',
+    path: '/products/$productId',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgProductsCategoriesRoute = OOrgProductsCategoriesRouteImport.update({
+  id: '/products/categories',
+  path: '/products/categories',
   getParentRoute: () => OOrgRouteRoute,
 } as any)
 const OOrgQuotesIndexRoute = OOrgQuotesIndexRouteImport.update({
@@ -177,14 +534,143 @@ const OOrgQuotesIndexRoute = OOrgQuotesIndexRouteImport.update({
   path: '/quotes/',
   getParentRoute: () => OOrgRouteRoute,
 } as any)
-const OOrgSettingsIndexRoute = OOrgSettingsIndexRouteImport.update({
-  id: '/settings/',
-  path: '/settings/',
+const OOrgQuotesQuoteIdRouteRoute = OOrgQuotesQuoteIdRouteRouteImport.update({
+  id: '/quotes/$quoteId',
+  path: '/quotes/$quoteId',
   getParentRoute: () => OOrgRouteRoute,
+} as any)
+const OOrgQuotesNewRoute = OOrgQuotesNewRouteImport.update({
+  id: '/quotes/new',
+  path: '/quotes/new',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
+const OOrgSettingsIndexRoute = OOrgSettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => OOrgSettingsRouteRoute,
+} as any)
+const OOrgSettingsAttributionRoute = OOrgSettingsAttributionRouteImport.update({
+  id: '/attribution',
+  path: '/attribution',
+  getParentRoute: () => OOrgSettingsRouteRoute,
+} as any)
+const OOrgSettingsInvoicesRouteRoute =
+  OOrgSettingsInvoicesRouteRouteImport.update({
+    id: '/invoices',
+    path: '/invoices',
+    getParentRoute: () => OOrgSettingsRouteRoute,
+  } as any)
+const OOrgSettingsOrganizationRoute =
+  OOrgSettingsOrganizationRouteImport.update({
+    id: '/organization',
+    path: '/organization',
+    getParentRoute: () => OOrgSettingsRouteRoute,
+  } as any)
+const OOrgSettingsSecurityLogsRoute =
+  OOrgSettingsSecurityLogsRouteImport.update({
+    id: '/security-logs',
+    path: '/security-logs',
+    getParentRoute: () => OOrgSettingsRouteRoute,
+  } as any)
+const OOrgSettingsTaxesRoute = OOrgSettingsTaxesRouteImport.update({
+  id: '/taxes',
+  path: '/taxes',
+  getParentRoute: () => OOrgSettingsRouteRoute,
+} as any)
+const OOrgSettingsTeamRouteRoute = OOrgSettingsTeamRouteRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => OOrgSettingsRouteRoute,
 } as any)
 const OOrgSubscriptionsIndexRoute = OOrgSubscriptionsIndexRouteImport.update({
   id: '/subscriptions/',
   path: '/subscriptions/',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
+const OOrgSubscriptionsSubscriptionIdRouteRoute =
+  OOrgSubscriptionsSubscriptionIdRouteRouteImport.update({
+    id: '/subscriptions/$subscriptionId',
+    path: '/subscriptions/$subscriptionId',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgSubscriptionsNewRoute = OOrgSubscriptionsNewRouteImport.update({
+  id: '/subscriptions/new',
+  path: '/subscriptions/new',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
+const OOrgAddOnsAddOnIdEditRoute = OOrgAddOnsAddOnIdEditRouteImport.update({
+  id: '/add-ons/$addOnId_/edit',
+  path: '/add-ons/$addOnId/edit',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
+const OOrgAnalyticsUsageIndexRoute = OOrgAnalyticsUsageIndexRouteImport.update({
+  id: '/usage/',
+  path: '/usage/',
+  getParentRoute: () => OOrgAnalyticsRouteRoute,
+} as any)
+const OOrgAnalyticsUsageMetricCodeRoute =
+  OOrgAnalyticsUsageMetricCodeRouteImport.update({
+    id: '/usage/$metricCode',
+    path: '/usage/$metricCode',
+    getParentRoute: () => OOrgAnalyticsRouteRoute,
+  } as any)
+const OOrgBillableMetricsMetricIdIndexRoute =
+  OOrgBillableMetricsMetricIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => OOrgBillableMetricsMetricIdRouteRoute,
+  } as any)
+const OOrgBillableMetricsMetricIdActivityRoute =
+  OOrgBillableMetricsMetricIdActivityRouteImport.update({
+    id: '/activity',
+    path: '/activity',
+    getParentRoute: () => OOrgBillableMetricsMetricIdRouteRoute,
+  } as any)
+const OOrgBillableMetricsMetricIdEditRoute =
+  OOrgBillableMetricsMetricIdEditRouteImport.update({
+    id: '/billable-metrics/$metricId_/edit',
+    path: '/billable-metrics/$metricId/edit',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgContractsExternalIdIndexRoute =
+  OOrgContractsExternalIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => OOrgContractsExternalIdRouteRoute,
+  } as any)
+const OOrgContractsExternalIdRateCardsRoute =
+  OOrgContractsExternalIdRateCardsRouteImport.update({
+    id: '/rate-cards',
+    path: '/rate-cards',
+    getParentRoute: () => OOrgContractsExternalIdRouteRoute,
+  } as any)
+const OOrgContractsExternalIdEditRoute =
+  OOrgContractsExternalIdEditRouteImport.update({
+    id: '/contracts/$externalId_/edit',
+    path: '/contracts/$externalId/edit',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgCouponsCouponIdIndexRoute =
+  OOrgCouponsCouponIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => OOrgCouponsCouponIdRouteRoute,
+  } as any)
+const OOrgCouponsCouponIdActivityRoute =
+  OOrgCouponsCouponIdActivityRouteImport.update({
+    id: '/activity',
+    path: '/activity',
+    getParentRoute: () => OOrgCouponsCouponIdRouteRoute,
+  } as any)
+const OOrgCouponsCouponIdCustomersRoute =
+  OOrgCouponsCouponIdCustomersRouteImport.update({
+    id: '/customers',
+    path: '/customers',
+    getParentRoute: () => OOrgCouponsCouponIdRouteRoute,
+  } as any)
+const OOrgCouponsCouponIdEditRoute = OOrgCouponsCouponIdEditRouteImport.update({
+  id: '/coupons/$couponId_/edit',
+  path: '/coupons/$couponId/edit',
   getParentRoute: () => OOrgRouteRoute,
 } as any)
 const OOrgCustomersCustomerIdIndexRoute =
@@ -193,26 +679,575 @@ const OOrgCustomersCustomerIdIndexRoute =
     path: '/',
     getParentRoute: () => OOrgCustomersCustomerIdRouteRoute,
   } as any)
+const OOrgCustomersCustomerIdContractsRoute =
+  OOrgCustomersCustomerIdContractsRouteImport.update({
+    id: '/contracts',
+    path: '/contracts',
+    getParentRoute: () => OOrgCustomersCustomerIdRouteRoute,
+  } as any)
+const OOrgCustomersCustomerIdCreditNotesRoute =
+  OOrgCustomersCustomerIdCreditNotesRouteImport.update({
+    id: '/credit-notes',
+    path: '/credit-notes',
+    getParentRoute: () => OOrgCustomersCustomerIdRouteRoute,
+  } as any)
+const OOrgCustomersCustomerIdInvoicesRoute =
+  OOrgCustomersCustomerIdInvoicesRouteImport.update({
+    id: '/invoices',
+    path: '/invoices',
+    getParentRoute: () => OOrgCustomersCustomerIdRouteRoute,
+  } as any)
+const OOrgCustomersCustomerIdPaymentsRoute =
+  OOrgCustomersCustomerIdPaymentsRouteImport.update({
+    id: '/payments',
+    path: '/payments',
+    getParentRoute: () => OOrgCustomersCustomerIdRouteRoute,
+  } as any)
+const OOrgCustomersCustomerIdQuotesRoute =
+  OOrgCustomersCustomerIdQuotesRouteImport.update({
+    id: '/quotes',
+    path: '/quotes',
+    getParentRoute: () => OOrgCustomersCustomerIdRouteRoute,
+  } as any)
+const OOrgCustomersCustomerIdSettingsRoute =
+  OOrgCustomersCustomerIdSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => OOrgCustomersCustomerIdRouteRoute,
+  } as any)
+const OOrgCustomersCustomerIdSubscriptionsRoute =
+  OOrgCustomersCustomerIdSubscriptionsRouteImport.update({
+    id: '/subscriptions',
+    path: '/subscriptions',
+    getParentRoute: () => OOrgCustomersCustomerIdRouteRoute,
+  } as any)
+const OOrgCustomersCustomerIdUsageRoute =
+  OOrgCustomersCustomerIdUsageRouteImport.update({
+    id: '/usage',
+    path: '/usage',
+    getParentRoute: () => OOrgCustomersCustomerIdRouteRoute,
+  } as any)
 const OOrgCustomersCustomerIdEditRoute =
   OOrgCustomersCustomerIdEditRouteImport.update({
     id: '/customers/$customerId_/edit',
     path: '/customers/$customerId/edit',
     getParentRoute: () => OOrgRouteRoute,
   } as any)
+const OOrgCustomersCustomerIdRequestPaymentRoute =
+  OOrgCustomersCustomerIdRequestPaymentRouteImport.update({
+    id: '/customers/$customerId_/request-payment',
+    path: '/customers/$customerId/request-payment',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgDevelopersWebhooksIndexRoute =
+  OOrgDevelopersWebhooksIndexRouteImport.update({
+    id: '/webhooks/',
+    path: '/webhooks/',
+    getParentRoute: () => OOrgDevelopersRouteRoute,
+  } as any)
+const OOrgDevelopersWebhooksEndpointIdRoute =
+  OOrgDevelopersWebhooksEndpointIdRouteImport.update({
+    id: '/webhooks/$endpointId',
+    path: '/webhooks/$endpointId',
+    getParentRoute: () => OOrgDevelopersRouteRoute,
+  } as any)
+const OOrgFeaturesFeatureIdIndexRoute =
+  OOrgFeaturesFeatureIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => OOrgFeaturesFeatureIdRouteRoute,
+  } as any)
+const OOrgFeaturesFeatureIdActivityRoute =
+  OOrgFeaturesFeatureIdActivityRouteImport.update({
+    id: '/activity',
+    path: '/activity',
+    getParentRoute: () => OOrgFeaturesFeatureIdRouteRoute,
+  } as any)
+const OOrgFeaturesFeatureIdEditRoute =
+  OOrgFeaturesFeatureIdEditRouteImport.update({
+    id: '/features/$featureId_/edit',
+    path: '/features/$featureId/edit',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgInvoicesInvoiceIdIndexRoute =
+  OOrgInvoicesInvoiceIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => OOrgInvoicesInvoiceIdRouteRoute,
+  } as any)
+const OOrgInvoicesInvoiceIdCreditNotesRoute =
+  OOrgInvoicesInvoiceIdCreditNotesRouteImport.update({
+    id: '/credit-notes',
+    path: '/credit-notes',
+    getParentRoute: () => OOrgInvoicesInvoiceIdRouteRoute,
+  } as any)
+const OOrgInvoicesInvoiceIdPaymentsRoute =
+  OOrgInvoicesInvoiceIdPaymentsRouteImport.update({
+    id: '/payments',
+    path: '/payments',
+    getParentRoute: () => OOrgInvoicesInvoiceIdRouteRoute,
+  } as any)
+const OOrgInvoicesInvoiceIdRegenerateRoute =
+  OOrgInvoicesInvoiceIdRegenerateRouteImport.update({
+    id: '/invoices/$invoiceId_/regenerate',
+    path: '/invoices/$invoiceId/regenerate',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgInvoicesInvoiceIdVoidRoute =
+  OOrgInvoicesInvoiceIdVoidRouteImport.update({
+    id: '/invoices/$invoiceId_/void',
+    path: '/invoices/$invoiceId/void',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgPlansPlanIdIndexRoute = OOrgPlansPlanIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => OOrgPlansPlanIdRouteRoute,
+} as any)
+const OOrgPlansPlanIdActivityRoute = OOrgPlansPlanIdActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => OOrgPlansPlanIdRouteRoute,
+} as any)
+const OOrgPlansPlanIdOverridesRoute =
+  OOrgPlansPlanIdOverridesRouteImport.update({
+    id: '/overrides',
+    path: '/overrides',
+    getParentRoute: () => OOrgPlansPlanIdRouteRoute,
+  } as any)
+const OOrgPlansPlanIdRateCardsRoute =
+  OOrgPlansPlanIdRateCardsRouteImport.update({
+    id: '/rate-cards',
+    path: '/rate-cards',
+    getParentRoute: () => OOrgPlansPlanIdRouteRoute,
+  } as any)
+const OOrgPlansPlanIdSubscriptionsRoute =
+  OOrgPlansPlanIdSubscriptionsRouteImport.update({
+    id: '/subscriptions',
+    path: '/subscriptions',
+    getParentRoute: () => OOrgPlansPlanIdRouteRoute,
+  } as any)
+const OOrgPlansPlanIdEditRoute = OOrgPlansPlanIdEditRouteImport.update({
+  id: '/plans/$planId_/edit',
+  path: '/plans/$planId/edit',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
+const OOrgProductsProductIdIndexRoute =
+  OOrgProductsProductIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => OOrgProductsProductIdRouteRoute,
+  } as any)
+const OOrgProductsProductIdActivityRoute =
+  OOrgProductsProductIdActivityRouteImport.update({
+    id: '/activity',
+    path: '/activity',
+    getParentRoute: () => OOrgProductsProductIdRouteRoute,
+  } as any)
+const OOrgProductsProductIdRateCardsRoute =
+  OOrgProductsProductIdRateCardsRouteImport.update({
+    id: '/rate-cards',
+    path: '/rate-cards',
+    getParentRoute: () => OOrgProductsProductIdRouteRoute,
+  } as any)
+const OOrgProductsRateCardsIndexRoute =
+  OOrgProductsRateCardsIndexRouteImport.update({
+    id: '/products/rate-cards/',
+    path: '/products/rate-cards/',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgProductsRateCardsRateCardIdRouteRoute =
+  OOrgProductsRateCardsRateCardIdRouteRouteImport.update({
+    id: '/products/rate-cards/$rateCardId',
+    path: '/products/rate-cards/$rateCardId',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgProductsRateCardsNewRoute =
+  OOrgProductsRateCardsNewRouteImport.update({
+    id: '/products/rate-cards/new',
+    path: '/products/rate-cards/new',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgQuotesQuoteIdIndexRoute = OOrgQuotesQuoteIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => OOrgQuotesQuoteIdRouteRoute,
+} as any)
+const OOrgQuotesQuoteIdActivityRoute =
+  OOrgQuotesQuoteIdActivityRouteImport.update({
+    id: '/activity',
+    path: '/activity',
+    getParentRoute: () => OOrgQuotesQuoteIdRouteRoute,
+  } as any)
+const OOrgQuotesQuoteIdOrderFormsRoute =
+  OOrgQuotesQuoteIdOrderFormsRouteImport.update({
+    id: '/order-forms',
+    path: '/order-forms',
+    getParentRoute: () => OOrgQuotesQuoteIdRouteRoute,
+  } as any)
+const OOrgQuotesQuoteIdOrdersRoute = OOrgQuotesQuoteIdOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => OOrgQuotesQuoteIdRouteRoute,
+} as any)
+const OOrgQuotesOrderFormsIndexRoute =
+  OOrgQuotesOrderFormsIndexRouteImport.update({
+    id: '/quotes/order-forms/',
+    path: '/quotes/order-forms/',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgQuotesOrderFormsOrderFormIdRoute =
+  OOrgQuotesOrderFormsOrderFormIdRouteImport.update({
+    id: '/quotes/order-forms/$orderFormId',
+    path: '/quotes/order-forms/$orderFormId',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgQuotesOrdersIndexRoute = OOrgQuotesOrdersIndexRouteImport.update({
+  id: '/quotes/orders/',
+  path: '/quotes/orders/',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
+const OOrgQuotesOrdersOrderIdRoute = OOrgQuotesOrdersOrderIdRouteImport.update({
+  id: '/quotes/orders/$orderId',
+  path: '/quotes/orders/$orderId',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
+const OOrgSettingsAuthenticationIndexRoute =
+  OOrgSettingsAuthenticationIndexRouteImport.update({
+    id: '/authentication/',
+    path: '/authentication/',
+    getParentRoute: () => OOrgSettingsRouteRoute,
+  } as any)
+const OOrgSettingsAuthenticationConnectionIdRoute =
+  OOrgSettingsAuthenticationConnectionIdRouteImport.update({
+    id: '/authentication/$connectionId',
+    path: '/authentication/$connectionId',
+    getParentRoute: () => OOrgSettingsRouteRoute,
+  } as any)
+const OOrgSettingsAuthenticationNewRoute =
+  OOrgSettingsAuthenticationNewRouteImport.update({
+    id: '/authentication/new',
+    path: '/authentication/new',
+    getParentRoute: () => OOrgSettingsRouteRoute,
+  } as any)
+const OOrgSettingsBillingEntitiesIndexRoute =
+  OOrgSettingsBillingEntitiesIndexRouteImport.update({
+    id: '/billing-entities/',
+    path: '/billing-entities/',
+    getParentRoute: () => OOrgSettingsRouteRoute,
+  } as any)
+const OOrgSettingsBillingEntitiesEntityIdRouteRoute =
+  OOrgSettingsBillingEntitiesEntityIdRouteRouteImport.update({
+    id: '/billing-entities/$entityId',
+    path: '/billing-entities/$entityId',
+    getParentRoute: () => OOrgSettingsRouteRoute,
+  } as any)
+const OOrgSettingsBillingEntitiesNewRoute =
+  OOrgSettingsBillingEntitiesNewRouteImport.update({
+    id: '/billing-entities/new',
+    path: '/billing-entities/new',
+    getParentRoute: () => OOrgSettingsRouteRoute,
+  } as any)
+const OOrgSettingsDunningIndexRoute =
+  OOrgSettingsDunningIndexRouteImport.update({
+    id: '/dunning/',
+    path: '/dunning/',
+    getParentRoute: () => OOrgSettingsRouteRoute,
+  } as any)
+const OOrgSettingsDunningCampaignIdRoute =
+  OOrgSettingsDunningCampaignIdRouteImport.update({
+    id: '/dunning/$campaignId',
+    path: '/dunning/$campaignId',
+    getParentRoute: () => OOrgSettingsRouteRoute,
+  } as any)
+const OOrgSettingsDunningNewRoute = OOrgSettingsDunningNewRouteImport.update({
+  id: '/dunning/new',
+  path: '/dunning/new',
+  getParentRoute: () => OOrgSettingsRouteRoute,
+} as any)
+const OOrgSettingsIntegrationsIndexRoute =
+  OOrgSettingsIntegrationsIndexRouteImport.update({
+    id: '/integrations/',
+    path: '/integrations/',
+    getParentRoute: () => OOrgSettingsRouteRoute,
+  } as any)
+const OOrgSettingsIntegrationsIntegrationIdRouteRoute =
+  OOrgSettingsIntegrationsIntegrationIdRouteRouteImport.update({
+    id: '/integrations/$integrationId',
+    path: '/integrations/$integrationId',
+    getParentRoute: () => OOrgSettingsRouteRoute,
+  } as any)
+const OOrgSettingsIntegrationsCallbackRoute =
+  OOrgSettingsIntegrationsCallbackRouteImport.update({
+    id: '/integrations/callback',
+    path: '/integrations/callback',
+    getParentRoute: () => OOrgSettingsRouteRoute,
+  } as any)
+const OOrgSettingsIntegrationsNewRoute =
+  OOrgSettingsIntegrationsNewRouteImport.update({
+    id: '/integrations/new',
+    path: '/integrations/new',
+    getParentRoute: () => OOrgSettingsRouteRoute,
+  } as any)
+const OOrgSettingsInvoicesIndexRoute =
+  OOrgSettingsInvoicesIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => OOrgSettingsInvoicesRouteRoute,
+  } as any)
+const OOrgSettingsInvoicesPricingUnitsRoute =
+  OOrgSettingsInvoicesPricingUnitsRouteImport.update({
+    id: '/pricing-units',
+    path: '/pricing-units',
+    getParentRoute: () => OOrgSettingsInvoicesRouteRoute,
+  } as any)
+const OOrgSettingsTeamIndexRoute = OOrgSettingsTeamIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => OOrgSettingsTeamRouteRoute,
+} as any)
+const OOrgSettingsTeamInvitationsRoute =
+  OOrgSettingsTeamInvitationsRouteImport.update({
+    id: '/invitations',
+    path: '/invitations',
+    getParentRoute: () => OOrgSettingsTeamRouteRoute,
+  } as any)
+const OOrgSettingsTeamRolesRoute = OOrgSettingsTeamRolesRouteImport.update({
+  id: '/roles',
+  path: '/roles',
+  getParentRoute: () => OOrgSettingsTeamRouteRoute,
+} as any)
+const OOrgSubscriptionsSubscriptionIdIndexRoute =
+  OOrgSubscriptionsSubscriptionIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => OOrgSubscriptionsSubscriptionIdRouteRoute,
+  } as any)
+const OOrgSubscriptionsSubscriptionIdAlertsRoute =
+  OOrgSubscriptionsSubscriptionIdAlertsRouteImport.update({
+    id: '/alerts',
+    path: '/alerts',
+    getParentRoute: () => OOrgSubscriptionsSubscriptionIdRouteRoute,
+  } as any)
+const OOrgSubscriptionsSubscriptionIdEntitlementsRoute =
+  OOrgSubscriptionsSubscriptionIdEntitlementsRouteImport.update({
+    id: '/entitlements',
+    path: '/entitlements',
+    getParentRoute: () => OOrgSubscriptionsSubscriptionIdRouteRoute,
+  } as any)
+const OOrgSubscriptionsSubscriptionIdInvoicesRoute =
+  OOrgSubscriptionsSubscriptionIdInvoicesRouteImport.update({
+    id: '/invoices',
+    path: '/invoices',
+    getParentRoute: () => OOrgSubscriptionsSubscriptionIdRouteRoute,
+  } as any)
+const OOrgSubscriptionsSubscriptionIdUsageRoute =
+  OOrgSubscriptionsSubscriptionIdUsageRouteImport.update({
+    id: '/usage',
+    path: '/usage',
+    getParentRoute: () => OOrgSubscriptionsSubscriptionIdRouteRoute,
+  } as any)
+const OOrgSubscriptionsSubscriptionIdChangePlanRoute =
+  OOrgSubscriptionsSubscriptionIdChangePlanRouteImport.update({
+    id: '/subscriptions/$subscriptionId_/change-plan',
+    path: '/subscriptions/$subscriptionId/change-plan',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgSubscriptionsSubscriptionIdEditRoute =
+  OOrgSubscriptionsSubscriptionIdEditRouteImport.update({
+    id: '/subscriptions/$subscriptionId_/edit',
+    path: '/subscriptions/$subscriptionId/edit',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgCustomersCustomerIdWalletsIndexRoute =
+  OOrgCustomersCustomerIdWalletsIndexRouteImport.update({
+    id: '/wallets/',
+    path: '/wallets/',
+    getParentRoute: () => OOrgCustomersCustomerIdRouteRoute,
+  } as any)
+const OOrgCustomersCustomerIdWalletsWalletIdRoute =
+  OOrgCustomersCustomerIdWalletsWalletIdRouteImport.update({
+    id: '/wallets/$walletId',
+    path: '/wallets/$walletId',
+    getParentRoute: () => OOrgCustomersCustomerIdRouteRoute,
+  } as any)
+const OOrgCustomersCustomerIdWalletsNewRoute =
+  OOrgCustomersCustomerIdWalletsNewRouteImport.update({
+    id: '/customers/$customerId_/wallets/new',
+    path: '/customers/$customerId/wallets/new',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgProductsRateCardsRateCardIdIndexRoute =
+  OOrgProductsRateCardsRateCardIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => OOrgProductsRateCardsRateCardIdRouteRoute,
+  } as any)
+const OOrgProductsRateCardsRateCardIdActivityRoute =
+  OOrgProductsRateCardsRateCardIdActivityRouteImport.update({
+    id: '/activity',
+    path: '/activity',
+    getParentRoute: () => OOrgProductsRateCardsRateCardIdRouteRoute,
+  } as any)
+const OOrgProductsRateCardsRateCardIdEditRoute =
+  OOrgProductsRateCardsRateCardIdEditRouteImport.update({
+    id: '/products/rate-cards/$rateCardId_/edit',
+    path: '/products/rate-cards/$rateCardId/edit',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgQuotesQuoteIdVersionsVersionIdRoute =
+  OOrgQuotesQuoteIdVersionsVersionIdRouteImport.update({
+    id: '/quotes/$quoteId_/versions/$versionId',
+    path: '/quotes/$quoteId/versions/$versionId',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgQuotesOrderFormsOrderFormIdSignRoute =
+  OOrgQuotesOrderFormsOrderFormIdSignRouteImport.update({
+    id: '/quotes/order-forms/$orderFormId_/sign',
+    path: '/quotes/order-forms/$orderFormId/sign',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgSettingsBillingEntitiesEntityIdIndexRoute =
+  OOrgSettingsBillingEntitiesEntityIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => OOrgSettingsBillingEntitiesEntityIdRouteRoute,
+  } as any)
+const OOrgSettingsBillingEntitiesEntityIdDunningRoute =
+  OOrgSettingsBillingEntitiesEntityIdDunningRouteImport.update({
+    id: '/dunning',
+    path: '/dunning',
+    getParentRoute: () => OOrgSettingsBillingEntitiesEntityIdRouteRoute,
+  } as any)
+const OOrgSettingsBillingEntitiesEntityIdEmailsRoute =
+  OOrgSettingsBillingEntitiesEntityIdEmailsRouteImport.update({
+    id: '/emails',
+    path: '/emails',
+    getParentRoute: () => OOrgSettingsBillingEntitiesEntityIdRouteRoute,
+  } as any)
+const OOrgSettingsBillingEntitiesEntityIdInvoicingRoute =
+  OOrgSettingsBillingEntitiesEntityIdInvoicingRouteImport.update({
+    id: '/invoicing',
+    path: '/invoicing',
+    getParentRoute: () => OOrgSettingsBillingEntitiesEntityIdRouteRoute,
+  } as any)
+const OOrgSettingsBillingEntitiesEntityIdSectionsRoute =
+  OOrgSettingsBillingEntitiesEntityIdSectionsRouteImport.update({
+    id: '/sections',
+    path: '/sections',
+    getParentRoute: () => OOrgSettingsBillingEntitiesEntityIdRouteRoute,
+  } as any)
+const OOrgSettingsBillingEntitiesEntityIdTaxesRoute =
+  OOrgSettingsBillingEntitiesEntityIdTaxesRouteImport.update({
+    id: '/taxes',
+    path: '/taxes',
+    getParentRoute: () => OOrgSettingsBillingEntitiesEntityIdRouteRoute,
+  } as any)
+const OOrgSettingsBillingEntitiesEntityIdEditRoute =
+  OOrgSettingsBillingEntitiesEntityIdEditRouteImport.update({
+    id: '/billing-entities/$entityId_/edit',
+    path: '/billing-entities/$entityId/edit',
+    getParentRoute: () => OOrgSettingsRouteRoute,
+  } as any)
+const OOrgSettingsIntegrationsIntegrationIdIndexRoute =
+  OOrgSettingsIntegrationsIntegrationIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => OOrgSettingsIntegrationsIntegrationIdRouteRoute,
+  } as any)
+const OOrgSettingsIntegrationsIntegrationIdItemsRoute =
+  OOrgSettingsIntegrationsIntegrationIdItemsRouteImport.update({
+    id: '/items',
+    path: '/items',
+    getParentRoute: () => OOrgSettingsIntegrationsIntegrationIdRouteRoute,
+  } as any)
+const OOrgSettingsIntegrationsIntegrationIdMappingsRoute =
+  OOrgSettingsIntegrationsIntegrationIdMappingsRouteImport.update({
+    id: '/mappings',
+    path: '/mappings',
+    getParentRoute: () => OOrgSettingsIntegrationsIntegrationIdRouteRoute,
+  } as any)
+const OOrgCustomersCustomerIdWalletsWalletIdEditRoute =
+  OOrgCustomersCustomerIdWalletsWalletIdEditRouteImport.update({
+    id: '/customers/$customerId_/wallets/$walletId_/edit',
+    path: '/customers/$customerId/wallets/$walletId/edit',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgCustomersCustomerIdWalletsWalletIdTopUpRoute =
+  OOrgCustomersCustomerIdWalletsWalletIdTopUpRouteImport.update({
+    id: '/customers/$customerId_/wallets/$walletId_/top-up',
+    path: '/customers/$customerId/wallets/$walletId/top-up',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgQuotesQuoteIdVersionsVersionIdEditRoute =
+  OOrgQuotesQuoteIdVersionsVersionIdEditRouteImport.update({
+    id: '/quotes/$quoteId_/versions/$versionId_/edit',
+    path: '/quotes/$quoteId/versions/$versionId/edit',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/customer-portal/$token': typeof CustomerPortalTokenRouteRouteWithChildren
   '/o/$org': typeof OOrgRouteRouteWithChildren
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
+  '/api/search': typeof ApiSearchRoute
+  '/docs/': typeof DocsIndexRoute
+  '/o/$org/analytics': typeof OOrgAnalyticsRouteRouteWithChildren
+  '/o/$org/developers': typeof OOrgDevelopersRouteRouteWithChildren
+  '/o/$org/settings': typeof OOrgSettingsRouteRouteWithChildren
   '/invitation/$token': typeof AuthInvitationTokenRoute
   '/reset-password/$token': typeof AuthResetPasswordTokenRoute
   '/api/connect/$': typeof ApiConnectSplatRoute
   '/auth/$provider/callback': typeof AuthProviderCallbackRoute
+  '/customer-portal/$token/information': typeof CustomerPortalTokenInformationRoute
+  '/docs/$lang/$': typeof DocsLangSplatRoute
+  '/customer-portal/$token/': typeof CustomerPortalTokenIndexRoute
   '/o/$org/': typeof OOrgIndexRoute
+  '/o/$org/billable-metrics/$metricId': typeof OOrgBillableMetricsMetricIdRouteRouteWithChildren
+  '/o/$org/contracts/$externalId': typeof OOrgContractsExternalIdRouteRouteWithChildren
+  '/o/$org/coupons/$couponId': typeof OOrgCouponsCouponIdRouteRouteWithChildren
   '/o/$org/customers/$customerId': typeof OOrgCustomersCustomerIdRouteRouteWithChildren
+  '/o/$org/features/$featureId': typeof OOrgFeaturesFeatureIdRouteRouteWithChildren
+  '/o/$org/invoices/$invoiceId': typeof OOrgInvoicesInvoiceIdRouteRouteWithChildren
+  '/o/$org/plans/$planId': typeof OOrgPlansPlanIdRouteRouteWithChildren
+  '/o/$org/products/$productId': typeof OOrgProductsProductIdRouteRouteWithChildren
+  '/o/$org/quotes/$quoteId': typeof OOrgQuotesQuoteIdRouteRouteWithChildren
+  '/o/$org/settings/invoices': typeof OOrgSettingsInvoicesRouteRouteWithChildren
+  '/o/$org/settings/team': typeof OOrgSettingsTeamRouteRouteWithChildren
+  '/o/$org/subscriptions/$subscriptionId': typeof OOrgSubscriptionsSubscriptionIdRouteRouteWithChildren
+  '/customer-portal/$token/usage/$subscriptionId': typeof CustomerPortalTokenUsageSubscriptionIdRoute
+  '/customer-portal/$token/wallets/$walletId': typeof CustomerPortalTokenWalletsWalletIdRoute
+  '/o/$org/add-ons/$addOnId': typeof OOrgAddOnsAddOnIdRoute
+  '/o/$org/add-ons/new': typeof OOrgAddOnsNewRoute
+  '/o/$org/analytics/invoices': typeof OOrgAnalyticsInvoicesRoute
+  '/o/$org/analytics/mrr': typeof OOrgAnalyticsMrrRoute
+  '/o/$org/analytics/prepaid-credits': typeof OOrgAnalyticsPrepaidCreditsRoute
+  '/o/$org/analytics/revenue-recognition': typeof OOrgAnalyticsRevenueRecognitionRoute
+  '/o/$org/billable-metrics/new': typeof OOrgBillableMetricsNewRoute
+  '/o/$org/contracts/new': typeof OOrgContractsNewRoute
+  '/o/$org/coupons/new': typeof OOrgCouponsNewRoute
+  '/o/$org/credit-notes/$creditNoteId': typeof OOrgCreditNotesCreditNoteIdRoute
+  '/o/$org/credit-notes/new': typeof OOrgCreditNotesNewRoute
   '/o/$org/customers/new': typeof OOrgCustomersNewRoute
+  '/o/$org/developers/activity-logs': typeof OOrgDevelopersActivityLogsRoute
+  '/o/$org/developers/api-keys': typeof OOrgDevelopersApiKeysRoute
+  '/o/$org/developers/api-logs': typeof OOrgDevelopersApiLogsRoute
+  '/o/$org/developers/events': typeof OOrgDevelopersEventsRoute
+  '/o/$org/features/new': typeof OOrgFeaturesNewRoute
+  '/o/$org/invoices/new': typeof OOrgInvoicesNewRoute
+  '/o/$org/payments/$paymentId': typeof OOrgPaymentsPaymentIdRoute
+  '/o/$org/payments/new': typeof OOrgPaymentsNewRoute
+  '/o/$org/plans/new': typeof OOrgPlansNewRoute
+  '/o/$org/products/categories': typeof OOrgProductsCategoriesRoute
+  '/o/$org/quotes/new': typeof OOrgQuotesNewRoute
+  '/o/$org/settings/attribution': typeof OOrgSettingsAttributionRoute
+  '/o/$org/settings/organization': typeof OOrgSettingsOrganizationRoute
+  '/o/$org/settings/security-logs': typeof OOrgSettingsSecurityLogsRoute
+  '/o/$org/settings/taxes': typeof OOrgSettingsTaxesRoute
+  '/o/$org/subscriptions/new': typeof OOrgSubscriptionsNewRoute
   '/o/$org/add-ons/': typeof OOrgAddOnsIndexRoute
   '/o/$org/analytics/': typeof OOrgAnalyticsIndexRoute
   '/o/$org/billable-metrics/': typeof OOrgBillableMetricsIndexRoute
@@ -229,20 +1264,152 @@ export interface FileRoutesByFullPath {
   '/o/$org/quotes/': typeof OOrgQuotesIndexRoute
   '/o/$org/settings/': typeof OOrgSettingsIndexRoute
   '/o/$org/subscriptions/': typeof OOrgSubscriptionsIndexRoute
+  '/o/$org/products/rate-cards/$rateCardId': typeof OOrgProductsRateCardsRateCardIdRouteRouteWithChildren
+  '/o/$org/settings/billing-entities/$entityId': typeof OOrgSettingsBillingEntitiesEntityIdRouteRouteWithChildren
+  '/o/$org/settings/integrations/$integrationId': typeof OOrgSettingsIntegrationsIntegrationIdRouteRouteWithChildren
+  '/o/$org/add-ons/$addOnId/edit': typeof OOrgAddOnsAddOnIdEditRoute
+  '/o/$org/analytics/usage/$metricCode': typeof OOrgAnalyticsUsageMetricCodeRoute
+  '/o/$org/billable-metrics/$metricId/activity': typeof OOrgBillableMetricsMetricIdActivityRoute
+  '/o/$org/billable-metrics/$metricId/edit': typeof OOrgBillableMetricsMetricIdEditRoute
+  '/o/$org/contracts/$externalId/rate-cards': typeof OOrgContractsExternalIdRateCardsRoute
+  '/o/$org/contracts/$externalId/edit': typeof OOrgContractsExternalIdEditRoute
+  '/o/$org/coupons/$couponId/activity': typeof OOrgCouponsCouponIdActivityRoute
+  '/o/$org/coupons/$couponId/customers': typeof OOrgCouponsCouponIdCustomersRoute
+  '/o/$org/coupons/$couponId/edit': typeof OOrgCouponsCouponIdEditRoute
+  '/o/$org/customers/$customerId/contracts': typeof OOrgCustomersCustomerIdContractsRoute
+  '/o/$org/customers/$customerId/credit-notes': typeof OOrgCustomersCustomerIdCreditNotesRoute
+  '/o/$org/customers/$customerId/invoices': typeof OOrgCustomersCustomerIdInvoicesRoute
+  '/o/$org/customers/$customerId/payments': typeof OOrgCustomersCustomerIdPaymentsRoute
+  '/o/$org/customers/$customerId/quotes': typeof OOrgCustomersCustomerIdQuotesRoute
+  '/o/$org/customers/$customerId/settings': typeof OOrgCustomersCustomerIdSettingsRoute
+  '/o/$org/customers/$customerId/subscriptions': typeof OOrgCustomersCustomerIdSubscriptionsRoute
+  '/o/$org/customers/$customerId/usage': typeof OOrgCustomersCustomerIdUsageRoute
   '/o/$org/customers/$customerId/edit': typeof OOrgCustomersCustomerIdEditRoute
+  '/o/$org/customers/$customerId/request-payment': typeof OOrgCustomersCustomerIdRequestPaymentRoute
+  '/o/$org/developers/webhooks/$endpointId': typeof OOrgDevelopersWebhooksEndpointIdRoute
+  '/o/$org/features/$featureId/activity': typeof OOrgFeaturesFeatureIdActivityRoute
+  '/o/$org/features/$featureId/edit': typeof OOrgFeaturesFeatureIdEditRoute
+  '/o/$org/invoices/$invoiceId/credit-notes': typeof OOrgInvoicesInvoiceIdCreditNotesRoute
+  '/o/$org/invoices/$invoiceId/payments': typeof OOrgInvoicesInvoiceIdPaymentsRoute
+  '/o/$org/invoices/$invoiceId/regenerate': typeof OOrgInvoicesInvoiceIdRegenerateRoute
+  '/o/$org/invoices/$invoiceId/void': typeof OOrgInvoicesInvoiceIdVoidRoute
+  '/o/$org/plans/$planId/activity': typeof OOrgPlansPlanIdActivityRoute
+  '/o/$org/plans/$planId/overrides': typeof OOrgPlansPlanIdOverridesRoute
+  '/o/$org/plans/$planId/rate-cards': typeof OOrgPlansPlanIdRateCardsRoute
+  '/o/$org/plans/$planId/subscriptions': typeof OOrgPlansPlanIdSubscriptionsRoute
+  '/o/$org/plans/$planId/edit': typeof OOrgPlansPlanIdEditRoute
+  '/o/$org/products/$productId/activity': typeof OOrgProductsProductIdActivityRoute
+  '/o/$org/products/$productId/rate-cards': typeof OOrgProductsProductIdRateCardsRoute
+  '/o/$org/products/rate-cards/new': typeof OOrgProductsRateCardsNewRoute
+  '/o/$org/quotes/$quoteId/activity': typeof OOrgQuotesQuoteIdActivityRoute
+  '/o/$org/quotes/$quoteId/order-forms': typeof OOrgQuotesQuoteIdOrderFormsRoute
+  '/o/$org/quotes/$quoteId/orders': typeof OOrgQuotesQuoteIdOrdersRoute
+  '/o/$org/quotes/order-forms/$orderFormId': typeof OOrgQuotesOrderFormsOrderFormIdRoute
+  '/o/$org/quotes/orders/$orderId': typeof OOrgQuotesOrdersOrderIdRoute
+  '/o/$org/settings/authentication/$connectionId': typeof OOrgSettingsAuthenticationConnectionIdRoute
+  '/o/$org/settings/authentication/new': typeof OOrgSettingsAuthenticationNewRoute
+  '/o/$org/settings/billing-entities/new': typeof OOrgSettingsBillingEntitiesNewRoute
+  '/o/$org/settings/dunning/$campaignId': typeof OOrgSettingsDunningCampaignIdRoute
+  '/o/$org/settings/dunning/new': typeof OOrgSettingsDunningNewRoute
+  '/o/$org/settings/integrations/callback': typeof OOrgSettingsIntegrationsCallbackRoute
+  '/o/$org/settings/integrations/new': typeof OOrgSettingsIntegrationsNewRoute
+  '/o/$org/settings/invoices/pricing-units': typeof OOrgSettingsInvoicesPricingUnitsRoute
+  '/o/$org/settings/team/invitations': typeof OOrgSettingsTeamInvitationsRoute
+  '/o/$org/settings/team/roles': typeof OOrgSettingsTeamRolesRoute
+  '/o/$org/subscriptions/$subscriptionId/alerts': typeof OOrgSubscriptionsSubscriptionIdAlertsRoute
+  '/o/$org/subscriptions/$subscriptionId/entitlements': typeof OOrgSubscriptionsSubscriptionIdEntitlementsRoute
+  '/o/$org/subscriptions/$subscriptionId/invoices': typeof OOrgSubscriptionsSubscriptionIdInvoicesRoute
+  '/o/$org/subscriptions/$subscriptionId/usage': typeof OOrgSubscriptionsSubscriptionIdUsageRoute
+  '/o/$org/subscriptions/$subscriptionId/change-plan': typeof OOrgSubscriptionsSubscriptionIdChangePlanRoute
+  '/o/$org/subscriptions/$subscriptionId/edit': typeof OOrgSubscriptionsSubscriptionIdEditRoute
+  '/o/$org/analytics/usage/': typeof OOrgAnalyticsUsageIndexRoute
+  '/o/$org/billable-metrics/$metricId/': typeof OOrgBillableMetricsMetricIdIndexRoute
+  '/o/$org/contracts/$externalId/': typeof OOrgContractsExternalIdIndexRoute
+  '/o/$org/coupons/$couponId/': typeof OOrgCouponsCouponIdIndexRoute
   '/o/$org/customers/$customerId/': typeof OOrgCustomersCustomerIdIndexRoute
+  '/o/$org/developers/webhooks/': typeof OOrgDevelopersWebhooksIndexRoute
+  '/o/$org/features/$featureId/': typeof OOrgFeaturesFeatureIdIndexRoute
+  '/o/$org/invoices/$invoiceId/': typeof OOrgInvoicesInvoiceIdIndexRoute
+  '/o/$org/plans/$planId/': typeof OOrgPlansPlanIdIndexRoute
+  '/o/$org/products/$productId/': typeof OOrgProductsProductIdIndexRoute
+  '/o/$org/products/rate-cards/': typeof OOrgProductsRateCardsIndexRoute
+  '/o/$org/quotes/$quoteId/': typeof OOrgQuotesQuoteIdIndexRoute
+  '/o/$org/quotes/order-forms/': typeof OOrgQuotesOrderFormsIndexRoute
+  '/o/$org/quotes/orders/': typeof OOrgQuotesOrdersIndexRoute
+  '/o/$org/settings/authentication/': typeof OOrgSettingsAuthenticationIndexRoute
+  '/o/$org/settings/billing-entities/': typeof OOrgSettingsBillingEntitiesIndexRoute
+  '/o/$org/settings/dunning/': typeof OOrgSettingsDunningIndexRoute
+  '/o/$org/settings/integrations/': typeof OOrgSettingsIntegrationsIndexRoute
+  '/o/$org/settings/invoices/': typeof OOrgSettingsInvoicesIndexRoute
+  '/o/$org/settings/team/': typeof OOrgSettingsTeamIndexRoute
+  '/o/$org/subscriptions/$subscriptionId/': typeof OOrgSubscriptionsSubscriptionIdIndexRoute
+  '/o/$org/customers/$customerId/wallets/$walletId': typeof OOrgCustomersCustomerIdWalletsWalletIdRoute
+  '/o/$org/customers/$customerId/wallets/new': typeof OOrgCustomersCustomerIdWalletsNewRoute
+  '/o/$org/products/rate-cards/$rateCardId/activity': typeof OOrgProductsRateCardsRateCardIdActivityRoute
+  '/o/$org/products/rate-cards/$rateCardId/edit': typeof OOrgProductsRateCardsRateCardIdEditRoute
+  '/o/$org/quotes/$quoteId/versions/$versionId': typeof OOrgQuotesQuoteIdVersionsVersionIdRoute
+  '/o/$org/quotes/order-forms/$orderFormId/sign': typeof OOrgQuotesOrderFormsOrderFormIdSignRoute
+  '/o/$org/settings/billing-entities/$entityId/dunning': typeof OOrgSettingsBillingEntitiesEntityIdDunningRoute
+  '/o/$org/settings/billing-entities/$entityId/emails': typeof OOrgSettingsBillingEntitiesEntityIdEmailsRoute
+  '/o/$org/settings/billing-entities/$entityId/invoicing': typeof OOrgSettingsBillingEntitiesEntityIdInvoicingRoute
+  '/o/$org/settings/billing-entities/$entityId/sections': typeof OOrgSettingsBillingEntitiesEntityIdSectionsRoute
+  '/o/$org/settings/billing-entities/$entityId/taxes': typeof OOrgSettingsBillingEntitiesEntityIdTaxesRoute
+  '/o/$org/settings/billing-entities/$entityId/edit': typeof OOrgSettingsBillingEntitiesEntityIdEditRoute
+  '/o/$org/settings/integrations/$integrationId/items': typeof OOrgSettingsIntegrationsIntegrationIdItemsRoute
+  '/o/$org/settings/integrations/$integrationId/mappings': typeof OOrgSettingsIntegrationsIntegrationIdMappingsRoute
+  '/o/$org/customers/$customerId/wallets/': typeof OOrgCustomersCustomerIdWalletsIndexRoute
+  '/o/$org/products/rate-cards/$rateCardId/': typeof OOrgProductsRateCardsRateCardIdIndexRoute
+  '/o/$org/settings/billing-entities/$entityId/': typeof OOrgSettingsBillingEntitiesEntityIdIndexRoute
+  '/o/$org/settings/integrations/$integrationId/': typeof OOrgSettingsIntegrationsIntegrationIdIndexRoute
+  '/o/$org/customers/$customerId/wallets/$walletId/edit': typeof OOrgCustomersCustomerIdWalletsWalletIdEditRoute
+  '/o/$org/customers/$customerId/wallets/$walletId/top-up': typeof OOrgCustomersCustomerIdWalletsWalletIdTopUpRoute
+  '/o/$org/quotes/$quoteId/versions/$versionId/edit': typeof OOrgQuotesQuoteIdVersionsVersionIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
+  '/api/search': typeof ApiSearchRoute
+  '/docs': typeof DocsIndexRoute
   '/invitation/$token': typeof AuthInvitationTokenRoute
   '/reset-password/$token': typeof AuthResetPasswordTokenRoute
   '/api/connect/$': typeof ApiConnectSplatRoute
   '/auth/$provider/callback': typeof AuthProviderCallbackRoute
+  '/customer-portal/$token/information': typeof CustomerPortalTokenInformationRoute
+  '/docs/$lang/$': typeof DocsLangSplatRoute
+  '/customer-portal/$token': typeof CustomerPortalTokenIndexRoute
   '/o/$org': typeof OOrgIndexRoute
+  '/customer-portal/$token/usage/$subscriptionId': typeof CustomerPortalTokenUsageSubscriptionIdRoute
+  '/customer-portal/$token/wallets/$walletId': typeof CustomerPortalTokenWalletsWalletIdRoute
+  '/o/$org/add-ons/$addOnId': typeof OOrgAddOnsAddOnIdRoute
+  '/o/$org/add-ons/new': typeof OOrgAddOnsNewRoute
+  '/o/$org/analytics/invoices': typeof OOrgAnalyticsInvoicesRoute
+  '/o/$org/analytics/mrr': typeof OOrgAnalyticsMrrRoute
+  '/o/$org/analytics/prepaid-credits': typeof OOrgAnalyticsPrepaidCreditsRoute
+  '/o/$org/analytics/revenue-recognition': typeof OOrgAnalyticsRevenueRecognitionRoute
+  '/o/$org/billable-metrics/new': typeof OOrgBillableMetricsNewRoute
+  '/o/$org/contracts/new': typeof OOrgContractsNewRoute
+  '/o/$org/coupons/new': typeof OOrgCouponsNewRoute
+  '/o/$org/credit-notes/$creditNoteId': typeof OOrgCreditNotesCreditNoteIdRoute
+  '/o/$org/credit-notes/new': typeof OOrgCreditNotesNewRoute
   '/o/$org/customers/new': typeof OOrgCustomersNewRoute
+  '/o/$org/developers/activity-logs': typeof OOrgDevelopersActivityLogsRoute
+  '/o/$org/developers/api-keys': typeof OOrgDevelopersApiKeysRoute
+  '/o/$org/developers/api-logs': typeof OOrgDevelopersApiLogsRoute
+  '/o/$org/developers/events': typeof OOrgDevelopersEventsRoute
+  '/o/$org/features/new': typeof OOrgFeaturesNewRoute
+  '/o/$org/invoices/new': typeof OOrgInvoicesNewRoute
+  '/o/$org/payments/$paymentId': typeof OOrgPaymentsPaymentIdRoute
+  '/o/$org/payments/new': typeof OOrgPaymentsNewRoute
+  '/o/$org/plans/new': typeof OOrgPlansNewRoute
+  '/o/$org/products/categories': typeof OOrgProductsCategoriesRoute
+  '/o/$org/quotes/new': typeof OOrgQuotesNewRoute
+  '/o/$org/settings/attribution': typeof OOrgSettingsAttributionRoute
+  '/o/$org/settings/organization': typeof OOrgSettingsOrganizationRoute
+  '/o/$org/settings/security-logs': typeof OOrgSettingsSecurityLogsRoute
+  '/o/$org/settings/taxes': typeof OOrgSettingsTaxesRoute
+  '/o/$org/subscriptions/new': typeof OOrgSubscriptionsNewRoute
   '/o/$org/add-ons': typeof OOrgAddOnsIndexRoute
   '/o/$org/analytics': typeof OOrgAnalyticsIndexRoute
   '/o/$org/billable-metrics': typeof OOrgBillableMetricsIndexRoute
@@ -259,24 +1426,168 @@ export interface FileRoutesByTo {
   '/o/$org/quotes': typeof OOrgQuotesIndexRoute
   '/o/$org/settings': typeof OOrgSettingsIndexRoute
   '/o/$org/subscriptions': typeof OOrgSubscriptionsIndexRoute
+  '/o/$org/add-ons/$addOnId/edit': typeof OOrgAddOnsAddOnIdEditRoute
+  '/o/$org/analytics/usage/$metricCode': typeof OOrgAnalyticsUsageMetricCodeRoute
+  '/o/$org/billable-metrics/$metricId/activity': typeof OOrgBillableMetricsMetricIdActivityRoute
+  '/o/$org/billable-metrics/$metricId/edit': typeof OOrgBillableMetricsMetricIdEditRoute
+  '/o/$org/contracts/$externalId/rate-cards': typeof OOrgContractsExternalIdRateCardsRoute
+  '/o/$org/contracts/$externalId/edit': typeof OOrgContractsExternalIdEditRoute
+  '/o/$org/coupons/$couponId/activity': typeof OOrgCouponsCouponIdActivityRoute
+  '/o/$org/coupons/$couponId/customers': typeof OOrgCouponsCouponIdCustomersRoute
+  '/o/$org/coupons/$couponId/edit': typeof OOrgCouponsCouponIdEditRoute
+  '/o/$org/customers/$customerId/contracts': typeof OOrgCustomersCustomerIdContractsRoute
+  '/o/$org/customers/$customerId/credit-notes': typeof OOrgCustomersCustomerIdCreditNotesRoute
+  '/o/$org/customers/$customerId/invoices': typeof OOrgCustomersCustomerIdInvoicesRoute
+  '/o/$org/customers/$customerId/payments': typeof OOrgCustomersCustomerIdPaymentsRoute
+  '/o/$org/customers/$customerId/quotes': typeof OOrgCustomersCustomerIdQuotesRoute
+  '/o/$org/customers/$customerId/settings': typeof OOrgCustomersCustomerIdSettingsRoute
+  '/o/$org/customers/$customerId/subscriptions': typeof OOrgCustomersCustomerIdSubscriptionsRoute
+  '/o/$org/customers/$customerId/usage': typeof OOrgCustomersCustomerIdUsageRoute
   '/o/$org/customers/$customerId/edit': typeof OOrgCustomersCustomerIdEditRoute
+  '/o/$org/customers/$customerId/request-payment': typeof OOrgCustomersCustomerIdRequestPaymentRoute
+  '/o/$org/developers/webhooks/$endpointId': typeof OOrgDevelopersWebhooksEndpointIdRoute
+  '/o/$org/features/$featureId/activity': typeof OOrgFeaturesFeatureIdActivityRoute
+  '/o/$org/features/$featureId/edit': typeof OOrgFeaturesFeatureIdEditRoute
+  '/o/$org/invoices/$invoiceId/credit-notes': typeof OOrgInvoicesInvoiceIdCreditNotesRoute
+  '/o/$org/invoices/$invoiceId/payments': typeof OOrgInvoicesInvoiceIdPaymentsRoute
+  '/o/$org/invoices/$invoiceId/regenerate': typeof OOrgInvoicesInvoiceIdRegenerateRoute
+  '/o/$org/invoices/$invoiceId/void': typeof OOrgInvoicesInvoiceIdVoidRoute
+  '/o/$org/plans/$planId/activity': typeof OOrgPlansPlanIdActivityRoute
+  '/o/$org/plans/$planId/overrides': typeof OOrgPlansPlanIdOverridesRoute
+  '/o/$org/plans/$planId/rate-cards': typeof OOrgPlansPlanIdRateCardsRoute
+  '/o/$org/plans/$planId/subscriptions': typeof OOrgPlansPlanIdSubscriptionsRoute
+  '/o/$org/plans/$planId/edit': typeof OOrgPlansPlanIdEditRoute
+  '/o/$org/products/$productId/activity': typeof OOrgProductsProductIdActivityRoute
+  '/o/$org/products/$productId/rate-cards': typeof OOrgProductsProductIdRateCardsRoute
+  '/o/$org/products/rate-cards/new': typeof OOrgProductsRateCardsNewRoute
+  '/o/$org/quotes/$quoteId/activity': typeof OOrgQuotesQuoteIdActivityRoute
+  '/o/$org/quotes/$quoteId/order-forms': typeof OOrgQuotesQuoteIdOrderFormsRoute
+  '/o/$org/quotes/$quoteId/orders': typeof OOrgQuotesQuoteIdOrdersRoute
+  '/o/$org/quotes/order-forms/$orderFormId': typeof OOrgQuotesOrderFormsOrderFormIdRoute
+  '/o/$org/quotes/orders/$orderId': typeof OOrgQuotesOrdersOrderIdRoute
+  '/o/$org/settings/authentication/$connectionId': typeof OOrgSettingsAuthenticationConnectionIdRoute
+  '/o/$org/settings/authentication/new': typeof OOrgSettingsAuthenticationNewRoute
+  '/o/$org/settings/billing-entities/new': typeof OOrgSettingsBillingEntitiesNewRoute
+  '/o/$org/settings/dunning/$campaignId': typeof OOrgSettingsDunningCampaignIdRoute
+  '/o/$org/settings/dunning/new': typeof OOrgSettingsDunningNewRoute
+  '/o/$org/settings/integrations/callback': typeof OOrgSettingsIntegrationsCallbackRoute
+  '/o/$org/settings/integrations/new': typeof OOrgSettingsIntegrationsNewRoute
+  '/o/$org/settings/invoices/pricing-units': typeof OOrgSettingsInvoicesPricingUnitsRoute
+  '/o/$org/settings/team/invitations': typeof OOrgSettingsTeamInvitationsRoute
+  '/o/$org/settings/team/roles': typeof OOrgSettingsTeamRolesRoute
+  '/o/$org/subscriptions/$subscriptionId/alerts': typeof OOrgSubscriptionsSubscriptionIdAlertsRoute
+  '/o/$org/subscriptions/$subscriptionId/entitlements': typeof OOrgSubscriptionsSubscriptionIdEntitlementsRoute
+  '/o/$org/subscriptions/$subscriptionId/invoices': typeof OOrgSubscriptionsSubscriptionIdInvoicesRoute
+  '/o/$org/subscriptions/$subscriptionId/usage': typeof OOrgSubscriptionsSubscriptionIdUsageRoute
+  '/o/$org/subscriptions/$subscriptionId/change-plan': typeof OOrgSubscriptionsSubscriptionIdChangePlanRoute
+  '/o/$org/subscriptions/$subscriptionId/edit': typeof OOrgSubscriptionsSubscriptionIdEditRoute
+  '/o/$org/analytics/usage': typeof OOrgAnalyticsUsageIndexRoute
+  '/o/$org/billable-metrics/$metricId': typeof OOrgBillableMetricsMetricIdIndexRoute
+  '/o/$org/contracts/$externalId': typeof OOrgContractsExternalIdIndexRoute
+  '/o/$org/coupons/$couponId': typeof OOrgCouponsCouponIdIndexRoute
   '/o/$org/customers/$customerId': typeof OOrgCustomersCustomerIdIndexRoute
+  '/o/$org/developers/webhooks': typeof OOrgDevelopersWebhooksIndexRoute
+  '/o/$org/features/$featureId': typeof OOrgFeaturesFeatureIdIndexRoute
+  '/o/$org/invoices/$invoiceId': typeof OOrgInvoicesInvoiceIdIndexRoute
+  '/o/$org/plans/$planId': typeof OOrgPlansPlanIdIndexRoute
+  '/o/$org/products/$productId': typeof OOrgProductsProductIdIndexRoute
+  '/o/$org/products/rate-cards': typeof OOrgProductsRateCardsIndexRoute
+  '/o/$org/quotes/$quoteId': typeof OOrgQuotesQuoteIdIndexRoute
+  '/o/$org/quotes/order-forms': typeof OOrgQuotesOrderFormsIndexRoute
+  '/o/$org/quotes/orders': typeof OOrgQuotesOrdersIndexRoute
+  '/o/$org/settings/authentication': typeof OOrgSettingsAuthenticationIndexRoute
+  '/o/$org/settings/billing-entities': typeof OOrgSettingsBillingEntitiesIndexRoute
+  '/o/$org/settings/dunning': typeof OOrgSettingsDunningIndexRoute
+  '/o/$org/settings/integrations': typeof OOrgSettingsIntegrationsIndexRoute
+  '/o/$org/settings/invoices': typeof OOrgSettingsInvoicesIndexRoute
+  '/o/$org/settings/team': typeof OOrgSettingsTeamIndexRoute
+  '/o/$org/subscriptions/$subscriptionId': typeof OOrgSubscriptionsSubscriptionIdIndexRoute
+  '/o/$org/customers/$customerId/wallets/$walletId': typeof OOrgCustomersCustomerIdWalletsWalletIdRoute
+  '/o/$org/customers/$customerId/wallets/new': typeof OOrgCustomersCustomerIdWalletsNewRoute
+  '/o/$org/products/rate-cards/$rateCardId/activity': typeof OOrgProductsRateCardsRateCardIdActivityRoute
+  '/o/$org/products/rate-cards/$rateCardId/edit': typeof OOrgProductsRateCardsRateCardIdEditRoute
+  '/o/$org/quotes/$quoteId/versions/$versionId': typeof OOrgQuotesQuoteIdVersionsVersionIdRoute
+  '/o/$org/quotes/order-forms/$orderFormId/sign': typeof OOrgQuotesOrderFormsOrderFormIdSignRoute
+  '/o/$org/settings/billing-entities/$entityId/dunning': typeof OOrgSettingsBillingEntitiesEntityIdDunningRoute
+  '/o/$org/settings/billing-entities/$entityId/emails': typeof OOrgSettingsBillingEntitiesEntityIdEmailsRoute
+  '/o/$org/settings/billing-entities/$entityId/invoicing': typeof OOrgSettingsBillingEntitiesEntityIdInvoicingRoute
+  '/o/$org/settings/billing-entities/$entityId/sections': typeof OOrgSettingsBillingEntitiesEntityIdSectionsRoute
+  '/o/$org/settings/billing-entities/$entityId/taxes': typeof OOrgSettingsBillingEntitiesEntityIdTaxesRoute
+  '/o/$org/settings/billing-entities/$entityId/edit': typeof OOrgSettingsBillingEntitiesEntityIdEditRoute
+  '/o/$org/settings/integrations/$integrationId/items': typeof OOrgSettingsIntegrationsIntegrationIdItemsRoute
+  '/o/$org/settings/integrations/$integrationId/mappings': typeof OOrgSettingsIntegrationsIntegrationIdMappingsRoute
+  '/o/$org/customers/$customerId/wallets': typeof OOrgCustomersCustomerIdWalletsIndexRoute
+  '/o/$org/products/rate-cards/$rateCardId': typeof OOrgProductsRateCardsRateCardIdIndexRoute
+  '/o/$org/settings/billing-entities/$entityId': typeof OOrgSettingsBillingEntitiesEntityIdIndexRoute
+  '/o/$org/settings/integrations/$integrationId': typeof OOrgSettingsIntegrationsIntegrationIdIndexRoute
+  '/o/$org/customers/$customerId/wallets/$walletId/edit': typeof OOrgCustomersCustomerIdWalletsWalletIdEditRoute
+  '/o/$org/customers/$customerId/wallets/$walletId/top-up': typeof OOrgCustomersCustomerIdWalletsWalletIdTopUpRoute
+  '/o/$org/quotes/$quoteId/versions/$versionId/edit': typeof OOrgQuotesQuoteIdVersionsVersionIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteRouteWithChildren
+  '/customer-portal/$token': typeof CustomerPortalTokenRouteRouteWithChildren
   '/o/$org': typeof OOrgRouteRouteWithChildren
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/sign-in': typeof AuthSignInRoute
   '/_auth/sign-up': typeof AuthSignUpRoute
+  '/api/search': typeof ApiSearchRoute
+  '/docs/': typeof DocsIndexRoute
+  '/o/$org/analytics': typeof OOrgAnalyticsRouteRouteWithChildren
+  '/o/$org/developers': typeof OOrgDevelopersRouteRouteWithChildren
+  '/o/$org/settings': typeof OOrgSettingsRouteRouteWithChildren
   '/_auth/invitation/$token': typeof AuthInvitationTokenRoute
   '/_auth/reset-password/$token': typeof AuthResetPasswordTokenRoute
   '/api/connect/$': typeof ApiConnectSplatRoute
   '/auth/$provider/callback': typeof AuthProviderCallbackRoute
+  '/customer-portal/$token/information': typeof CustomerPortalTokenInformationRoute
+  '/docs/$lang/$': typeof DocsLangSplatRoute
+  '/customer-portal/$token/': typeof CustomerPortalTokenIndexRoute
   '/o/$org/': typeof OOrgIndexRoute
+  '/o/$org/billable-metrics/$metricId': typeof OOrgBillableMetricsMetricIdRouteRouteWithChildren
+  '/o/$org/contracts/$externalId': typeof OOrgContractsExternalIdRouteRouteWithChildren
+  '/o/$org/coupons/$couponId': typeof OOrgCouponsCouponIdRouteRouteWithChildren
   '/o/$org/customers/$customerId': typeof OOrgCustomersCustomerIdRouteRouteWithChildren
+  '/o/$org/features/$featureId': typeof OOrgFeaturesFeatureIdRouteRouteWithChildren
+  '/o/$org/invoices/$invoiceId': typeof OOrgInvoicesInvoiceIdRouteRouteWithChildren
+  '/o/$org/plans/$planId': typeof OOrgPlansPlanIdRouteRouteWithChildren
+  '/o/$org/products/$productId': typeof OOrgProductsProductIdRouteRouteWithChildren
+  '/o/$org/quotes/$quoteId': typeof OOrgQuotesQuoteIdRouteRouteWithChildren
+  '/o/$org/settings/invoices': typeof OOrgSettingsInvoicesRouteRouteWithChildren
+  '/o/$org/settings/team': typeof OOrgSettingsTeamRouteRouteWithChildren
+  '/o/$org/subscriptions/$subscriptionId': typeof OOrgSubscriptionsSubscriptionIdRouteRouteWithChildren
+  '/customer-portal/$token/usage/$subscriptionId': typeof CustomerPortalTokenUsageSubscriptionIdRoute
+  '/customer-portal/$token/wallets/$walletId': typeof CustomerPortalTokenWalletsWalletIdRoute
+  '/o/$org/add-ons/$addOnId': typeof OOrgAddOnsAddOnIdRoute
+  '/o/$org/add-ons/new': typeof OOrgAddOnsNewRoute
+  '/o/$org/analytics/invoices': typeof OOrgAnalyticsInvoicesRoute
+  '/o/$org/analytics/mrr': typeof OOrgAnalyticsMrrRoute
+  '/o/$org/analytics/prepaid-credits': typeof OOrgAnalyticsPrepaidCreditsRoute
+  '/o/$org/analytics/revenue-recognition': typeof OOrgAnalyticsRevenueRecognitionRoute
+  '/o/$org/billable-metrics/new': typeof OOrgBillableMetricsNewRoute
+  '/o/$org/contracts/new': typeof OOrgContractsNewRoute
+  '/o/$org/coupons/new': typeof OOrgCouponsNewRoute
+  '/o/$org/credit-notes/$creditNoteId': typeof OOrgCreditNotesCreditNoteIdRoute
+  '/o/$org/credit-notes/new': typeof OOrgCreditNotesNewRoute
   '/o/$org/customers/new': typeof OOrgCustomersNewRoute
+  '/o/$org/developers/activity-logs': typeof OOrgDevelopersActivityLogsRoute
+  '/o/$org/developers/api-keys': typeof OOrgDevelopersApiKeysRoute
+  '/o/$org/developers/api-logs': typeof OOrgDevelopersApiLogsRoute
+  '/o/$org/developers/events': typeof OOrgDevelopersEventsRoute
+  '/o/$org/features/new': typeof OOrgFeaturesNewRoute
+  '/o/$org/invoices/new': typeof OOrgInvoicesNewRoute
+  '/o/$org/payments/$paymentId': typeof OOrgPaymentsPaymentIdRoute
+  '/o/$org/payments/new': typeof OOrgPaymentsNewRoute
+  '/o/$org/plans/new': typeof OOrgPlansNewRoute
+  '/o/$org/products/categories': typeof OOrgProductsCategoriesRoute
+  '/o/$org/quotes/new': typeof OOrgQuotesNewRoute
+  '/o/$org/settings/attribution': typeof OOrgSettingsAttributionRoute
+  '/o/$org/settings/organization': typeof OOrgSettingsOrganizationRoute
+  '/o/$org/settings/security-logs': typeof OOrgSettingsSecurityLogsRoute
+  '/o/$org/settings/taxes': typeof OOrgSettingsTaxesRoute
+  '/o/$org/subscriptions/new': typeof OOrgSubscriptionsNewRoute
   '/o/$org/add-ons/': typeof OOrgAddOnsIndexRoute
   '/o/$org/analytics/': typeof OOrgAnalyticsIndexRoute
   '/o/$org/billable-metrics/': typeof OOrgBillableMetricsIndexRoute
@@ -293,24 +1604,171 @@ export interface FileRoutesById {
   '/o/$org/quotes/': typeof OOrgQuotesIndexRoute
   '/o/$org/settings/': typeof OOrgSettingsIndexRoute
   '/o/$org/subscriptions/': typeof OOrgSubscriptionsIndexRoute
+  '/o/$org/products/rate-cards/$rateCardId': typeof OOrgProductsRateCardsRateCardIdRouteRouteWithChildren
+  '/o/$org/settings/billing-entities/$entityId': typeof OOrgSettingsBillingEntitiesEntityIdRouteRouteWithChildren
+  '/o/$org/settings/integrations/$integrationId': typeof OOrgSettingsIntegrationsIntegrationIdRouteRouteWithChildren
+  '/o/$org/add-ons/$addOnId_/edit': typeof OOrgAddOnsAddOnIdEditRoute
+  '/o/$org/analytics/usage/$metricCode': typeof OOrgAnalyticsUsageMetricCodeRoute
+  '/o/$org/billable-metrics/$metricId/activity': typeof OOrgBillableMetricsMetricIdActivityRoute
+  '/o/$org/billable-metrics/$metricId_/edit': typeof OOrgBillableMetricsMetricIdEditRoute
+  '/o/$org/contracts/$externalId/rate-cards': typeof OOrgContractsExternalIdRateCardsRoute
+  '/o/$org/contracts/$externalId_/edit': typeof OOrgContractsExternalIdEditRoute
+  '/o/$org/coupons/$couponId/activity': typeof OOrgCouponsCouponIdActivityRoute
+  '/o/$org/coupons/$couponId/customers': typeof OOrgCouponsCouponIdCustomersRoute
+  '/o/$org/coupons/$couponId_/edit': typeof OOrgCouponsCouponIdEditRoute
+  '/o/$org/customers/$customerId/contracts': typeof OOrgCustomersCustomerIdContractsRoute
+  '/o/$org/customers/$customerId/credit-notes': typeof OOrgCustomersCustomerIdCreditNotesRoute
+  '/o/$org/customers/$customerId/invoices': typeof OOrgCustomersCustomerIdInvoicesRoute
+  '/o/$org/customers/$customerId/payments': typeof OOrgCustomersCustomerIdPaymentsRoute
+  '/o/$org/customers/$customerId/quotes': typeof OOrgCustomersCustomerIdQuotesRoute
+  '/o/$org/customers/$customerId/settings': typeof OOrgCustomersCustomerIdSettingsRoute
+  '/o/$org/customers/$customerId/subscriptions': typeof OOrgCustomersCustomerIdSubscriptionsRoute
+  '/o/$org/customers/$customerId/usage': typeof OOrgCustomersCustomerIdUsageRoute
   '/o/$org/customers/$customerId_/edit': typeof OOrgCustomersCustomerIdEditRoute
+  '/o/$org/customers/$customerId_/request-payment': typeof OOrgCustomersCustomerIdRequestPaymentRoute
+  '/o/$org/developers/webhooks/$endpointId': typeof OOrgDevelopersWebhooksEndpointIdRoute
+  '/o/$org/features/$featureId/activity': typeof OOrgFeaturesFeatureIdActivityRoute
+  '/o/$org/features/$featureId_/edit': typeof OOrgFeaturesFeatureIdEditRoute
+  '/o/$org/invoices/$invoiceId/credit-notes': typeof OOrgInvoicesInvoiceIdCreditNotesRoute
+  '/o/$org/invoices/$invoiceId/payments': typeof OOrgInvoicesInvoiceIdPaymentsRoute
+  '/o/$org/invoices/$invoiceId_/regenerate': typeof OOrgInvoicesInvoiceIdRegenerateRoute
+  '/o/$org/invoices/$invoiceId_/void': typeof OOrgInvoicesInvoiceIdVoidRoute
+  '/o/$org/plans/$planId/activity': typeof OOrgPlansPlanIdActivityRoute
+  '/o/$org/plans/$planId/overrides': typeof OOrgPlansPlanIdOverridesRoute
+  '/o/$org/plans/$planId/rate-cards': typeof OOrgPlansPlanIdRateCardsRoute
+  '/o/$org/plans/$planId/subscriptions': typeof OOrgPlansPlanIdSubscriptionsRoute
+  '/o/$org/plans/$planId_/edit': typeof OOrgPlansPlanIdEditRoute
+  '/o/$org/products/$productId/activity': typeof OOrgProductsProductIdActivityRoute
+  '/o/$org/products/$productId/rate-cards': typeof OOrgProductsProductIdRateCardsRoute
+  '/o/$org/products/rate-cards/new': typeof OOrgProductsRateCardsNewRoute
+  '/o/$org/quotes/$quoteId/activity': typeof OOrgQuotesQuoteIdActivityRoute
+  '/o/$org/quotes/$quoteId/order-forms': typeof OOrgQuotesQuoteIdOrderFormsRoute
+  '/o/$org/quotes/$quoteId/orders': typeof OOrgQuotesQuoteIdOrdersRoute
+  '/o/$org/quotes/order-forms/$orderFormId': typeof OOrgQuotesOrderFormsOrderFormIdRoute
+  '/o/$org/quotes/orders/$orderId': typeof OOrgQuotesOrdersOrderIdRoute
+  '/o/$org/settings/authentication/$connectionId': typeof OOrgSettingsAuthenticationConnectionIdRoute
+  '/o/$org/settings/authentication/new': typeof OOrgSettingsAuthenticationNewRoute
+  '/o/$org/settings/billing-entities/new': typeof OOrgSettingsBillingEntitiesNewRoute
+  '/o/$org/settings/dunning/$campaignId': typeof OOrgSettingsDunningCampaignIdRoute
+  '/o/$org/settings/dunning/new': typeof OOrgSettingsDunningNewRoute
+  '/o/$org/settings/integrations/callback': typeof OOrgSettingsIntegrationsCallbackRoute
+  '/o/$org/settings/integrations/new': typeof OOrgSettingsIntegrationsNewRoute
+  '/o/$org/settings/invoices/pricing-units': typeof OOrgSettingsInvoicesPricingUnitsRoute
+  '/o/$org/settings/team/invitations': typeof OOrgSettingsTeamInvitationsRoute
+  '/o/$org/settings/team/roles': typeof OOrgSettingsTeamRolesRoute
+  '/o/$org/subscriptions/$subscriptionId/alerts': typeof OOrgSubscriptionsSubscriptionIdAlertsRoute
+  '/o/$org/subscriptions/$subscriptionId/entitlements': typeof OOrgSubscriptionsSubscriptionIdEntitlementsRoute
+  '/o/$org/subscriptions/$subscriptionId/invoices': typeof OOrgSubscriptionsSubscriptionIdInvoicesRoute
+  '/o/$org/subscriptions/$subscriptionId/usage': typeof OOrgSubscriptionsSubscriptionIdUsageRoute
+  '/o/$org/subscriptions/$subscriptionId_/change-plan': typeof OOrgSubscriptionsSubscriptionIdChangePlanRoute
+  '/o/$org/subscriptions/$subscriptionId_/edit': typeof OOrgSubscriptionsSubscriptionIdEditRoute
+  '/o/$org/analytics/usage/': typeof OOrgAnalyticsUsageIndexRoute
+  '/o/$org/billable-metrics/$metricId/': typeof OOrgBillableMetricsMetricIdIndexRoute
+  '/o/$org/contracts/$externalId/': typeof OOrgContractsExternalIdIndexRoute
+  '/o/$org/coupons/$couponId/': typeof OOrgCouponsCouponIdIndexRoute
   '/o/$org/customers/$customerId/': typeof OOrgCustomersCustomerIdIndexRoute
+  '/o/$org/developers/webhooks/': typeof OOrgDevelopersWebhooksIndexRoute
+  '/o/$org/features/$featureId/': typeof OOrgFeaturesFeatureIdIndexRoute
+  '/o/$org/invoices/$invoiceId/': typeof OOrgInvoicesInvoiceIdIndexRoute
+  '/o/$org/plans/$planId/': typeof OOrgPlansPlanIdIndexRoute
+  '/o/$org/products/$productId/': typeof OOrgProductsProductIdIndexRoute
+  '/o/$org/products/rate-cards/': typeof OOrgProductsRateCardsIndexRoute
+  '/o/$org/quotes/$quoteId/': typeof OOrgQuotesQuoteIdIndexRoute
+  '/o/$org/quotes/order-forms/': typeof OOrgQuotesOrderFormsIndexRoute
+  '/o/$org/quotes/orders/': typeof OOrgQuotesOrdersIndexRoute
+  '/o/$org/settings/authentication/': typeof OOrgSettingsAuthenticationIndexRoute
+  '/o/$org/settings/billing-entities/': typeof OOrgSettingsBillingEntitiesIndexRoute
+  '/o/$org/settings/dunning/': typeof OOrgSettingsDunningIndexRoute
+  '/o/$org/settings/integrations/': typeof OOrgSettingsIntegrationsIndexRoute
+  '/o/$org/settings/invoices/': typeof OOrgSettingsInvoicesIndexRoute
+  '/o/$org/settings/team/': typeof OOrgSettingsTeamIndexRoute
+  '/o/$org/subscriptions/$subscriptionId/': typeof OOrgSubscriptionsSubscriptionIdIndexRoute
+  '/o/$org/customers/$customerId/wallets/$walletId': typeof OOrgCustomersCustomerIdWalletsWalletIdRoute
+  '/o/$org/customers/$customerId_/wallets/new': typeof OOrgCustomersCustomerIdWalletsNewRoute
+  '/o/$org/products/rate-cards/$rateCardId/activity': typeof OOrgProductsRateCardsRateCardIdActivityRoute
+  '/o/$org/products/rate-cards/$rateCardId_/edit': typeof OOrgProductsRateCardsRateCardIdEditRoute
+  '/o/$org/quotes/$quoteId_/versions/$versionId': typeof OOrgQuotesQuoteIdVersionsVersionIdRoute
+  '/o/$org/quotes/order-forms/$orderFormId_/sign': typeof OOrgQuotesOrderFormsOrderFormIdSignRoute
+  '/o/$org/settings/billing-entities/$entityId/dunning': typeof OOrgSettingsBillingEntitiesEntityIdDunningRoute
+  '/o/$org/settings/billing-entities/$entityId/emails': typeof OOrgSettingsBillingEntitiesEntityIdEmailsRoute
+  '/o/$org/settings/billing-entities/$entityId/invoicing': typeof OOrgSettingsBillingEntitiesEntityIdInvoicingRoute
+  '/o/$org/settings/billing-entities/$entityId/sections': typeof OOrgSettingsBillingEntitiesEntityIdSectionsRoute
+  '/o/$org/settings/billing-entities/$entityId/taxes': typeof OOrgSettingsBillingEntitiesEntityIdTaxesRoute
+  '/o/$org/settings/billing-entities/$entityId_/edit': typeof OOrgSettingsBillingEntitiesEntityIdEditRoute
+  '/o/$org/settings/integrations/$integrationId/items': typeof OOrgSettingsIntegrationsIntegrationIdItemsRoute
+  '/o/$org/settings/integrations/$integrationId/mappings': typeof OOrgSettingsIntegrationsIntegrationIdMappingsRoute
+  '/o/$org/customers/$customerId/wallets/': typeof OOrgCustomersCustomerIdWalletsIndexRoute
+  '/o/$org/products/rate-cards/$rateCardId/': typeof OOrgProductsRateCardsRateCardIdIndexRoute
+  '/o/$org/settings/billing-entities/$entityId/': typeof OOrgSettingsBillingEntitiesEntityIdIndexRoute
+  '/o/$org/settings/integrations/$integrationId/': typeof OOrgSettingsIntegrationsIntegrationIdIndexRoute
+  '/o/$org/customers/$customerId_/wallets/$walletId_/edit': typeof OOrgCustomersCustomerIdWalletsWalletIdEditRoute
+  '/o/$org/customers/$customerId_/wallets/$walletId_/top-up': typeof OOrgCustomersCustomerIdWalletsWalletIdTopUpRoute
+  '/o/$org/quotes/$quoteId_/versions/$versionId_/edit': typeof OOrgQuotesQuoteIdVersionsVersionIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/customer-portal/$token'
     | '/o/$org'
     | '/forgot-password'
     | '/sign-in'
     | '/sign-up'
+    | '/api/search'
+    | '/docs/'
+    | '/o/$org/analytics'
+    | '/o/$org/developers'
+    | '/o/$org/settings'
     | '/invitation/$token'
     | '/reset-password/$token'
     | '/api/connect/$'
     | '/auth/$provider/callback'
+    | '/customer-portal/$token/information'
+    | '/docs/$lang/$'
+    | '/customer-portal/$token/'
     | '/o/$org/'
+    | '/o/$org/billable-metrics/$metricId'
+    | '/o/$org/contracts/$externalId'
+    | '/o/$org/coupons/$couponId'
     | '/o/$org/customers/$customerId'
+    | '/o/$org/features/$featureId'
+    | '/o/$org/invoices/$invoiceId'
+    | '/o/$org/plans/$planId'
+    | '/o/$org/products/$productId'
+    | '/o/$org/quotes/$quoteId'
+    | '/o/$org/settings/invoices'
+    | '/o/$org/settings/team'
+    | '/o/$org/subscriptions/$subscriptionId'
+    | '/customer-portal/$token/usage/$subscriptionId'
+    | '/customer-portal/$token/wallets/$walletId'
+    | '/o/$org/add-ons/$addOnId'
+    | '/o/$org/add-ons/new'
+    | '/o/$org/analytics/invoices'
+    | '/o/$org/analytics/mrr'
+    | '/o/$org/analytics/prepaid-credits'
+    | '/o/$org/analytics/revenue-recognition'
+    | '/o/$org/billable-metrics/new'
+    | '/o/$org/contracts/new'
+    | '/o/$org/coupons/new'
+    | '/o/$org/credit-notes/$creditNoteId'
+    | '/o/$org/credit-notes/new'
     | '/o/$org/customers/new'
+    | '/o/$org/developers/activity-logs'
+    | '/o/$org/developers/api-keys'
+    | '/o/$org/developers/api-logs'
+    | '/o/$org/developers/events'
+    | '/o/$org/features/new'
+    | '/o/$org/invoices/new'
+    | '/o/$org/payments/$paymentId'
+    | '/o/$org/payments/new'
+    | '/o/$org/plans/new'
+    | '/o/$org/products/categories'
+    | '/o/$org/quotes/new'
+    | '/o/$org/settings/attribution'
+    | '/o/$org/settings/organization'
+    | '/o/$org/settings/security-logs'
+    | '/o/$org/settings/taxes'
+    | '/o/$org/subscriptions/new'
     | '/o/$org/add-ons/'
     | '/o/$org/analytics/'
     | '/o/$org/billable-metrics/'
@@ -327,20 +1785,152 @@ export interface FileRouteTypes {
     | '/o/$org/quotes/'
     | '/o/$org/settings/'
     | '/o/$org/subscriptions/'
+    | '/o/$org/products/rate-cards/$rateCardId'
+    | '/o/$org/settings/billing-entities/$entityId'
+    | '/o/$org/settings/integrations/$integrationId'
+    | '/o/$org/add-ons/$addOnId/edit'
+    | '/o/$org/analytics/usage/$metricCode'
+    | '/o/$org/billable-metrics/$metricId/activity'
+    | '/o/$org/billable-metrics/$metricId/edit'
+    | '/o/$org/contracts/$externalId/rate-cards'
+    | '/o/$org/contracts/$externalId/edit'
+    | '/o/$org/coupons/$couponId/activity'
+    | '/o/$org/coupons/$couponId/customers'
+    | '/o/$org/coupons/$couponId/edit'
+    | '/o/$org/customers/$customerId/contracts'
+    | '/o/$org/customers/$customerId/credit-notes'
+    | '/o/$org/customers/$customerId/invoices'
+    | '/o/$org/customers/$customerId/payments'
+    | '/o/$org/customers/$customerId/quotes'
+    | '/o/$org/customers/$customerId/settings'
+    | '/o/$org/customers/$customerId/subscriptions'
+    | '/o/$org/customers/$customerId/usage'
     | '/o/$org/customers/$customerId/edit'
+    | '/o/$org/customers/$customerId/request-payment'
+    | '/o/$org/developers/webhooks/$endpointId'
+    | '/o/$org/features/$featureId/activity'
+    | '/o/$org/features/$featureId/edit'
+    | '/o/$org/invoices/$invoiceId/credit-notes'
+    | '/o/$org/invoices/$invoiceId/payments'
+    | '/o/$org/invoices/$invoiceId/regenerate'
+    | '/o/$org/invoices/$invoiceId/void'
+    | '/o/$org/plans/$planId/activity'
+    | '/o/$org/plans/$planId/overrides'
+    | '/o/$org/plans/$planId/rate-cards'
+    | '/o/$org/plans/$planId/subscriptions'
+    | '/o/$org/plans/$planId/edit'
+    | '/o/$org/products/$productId/activity'
+    | '/o/$org/products/$productId/rate-cards'
+    | '/o/$org/products/rate-cards/new'
+    | '/o/$org/quotes/$quoteId/activity'
+    | '/o/$org/quotes/$quoteId/order-forms'
+    | '/o/$org/quotes/$quoteId/orders'
+    | '/o/$org/quotes/order-forms/$orderFormId'
+    | '/o/$org/quotes/orders/$orderId'
+    | '/o/$org/settings/authentication/$connectionId'
+    | '/o/$org/settings/authentication/new'
+    | '/o/$org/settings/billing-entities/new'
+    | '/o/$org/settings/dunning/$campaignId'
+    | '/o/$org/settings/dunning/new'
+    | '/o/$org/settings/integrations/callback'
+    | '/o/$org/settings/integrations/new'
+    | '/o/$org/settings/invoices/pricing-units'
+    | '/o/$org/settings/team/invitations'
+    | '/o/$org/settings/team/roles'
+    | '/o/$org/subscriptions/$subscriptionId/alerts'
+    | '/o/$org/subscriptions/$subscriptionId/entitlements'
+    | '/o/$org/subscriptions/$subscriptionId/invoices'
+    | '/o/$org/subscriptions/$subscriptionId/usage'
+    | '/o/$org/subscriptions/$subscriptionId/change-plan'
+    | '/o/$org/subscriptions/$subscriptionId/edit'
+    | '/o/$org/analytics/usage/'
+    | '/o/$org/billable-metrics/$metricId/'
+    | '/o/$org/contracts/$externalId/'
+    | '/o/$org/coupons/$couponId/'
     | '/o/$org/customers/$customerId/'
+    | '/o/$org/developers/webhooks/'
+    | '/o/$org/features/$featureId/'
+    | '/o/$org/invoices/$invoiceId/'
+    | '/o/$org/plans/$planId/'
+    | '/o/$org/products/$productId/'
+    | '/o/$org/products/rate-cards/'
+    | '/o/$org/quotes/$quoteId/'
+    | '/o/$org/quotes/order-forms/'
+    | '/o/$org/quotes/orders/'
+    | '/o/$org/settings/authentication/'
+    | '/o/$org/settings/billing-entities/'
+    | '/o/$org/settings/dunning/'
+    | '/o/$org/settings/integrations/'
+    | '/o/$org/settings/invoices/'
+    | '/o/$org/settings/team/'
+    | '/o/$org/subscriptions/$subscriptionId/'
+    | '/o/$org/customers/$customerId/wallets/$walletId'
+    | '/o/$org/customers/$customerId/wallets/new'
+    | '/o/$org/products/rate-cards/$rateCardId/activity'
+    | '/o/$org/products/rate-cards/$rateCardId/edit'
+    | '/o/$org/quotes/$quoteId/versions/$versionId'
+    | '/o/$org/quotes/order-forms/$orderFormId/sign'
+    | '/o/$org/settings/billing-entities/$entityId/dunning'
+    | '/o/$org/settings/billing-entities/$entityId/emails'
+    | '/o/$org/settings/billing-entities/$entityId/invoicing'
+    | '/o/$org/settings/billing-entities/$entityId/sections'
+    | '/o/$org/settings/billing-entities/$entityId/taxes'
+    | '/o/$org/settings/billing-entities/$entityId/edit'
+    | '/o/$org/settings/integrations/$integrationId/items'
+    | '/o/$org/settings/integrations/$integrationId/mappings'
+    | '/o/$org/customers/$customerId/wallets/'
+    | '/o/$org/products/rate-cards/$rateCardId/'
+    | '/o/$org/settings/billing-entities/$entityId/'
+    | '/o/$org/settings/integrations/$integrationId/'
+    | '/o/$org/customers/$customerId/wallets/$walletId/edit'
+    | '/o/$org/customers/$customerId/wallets/$walletId/top-up'
+    | '/o/$org/quotes/$quoteId/versions/$versionId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/forgot-password'
     | '/sign-in'
     | '/sign-up'
+    | '/api/search'
+    | '/docs'
     | '/invitation/$token'
     | '/reset-password/$token'
     | '/api/connect/$'
     | '/auth/$provider/callback'
+    | '/customer-portal/$token/information'
+    | '/docs/$lang/$'
+    | '/customer-portal/$token'
     | '/o/$org'
+    | '/customer-portal/$token/usage/$subscriptionId'
+    | '/customer-portal/$token/wallets/$walletId'
+    | '/o/$org/add-ons/$addOnId'
+    | '/o/$org/add-ons/new'
+    | '/o/$org/analytics/invoices'
+    | '/o/$org/analytics/mrr'
+    | '/o/$org/analytics/prepaid-credits'
+    | '/o/$org/analytics/revenue-recognition'
+    | '/o/$org/billable-metrics/new'
+    | '/o/$org/contracts/new'
+    | '/o/$org/coupons/new'
+    | '/o/$org/credit-notes/$creditNoteId'
+    | '/o/$org/credit-notes/new'
     | '/o/$org/customers/new'
+    | '/o/$org/developers/activity-logs'
+    | '/o/$org/developers/api-keys'
+    | '/o/$org/developers/api-logs'
+    | '/o/$org/developers/events'
+    | '/o/$org/features/new'
+    | '/o/$org/invoices/new'
+    | '/o/$org/payments/$paymentId'
+    | '/o/$org/payments/new'
+    | '/o/$org/plans/new'
+    | '/o/$org/products/categories'
+    | '/o/$org/quotes/new'
+    | '/o/$org/settings/attribution'
+    | '/o/$org/settings/organization'
+    | '/o/$org/settings/security-logs'
+    | '/o/$org/settings/taxes'
+    | '/o/$org/subscriptions/new'
     | '/o/$org/add-ons'
     | '/o/$org/analytics'
     | '/o/$org/billable-metrics'
@@ -357,23 +1947,167 @@ export interface FileRouteTypes {
     | '/o/$org/quotes'
     | '/o/$org/settings'
     | '/o/$org/subscriptions'
+    | '/o/$org/add-ons/$addOnId/edit'
+    | '/o/$org/analytics/usage/$metricCode'
+    | '/o/$org/billable-metrics/$metricId/activity'
+    | '/o/$org/billable-metrics/$metricId/edit'
+    | '/o/$org/contracts/$externalId/rate-cards'
+    | '/o/$org/contracts/$externalId/edit'
+    | '/o/$org/coupons/$couponId/activity'
+    | '/o/$org/coupons/$couponId/customers'
+    | '/o/$org/coupons/$couponId/edit'
+    | '/o/$org/customers/$customerId/contracts'
+    | '/o/$org/customers/$customerId/credit-notes'
+    | '/o/$org/customers/$customerId/invoices'
+    | '/o/$org/customers/$customerId/payments'
+    | '/o/$org/customers/$customerId/quotes'
+    | '/o/$org/customers/$customerId/settings'
+    | '/o/$org/customers/$customerId/subscriptions'
+    | '/o/$org/customers/$customerId/usage'
     | '/o/$org/customers/$customerId/edit'
+    | '/o/$org/customers/$customerId/request-payment'
+    | '/o/$org/developers/webhooks/$endpointId'
+    | '/o/$org/features/$featureId/activity'
+    | '/o/$org/features/$featureId/edit'
+    | '/o/$org/invoices/$invoiceId/credit-notes'
+    | '/o/$org/invoices/$invoiceId/payments'
+    | '/o/$org/invoices/$invoiceId/regenerate'
+    | '/o/$org/invoices/$invoiceId/void'
+    | '/o/$org/plans/$planId/activity'
+    | '/o/$org/plans/$planId/overrides'
+    | '/o/$org/plans/$planId/rate-cards'
+    | '/o/$org/plans/$planId/subscriptions'
+    | '/o/$org/plans/$planId/edit'
+    | '/o/$org/products/$productId/activity'
+    | '/o/$org/products/$productId/rate-cards'
+    | '/o/$org/products/rate-cards/new'
+    | '/o/$org/quotes/$quoteId/activity'
+    | '/o/$org/quotes/$quoteId/order-forms'
+    | '/o/$org/quotes/$quoteId/orders'
+    | '/o/$org/quotes/order-forms/$orderFormId'
+    | '/o/$org/quotes/orders/$orderId'
+    | '/o/$org/settings/authentication/$connectionId'
+    | '/o/$org/settings/authentication/new'
+    | '/o/$org/settings/billing-entities/new'
+    | '/o/$org/settings/dunning/$campaignId'
+    | '/o/$org/settings/dunning/new'
+    | '/o/$org/settings/integrations/callback'
+    | '/o/$org/settings/integrations/new'
+    | '/o/$org/settings/invoices/pricing-units'
+    | '/o/$org/settings/team/invitations'
+    | '/o/$org/settings/team/roles'
+    | '/o/$org/subscriptions/$subscriptionId/alerts'
+    | '/o/$org/subscriptions/$subscriptionId/entitlements'
+    | '/o/$org/subscriptions/$subscriptionId/invoices'
+    | '/o/$org/subscriptions/$subscriptionId/usage'
+    | '/o/$org/subscriptions/$subscriptionId/change-plan'
+    | '/o/$org/subscriptions/$subscriptionId/edit'
+    | '/o/$org/analytics/usage'
+    | '/o/$org/billable-metrics/$metricId'
+    | '/o/$org/contracts/$externalId'
+    | '/o/$org/coupons/$couponId'
     | '/o/$org/customers/$customerId'
+    | '/o/$org/developers/webhooks'
+    | '/o/$org/features/$featureId'
+    | '/o/$org/invoices/$invoiceId'
+    | '/o/$org/plans/$planId'
+    | '/o/$org/products/$productId'
+    | '/o/$org/products/rate-cards'
+    | '/o/$org/quotes/$quoteId'
+    | '/o/$org/quotes/order-forms'
+    | '/o/$org/quotes/orders'
+    | '/o/$org/settings/authentication'
+    | '/o/$org/settings/billing-entities'
+    | '/o/$org/settings/dunning'
+    | '/o/$org/settings/integrations'
+    | '/o/$org/settings/invoices'
+    | '/o/$org/settings/team'
+    | '/o/$org/subscriptions/$subscriptionId'
+    | '/o/$org/customers/$customerId/wallets/$walletId'
+    | '/o/$org/customers/$customerId/wallets/new'
+    | '/o/$org/products/rate-cards/$rateCardId/activity'
+    | '/o/$org/products/rate-cards/$rateCardId/edit'
+    | '/o/$org/quotes/$quoteId/versions/$versionId'
+    | '/o/$org/quotes/order-forms/$orderFormId/sign'
+    | '/o/$org/settings/billing-entities/$entityId/dunning'
+    | '/o/$org/settings/billing-entities/$entityId/emails'
+    | '/o/$org/settings/billing-entities/$entityId/invoicing'
+    | '/o/$org/settings/billing-entities/$entityId/sections'
+    | '/o/$org/settings/billing-entities/$entityId/taxes'
+    | '/o/$org/settings/billing-entities/$entityId/edit'
+    | '/o/$org/settings/integrations/$integrationId/items'
+    | '/o/$org/settings/integrations/$integrationId/mappings'
+    | '/o/$org/customers/$customerId/wallets'
+    | '/o/$org/products/rate-cards/$rateCardId'
+    | '/o/$org/settings/billing-entities/$entityId'
+    | '/o/$org/settings/integrations/$integrationId'
+    | '/o/$org/customers/$customerId/wallets/$walletId/edit'
+    | '/o/$org/customers/$customerId/wallets/$walletId/top-up'
+    | '/o/$org/quotes/$quoteId/versions/$versionId/edit'
   id:
     | '__root__'
     | '/'
     | '/_auth'
+    | '/customer-portal/$token'
     | '/o/$org'
     | '/_auth/forgot-password'
     | '/_auth/sign-in'
     | '/_auth/sign-up'
+    | '/api/search'
+    | '/docs/'
+    | '/o/$org/analytics'
+    | '/o/$org/developers'
+    | '/o/$org/settings'
     | '/_auth/invitation/$token'
     | '/_auth/reset-password/$token'
     | '/api/connect/$'
     | '/auth/$provider/callback'
+    | '/customer-portal/$token/information'
+    | '/docs/$lang/$'
+    | '/customer-portal/$token/'
     | '/o/$org/'
+    | '/o/$org/billable-metrics/$metricId'
+    | '/o/$org/contracts/$externalId'
+    | '/o/$org/coupons/$couponId'
     | '/o/$org/customers/$customerId'
+    | '/o/$org/features/$featureId'
+    | '/o/$org/invoices/$invoiceId'
+    | '/o/$org/plans/$planId'
+    | '/o/$org/products/$productId'
+    | '/o/$org/quotes/$quoteId'
+    | '/o/$org/settings/invoices'
+    | '/o/$org/settings/team'
+    | '/o/$org/subscriptions/$subscriptionId'
+    | '/customer-portal/$token/usage/$subscriptionId'
+    | '/customer-portal/$token/wallets/$walletId'
+    | '/o/$org/add-ons/$addOnId'
+    | '/o/$org/add-ons/new'
+    | '/o/$org/analytics/invoices'
+    | '/o/$org/analytics/mrr'
+    | '/o/$org/analytics/prepaid-credits'
+    | '/o/$org/analytics/revenue-recognition'
+    | '/o/$org/billable-metrics/new'
+    | '/o/$org/contracts/new'
+    | '/o/$org/coupons/new'
+    | '/o/$org/credit-notes/$creditNoteId'
+    | '/o/$org/credit-notes/new'
     | '/o/$org/customers/new'
+    | '/o/$org/developers/activity-logs'
+    | '/o/$org/developers/api-keys'
+    | '/o/$org/developers/api-logs'
+    | '/o/$org/developers/events'
+    | '/o/$org/features/new'
+    | '/o/$org/invoices/new'
+    | '/o/$org/payments/$paymentId'
+    | '/o/$org/payments/new'
+    | '/o/$org/plans/new'
+    | '/o/$org/products/categories'
+    | '/o/$org/quotes/new'
+    | '/o/$org/settings/attribution'
+    | '/o/$org/settings/organization'
+    | '/o/$org/settings/security-logs'
+    | '/o/$org/settings/taxes'
+    | '/o/$org/subscriptions/new'
     | '/o/$org/add-ons/'
     | '/o/$org/analytics/'
     | '/o/$org/billable-metrics/'
@@ -390,16 +2124,118 @@ export interface FileRouteTypes {
     | '/o/$org/quotes/'
     | '/o/$org/settings/'
     | '/o/$org/subscriptions/'
+    | '/o/$org/products/rate-cards/$rateCardId'
+    | '/o/$org/settings/billing-entities/$entityId'
+    | '/o/$org/settings/integrations/$integrationId'
+    | '/o/$org/add-ons/$addOnId_/edit'
+    | '/o/$org/analytics/usage/$metricCode'
+    | '/o/$org/billable-metrics/$metricId/activity'
+    | '/o/$org/billable-metrics/$metricId_/edit'
+    | '/o/$org/contracts/$externalId/rate-cards'
+    | '/o/$org/contracts/$externalId_/edit'
+    | '/o/$org/coupons/$couponId/activity'
+    | '/o/$org/coupons/$couponId/customers'
+    | '/o/$org/coupons/$couponId_/edit'
+    | '/o/$org/customers/$customerId/contracts'
+    | '/o/$org/customers/$customerId/credit-notes'
+    | '/o/$org/customers/$customerId/invoices'
+    | '/o/$org/customers/$customerId/payments'
+    | '/o/$org/customers/$customerId/quotes'
+    | '/o/$org/customers/$customerId/settings'
+    | '/o/$org/customers/$customerId/subscriptions'
+    | '/o/$org/customers/$customerId/usage'
     | '/o/$org/customers/$customerId_/edit'
+    | '/o/$org/customers/$customerId_/request-payment'
+    | '/o/$org/developers/webhooks/$endpointId'
+    | '/o/$org/features/$featureId/activity'
+    | '/o/$org/features/$featureId_/edit'
+    | '/o/$org/invoices/$invoiceId/credit-notes'
+    | '/o/$org/invoices/$invoiceId/payments'
+    | '/o/$org/invoices/$invoiceId_/regenerate'
+    | '/o/$org/invoices/$invoiceId_/void'
+    | '/o/$org/plans/$planId/activity'
+    | '/o/$org/plans/$planId/overrides'
+    | '/o/$org/plans/$planId/rate-cards'
+    | '/o/$org/plans/$planId/subscriptions'
+    | '/o/$org/plans/$planId_/edit'
+    | '/o/$org/products/$productId/activity'
+    | '/o/$org/products/$productId/rate-cards'
+    | '/o/$org/products/rate-cards/new'
+    | '/o/$org/quotes/$quoteId/activity'
+    | '/o/$org/quotes/$quoteId/order-forms'
+    | '/o/$org/quotes/$quoteId/orders'
+    | '/o/$org/quotes/order-forms/$orderFormId'
+    | '/o/$org/quotes/orders/$orderId'
+    | '/o/$org/settings/authentication/$connectionId'
+    | '/o/$org/settings/authentication/new'
+    | '/o/$org/settings/billing-entities/new'
+    | '/o/$org/settings/dunning/$campaignId'
+    | '/o/$org/settings/dunning/new'
+    | '/o/$org/settings/integrations/callback'
+    | '/o/$org/settings/integrations/new'
+    | '/o/$org/settings/invoices/pricing-units'
+    | '/o/$org/settings/team/invitations'
+    | '/o/$org/settings/team/roles'
+    | '/o/$org/subscriptions/$subscriptionId/alerts'
+    | '/o/$org/subscriptions/$subscriptionId/entitlements'
+    | '/o/$org/subscriptions/$subscriptionId/invoices'
+    | '/o/$org/subscriptions/$subscriptionId/usage'
+    | '/o/$org/subscriptions/$subscriptionId_/change-plan'
+    | '/o/$org/subscriptions/$subscriptionId_/edit'
+    | '/o/$org/analytics/usage/'
+    | '/o/$org/billable-metrics/$metricId/'
+    | '/o/$org/contracts/$externalId/'
+    | '/o/$org/coupons/$couponId/'
     | '/o/$org/customers/$customerId/'
+    | '/o/$org/developers/webhooks/'
+    | '/o/$org/features/$featureId/'
+    | '/o/$org/invoices/$invoiceId/'
+    | '/o/$org/plans/$planId/'
+    | '/o/$org/products/$productId/'
+    | '/o/$org/products/rate-cards/'
+    | '/o/$org/quotes/$quoteId/'
+    | '/o/$org/quotes/order-forms/'
+    | '/o/$org/quotes/orders/'
+    | '/o/$org/settings/authentication/'
+    | '/o/$org/settings/billing-entities/'
+    | '/o/$org/settings/dunning/'
+    | '/o/$org/settings/integrations/'
+    | '/o/$org/settings/invoices/'
+    | '/o/$org/settings/team/'
+    | '/o/$org/subscriptions/$subscriptionId/'
+    | '/o/$org/customers/$customerId/wallets/$walletId'
+    | '/o/$org/customers/$customerId_/wallets/new'
+    | '/o/$org/products/rate-cards/$rateCardId/activity'
+    | '/o/$org/products/rate-cards/$rateCardId_/edit'
+    | '/o/$org/quotes/$quoteId_/versions/$versionId'
+    | '/o/$org/quotes/order-forms/$orderFormId_/sign'
+    | '/o/$org/settings/billing-entities/$entityId/dunning'
+    | '/o/$org/settings/billing-entities/$entityId/emails'
+    | '/o/$org/settings/billing-entities/$entityId/invoicing'
+    | '/o/$org/settings/billing-entities/$entityId/sections'
+    | '/o/$org/settings/billing-entities/$entityId/taxes'
+    | '/o/$org/settings/billing-entities/$entityId_/edit'
+    | '/o/$org/settings/integrations/$integrationId/items'
+    | '/o/$org/settings/integrations/$integrationId/mappings'
+    | '/o/$org/customers/$customerId/wallets/'
+    | '/o/$org/products/rate-cards/$rateCardId/'
+    | '/o/$org/settings/billing-entities/$entityId/'
+    | '/o/$org/settings/integrations/$integrationId/'
+    | '/o/$org/customers/$customerId_/wallets/$walletId_/edit'
+    | '/o/$org/customers/$customerId_/wallets/$walletId_/top-up'
+    | '/o/$org/quotes/$quoteId_/versions/$versionId_/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
+  CustomerPortalTokenRouteRoute: typeof CustomerPortalTokenRouteRouteWithChildren
   OOrgRouteRoute: typeof OOrgRouteRouteWithChildren
+  ApiSearchRoute: typeof ApiSearchRoute
+  DocsIndexRoute: typeof DocsIndexRoute
   ApiConnectSplatRoute: typeof ApiConnectSplatRoute
   AuthProviderCallbackRoute: typeof AuthProviderCallbackRoute
+  DocsLangSplatRoute: typeof DocsLangSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -439,6 +2275,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignUpRouteImport
       parentRoute: typeof AuthRouteRoute
     }
+    '/api/search': {
+      id: '/api/search'
+      path: '/api/search'
+      fullPath: '/api/search'
+      preLoaderRoute: typeof ApiSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/customer-portal/$token': {
+      id: '/customer-portal/$token'
+      path: '/customer-portal/$token'
+      fullPath: '/customer-portal/$token'
+      preLoaderRoute: typeof CustomerPortalTokenRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs/': {
+      id: '/docs/'
+      path: '/docs'
+      fullPath: '/docs/'
+      preLoaderRoute: typeof DocsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/o/$org': {
       id: '/o/$org'
       path: '/o/$org'
@@ -474,12 +2331,68 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthProviderCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/customer-portal/$token/': {
+      id: '/customer-portal/$token/'
+      path: '/'
+      fullPath: '/customer-portal/$token/'
+      preLoaderRoute: typeof CustomerPortalTokenIndexRouteImport
+      parentRoute: typeof CustomerPortalTokenRouteRoute
+    }
+    '/customer-portal/$token/information': {
+      id: '/customer-portal/$token/information'
+      path: '/information'
+      fullPath: '/customer-portal/$token/information'
+      preLoaderRoute: typeof CustomerPortalTokenInformationRouteImport
+      parentRoute: typeof CustomerPortalTokenRouteRoute
+    }
+    '/docs/$lang/$': {
+      id: '/docs/$lang/$'
+      path: '/docs/$lang/$'
+      fullPath: '/docs/$lang/$'
+      preLoaderRoute: typeof DocsLangSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/o/$org/': {
       id: '/o/$org/'
       path: '/'
       fullPath: '/o/$org/'
       preLoaderRoute: typeof OOrgIndexRouteImport
       parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/analytics': {
+      id: '/o/$org/analytics'
+      path: '/analytics'
+      fullPath: '/o/$org/analytics'
+      preLoaderRoute: typeof OOrgAnalyticsRouteRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/developers': {
+      id: '/o/$org/developers'
+      path: '/developers'
+      fullPath: '/o/$org/developers'
+      preLoaderRoute: typeof OOrgDevelopersRouteRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/settings': {
+      id: '/o/$org/settings'
+      path: '/settings'
+      fullPath: '/o/$org/settings'
+      preLoaderRoute: typeof OOrgSettingsRouteRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/customer-portal/$token/usage/$subscriptionId': {
+      id: '/customer-portal/$token/usage/$subscriptionId'
+      path: '/usage/$subscriptionId'
+      fullPath: '/customer-portal/$token/usage/$subscriptionId'
+      preLoaderRoute: typeof CustomerPortalTokenUsageSubscriptionIdRouteImport
+      parentRoute: typeof CustomerPortalTokenRouteRoute
+    }
+    '/customer-portal/$token/wallets/$walletId': {
+      id: '/customer-portal/$token/wallets/$walletId'
+      path: '/wallets/$walletId'
+      fullPath: '/customer-portal/$token/wallets/$walletId'
+      preLoaderRoute: typeof CustomerPortalTokenWalletsWalletIdRouteImport
+      parentRoute: typeof CustomerPortalTokenRouteRoute
     }
     '/o/$org/add-ons/': {
       id: '/o/$org/add-ons/'
@@ -488,18 +2401,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OOrgAddOnsIndexRouteImport
       parentRoute: typeof OOrgRouteRoute
     }
+    '/o/$org/add-ons/$addOnId': {
+      id: '/o/$org/add-ons/$addOnId'
+      path: '/add-ons/$addOnId'
+      fullPath: '/o/$org/add-ons/$addOnId'
+      preLoaderRoute: typeof OOrgAddOnsAddOnIdRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/add-ons/new': {
+      id: '/o/$org/add-ons/new'
+      path: '/add-ons/new'
+      fullPath: '/o/$org/add-ons/new'
+      preLoaderRoute: typeof OOrgAddOnsNewRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
     '/o/$org/analytics/': {
       id: '/o/$org/analytics/'
-      path: '/analytics'
+      path: '/'
       fullPath: '/o/$org/analytics/'
       preLoaderRoute: typeof OOrgAnalyticsIndexRouteImport
-      parentRoute: typeof OOrgRouteRoute
+      parentRoute: typeof OOrgAnalyticsRouteRoute
+    }
+    '/o/$org/analytics/invoices': {
+      id: '/o/$org/analytics/invoices'
+      path: '/invoices'
+      fullPath: '/o/$org/analytics/invoices'
+      preLoaderRoute: typeof OOrgAnalyticsInvoicesRouteImport
+      parentRoute: typeof OOrgAnalyticsRouteRoute
+    }
+    '/o/$org/analytics/mrr': {
+      id: '/o/$org/analytics/mrr'
+      path: '/mrr'
+      fullPath: '/o/$org/analytics/mrr'
+      preLoaderRoute: typeof OOrgAnalyticsMrrRouteImport
+      parentRoute: typeof OOrgAnalyticsRouteRoute
+    }
+    '/o/$org/analytics/prepaid-credits': {
+      id: '/o/$org/analytics/prepaid-credits'
+      path: '/prepaid-credits'
+      fullPath: '/o/$org/analytics/prepaid-credits'
+      preLoaderRoute: typeof OOrgAnalyticsPrepaidCreditsRouteImport
+      parentRoute: typeof OOrgAnalyticsRouteRoute
+    }
+    '/o/$org/analytics/revenue-recognition': {
+      id: '/o/$org/analytics/revenue-recognition'
+      path: '/revenue-recognition'
+      fullPath: '/o/$org/analytics/revenue-recognition'
+      preLoaderRoute: typeof OOrgAnalyticsRevenueRecognitionRouteImport
+      parentRoute: typeof OOrgAnalyticsRouteRoute
     }
     '/o/$org/billable-metrics/': {
       id: '/o/$org/billable-metrics/'
       path: '/billable-metrics'
       fullPath: '/o/$org/billable-metrics/'
       preLoaderRoute: typeof OOrgBillableMetricsIndexRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/billable-metrics/$metricId': {
+      id: '/o/$org/billable-metrics/$metricId'
+      path: '/billable-metrics/$metricId'
+      fullPath: '/o/$org/billable-metrics/$metricId'
+      preLoaderRoute: typeof OOrgBillableMetricsMetricIdRouteRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/billable-metrics/new': {
+      id: '/o/$org/billable-metrics/new'
+      path: '/billable-metrics/new'
+      fullPath: '/o/$org/billable-metrics/new'
+      preLoaderRoute: typeof OOrgBillableMetricsNewRouteImport
       parentRoute: typeof OOrgRouteRoute
     }
     '/o/$org/contracts/': {
@@ -509,6 +2478,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OOrgContractsIndexRouteImport
       parentRoute: typeof OOrgRouteRoute
     }
+    '/o/$org/contracts/$externalId': {
+      id: '/o/$org/contracts/$externalId'
+      path: '/contracts/$externalId'
+      fullPath: '/o/$org/contracts/$externalId'
+      preLoaderRoute: typeof OOrgContractsExternalIdRouteRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/contracts/new': {
+      id: '/o/$org/contracts/new'
+      path: '/contracts/new'
+      fullPath: '/o/$org/contracts/new'
+      preLoaderRoute: typeof OOrgContractsNewRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
     '/o/$org/coupons/': {
       id: '/o/$org/coupons/'
       path: '/coupons'
@@ -516,11 +2499,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OOrgCouponsIndexRouteImport
       parentRoute: typeof OOrgRouteRoute
     }
+    '/o/$org/coupons/$couponId': {
+      id: '/o/$org/coupons/$couponId'
+      path: '/coupons/$couponId'
+      fullPath: '/o/$org/coupons/$couponId'
+      preLoaderRoute: typeof OOrgCouponsCouponIdRouteRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/coupons/new': {
+      id: '/o/$org/coupons/new'
+      path: '/coupons/new'
+      fullPath: '/o/$org/coupons/new'
+      preLoaderRoute: typeof OOrgCouponsNewRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
     '/o/$org/credit-notes/': {
       id: '/o/$org/credit-notes/'
       path: '/credit-notes'
       fullPath: '/o/$org/credit-notes/'
       preLoaderRoute: typeof OOrgCreditNotesIndexRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/credit-notes/$creditNoteId': {
+      id: '/o/$org/credit-notes/$creditNoteId'
+      path: '/credit-notes/$creditNoteId'
+      fullPath: '/o/$org/credit-notes/$creditNoteId'
+      preLoaderRoute: typeof OOrgCreditNotesCreditNoteIdRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/credit-notes/new': {
+      id: '/o/$org/credit-notes/new'
+      path: '/credit-notes/new'
+      fullPath: '/o/$org/credit-notes/new'
+      preLoaderRoute: typeof OOrgCreditNotesNewRouteImport
       parentRoute: typeof OOrgRouteRoute
     }
     '/o/$org/customers/': {
@@ -546,16 +2557,58 @@ declare module '@tanstack/react-router' {
     }
     '/o/$org/developers/': {
       id: '/o/$org/developers/'
-      path: '/developers'
+      path: '/'
       fullPath: '/o/$org/developers/'
       preLoaderRoute: typeof OOrgDevelopersIndexRouteImport
-      parentRoute: typeof OOrgRouteRoute
+      parentRoute: typeof OOrgDevelopersRouteRoute
+    }
+    '/o/$org/developers/activity-logs': {
+      id: '/o/$org/developers/activity-logs'
+      path: '/activity-logs'
+      fullPath: '/o/$org/developers/activity-logs'
+      preLoaderRoute: typeof OOrgDevelopersActivityLogsRouteImport
+      parentRoute: typeof OOrgDevelopersRouteRoute
+    }
+    '/o/$org/developers/api-keys': {
+      id: '/o/$org/developers/api-keys'
+      path: '/api-keys'
+      fullPath: '/o/$org/developers/api-keys'
+      preLoaderRoute: typeof OOrgDevelopersApiKeysRouteImport
+      parentRoute: typeof OOrgDevelopersRouteRoute
+    }
+    '/o/$org/developers/api-logs': {
+      id: '/o/$org/developers/api-logs'
+      path: '/api-logs'
+      fullPath: '/o/$org/developers/api-logs'
+      preLoaderRoute: typeof OOrgDevelopersApiLogsRouteImport
+      parentRoute: typeof OOrgDevelopersRouteRoute
+    }
+    '/o/$org/developers/events': {
+      id: '/o/$org/developers/events'
+      path: '/events'
+      fullPath: '/o/$org/developers/events'
+      preLoaderRoute: typeof OOrgDevelopersEventsRouteImport
+      parentRoute: typeof OOrgDevelopersRouteRoute
     }
     '/o/$org/features/': {
       id: '/o/$org/features/'
       path: '/features'
       fullPath: '/o/$org/features/'
       preLoaderRoute: typeof OOrgFeaturesIndexRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/features/$featureId': {
+      id: '/o/$org/features/$featureId'
+      path: '/features/$featureId'
+      fullPath: '/o/$org/features/$featureId'
+      preLoaderRoute: typeof OOrgFeaturesFeatureIdRouteRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/features/new': {
+      id: '/o/$org/features/new'
+      path: '/features/new'
+      fullPath: '/o/$org/features/new'
+      preLoaderRoute: typeof OOrgFeaturesNewRouteImport
       parentRoute: typeof OOrgRouteRoute
     }
     '/o/$org/invoices/': {
@@ -565,11 +2618,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OOrgInvoicesIndexRouteImport
       parentRoute: typeof OOrgRouteRoute
     }
+    '/o/$org/invoices/$invoiceId': {
+      id: '/o/$org/invoices/$invoiceId'
+      path: '/invoices/$invoiceId'
+      fullPath: '/o/$org/invoices/$invoiceId'
+      preLoaderRoute: typeof OOrgInvoicesInvoiceIdRouteRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/invoices/new': {
+      id: '/o/$org/invoices/new'
+      path: '/invoices/new'
+      fullPath: '/o/$org/invoices/new'
+      preLoaderRoute: typeof OOrgInvoicesNewRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
     '/o/$org/payments/': {
       id: '/o/$org/payments/'
       path: '/payments'
       fullPath: '/o/$org/payments/'
       preLoaderRoute: typeof OOrgPaymentsIndexRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/payments/$paymentId': {
+      id: '/o/$org/payments/$paymentId'
+      path: '/payments/$paymentId'
+      fullPath: '/o/$org/payments/$paymentId'
+      preLoaderRoute: typeof OOrgPaymentsPaymentIdRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/payments/new': {
+      id: '/o/$org/payments/new'
+      path: '/payments/new'
+      fullPath: '/o/$org/payments/new'
+      preLoaderRoute: typeof OOrgPaymentsNewRouteImport
       parentRoute: typeof OOrgRouteRoute
     }
     '/o/$org/plans/': {
@@ -579,11 +2660,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OOrgPlansIndexRouteImport
       parentRoute: typeof OOrgRouteRoute
     }
+    '/o/$org/plans/$planId': {
+      id: '/o/$org/plans/$planId'
+      path: '/plans/$planId'
+      fullPath: '/o/$org/plans/$planId'
+      preLoaderRoute: typeof OOrgPlansPlanIdRouteRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/plans/new': {
+      id: '/o/$org/plans/new'
+      path: '/plans/new'
+      fullPath: '/o/$org/plans/new'
+      preLoaderRoute: typeof OOrgPlansNewRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
     '/o/$org/products/': {
       id: '/o/$org/products/'
       path: '/products'
       fullPath: '/o/$org/products/'
       preLoaderRoute: typeof OOrgProductsIndexRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/products/$productId': {
+      id: '/o/$org/products/$productId'
+      path: '/products/$productId'
+      fullPath: '/o/$org/products/$productId'
+      preLoaderRoute: typeof OOrgProductsProductIdRouteRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/products/categories': {
+      id: '/o/$org/products/categories'
+      path: '/products/categories'
+      fullPath: '/o/$org/products/categories'
+      preLoaderRoute: typeof OOrgProductsCategoriesRouteImport
       parentRoute: typeof OOrgRouteRoute
     }
     '/o/$org/quotes/': {
@@ -593,18 +2702,179 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OOrgQuotesIndexRouteImport
       parentRoute: typeof OOrgRouteRoute
     }
+    '/o/$org/quotes/$quoteId': {
+      id: '/o/$org/quotes/$quoteId'
+      path: '/quotes/$quoteId'
+      fullPath: '/o/$org/quotes/$quoteId'
+      preLoaderRoute: typeof OOrgQuotesQuoteIdRouteRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/quotes/new': {
+      id: '/o/$org/quotes/new'
+      path: '/quotes/new'
+      fullPath: '/o/$org/quotes/new'
+      preLoaderRoute: typeof OOrgQuotesNewRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
     '/o/$org/settings/': {
       id: '/o/$org/settings/'
-      path: '/settings'
+      path: '/'
       fullPath: '/o/$org/settings/'
       preLoaderRoute: typeof OOrgSettingsIndexRouteImport
-      parentRoute: typeof OOrgRouteRoute
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/attribution': {
+      id: '/o/$org/settings/attribution'
+      path: '/attribution'
+      fullPath: '/o/$org/settings/attribution'
+      preLoaderRoute: typeof OOrgSettingsAttributionRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/invoices': {
+      id: '/o/$org/settings/invoices'
+      path: '/invoices'
+      fullPath: '/o/$org/settings/invoices'
+      preLoaderRoute: typeof OOrgSettingsInvoicesRouteRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/organization': {
+      id: '/o/$org/settings/organization'
+      path: '/organization'
+      fullPath: '/o/$org/settings/organization'
+      preLoaderRoute: typeof OOrgSettingsOrganizationRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/security-logs': {
+      id: '/o/$org/settings/security-logs'
+      path: '/security-logs'
+      fullPath: '/o/$org/settings/security-logs'
+      preLoaderRoute: typeof OOrgSettingsSecurityLogsRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/taxes': {
+      id: '/o/$org/settings/taxes'
+      path: '/taxes'
+      fullPath: '/o/$org/settings/taxes'
+      preLoaderRoute: typeof OOrgSettingsTaxesRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/team': {
+      id: '/o/$org/settings/team'
+      path: '/team'
+      fullPath: '/o/$org/settings/team'
+      preLoaderRoute: typeof OOrgSettingsTeamRouteRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
     }
     '/o/$org/subscriptions/': {
       id: '/o/$org/subscriptions/'
       path: '/subscriptions'
       fullPath: '/o/$org/subscriptions/'
       preLoaderRoute: typeof OOrgSubscriptionsIndexRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/subscriptions/$subscriptionId': {
+      id: '/o/$org/subscriptions/$subscriptionId'
+      path: '/subscriptions/$subscriptionId'
+      fullPath: '/o/$org/subscriptions/$subscriptionId'
+      preLoaderRoute: typeof OOrgSubscriptionsSubscriptionIdRouteRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/subscriptions/new': {
+      id: '/o/$org/subscriptions/new'
+      path: '/subscriptions/new'
+      fullPath: '/o/$org/subscriptions/new'
+      preLoaderRoute: typeof OOrgSubscriptionsNewRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/add-ons/$addOnId_/edit': {
+      id: '/o/$org/add-ons/$addOnId_/edit'
+      path: '/add-ons/$addOnId/edit'
+      fullPath: '/o/$org/add-ons/$addOnId/edit'
+      preLoaderRoute: typeof OOrgAddOnsAddOnIdEditRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/analytics/usage/': {
+      id: '/o/$org/analytics/usage/'
+      path: '/usage'
+      fullPath: '/o/$org/analytics/usage/'
+      preLoaderRoute: typeof OOrgAnalyticsUsageIndexRouteImport
+      parentRoute: typeof OOrgAnalyticsRouteRoute
+    }
+    '/o/$org/analytics/usage/$metricCode': {
+      id: '/o/$org/analytics/usage/$metricCode'
+      path: '/usage/$metricCode'
+      fullPath: '/o/$org/analytics/usage/$metricCode'
+      preLoaderRoute: typeof OOrgAnalyticsUsageMetricCodeRouteImport
+      parentRoute: typeof OOrgAnalyticsRouteRoute
+    }
+    '/o/$org/billable-metrics/$metricId/': {
+      id: '/o/$org/billable-metrics/$metricId/'
+      path: '/'
+      fullPath: '/o/$org/billable-metrics/$metricId/'
+      preLoaderRoute: typeof OOrgBillableMetricsMetricIdIndexRouteImport
+      parentRoute: typeof OOrgBillableMetricsMetricIdRouteRoute
+    }
+    '/o/$org/billable-metrics/$metricId/activity': {
+      id: '/o/$org/billable-metrics/$metricId/activity'
+      path: '/activity'
+      fullPath: '/o/$org/billable-metrics/$metricId/activity'
+      preLoaderRoute: typeof OOrgBillableMetricsMetricIdActivityRouteImport
+      parentRoute: typeof OOrgBillableMetricsMetricIdRouteRoute
+    }
+    '/o/$org/billable-metrics/$metricId_/edit': {
+      id: '/o/$org/billable-metrics/$metricId_/edit'
+      path: '/billable-metrics/$metricId/edit'
+      fullPath: '/o/$org/billable-metrics/$metricId/edit'
+      preLoaderRoute: typeof OOrgBillableMetricsMetricIdEditRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/contracts/$externalId/': {
+      id: '/o/$org/contracts/$externalId/'
+      path: '/'
+      fullPath: '/o/$org/contracts/$externalId/'
+      preLoaderRoute: typeof OOrgContractsExternalIdIndexRouteImport
+      parentRoute: typeof OOrgContractsExternalIdRouteRoute
+    }
+    '/o/$org/contracts/$externalId/rate-cards': {
+      id: '/o/$org/contracts/$externalId/rate-cards'
+      path: '/rate-cards'
+      fullPath: '/o/$org/contracts/$externalId/rate-cards'
+      preLoaderRoute: typeof OOrgContractsExternalIdRateCardsRouteImport
+      parentRoute: typeof OOrgContractsExternalIdRouteRoute
+    }
+    '/o/$org/contracts/$externalId_/edit': {
+      id: '/o/$org/contracts/$externalId_/edit'
+      path: '/contracts/$externalId/edit'
+      fullPath: '/o/$org/contracts/$externalId/edit'
+      preLoaderRoute: typeof OOrgContractsExternalIdEditRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/coupons/$couponId/': {
+      id: '/o/$org/coupons/$couponId/'
+      path: '/'
+      fullPath: '/o/$org/coupons/$couponId/'
+      preLoaderRoute: typeof OOrgCouponsCouponIdIndexRouteImport
+      parentRoute: typeof OOrgCouponsCouponIdRouteRoute
+    }
+    '/o/$org/coupons/$couponId/activity': {
+      id: '/o/$org/coupons/$couponId/activity'
+      path: '/activity'
+      fullPath: '/o/$org/coupons/$couponId/activity'
+      preLoaderRoute: typeof OOrgCouponsCouponIdActivityRouteImport
+      parentRoute: typeof OOrgCouponsCouponIdRouteRoute
+    }
+    '/o/$org/coupons/$couponId/customers': {
+      id: '/o/$org/coupons/$couponId/customers'
+      path: '/customers'
+      fullPath: '/o/$org/coupons/$couponId/customers'
+      preLoaderRoute: typeof OOrgCouponsCouponIdCustomersRouteImport
+      parentRoute: typeof OOrgCouponsCouponIdRouteRoute
+    }
+    '/o/$org/coupons/$couponId_/edit': {
+      id: '/o/$org/coupons/$couponId_/edit'
+      path: '/coupons/$couponId/edit'
+      fullPath: '/o/$org/coupons/$couponId/edit'
+      preLoaderRoute: typeof OOrgCouponsCouponIdEditRouteImport
       parentRoute: typeof OOrgRouteRoute
     }
     '/o/$org/customers/$customerId/': {
@@ -614,11 +2884,606 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OOrgCustomersCustomerIdIndexRouteImport
       parentRoute: typeof OOrgCustomersCustomerIdRouteRoute
     }
+    '/o/$org/customers/$customerId/contracts': {
+      id: '/o/$org/customers/$customerId/contracts'
+      path: '/contracts'
+      fullPath: '/o/$org/customers/$customerId/contracts'
+      preLoaderRoute: typeof OOrgCustomersCustomerIdContractsRouteImport
+      parentRoute: typeof OOrgCustomersCustomerIdRouteRoute
+    }
+    '/o/$org/customers/$customerId/credit-notes': {
+      id: '/o/$org/customers/$customerId/credit-notes'
+      path: '/credit-notes'
+      fullPath: '/o/$org/customers/$customerId/credit-notes'
+      preLoaderRoute: typeof OOrgCustomersCustomerIdCreditNotesRouteImport
+      parentRoute: typeof OOrgCustomersCustomerIdRouteRoute
+    }
+    '/o/$org/customers/$customerId/invoices': {
+      id: '/o/$org/customers/$customerId/invoices'
+      path: '/invoices'
+      fullPath: '/o/$org/customers/$customerId/invoices'
+      preLoaderRoute: typeof OOrgCustomersCustomerIdInvoicesRouteImport
+      parentRoute: typeof OOrgCustomersCustomerIdRouteRoute
+    }
+    '/o/$org/customers/$customerId/payments': {
+      id: '/o/$org/customers/$customerId/payments'
+      path: '/payments'
+      fullPath: '/o/$org/customers/$customerId/payments'
+      preLoaderRoute: typeof OOrgCustomersCustomerIdPaymentsRouteImport
+      parentRoute: typeof OOrgCustomersCustomerIdRouteRoute
+    }
+    '/o/$org/customers/$customerId/quotes': {
+      id: '/o/$org/customers/$customerId/quotes'
+      path: '/quotes'
+      fullPath: '/o/$org/customers/$customerId/quotes'
+      preLoaderRoute: typeof OOrgCustomersCustomerIdQuotesRouteImport
+      parentRoute: typeof OOrgCustomersCustomerIdRouteRoute
+    }
+    '/o/$org/customers/$customerId/settings': {
+      id: '/o/$org/customers/$customerId/settings'
+      path: '/settings'
+      fullPath: '/o/$org/customers/$customerId/settings'
+      preLoaderRoute: typeof OOrgCustomersCustomerIdSettingsRouteImport
+      parentRoute: typeof OOrgCustomersCustomerIdRouteRoute
+    }
+    '/o/$org/customers/$customerId/subscriptions': {
+      id: '/o/$org/customers/$customerId/subscriptions'
+      path: '/subscriptions'
+      fullPath: '/o/$org/customers/$customerId/subscriptions'
+      preLoaderRoute: typeof OOrgCustomersCustomerIdSubscriptionsRouteImport
+      parentRoute: typeof OOrgCustomersCustomerIdRouteRoute
+    }
+    '/o/$org/customers/$customerId/usage': {
+      id: '/o/$org/customers/$customerId/usage'
+      path: '/usage'
+      fullPath: '/o/$org/customers/$customerId/usage'
+      preLoaderRoute: typeof OOrgCustomersCustomerIdUsageRouteImport
+      parentRoute: typeof OOrgCustomersCustomerIdRouteRoute
+    }
     '/o/$org/customers/$customerId_/edit': {
       id: '/o/$org/customers/$customerId_/edit'
       path: '/customers/$customerId/edit'
       fullPath: '/o/$org/customers/$customerId/edit'
       preLoaderRoute: typeof OOrgCustomersCustomerIdEditRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/customers/$customerId_/request-payment': {
+      id: '/o/$org/customers/$customerId_/request-payment'
+      path: '/customers/$customerId/request-payment'
+      fullPath: '/o/$org/customers/$customerId/request-payment'
+      preLoaderRoute: typeof OOrgCustomersCustomerIdRequestPaymentRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/developers/webhooks/': {
+      id: '/o/$org/developers/webhooks/'
+      path: '/webhooks'
+      fullPath: '/o/$org/developers/webhooks/'
+      preLoaderRoute: typeof OOrgDevelopersWebhooksIndexRouteImport
+      parentRoute: typeof OOrgDevelopersRouteRoute
+    }
+    '/o/$org/developers/webhooks/$endpointId': {
+      id: '/o/$org/developers/webhooks/$endpointId'
+      path: '/webhooks/$endpointId'
+      fullPath: '/o/$org/developers/webhooks/$endpointId'
+      preLoaderRoute: typeof OOrgDevelopersWebhooksEndpointIdRouteImport
+      parentRoute: typeof OOrgDevelopersRouteRoute
+    }
+    '/o/$org/features/$featureId/': {
+      id: '/o/$org/features/$featureId/'
+      path: '/'
+      fullPath: '/o/$org/features/$featureId/'
+      preLoaderRoute: typeof OOrgFeaturesFeatureIdIndexRouteImport
+      parentRoute: typeof OOrgFeaturesFeatureIdRouteRoute
+    }
+    '/o/$org/features/$featureId/activity': {
+      id: '/o/$org/features/$featureId/activity'
+      path: '/activity'
+      fullPath: '/o/$org/features/$featureId/activity'
+      preLoaderRoute: typeof OOrgFeaturesFeatureIdActivityRouteImport
+      parentRoute: typeof OOrgFeaturesFeatureIdRouteRoute
+    }
+    '/o/$org/features/$featureId_/edit': {
+      id: '/o/$org/features/$featureId_/edit'
+      path: '/features/$featureId/edit'
+      fullPath: '/o/$org/features/$featureId/edit'
+      preLoaderRoute: typeof OOrgFeaturesFeatureIdEditRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/invoices/$invoiceId/': {
+      id: '/o/$org/invoices/$invoiceId/'
+      path: '/'
+      fullPath: '/o/$org/invoices/$invoiceId/'
+      preLoaderRoute: typeof OOrgInvoicesInvoiceIdIndexRouteImport
+      parentRoute: typeof OOrgInvoicesInvoiceIdRouteRoute
+    }
+    '/o/$org/invoices/$invoiceId/credit-notes': {
+      id: '/o/$org/invoices/$invoiceId/credit-notes'
+      path: '/credit-notes'
+      fullPath: '/o/$org/invoices/$invoiceId/credit-notes'
+      preLoaderRoute: typeof OOrgInvoicesInvoiceIdCreditNotesRouteImport
+      parentRoute: typeof OOrgInvoicesInvoiceIdRouteRoute
+    }
+    '/o/$org/invoices/$invoiceId/payments': {
+      id: '/o/$org/invoices/$invoiceId/payments'
+      path: '/payments'
+      fullPath: '/o/$org/invoices/$invoiceId/payments'
+      preLoaderRoute: typeof OOrgInvoicesInvoiceIdPaymentsRouteImport
+      parentRoute: typeof OOrgInvoicesInvoiceIdRouteRoute
+    }
+    '/o/$org/invoices/$invoiceId_/regenerate': {
+      id: '/o/$org/invoices/$invoiceId_/regenerate'
+      path: '/invoices/$invoiceId/regenerate'
+      fullPath: '/o/$org/invoices/$invoiceId/regenerate'
+      preLoaderRoute: typeof OOrgInvoicesInvoiceIdRegenerateRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/invoices/$invoiceId_/void': {
+      id: '/o/$org/invoices/$invoiceId_/void'
+      path: '/invoices/$invoiceId/void'
+      fullPath: '/o/$org/invoices/$invoiceId/void'
+      preLoaderRoute: typeof OOrgInvoicesInvoiceIdVoidRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/plans/$planId/': {
+      id: '/o/$org/plans/$planId/'
+      path: '/'
+      fullPath: '/o/$org/plans/$planId/'
+      preLoaderRoute: typeof OOrgPlansPlanIdIndexRouteImport
+      parentRoute: typeof OOrgPlansPlanIdRouteRoute
+    }
+    '/o/$org/plans/$planId/activity': {
+      id: '/o/$org/plans/$planId/activity'
+      path: '/activity'
+      fullPath: '/o/$org/plans/$planId/activity'
+      preLoaderRoute: typeof OOrgPlansPlanIdActivityRouteImport
+      parentRoute: typeof OOrgPlansPlanIdRouteRoute
+    }
+    '/o/$org/plans/$planId/overrides': {
+      id: '/o/$org/plans/$planId/overrides'
+      path: '/overrides'
+      fullPath: '/o/$org/plans/$planId/overrides'
+      preLoaderRoute: typeof OOrgPlansPlanIdOverridesRouteImport
+      parentRoute: typeof OOrgPlansPlanIdRouteRoute
+    }
+    '/o/$org/plans/$planId/rate-cards': {
+      id: '/o/$org/plans/$planId/rate-cards'
+      path: '/rate-cards'
+      fullPath: '/o/$org/plans/$planId/rate-cards'
+      preLoaderRoute: typeof OOrgPlansPlanIdRateCardsRouteImport
+      parentRoute: typeof OOrgPlansPlanIdRouteRoute
+    }
+    '/o/$org/plans/$planId/subscriptions': {
+      id: '/o/$org/plans/$planId/subscriptions'
+      path: '/subscriptions'
+      fullPath: '/o/$org/plans/$planId/subscriptions'
+      preLoaderRoute: typeof OOrgPlansPlanIdSubscriptionsRouteImport
+      parentRoute: typeof OOrgPlansPlanIdRouteRoute
+    }
+    '/o/$org/plans/$planId_/edit': {
+      id: '/o/$org/plans/$planId_/edit'
+      path: '/plans/$planId/edit'
+      fullPath: '/o/$org/plans/$planId/edit'
+      preLoaderRoute: typeof OOrgPlansPlanIdEditRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/products/$productId/': {
+      id: '/o/$org/products/$productId/'
+      path: '/'
+      fullPath: '/o/$org/products/$productId/'
+      preLoaderRoute: typeof OOrgProductsProductIdIndexRouteImport
+      parentRoute: typeof OOrgProductsProductIdRouteRoute
+    }
+    '/o/$org/products/$productId/activity': {
+      id: '/o/$org/products/$productId/activity'
+      path: '/activity'
+      fullPath: '/o/$org/products/$productId/activity'
+      preLoaderRoute: typeof OOrgProductsProductIdActivityRouteImport
+      parentRoute: typeof OOrgProductsProductIdRouteRoute
+    }
+    '/o/$org/products/$productId/rate-cards': {
+      id: '/o/$org/products/$productId/rate-cards'
+      path: '/rate-cards'
+      fullPath: '/o/$org/products/$productId/rate-cards'
+      preLoaderRoute: typeof OOrgProductsProductIdRateCardsRouteImport
+      parentRoute: typeof OOrgProductsProductIdRouteRoute
+    }
+    '/o/$org/products/rate-cards/': {
+      id: '/o/$org/products/rate-cards/'
+      path: '/products/rate-cards'
+      fullPath: '/o/$org/products/rate-cards/'
+      preLoaderRoute: typeof OOrgProductsRateCardsIndexRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/products/rate-cards/$rateCardId': {
+      id: '/o/$org/products/rate-cards/$rateCardId'
+      path: '/products/rate-cards/$rateCardId'
+      fullPath: '/o/$org/products/rate-cards/$rateCardId'
+      preLoaderRoute: typeof OOrgProductsRateCardsRateCardIdRouteRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/products/rate-cards/new': {
+      id: '/o/$org/products/rate-cards/new'
+      path: '/products/rate-cards/new'
+      fullPath: '/o/$org/products/rate-cards/new'
+      preLoaderRoute: typeof OOrgProductsRateCardsNewRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/quotes/$quoteId/': {
+      id: '/o/$org/quotes/$quoteId/'
+      path: '/'
+      fullPath: '/o/$org/quotes/$quoteId/'
+      preLoaderRoute: typeof OOrgQuotesQuoteIdIndexRouteImport
+      parentRoute: typeof OOrgQuotesQuoteIdRouteRoute
+    }
+    '/o/$org/quotes/$quoteId/activity': {
+      id: '/o/$org/quotes/$quoteId/activity'
+      path: '/activity'
+      fullPath: '/o/$org/quotes/$quoteId/activity'
+      preLoaderRoute: typeof OOrgQuotesQuoteIdActivityRouteImport
+      parentRoute: typeof OOrgQuotesQuoteIdRouteRoute
+    }
+    '/o/$org/quotes/$quoteId/order-forms': {
+      id: '/o/$org/quotes/$quoteId/order-forms'
+      path: '/order-forms'
+      fullPath: '/o/$org/quotes/$quoteId/order-forms'
+      preLoaderRoute: typeof OOrgQuotesQuoteIdOrderFormsRouteImport
+      parentRoute: typeof OOrgQuotesQuoteIdRouteRoute
+    }
+    '/o/$org/quotes/$quoteId/orders': {
+      id: '/o/$org/quotes/$quoteId/orders'
+      path: '/orders'
+      fullPath: '/o/$org/quotes/$quoteId/orders'
+      preLoaderRoute: typeof OOrgQuotesQuoteIdOrdersRouteImport
+      parentRoute: typeof OOrgQuotesQuoteIdRouteRoute
+    }
+    '/o/$org/quotes/order-forms/': {
+      id: '/o/$org/quotes/order-forms/'
+      path: '/quotes/order-forms'
+      fullPath: '/o/$org/quotes/order-forms/'
+      preLoaderRoute: typeof OOrgQuotesOrderFormsIndexRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/quotes/order-forms/$orderFormId': {
+      id: '/o/$org/quotes/order-forms/$orderFormId'
+      path: '/quotes/order-forms/$orderFormId'
+      fullPath: '/o/$org/quotes/order-forms/$orderFormId'
+      preLoaderRoute: typeof OOrgQuotesOrderFormsOrderFormIdRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/quotes/orders/': {
+      id: '/o/$org/quotes/orders/'
+      path: '/quotes/orders'
+      fullPath: '/o/$org/quotes/orders/'
+      preLoaderRoute: typeof OOrgQuotesOrdersIndexRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/quotes/orders/$orderId': {
+      id: '/o/$org/quotes/orders/$orderId'
+      path: '/quotes/orders/$orderId'
+      fullPath: '/o/$org/quotes/orders/$orderId'
+      preLoaderRoute: typeof OOrgQuotesOrdersOrderIdRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/settings/authentication/': {
+      id: '/o/$org/settings/authentication/'
+      path: '/authentication'
+      fullPath: '/o/$org/settings/authentication/'
+      preLoaderRoute: typeof OOrgSettingsAuthenticationIndexRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/authentication/$connectionId': {
+      id: '/o/$org/settings/authentication/$connectionId'
+      path: '/authentication/$connectionId'
+      fullPath: '/o/$org/settings/authentication/$connectionId'
+      preLoaderRoute: typeof OOrgSettingsAuthenticationConnectionIdRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/authentication/new': {
+      id: '/o/$org/settings/authentication/new'
+      path: '/authentication/new'
+      fullPath: '/o/$org/settings/authentication/new'
+      preLoaderRoute: typeof OOrgSettingsAuthenticationNewRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/billing-entities/': {
+      id: '/o/$org/settings/billing-entities/'
+      path: '/billing-entities'
+      fullPath: '/o/$org/settings/billing-entities/'
+      preLoaderRoute: typeof OOrgSettingsBillingEntitiesIndexRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/billing-entities/$entityId': {
+      id: '/o/$org/settings/billing-entities/$entityId'
+      path: '/billing-entities/$entityId'
+      fullPath: '/o/$org/settings/billing-entities/$entityId'
+      preLoaderRoute: typeof OOrgSettingsBillingEntitiesEntityIdRouteRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/billing-entities/new': {
+      id: '/o/$org/settings/billing-entities/new'
+      path: '/billing-entities/new'
+      fullPath: '/o/$org/settings/billing-entities/new'
+      preLoaderRoute: typeof OOrgSettingsBillingEntitiesNewRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/dunning/': {
+      id: '/o/$org/settings/dunning/'
+      path: '/dunning'
+      fullPath: '/o/$org/settings/dunning/'
+      preLoaderRoute: typeof OOrgSettingsDunningIndexRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/dunning/$campaignId': {
+      id: '/o/$org/settings/dunning/$campaignId'
+      path: '/dunning/$campaignId'
+      fullPath: '/o/$org/settings/dunning/$campaignId'
+      preLoaderRoute: typeof OOrgSettingsDunningCampaignIdRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/dunning/new': {
+      id: '/o/$org/settings/dunning/new'
+      path: '/dunning/new'
+      fullPath: '/o/$org/settings/dunning/new'
+      preLoaderRoute: typeof OOrgSettingsDunningNewRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/integrations/': {
+      id: '/o/$org/settings/integrations/'
+      path: '/integrations'
+      fullPath: '/o/$org/settings/integrations/'
+      preLoaderRoute: typeof OOrgSettingsIntegrationsIndexRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/integrations/$integrationId': {
+      id: '/o/$org/settings/integrations/$integrationId'
+      path: '/integrations/$integrationId'
+      fullPath: '/o/$org/settings/integrations/$integrationId'
+      preLoaderRoute: typeof OOrgSettingsIntegrationsIntegrationIdRouteRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/integrations/callback': {
+      id: '/o/$org/settings/integrations/callback'
+      path: '/integrations/callback'
+      fullPath: '/o/$org/settings/integrations/callback'
+      preLoaderRoute: typeof OOrgSettingsIntegrationsCallbackRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/integrations/new': {
+      id: '/o/$org/settings/integrations/new'
+      path: '/integrations/new'
+      fullPath: '/o/$org/settings/integrations/new'
+      preLoaderRoute: typeof OOrgSettingsIntegrationsNewRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/invoices/': {
+      id: '/o/$org/settings/invoices/'
+      path: '/'
+      fullPath: '/o/$org/settings/invoices/'
+      preLoaderRoute: typeof OOrgSettingsInvoicesIndexRouteImport
+      parentRoute: typeof OOrgSettingsInvoicesRouteRoute
+    }
+    '/o/$org/settings/invoices/pricing-units': {
+      id: '/o/$org/settings/invoices/pricing-units'
+      path: '/pricing-units'
+      fullPath: '/o/$org/settings/invoices/pricing-units'
+      preLoaderRoute: typeof OOrgSettingsInvoicesPricingUnitsRouteImport
+      parentRoute: typeof OOrgSettingsInvoicesRouteRoute
+    }
+    '/o/$org/settings/team/': {
+      id: '/o/$org/settings/team/'
+      path: '/'
+      fullPath: '/o/$org/settings/team/'
+      preLoaderRoute: typeof OOrgSettingsTeamIndexRouteImport
+      parentRoute: typeof OOrgSettingsTeamRouteRoute
+    }
+    '/o/$org/settings/team/invitations': {
+      id: '/o/$org/settings/team/invitations'
+      path: '/invitations'
+      fullPath: '/o/$org/settings/team/invitations'
+      preLoaderRoute: typeof OOrgSettingsTeamInvitationsRouteImport
+      parentRoute: typeof OOrgSettingsTeamRouteRoute
+    }
+    '/o/$org/settings/team/roles': {
+      id: '/o/$org/settings/team/roles'
+      path: '/roles'
+      fullPath: '/o/$org/settings/team/roles'
+      preLoaderRoute: typeof OOrgSettingsTeamRolesRouteImport
+      parentRoute: typeof OOrgSettingsTeamRouteRoute
+    }
+    '/o/$org/subscriptions/$subscriptionId/': {
+      id: '/o/$org/subscriptions/$subscriptionId/'
+      path: '/'
+      fullPath: '/o/$org/subscriptions/$subscriptionId/'
+      preLoaderRoute: typeof OOrgSubscriptionsSubscriptionIdIndexRouteImport
+      parentRoute: typeof OOrgSubscriptionsSubscriptionIdRouteRoute
+    }
+    '/o/$org/subscriptions/$subscriptionId/alerts': {
+      id: '/o/$org/subscriptions/$subscriptionId/alerts'
+      path: '/alerts'
+      fullPath: '/o/$org/subscriptions/$subscriptionId/alerts'
+      preLoaderRoute: typeof OOrgSubscriptionsSubscriptionIdAlertsRouteImport
+      parentRoute: typeof OOrgSubscriptionsSubscriptionIdRouteRoute
+    }
+    '/o/$org/subscriptions/$subscriptionId/entitlements': {
+      id: '/o/$org/subscriptions/$subscriptionId/entitlements'
+      path: '/entitlements'
+      fullPath: '/o/$org/subscriptions/$subscriptionId/entitlements'
+      preLoaderRoute: typeof OOrgSubscriptionsSubscriptionIdEntitlementsRouteImport
+      parentRoute: typeof OOrgSubscriptionsSubscriptionIdRouteRoute
+    }
+    '/o/$org/subscriptions/$subscriptionId/invoices': {
+      id: '/o/$org/subscriptions/$subscriptionId/invoices'
+      path: '/invoices'
+      fullPath: '/o/$org/subscriptions/$subscriptionId/invoices'
+      preLoaderRoute: typeof OOrgSubscriptionsSubscriptionIdInvoicesRouteImport
+      parentRoute: typeof OOrgSubscriptionsSubscriptionIdRouteRoute
+    }
+    '/o/$org/subscriptions/$subscriptionId/usage': {
+      id: '/o/$org/subscriptions/$subscriptionId/usage'
+      path: '/usage'
+      fullPath: '/o/$org/subscriptions/$subscriptionId/usage'
+      preLoaderRoute: typeof OOrgSubscriptionsSubscriptionIdUsageRouteImport
+      parentRoute: typeof OOrgSubscriptionsSubscriptionIdRouteRoute
+    }
+    '/o/$org/subscriptions/$subscriptionId_/change-plan': {
+      id: '/o/$org/subscriptions/$subscriptionId_/change-plan'
+      path: '/subscriptions/$subscriptionId/change-plan'
+      fullPath: '/o/$org/subscriptions/$subscriptionId/change-plan'
+      preLoaderRoute: typeof OOrgSubscriptionsSubscriptionIdChangePlanRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/subscriptions/$subscriptionId_/edit': {
+      id: '/o/$org/subscriptions/$subscriptionId_/edit'
+      path: '/subscriptions/$subscriptionId/edit'
+      fullPath: '/o/$org/subscriptions/$subscriptionId/edit'
+      preLoaderRoute: typeof OOrgSubscriptionsSubscriptionIdEditRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/customers/$customerId/wallets/': {
+      id: '/o/$org/customers/$customerId/wallets/'
+      path: '/wallets'
+      fullPath: '/o/$org/customers/$customerId/wallets/'
+      preLoaderRoute: typeof OOrgCustomersCustomerIdWalletsIndexRouteImport
+      parentRoute: typeof OOrgCustomersCustomerIdRouteRoute
+    }
+    '/o/$org/customers/$customerId/wallets/$walletId': {
+      id: '/o/$org/customers/$customerId/wallets/$walletId'
+      path: '/wallets/$walletId'
+      fullPath: '/o/$org/customers/$customerId/wallets/$walletId'
+      preLoaderRoute: typeof OOrgCustomersCustomerIdWalletsWalletIdRouteImport
+      parentRoute: typeof OOrgCustomersCustomerIdRouteRoute
+    }
+    '/o/$org/customers/$customerId_/wallets/new': {
+      id: '/o/$org/customers/$customerId_/wallets/new'
+      path: '/customers/$customerId/wallets/new'
+      fullPath: '/o/$org/customers/$customerId/wallets/new'
+      preLoaderRoute: typeof OOrgCustomersCustomerIdWalletsNewRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/products/rate-cards/$rateCardId/': {
+      id: '/o/$org/products/rate-cards/$rateCardId/'
+      path: '/'
+      fullPath: '/o/$org/products/rate-cards/$rateCardId/'
+      preLoaderRoute: typeof OOrgProductsRateCardsRateCardIdIndexRouteImport
+      parentRoute: typeof OOrgProductsRateCardsRateCardIdRouteRoute
+    }
+    '/o/$org/products/rate-cards/$rateCardId/activity': {
+      id: '/o/$org/products/rate-cards/$rateCardId/activity'
+      path: '/activity'
+      fullPath: '/o/$org/products/rate-cards/$rateCardId/activity'
+      preLoaderRoute: typeof OOrgProductsRateCardsRateCardIdActivityRouteImport
+      parentRoute: typeof OOrgProductsRateCardsRateCardIdRouteRoute
+    }
+    '/o/$org/products/rate-cards/$rateCardId_/edit': {
+      id: '/o/$org/products/rate-cards/$rateCardId_/edit'
+      path: '/products/rate-cards/$rateCardId/edit'
+      fullPath: '/o/$org/products/rate-cards/$rateCardId/edit'
+      preLoaderRoute: typeof OOrgProductsRateCardsRateCardIdEditRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/quotes/$quoteId_/versions/$versionId': {
+      id: '/o/$org/quotes/$quoteId_/versions/$versionId'
+      path: '/quotes/$quoteId/versions/$versionId'
+      fullPath: '/o/$org/quotes/$quoteId/versions/$versionId'
+      preLoaderRoute: typeof OOrgQuotesQuoteIdVersionsVersionIdRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/quotes/order-forms/$orderFormId_/sign': {
+      id: '/o/$org/quotes/order-forms/$orderFormId_/sign'
+      path: '/quotes/order-forms/$orderFormId/sign'
+      fullPath: '/o/$org/quotes/order-forms/$orderFormId/sign'
+      preLoaderRoute: typeof OOrgQuotesOrderFormsOrderFormIdSignRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/settings/billing-entities/$entityId/': {
+      id: '/o/$org/settings/billing-entities/$entityId/'
+      path: '/'
+      fullPath: '/o/$org/settings/billing-entities/$entityId/'
+      preLoaderRoute: typeof OOrgSettingsBillingEntitiesEntityIdIndexRouteImport
+      parentRoute: typeof OOrgSettingsBillingEntitiesEntityIdRouteRoute
+    }
+    '/o/$org/settings/billing-entities/$entityId/dunning': {
+      id: '/o/$org/settings/billing-entities/$entityId/dunning'
+      path: '/dunning'
+      fullPath: '/o/$org/settings/billing-entities/$entityId/dunning'
+      preLoaderRoute: typeof OOrgSettingsBillingEntitiesEntityIdDunningRouteImport
+      parentRoute: typeof OOrgSettingsBillingEntitiesEntityIdRouteRoute
+    }
+    '/o/$org/settings/billing-entities/$entityId/emails': {
+      id: '/o/$org/settings/billing-entities/$entityId/emails'
+      path: '/emails'
+      fullPath: '/o/$org/settings/billing-entities/$entityId/emails'
+      preLoaderRoute: typeof OOrgSettingsBillingEntitiesEntityIdEmailsRouteImport
+      parentRoute: typeof OOrgSettingsBillingEntitiesEntityIdRouteRoute
+    }
+    '/o/$org/settings/billing-entities/$entityId/invoicing': {
+      id: '/o/$org/settings/billing-entities/$entityId/invoicing'
+      path: '/invoicing'
+      fullPath: '/o/$org/settings/billing-entities/$entityId/invoicing'
+      preLoaderRoute: typeof OOrgSettingsBillingEntitiesEntityIdInvoicingRouteImport
+      parentRoute: typeof OOrgSettingsBillingEntitiesEntityIdRouteRoute
+    }
+    '/o/$org/settings/billing-entities/$entityId/sections': {
+      id: '/o/$org/settings/billing-entities/$entityId/sections'
+      path: '/sections'
+      fullPath: '/o/$org/settings/billing-entities/$entityId/sections'
+      preLoaderRoute: typeof OOrgSettingsBillingEntitiesEntityIdSectionsRouteImport
+      parentRoute: typeof OOrgSettingsBillingEntitiesEntityIdRouteRoute
+    }
+    '/o/$org/settings/billing-entities/$entityId/taxes': {
+      id: '/o/$org/settings/billing-entities/$entityId/taxes'
+      path: '/taxes'
+      fullPath: '/o/$org/settings/billing-entities/$entityId/taxes'
+      preLoaderRoute: typeof OOrgSettingsBillingEntitiesEntityIdTaxesRouteImport
+      parentRoute: typeof OOrgSettingsBillingEntitiesEntityIdRouteRoute
+    }
+    '/o/$org/settings/billing-entities/$entityId_/edit': {
+      id: '/o/$org/settings/billing-entities/$entityId_/edit'
+      path: '/billing-entities/$entityId/edit'
+      fullPath: '/o/$org/settings/billing-entities/$entityId/edit'
+      preLoaderRoute: typeof OOrgSettingsBillingEntitiesEntityIdEditRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/integrations/$integrationId/': {
+      id: '/o/$org/settings/integrations/$integrationId/'
+      path: '/'
+      fullPath: '/o/$org/settings/integrations/$integrationId/'
+      preLoaderRoute: typeof OOrgSettingsIntegrationsIntegrationIdIndexRouteImport
+      parentRoute: typeof OOrgSettingsIntegrationsIntegrationIdRouteRoute
+    }
+    '/o/$org/settings/integrations/$integrationId/items': {
+      id: '/o/$org/settings/integrations/$integrationId/items'
+      path: '/items'
+      fullPath: '/o/$org/settings/integrations/$integrationId/items'
+      preLoaderRoute: typeof OOrgSettingsIntegrationsIntegrationIdItemsRouteImport
+      parentRoute: typeof OOrgSettingsIntegrationsIntegrationIdRouteRoute
+    }
+    '/o/$org/settings/integrations/$integrationId/mappings': {
+      id: '/o/$org/settings/integrations/$integrationId/mappings'
+      path: '/mappings'
+      fullPath: '/o/$org/settings/integrations/$integrationId/mappings'
+      preLoaderRoute: typeof OOrgSettingsIntegrationsIntegrationIdMappingsRouteImport
+      parentRoute: typeof OOrgSettingsIntegrationsIntegrationIdRouteRoute
+    }
+    '/o/$org/customers/$customerId_/wallets/$walletId_/edit': {
+      id: '/o/$org/customers/$customerId_/wallets/$walletId_/edit'
+      path: '/customers/$customerId/wallets/$walletId/edit'
+      fullPath: '/o/$org/customers/$customerId/wallets/$walletId/edit'
+      preLoaderRoute: typeof OOrgCustomersCustomerIdWalletsWalletIdEditRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/customers/$customerId_/wallets/$walletId_/top-up': {
+      id: '/o/$org/customers/$customerId_/wallets/$walletId_/top-up'
+      path: '/customers/$customerId/wallets/$walletId/top-up'
+      fullPath: '/o/$org/customers/$customerId/wallets/$walletId/top-up'
+      preLoaderRoute: typeof OOrgCustomersCustomerIdWalletsWalletIdTopUpRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/quotes/$quoteId_/versions/$versionId_/edit': {
+      id: '/o/$org/quotes/$quoteId_/versions/$versionId_/edit'
+      path: '/quotes/$quoteId/versions/$versionId/edit'
+      fullPath: '/o/$org/quotes/$quoteId/versions/$versionId/edit'
+      preLoaderRoute: typeof OOrgQuotesQuoteIdVersionsVersionIdEditRouteImport
       parentRoute: typeof OOrgRouteRoute
     }
   }
@@ -644,13 +3509,299 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
   AuthRouteRouteChildren,
 )
 
+interface CustomerPortalTokenRouteRouteChildren {
+  CustomerPortalTokenInformationRoute: typeof CustomerPortalTokenInformationRoute
+  CustomerPortalTokenIndexRoute: typeof CustomerPortalTokenIndexRoute
+  CustomerPortalTokenUsageSubscriptionIdRoute: typeof CustomerPortalTokenUsageSubscriptionIdRoute
+  CustomerPortalTokenWalletsWalletIdRoute: typeof CustomerPortalTokenWalletsWalletIdRoute
+}
+
+const CustomerPortalTokenRouteRouteChildren: CustomerPortalTokenRouteRouteChildren =
+  {
+    CustomerPortalTokenInformationRoute: CustomerPortalTokenInformationRoute,
+    CustomerPortalTokenIndexRoute: CustomerPortalTokenIndexRoute,
+    CustomerPortalTokenUsageSubscriptionIdRoute:
+      CustomerPortalTokenUsageSubscriptionIdRoute,
+    CustomerPortalTokenWalletsWalletIdRoute:
+      CustomerPortalTokenWalletsWalletIdRoute,
+  }
+
+const CustomerPortalTokenRouteRouteWithChildren =
+  CustomerPortalTokenRouteRoute._addFileChildren(
+    CustomerPortalTokenRouteRouteChildren,
+  )
+
+interface OOrgAnalyticsRouteRouteChildren {
+  OOrgAnalyticsInvoicesRoute: typeof OOrgAnalyticsInvoicesRoute
+  OOrgAnalyticsMrrRoute: typeof OOrgAnalyticsMrrRoute
+  OOrgAnalyticsPrepaidCreditsRoute: typeof OOrgAnalyticsPrepaidCreditsRoute
+  OOrgAnalyticsRevenueRecognitionRoute: typeof OOrgAnalyticsRevenueRecognitionRoute
+  OOrgAnalyticsIndexRoute: typeof OOrgAnalyticsIndexRoute
+  OOrgAnalyticsUsageMetricCodeRoute: typeof OOrgAnalyticsUsageMetricCodeRoute
+  OOrgAnalyticsUsageIndexRoute: typeof OOrgAnalyticsUsageIndexRoute
+}
+
+const OOrgAnalyticsRouteRouteChildren: OOrgAnalyticsRouteRouteChildren = {
+  OOrgAnalyticsInvoicesRoute: OOrgAnalyticsInvoicesRoute,
+  OOrgAnalyticsMrrRoute: OOrgAnalyticsMrrRoute,
+  OOrgAnalyticsPrepaidCreditsRoute: OOrgAnalyticsPrepaidCreditsRoute,
+  OOrgAnalyticsRevenueRecognitionRoute: OOrgAnalyticsRevenueRecognitionRoute,
+  OOrgAnalyticsIndexRoute: OOrgAnalyticsIndexRoute,
+  OOrgAnalyticsUsageMetricCodeRoute: OOrgAnalyticsUsageMetricCodeRoute,
+  OOrgAnalyticsUsageIndexRoute: OOrgAnalyticsUsageIndexRoute,
+}
+
+const OOrgAnalyticsRouteRouteWithChildren =
+  OOrgAnalyticsRouteRoute._addFileChildren(OOrgAnalyticsRouteRouteChildren)
+
+interface OOrgDevelopersRouteRouteChildren {
+  OOrgDevelopersActivityLogsRoute: typeof OOrgDevelopersActivityLogsRoute
+  OOrgDevelopersApiKeysRoute: typeof OOrgDevelopersApiKeysRoute
+  OOrgDevelopersApiLogsRoute: typeof OOrgDevelopersApiLogsRoute
+  OOrgDevelopersEventsRoute: typeof OOrgDevelopersEventsRoute
+  OOrgDevelopersIndexRoute: typeof OOrgDevelopersIndexRoute
+  OOrgDevelopersWebhooksEndpointIdRoute: typeof OOrgDevelopersWebhooksEndpointIdRoute
+  OOrgDevelopersWebhooksIndexRoute: typeof OOrgDevelopersWebhooksIndexRoute
+}
+
+const OOrgDevelopersRouteRouteChildren: OOrgDevelopersRouteRouteChildren = {
+  OOrgDevelopersActivityLogsRoute: OOrgDevelopersActivityLogsRoute,
+  OOrgDevelopersApiKeysRoute: OOrgDevelopersApiKeysRoute,
+  OOrgDevelopersApiLogsRoute: OOrgDevelopersApiLogsRoute,
+  OOrgDevelopersEventsRoute: OOrgDevelopersEventsRoute,
+  OOrgDevelopersIndexRoute: OOrgDevelopersIndexRoute,
+  OOrgDevelopersWebhooksEndpointIdRoute: OOrgDevelopersWebhooksEndpointIdRoute,
+  OOrgDevelopersWebhooksIndexRoute: OOrgDevelopersWebhooksIndexRoute,
+}
+
+const OOrgDevelopersRouteRouteWithChildren =
+  OOrgDevelopersRouteRoute._addFileChildren(OOrgDevelopersRouteRouteChildren)
+
+interface OOrgSettingsInvoicesRouteRouteChildren {
+  OOrgSettingsInvoicesPricingUnitsRoute: typeof OOrgSettingsInvoicesPricingUnitsRoute
+  OOrgSettingsInvoicesIndexRoute: typeof OOrgSettingsInvoicesIndexRoute
+}
+
+const OOrgSettingsInvoicesRouteRouteChildren: OOrgSettingsInvoicesRouteRouteChildren =
+  {
+    OOrgSettingsInvoicesPricingUnitsRoute:
+      OOrgSettingsInvoicesPricingUnitsRoute,
+    OOrgSettingsInvoicesIndexRoute: OOrgSettingsInvoicesIndexRoute,
+  }
+
+const OOrgSettingsInvoicesRouteRouteWithChildren =
+  OOrgSettingsInvoicesRouteRoute._addFileChildren(
+    OOrgSettingsInvoicesRouteRouteChildren,
+  )
+
+interface OOrgSettingsTeamRouteRouteChildren {
+  OOrgSettingsTeamInvitationsRoute: typeof OOrgSettingsTeamInvitationsRoute
+  OOrgSettingsTeamRolesRoute: typeof OOrgSettingsTeamRolesRoute
+  OOrgSettingsTeamIndexRoute: typeof OOrgSettingsTeamIndexRoute
+}
+
+const OOrgSettingsTeamRouteRouteChildren: OOrgSettingsTeamRouteRouteChildren = {
+  OOrgSettingsTeamInvitationsRoute: OOrgSettingsTeamInvitationsRoute,
+  OOrgSettingsTeamRolesRoute: OOrgSettingsTeamRolesRoute,
+  OOrgSettingsTeamIndexRoute: OOrgSettingsTeamIndexRoute,
+}
+
+const OOrgSettingsTeamRouteRouteWithChildren =
+  OOrgSettingsTeamRouteRoute._addFileChildren(
+    OOrgSettingsTeamRouteRouteChildren,
+  )
+
+interface OOrgSettingsBillingEntitiesEntityIdRouteRouteChildren {
+  OOrgSettingsBillingEntitiesEntityIdDunningRoute: typeof OOrgSettingsBillingEntitiesEntityIdDunningRoute
+  OOrgSettingsBillingEntitiesEntityIdEmailsRoute: typeof OOrgSettingsBillingEntitiesEntityIdEmailsRoute
+  OOrgSettingsBillingEntitiesEntityIdInvoicingRoute: typeof OOrgSettingsBillingEntitiesEntityIdInvoicingRoute
+  OOrgSettingsBillingEntitiesEntityIdSectionsRoute: typeof OOrgSettingsBillingEntitiesEntityIdSectionsRoute
+  OOrgSettingsBillingEntitiesEntityIdTaxesRoute: typeof OOrgSettingsBillingEntitiesEntityIdTaxesRoute
+  OOrgSettingsBillingEntitiesEntityIdIndexRoute: typeof OOrgSettingsBillingEntitiesEntityIdIndexRoute
+}
+
+const OOrgSettingsBillingEntitiesEntityIdRouteRouteChildren: OOrgSettingsBillingEntitiesEntityIdRouteRouteChildren =
+  {
+    OOrgSettingsBillingEntitiesEntityIdDunningRoute:
+      OOrgSettingsBillingEntitiesEntityIdDunningRoute,
+    OOrgSettingsBillingEntitiesEntityIdEmailsRoute:
+      OOrgSettingsBillingEntitiesEntityIdEmailsRoute,
+    OOrgSettingsBillingEntitiesEntityIdInvoicingRoute:
+      OOrgSettingsBillingEntitiesEntityIdInvoicingRoute,
+    OOrgSettingsBillingEntitiesEntityIdSectionsRoute:
+      OOrgSettingsBillingEntitiesEntityIdSectionsRoute,
+    OOrgSettingsBillingEntitiesEntityIdTaxesRoute:
+      OOrgSettingsBillingEntitiesEntityIdTaxesRoute,
+    OOrgSettingsBillingEntitiesEntityIdIndexRoute:
+      OOrgSettingsBillingEntitiesEntityIdIndexRoute,
+  }
+
+const OOrgSettingsBillingEntitiesEntityIdRouteRouteWithChildren =
+  OOrgSettingsBillingEntitiesEntityIdRouteRoute._addFileChildren(
+    OOrgSettingsBillingEntitiesEntityIdRouteRouteChildren,
+  )
+
+interface OOrgSettingsIntegrationsIntegrationIdRouteRouteChildren {
+  OOrgSettingsIntegrationsIntegrationIdItemsRoute: typeof OOrgSettingsIntegrationsIntegrationIdItemsRoute
+  OOrgSettingsIntegrationsIntegrationIdMappingsRoute: typeof OOrgSettingsIntegrationsIntegrationIdMappingsRoute
+  OOrgSettingsIntegrationsIntegrationIdIndexRoute: typeof OOrgSettingsIntegrationsIntegrationIdIndexRoute
+}
+
+const OOrgSettingsIntegrationsIntegrationIdRouteRouteChildren: OOrgSettingsIntegrationsIntegrationIdRouteRouteChildren =
+  {
+    OOrgSettingsIntegrationsIntegrationIdItemsRoute:
+      OOrgSettingsIntegrationsIntegrationIdItemsRoute,
+    OOrgSettingsIntegrationsIntegrationIdMappingsRoute:
+      OOrgSettingsIntegrationsIntegrationIdMappingsRoute,
+    OOrgSettingsIntegrationsIntegrationIdIndexRoute:
+      OOrgSettingsIntegrationsIntegrationIdIndexRoute,
+  }
+
+const OOrgSettingsIntegrationsIntegrationIdRouteRouteWithChildren =
+  OOrgSettingsIntegrationsIntegrationIdRouteRoute._addFileChildren(
+    OOrgSettingsIntegrationsIntegrationIdRouteRouteChildren,
+  )
+
+interface OOrgSettingsRouteRouteChildren {
+  OOrgSettingsInvoicesRouteRoute: typeof OOrgSettingsInvoicesRouteRouteWithChildren
+  OOrgSettingsTeamRouteRoute: typeof OOrgSettingsTeamRouteRouteWithChildren
+  OOrgSettingsAttributionRoute: typeof OOrgSettingsAttributionRoute
+  OOrgSettingsOrganizationRoute: typeof OOrgSettingsOrganizationRoute
+  OOrgSettingsSecurityLogsRoute: typeof OOrgSettingsSecurityLogsRoute
+  OOrgSettingsTaxesRoute: typeof OOrgSettingsTaxesRoute
+  OOrgSettingsIndexRoute: typeof OOrgSettingsIndexRoute
+  OOrgSettingsBillingEntitiesEntityIdRouteRoute: typeof OOrgSettingsBillingEntitiesEntityIdRouteRouteWithChildren
+  OOrgSettingsIntegrationsIntegrationIdRouteRoute: typeof OOrgSettingsIntegrationsIntegrationIdRouteRouteWithChildren
+  OOrgSettingsAuthenticationConnectionIdRoute: typeof OOrgSettingsAuthenticationConnectionIdRoute
+  OOrgSettingsAuthenticationNewRoute: typeof OOrgSettingsAuthenticationNewRoute
+  OOrgSettingsBillingEntitiesNewRoute: typeof OOrgSettingsBillingEntitiesNewRoute
+  OOrgSettingsDunningCampaignIdRoute: typeof OOrgSettingsDunningCampaignIdRoute
+  OOrgSettingsDunningNewRoute: typeof OOrgSettingsDunningNewRoute
+  OOrgSettingsIntegrationsCallbackRoute: typeof OOrgSettingsIntegrationsCallbackRoute
+  OOrgSettingsIntegrationsNewRoute: typeof OOrgSettingsIntegrationsNewRoute
+  OOrgSettingsAuthenticationIndexRoute: typeof OOrgSettingsAuthenticationIndexRoute
+  OOrgSettingsBillingEntitiesIndexRoute: typeof OOrgSettingsBillingEntitiesIndexRoute
+  OOrgSettingsDunningIndexRoute: typeof OOrgSettingsDunningIndexRoute
+  OOrgSettingsIntegrationsIndexRoute: typeof OOrgSettingsIntegrationsIndexRoute
+  OOrgSettingsBillingEntitiesEntityIdEditRoute: typeof OOrgSettingsBillingEntitiesEntityIdEditRoute
+}
+
+const OOrgSettingsRouteRouteChildren: OOrgSettingsRouteRouteChildren = {
+  OOrgSettingsInvoicesRouteRoute: OOrgSettingsInvoicesRouteRouteWithChildren,
+  OOrgSettingsTeamRouteRoute: OOrgSettingsTeamRouteRouteWithChildren,
+  OOrgSettingsAttributionRoute: OOrgSettingsAttributionRoute,
+  OOrgSettingsOrganizationRoute: OOrgSettingsOrganizationRoute,
+  OOrgSettingsSecurityLogsRoute: OOrgSettingsSecurityLogsRoute,
+  OOrgSettingsTaxesRoute: OOrgSettingsTaxesRoute,
+  OOrgSettingsIndexRoute: OOrgSettingsIndexRoute,
+  OOrgSettingsBillingEntitiesEntityIdRouteRoute:
+    OOrgSettingsBillingEntitiesEntityIdRouteRouteWithChildren,
+  OOrgSettingsIntegrationsIntegrationIdRouteRoute:
+    OOrgSettingsIntegrationsIntegrationIdRouteRouteWithChildren,
+  OOrgSettingsAuthenticationConnectionIdRoute:
+    OOrgSettingsAuthenticationConnectionIdRoute,
+  OOrgSettingsAuthenticationNewRoute: OOrgSettingsAuthenticationNewRoute,
+  OOrgSettingsBillingEntitiesNewRoute: OOrgSettingsBillingEntitiesNewRoute,
+  OOrgSettingsDunningCampaignIdRoute: OOrgSettingsDunningCampaignIdRoute,
+  OOrgSettingsDunningNewRoute: OOrgSettingsDunningNewRoute,
+  OOrgSettingsIntegrationsCallbackRoute: OOrgSettingsIntegrationsCallbackRoute,
+  OOrgSettingsIntegrationsNewRoute: OOrgSettingsIntegrationsNewRoute,
+  OOrgSettingsAuthenticationIndexRoute: OOrgSettingsAuthenticationIndexRoute,
+  OOrgSettingsBillingEntitiesIndexRoute: OOrgSettingsBillingEntitiesIndexRoute,
+  OOrgSettingsDunningIndexRoute: OOrgSettingsDunningIndexRoute,
+  OOrgSettingsIntegrationsIndexRoute: OOrgSettingsIntegrationsIndexRoute,
+  OOrgSettingsBillingEntitiesEntityIdEditRoute:
+    OOrgSettingsBillingEntitiesEntityIdEditRoute,
+}
+
+const OOrgSettingsRouteRouteWithChildren =
+  OOrgSettingsRouteRoute._addFileChildren(OOrgSettingsRouteRouteChildren)
+
+interface OOrgBillableMetricsMetricIdRouteRouteChildren {
+  OOrgBillableMetricsMetricIdActivityRoute: typeof OOrgBillableMetricsMetricIdActivityRoute
+  OOrgBillableMetricsMetricIdIndexRoute: typeof OOrgBillableMetricsMetricIdIndexRoute
+}
+
+const OOrgBillableMetricsMetricIdRouteRouteChildren: OOrgBillableMetricsMetricIdRouteRouteChildren =
+  {
+    OOrgBillableMetricsMetricIdActivityRoute:
+      OOrgBillableMetricsMetricIdActivityRoute,
+    OOrgBillableMetricsMetricIdIndexRoute:
+      OOrgBillableMetricsMetricIdIndexRoute,
+  }
+
+const OOrgBillableMetricsMetricIdRouteRouteWithChildren =
+  OOrgBillableMetricsMetricIdRouteRoute._addFileChildren(
+    OOrgBillableMetricsMetricIdRouteRouteChildren,
+  )
+
+interface OOrgContractsExternalIdRouteRouteChildren {
+  OOrgContractsExternalIdRateCardsRoute: typeof OOrgContractsExternalIdRateCardsRoute
+  OOrgContractsExternalIdIndexRoute: typeof OOrgContractsExternalIdIndexRoute
+}
+
+const OOrgContractsExternalIdRouteRouteChildren: OOrgContractsExternalIdRouteRouteChildren =
+  {
+    OOrgContractsExternalIdRateCardsRoute:
+      OOrgContractsExternalIdRateCardsRoute,
+    OOrgContractsExternalIdIndexRoute: OOrgContractsExternalIdIndexRoute,
+  }
+
+const OOrgContractsExternalIdRouteRouteWithChildren =
+  OOrgContractsExternalIdRouteRoute._addFileChildren(
+    OOrgContractsExternalIdRouteRouteChildren,
+  )
+
+interface OOrgCouponsCouponIdRouteRouteChildren {
+  OOrgCouponsCouponIdActivityRoute: typeof OOrgCouponsCouponIdActivityRoute
+  OOrgCouponsCouponIdCustomersRoute: typeof OOrgCouponsCouponIdCustomersRoute
+  OOrgCouponsCouponIdIndexRoute: typeof OOrgCouponsCouponIdIndexRoute
+}
+
+const OOrgCouponsCouponIdRouteRouteChildren: OOrgCouponsCouponIdRouteRouteChildren =
+  {
+    OOrgCouponsCouponIdActivityRoute: OOrgCouponsCouponIdActivityRoute,
+    OOrgCouponsCouponIdCustomersRoute: OOrgCouponsCouponIdCustomersRoute,
+    OOrgCouponsCouponIdIndexRoute: OOrgCouponsCouponIdIndexRoute,
+  }
+
+const OOrgCouponsCouponIdRouteRouteWithChildren =
+  OOrgCouponsCouponIdRouteRoute._addFileChildren(
+    OOrgCouponsCouponIdRouteRouteChildren,
+  )
+
 interface OOrgCustomersCustomerIdRouteRouteChildren {
+  OOrgCustomersCustomerIdContractsRoute: typeof OOrgCustomersCustomerIdContractsRoute
+  OOrgCustomersCustomerIdCreditNotesRoute: typeof OOrgCustomersCustomerIdCreditNotesRoute
+  OOrgCustomersCustomerIdInvoicesRoute: typeof OOrgCustomersCustomerIdInvoicesRoute
+  OOrgCustomersCustomerIdPaymentsRoute: typeof OOrgCustomersCustomerIdPaymentsRoute
+  OOrgCustomersCustomerIdQuotesRoute: typeof OOrgCustomersCustomerIdQuotesRoute
+  OOrgCustomersCustomerIdSettingsRoute: typeof OOrgCustomersCustomerIdSettingsRoute
+  OOrgCustomersCustomerIdSubscriptionsRoute: typeof OOrgCustomersCustomerIdSubscriptionsRoute
+  OOrgCustomersCustomerIdUsageRoute: typeof OOrgCustomersCustomerIdUsageRoute
   OOrgCustomersCustomerIdIndexRoute: typeof OOrgCustomersCustomerIdIndexRoute
+  OOrgCustomersCustomerIdWalletsWalletIdRoute: typeof OOrgCustomersCustomerIdWalletsWalletIdRoute
+  OOrgCustomersCustomerIdWalletsIndexRoute: typeof OOrgCustomersCustomerIdWalletsIndexRoute
 }
 
 const OOrgCustomersCustomerIdRouteRouteChildren: OOrgCustomersCustomerIdRouteRouteChildren =
   {
+    OOrgCustomersCustomerIdContractsRoute:
+      OOrgCustomersCustomerIdContractsRoute,
+    OOrgCustomersCustomerIdCreditNotesRoute:
+      OOrgCustomersCustomerIdCreditNotesRoute,
+    OOrgCustomersCustomerIdInvoicesRoute: OOrgCustomersCustomerIdInvoicesRoute,
+    OOrgCustomersCustomerIdPaymentsRoute: OOrgCustomersCustomerIdPaymentsRoute,
+    OOrgCustomersCustomerIdQuotesRoute: OOrgCustomersCustomerIdQuotesRoute,
+    OOrgCustomersCustomerIdSettingsRoute: OOrgCustomersCustomerIdSettingsRoute,
+    OOrgCustomersCustomerIdSubscriptionsRoute:
+      OOrgCustomersCustomerIdSubscriptionsRoute,
+    OOrgCustomersCustomerIdUsageRoute: OOrgCustomersCustomerIdUsageRoute,
     OOrgCustomersCustomerIdIndexRoute: OOrgCustomersCustomerIdIndexRoute,
+    OOrgCustomersCustomerIdWalletsWalletIdRoute:
+      OOrgCustomersCustomerIdWalletsWalletIdRoute,
+    OOrgCustomersCustomerIdWalletsIndexRoute:
+      OOrgCustomersCustomerIdWalletsIndexRoute,
   }
 
 const OOrgCustomersCustomerIdRouteRouteWithChildren =
@@ -658,51 +3809,300 @@ const OOrgCustomersCustomerIdRouteRouteWithChildren =
     OOrgCustomersCustomerIdRouteRouteChildren,
   )
 
+interface OOrgFeaturesFeatureIdRouteRouteChildren {
+  OOrgFeaturesFeatureIdActivityRoute: typeof OOrgFeaturesFeatureIdActivityRoute
+  OOrgFeaturesFeatureIdIndexRoute: typeof OOrgFeaturesFeatureIdIndexRoute
+}
+
+const OOrgFeaturesFeatureIdRouteRouteChildren: OOrgFeaturesFeatureIdRouteRouteChildren =
+  {
+    OOrgFeaturesFeatureIdActivityRoute: OOrgFeaturesFeatureIdActivityRoute,
+    OOrgFeaturesFeatureIdIndexRoute: OOrgFeaturesFeatureIdIndexRoute,
+  }
+
+const OOrgFeaturesFeatureIdRouteRouteWithChildren =
+  OOrgFeaturesFeatureIdRouteRoute._addFileChildren(
+    OOrgFeaturesFeatureIdRouteRouteChildren,
+  )
+
+interface OOrgInvoicesInvoiceIdRouteRouteChildren {
+  OOrgInvoicesInvoiceIdCreditNotesRoute: typeof OOrgInvoicesInvoiceIdCreditNotesRoute
+  OOrgInvoicesInvoiceIdPaymentsRoute: typeof OOrgInvoicesInvoiceIdPaymentsRoute
+  OOrgInvoicesInvoiceIdIndexRoute: typeof OOrgInvoicesInvoiceIdIndexRoute
+}
+
+const OOrgInvoicesInvoiceIdRouteRouteChildren: OOrgInvoicesInvoiceIdRouteRouteChildren =
+  {
+    OOrgInvoicesInvoiceIdCreditNotesRoute:
+      OOrgInvoicesInvoiceIdCreditNotesRoute,
+    OOrgInvoicesInvoiceIdPaymentsRoute: OOrgInvoicesInvoiceIdPaymentsRoute,
+    OOrgInvoicesInvoiceIdIndexRoute: OOrgInvoicesInvoiceIdIndexRoute,
+  }
+
+const OOrgInvoicesInvoiceIdRouteRouteWithChildren =
+  OOrgInvoicesInvoiceIdRouteRoute._addFileChildren(
+    OOrgInvoicesInvoiceIdRouteRouteChildren,
+  )
+
+interface OOrgPlansPlanIdRouteRouteChildren {
+  OOrgPlansPlanIdActivityRoute: typeof OOrgPlansPlanIdActivityRoute
+  OOrgPlansPlanIdOverridesRoute: typeof OOrgPlansPlanIdOverridesRoute
+  OOrgPlansPlanIdRateCardsRoute: typeof OOrgPlansPlanIdRateCardsRoute
+  OOrgPlansPlanIdSubscriptionsRoute: typeof OOrgPlansPlanIdSubscriptionsRoute
+  OOrgPlansPlanIdIndexRoute: typeof OOrgPlansPlanIdIndexRoute
+}
+
+const OOrgPlansPlanIdRouteRouteChildren: OOrgPlansPlanIdRouteRouteChildren = {
+  OOrgPlansPlanIdActivityRoute: OOrgPlansPlanIdActivityRoute,
+  OOrgPlansPlanIdOverridesRoute: OOrgPlansPlanIdOverridesRoute,
+  OOrgPlansPlanIdRateCardsRoute: OOrgPlansPlanIdRateCardsRoute,
+  OOrgPlansPlanIdSubscriptionsRoute: OOrgPlansPlanIdSubscriptionsRoute,
+  OOrgPlansPlanIdIndexRoute: OOrgPlansPlanIdIndexRoute,
+}
+
+const OOrgPlansPlanIdRouteRouteWithChildren =
+  OOrgPlansPlanIdRouteRoute._addFileChildren(OOrgPlansPlanIdRouteRouteChildren)
+
+interface OOrgProductsProductIdRouteRouteChildren {
+  OOrgProductsProductIdActivityRoute: typeof OOrgProductsProductIdActivityRoute
+  OOrgProductsProductIdRateCardsRoute: typeof OOrgProductsProductIdRateCardsRoute
+  OOrgProductsProductIdIndexRoute: typeof OOrgProductsProductIdIndexRoute
+}
+
+const OOrgProductsProductIdRouteRouteChildren: OOrgProductsProductIdRouteRouteChildren =
+  {
+    OOrgProductsProductIdActivityRoute: OOrgProductsProductIdActivityRoute,
+    OOrgProductsProductIdRateCardsRoute: OOrgProductsProductIdRateCardsRoute,
+    OOrgProductsProductIdIndexRoute: OOrgProductsProductIdIndexRoute,
+  }
+
+const OOrgProductsProductIdRouteRouteWithChildren =
+  OOrgProductsProductIdRouteRoute._addFileChildren(
+    OOrgProductsProductIdRouteRouteChildren,
+  )
+
+interface OOrgQuotesQuoteIdRouteRouteChildren {
+  OOrgQuotesQuoteIdActivityRoute: typeof OOrgQuotesQuoteIdActivityRoute
+  OOrgQuotesQuoteIdOrderFormsRoute: typeof OOrgQuotesQuoteIdOrderFormsRoute
+  OOrgQuotesQuoteIdOrdersRoute: typeof OOrgQuotesQuoteIdOrdersRoute
+  OOrgQuotesQuoteIdIndexRoute: typeof OOrgQuotesQuoteIdIndexRoute
+}
+
+const OOrgQuotesQuoteIdRouteRouteChildren: OOrgQuotesQuoteIdRouteRouteChildren =
+  {
+    OOrgQuotesQuoteIdActivityRoute: OOrgQuotesQuoteIdActivityRoute,
+    OOrgQuotesQuoteIdOrderFormsRoute: OOrgQuotesQuoteIdOrderFormsRoute,
+    OOrgQuotesQuoteIdOrdersRoute: OOrgQuotesQuoteIdOrdersRoute,
+    OOrgQuotesQuoteIdIndexRoute: OOrgQuotesQuoteIdIndexRoute,
+  }
+
+const OOrgQuotesQuoteIdRouteRouteWithChildren =
+  OOrgQuotesQuoteIdRouteRoute._addFileChildren(
+    OOrgQuotesQuoteIdRouteRouteChildren,
+  )
+
+interface OOrgSubscriptionsSubscriptionIdRouteRouteChildren {
+  OOrgSubscriptionsSubscriptionIdAlertsRoute: typeof OOrgSubscriptionsSubscriptionIdAlertsRoute
+  OOrgSubscriptionsSubscriptionIdEntitlementsRoute: typeof OOrgSubscriptionsSubscriptionIdEntitlementsRoute
+  OOrgSubscriptionsSubscriptionIdInvoicesRoute: typeof OOrgSubscriptionsSubscriptionIdInvoicesRoute
+  OOrgSubscriptionsSubscriptionIdUsageRoute: typeof OOrgSubscriptionsSubscriptionIdUsageRoute
+  OOrgSubscriptionsSubscriptionIdIndexRoute: typeof OOrgSubscriptionsSubscriptionIdIndexRoute
+}
+
+const OOrgSubscriptionsSubscriptionIdRouteRouteChildren: OOrgSubscriptionsSubscriptionIdRouteRouteChildren =
+  {
+    OOrgSubscriptionsSubscriptionIdAlertsRoute:
+      OOrgSubscriptionsSubscriptionIdAlertsRoute,
+    OOrgSubscriptionsSubscriptionIdEntitlementsRoute:
+      OOrgSubscriptionsSubscriptionIdEntitlementsRoute,
+    OOrgSubscriptionsSubscriptionIdInvoicesRoute:
+      OOrgSubscriptionsSubscriptionIdInvoicesRoute,
+    OOrgSubscriptionsSubscriptionIdUsageRoute:
+      OOrgSubscriptionsSubscriptionIdUsageRoute,
+    OOrgSubscriptionsSubscriptionIdIndexRoute:
+      OOrgSubscriptionsSubscriptionIdIndexRoute,
+  }
+
+const OOrgSubscriptionsSubscriptionIdRouteRouteWithChildren =
+  OOrgSubscriptionsSubscriptionIdRouteRoute._addFileChildren(
+    OOrgSubscriptionsSubscriptionIdRouteRouteChildren,
+  )
+
+interface OOrgProductsRateCardsRateCardIdRouteRouteChildren {
+  OOrgProductsRateCardsRateCardIdActivityRoute: typeof OOrgProductsRateCardsRateCardIdActivityRoute
+  OOrgProductsRateCardsRateCardIdIndexRoute: typeof OOrgProductsRateCardsRateCardIdIndexRoute
+}
+
+const OOrgProductsRateCardsRateCardIdRouteRouteChildren: OOrgProductsRateCardsRateCardIdRouteRouteChildren =
+  {
+    OOrgProductsRateCardsRateCardIdActivityRoute:
+      OOrgProductsRateCardsRateCardIdActivityRoute,
+    OOrgProductsRateCardsRateCardIdIndexRoute:
+      OOrgProductsRateCardsRateCardIdIndexRoute,
+  }
+
+const OOrgProductsRateCardsRateCardIdRouteRouteWithChildren =
+  OOrgProductsRateCardsRateCardIdRouteRoute._addFileChildren(
+    OOrgProductsRateCardsRateCardIdRouteRouteChildren,
+  )
+
 interface OOrgRouteRouteChildren {
+  OOrgAnalyticsRouteRoute: typeof OOrgAnalyticsRouteRouteWithChildren
+  OOrgDevelopersRouteRoute: typeof OOrgDevelopersRouteRouteWithChildren
+  OOrgSettingsRouteRoute: typeof OOrgSettingsRouteRouteWithChildren
   OOrgIndexRoute: typeof OOrgIndexRoute
+  OOrgBillableMetricsMetricIdRouteRoute: typeof OOrgBillableMetricsMetricIdRouteRouteWithChildren
+  OOrgContractsExternalIdRouteRoute: typeof OOrgContractsExternalIdRouteRouteWithChildren
+  OOrgCouponsCouponIdRouteRoute: typeof OOrgCouponsCouponIdRouteRouteWithChildren
   OOrgCustomersCustomerIdRouteRoute: typeof OOrgCustomersCustomerIdRouteRouteWithChildren
+  OOrgFeaturesFeatureIdRouteRoute: typeof OOrgFeaturesFeatureIdRouteRouteWithChildren
+  OOrgInvoicesInvoiceIdRouteRoute: typeof OOrgInvoicesInvoiceIdRouteRouteWithChildren
+  OOrgPlansPlanIdRouteRoute: typeof OOrgPlansPlanIdRouteRouteWithChildren
+  OOrgProductsProductIdRouteRoute: typeof OOrgProductsProductIdRouteRouteWithChildren
+  OOrgQuotesQuoteIdRouteRoute: typeof OOrgQuotesQuoteIdRouteRouteWithChildren
+  OOrgSubscriptionsSubscriptionIdRouteRoute: typeof OOrgSubscriptionsSubscriptionIdRouteRouteWithChildren
+  OOrgAddOnsAddOnIdRoute: typeof OOrgAddOnsAddOnIdRoute
+  OOrgAddOnsNewRoute: typeof OOrgAddOnsNewRoute
+  OOrgBillableMetricsNewRoute: typeof OOrgBillableMetricsNewRoute
+  OOrgContractsNewRoute: typeof OOrgContractsNewRoute
+  OOrgCouponsNewRoute: typeof OOrgCouponsNewRoute
+  OOrgCreditNotesCreditNoteIdRoute: typeof OOrgCreditNotesCreditNoteIdRoute
+  OOrgCreditNotesNewRoute: typeof OOrgCreditNotesNewRoute
   OOrgCustomersNewRoute: typeof OOrgCustomersNewRoute
+  OOrgFeaturesNewRoute: typeof OOrgFeaturesNewRoute
+  OOrgInvoicesNewRoute: typeof OOrgInvoicesNewRoute
+  OOrgPaymentsPaymentIdRoute: typeof OOrgPaymentsPaymentIdRoute
+  OOrgPaymentsNewRoute: typeof OOrgPaymentsNewRoute
+  OOrgPlansNewRoute: typeof OOrgPlansNewRoute
+  OOrgProductsCategoriesRoute: typeof OOrgProductsCategoriesRoute
+  OOrgQuotesNewRoute: typeof OOrgQuotesNewRoute
+  OOrgSubscriptionsNewRoute: typeof OOrgSubscriptionsNewRoute
   OOrgAddOnsIndexRoute: typeof OOrgAddOnsIndexRoute
-  OOrgAnalyticsIndexRoute: typeof OOrgAnalyticsIndexRoute
   OOrgBillableMetricsIndexRoute: typeof OOrgBillableMetricsIndexRoute
   OOrgContractsIndexRoute: typeof OOrgContractsIndexRoute
   OOrgCouponsIndexRoute: typeof OOrgCouponsIndexRoute
   OOrgCreditNotesIndexRoute: typeof OOrgCreditNotesIndexRoute
   OOrgCustomersIndexRoute: typeof OOrgCustomersIndexRoute
-  OOrgDevelopersIndexRoute: typeof OOrgDevelopersIndexRoute
   OOrgFeaturesIndexRoute: typeof OOrgFeaturesIndexRoute
   OOrgInvoicesIndexRoute: typeof OOrgInvoicesIndexRoute
   OOrgPaymentsIndexRoute: typeof OOrgPaymentsIndexRoute
   OOrgPlansIndexRoute: typeof OOrgPlansIndexRoute
   OOrgProductsIndexRoute: typeof OOrgProductsIndexRoute
   OOrgQuotesIndexRoute: typeof OOrgQuotesIndexRoute
-  OOrgSettingsIndexRoute: typeof OOrgSettingsIndexRoute
   OOrgSubscriptionsIndexRoute: typeof OOrgSubscriptionsIndexRoute
+  OOrgProductsRateCardsRateCardIdRouteRoute: typeof OOrgProductsRateCardsRateCardIdRouteRouteWithChildren
+  OOrgAddOnsAddOnIdEditRoute: typeof OOrgAddOnsAddOnIdEditRoute
+  OOrgBillableMetricsMetricIdEditRoute: typeof OOrgBillableMetricsMetricIdEditRoute
+  OOrgContractsExternalIdEditRoute: typeof OOrgContractsExternalIdEditRoute
+  OOrgCouponsCouponIdEditRoute: typeof OOrgCouponsCouponIdEditRoute
   OOrgCustomersCustomerIdEditRoute: typeof OOrgCustomersCustomerIdEditRoute
+  OOrgCustomersCustomerIdRequestPaymentRoute: typeof OOrgCustomersCustomerIdRequestPaymentRoute
+  OOrgFeaturesFeatureIdEditRoute: typeof OOrgFeaturesFeatureIdEditRoute
+  OOrgInvoicesInvoiceIdRegenerateRoute: typeof OOrgInvoicesInvoiceIdRegenerateRoute
+  OOrgInvoicesInvoiceIdVoidRoute: typeof OOrgInvoicesInvoiceIdVoidRoute
+  OOrgPlansPlanIdEditRoute: typeof OOrgPlansPlanIdEditRoute
+  OOrgProductsRateCardsNewRoute: typeof OOrgProductsRateCardsNewRoute
+  OOrgQuotesOrderFormsOrderFormIdRoute: typeof OOrgQuotesOrderFormsOrderFormIdRoute
+  OOrgQuotesOrdersOrderIdRoute: typeof OOrgQuotesOrdersOrderIdRoute
+  OOrgSubscriptionsSubscriptionIdChangePlanRoute: typeof OOrgSubscriptionsSubscriptionIdChangePlanRoute
+  OOrgSubscriptionsSubscriptionIdEditRoute: typeof OOrgSubscriptionsSubscriptionIdEditRoute
+  OOrgProductsRateCardsIndexRoute: typeof OOrgProductsRateCardsIndexRoute
+  OOrgQuotesOrderFormsIndexRoute: typeof OOrgQuotesOrderFormsIndexRoute
+  OOrgQuotesOrdersIndexRoute: typeof OOrgQuotesOrdersIndexRoute
+  OOrgCustomersCustomerIdWalletsNewRoute: typeof OOrgCustomersCustomerIdWalletsNewRoute
+  OOrgProductsRateCardsRateCardIdEditRoute: typeof OOrgProductsRateCardsRateCardIdEditRoute
+  OOrgQuotesQuoteIdVersionsVersionIdRoute: typeof OOrgQuotesQuoteIdVersionsVersionIdRoute
+  OOrgQuotesOrderFormsOrderFormIdSignRoute: typeof OOrgQuotesOrderFormsOrderFormIdSignRoute
+  OOrgCustomersCustomerIdWalletsWalletIdEditRoute: typeof OOrgCustomersCustomerIdWalletsWalletIdEditRoute
+  OOrgCustomersCustomerIdWalletsWalletIdTopUpRoute: typeof OOrgCustomersCustomerIdWalletsWalletIdTopUpRoute
+  OOrgQuotesQuoteIdVersionsVersionIdEditRoute: typeof OOrgQuotesQuoteIdVersionsVersionIdEditRoute
 }
 
 const OOrgRouteRouteChildren: OOrgRouteRouteChildren = {
+  OOrgAnalyticsRouteRoute: OOrgAnalyticsRouteRouteWithChildren,
+  OOrgDevelopersRouteRoute: OOrgDevelopersRouteRouteWithChildren,
+  OOrgSettingsRouteRoute: OOrgSettingsRouteRouteWithChildren,
   OOrgIndexRoute: OOrgIndexRoute,
+  OOrgBillableMetricsMetricIdRouteRoute:
+    OOrgBillableMetricsMetricIdRouteRouteWithChildren,
+  OOrgContractsExternalIdRouteRoute:
+    OOrgContractsExternalIdRouteRouteWithChildren,
+  OOrgCouponsCouponIdRouteRoute: OOrgCouponsCouponIdRouteRouteWithChildren,
   OOrgCustomersCustomerIdRouteRoute:
     OOrgCustomersCustomerIdRouteRouteWithChildren,
+  OOrgFeaturesFeatureIdRouteRoute: OOrgFeaturesFeatureIdRouteRouteWithChildren,
+  OOrgInvoicesInvoiceIdRouteRoute: OOrgInvoicesInvoiceIdRouteRouteWithChildren,
+  OOrgPlansPlanIdRouteRoute: OOrgPlansPlanIdRouteRouteWithChildren,
+  OOrgProductsProductIdRouteRoute: OOrgProductsProductIdRouteRouteWithChildren,
+  OOrgQuotesQuoteIdRouteRoute: OOrgQuotesQuoteIdRouteRouteWithChildren,
+  OOrgSubscriptionsSubscriptionIdRouteRoute:
+    OOrgSubscriptionsSubscriptionIdRouteRouteWithChildren,
+  OOrgAddOnsAddOnIdRoute: OOrgAddOnsAddOnIdRoute,
+  OOrgAddOnsNewRoute: OOrgAddOnsNewRoute,
+  OOrgBillableMetricsNewRoute: OOrgBillableMetricsNewRoute,
+  OOrgContractsNewRoute: OOrgContractsNewRoute,
+  OOrgCouponsNewRoute: OOrgCouponsNewRoute,
+  OOrgCreditNotesCreditNoteIdRoute: OOrgCreditNotesCreditNoteIdRoute,
+  OOrgCreditNotesNewRoute: OOrgCreditNotesNewRoute,
   OOrgCustomersNewRoute: OOrgCustomersNewRoute,
+  OOrgFeaturesNewRoute: OOrgFeaturesNewRoute,
+  OOrgInvoicesNewRoute: OOrgInvoicesNewRoute,
+  OOrgPaymentsPaymentIdRoute: OOrgPaymentsPaymentIdRoute,
+  OOrgPaymentsNewRoute: OOrgPaymentsNewRoute,
+  OOrgPlansNewRoute: OOrgPlansNewRoute,
+  OOrgProductsCategoriesRoute: OOrgProductsCategoriesRoute,
+  OOrgQuotesNewRoute: OOrgQuotesNewRoute,
+  OOrgSubscriptionsNewRoute: OOrgSubscriptionsNewRoute,
   OOrgAddOnsIndexRoute: OOrgAddOnsIndexRoute,
-  OOrgAnalyticsIndexRoute: OOrgAnalyticsIndexRoute,
   OOrgBillableMetricsIndexRoute: OOrgBillableMetricsIndexRoute,
   OOrgContractsIndexRoute: OOrgContractsIndexRoute,
   OOrgCouponsIndexRoute: OOrgCouponsIndexRoute,
   OOrgCreditNotesIndexRoute: OOrgCreditNotesIndexRoute,
   OOrgCustomersIndexRoute: OOrgCustomersIndexRoute,
-  OOrgDevelopersIndexRoute: OOrgDevelopersIndexRoute,
   OOrgFeaturesIndexRoute: OOrgFeaturesIndexRoute,
   OOrgInvoicesIndexRoute: OOrgInvoicesIndexRoute,
   OOrgPaymentsIndexRoute: OOrgPaymentsIndexRoute,
   OOrgPlansIndexRoute: OOrgPlansIndexRoute,
   OOrgProductsIndexRoute: OOrgProductsIndexRoute,
   OOrgQuotesIndexRoute: OOrgQuotesIndexRoute,
-  OOrgSettingsIndexRoute: OOrgSettingsIndexRoute,
   OOrgSubscriptionsIndexRoute: OOrgSubscriptionsIndexRoute,
+  OOrgProductsRateCardsRateCardIdRouteRoute:
+    OOrgProductsRateCardsRateCardIdRouteRouteWithChildren,
+  OOrgAddOnsAddOnIdEditRoute: OOrgAddOnsAddOnIdEditRoute,
+  OOrgBillableMetricsMetricIdEditRoute: OOrgBillableMetricsMetricIdEditRoute,
+  OOrgContractsExternalIdEditRoute: OOrgContractsExternalIdEditRoute,
+  OOrgCouponsCouponIdEditRoute: OOrgCouponsCouponIdEditRoute,
   OOrgCustomersCustomerIdEditRoute: OOrgCustomersCustomerIdEditRoute,
+  OOrgCustomersCustomerIdRequestPaymentRoute:
+    OOrgCustomersCustomerIdRequestPaymentRoute,
+  OOrgFeaturesFeatureIdEditRoute: OOrgFeaturesFeatureIdEditRoute,
+  OOrgInvoicesInvoiceIdRegenerateRoute: OOrgInvoicesInvoiceIdRegenerateRoute,
+  OOrgInvoicesInvoiceIdVoidRoute: OOrgInvoicesInvoiceIdVoidRoute,
+  OOrgPlansPlanIdEditRoute: OOrgPlansPlanIdEditRoute,
+  OOrgProductsRateCardsNewRoute: OOrgProductsRateCardsNewRoute,
+  OOrgQuotesOrderFormsOrderFormIdRoute: OOrgQuotesOrderFormsOrderFormIdRoute,
+  OOrgQuotesOrdersOrderIdRoute: OOrgQuotesOrdersOrderIdRoute,
+  OOrgSubscriptionsSubscriptionIdChangePlanRoute:
+    OOrgSubscriptionsSubscriptionIdChangePlanRoute,
+  OOrgSubscriptionsSubscriptionIdEditRoute:
+    OOrgSubscriptionsSubscriptionIdEditRoute,
+  OOrgProductsRateCardsIndexRoute: OOrgProductsRateCardsIndexRoute,
+  OOrgQuotesOrderFormsIndexRoute: OOrgQuotesOrderFormsIndexRoute,
+  OOrgQuotesOrdersIndexRoute: OOrgQuotesOrdersIndexRoute,
+  OOrgCustomersCustomerIdWalletsNewRoute:
+    OOrgCustomersCustomerIdWalletsNewRoute,
+  OOrgProductsRateCardsRateCardIdEditRoute:
+    OOrgProductsRateCardsRateCardIdEditRoute,
+  OOrgQuotesQuoteIdVersionsVersionIdRoute:
+    OOrgQuotesQuoteIdVersionsVersionIdRoute,
+  OOrgQuotesOrderFormsOrderFormIdSignRoute:
+    OOrgQuotesOrderFormsOrderFormIdSignRoute,
+  OOrgCustomersCustomerIdWalletsWalletIdEditRoute:
+    OOrgCustomersCustomerIdWalletsWalletIdEditRoute,
+  OOrgCustomersCustomerIdWalletsWalletIdTopUpRoute:
+    OOrgCustomersCustomerIdWalletsWalletIdTopUpRoute,
+  OOrgQuotesQuoteIdVersionsVersionIdEditRoute:
+    OOrgQuotesQuoteIdVersionsVersionIdEditRoute,
 }
 
 const OOrgRouteRouteWithChildren = OOrgRouteRoute._addFileChildren(
@@ -712,9 +4112,13 @@ const OOrgRouteRouteWithChildren = OOrgRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
+  CustomerPortalTokenRouteRoute: CustomerPortalTokenRouteRouteWithChildren,
   OOrgRouteRoute: OOrgRouteRouteWithChildren,
+  ApiSearchRoute: ApiSearchRoute,
+  DocsIndexRoute: DocsIndexRoute,
   ApiConnectSplatRoute: ApiConnectSplatRoute,
   AuthProviderCallbackRoute: AuthProviderCallbackRoute,
+  DocsLangSplatRoute: DocsLangSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
