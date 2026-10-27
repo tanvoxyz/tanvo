@@ -76,7 +76,7 @@ Rules that follow from this:
 | Encryption at rest | AES-256-GCM envelope encryption for secrets (provider credentials, tokens) | Keys from configuration or a KMS |
 | Observability | **OpenTelemetry** (traces, metrics, logs) over OTLP, `log/slog` bridged to OTel logs; optional Prometheus endpoint | Standard `OTEL_*` configuration; other backends (Sentry, …) through the OTel Collector (§15) |
 | Command line and settings | **Cobra** + **koanf** | Flags, `TANVO_*` environment variables, `tanvo.toml` |
-| Web UI | React + Vite + TanStack Router/Query + connect-es (`apps/web`, later phase) | Uses the same Connect contracts |
+| Web UI | TanStack Start (Router, Query, Form, Table) + Base UI + Tailwind CSS v4 + connect-query; Fumadocs for `/docs` (`apps/web`, see [Web console](web.md)) | Uses the same Connect contracts; runs on Node or Cloudflare Workers |
 
 Engineering tooling — Nx, mise, buf, golangci-lint, CI — is described in [Development](development.md).
 
@@ -94,7 +94,7 @@ tanvo/
 │
 ├── apps/
 │   ├── server/                   # [Go] cmd/tanvo: wiring, configuration, roles, Connect services, REST, provider webhooks
-│   └── web/                      # [TS] Admin UI and customer portal (later phase)
+│   └── web/                      # [TS] Admin console, customer portal and documentation
 │
 ├── libs/
 │   ├── proto/                    # [Go + TS] Contracts (Apache-2.0): *.proto, buf config, generated code

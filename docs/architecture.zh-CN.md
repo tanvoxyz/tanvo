@@ -76,7 +76,7 @@ Tanvo 派生自 lago-api 与 lago-expression，两者都以 **GNU AGPL-3.0** 发
 | 静态加密 | 对机密（提供者凭据、令牌）使用 AES-256-GCM 信封加密 | 密钥来自配置或 KMS |
 | 可观测性 | **OpenTelemetry**（trace、metrics、logs），经 OTLP 导出，`log/slog` 桥接到 OTel logs；可选 Prometheus 端点 | 标准 `OTEL_*` 配置；其他后端（Sentry 等）经由 OTel Collector 接入（§15） |
 | 命令行与设置 | **Cobra** + **koanf** | 命令行参数、`TANVO_*` 环境变量、`tanvo.toml` |
-| Web UI | React + Vite + TanStack Router/Query + connect-es（`apps/web`，后期阶段） | 使用同一套 Connect 契约 |
+| Web UI | TanStack Start（Router、Query、Form、Table）+ Base UI + Tailwind CSS v4 + connect-query；`/docs` 使用 Fumadocs（`apps/web`，见 [Web 控制台](web.zh-CN.md)） | 使用同一套 Connect 契约；运行于 Node 或 Cloudflare Workers |
 
 工程工具（Nx、mise、buf、golangci-lint、CI）见[开发指南](development.zh-CN.md)。
 
@@ -94,7 +94,7 @@ tanvo/
 │
 ├── apps/
 │   ├── server/                   # [Go] cmd/tanvo：装配、配置、角色、Connect 服务、REST、提供方 webhook
-│   └── web/                      # [TS] 管理界面与客户门户（后期阶段）
+│   └── web/                      # [TS] 管理控制台、客户门户与文档
 │
 ├── libs/
 │   ├── proto/                    # [Go + TS] 契约（Apache-2.0）：*.proto、buf 配置、生成代码
