@@ -55,6 +55,10 @@ export function Combobox({
           id={id}
           aria-label={ariaLabel}
           placeholder={placeholder}
+          // Enter picks the highlighted item; it never submits the form around the combobox.
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.preventDefault();
+          }}
           className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-fg-subtle"
         />
         {loading && <Spinner size={14} className="text-fg-subtle" />}
