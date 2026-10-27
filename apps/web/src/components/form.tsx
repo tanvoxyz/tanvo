@@ -4,11 +4,15 @@
 import { createFormHook, createFormHookContexts } from "@tanstack/react-form";
 import { Button, type ButtonProps } from "@tanvo/ui/button";
 import { Checkbox, RadioGroup, type RadioOption, Switch } from "@tanvo/ui/checkbox";
+import { Combobox, type ComboboxItem } from "@tanvo/ui/combobox";
 import { Field } from "@tanvo/ui/field";
+import { type MessageKey, useI18n, useT } from "@tanvo/ui/i18n";
 import { Input, type InputProps, Textarea } from "@tanvo/ui/input";
 import { type Option, Select } from "@tanvo/ui/select";
-import type { ReactNode } from "react";
+import { toast } from "@tanvo/ui/toast";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { fieldViolations } from "~/lib/errors.ts";
+import { errorMessage } from "~/lib/query.ts";
 
 export const { fieldContext, formContext, useFieldContext, useFormContext } = createFormHookContexts();
 
@@ -20,10 +24,91 @@ type Labelled = {
   className?: string;
 };
 
-function errorsOf(meta: { errors: unknown[]; isTouched: boolean; errorMap: Record<string, unknown> }): unknown[] {
-  // Server errors show at once; the others after the field was touched.
-  if (meta.errorMap.onServer || meta.errorMap.onSubmit) return meta.errors;
-  return meta.isTouched ? meta.errors : [];
+type ServerErrorsValue = {
+  errors: Record<string, string>;
+  clear: (name: string) => void;
+  /** Records a field as shown; returns the function forgetting it. */
+  register: (name: string) => () => void;
+};
+
+const ServerErrorsContext = createContext<ServerErrorsValue>({ errors: {}, clear: () => {}, register: () => () => {} });
+
+// The errors a field shows: the client's after it was touched or a submit,
+// and the server's until its value changes.
+function useErrors(field: {
+  name: string;
+  state: { value: unknown; meta: { errors: unknown[]; isTouched: boolean; errorMap: Record<string, unknown> } };
+}): unknown[] {
+  const server = useContext(ServerErrorsContext);
+  const { register } = server;
+  useEffect(() => register(field.name), [register, field.name]);
+  const value = field.state.value;
+  const first = useRef(value);
+  useEffect(() => {
+    if (value !== first.current) {
+      first.current = value;
+      server.clear(field.name);
+    }
+  }, [value, field.name, server]);
+  const meta = field.state.meta;
+  const client = meta.errorMap.onSubmit || meta.isTouched ? meta.errors : [];
+  const own = server.errors[field.name];
+  return own ? [...client, own] : client;
+}
+
+/**
+ * The errors the API returned for a form's fields. capture(err) shows the
+ * field violations of err on the fields that rename maps them to (the API's
+ * snake_case path, without the request's message name, in camelCase by
+ * default), and the rest in a toast. Wrap the form in <ServerErrors value={…value}>.
+ */
+export function useServerErrors(rename?: (path: string) => string | undefined) {
+  const t = useT();
+  const { messages } = useI18n();
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const clear = useCallback(
+    (name: string) =>
+      setErrors((e) => {
+        if (!(name in e)) return e;
+        const { [name]: _, ...rest } = e;
+        return rest;
+      }),
+    [],
+  );
+  const shown = useRef(new Map<string, number>());
+  const register = useCallback((name: string) => {
+    shown.current.set(name, (shown.current.get(name) ?? 0) + 1);
+    return () => {
+      const n = (shown.current.get(name) ?? 1) - 1;
+      if (n > 0) shown.current.set(name, n);
+      else shown.current.delete(name);
+    };
+  }, []);
+  const value = useMemo(() => ({ errors, clear, register }), [errors, clear, register]);
+  const capture = useCallback(
+    (err: unknown) => {
+      const fields: Record<string, string> = {};
+      let unmapped = false;
+      for (const v of fieldViolations(err)) {
+        const path = v.field.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
+        const name = rename ? rename(path) : path.split(".").slice(1).join(".") || path;
+        // The reason is a code the strings translate; the description is the API's English.
+        const key = `errors.${v.reason.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase())}` as MessageKey;
+        const message = key in messages ? t(key) : v.description || v.reason;
+        if (name && shown.current.has(name)) fields[name] ??= message;
+        else unmapped = true;
+      }
+      setErrors(fields);
+      if (unmapped || Object.keys(fields).length === 0) toast(errorMessage(err), { type: "error" });
+    },
+    [rename, t, messages],
+  );
+  return { errors, capture, clear, value };
+}
+
+/** Provides the server errors of useServerErrors to the fields under it. */
+export function ServerErrors({ value, children }: { value: ServerErrorsValue; children: ReactNode }) {
+  return <ServerErrorsContext.Provider value={value}>{children}</ServerErrorsContext.Provider>;
 }
 
 function TextField({
@@ -42,7 +127,7 @@ function TextField({
       optional={optional}
       aside={aside}
       className={className}
-      error={errorsOf(field.state.meta)}
+      error={useErrors(field)}
       name={field.name}
     >
       <Input
@@ -63,7 +148,7 @@ function TextareaField({ label, description, optional, className, rows }: Labell
       description={description}
       optional={optional}
       className={className}
-      error={errorsOf(field.state.meta)}
+      error={useErrors(field)}
       name={field.name}
     >
       <Textarea
@@ -92,13 +177,45 @@ function SelectField<V extends string>({
       description={description}
       optional={optional}
       className={className}
-      error={errorsOf(field.state.meta)}
+      error={useErrors(field)}
       name={field.name}
     >
       <Select
         options={options}
         value={field.state.value || null}
         onValueChange={(v) => field.handleChange(v)}
+        placeholder={placeholder}
+        disabled={disabled}
+      />
+    </Field>
+  );
+}
+
+function ComboboxField({
+  label,
+  description,
+  optional,
+  className,
+  items,
+  placeholder,
+  disabled,
+}: Labelled & { items: readonly ComboboxItem[]; placeholder?: string; disabled?: boolean }) {
+  const field = useFieldContext<string>();
+  const value = field.state.value;
+  const selected = value ? (items.find((i) => i.value === value) ?? { value, label: value }) : null;
+  return (
+    <Field
+      label={label}
+      description={description}
+      optional={optional}
+      className={className}
+      error={useErrors(field)}
+      name={field.name}
+    >
+      <Combobox
+        items={items}
+        value={selected}
+        onValueChange={(i) => field.handleChange(i?.value ?? "")}
         placeholder={placeholder}
         disabled={disabled}
       />
@@ -115,13 +232,7 @@ function RadioField<V extends string>({
 }: Labelled & { options: readonly RadioOption<V>[]; cards?: boolean }) {
   const field = useFieldContext<V>();
   return (
-    <Field
-      label={label}
-      description={description}
-      className={className}
-      error={errorsOf(field.state.meta)}
-      name={field.name}
-    >
+    <Field label={label} description={description} className={className} error={useErrors(field)} name={field.name}>
       <RadioGroup
         options={options}
         value={field.state.value}
@@ -175,25 +286,6 @@ function SubmitButton({ children, variant = "primary", ...props }: Omit<ButtonPr
 export const { useAppForm, withForm } = createFormHook({
   fieldContext,
   formContext,
-  fieldComponents: { TextField, TextareaField, SelectField, RadioField, SwitchField, CheckboxField },
+  fieldComponents: { TextField, TextareaField, SelectField, ComboboxField, RadioField, SwitchField, CheckboxField },
   formComponents: { SubmitButton },
 });
-
-/**
- * The field errors of an API error, keyed by the form's field names; map
- * renames the API's field paths. Returned from an onSubmitAsync validator,
- * they show on their fields.
- */
-export function serverFieldErrors(
-  err: unknown,
-  map: Record<string, string> = {},
-): { fields: Record<string, string> } | undefined {
-  const violations = fieldViolations(err);
-  if (violations.length === 0) return undefined;
-  const fields: Record<string, string> = {};
-  for (const v of violations) {
-    const name = map[v.field] ?? v.field.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
-    fields[name] ??= v.description || v.reason;
-  }
-  return { fields };
-}

@@ -27,6 +27,8 @@ import { Route as OOrgContractsIndexRouteImport } from './routes/o/$org/contract
 import { Route as OOrgCouponsIndexRouteImport } from './routes/o/$org/coupons/index'
 import { Route as OOrgCreditNotesIndexRouteImport } from './routes/o/$org/credit-notes/index'
 import { Route as OOrgCustomersIndexRouteImport } from './routes/o/$org/customers/index'
+import { Route as OOrgCustomersCustomerIdRouteRouteImport } from './routes/o/$org/customers/$customerId/route'
+import { Route as OOrgCustomersNewRouteImport } from './routes/o/$org/customers/new'
 import { Route as OOrgDevelopersIndexRouteImport } from './routes/o/$org/developers/index'
 import { Route as OOrgFeaturesIndexRouteImport } from './routes/o/$org/features/index'
 import { Route as OOrgInvoicesIndexRouteImport } from './routes/o/$org/invoices/index'
@@ -36,6 +38,8 @@ import { Route as OOrgProductsIndexRouteImport } from './routes/o/$org/products/
 import { Route as OOrgQuotesIndexRouteImport } from './routes/o/$org/quotes/index'
 import { Route as OOrgSettingsIndexRouteImport } from './routes/o/$org/settings/index'
 import { Route as OOrgSubscriptionsIndexRouteImport } from './routes/o/$org/subscriptions/index'
+import { Route as OOrgCustomersCustomerIdIndexRouteImport } from './routes/o/$org/customers/$customerId/index'
+import { Route as OOrgCustomersCustomerIdEditRouteImport } from './routes/o/$org/customers/$customerId_.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -127,6 +131,17 @@ const OOrgCustomersIndexRoute = OOrgCustomersIndexRouteImport.update({
   path: '/customers/',
   getParentRoute: () => OOrgRouteRoute,
 } as any)
+const OOrgCustomersCustomerIdRouteRoute =
+  OOrgCustomersCustomerIdRouteRouteImport.update({
+    id: '/customers/$customerId',
+    path: '/customers/$customerId',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
+const OOrgCustomersNewRoute = OOrgCustomersNewRouteImport.update({
+  id: '/customers/new',
+  path: '/customers/new',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
 const OOrgDevelopersIndexRoute = OOrgDevelopersIndexRouteImport.update({
   id: '/developers/',
   path: '/developers/',
@@ -172,6 +187,18 @@ const OOrgSubscriptionsIndexRoute = OOrgSubscriptionsIndexRouteImport.update({
   path: '/subscriptions/',
   getParentRoute: () => OOrgRouteRoute,
 } as any)
+const OOrgCustomersCustomerIdIndexRoute =
+  OOrgCustomersCustomerIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => OOrgCustomersCustomerIdRouteRoute,
+  } as any)
+const OOrgCustomersCustomerIdEditRoute =
+  OOrgCustomersCustomerIdEditRouteImport.update({
+    id: '/customers/$customerId_/edit',
+    path: '/customers/$customerId/edit',
+    getParentRoute: () => OOrgRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -184,6 +211,8 @@ export interface FileRoutesByFullPath {
   '/api/connect/$': typeof ApiConnectSplatRoute
   '/auth/$provider/callback': typeof AuthProviderCallbackRoute
   '/o/$org/': typeof OOrgIndexRoute
+  '/o/$org/customers/$customerId': typeof OOrgCustomersCustomerIdRouteRouteWithChildren
+  '/o/$org/customers/new': typeof OOrgCustomersNewRoute
   '/o/$org/add-ons/': typeof OOrgAddOnsIndexRoute
   '/o/$org/analytics/': typeof OOrgAnalyticsIndexRoute
   '/o/$org/billable-metrics/': typeof OOrgBillableMetricsIndexRoute
@@ -200,6 +229,8 @@ export interface FileRoutesByFullPath {
   '/o/$org/quotes/': typeof OOrgQuotesIndexRoute
   '/o/$org/settings/': typeof OOrgSettingsIndexRoute
   '/o/$org/subscriptions/': typeof OOrgSubscriptionsIndexRoute
+  '/o/$org/customers/$customerId/edit': typeof OOrgCustomersCustomerIdEditRoute
+  '/o/$org/customers/$customerId/': typeof OOrgCustomersCustomerIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -211,6 +242,7 @@ export interface FileRoutesByTo {
   '/api/connect/$': typeof ApiConnectSplatRoute
   '/auth/$provider/callback': typeof AuthProviderCallbackRoute
   '/o/$org': typeof OOrgIndexRoute
+  '/o/$org/customers/new': typeof OOrgCustomersNewRoute
   '/o/$org/add-ons': typeof OOrgAddOnsIndexRoute
   '/o/$org/analytics': typeof OOrgAnalyticsIndexRoute
   '/o/$org/billable-metrics': typeof OOrgBillableMetricsIndexRoute
@@ -227,6 +259,8 @@ export interface FileRoutesByTo {
   '/o/$org/quotes': typeof OOrgQuotesIndexRoute
   '/o/$org/settings': typeof OOrgSettingsIndexRoute
   '/o/$org/subscriptions': typeof OOrgSubscriptionsIndexRoute
+  '/o/$org/customers/$customerId/edit': typeof OOrgCustomersCustomerIdEditRoute
+  '/o/$org/customers/$customerId': typeof OOrgCustomersCustomerIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -241,6 +275,8 @@ export interface FileRoutesById {
   '/api/connect/$': typeof ApiConnectSplatRoute
   '/auth/$provider/callback': typeof AuthProviderCallbackRoute
   '/o/$org/': typeof OOrgIndexRoute
+  '/o/$org/customers/$customerId': typeof OOrgCustomersCustomerIdRouteRouteWithChildren
+  '/o/$org/customers/new': typeof OOrgCustomersNewRoute
   '/o/$org/add-ons/': typeof OOrgAddOnsIndexRoute
   '/o/$org/analytics/': typeof OOrgAnalyticsIndexRoute
   '/o/$org/billable-metrics/': typeof OOrgBillableMetricsIndexRoute
@@ -257,6 +293,8 @@ export interface FileRoutesById {
   '/o/$org/quotes/': typeof OOrgQuotesIndexRoute
   '/o/$org/settings/': typeof OOrgSettingsIndexRoute
   '/o/$org/subscriptions/': typeof OOrgSubscriptionsIndexRoute
+  '/o/$org/customers/$customerId_/edit': typeof OOrgCustomersCustomerIdEditRoute
+  '/o/$org/customers/$customerId/': typeof OOrgCustomersCustomerIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -271,6 +309,8 @@ export interface FileRouteTypes {
     | '/api/connect/$'
     | '/auth/$provider/callback'
     | '/o/$org/'
+    | '/o/$org/customers/$customerId'
+    | '/o/$org/customers/new'
     | '/o/$org/add-ons/'
     | '/o/$org/analytics/'
     | '/o/$org/billable-metrics/'
@@ -287,6 +327,8 @@ export interface FileRouteTypes {
     | '/o/$org/quotes/'
     | '/o/$org/settings/'
     | '/o/$org/subscriptions/'
+    | '/o/$org/customers/$customerId/edit'
+    | '/o/$org/customers/$customerId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -298,6 +340,7 @@ export interface FileRouteTypes {
     | '/api/connect/$'
     | '/auth/$provider/callback'
     | '/o/$org'
+    | '/o/$org/customers/new'
     | '/o/$org/add-ons'
     | '/o/$org/analytics'
     | '/o/$org/billable-metrics'
@@ -314,6 +357,8 @@ export interface FileRouteTypes {
     | '/o/$org/quotes'
     | '/o/$org/settings'
     | '/o/$org/subscriptions'
+    | '/o/$org/customers/$customerId/edit'
+    | '/o/$org/customers/$customerId'
   id:
     | '__root__'
     | '/'
@@ -327,6 +372,8 @@ export interface FileRouteTypes {
     | '/api/connect/$'
     | '/auth/$provider/callback'
     | '/o/$org/'
+    | '/o/$org/customers/$customerId'
+    | '/o/$org/customers/new'
     | '/o/$org/add-ons/'
     | '/o/$org/analytics/'
     | '/o/$org/billable-metrics/'
@@ -343,6 +390,8 @@ export interface FileRouteTypes {
     | '/o/$org/quotes/'
     | '/o/$org/settings/'
     | '/o/$org/subscriptions/'
+    | '/o/$org/customers/$customerId_/edit'
+    | '/o/$org/customers/$customerId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -481,6 +530,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OOrgCustomersIndexRouteImport
       parentRoute: typeof OOrgRouteRoute
     }
+    '/o/$org/customers/$customerId': {
+      id: '/o/$org/customers/$customerId'
+      path: '/customers/$customerId'
+      fullPath: '/o/$org/customers/$customerId'
+      preLoaderRoute: typeof OOrgCustomersCustomerIdRouteRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/customers/new': {
+      id: '/o/$org/customers/new'
+      path: '/customers/new'
+      fullPath: '/o/$org/customers/new'
+      preLoaderRoute: typeof OOrgCustomersNewRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
     '/o/$org/developers/': {
       id: '/o/$org/developers/'
       path: '/developers'
@@ -544,6 +607,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OOrgSubscriptionsIndexRouteImport
       parentRoute: typeof OOrgRouteRoute
     }
+    '/o/$org/customers/$customerId/': {
+      id: '/o/$org/customers/$customerId/'
+      path: '/'
+      fullPath: '/o/$org/customers/$customerId/'
+      preLoaderRoute: typeof OOrgCustomersCustomerIdIndexRouteImport
+      parentRoute: typeof OOrgCustomersCustomerIdRouteRoute
+    }
+    '/o/$org/customers/$customerId_/edit': {
+      id: '/o/$org/customers/$customerId_/edit'
+      path: '/customers/$customerId/edit'
+      fullPath: '/o/$org/customers/$customerId/edit'
+      preLoaderRoute: typeof OOrgCustomersCustomerIdEditRouteImport
+      parentRoute: typeof OOrgRouteRoute
+    }
   }
 }
 
@@ -567,8 +644,24 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
   AuthRouteRouteChildren,
 )
 
+interface OOrgCustomersCustomerIdRouteRouteChildren {
+  OOrgCustomersCustomerIdIndexRoute: typeof OOrgCustomersCustomerIdIndexRoute
+}
+
+const OOrgCustomersCustomerIdRouteRouteChildren: OOrgCustomersCustomerIdRouteRouteChildren =
+  {
+    OOrgCustomersCustomerIdIndexRoute: OOrgCustomersCustomerIdIndexRoute,
+  }
+
+const OOrgCustomersCustomerIdRouteRouteWithChildren =
+  OOrgCustomersCustomerIdRouteRoute._addFileChildren(
+    OOrgCustomersCustomerIdRouteRouteChildren,
+  )
+
 interface OOrgRouteRouteChildren {
   OOrgIndexRoute: typeof OOrgIndexRoute
+  OOrgCustomersCustomerIdRouteRoute: typeof OOrgCustomersCustomerIdRouteRouteWithChildren
+  OOrgCustomersNewRoute: typeof OOrgCustomersNewRoute
   OOrgAddOnsIndexRoute: typeof OOrgAddOnsIndexRoute
   OOrgAnalyticsIndexRoute: typeof OOrgAnalyticsIndexRoute
   OOrgBillableMetricsIndexRoute: typeof OOrgBillableMetricsIndexRoute
@@ -585,10 +678,14 @@ interface OOrgRouteRouteChildren {
   OOrgQuotesIndexRoute: typeof OOrgQuotesIndexRoute
   OOrgSettingsIndexRoute: typeof OOrgSettingsIndexRoute
   OOrgSubscriptionsIndexRoute: typeof OOrgSubscriptionsIndexRoute
+  OOrgCustomersCustomerIdEditRoute: typeof OOrgCustomersCustomerIdEditRoute
 }
 
 const OOrgRouteRouteChildren: OOrgRouteRouteChildren = {
   OOrgIndexRoute: OOrgIndexRoute,
+  OOrgCustomersCustomerIdRouteRoute:
+    OOrgCustomersCustomerIdRouteRouteWithChildren,
+  OOrgCustomersNewRoute: OOrgCustomersNewRoute,
   OOrgAddOnsIndexRoute: OOrgAddOnsIndexRoute,
   OOrgAnalyticsIndexRoute: OOrgAnalyticsIndexRoute,
   OOrgBillableMetricsIndexRoute: OOrgBillableMetricsIndexRoute,
@@ -605,6 +702,7 @@ const OOrgRouteRouteChildren: OOrgRouteRouteChildren = {
   OOrgQuotesIndexRoute: OOrgQuotesIndexRoute,
   OOrgSettingsIndexRoute: OOrgSettingsIndexRoute,
   OOrgSubscriptionsIndexRoute: OOrgSubscriptionsIndexRoute,
+  OOrgCustomersCustomerIdEditRoute: OOrgCustomersCustomerIdEditRoute,
 }
 
 const OOrgRouteRouteWithChildren = OOrgRouteRoute._addFileChildren(
