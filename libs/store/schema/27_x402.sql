@@ -113,6 +113,10 @@ CREATE UNIQUE INDEX x402_settlements_wallet_transaction_key ON x402_settlements 
   WHERE wallet_transaction_id IS NOT NULL;
 CREATE INDEX x402_settlements_invoice_idx ON x402_settlements (organization_id, invoice_id) WHERE invoice_id IS NOT NULL;
 CREATE INDEX x402_settlements_pending_reconcile_after_idx ON x402_settlements (organization_id, reconcile_after) WHERE status = 'pending';
+-- The clock's scan for organizations with settlements to reconcile.
+CREATE INDEX x402_settlements_reconcile_due_idx ON x402_settlements (reconcile_after) WHERE status = 'pending';
+CREATE INDEX x402_settlements_ungranted_idx ON x402_settlements (organization_id, updated_at)
+  WHERE kind = 'credit_purchase' AND status = 'settled' AND wallet_transaction_id IS NULL;
 
 ALTER TABLE x402_settlements ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON x402_settlements

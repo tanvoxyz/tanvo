@@ -500,6 +500,7 @@ POST /v1/events, /v1/events:batch
 | `TANVO_GOCARDLESS_CLIENT_ID` | | 商户通过 OAuth 连接的 GoCardless 合作伙伴应用的客户端 ID；未设置时无法连接 GoCardless |
 | `TANVO_GOCARDLESS_CLIENT_SECRET` | | 该应用的客户端密钥 |
 | `TANVO_GOCARDLESS_SANDBOX` | `false` | 通过 GoCardless 沙箱连接商户 |
+| `TANVO_X402_RPC_URLS` | | JSON 对象，把 CAIP-2 网络映射到 worker 读取 x402 结算所用的 JSON-RPC 端点；未列出的网络使用其公共端点 |
 | `TANVO_XERO_CLIENT_ID` | | 商户通过 OAuth 连接其组织的 Xero 应用的客户端 ID；未设置时无法连接 Xero |
 | `TANVO_XERO_CLIENT_SECRET` | | 其客户端密钥 |
 | `TANVO_HUBSPOT_CLIENT_ID` | | 商户通过 OAuth 连接其门户的 HubSpot 应用的客户端 ID；未设置时无法连接 HubSpot |

@@ -313,17 +313,17 @@ func TestEVMReaderSettled(t *testing.T) {
 		w.want(evmWant{final: true})
 	})
 
-	t.Run("read a day later", func(t *testing.T) { // :382-401
+	t.Run("read a day later", func(t *testing.T) { // :392-410
 		w := newEVMWorld(t)
 		w.safeBlock = w.logBlock + 43_200
 		w.want(evmWant{settled: true, final: true, identifier: evmTx})
 		calls := w.rpc.callsOf("eth_getLogs")
-		if len(calls) != 1 {
-			t.Errorf("got %d eth_getLogs, want 1", len(calls))
+		if len(calls) != 3 {
+			t.Errorf("got %d eth_getLogs, want 3", len(calls))
 		}
 		for _, c := range calls {
 			q := c.Params[0].(map[string]any)
-			if rubyHex(q["toBlock"].(string)).Int64()-rubyHex(q["fromBlock"].(string)).Int64() >= 1_000 {
+			if rubyHex(q["toBlock"].(string)).Int64()-rubyHex(q["fromBlock"].(string)).Int64() >= 200 {
 				t.Errorf("got a chunk of %v..%v", q["fromBlock"], q["toBlock"])
 			}
 		}

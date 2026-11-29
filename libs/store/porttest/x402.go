@@ -5,12 +5,14 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
+	"slices"
 	"testing"
 	"time"
 
 	"github.com/google/go-cmp/cmp"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
+	"github.com/tanvoxyz/tanvo/libs/core/organization"
 	"github.com/tanvoxyz/tanvo/libs/core/payment"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/core/wallet"
@@ -288,6 +290,66 @@ func testX402(t *testing.T, h Harness) {
 			wantErr(t, "GetLiveByDigest() failed", err, core.ErrNotFound)
 			_, err = r.X402Settlements.GetLiveByDigest(ctx, org, foreign.PaymentDigest)
 			wantErr(t, "GetLiveByDigest() of another organization", err, core.ErrNotFound)
+			got, err = r.X402Settlements.GetByTransactionHash(ctx, org, keyed.Network, *keyed.TransactionHash)
+			noErr(t, "GetByTransactionHash()", err)
+			equal(t, "GetByTransactionHash()", got, keyed, x402Cmp)
+			_, err = r.X402Settlements.GetByTransactionHash(ctx, org, x402.NetworkBase, *keyed.TransactionHash)
+			wantErr(t, "GetByTransactionHash() on another network", err, core.ErrNotFound)
+			_, err = r.X402Settlements.GetByTransactionHash(ctx, org, foreign.Network, *foreign.TransactionHash)
+			wantErr(t, "GetByTransactionHash() of another organization", err, core.ErrNotFound)
+			return nil
+		})
+	})
+
+	// source: spec/models/x402/settlement_spec.rb:67-89
+	t.Run("grant retries and reconciliation work", func(t *testing.T) {
+		t.Parallel()
+		e := newEnv(t, h)
+		a, b := e.twoOrgs()
+		org := a.OrganizationID
+		conn := x402FixtureConnection(e, org, "cdp")
+		other := x402FixtureConnection(e, b.OrganizationID, "cdp")
+		aged := func(s *x402.Settlement, ago time.Duration) *x402.Settlement {
+			s.CreatedAt, s.UpdatedAt = at(-ago), at(-ago)
+			return s
+		}
+		due := aged(x402FixtureSettlement(e, conn, 11), 4*time.Minute)
+		recorded := aged(x402FixtureSettlement(e, conn, 12), 3*time.Minute)
+		recorded.SettledBy = x402.SettledByMerchant
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			noErr(t, "Create() connection", r.X402Connections.Create(ctx, conn))
+			noErr(t, "Create() other connection", r.X402Connections.Create(ctx, other))
+			for _, s := range []*x402.Settlement{
+				due, recorded,
+				aged(x402FixtureSettlement(e, conn, 13), time.Minute),
+				aged(x402Pending(x402FixtureSettlement(e, conn, 14), at(time.Hour)), 3*time.Minute),
+				aged(x402Failed(x402FixtureSettlement(e, conn, 15)), 3*time.Minute),
+				aged(x402Pending(x402FixtureSettlement(e, other, 16), at(5*time.Minute)), 3*time.Minute),
+			} {
+				noErr(t, "Create()", r.X402Settlements.Create(ctx, s))
+			}
+			got, err := r.X402Settlements.ListGrantRetryDue(ctx, org, now.Add(-x402.GrantRetryDelay))
+			noErr(t, "ListGrantRetryDue()", err)
+			equal(t, "ListGrantRetryDue()", got, []*x402.Settlement{due, recorded}, x402Cmp)
+			got, err = r.X402Settlements.ListGrantRetryDue(ctx, b.OrganizationID, now)
+			noErr(t, "ListGrantRetryDue() other organization", err)
+			equal(t, "ListGrantRetryDue() other organization", len(got), 0)
+
+			for _, tc := range []struct {
+				at   time.Time
+				want []core.OrganizationID
+			}{
+				{at(-3 * time.Minute), nil},
+				{now, []core.OrganizationID{org}},
+				{at(10 * time.Minute), sortedOrgs(org, b.OrganizationID)},
+			} {
+				orgs, err := r.Organizations.WithWork(ctx, organization.WorkX402Reconciliation, tc.at)
+				noErr(t, "WithWork()", err)
+				orgs = slices.DeleteFunc(orgs, func(o core.OrganizationID) bool { return o != org && o != b.OrganizationID })
+				if !slices.Equal(orgs, tc.want) {
+					t.Errorf("WithWork(x402_reconciliation, %v) got = %v, want = %v", tc.at, orgs, tc.want)
+				}
+			}
 			return nil
 		})
 	})
@@ -475,4 +537,10 @@ func testX402(t *testing.T, h Harness) {
 			}
 		})
 	}
+}
+
+// sortedOrgs returns orgs in ascending order, as the clock scans list them.
+func sortedOrgs(orgs ...core.OrganizationID) []core.OrganizationID {
+	slices.SortFunc(orgs, func(a, b core.OrganizationID) int { return a.Compare(b) })
+	return orgs
 }

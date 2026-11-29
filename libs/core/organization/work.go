@@ -99,6 +99,11 @@ const (
 	// the provider while it waits for the customer's action, last changed
 	// within payment.AbandonedRange of the instant (their cancellation).
 	WorkAbandonedPayments Work = "abandoned_payments"
+	// WorkX402Reconciliation: pending x402 settlements whose
+	// reconciliation time has come, and settled credit purchases not
+	// granted for x402.GrantRetryDelay, at the instant (their
+	// reconciliation).
+	WorkX402Reconciliation Work = "x402_reconciliation"
 )
 
 // ScanDayMargin is how far past the instant a scan of local dates looks:
@@ -119,6 +124,7 @@ func WorkValues() []Work {
 		WorkExpiringOrderForms, WorkDailyUsages, WorkDunningCustomers, WorkEventsToValidate,
 		WorkExpiredRecordDeletions, WorkStuckGeneratingInvoices, WorkExecutableOrders, WorkTaxRetriedInvoices,
 		WorkAwaitingBillingSegments, WorkInboundWebhooks, WorkExpiredInboundWebhooks, WorkAbandonedPayments,
+		WorkX402Reconciliation,
 	}
 }
 

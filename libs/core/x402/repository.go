@@ -85,12 +85,19 @@ type SettlementRepository interface {
 	// GetLiveByDigest returns the pending or settled settlement of org
 	// with the payment digest, or core.ErrNotFound.
 	GetLiveByDigest(ctx context.Context, org core.OrganizationID, digest string) (*Settlement, error)
+	// GetByTransactionHash returns the settlement of org that recorded
+	// the transaction hash on network, or core.ErrNotFound.
+	GetByTransactionHash(ctx context.Context, org core.OrganizationID, network Network, hash string) (*Settlement, error)
 	// PendingCreditPurchaseExists reports whether payer has a pending
 	// credit purchase in org.
 	PendingCreditPurchaseExists(ctx context.Context, org core.OrganizationID, payer string) (bool, error)
 	// ListPendingReconciliation returns the pending settlements of org
 	// whose reconciliation time is at or before now, oldest first.
 	ListPendingReconciliation(ctx context.Context, org core.OrganizationID, now time.Time) ([]*Settlement, error)
+	// ListGrantRetryDue returns the settled credit purchases of org with
+	// no wallet transaction, last changed at or before before, oldest
+	// first.
+	ListGrantRetryDue(ctx context.Context, org core.OrganizationID, before time.Time) ([]*Settlement, error)
 }
 
 func jsonEqual(a, b Object) bool {

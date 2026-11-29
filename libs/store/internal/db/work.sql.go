@@ -674,3 +674,38 @@ func (q *Queries) ListOrganizationsWithTaxRetriedInvoices(ctx context.Context, m
 	}
 	return items, nil
 }
+
+const listOrganizationsWithX402Reconciliation = `-- name: ListOrganizationsWithX402Reconciliation :many
+SELECT organization_id FROM x402_settlements
+WHERE status = 'pending' AND reconcile_after <= $1::timestamptz
+UNION
+SELECT organization_id FROM x402_settlements
+WHERE kind = 'credit_purchase' AND status = 'settled' AND wallet_transaction_id IS NULL
+  AND updated_at <= $2::timestamptz
+ORDER BY organization_id
+`
+
+type ListOrganizationsWithX402ReconciliationParams struct {
+	Now         time.Time
+	GrantBefore time.Time
+}
+
+func (q *Queries) ListOrganizationsWithX402Reconciliation(ctx context.Context, arg ListOrganizationsWithX402ReconciliationParams) ([]uuid.UUID, error) {
+	rows, err := q.db.Query(ctx, listOrganizationsWithX402Reconciliation, arg.Now, arg.GrantBefore)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []uuid.UUID{}
+	for rows.Next() {
+		var organization_id uuid.UUID
+		if err := rows.Scan(&organization_id); err != nil {
+			return nil, err
+		}
+		items = append(items, organization_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

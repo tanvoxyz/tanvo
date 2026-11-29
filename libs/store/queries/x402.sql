@@ -81,6 +81,10 @@ SELECT * FROM x402_settlements WHERE organization_id = @organization_id AND paym
 SELECT * FROM x402_settlements
 WHERE organization_id = @organization_id AND payment_digest = @payment_digest AND status IN ('pending', 'settled');
 
+-- name: GetX402SettlementByTransactionHash :one
+SELECT * FROM x402_settlements
+WHERE organization_id = @organization_id AND network = @network AND transaction_hash = @transaction_hash;
+
 -- name: X402PendingCreditPurchaseExists :one
 SELECT EXISTS (
   SELECT 1 FROM x402_settlements
@@ -92,3 +96,9 @@ SELECT EXISTS (
 SELECT * FROM x402_settlements
 WHERE organization_id = @organization_id AND status = 'pending' AND reconcile_after <= @now
 ORDER BY reconcile_after, id;
+
+-- name: ListX402GrantRetryDue :many
+SELECT * FROM x402_settlements
+WHERE organization_id = @organization_id AND kind = 'credit_purchase' AND status = 'settled'
+  AND wallet_transaction_id IS NULL AND updated_at <= @before
+ORDER BY updated_at, id;

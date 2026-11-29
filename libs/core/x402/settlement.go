@@ -71,6 +71,13 @@ func (s SettledBy) String() string { return string(s) }
 // HexDigest matches a hexadecimal SHA-256.
 var HexDigest = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
+// GrantRetryDelay is how long a settled credit purchase stays ungranted
+// before the reconciliation grants it, leaving the purchase request time
+// to grant it itself.
+//
+// source: app/models/x402/settlement.rb:8 (GRANT_RETRY_DELAY)
+const GrantRetryDelay = 2 * time.Minute
+
 // Settlement is one attempt to settle a verified payment: the verified
 // facts (payer, payee, amount, digest) and where the transfer stands
 // (parity §1.36).

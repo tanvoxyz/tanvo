@@ -232,6 +232,13 @@ func New(ctx context.Context, o Options) (_ *App, err error) {
 	if err := (paymentJobs{w: pay, billing: bj, composer: composer, sender: sender, docs: a.docs, log: a.log}).register(reg); err != nil {
 		return nil, err
 	}
+	x402Svc, err := newX402Reconciliation(cfg, a.store, clock, a.billing, triggers, a.log, tp, mp)
+	if err != nil {
+		return nil, err
+	}
+	if err := (x402Jobs{svc: x402Svc, billing: bj, log: a.log}).register(reg); err != nil {
+		return nil, err
+	}
 	if a.jobs, err = newJobs(a.pool, a.direct, reg, cfg, o.Roles, o.ManualClockJobs, a.log, tp, mp); err != nil {
 		return nil, err
 	}

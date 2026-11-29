@@ -17,6 +17,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/subscription"
 	"github.com/tanvoxyz/tanvo/libs/core/wallet"
 	"github.com/tanvoxyz/tanvo/libs/core/webhook"
+	"github.com/tanvoxyz/tanvo/libs/core/x402"
 )
 
 // WithWork implements organization.Repository.
@@ -211,6 +212,14 @@ func (r organizationRepo) WithWork(_ context.Context, w organization.Work, at ti
 				p.ProviderStatus != nil && *p.ProviderStatus == payment.ProviderStatusRequiresAction &&
 				!p.UpdatedAt.Before(from) && !p.UpdatedAt.After(to) {
 				return add(p.OrganizationID)
+			}
+			return false
+		})
+	case organization.WorkX402Reconciliation:
+		grantBefore := at.Add(-x402.GrantRetryDelay)
+		st.x402.settlements.find(func(s *x402.Settlement) bool {
+			if x402ReconcileDue(s, at) || x402GrantRetry(s, grantBefore) {
+				return add(s.OrganizationID)
 			}
 			return false
 		})

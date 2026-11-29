@@ -32,6 +32,7 @@ type Service struct {
 	log          *slog.Logger
 	seclog       SecurityLogger
 	grants       Grants
+	chains       x402.ChainReaders
 }
 
 // New returns the service over d; box opens the connections' credentials

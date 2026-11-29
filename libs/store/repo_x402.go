@@ -445,6 +445,40 @@ func (r x402SettlementRepo) ListPendingReconciliation(ctx context.Context, org c
 	return out, nil
 }
 
+func (r x402SettlementRepo) ListGrantRetryDue(ctx context.Context, org core.OrganizationID, before time.Time) ([]*x402.Settlement, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := q.ListX402GrantRetryDue(ctx, db.ListX402GrantRetryDueParams{OrganizationID: org.UUID(), Before: utc(before)})
+	if err != nil {
+		return nil, fmt.Errorf("list x402 grant retries: %w", mapErr(err))
+	}
+	out := make([]*x402.Settlement, 0, len(rows))
+	for _, row := range rows {
+		s, err := x402SettlementOf(row)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, s)
+	}
+	return out, nil
+}
+
+func (r x402SettlementRepo) GetByTransactionHash(ctx context.Context, org core.OrganizationID, network x402.Network, hash string) (*x402.Settlement, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return nil, err
+	}
+	row, err := q.GetX402SettlementByTransactionHash(ctx, db.GetX402SettlementByTransactionHashParams{
+		OrganizationID: org.UUID(), Network: network.String(), TransactionHash: &hash,
+	})
+	if err != nil {
+		return nil, getErr("x402 settlement of transaction", hash, err)
+	}
+	return x402SettlementOf(row)
+}
+
 func (r x402SettlementRepo) GetLiveByDigest(ctx context.Context, org core.OrganizationID, digest string) (*x402.Settlement, error) {
 	q, err := r.t.queries(ctx, org)
 	if err != nil {

@@ -25,7 +25,7 @@ const (
 	secondsPerBlock  = 2
 	marginBlocks     = 150
 	evmLookback      = 10 * time.Minute
-	logChunkBlocks   = 1_000
+	logChunkBlocks   = 200
 	maxLogChunks     = 50
 	maxBoundAttempts = 3
 )
@@ -277,7 +277,7 @@ func (r *evmReader) findAuthorizationLog(ctx context.Context) (x402.Object, erro
 	return nil, inconclusive("the nonce is used but no AuthorizationUsed or AuthorizationCanceled event was found in blocks %d..%d", from, safe.number)
 }
 
-// scanLogs scans [from, to] in inclusive chunks of at most 1,000 blocks,
+// scanLogs scans [from, to] in inclusive chunks of at most 200 blocks,
 // at most 50 of them, for the first log of events not removed.
 //
 // source: app/services/x402/chain/evm_reader.rb:127-145

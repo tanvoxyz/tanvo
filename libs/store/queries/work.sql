@@ -141,3 +141,12 @@ WHERE payment_kind = 'provider' AND payable_type = 'invoice' AND status = 'proce
   AND provider_status = 'requires_action'
   AND updated_at BETWEEN @from_at::timestamptz AND @to_at::timestamptz
 ORDER BY organization_id;
+
+-- name: ListOrganizationsWithX402Reconciliation :many
+SELECT organization_id FROM x402_settlements
+WHERE status = 'pending' AND reconcile_after <= @now::timestamptz
+UNION
+SELECT organization_id FROM x402_settlements
+WHERE kind = 'credit_purchase' AND status = 'settled' AND wallet_transaction_id IS NULL
+  AND updated_at <= @grant_before::timestamptz
+ORDER BY organization_id;

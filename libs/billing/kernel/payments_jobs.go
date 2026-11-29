@@ -64,6 +64,29 @@ const (
 	JobCreateX402Payment = "payments.create_x402_payment"
 )
 
+// Jobs of the x402 settlement reconciliation (libs/billing/x402pay), on
+// the payments queue.
+const (
+	// JobReconcileX402Settlements enqueues a [JobReconcileX402Settlement]
+	// for each settlement of an organization due for reconciliation (args
+	// [InstantArgs]; lago Clock::ReconcileX402SettlementsJob).
+	JobReconcileX402Settlements = "x402.reconcile_settlements"
+	// JobReconcileX402Settlement reconciles one settlement (args
+	// [X402SettlementArgs]; lago X402::Settlements::ReconcileJob).
+	JobReconcileX402Settlement = "x402.reconcile_settlement"
+)
+
+// X402SettlementArgs are the args of [JobReconcileX402Settlement].
+type X402SettlementArgs struct {
+	// SettlementID is the settlement.
+	SettlementID core.X402SettlementID `json:"settlement_id"`
+}
+
+// X402JobKinds returns the kinds of the x402 settlement reconciliation.
+func X402JobKinds() []string {
+	return []string{JobReconcileX402Settlements, JobReconcileX402Settlement}
+}
+
 // X402PaymentArgs are the args of [JobCreateX402Payment].
 type X402PaymentArgs struct {
 	// InvoiceID is the credit invoice.

@@ -334,6 +334,51 @@ func (q *Queries) GetX402SettlementByPayment(ctx context.Context, arg GetX402Set
 	return i, err
 }
 
+const getX402SettlementByTransactionHash = `-- name: GetX402SettlementByTransactionHash :one
+SELECT organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id, kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents, transaction_hash, reconcile_after, payment_digest, request_key_digest, purchase_settings, payload, error_reason, created_at, updated_at FROM x402_settlements
+WHERE organization_id = $1 AND network = $2 AND transaction_hash = $3
+`
+
+type GetX402SettlementByTransactionHashParams struct {
+	OrganizationID  uuid.UUID
+	Network         string
+	TransactionHash *string
+}
+
+func (q *Queries) GetX402SettlementByTransactionHash(ctx context.Context, arg GetX402SettlementByTransactionHashParams) (X402Settlement, error) {
+	row := q.db.QueryRow(ctx, getX402SettlementByTransactionHash, arg.OrganizationID, arg.Network, arg.TransactionHash)
+	var i X402Settlement
+	err := row.Scan(
+		&i.OrganizationID,
+		&i.ID,
+		&i.X402ConnectionID,
+		&i.CustomerID,
+		&i.SubscriptionID,
+		&i.WalletTransactionID,
+		&i.PaymentID,
+		&i.InvoiceID,
+		&i.Kind,
+		&i.Status,
+		&i.SettledBy,
+		&i.Network,
+		&i.Asset,
+		&i.PayerAddress,
+		&i.PayeeAddress,
+		&i.SettledAmountAtomic,
+		&i.SettledAmountCents,
+		&i.TransactionHash,
+		&i.ReconcileAfter,
+		&i.PaymentDigest,
+		&i.RequestKeyDigest,
+		&i.PurchaseSettings,
+		&i.Payload,
+		&i.ErrorReason,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const getX402SettlementByWalletTransaction = `-- name: GetX402SettlementByWalletTransaction :one
 SELECT organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id, kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents, transaction_hash, reconcile_after, payment_digest, request_key_digest, purchase_settings, payload, error_reason, created_at, updated_at FROM x402_settlements
 WHERE organization_id = $1 AND customer_id = $2 AND wallet_transaction_id = $3
@@ -425,6 +470,65 @@ func (q *Queries) ListX402Connections(ctx context.Context, arg ListX402Connectio
 			&i.AllowedOrigins,
 			&i.Secrets,
 			&i.DeletedAt,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listX402GrantRetryDue = `-- name: ListX402GrantRetryDue :many
+SELECT organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id, kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents, transaction_hash, reconcile_after, payment_digest, request_key_digest, purchase_settings, payload, error_reason, created_at, updated_at FROM x402_settlements
+WHERE organization_id = $1 AND kind = 'credit_purchase' AND status = 'settled'
+  AND wallet_transaction_id IS NULL AND updated_at <= $2
+ORDER BY updated_at, id
+`
+
+type ListX402GrantRetryDueParams struct {
+	OrganizationID uuid.UUID
+	Before         time.Time
+}
+
+func (q *Queries) ListX402GrantRetryDue(ctx context.Context, arg ListX402GrantRetryDueParams) ([]X402Settlement, error) {
+	rows, err := q.db.Query(ctx, listX402GrantRetryDue, arg.OrganizationID, arg.Before)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []X402Settlement{}
+	for rows.Next() {
+		var i X402Settlement
+		if err := rows.Scan(
+			&i.OrganizationID,
+			&i.ID,
+			&i.X402ConnectionID,
+			&i.CustomerID,
+			&i.SubscriptionID,
+			&i.WalletTransactionID,
+			&i.PaymentID,
+			&i.InvoiceID,
+			&i.Kind,
+			&i.Status,
+			&i.SettledBy,
+			&i.Network,
+			&i.Asset,
+			&i.PayerAddress,
+			&i.PayeeAddress,
+			&i.SettledAmountAtomic,
+			&i.SettledAmountCents,
+			&i.TransactionHash,
+			&i.ReconcileAfter,
+			&i.PaymentDigest,
+			&i.RequestKeyDigest,
+			&i.PurchaseSettings,
+			&i.Payload,
+			&i.ErrorReason,
 			&i.CreatedAt,
 			&i.UpdatedAt,
 		); err != nil {

@@ -500,6 +500,7 @@ Settings are `TANVO_*` environment variables over an optional TOML file (`--conf
 | `TANVO_GOCARDLESS_CLIENT_ID` | | Client ID of the GoCardless partner application merchants connect to by OAuth; unset, GoCardless cannot be connected |
 | `TANVO_GOCARDLESS_CLIENT_SECRET` | | Its client secret |
 | `TANVO_GOCARDLESS_SANDBOX` | `false` | Connect merchants through the GoCardless sandbox |
+| `TANVO_X402_RPC_URLS` | | JSON object mapping a CAIP-2 network to the JSON-RPC endpoint the workers read x402 settlements through; networks left out use their public endpoint |
 | `TANVO_XERO_CLIENT_ID` | | Client ID of the Xero app merchants connect their organizations to by OAuth; unset, Xero cannot be connected |
 | `TANVO_XERO_CLIENT_SECRET` | | Its client secret |
 | `TANVO_HUBSPOT_CLIENT_ID` | | Client ID of the HubSpot app merchants connect their portals to by OAuth; unset, HubSpot cannot be connected |

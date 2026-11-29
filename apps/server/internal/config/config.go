@@ -31,6 +31,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/jobs"
 	"github.com/tanvoxyz/tanvo/libs/mail"
 	"github.com/tanvoxyz/tanvo/libs/store"
+	x402prov "github.com/tanvoxyz/tanvo/providers/x402"
 )
 
 // EnvPrefix is the prefix of Tanvo's environment variables.
@@ -359,6 +360,10 @@ type Config struct {
 	// GoCardlessSandbox connects merchants through GoCardless' sandbox
 	// (lago picks it by the Rails environment, gocardless_provider.rb:16-22).
 	GoCardlessSandbox bool `koanf:"gocardless_sandbox"`
+	// X402RPCURLs is a JSON object mapping a CAIP-2 network to the
+	// JSON-RPC endpoint the x402 reconciliation reads it through (lago
+	// LAGO_X402_RPC_URLS); networks it leaves out use their public endpoint.
+	X402RPCURLs string `koanf:"x402_rpc_urls"`
 	// XeroClientID and XeroClientSecret identify the installation's Xero
 	// app, which merchants connect their organizations to by OAuth (the
 	// app Nango holds for lago); unset, Xero cannot be connected.
@@ -823,6 +828,9 @@ func (c Config) Validate() error {
 	}
 	if (c.GoCardlessClientID == "") != (c.GoCardlessClientSecret == "") {
 		bad("gocardless_client_id", "set with %sGOCARDLESS_CLIENT_SECRET, or neither", EnvPrefix)
+	}
+	if _, err := x402prov.ParseRPCURLs(c.X402RPCURLs); err != nil {
+		bad("x402_rpc_urls", "%v", err)
 	}
 	if (c.XeroClientID == "") != (c.XeroClientSecret == "") {
 		bad("xero_client_id", "set with %sXERO_CLIENT_SECRET, or neither", EnvPrefix)

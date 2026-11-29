@@ -243,6 +243,16 @@ func (r x402SettlementRepo) GetByPayment(_ context.Context, org core.Organizatio
 	return rows[0], nil
 }
 
+func (r x402SettlementRepo) GetByTransactionHash(_ context.Context, org core.OrganizationID, network x402.Network, hash string) (*x402.Settlement, error) {
+	rows := r.d.settlements.find(func(s *x402.Settlement) bool {
+		return s.OrganizationID == org && s.Network == network && s.TransactionHash != nil && *s.TransactionHash == hash
+	})
+	if len(rows) == 0 {
+		return nil, notFound("x402_settlement", stringer(hash))
+	}
+	return rows[0], nil
+}
+
 func (r x402SettlementRepo) GetLiveByDigest(_ context.Context, org core.OrganizationID, digest string) (*x402.Settlement, error) {
 	rows := r.d.settlements.find(func(s *x402.Settlement) bool {
 		return s.OrganizationID == org && s.PaymentDigest == digest &&
@@ -261,9 +271,22 @@ func (r x402SettlementRepo) PendingCreditPurchaseExists(_ context.Context, org c
 	}), nil
 }
 
+func (r x402SettlementRepo) ListGrantRetryDue(_ context.Context, org core.OrganizationID, before time.Time) ([]*x402.Settlement, error) {
+	rows := r.d.settlements.find(func(s *x402.Settlement) bool {
+		return s.OrganizationID == org && x402GrantRetry(s, before)
+	})
+	slices.SortStableFunc(rows, func(a, b *x402.Settlement) int {
+		if c := a.UpdatedAt.Compare(b.UpdatedAt); c != 0 {
+			return c
+		}
+		return a.ID.Compare(b.ID)
+	})
+	return rows, nil
+}
+
 func (r x402SettlementRepo) ListPendingReconciliation(_ context.Context, org core.OrganizationID, now time.Time) ([]*x402.Settlement, error) {
 	rows := r.d.settlements.find(func(s *x402.Settlement) bool {
-		return s.OrganizationID == org && s.Status == x402.SettlementStatusPending && s.ReconcileAfter != nil && !s.ReconcileAfter.After(now)
+		return s.OrganizationID == org && x402ReconcileDue(s, now)
 	})
 	slices.SortStableFunc(rows, func(a, b *x402.Settlement) int {
 		if c := a.ReconcileAfter.Compare(*b.ReconcileAfter); c != 0 {
@@ -272,4 +295,17 @@ func (r x402SettlementRepo) ListPendingReconciliation(_ context.Context, org cor
 		return a.ID.Compare(b.ID)
 	})
 	return rows, nil
+}
+
+// x402GrantRetry reports whether s is a settled credit purchase with no
+// wallet transaction, last changed at or before before.
+func x402GrantRetry(s *x402.Settlement, before time.Time) bool {
+	return s.Kind == x402.SettlementKindCreditPurchase && s.Status == x402.SettlementStatusSettled &&
+		s.WalletTransactionID.IsZero() && !s.UpdatedAt.After(before)
+}
+
+// x402ReconcileDue reports whether s is pending with its reconciliation
+// time at or before now.
+func x402ReconcileDue(s *x402.Settlement, now time.Time) bool {
+	return s.Status == x402.SettlementStatusPending && s.ReconcileAfter != nil && !s.ReconcileAfter.After(now)
 }

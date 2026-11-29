@@ -13,6 +13,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/organization"
 	"github.com/tanvoxyz/tanvo/libs/core/payment"
+	"github.com/tanvoxyz/tanvo/libs/core/x402"
 	"github.com/tanvoxyz/tanvo/libs/store/internal/db"
 )
 
@@ -82,6 +83,8 @@ func (r organizationRepo) WithWork(ctx context.Context, w organization.Work, at 
 	case organization.WorkAbandonedPayments:
 		from, to := payment.AbandonedRange(at)
 		rows, err = q.ListOrganizationsWithAbandonedPayments(ctx, db.ListOrganizationsWithAbandonedPaymentsParams{FromAt: from, ToAt: to})
+	case organization.WorkX402Reconciliation:
+		rows, err = q.ListOrganizationsWithX402Reconciliation(ctx, db.ListOrganizationsWithX402ReconciliationParams{Now: at, GrantBefore: at.Add(-x402.GrantRetryDelay)})
 	}
 	if err != nil {
 		return nil, fmt.Errorf("list organizations with %s: %w", w, mapErr(err))
