@@ -252,6 +252,7 @@ func x402SettlementParams(s *x402.Settlement) (db.CreateX402SettlementParams, er
 		TransactionHash:     s.TransactionHash,
 		ReconcileAfter:      optUTC(s.ReconcileAfter),
 		PaymentDigest:       s.PaymentDigest,
+		RequestKeyDigest:    s.RequestKeyDigest,
 		PurchaseSettings:    settings,
 		Payload:             pl,
 		ErrorReason:         s.ErrorReason,
@@ -309,6 +310,7 @@ func x402SettlementOf(r db.X402Settlement) (*x402.Settlement, error) {
 		TransactionHash:     r.TransactionHash,
 		ReconcileAfter:      optUTC(r.ReconcileAfter),
 		PaymentDigest:       r.PaymentDigest,
+		RequestKeyDigest:    r.RequestKeyDigest,
 		PurchaseSettings:    settings,
 		Payload:             payload,
 		ErrorReason:         r.ErrorReason,
@@ -441,4 +443,16 @@ func (r x402SettlementRepo) ListPendingReconciliation(ctx context.Context, org c
 		out = append(out, s)
 	}
 	return out, nil
+}
+
+func (r x402SettlementRepo) GetLiveByDigest(ctx context.Context, org core.OrganizationID, digest string) (*x402.Settlement, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return nil, err
+	}
+	row, err := q.GetX402LiveSettlementByDigest(ctx, db.GetX402LiveSettlementByDigestParams{OrganizationID: org.UUID(), PaymentDigest: digest})
+	if err != nil {
+		return nil, getErr("x402 settlement of payment digest", digest, err)
+	}
+	return x402SettlementOf(row)
 }

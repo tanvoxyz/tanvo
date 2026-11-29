@@ -1,7 +1,9 @@
 package rpc
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"maps"
@@ -10,6 +12,7 @@ import (
 	"connectrpc.com/connect/v2"
 	"connectrpc.com/connect/v2/connectproto"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
+	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/types/known/structpb"
 
 	"github.com/tanvoxyz/tanvo/libs/billing/x402pay"
@@ -329,4 +332,100 @@ func x402ConnectionProto(c *x402.Connection) *x402v1.X402Connection {
 		AllowedOrigins: slices.Clone(c.AllowedOrigins),
 		CreatedAt:      Timestamp(c.CreatedAt), UpdatedAt: Timestamp(c.UpdatedAt),
 	}.Build()
+}
+
+// CreateX402CreditPurchase implements X402Service.CreateX402CreditPurchase.
+//
+// source: app/controllers/api/v1/x402/credit_purchases_controller.rb
+func (s *X402) CreateX402CreditPurchase(ctx context.Context, req *x402v1.CreateX402CreditPurchaseRequest) (*x402v1.CreateX402CreditPurchaseResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	b := req.GetCreditPurchase()
+	payment, err := x402Object(b.GetPayment())
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	requirements, err := x402Object(b.GetPaymentRequirements())
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	in := x402pay.CreditPurchaseInput{
+		ConnectionCode: b.GetConnectionCode(), PlanCode: b.GetPlanCode(), WalletCode: b.GetWalletCode(),
+		Payment: payment, PaymentRequirements: requirements,
+		IdempotencyKey: Opt(b.HasIdempotencyKey(), b.GetIdempotencyKey()),
+	}
+	if b.HasWallet() {
+		w := b.GetWallet()
+		in.Wallet = &x402pay.WalletShape{
+			Name: Opt(w.HasName(), w.GetName()), Currency: w.GetCurrency(), RateAmount: w.GetRateAmount(),
+			PaidTopUpMinAmountCents: Opt(w.HasPaidTopUpMinAmountCents(), w.GetPaidTopUpMinAmountCents()),
+			PaidTopUpMaxAmountCents: Opt(w.HasPaidTopUpMaxAmountCents(), w.GetPaidTopUpMaxAmountCents()),
+		}
+	}
+	out, err := s.svc.PurchaseCredits(ctx, p.OrganizationID, in)
+	if err != nil {
+		return nil, x402Error(ctx, err)
+	}
+	return x402v1.CreateX402CreditPurchaseResponse_builder{X402Settlement: x402SettlementProto(out)}.Build(), nil
+}
+
+// x402Object decodes a Struct into the JSON object it carries, its
+// numbers kept as JSON numbers; nil stays nil.
+func x402Object(st *structpb.Struct) (x402.Object, error) {
+	if st == nil {
+		return nil, nil
+	}
+	b, err := protojson.Marshal(st)
+	if err != nil {
+		return nil, fmt.Errorf("encode x402 object: %w", err)
+	}
+	d := json.NewDecoder(bytes.NewReader(b))
+	d.UseNumber()
+	var o x402.Object
+	if err := d.Decode(&o); err != nil {
+		return nil, fmt.Errorf("decode x402 object: %w", err)
+	}
+	return o, nil
+}
+
+// x402SettlementStatus maps a settlement status to the API enum.
+func x402SettlementStatus(st x402.SettlementStatus) x402v1.X402SettlementStatus {
+	switch st {
+	case x402.SettlementStatusPending:
+		return x402v1.X402SettlementStatus_X402_SETTLEMENT_STATUS_PENDING
+	case x402.SettlementStatusSettled:
+		return x402v1.X402SettlementStatus_X402_SETTLEMENT_STATUS_SETTLED
+	case x402.SettlementStatusFailed:
+		return x402v1.X402SettlementStatus_X402_SETTLEMENT_STATUS_FAILED
+	}
+	return x402v1.X402SettlementStatus_X402_SETTLEMENT_STATUS_UNSPECIFIED
+}
+
+// x402SettlementProto renders a credit purchase's settlement.
+//
+// source: app/serializers/v1/x402/settlement_serializer.rb
+func x402SettlementProto(c *x402pay.CreditPurchase) *x402v1.X402Settlement {
+	st := c.Settlement
+	b := x402v1.X402Settlement_builder{
+		Id: new(st.ID.String()), Status: new(x402SettlementStatus(st.Status)), Replayed: new(c.Replayed),
+		Network: new(string(st.Network)), PayerAddress: new(st.PayerAddress), SettledAmountCents: new(st.SettledAmountCents),
+		CustomerId:          Opt(!st.CustomerID.IsZero(), st.CustomerID.String()),
+		WalletTransactionId: Opt(!st.WalletTransactionID.IsZero(), st.WalletTransactionID.String()),
+	}
+	if st.Status == x402.SettlementStatusSettled {
+		b.TransactionHash = st.TransactionHash
+	}
+	if st.Status == x402.SettlementStatusPending {
+		b.ReconcileAfter = TimestampPtr(st.ReconcileAfter)
+	}
+	if sub := c.Subscription; sub != nil {
+		b.ExternalSubscriptionId = new(sub.ExternalID)
+		b.SubscriptionStartedAt = TimestampPtr(sub.StartedAt)
+	}
+	if c.CreditsGranted != nil {
+		b.CreditsGranted = new(Decimal(*c.CreditsGranted))
+	}
+	return b.Build()
 }

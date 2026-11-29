@@ -46,16 +46,16 @@ SELECT * FROM x402_connections WHERE organization_id = @organization_id AND id =
 INSERT INTO x402_settlements (
   organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id,
   kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents,
-  transaction_hash, reconcile_after, payment_digest, purchase_settings, payload, error_reason, created_at, updated_at
+  transaction_hash, reconcile_after, payment_digest, request_key_digest, purchase_settings, payload, error_reason, created_at, updated_at
 ) VALUES (
   @organization_id, @id, @x402_connection_id, @customer_id, @subscription_id, @wallet_transaction_id, @payment_id, @invoice_id,
   @kind, @status, @settled_by, @network, @asset, @payer_address, @payee_address, @settled_amount_atomic, @settled_amount_cents,
-  @transaction_hash, @reconcile_after, @payment_digest, @purchase_settings, @payload, @error_reason, @created_at, @updated_at
+  @transaction_hash, @reconcile_after, @payment_digest, @request_key_digest, @purchase_settings, @payload, @error_reason, @created_at, @updated_at
 );
 
 -- name: UpdateX402Settlement :execrows
--- The verified facts (payer, payee, amount, digest, settings, invoice)
--- are never rewritten.
+-- The verified facts (payer, payee, amount, digest, request key,
+-- settings, invoice) are never rewritten.
 UPDATE x402_settlements SET
   customer_id = @customer_id, subscription_id = @subscription_id, wallet_transaction_id = @wallet_transaction_id,
   payment_id = @payment_id, status = @status, settled_by = @settled_by, transaction_hash = @transaction_hash,
@@ -74,6 +74,12 @@ WHERE organization_id = @organization_id AND customer_id = @customer_id AND wall
 
 -- name: GetX402SettlementByPayment :one
 SELECT * FROM x402_settlements WHERE organization_id = @organization_id AND payment_id = @payment_id;
+
+-- name: GetX402LiveSettlementByDigest :one
+-- The pending or settled settlement of the payment digest
+-- (x402/credit_purchases/purchase_service.rb find_replay).
+SELECT * FROM x402_settlements
+WHERE organization_id = @organization_id AND payment_digest = @payment_digest AND status IN ('pending', 'settled');
 
 -- name: X402PendingCreditPurchaseExists :one
 SELECT EXISTS (

@@ -259,6 +259,39 @@ func testX402(t *testing.T, h Harness) {
 		}), x402.RuleWalletTransaction)
 	})
 
+	// source: spec/services/x402/credit_purchases/purchase_service_spec.rb:653-733
+	t.Run("live digest lookup", func(t *testing.T) {
+		t.Parallel()
+		e := newEnv(t, h)
+		a, b := e.twoOrgs()
+		org := a.OrganizationID
+		conn := x402FixtureConnection(e, org, "cdp")
+		other := x402FixtureConnection(e, b.OrganizationID, "cdp")
+		keyed := x402FixtureSettlement(e, conn, 1)
+		keyed.RequestKeyDigest = x402.RequestKeyDigestOf(ptr("agent-request-0001"))
+		pending := x402Pending(x402FixtureSettlement(e, conn, 2), at(time.Minute))
+		failed := x402Failed(x402FixtureSettlement(e, conn, 3))
+		foreign := x402FixtureSettlement(e, other, 4)
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			noErr(t, "Create() connection", r.X402Connections.Create(ctx, conn))
+			noErr(t, "Create() other connection", r.X402Connections.Create(ctx, other))
+			for _, s := range []*x402.Settlement{keyed, pending, failed, foreign} {
+				noErr(t, "Create()", r.X402Settlements.Create(ctx, s))
+			}
+			got, err := r.X402Settlements.GetLiveByDigest(ctx, org, keyed.PaymentDigest)
+			noErr(t, "GetLiveByDigest() settled", err)
+			equal(t, "GetLiveByDigest() settled", got, keyed, x402Cmp)
+			got, err = r.X402Settlements.GetLiveByDigest(ctx, org, pending.PaymentDigest)
+			noErr(t, "GetLiveByDigest() pending", err)
+			equal(t, "GetLiveByDigest() pending", got, pending, x402Cmp)
+			_, err = r.X402Settlements.GetLiveByDigest(ctx, org, failed.PaymentDigest)
+			wantErr(t, "GetLiveByDigest() failed", err, core.ErrNotFound)
+			_, err = r.X402Settlements.GetLiveByDigest(ctx, org, foreign.PaymentDigest)
+			wantErr(t, "GetLiveByDigest() of another organization", err, core.ErrNotFound)
+			return nil
+		})
+	})
+
 	// source: spec/models/x402/settlement_spec.rb:53-65
 	t.Run("pending reconciliation", func(t *testing.T) {
 		t.Parallel()

@@ -285,15 +285,12 @@ func routeCheck(ctx context.Context, r port.Repos, org core.OrganizationID, plan
 	if len(charges) == 0 {
 		return nil, core.NotFound("charge")
 	}
-	if p.Currency.String() != routeCurrency {
-		return nil, refusal(CodePlanCurrencyNotSupported)
-	}
-	usageOnly, err := usageOnly(ctx, r, p, all)
+	code, err := planRefusal(ctx, r, p, all)
 	if err != nil {
 		return nil, err
 	}
-	if !usageOnly {
-		return nil, refusal(CodePlanNotUsageOnly)
+	if code != "" {
+		return nil, refusal(code)
 	}
 	// Lago also requires the events targeting wallets premium integration;
 	// Tanvo has no premium gates.

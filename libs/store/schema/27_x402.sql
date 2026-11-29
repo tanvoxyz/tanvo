@@ -65,6 +65,7 @@ CREATE TABLE x402_settlements (
   transaction_hash text,
   reconcile_after timestamptz,
   payment_digest text NOT NULL,
+  request_key_digest text,
   purchase_settings jsonb,
   payload jsonb NOT NULL DEFAULT '{}',
   error_reason text,
@@ -89,7 +90,9 @@ CREATE TABLE x402_settlements (
   CONSTRAINT x402_settlements_invoice_payment_has_invoice_check CHECK (kind <> 'invoice_payment' OR invoice_id IS NOT NULL),
   CONSTRAINT x402_settlements_merchant_settled_credit_purchase_check CHECK (settled_by = 'tanvo' OR (kind = 'credit_purchase' AND status = 'settled')),
   CONSTRAINT x402_settlements_pending_has_reconcile_after_check CHECK (status <> 'pending' OR reconcile_after IS NOT NULL),
-  CONSTRAINT x402_settlements_settled_has_hash_check CHECK (status <> 'settled' OR transaction_hash IS NOT NULL)
+  CONSTRAINT x402_settlements_settled_has_hash_check CHECK (status <> 'settled' OR transaction_hash IS NOT NULL),
+  CONSTRAINT x402_settlements_request_key_digest_check CHECK (request_key_digest ~ '^[0-9a-f]{64}$'),
+  CONSTRAINT x402_settlements_invoice_payment_no_request_key_check CHECK (kind <> 'invoice_payment' OR request_key_digest IS NULL)
 );
 
 -- One live attempt per payment, across organizations.

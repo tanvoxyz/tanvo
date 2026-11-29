@@ -32,6 +32,9 @@ const (
 const (
 	// X402ServiceCheckX402GateProcedure is the procedure name of the X402Service's CheckX402Gate RPC.
 	X402ServiceCheckX402GateProcedure = "/tanvo.x402.v1.X402Service/CheckX402Gate"
+	// X402ServiceCreateX402CreditPurchaseProcedure is the procedure name of the X402Service's
+	// CreateX402CreditPurchase RPC.
+	X402ServiceCreateX402CreditPurchaseProcedure = "/tanvo.x402.v1.X402Service/CreateX402CreditPurchase"
 	// X402ServiceCreateX402ConnectionProcedure is the procedure name of the X402Service's
 	// CreateX402Connection RPC.
 	X402ServiceCreateX402ConnectionProcedure = "/tanvo.x402.v1.X402Service/CreateX402Connection"
@@ -55,6 +58,13 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_tanvo_x402_v1_x402_proto.Services().ByName("X402Service").Methods().ByName("CheckX402Gate"),
 			Procedure:  X402ServiceCheckX402GateProcedure,
+		}
+	})
+	x402ServiceCreateX402CreditPurchaseSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_tanvo_x402_v1_x402_proto.Services().ByName("X402Service").Methods().ByName("CreateX402CreditPurchase"),
+			Procedure:  X402ServiceCreateX402CreditPurchaseProcedure,
 		}
 	})
 	x402ServiceCreateX402ConnectionSpec = sync.OnceValue(func() connect.Spec {
@@ -113,6 +123,29 @@ type X402ServiceClient interface {
 	// facilitator is unavailable (third_party_error). The calls are not
 	// recorded in the API logs.
 	CheckX402Gate(context.Context, *v1.CheckX402GateRequest) (*v1.CheckX402GateResponse, error)
+	// Buys wallet credits with an agent's x402 payment, then grants them:
+	// the agent's customer (auto_create_customers), its subscription to the
+	// usage-only USD plan and its x402-enabled wallet are created when
+	// missing, and the settled cents are credited at the wallet's rate. The
+	// payment and its requirements are kept exactly as signed. A payment
+	// already pending or settled for the same idempotency key is answered
+	// again with replayed set, granted first if its grant had failed;
+	// presented by another request, or recorded as an invoice payment, it
+	// is refused with base payment_already_settled. A settlement the
+	// facilitator left pending is answered pending, with the time it will
+	// be reconciled. A refusal is an invalid argument: on base
+	// buyer_not_recognized, buyer_external_id_taken,
+	// wallet_not_x402_enabled, subscription_not_active,
+	// subscription_external_id_taken, wallet_limit_reached,
+	// credit_purchase_pending, plan_currency_not_supported,
+	// plan_not_usage_only and credit_grant_failed (the settlement is kept
+	// for a retry); on wallet value_is_mandatory, currency_not_supported,
+	// invalid_rate_amount and invalid_paid_top_up_limits; on
+	// payment_requirements amount_above_maximum; and the payment's own
+	// refusals on payment and payment_requirements. An unknown connection
+	// or plan is not found; a failure of the facilitator is unavailable
+	// (third_party_error). The API logs mask the idempotency key.
+	CreateX402CreditPurchase(context.Context, *v1.CreateX402CreditPurchaseRequest) (*v1.CreateX402CreditPurchaseResponse, error)
 	// Creates a connection, after checking it with its facilitator: the
 	// credentials are valid, the facilitator supports every network, and
 	// each payout address in use is an account of the credentials' CDP
@@ -164,6 +197,29 @@ type X402ServiceHandler interface {
 	// facilitator is unavailable (third_party_error). The calls are not
 	// recorded in the API logs.
 	CheckX402Gate(context.Context, *v1.CheckX402GateRequest) (*v1.CheckX402GateResponse, error)
+	// Buys wallet credits with an agent's x402 payment, then grants them:
+	// the agent's customer (auto_create_customers), its subscription to the
+	// usage-only USD plan and its x402-enabled wallet are created when
+	// missing, and the settled cents are credited at the wallet's rate. The
+	// payment and its requirements are kept exactly as signed. A payment
+	// already pending or settled for the same idempotency key is answered
+	// again with replayed set, granted first if its grant had failed;
+	// presented by another request, or recorded as an invoice payment, it
+	// is refused with base payment_already_settled. A settlement the
+	// facilitator left pending is answered pending, with the time it will
+	// be reconciled. A refusal is an invalid argument: on base
+	// buyer_not_recognized, buyer_external_id_taken,
+	// wallet_not_x402_enabled, subscription_not_active,
+	// subscription_external_id_taken, wallet_limit_reached,
+	// credit_purchase_pending, plan_currency_not_supported,
+	// plan_not_usage_only and credit_grant_failed (the settlement is kept
+	// for a retry); on wallet value_is_mandatory, currency_not_supported,
+	// invalid_rate_amount and invalid_paid_top_up_limits; on
+	// payment_requirements amount_above_maximum; and the payment's own
+	// refusals on payment and payment_requirements. An unknown connection
+	// or plan is not found; a failure of the facilitator is unavailable
+	// (third_party_error). The API logs mask the idempotency key.
+	CreateX402CreditPurchase(context.Context, *v1.CreateX402CreditPurchaseRequest) (*v1.CreateX402CreditPurchaseResponse, error)
 	// Creates a connection, after checking it with its facilitator: the
 	// credentials are valid, the facilitator supports every network, and
 	// each payout address in use is an account of the credentials' CDP
@@ -198,6 +254,7 @@ func RegisterX402ServiceHandler(server *connect.Server, svc X402ServiceHandler) 
 	adapter := x402ServiceHandler{svc: svc}
 	server.Register(
 		connect.Method{Spec: x402ServiceCheckX402GateSpec(), Handler: adapter.checkX402Gate},
+		connect.Method{Spec: x402ServiceCreateX402CreditPurchaseSpec(), Handler: adapter.createX402CreditPurchase},
 		connect.Method{Spec: x402ServiceCreateX402ConnectionSpec(), Handler: adapter.createX402Connection},
 		connect.Method{Spec: x402ServiceGetX402ConnectionSpec(), Handler: adapter.getX402Connection},
 		connect.Method{Spec: x402ServiceListX402ConnectionsSpec(), Handler: adapter.listX402Connections},
@@ -211,6 +268,10 @@ type UnimplementedX402ServiceHandler struct{}
 
 func (UnimplementedX402ServiceHandler) CheckX402Gate(context.Context, *v1.CheckX402GateRequest) (*v1.CheckX402GateResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.x402.v1.X402Service.CheckX402Gate is not implemented")
+}
+
+func (UnimplementedX402ServiceHandler) CreateX402CreditPurchase(context.Context, *v1.CreateX402CreditPurchaseRequest) (*v1.CreateX402CreditPurchaseResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.x402.v1.X402Service.CreateX402CreditPurchase is not implemented")
 }
 
 func (UnimplementedX402ServiceHandler) CreateX402Connection(context.Context, *v1.CreateX402ConnectionRequest) (*v1.CreateX402ConnectionResponse, error) {
@@ -240,6 +301,14 @@ type x402ServiceClient struct {
 func (c *x402ServiceClient) CheckX402Gate(ctx context.Context, req *v1.CheckX402GateRequest) (*v1.CheckX402GateResponse, error) {
 	var res v1.CheckX402GateResponse
 	if err := c.client.CallUnary(ctx, x402ServiceCheckX402GateSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *x402ServiceClient) CreateX402CreditPurchase(ctx context.Context, req *v1.CreateX402CreditPurchaseRequest) (*v1.CreateX402CreditPurchaseResponse, error) {
+	var res v1.CreateX402CreditPurchaseResponse
+	if err := c.client.CallUnary(ctx, x402ServiceCreateX402CreditPurchaseSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -293,6 +362,18 @@ func (h x402ServiceHandler) checkX402Gate(ctx context.Context, _ connect.Spec, s
 		return err
 	}
 	res, err := h.svc.CheckX402Gate(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h x402ServiceHandler) createX402CreditPurchase(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateX402CreditPurchaseRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateX402CreditPurchase(ctx, &req)
 	if err != nil {
 		return err
 	}

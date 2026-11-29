@@ -24,7 +24,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file tanvo/x402/v1/x402.proto.
  */
 export const file_tanvo_x402_v1_x402: GenFile = /*@__PURE__*/
-  fileDesc("Chh0YW52by94NDAyL3YxL3g0MDIucHJvdG8SDXRhbnZvLng0MDIudjEi6wUKDlg0MDJDb25uZWN0aW9uEhAKAmlkGAEgASgJQgTiQQEIEh0KD29yZ2FuaXphdGlvbl9pZBgCIAEoCUIE4kEBAxIaCgRjb2RlGAMgASgJQgziQQECukgFcgMY/wESGgoEbmFtZRgEIAEoCUIM4kEBArpIBXIDGP8BEjkKC2ZhY2lsaXRhdG9yGAUgASgOMh4udGFudm8ueDQwMi52MS5YNDAyRmFjaWxpdGF0b3JCBOJBAQUSLQoFYXNzZXQYBiABKA4yGC50YW52by54NDAyLnYxLlg0MDJBc3NldEIE4kEBBRIeCghuZXR3b3JrcxgHIAMoCUIM4kEBArpIBZIBAhAQElIKEHBheW91dF9hZGRyZXNzZXMYCCADKAsyMi50YW52by54NDAyLnYxLlg0MDJDb25uZWN0aW9uLlBheW91dEFkZHJlc3Nlc0VudHJ5QgTiQQECEh0KFWF1dG9fY3JlYXRlX2N1c3RvbWVycxgJIAEoCBIlCg9hbGxvd2VkX29yaWdpbnMYCiADKAlCDOJBAQK6SAWSAQIQQBIfCg5jZHBfYXBpX2tleV9pZBgLIAEoCUIHgAEB4kEBBBIjChJjZHBfYXBpX2tleV9zZWNyZXQYDCABKAlCB4ABAeJBAQQSNAoKY3JlYXRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQMSNAoKdXBkYXRlZF9hdBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQMaNgoUUGF5b3V0QWRkcmVzc2VzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ATpi6kFfChh0YW52by54eXovWDQwMkNvbm5lY3Rpb24SIng0MDJfY29ubmVjdGlvbnMve3g0MDJfY29ubmVjdGlvbn0qD3g0MDJDb25uZWN0aW9uczIOeDQwMkNvbm5lY3Rpb24iYQobQ3JlYXRlWDQwMkNvbm5lY3Rpb25SZXF1ZXN0EkIKD3g0MDJfY29ubmVjdGlvbhgBIAEoCzIdLnRhbnZvLng0MDIudjEuWDQwMkNvbm5lY3Rpb25CCuJBAQK6SAPIAQEiVgocQ3JlYXRlWDQwMkNvbm5lY3Rpb25SZXNwb25zZRI2Cg94NDAyX2Nvbm5lY3Rpb24YASABKAsyHS50YW52by54NDAyLnYxLlg0MDJDb25uZWN0aW9uIkkKGEdldFg0MDJDb25uZWN0aW9uUmVxdWVzdBItChJ4NDAyX2Nvbm5lY3Rpb25faWQYASABKAlCEeJBAQK6SArIAQFyBeCkygYBIlMKGUdldFg0MDJDb25uZWN0aW9uUmVzcG9uc2USNgoPeDQwMl9jb25uZWN0aW9uGAEgASgLMh0udGFudm8ueDQwMi52MS5YNDAyQ29ubmVjdGlvbiJZChpMaXN0WDQwMkNvbm5lY3Rpb25zUmVxdWVzdBIdCglwYWdlX3NpemUYASABKAVCCrpIBxoFGOgHKAASHAoKcGFnZV90b2tlbhgCIAEoCUIIukgFcgMYgAgibwobTGlzdFg0MDJDb25uZWN0aW9uc1Jlc3BvbnNlEjcKEHg0MDJfY29ubmVjdGlvbnMYASADKAsyHS50YW52by54NDAyLnYxLlg0MDJDb25uZWN0aW9uEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSLrAQobVXBkYXRlWDQwMkNvbm5lY3Rpb25SZXF1ZXN0EkIKD3g0MDJfY29ubmVjdGlvbhgBIAEoCzIdLnRhbnZvLng0MDIudjEuWDQwMkNvbm5lY3Rpb25CCuJBAQK6SAPIAQESLwoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrOle6SFQaUgoSeDQwMl9jb25uZWN0aW9uLmlkEh54NDAyX2Nvbm5lY3Rpb24uaWQgaXMgcmVxdWlyZWQaHGhhcyh0aGlzLng0MDJfY29ubmVjdGlvbi5pZCkiVgocVXBkYXRlWDQwMkNvbm5lY3Rpb25SZXNwb25zZRI2Cg94NDAyX2Nvbm5lY3Rpb24YASABKAsyHS50YW52by54NDAyLnYxLlg0MDJDb25uZWN0aW9uIkwKG0RlbGV0ZVg0MDJDb25uZWN0aW9uUmVxdWVzdBItChJ4NDAyX2Nvbm5lY3Rpb25faWQYASABKAlCEeJBAQK6SArIAQFyBeCkygYBIlYKHERlbGV0ZVg0MDJDb25uZWN0aW9uUmVzcG9uc2USNgoPeDQwMl9jb25uZWN0aW9uGAEgASgLMh0udGFudm8ueDQwMi52MS5YNDAyQ29ubmVjdGlvbiKdAgoUQ2hlY2tYNDAyR2F0ZVJlcXVlc3QSFwoPY29ubmVjdGlvbl9jb2RlGAEgASgJEhUKDWFnZW50X2FkZHJlc3MYAiABKAkSGgoIcmVzb3VyY2UYAyABKAlCCLpIBXIDGIAQEh0KCXBsYW5fY29kZRgEIAEoCUIK4kEBArpIA8gBARIfCgt3YWxsZXRfY29kZRgFIAEoCUIK4kEBArpIA8gBARIoChRiaWxsYWJsZV9tZXRyaWNfY29kZRgGIAEoCUIK4kEBArpIA8gBARIgCgxhbW91bnRfY2VudHMYByABKANCCuJBAQK6SAPIAQESLQoZZXN0aW1hdGVkX2NhbGxfY29zdF9jZW50cxgIIAEoA0IK4kEBArpIA8gBASKPAQoVQ2hlY2tYNDAyR2F0ZVJlc3BvbnNlEhcKD2JhbGFuY2VfY3JlZGl0cxgBIAEoCRI7CgxyZXF1aXJlbWVudHMYAiADKAsyJS50YW52by54NDAyLnYxLlg0MDJQYXltZW50UmVxdWlyZW1lbnQSIAoYZXh0ZXJuYWxfc3Vic2NyaXB0aW9uX2lkGAMgASgJIssBChZYNDAyUGF5bWVudFJlcXVpcmVtZW50Eg4KBnNjaGVtZRgBIAEoCRIPCgduZXR3b3JrGAIgASgJEg0KBWFzc2V0GAMgASgJEhUKDWFzc2V0X2FkZHJlc3MYBCABKAkSJgoFZXh0cmEYBSABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0Eg4KBnBheV90bxgGIAEoCRIVCg1hbW91bnRfYXRvbWljGAcgASgJEhsKE21heF90aW1lb3V0X3NlY29uZHMYCCABKAUqVgoPWDQwMkZhY2lsaXRhdG9yEiAKHFg0MDJfRkFDSUxJVEFUT1JfVU5TUEVDSUZJRUQQABIhCh1YNDAyX0ZBQ0lMSVRBVE9SX0NPSU5CQVNFX0NEUBABKjwKCVg0MDJBc3NldBIaChZYNDAyX0FTU0VUX1VOU1BFQ0lGSUVEEAASEwoPWDQwMl9BU1NFVF9VU0RDEAEy0QkKC1g0MDJTZXJ2aWNlEocBCg1DaGVja1g0MDJHYXRlEiMudGFudm8ueDQwMi52MS5DaGVja1g0MDJHYXRlUmVxdWVzdBokLnRhbnZvLng0MDIudjEuQ2hlY2tYNDAyR2F0ZVJlc3BvbnNlIivK8xgIIAEqBHg0MDKC0+STAhk6ASoiFC92MS94NDAyL2dhdGVfY2hlY2tzEtUBChRDcmVhdGVYNDAyQ29ubmVjdGlvbhIqLnRhbnZvLng0MDIudjEuQ3JlYXRlWDQwMkNvbm5lY3Rpb25SZXF1ZXN0GisudGFudm8ueDQwMi52MS5DcmVhdGVYNDAyQ29ubmVjdGlvblJlc3BvbnNlImTK8xgzCiBvcmdhbml6YXRpb246aW50ZWdyYXRpb25zOmNyZWF0ZSoPeDQwMl9jb25uZWN0aW9ugtPkkwInOg94NDAyX2Nvbm5lY3Rpb24iFC92MS94NDAyX2Nvbm5lY3Rpb25zEtEBChFHZXRYNDAyQ29ubmVjdGlvbhInLnRhbnZvLng0MDIudjEuR2V0WDQwMkNvbm5lY3Rpb25SZXF1ZXN0GigudGFudm8ueDQwMi52MS5HZXRYNDAyQ29ubmVjdGlvblJlc3BvbnNlImmQAgHK8xgxCh5vcmdhbml6YXRpb246aW50ZWdyYXRpb25zOnJlYWQqD3g0MDJfY29ubmVjdGlvboLT5JMCKxIpL3YxL3g0MDJfY29ubmVjdGlvbnMve3g0MDJfY29ubmVjdGlvbl9pZH0SwgEKE0xpc3RYNDAyQ29ubmVjdGlvbnMSKS50YW52by54NDAyLnYxLkxpc3RYNDAyQ29ubmVjdGlvbnNSZXF1ZXN0GioudGFudm8ueDQwMi52MS5MaXN0WDQwMkNvbm5lY3Rpb25zUmVzcG9uc2UiVJACAcrzGDEKHm9yZ2FuaXphdGlvbjppbnRlZ3JhdGlvbnM6cmVhZCoPeDQwMl9jb25uZWN0aW9ugtPkkwIWEhQvdjEveDQwMl9jb25uZWN0aW9ucxLqAQoUVXBkYXRlWDQwMkNvbm5lY3Rpb24SKi50YW52by54NDAyLnYxLlVwZGF0ZVg0MDJDb25uZWN0aW9uUmVxdWVzdBorLnRhbnZvLng0MDIudjEuVXBkYXRlWDQwMkNvbm5lY3Rpb25SZXNwb25zZSJ5yvMYMwogb3JnYW5pemF0aW9uOmludGVncmF0aW9uczp1cGRhdGUqD3g0MDJfY29ubmVjdGlvboLT5JMCPDoPeDQwMl9jb25uZWN0aW9uMikvdjEveDQwMl9jb25uZWN0aW9ucy97eDQwMl9jb25uZWN0aW9uLmlkfRLZAQoURGVsZXRlWDQwMkNvbm5lY3Rpb24SKi50YW52by54NDAyLnYxLkRlbGV0ZVg0MDJDb25uZWN0aW9uUmVxdWVzdBorLnRhbnZvLng0MDIudjEuRGVsZXRlWDQwMkNvbm5lY3Rpb25SZXNwb25zZSJoyvMYMwogb3JnYW5pemF0aW9uOmludGVncmF0aW9uczpkZWxldGUqD3g0MDJfY29ubmVjdGlvboLT5JMCKyopL3YxL3g0MDJfY29ubmVjdGlvbnMve3g0MDJfY29ubmVjdGlvbl9pZH1CtgEKEWNvbS50YW52by54NDAyLnYxQglYNDAyUHJvdG9QAVpAZ2l0aHViLmNvbS90YW52b3h5ei90YW52by9saWJzL3Byb3RvL2dlbi9nby90YW52by94NDAyL3YxO3g0MDJ2MaICA1RYWKoCDVRhbnZvLlg0MDIuVjHKAg1UYW52b1xYNDAyXFYx4gIZVGFudm9cWDQwMlxWMVxHUEJNZXRhZGF0YeoCD1RhbnZvOjpYNDAyOjpWMWIIZWRpdGlvbnNw6Ac", [file_buf_validate_validate, file_google_api_annotations, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_field_mask, file_google_protobuf_struct, file_google_protobuf_timestamp, file_tanvo_common_v1_options]);
+  fileDesc("Chh0YW52by94NDAyL3YxL3g0MDIucHJvdG8SDXRhbnZvLng0MDIudjEi6wUKDlg0MDJDb25uZWN0aW9uEhAKAmlkGAEgASgJQgTiQQEIEh0KD29yZ2FuaXphdGlvbl9pZBgCIAEoCUIE4kEBAxIaCgRjb2RlGAMgASgJQgziQQECukgFcgMY/wESGgoEbmFtZRgEIAEoCUIM4kEBArpIBXIDGP8BEjkKC2ZhY2lsaXRhdG9yGAUgASgOMh4udGFudm8ueDQwMi52MS5YNDAyRmFjaWxpdGF0b3JCBOJBAQUSLQoFYXNzZXQYBiABKA4yGC50YW52by54NDAyLnYxLlg0MDJBc3NldEIE4kEBBRIeCghuZXR3b3JrcxgHIAMoCUIM4kEBArpIBZIBAhAQElIKEHBheW91dF9hZGRyZXNzZXMYCCADKAsyMi50YW52by54NDAyLnYxLlg0MDJDb25uZWN0aW9uLlBheW91dEFkZHJlc3Nlc0VudHJ5QgTiQQECEh0KFWF1dG9fY3JlYXRlX2N1c3RvbWVycxgJIAEoCBIlCg9hbGxvd2VkX29yaWdpbnMYCiADKAlCDOJBAQK6SAWSAQIQQBIfCg5jZHBfYXBpX2tleV9pZBgLIAEoCUIHgAEB4kEBBBIjChJjZHBfYXBpX2tleV9zZWNyZXQYDCABKAlCB4ABAeJBAQQSNAoKY3JlYXRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQMSNAoKdXBkYXRlZF9hdBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQMaNgoUUGF5b3V0QWRkcmVzc2VzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ATpi6kFfChh0YW52by54eXovWDQwMkNvbm5lY3Rpb24SIng0MDJfY29ubmVjdGlvbnMve3g0MDJfY29ubmVjdGlvbn0qD3g0MDJDb25uZWN0aW9uczIOeDQwMkNvbm5lY3Rpb24iYQobQ3JlYXRlWDQwMkNvbm5lY3Rpb25SZXF1ZXN0EkIKD3g0MDJfY29ubmVjdGlvbhgBIAEoCzIdLnRhbnZvLng0MDIudjEuWDQwMkNvbm5lY3Rpb25CCuJBAQK6SAPIAQEiVgocQ3JlYXRlWDQwMkNvbm5lY3Rpb25SZXNwb25zZRI2Cg94NDAyX2Nvbm5lY3Rpb24YASABKAsyHS50YW52by54NDAyLnYxLlg0MDJDb25uZWN0aW9uIkkKGEdldFg0MDJDb25uZWN0aW9uUmVxdWVzdBItChJ4NDAyX2Nvbm5lY3Rpb25faWQYASABKAlCEeJBAQK6SArIAQFyBeCkygYBIlMKGUdldFg0MDJDb25uZWN0aW9uUmVzcG9uc2USNgoPeDQwMl9jb25uZWN0aW9uGAEgASgLMh0udGFudm8ueDQwMi52MS5YNDAyQ29ubmVjdGlvbiJZChpMaXN0WDQwMkNvbm5lY3Rpb25zUmVxdWVzdBIdCglwYWdlX3NpemUYASABKAVCCrpIBxoFGOgHKAASHAoKcGFnZV90b2tlbhgCIAEoCUIIukgFcgMYgAgibwobTGlzdFg0MDJDb25uZWN0aW9uc1Jlc3BvbnNlEjcKEHg0MDJfY29ubmVjdGlvbnMYASADKAsyHS50YW52by54NDAyLnYxLlg0MDJDb25uZWN0aW9uEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSLrAQobVXBkYXRlWDQwMkNvbm5lY3Rpb25SZXF1ZXN0EkIKD3g0MDJfY29ubmVjdGlvbhgBIAEoCzIdLnRhbnZvLng0MDIudjEuWDQwMkNvbm5lY3Rpb25CCuJBAQK6SAPIAQESLwoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrOle6SFQaUgoSeDQwMl9jb25uZWN0aW9uLmlkEh54NDAyX2Nvbm5lY3Rpb24uaWQgaXMgcmVxdWlyZWQaHGhhcyh0aGlzLng0MDJfY29ubmVjdGlvbi5pZCkiVgocVXBkYXRlWDQwMkNvbm5lY3Rpb25SZXNwb25zZRI2Cg94NDAyX2Nvbm5lY3Rpb24YASABKAsyHS50YW52by54NDAyLnYxLlg0MDJDb25uZWN0aW9uIkwKG0RlbGV0ZVg0MDJDb25uZWN0aW9uUmVxdWVzdBItChJ4NDAyX2Nvbm5lY3Rpb25faWQYASABKAlCEeJBAQK6SArIAQFyBeCkygYBIlYKHERlbGV0ZVg0MDJDb25uZWN0aW9uUmVzcG9uc2USNgoPeDQwMl9jb25uZWN0aW9uGAEgASgLMh0udGFudm8ueDQwMi52MS5YNDAyQ29ubmVjdGlvbiKdAgoUQ2hlY2tYNDAyR2F0ZVJlcXVlc3QSFwoPY29ubmVjdGlvbl9jb2RlGAEgASgJEhUKDWFnZW50X2FkZHJlc3MYAiABKAkSGgoIcmVzb3VyY2UYAyABKAlCCLpIBXIDGIAQEh0KCXBsYW5fY29kZRgEIAEoCUIK4kEBArpIA8gBARIfCgt3YWxsZXRfY29kZRgFIAEoCUIK4kEBArpIA8gBARIoChRiaWxsYWJsZV9tZXRyaWNfY29kZRgGIAEoCUIK4kEBArpIA8gBARIgCgxhbW91bnRfY2VudHMYByABKANCCuJBAQK6SAPIAQESLQoZZXN0aW1hdGVkX2NhbGxfY29zdF9jZW50cxgIIAEoA0IK4kEBArpIA8gBASKPAQoVQ2hlY2tYNDAyR2F0ZVJlc3BvbnNlEhcKD2JhbGFuY2VfY3JlZGl0cxgBIAEoCRI7CgxyZXF1aXJlbWVudHMYAiADKAsyJS50YW52by54NDAyLnYxLlg0MDJQYXltZW50UmVxdWlyZW1lbnQSIAoYZXh0ZXJuYWxfc3Vic2NyaXB0aW9uX2lkGAMgASgJIssBChZYNDAyUGF5bWVudFJlcXVpcmVtZW50Eg4KBnNjaGVtZRgBIAEoCRIPCgduZXR3b3JrGAIgASgJEg0KBWFzc2V0GAMgASgJEhUKDWFzc2V0X2FkZHJlc3MYBCABKAkSJgoFZXh0cmEYBSABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0Eg4KBnBheV90bxgGIAEoCRIVCg1hbW91bnRfYXRvbWljGAcgASgJEhsKE21heF90aW1lb3V0X3NlY29uZHMYCCABKAUikgEKD1g0MDJXYWxsZXRTaGFwZRIMCgRuYW1lGAEgASgJEhAKCGN1cnJlbmN5GAIgASgJEhMKC3JhdGVfYW1vdW50GAMgASgJEiQKHHBhaWRfdG9wX3VwX21pbl9hbW91bnRfY2VudHMYBCABKAMSJAoccGFpZF90b3BfdXBfbWF4X2Ftb3VudF9jZW50cxgFIAEoAyKEAgoSWDQwMkNyZWRpdFB1cmNoYXNlEhcKD2Nvbm5lY3Rpb25fY29kZRgBIAEoCRIRCglwbGFuX2NvZGUYAiABKAkSEwoLd2FsbGV0X2NvZGUYAyABKAkSLgoGd2FsbGV0GAQgASgLMh4udGFudm8ueDQwMi52MS5YNDAyV2FsbGV0U2hhcGUSKAoHcGF5bWVudBgFIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSNQoUcGF5bWVudF9yZXF1aXJlbWVudHMYBiABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0EhwKD2lkZW1wb3RlbmN5X2tleRgHIAEoCUIDgAEBIvIDCg5YNDAyU2V0dGxlbWVudBIQCgJpZBgBIAEoCUIE4kEBAxI5CgZzdGF0dXMYAiABKA4yIy50YW52by54NDAyLnYxLlg0MDJTZXR0bGVtZW50U3RhdHVzQgTiQQEDEhYKCHJlcGxheWVkGAMgASgIQgTiQQEDEhUKB25ldHdvcmsYBCABKAlCBOJBAQMSHgoQdHJhbnNhY3Rpb25faGFzaBgFIAEoCUIE4kEBAxIbCg1wYXllcl9hZGRyZXNzGAYgASgJQgTiQQEDEhkKC2N1c3RvbWVyX2lkGAcgASgJQgTiQQEDEiMKFXdhbGxldF90cmFuc2FjdGlvbl9pZBgIIAEoCUIE4kEBAxImChhleHRlcm5hbF9zdWJzY3JpcHRpb25faWQYCSABKAlCBOJBAQMSQQoXc3Vic2NyaXB0aW9uX3N0YXJ0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgTiQQEDEh0KD2NyZWRpdHNfZ3JhbnRlZBgLIAEoCUIE4kEBAxIiChRzZXR0bGVkX2Ftb3VudF9jZW50cxgMIAEoA0IE4kEBAxI5Cg9yZWNvbmNpbGVfYWZ0ZXIYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgTiQQEDImkKH0NyZWF0ZVg0MDJDcmVkaXRQdXJjaGFzZVJlcXVlc3QSRgoPY3JlZGl0X3B1cmNoYXNlGAEgASgLMiEudGFudm8ueDQwMi52MS5YNDAyQ3JlZGl0UHVyY2hhc2VCCuJBAQK6SAPIAQEiWgogQ3JlYXRlWDQwMkNyZWRpdFB1cmNoYXNlUmVzcG9uc2USNgoPeDQwMl9zZXR0bGVtZW50GAEgASgLMh0udGFudm8ueDQwMi52MS5YNDAyU2V0dGxlbWVudCpWCg9YNDAyRmFjaWxpdGF0b3ISIAocWDQwMl9GQUNJTElUQVRPUl9VTlNQRUNJRklFRBAAEiEKHVg0MDJfRkFDSUxJVEFUT1JfQ09JTkJBU0VfQ0RQEAEqPAoJWDQwMkFzc2V0EhoKFlg0MDJfQVNTRVRfVU5TUEVDSUZJRUQQABITCg9YNDAyX0FTU0VUX1VTREMQASqpAQoUWDQwMlNldHRsZW1lbnRTdGF0dXMSJgoiWDQwMl9TRVRUTEVNRU5UX1NUQVRVU19VTlNQRUNJRklFRBAAEiIKHlg0MDJfU0VUVExFTUVOVF9TVEFUVVNfUEVORElORxABEiIKHlg0MDJfU0VUVExFTUVOVF9TVEFUVVNfU0VUVExFRBACEiEKHVg0MDJfU0VUVExFTUVOVF9TVEFUVVNfRkFJTEVEEAMyjwsKC1g0MDJTZXJ2aWNlEocBCg1DaGVja1g0MDJHYXRlEiMudGFudm8ueDQwMi52MS5DaGVja1g0MDJHYXRlUmVxdWVzdBokLnRhbnZvLng0MDIudjEuQ2hlY2tYNDAyR2F0ZVJlc3BvbnNlIivK8xgIIAEqBHg0MDKC0+STAhk6ASoiFC92MS94NDAyL2dhdGVfY2hlY2tzErsBChhDcmVhdGVYNDAyQ3JlZGl0UHVyY2hhc2USLi50YW52by54NDAyLnYxLkNyZWF0ZVg0MDJDcmVkaXRQdXJjaGFzZVJlcXVlc3QaLy50YW52by54NDAyLnYxLkNyZWF0ZVg0MDJDcmVkaXRQdXJjaGFzZVJlc3BvbnNlIj7K8xgIIAEqBHg0MDKC0+STAiw6D2NyZWRpdF9wdXJjaGFzZSIZL3YxL3g0MDIvY3JlZGl0X3B1cmNoYXNlcxLVAQoUQ3JlYXRlWDQwMkNvbm5lY3Rpb24SKi50YW52by54NDAyLnYxLkNyZWF0ZVg0MDJDb25uZWN0aW9uUmVxdWVzdBorLnRhbnZvLng0MDIudjEuQ3JlYXRlWDQwMkNvbm5lY3Rpb25SZXNwb25zZSJkyvMYMwogb3JnYW5pemF0aW9uOmludGVncmF0aW9uczpjcmVhdGUqD3g0MDJfY29ubmVjdGlvboLT5JMCJzoPeDQwMl9jb25uZWN0aW9uIhQvdjEveDQwMl9jb25uZWN0aW9ucxLRAQoRR2V0WDQwMkNvbm5lY3Rpb24SJy50YW52by54NDAyLnYxLkdldFg0MDJDb25uZWN0aW9uUmVxdWVzdBooLnRhbnZvLng0MDIudjEuR2V0WDQwMkNvbm5lY3Rpb25SZXNwb25zZSJpkAIByvMYMQoeb3JnYW5pemF0aW9uOmludGVncmF0aW9uczpyZWFkKg94NDAyX2Nvbm5lY3Rpb26C0+STAisSKS92MS94NDAyX2Nvbm5lY3Rpb25zL3t4NDAyX2Nvbm5lY3Rpb25faWR9EsIBChNMaXN0WDQwMkNvbm5lY3Rpb25zEikudGFudm8ueDQwMi52MS5MaXN0WDQwMkNvbm5lY3Rpb25zUmVxdWVzdBoqLnRhbnZvLng0MDIudjEuTGlzdFg0MDJDb25uZWN0aW9uc1Jlc3BvbnNlIlSQAgHK8xgxCh5vcmdhbml6YXRpb246aW50ZWdyYXRpb25zOnJlYWQqD3g0MDJfY29ubmVjdGlvboLT5JMCFhIUL3YxL3g0MDJfY29ubmVjdGlvbnMS6gEKFFVwZGF0ZVg0MDJDb25uZWN0aW9uEioudGFudm8ueDQwMi52MS5VcGRhdGVYNDAyQ29ubmVjdGlvblJlcXVlc3QaKy50YW52by54NDAyLnYxLlVwZGF0ZVg0MDJDb25uZWN0aW9uUmVzcG9uc2UiecrzGDMKIG9yZ2FuaXphdGlvbjppbnRlZ3JhdGlvbnM6dXBkYXRlKg94NDAyX2Nvbm5lY3Rpb26C0+STAjw6D3g0MDJfY29ubmVjdGlvbjIpL3YxL3g0MDJfY29ubmVjdGlvbnMve3g0MDJfY29ubmVjdGlvbi5pZH0S2QEKFERlbGV0ZVg0MDJDb25uZWN0aW9uEioudGFudm8ueDQwMi52MS5EZWxldGVYNDAyQ29ubmVjdGlvblJlcXVlc3QaKy50YW52by54NDAyLnYxLkRlbGV0ZVg0MDJDb25uZWN0aW9uUmVzcG9uc2UiaMrzGDMKIG9yZ2FuaXphdGlvbjppbnRlZ3JhdGlvbnM6ZGVsZXRlKg94NDAyX2Nvbm5lY3Rpb26C0+STAisqKS92MS94NDAyX2Nvbm5lY3Rpb25zL3t4NDAyX2Nvbm5lY3Rpb25faWR9QrYBChFjb20udGFudm8ueDQwMi52MUIJWDQwMlByb3RvUAFaQGdpdGh1Yi5jb20vdGFudm94eXovdGFudm8vbGlicy9wcm90by9nZW4vZ28vdGFudm8veDQwMi92MTt4NDAydjGiAgNUWFiqAg1UYW52by5YNDAyLlYxygINVGFudm9cWDQwMlxWMeICGVRhbnZvXFg0MDJcVjFcR1BCTWV0YWRhdGHqAg9UYW52bzo6WDQwMjo6VjFiCGVkaXRpb25zcOgH", [file_buf_validate_validate, file_google_api_annotations, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_field_mask, file_google_protobuf_struct, file_google_protobuf_timestamp, file_tanvo_common_v1_options]);
 
 /**
  * X402Connection is an organization's account at an x402 facilitator:
@@ -573,6 +573,272 @@ export const X402PaymentRequirementSchema: GenMessage<X402PaymentRequirement> = 
   messageDesc(file_tanvo_x402_v1_x402, 13);
 
 /**
+ * X402WalletShape is the wallet a credit purchase creates when the agent
+ * has no active wallet with the code; it is ignored otherwise.
+ *
+ * @generated from message tanvo.x402.v1.X402WalletShape
+ */
+export type X402WalletShape = Message<"tanvo.x402.v1.X402WalletShape"> & {
+  /**
+   * The wallet's name.
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * The wallet's currency: "USD".
+   *
+   * @generated from field: string currency = 2;
+   */
+  currency: string;
+
+  /**
+   * The value of one credit in US dollars, a positive decimal.
+   *
+   * @generated from field: string rate_amount = 3;
+   */
+  rateAmount: string;
+
+  /**
+   * The smallest paid top-up, in US cents; positive.
+   *
+   * @generated from field: int64 paid_top_up_min_amount_cents = 4;
+   */
+  paidTopUpMinAmountCents: bigint;
+
+  /**
+   * The largest paid top-up, in US cents; positive and at least the
+   * minimum. A payment above it is refused.
+   *
+   * @generated from field: int64 paid_top_up_max_amount_cents = 5;
+   */
+  paidTopUpMaxAmountCents: bigint;
+};
+
+/**
+ * Describes the message tanvo.x402.v1.X402WalletShape.
+ * Use `create(X402WalletShapeSchema)` to create a new message.
+ */
+export const X402WalletShapeSchema: GenMessage<X402WalletShape> = /*@__PURE__*/
+  messageDesc(file_tanvo_x402_v1_x402, 14);
+
+/**
+ * X402CreditPurchase is an agent's x402 payment for wallet credits.
+ *
+ * @generated from message tanvo.x402.v1.X402CreditPurchase
+ */
+export type X402CreditPurchase = Message<"tanvo.x402.v1.X402CreditPurchase"> & {
+  /**
+   * The connection's code.
+   *
+   * @generated from field: string connection_code = 1;
+   */
+  connectionCode: string;
+
+  /**
+   * The usage-only USD plan of the agent's subscription.
+   *
+   * @generated from field: string plan_code = 2;
+   */
+  planCode: string;
+
+  /**
+   * The wallet credited, by code.
+   *
+   * @generated from field: string wallet_code = 3;
+   */
+  walletCode: string;
+
+  /**
+   * The wallet to create when the agent has none with the code.
+   *
+   * @generated from field: tanvo.x402.v1.X402WalletShape wallet = 4;
+   */
+  wallet?: X402WalletShape | undefined;
+
+  /**
+   * The x402 payment payload, exactly as the agent signed it.
+   *
+   * @generated from field: google.protobuf.Struct payment = 5;
+   */
+  payment?: JsonObject | undefined;
+
+  /**
+   * The payment requirements the payment accepted, exactly as sent.
+   *
+   * @generated from field: google.protobuf.Struct payment_requirements = 6;
+   */
+  paymentRequirements?: JsonObject | undefined;
+
+  /**
+   * The request's idempotency key: 16 to 128 printable ASCII
+   * characters. A retry with the same key and payment is answered from
+   * the recorded settlement.
+   *
+   * @generated from field: string idempotency_key = 7;
+   */
+  idempotencyKey: string;
+};
+
+/**
+ * Describes the message tanvo.x402.v1.X402CreditPurchase.
+ * Use `create(X402CreditPurchaseSchema)` to create a new message.
+ */
+export const X402CreditPurchaseSchema: GenMessage<X402CreditPurchase> = /*@__PURE__*/
+  messageDesc(file_tanvo_x402_v1_x402, 15);
+
+/**
+ * X402Settlement is the settlement of an x402 payment and what it
+ * granted.
+ *
+ * @generated from message tanvo.x402.v1.X402Settlement
+ */
+export type X402Settlement = Message<"tanvo.x402.v1.X402Settlement"> & {
+  /**
+   * The settlement's ID.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * Where it stands.
+   *
+   * @generated from field: tanvo.x402.v1.X402SettlementStatus status = 2;
+   */
+  status: X402SettlementStatus;
+
+  /**
+   * Whether an earlier call of the same request recorded it.
+   *
+   * @generated from field: bool replayed = 3;
+   */
+  replayed: boolean;
+
+  /**
+   * The network, as a CAIP-2 identifier.
+   *
+   * @generated from field: string network = 4;
+   */
+  network: string;
+
+  /**
+   * The landed transfer's hash; set once settled.
+   *
+   * @generated from field: string transaction_hash = 5;
+   */
+  transactionHash: string;
+
+  /**
+   * The payer's address.
+   *
+   * @generated from field: string payer_address = 6;
+   */
+  payerAddress: string;
+
+  /**
+   * The agent's customer, once granted.
+   *
+   * @generated from field: string customer_id = 7;
+   */
+  customerId: string;
+
+  /**
+   * The wallet transaction of the credits, once granted.
+   *
+   * @generated from field: string wallet_transaction_id = 8;
+   */
+  walletTransactionId: string;
+
+  /**
+   * The agent's subscription, to send its events to, once granted.
+   *
+   * @generated from field: string external_subscription_id = 9;
+   */
+  externalSubscriptionId: string;
+
+  /**
+   * When that subscription started.
+   *
+   * @generated from field: google.protobuf.Timestamp subscription_started_at = 10;
+   */
+  subscriptionStartedAt?: Timestamp | undefined;
+
+  /**
+   * The credits granted, a decimal, once granted.
+   *
+   * @generated from field: string credits_granted = 11;
+   */
+  creditsGranted: string;
+
+  /**
+   * The settled amount in US cents, floored.
+   *
+   * @generated from field: int64 settled_amount_cents = 12;
+   */
+  settledAmountCents: bigint;
+
+  /**
+   * When a pending settlement will be reconciled; set while pending.
+   *
+   * @generated from field: google.protobuf.Timestamp reconcile_after = 13;
+   */
+  reconcileAfter?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message tanvo.x402.v1.X402Settlement.
+ * Use `create(X402SettlementSchema)` to create a new message.
+ */
+export const X402SettlementSchema: GenMessage<X402Settlement> = /*@__PURE__*/
+  messageDesc(file_tanvo_x402_v1_x402, 16);
+
+/**
+ * CreateX402CreditPurchaseRequest is the request of
+ * X402Service.CreateX402CreditPurchase.
+ *
+ * @generated from message tanvo.x402.v1.CreateX402CreditPurchaseRequest
+ */
+export type CreateX402CreditPurchaseRequest = Message<"tanvo.x402.v1.CreateX402CreditPurchaseRequest"> & {
+  /**
+   * The purchase.
+   *
+   * @generated from field: tanvo.x402.v1.X402CreditPurchase credit_purchase = 1;
+   */
+  creditPurchase?: X402CreditPurchase | undefined;
+};
+
+/**
+ * Describes the message tanvo.x402.v1.CreateX402CreditPurchaseRequest.
+ * Use `create(CreateX402CreditPurchaseRequestSchema)` to create a new message.
+ */
+export const CreateX402CreditPurchaseRequestSchema: GenMessage<CreateX402CreditPurchaseRequest> = /*@__PURE__*/
+  messageDesc(file_tanvo_x402_v1_x402, 17);
+
+/**
+ * CreateX402CreditPurchaseResponse is the response of
+ * X402Service.CreateX402CreditPurchase.
+ *
+ * @generated from message tanvo.x402.v1.CreateX402CreditPurchaseResponse
+ */
+export type CreateX402CreditPurchaseResponse = Message<"tanvo.x402.v1.CreateX402CreditPurchaseResponse"> & {
+  /**
+   * The settlement of the payment.
+   *
+   * @generated from field: tanvo.x402.v1.X402Settlement x402_settlement = 1;
+   */
+  x402Settlement?: X402Settlement | undefined;
+};
+
+/**
+ * Describes the message tanvo.x402.v1.CreateX402CreditPurchaseResponse.
+ * Use `create(CreateX402CreditPurchaseResponseSchema)` to create a new message.
+ */
+export const CreateX402CreditPurchaseResponseSchema: GenMessage<CreateX402CreditPurchaseResponse> = /*@__PURE__*/
+  messageDesc(file_tanvo_x402_v1_x402, 18);
+
+/**
  * X402Facilitator is the facilitator that verifies and settles payments.
  *
  * @generated from enum tanvo.x402.v1.X402Facilitator
@@ -627,6 +893,47 @@ export const X402AssetSchema: GenEnum<X402Asset> = /*@__PURE__*/
   enumDesc(file_tanvo_x402_v1_x402, 1);
 
 /**
+ * X402SettlementStatus is where a settlement stands.
+ *
+ * @generated from enum tanvo.x402.v1.X402SettlementStatus
+ */
+export enum X402SettlementStatus {
+  /**
+   * Unspecified.
+   *
+   * @generated from enum value: X402_SETTLEMENT_STATUS_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Submitted, not known settled; it is reconciled on chain.
+   *
+   * @generated from enum value: X402_SETTLEMENT_STATUS_PENDING = 1;
+   */
+  PENDING = 1,
+
+  /**
+   * The transfer landed.
+   *
+   * @generated from enum value: X402_SETTLEMENT_STATUS_SETTLED = 2;
+   */
+  SETTLED = 2,
+
+  /**
+   * The transfer will not land.
+   *
+   * @generated from enum value: X402_SETTLEMENT_STATUS_FAILED = 3;
+   */
+  FAILED = 3,
+}
+
+/**
+ * Describes the enum tanvo.x402.v1.X402SettlementStatus.
+ */
+export const X402SettlementStatusSchema: GenEnum<X402SettlementStatus> = /*@__PURE__*/
+  enumDesc(file_tanvo_x402_v1_x402, 2);
+
+/**
  * X402Service serves the x402 flow of a resource server (the
  * organization's API gateway): checking an agent's access before a call.
  *
@@ -655,6 +962,37 @@ export const X402Service: GenService<{
     methodKind: "unary";
     input: typeof CheckX402GateRequestSchema;
     output: typeof CheckX402GateResponseSchema;
+  },
+  /**
+   * Buys wallet credits with an agent's x402 payment, then grants them:
+   * the agent's customer (auto_create_customers), its subscription to the
+   * usage-only USD plan and its x402-enabled wallet are created when
+   * missing, and the settled cents are credited at the wallet's rate. The
+   * payment and its requirements are kept exactly as signed. A payment
+   * already pending or settled for the same idempotency key is answered
+   * again with replayed set, granted first if its grant had failed;
+   * presented by another request, or recorded as an invoice payment, it
+   * is refused with base payment_already_settled. A settlement the
+   * facilitator left pending is answered pending, with the time it will
+   * be reconciled. A refusal is an invalid argument: on base
+   * buyer_not_recognized, buyer_external_id_taken,
+   * wallet_not_x402_enabled, subscription_not_active,
+   * subscription_external_id_taken, wallet_limit_reached,
+   * credit_purchase_pending, plan_currency_not_supported,
+   * plan_not_usage_only and credit_grant_failed (the settlement is kept
+   * for a retry); on wallet value_is_mandatory, currency_not_supported,
+   * invalid_rate_amount and invalid_paid_top_up_limits; on
+   * payment_requirements amount_above_maximum; and the payment's own
+   * refusals on payment and payment_requirements. An unknown connection
+   * or plan is not found; a failure of the facilitator is unavailable
+   * (third_party_error). The API logs mask the idempotency key.
+   *
+   * @generated from rpc tanvo.x402.v1.X402Service.CreateX402CreditPurchase
+   */
+  createX402CreditPurchase: {
+    methodKind: "unary";
+    input: typeof CreateX402CreditPurchaseRequestSchema;
+    output: typeof CreateX402CreditPurchaseResponseSchema;
   },
   /**
    * Creates a connection, after checking it with its facilitator: the

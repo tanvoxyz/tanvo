@@ -71,11 +71,11 @@ const createX402Settlement = `-- name: CreateX402Settlement :exec
 INSERT INTO x402_settlements (
   organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id,
   kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents,
-  transaction_hash, reconcile_after, payment_digest, purchase_settings, payload, error_reason, created_at, updated_at
+  transaction_hash, reconcile_after, payment_digest, request_key_digest, purchase_settings, payload, error_reason, created_at, updated_at
 ) VALUES (
   $1, $2, $3, $4, $5, $6, $7, $8,
   $9, $10, $11, $12, $13, $14, $15, $16, $17,
-  $18, $19, $20, $21, $22, $23, $24, $25
+  $18, $19, $20, $21, $22, $23, $24, $25, $26
 )
 `
 
@@ -100,6 +100,7 @@ type CreateX402SettlementParams struct {
 	TransactionHash     *string
 	ReconcileAfter      *time.Time
 	PaymentDigest       string
+	RequestKeyDigest    *string
 	PurchaseSettings    json.RawMessage
 	Payload             json.RawMessage
 	ErrorReason         *string
@@ -129,6 +130,7 @@ func (q *Queries) CreateX402Settlement(ctx context.Context, arg CreateX402Settle
 		arg.TransactionHash,
 		arg.ReconcileAfter,
 		arg.PaymentDigest,
+		arg.RequestKeyDigest,
 		arg.PurchaseSettings,
 		arg.Payload,
 		arg.ErrorReason,
@@ -200,8 +202,54 @@ func (q *Queries) GetX402ConnectionByCode(ctx context.Context, arg GetX402Connec
 	return i, err
 }
 
+const getX402LiveSettlementByDigest = `-- name: GetX402LiveSettlementByDigest :one
+SELECT organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id, kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents, transaction_hash, reconcile_after, payment_digest, request_key_digest, purchase_settings, payload, error_reason, created_at, updated_at FROM x402_settlements
+WHERE organization_id = $1 AND payment_digest = $2 AND status IN ('pending', 'settled')
+`
+
+type GetX402LiveSettlementByDigestParams struct {
+	OrganizationID uuid.UUID
+	PaymentDigest  string
+}
+
+// The pending or settled settlement of the payment digest
+// (x402/credit_purchases/purchase_service.rb find_replay).
+func (q *Queries) GetX402LiveSettlementByDigest(ctx context.Context, arg GetX402LiveSettlementByDigestParams) (X402Settlement, error) {
+	row := q.db.QueryRow(ctx, getX402LiveSettlementByDigest, arg.OrganizationID, arg.PaymentDigest)
+	var i X402Settlement
+	err := row.Scan(
+		&i.OrganizationID,
+		&i.ID,
+		&i.X402ConnectionID,
+		&i.CustomerID,
+		&i.SubscriptionID,
+		&i.WalletTransactionID,
+		&i.PaymentID,
+		&i.InvoiceID,
+		&i.Kind,
+		&i.Status,
+		&i.SettledBy,
+		&i.Network,
+		&i.Asset,
+		&i.PayerAddress,
+		&i.PayeeAddress,
+		&i.SettledAmountAtomic,
+		&i.SettledAmountCents,
+		&i.TransactionHash,
+		&i.ReconcileAfter,
+		&i.PaymentDigest,
+		&i.RequestKeyDigest,
+		&i.PurchaseSettings,
+		&i.Payload,
+		&i.ErrorReason,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const getX402Settlement = `-- name: GetX402Settlement :one
-SELECT organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id, kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents, transaction_hash, reconcile_after, payment_digest, purchase_settings, payload, error_reason, created_at, updated_at FROM x402_settlements WHERE organization_id = $1 AND id = $2
+SELECT organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id, kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents, transaction_hash, reconcile_after, payment_digest, request_key_digest, purchase_settings, payload, error_reason, created_at, updated_at FROM x402_settlements WHERE organization_id = $1 AND id = $2
 `
 
 type GetX402SettlementParams struct {
@@ -233,6 +281,7 @@ func (q *Queries) GetX402Settlement(ctx context.Context, arg GetX402SettlementPa
 		&i.TransactionHash,
 		&i.ReconcileAfter,
 		&i.PaymentDigest,
+		&i.RequestKeyDigest,
 		&i.PurchaseSettings,
 		&i.Payload,
 		&i.ErrorReason,
@@ -243,7 +292,7 @@ func (q *Queries) GetX402Settlement(ctx context.Context, arg GetX402SettlementPa
 }
 
 const getX402SettlementByPayment = `-- name: GetX402SettlementByPayment :one
-SELECT organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id, kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents, transaction_hash, reconcile_after, payment_digest, purchase_settings, payload, error_reason, created_at, updated_at FROM x402_settlements WHERE organization_id = $1 AND payment_id = $2
+SELECT organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id, kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents, transaction_hash, reconcile_after, payment_digest, request_key_digest, purchase_settings, payload, error_reason, created_at, updated_at FROM x402_settlements WHERE organization_id = $1 AND payment_id = $2
 `
 
 type GetX402SettlementByPaymentParams struct {
@@ -275,6 +324,7 @@ func (q *Queries) GetX402SettlementByPayment(ctx context.Context, arg GetX402Set
 		&i.TransactionHash,
 		&i.ReconcileAfter,
 		&i.PaymentDigest,
+		&i.RequestKeyDigest,
 		&i.PurchaseSettings,
 		&i.Payload,
 		&i.ErrorReason,
@@ -285,7 +335,7 @@ func (q *Queries) GetX402SettlementByPayment(ctx context.Context, arg GetX402Set
 }
 
 const getX402SettlementByWalletTransaction = `-- name: GetX402SettlementByWalletTransaction :one
-SELECT organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id, kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents, transaction_hash, reconcile_after, payment_digest, purchase_settings, payload, error_reason, created_at, updated_at FROM x402_settlements
+SELECT organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id, kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents, transaction_hash, reconcile_after, payment_digest, request_key_digest, purchase_settings, payload, error_reason, created_at, updated_at FROM x402_settlements
 WHERE organization_id = $1 AND customer_id = $2 AND wallet_transaction_id = $3
 `
 
@@ -319,6 +369,7 @@ func (q *Queries) GetX402SettlementByWalletTransaction(ctx context.Context, arg 
 		&i.TransactionHash,
 		&i.ReconcileAfter,
 		&i.PaymentDigest,
+		&i.RequestKeyDigest,
 		&i.PurchaseSettings,
 		&i.Payload,
 		&i.ErrorReason,
@@ -388,7 +439,7 @@ func (q *Queries) ListX402Connections(ctx context.Context, arg ListX402Connectio
 }
 
 const listX402PendingReconciliation = `-- name: ListX402PendingReconciliation :many
-SELECT organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id, kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents, transaction_hash, reconcile_after, payment_digest, purchase_settings, payload, error_reason, created_at, updated_at FROM x402_settlements
+SELECT organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id, kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents, transaction_hash, reconcile_after, payment_digest, request_key_digest, purchase_settings, payload, error_reason, created_at, updated_at FROM x402_settlements
 WHERE organization_id = $1 AND status = 'pending' AND reconcile_after <= $2
 ORDER BY reconcile_after, id
 `
@@ -428,6 +479,7 @@ func (q *Queries) ListX402PendingReconciliation(ctx context.Context, arg ListX40
 			&i.TransactionHash,
 			&i.ReconcileAfter,
 			&i.PaymentDigest,
+			&i.RequestKeyDigest,
 			&i.PurchaseSettings,
 			&i.Payload,
 			&i.ErrorReason,
@@ -478,7 +530,7 @@ func (q *Queries) LockX402Connection(ctx context.Context, arg LockX402Connection
 }
 
 const lockX402Settlement = `-- name: LockX402Settlement :one
-SELECT organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id, kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents, transaction_hash, reconcile_after, payment_digest, purchase_settings, payload, error_reason, created_at, updated_at FROM x402_settlements WHERE organization_id = $1 AND id = $2 FOR UPDATE
+SELECT organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id, kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents, transaction_hash, reconcile_after, payment_digest, request_key_digest, purchase_settings, payload, error_reason, created_at, updated_at FROM x402_settlements WHERE organization_id = $1 AND id = $2 FOR UPDATE
 `
 
 type LockX402SettlementParams struct {
@@ -510,6 +562,7 @@ func (q *Queries) LockX402Settlement(ctx context.Context, arg LockX402Settlement
 		&i.TransactionHash,
 		&i.ReconcileAfter,
 		&i.PaymentDigest,
+		&i.RequestKeyDigest,
 		&i.PurchaseSettings,
 		&i.Payload,
 		&i.ErrorReason,
@@ -594,8 +647,8 @@ type UpdateX402SettlementParams struct {
 	ID                  uuid.UUID
 }
 
-// The verified facts (payer, payee, amount, digest, settings, invoice)
-// are never rewritten.
+// The verified facts (payer, payee, amount, digest, request key,
+// settings, invoice) are never rewritten.
 func (q *Queries) UpdateX402Settlement(ctx context.Context, arg UpdateX402SettlementParams) (int64, error) {
 	result, err := q.db.Exec(ctx, updateX402Settlement,
 		arg.CustomerID,

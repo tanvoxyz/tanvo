@@ -16336,6 +16336,51 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.webhook.v1.ListWebhookEventTypesResponse'
+  /v1/x402/credit_purchases:
+    post:
+      tags:
+        - X402Service
+      summary: CreateX402CreditPurchase
+      description: |-
+        Buys wallet credits with an agent's x402 payment, then grants them:
+         the agent's customer (auto_create_customers), its subscription to the
+         usage-only USD plan and its x402-enabled wallet are created when
+         missing, and the settled cents are credited at the wallet's rate. The
+         payment and its requirements are kept exactly as signed. A payment
+         already pending or settled for the same idempotency key is answered
+         again with replayed set, granted first if its grant had failed;
+         presented by another request, or recorded as an invoice payment, it
+         is refused with base payment_already_settled. A settlement the
+         facilitator left pending is answered pending, with the time it will
+         be reconciled. A refusal is an invalid argument: on base
+         buyer_not_recognized, buyer_external_id_taken,
+         wallet_not_x402_enabled, subscription_not_active,
+         subscription_external_id_taken, wallet_limit_reached,
+         credit_purchase_pending, plan_currency_not_supported,
+         plan_not_usage_only and credit_grant_failed (the settlement is kept
+         for a retry); on wallet value_is_mandatory, currency_not_supported,
+         invalid_rate_amount and invalid_paid_top_up_limits; on
+         payment_requirements amount_above_maximum; and the payment's own
+         refusals on payment and payment_requirements. An unknown connection
+         or plan is not found; a failure of the facilitator is unavailable
+         (third_party_error). The API logs mask the idempotency key.
+      operationId: tanvo.x402.v1.X402Service.CreateX402CreditPurchase
+      requestBody:
+        description: The purchase.
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/tanvo.x402.v1.X402CreditPurchase'
+              title: credit_purchase
+              description: The purchase.
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.x402.v1.CreateX402CreditPurchaseResponse'
   /v1/x402/gate_checks:
     post:
       tags:
@@ -40543,6 +40588,34 @@ components:
       description: |-
         CreateX402ConnectionResponse is the response of
          X402Service.CreateX402Connection.
+    tanvo.x402.v1.CreateX402CreditPurchaseRequest:
+      type: object
+      properties:
+        credit_purchase:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.x402.v1.X402CreditPurchase'
+          title: credit_purchase
+          description: The purchase.
+      title: CreateX402CreditPurchaseRequest
+      required:
+        - credit_purchase
+      additionalProperties: false
+      description: |-
+        CreateX402CreditPurchaseRequest is the request of
+         X402Service.CreateX402CreditPurchase.
+    tanvo.x402.v1.CreateX402CreditPurchaseResponse:
+      type: object
+      properties:
+        x402_settlement:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.x402.v1.X402Settlement'
+          title: x402_settlement
+          description: The settlement of the payment.
+      title: CreateX402CreditPurchaseResponse
+      additionalProperties: false
+      description: |-
+        CreateX402CreditPurchaseResponse is the response of
+         X402Service.CreateX402CreditPurchase.
     tanvo.x402.v1.DeleteX402ConnectionRequest:
       type: object
       properties:
@@ -40786,6 +40859,46 @@ components:
         X402Connection is an organization's account at an x402 facilitator:
          the networks it settles on, where it pays out, and which resources it
          charges for.
+    tanvo.x402.v1.X402CreditPurchase:
+      type: object
+      properties:
+        connection_code:
+          type: string
+          title: connection_code
+          description: The connection's code.
+        plan_code:
+          type: string
+          title: plan_code
+          description: The usage-only USD plan of the agent's subscription.
+        wallet_code:
+          type: string
+          title: wallet_code
+          description: The wallet credited, by code.
+        wallet:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.x402.v1.X402WalletShape'
+          title: wallet
+          description: The wallet to create when the agent has none with the code.
+        payment:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Struct'
+          title: payment
+          description: The x402 payment payload, exactly as the agent signed it.
+        payment_requirements:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Struct'
+          title: payment_requirements
+          description: The payment requirements the payment accepted, exactly as sent.
+        idempotency_key:
+          type: string
+          title: idempotency_key
+          description: |-
+            The request's idempotency key: 16 to 128 printable ASCII
+             characters. A retry with the same key and payment is answered from
+             the recorded settlement.
+      title: X402CreditPurchase
+      additionalProperties: false
+      description: X402CreditPurchase is an agent's x402 payment for wallet credits.
     tanvo.x402.v1.X402Facilitator:
       type: string
       title: X402Facilitator
@@ -40837,6 +40950,124 @@ components:
       description: |-
         X402PaymentRequirement is one way to pay a top-up: an exact transfer of
          the connection's token on one network.
+    tanvo.x402.v1.X402Settlement:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          description: The settlement's ID.
+          readOnly: true
+        status:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.x402.v1.X402SettlementStatus'
+          title: status
+          description: Where it stands.
+          readOnly: true
+        replayed:
+          type: boolean
+          title: replayed
+          description: Whether an earlier call of the same request recorded it.
+          readOnly: true
+        network:
+          type: string
+          title: network
+          description: The network, as a CAIP-2 identifier.
+          readOnly: true
+        transaction_hash:
+          type: string
+          title: transaction_hash
+          description: The landed transfer's hash; set once settled.
+          readOnly: true
+        payer_address:
+          type: string
+          title: payer_address
+          description: The payer's address.
+          readOnly: true
+        customer_id:
+          type: string
+          title: customer_id
+          description: The agent's customer, once granted.
+          readOnly: true
+        wallet_transaction_id:
+          type: string
+          title: wallet_transaction_id
+          description: The wallet transaction of the credits, once granted.
+          readOnly: true
+        external_subscription_id:
+          type: string
+          title: external_subscription_id
+          description: The agent's subscription, to send its events to, once granted.
+          readOnly: true
+        subscription_started_at:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: subscription_started_at
+          description: When that subscription started.
+          readOnly: true
+        credits_granted:
+          type: string
+          title: credits_granted
+          description: The credits granted, a decimal, once granted.
+          readOnly: true
+        settled_amount_cents:
+          type: string
+          title: settled_amount_cents
+          format: int64
+          description: The settled amount in US cents, floored.
+          readOnly: true
+        reconcile_after:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: reconcile_after
+          description: When a pending settlement will be reconciled; set while pending.
+          readOnly: true
+      title: X402Settlement
+      additionalProperties: false
+      description: |-
+        X402Settlement is the settlement of an x402 payment and what it
+         granted.
+    tanvo.x402.v1.X402SettlementStatus:
+      type: string
+      title: X402SettlementStatus
+      enum:
+        - X402_SETTLEMENT_STATUS_UNSPECIFIED
+        - X402_SETTLEMENT_STATUS_PENDING
+        - X402_SETTLEMENT_STATUS_SETTLED
+        - X402_SETTLEMENT_STATUS_FAILED
+      description: X402SettlementStatus is where a settlement stands.
+    tanvo.x402.v1.X402WalletShape:
+      type: object
+      properties:
+        name:
+          type: string
+          title: name
+          description: The wallet's name.
+        currency:
+          type: string
+          title: currency
+          description: 'The wallet''s currency: "USD".'
+        rate_amount:
+          type: string
+          title: rate_amount
+          description: The value of one credit in US dollars, a positive decimal.
+        paid_top_up_min_amount_cents:
+          type: string
+          title: paid_top_up_min_amount_cents
+          format: int64
+          description: The smallest paid top-up, in US cents; positive.
+        paid_top_up_max_amount_cents:
+          type: string
+          title: paid_top_up_max_amount_cents
+          format: int64
+          description: |-
+            The largest paid top-up, in US cents; positive and at least the
+             minimum. A payment above it is refused.
+      title: X402WalletShape
+      additionalProperties: false
+      description: |-
+        X402WalletShape is the wallet a credit purchase creates when the agent
+         has no active wallet with the code; it is ignored otherwise.
 security: []
 tags:
   - name: ApiKeyService

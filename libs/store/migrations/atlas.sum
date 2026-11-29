@@ -1,4 +1,4 @@
-h1:VkJvXmm/ckI3VmgDmXvfAP3OC6sOKO1b0nlAMatlYzg=
+h1:uieeKqAXPzvxjQhBvAc/It4O8ROZ/4AAhASoEeELzes=
 20261023063856_init.sql h1:uZYUuHOtHpwAsZ8N5Y7hts02c+rDFtFQIs7KnC8cYHA=
 20261023064656_job_outbox_unique_org.sql h1:EYvgBwVtueYiMKEA34sjRFTySA0ueKsAQ83ccjVsi1Y=
 20261023081947_invoice_subscription_keys.sql h1:Iapy3LJtOOsXs9rkTGjAb4UBKqyaEOpYC5J+I3IWjus=
@@ -21,3 +21,4 @@ h1:VkJvXmm/ckI3VmgDmXvfAP3OC6sOKO1b0nlAMatlYzg=
 20261129155906_x402_connections_api.sql h1:dHb8WF+NQCilGRE1+sJL6YrZG9ygZ5p8B/Gj8jmE68o=
 20261129162353_wallet_transactions_x402_source.sql h1:eoEdzyahzAV1UgOluwM22BNF6/GTs8kx2G3eQuM/eDQ=
 20261129163938_x402_settlements_wallet_transaction.sql h1:xgiHzIrTAR66d9VYsmWNO+j9LZM6yABCxOO/DkTw/BY=
+20261129165541_x402_settlements_request_key_digest.sql h1:6b1WjHqKJZSuqdIXoXW9bFFT+eLfEZxN45qvzuGKogU=

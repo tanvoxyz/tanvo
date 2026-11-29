@@ -45,6 +45,39 @@ service X402Service {
     };
   }
 
+  // Buys wallet credits with an agent's x402 payment, then grants them:
+  // the agent's customer (auto_create_customers), its subscription to the
+  // usage-only USD plan and its x402-enabled wallet are created when
+  // missing, and the settled cents are credited at the wallet's rate. The
+  // payment and its requirements are kept exactly as signed. A payment
+  // already pending or settled for the same idempotency key is answered
+  // again with replayed set, granted first if its grant had failed;
+  // presented by another request, or recorded as an invoice payment, it
+  // is refused with base payment_already_settled. A settlement the
+  // facilitator left pending is answered pending, with the time it will
+  // be reconciled. A refusal is an invalid argument: on base
+  // buyer_not_recognized, buyer_external_id_taken,
+  // wallet_not_x402_enabled, subscription_not_active,
+  // subscription_external_id_taken, wallet_limit_reached,
+  // credit_purchase_pending, plan_currency_not_supported,
+  // plan_not_usage_only and credit_grant_failed (the settlement is kept
+  // for a retry); on wallet value_is_mandatory, currency_not_supported,
+  // invalid_rate_amount and invalid_paid_top_up_limits; on
+  // payment_requirements amount_above_maximum; and the payment's own
+  // refusals on payment and payment_requirements. An unknown connection
+  // or plan is not found; a failure of the facilitator is unavailable
+  // (third_party_error). The API logs mask the idempotency key.
+  rpc CreateX402CreditPurchase(CreateX402CreditPurchaseRequest) returns (CreateX402CreditPurchaseResponse) {
+    option (google.api.http) = {
+      post: "/v1/x402/credit_purchases"
+      body: "credit_purchase"
+    };
+    option (tanvo.common.v1.access) = {
+      authenticated: true
+      api_resource: "x402"
+    };
+  }
+
   // Creates a connection, after checking it with its facilitator: the
   // credentials are valid, the facilitator supports every network, and
   // each payout address in use is an account of the credentials' CDP
@@ -368,4 +401,100 @@ message X402PaymentRequirement {
   string amount_atomic = 7;
   // The longest validity of a payment, in seconds.
   int32 max_timeout_seconds = 8;
+}
+
+// X402WalletShape is the wallet a credit purchase creates when the agent
+// has no active wallet with the code; it is ignored otherwise.
+message X402WalletShape {
+  // The wallet's name.
+  string name = 1;
+  // The wallet's currency: "USD".
+  string currency = 2;
+  // The value of one credit in US dollars, a positive decimal.
+  string rate_amount = 3;
+  // The smallest paid top-up, in US cents; positive.
+  int64 paid_top_up_min_amount_cents = 4;
+  // The largest paid top-up, in US cents; positive and at least the
+  // minimum. A payment above it is refused.
+  int64 paid_top_up_max_amount_cents = 5;
+}
+
+// X402CreditPurchase is an agent's x402 payment for wallet credits.
+message X402CreditPurchase {
+  // The connection's code.
+  string connection_code = 1;
+  // The usage-only USD plan of the agent's subscription.
+  string plan_code = 2;
+  // The wallet credited, by code.
+  string wallet_code = 3;
+  // The wallet to create when the agent has none with the code.
+  X402WalletShape wallet = 4;
+  // The x402 payment payload, exactly as the agent signed it.
+  google.protobuf.Struct payment = 5;
+  // The payment requirements the payment accepted, exactly as sent.
+  google.protobuf.Struct payment_requirements = 6;
+  // The request's idempotency key: 16 to 128 printable ASCII
+  // characters. A retry with the same key and payment is answered from
+  // the recorded settlement.
+  string idempotency_key = 7 [debug_redact = true];
+}
+
+// X402SettlementStatus is where a settlement stands.
+enum X402SettlementStatus {
+  // Unspecified.
+  X402_SETTLEMENT_STATUS_UNSPECIFIED = 0;
+  // Submitted, not known settled; it is reconciled on chain.
+  X402_SETTLEMENT_STATUS_PENDING = 1;
+  // The transfer landed.
+  X402_SETTLEMENT_STATUS_SETTLED = 2;
+  // The transfer will not land.
+  X402_SETTLEMENT_STATUS_FAILED = 3;
+}
+
+// X402Settlement is the settlement of an x402 payment and what it
+// granted.
+message X402Settlement {
+  // The settlement's ID.
+  string id = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Where it stands.
+  X402SettlementStatus status = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Whether an earlier call of the same request recorded it.
+  bool replayed = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The network, as a CAIP-2 identifier.
+  string network = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The landed transfer's hash; set once settled.
+  string transaction_hash = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The payer's address.
+  string payer_address = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The agent's customer, once granted.
+  string customer_id = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The wallet transaction of the credits, once granted.
+  string wallet_transaction_id = 8 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The agent's subscription, to send its events to, once granted.
+  string external_subscription_id = 9 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When that subscription started.
+  google.protobuf.Timestamp subscription_started_at = 10 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The credits granted, a decimal, once granted.
+  string credits_granted = 11 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The settled amount in US cents, floored.
+  int64 settled_amount_cents = 12 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When a pending settlement will be reconciled; set while pending.
+  google.protobuf.Timestamp reconcile_after = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// CreateX402CreditPurchaseRequest is the request of
+// X402Service.CreateX402CreditPurchase.
+message CreateX402CreditPurchaseRequest {
+  // The purchase.
+  X402CreditPurchase credit_purchase = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+}
+
+// CreateX402CreditPurchaseResponse is the response of
+// X402Service.CreateX402CreditPurchase.
+message CreateX402CreditPurchaseResponse {
+  // The settlement of the payment.
+  X402Settlement x402_settlement = 1;
 }

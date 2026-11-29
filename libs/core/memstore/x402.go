@@ -243,6 +243,17 @@ func (r x402SettlementRepo) GetByPayment(_ context.Context, org core.Organizatio
 	return rows[0], nil
 }
 
+func (r x402SettlementRepo) GetLiveByDigest(_ context.Context, org core.OrganizationID, digest string) (*x402.Settlement, error) {
+	rows := r.d.settlements.find(func(s *x402.Settlement) bool {
+		return s.OrganizationID == org && s.PaymentDigest == digest &&
+			(s.Status == x402.SettlementStatusPending || s.Status == x402.SettlementStatusSettled)
+	})
+	if len(rows) == 0 {
+		return nil, notFound("x402_settlement", stringer(digest))
+	}
+	return rows[0], nil
+}
+
 func (r x402SettlementRepo) PendingCreditPurchaseExists(_ context.Context, org core.OrganizationID, payer string) (bool, error) {
 	return r.d.settlements.any(func(s *x402.Settlement) bool {
 		return s.OrganizationID == org && s.Kind == x402.SettlementKindCreditPurchase &&

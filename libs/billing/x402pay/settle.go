@@ -50,6 +50,9 @@ type SettleInput struct {
 	// PurchaseSettings are the wallet top-up settings of a credit
 	// purchase.
 	PurchaseSettings x402.Object
+	// RequestKeyDigest is the digest of the idempotency key of the credit
+	// purchase request ([x402.RequestKeyDigestOf]); nil without one.
+	RequestKeyDigest *string
 }
 
 // SettleResult is a settle call's end.
@@ -157,7 +160,7 @@ func (s *Service) insertPending(ctx context.Context, in SettleInput) (*x402.Sett
 	st := &x402.Settlement{
 		ID: core.NewID[core.X402SettlementID](s.d.IDs), OrganizationID: vp.Connection.OrganizationID,
 		ConnectionID: vp.Connection.ID, Kind: in.Kind, Status: x402.SettlementStatusPending, SettledBy: x402.SettledByTanvo,
-		PurchaseSettings: in.PurchaseSettings, Network: vp.Network(), Asset: vp.Asset(),
+		PurchaseSettings: in.PurchaseSettings, RequestKeyDigest: in.RequestKeyDigest, Network: vp.Network(), Asset: vp.Asset(),
 		PayerAddress: vp.PayerAddress, PayeeAddress: vp.PayeeAddress(), SettledAmountAtomic: vp.SettledAmountAtomic(),
 		PaymentDigest: vp.PaymentDigest, ReconcileAfter: &reconcile,
 		Payload: x402.Object{

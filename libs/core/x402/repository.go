@@ -82,6 +82,9 @@ type SettlementRepository interface {
 	// GetByPayment returns the settlement of org paid by payment, or
 	// core.ErrNotFound.
 	GetByPayment(ctx context.Context, org core.OrganizationID, payment core.PaymentID) (*Settlement, error)
+	// GetLiveByDigest returns the pending or settled settlement of org
+	// with the payment digest, or core.ErrNotFound.
+	GetLiveByDigest(ctx context.Context, org core.OrganizationID, digest string) (*Settlement, error)
 	// PendingCreditPurchaseExists reports whether payer has a pending
 	// credit purchase in org.
 	PendingCreditPurchaseExists(ctx context.Context, org core.OrganizationID, payer string) (bool, error)

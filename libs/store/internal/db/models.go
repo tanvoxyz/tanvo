@@ -2583,6 +2583,7 @@ type X402Settlement struct {
 	TransactionHash     *string
 	ReconcileAfter      *time.Time
 	PaymentDigest       string
+	RequestKeyDigest    *string
 	PurchaseSettings    json.RawMessage
 	Payload             json.RawMessage
 	ErrorReason         *string

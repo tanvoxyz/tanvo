@@ -121,6 +121,58 @@ func (x X402Asset) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
+// X402SettlementStatus is where a settlement stands.
+type X402SettlementStatus int32
+
+const (
+	// Unspecified.
+	X402SettlementStatus_X402_SETTLEMENT_STATUS_UNSPECIFIED X402SettlementStatus = 0
+	// Submitted, not known settled; it is reconciled on chain.
+	X402SettlementStatus_X402_SETTLEMENT_STATUS_PENDING X402SettlementStatus = 1
+	// The transfer landed.
+	X402SettlementStatus_X402_SETTLEMENT_STATUS_SETTLED X402SettlementStatus = 2
+	// The transfer will not land.
+	X402SettlementStatus_X402_SETTLEMENT_STATUS_FAILED X402SettlementStatus = 3
+)
+
+// Enum value maps for X402SettlementStatus.
+var (
+	X402SettlementStatus_name = map[int32]string{
+		0: "X402_SETTLEMENT_STATUS_UNSPECIFIED",
+		1: "X402_SETTLEMENT_STATUS_PENDING",
+		2: "X402_SETTLEMENT_STATUS_SETTLED",
+		3: "X402_SETTLEMENT_STATUS_FAILED",
+	}
+	X402SettlementStatus_value = map[string]int32{
+		"X402_SETTLEMENT_STATUS_UNSPECIFIED": 0,
+		"X402_SETTLEMENT_STATUS_PENDING":     1,
+		"X402_SETTLEMENT_STATUS_SETTLED":     2,
+		"X402_SETTLEMENT_STATUS_FAILED":      3,
+	}
+)
+
+func (x X402SettlementStatus) Enum() *X402SettlementStatus {
+	p := new(X402SettlementStatus)
+	*p = x
+	return p
+}
+
+func (x X402SettlementStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (X402SettlementStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_tanvo_x402_v1_x402_proto_enumTypes[2].Descriptor()
+}
+
+func (X402SettlementStatus) Type() protoreflect.EnumType {
+	return &file_tanvo_x402_v1_x402_proto_enumTypes[2]
+}
+
+func (x X402SettlementStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
 // X402Connection is an organization's account at an x402 facilitator:
 // the networks it settles on, where it pays out, and which resources it
 // charges for.
@@ -2157,6 +2209,1088 @@ func (b0 X402PaymentRequirement_builder) Build() *X402PaymentRequirement {
 	return m0
 }
 
+// X402WalletShape is the wallet a credit purchase creates when the agent
+// has no active wallet with the code; it is ignored otherwise.
+type X402WalletShape struct {
+	state                              protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Name                    *string                `protobuf:"bytes,1,opt,name=name"`
+	xxx_hidden_Currency                *string                `protobuf:"bytes,2,opt,name=currency"`
+	xxx_hidden_RateAmount              *string                `protobuf:"bytes,3,opt,name=rate_amount,json=rateAmount"`
+	xxx_hidden_PaidTopUpMinAmountCents int64                  `protobuf:"varint,4,opt,name=paid_top_up_min_amount_cents,json=paidTopUpMinAmountCents"`
+	xxx_hidden_PaidTopUpMaxAmountCents int64                  `protobuf:"varint,5,opt,name=paid_top_up_max_amount_cents,json=paidTopUpMaxAmountCents"`
+	XXX_raceDetectHookData             protoimpl.RaceDetectHookData
+	XXX_presence                       [1]uint32
+	unknownFields                      protoimpl.UnknownFields
+	sizeCache                          protoimpl.SizeCache
+}
+
+func (x *X402WalletShape) Reset() {
+	*x = X402WalletShape{}
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *X402WalletShape) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*X402WalletShape) ProtoMessage() {}
+
+func (x *X402WalletShape) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *X402WalletShape) GetName() string {
+	if x != nil {
+		if x.xxx_hidden_Name != nil {
+			return *x.xxx_hidden_Name
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402WalletShape) GetCurrency() string {
+	if x != nil {
+		if x.xxx_hidden_Currency != nil {
+			return *x.xxx_hidden_Currency
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402WalletShape) GetRateAmount() string {
+	if x != nil {
+		if x.xxx_hidden_RateAmount != nil {
+			return *x.xxx_hidden_RateAmount
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402WalletShape) GetPaidTopUpMinAmountCents() int64 {
+	if x != nil {
+		return x.xxx_hidden_PaidTopUpMinAmountCents
+	}
+	return 0
+}
+
+func (x *X402WalletShape) GetPaidTopUpMaxAmountCents() int64 {
+	if x != nil {
+		return x.xxx_hidden_PaidTopUpMaxAmountCents
+	}
+	return 0
+}
+
+func (x *X402WalletShape) SetName(v string) {
+	x.xxx_hidden_Name = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+}
+
+func (x *X402WalletShape) SetCurrency(v string) {
+	x.xxx_hidden_Currency = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+}
+
+func (x *X402WalletShape) SetRateAmount(v string) {
+	x.xxx_hidden_RateAmount = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+}
+
+func (x *X402WalletShape) SetPaidTopUpMinAmountCents(v int64) {
+	x.xxx_hidden_PaidTopUpMinAmountCents = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *X402WalletShape) SetPaidTopUpMaxAmountCents(v int64) {
+	x.xxx_hidden_PaidTopUpMaxAmountCents = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+}
+
+func (x *X402WalletShape) HasName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *X402WalletShape) HasCurrency() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *X402WalletShape) HasRateAmount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *X402WalletShape) HasPaidTopUpMinAmountCents() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *X402WalletShape) HasPaidTopUpMaxAmountCents() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *X402WalletShape) ClearName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Name = nil
+}
+
+func (x *X402WalletShape) ClearCurrency() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Currency = nil
+}
+
+func (x *X402WalletShape) ClearRateAmount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_RateAmount = nil
+}
+
+func (x *X402WalletShape) ClearPaidTopUpMinAmountCents() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_PaidTopUpMinAmountCents = 0
+}
+
+func (x *X402WalletShape) ClearPaidTopUpMaxAmountCents() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_PaidTopUpMaxAmountCents = 0
+}
+
+type X402WalletShape_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The wallet's name.
+	Name *string
+	// The wallet's currency: "USD".
+	Currency *string
+	// The value of one credit in US dollars, a positive decimal.
+	RateAmount *string
+	// The smallest paid top-up, in US cents; positive.
+	PaidTopUpMinAmountCents *int64
+	// The largest paid top-up, in US cents; positive and at least the
+	// minimum. A payment above it is refused.
+	PaidTopUpMaxAmountCents *int64
+}
+
+func (b0 X402WalletShape_builder) Build() *X402WalletShape {
+	m0 := &X402WalletShape{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Name != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		x.xxx_hidden_Name = b.Name
+	}
+	if b.Currency != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		x.xxx_hidden_Currency = b.Currency
+	}
+	if b.RateAmount != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		x.xxx_hidden_RateAmount = b.RateAmount
+	}
+	if b.PaidTopUpMinAmountCents != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		x.xxx_hidden_PaidTopUpMinAmountCents = *b.PaidTopUpMinAmountCents
+	}
+	if b.PaidTopUpMaxAmountCents != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_PaidTopUpMaxAmountCents = *b.PaidTopUpMaxAmountCents
+	}
+	return m0
+}
+
+// X402CreditPurchase is an agent's x402 payment for wallet credits.
+type X402CreditPurchase struct {
+	state                          protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ConnectionCode      *string                `protobuf:"bytes,1,opt,name=connection_code,json=connectionCode"`
+	xxx_hidden_PlanCode            *string                `protobuf:"bytes,2,opt,name=plan_code,json=planCode"`
+	xxx_hidden_WalletCode          *string                `protobuf:"bytes,3,opt,name=wallet_code,json=walletCode"`
+	xxx_hidden_Wallet              *X402WalletShape       `protobuf:"bytes,4,opt,name=wallet"`
+	xxx_hidden_Payment             *structpb.Struct       `protobuf:"bytes,5,opt,name=payment"`
+	xxx_hidden_PaymentRequirements *structpb.Struct       `protobuf:"bytes,6,opt,name=payment_requirements,json=paymentRequirements"`
+	xxx_hidden_IdempotencyKey      *string                `protobuf:"bytes,7,opt,name=idempotency_key,json=idempotencyKey"`
+	XXX_raceDetectHookData         protoimpl.RaceDetectHookData
+	XXX_presence                   [1]uint32
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
+}
+
+func (x *X402CreditPurchase) Reset() {
+	*x = X402CreditPurchase{}
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *X402CreditPurchase) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*X402CreditPurchase) ProtoMessage() {}
+
+func (x *X402CreditPurchase) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *X402CreditPurchase) GetConnectionCode() string {
+	if x != nil {
+		if x.xxx_hidden_ConnectionCode != nil {
+			return *x.xxx_hidden_ConnectionCode
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402CreditPurchase) GetPlanCode() string {
+	if x != nil {
+		if x.xxx_hidden_PlanCode != nil {
+			return *x.xxx_hidden_PlanCode
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402CreditPurchase) GetWalletCode() string {
+	if x != nil {
+		if x.xxx_hidden_WalletCode != nil {
+			return *x.xxx_hidden_WalletCode
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402CreditPurchase) GetWallet() *X402WalletShape {
+	if x != nil {
+		return x.xxx_hidden_Wallet
+	}
+	return nil
+}
+
+func (x *X402CreditPurchase) GetPayment() *structpb.Struct {
+	if x != nil {
+		return x.xxx_hidden_Payment
+	}
+	return nil
+}
+
+func (x *X402CreditPurchase) GetPaymentRequirements() *structpb.Struct {
+	if x != nil {
+		return x.xxx_hidden_PaymentRequirements
+	}
+	return nil
+}
+
+func (x *X402CreditPurchase) GetIdempotencyKey() string {
+	if x != nil {
+		if x.xxx_hidden_IdempotencyKey != nil {
+			return *x.xxx_hidden_IdempotencyKey
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402CreditPurchase) SetConnectionCode(v string) {
+	x.xxx_hidden_ConnectionCode = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 7)
+}
+
+func (x *X402CreditPurchase) SetPlanCode(v string) {
+	x.xxx_hidden_PlanCode = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 7)
+}
+
+func (x *X402CreditPurchase) SetWalletCode(v string) {
+	x.xxx_hidden_WalletCode = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 7)
+}
+
+func (x *X402CreditPurchase) SetWallet(v *X402WalletShape) {
+	x.xxx_hidden_Wallet = v
+}
+
+func (x *X402CreditPurchase) SetPayment(v *structpb.Struct) {
+	x.xxx_hidden_Payment = v
+}
+
+func (x *X402CreditPurchase) SetPaymentRequirements(v *structpb.Struct) {
+	x.xxx_hidden_PaymentRequirements = v
+}
+
+func (x *X402CreditPurchase) SetIdempotencyKey(v string) {
+	x.xxx_hidden_IdempotencyKey = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 7)
+}
+
+func (x *X402CreditPurchase) HasConnectionCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *X402CreditPurchase) HasPlanCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *X402CreditPurchase) HasWalletCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *X402CreditPurchase) HasWallet() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Wallet != nil
+}
+
+func (x *X402CreditPurchase) HasPayment() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Payment != nil
+}
+
+func (x *X402CreditPurchase) HasPaymentRequirements() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_PaymentRequirements != nil
+}
+
+func (x *X402CreditPurchase) HasIdempotencyKey() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *X402CreditPurchase) ClearConnectionCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ConnectionCode = nil
+}
+
+func (x *X402CreditPurchase) ClearPlanCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_PlanCode = nil
+}
+
+func (x *X402CreditPurchase) ClearWalletCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_WalletCode = nil
+}
+
+func (x *X402CreditPurchase) ClearWallet() {
+	x.xxx_hidden_Wallet = nil
+}
+
+func (x *X402CreditPurchase) ClearPayment() {
+	x.xxx_hidden_Payment = nil
+}
+
+func (x *X402CreditPurchase) ClearPaymentRequirements() {
+	x.xxx_hidden_PaymentRequirements = nil
+}
+
+func (x *X402CreditPurchase) ClearIdempotencyKey() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_IdempotencyKey = nil
+}
+
+type X402CreditPurchase_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The connection's code.
+	ConnectionCode *string
+	// The usage-only USD plan of the agent's subscription.
+	PlanCode *string
+	// The wallet credited, by code.
+	WalletCode *string
+	// The wallet to create when the agent has none with the code.
+	Wallet *X402WalletShape
+	// The x402 payment payload, exactly as the agent signed it.
+	Payment *structpb.Struct
+	// The payment requirements the payment accepted, exactly as sent.
+	PaymentRequirements *structpb.Struct
+	// The request's idempotency key: 16 to 128 printable ASCII
+	// characters. A retry with the same key and payment is answered from
+	// the recorded settlement.
+	IdempotencyKey *string
+}
+
+func (b0 X402CreditPurchase_builder) Build() *X402CreditPurchase {
+	m0 := &X402CreditPurchase{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ConnectionCode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 7)
+		x.xxx_hidden_ConnectionCode = b.ConnectionCode
+	}
+	if b.PlanCode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 7)
+		x.xxx_hidden_PlanCode = b.PlanCode
+	}
+	if b.WalletCode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 7)
+		x.xxx_hidden_WalletCode = b.WalletCode
+	}
+	x.xxx_hidden_Wallet = b.Wallet
+	x.xxx_hidden_Payment = b.Payment
+	x.xxx_hidden_PaymentRequirements = b.PaymentRequirements
+	if b.IdempotencyKey != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 7)
+		x.xxx_hidden_IdempotencyKey = b.IdempotencyKey
+	}
+	return m0
+}
+
+// X402Settlement is the settlement of an x402 payment and what it
+// granted.
+type X402Settlement struct {
+	state                             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Id                     *string                `protobuf:"bytes,1,opt,name=id"`
+	xxx_hidden_Status                 X402SettlementStatus   `protobuf:"varint,2,opt,name=status,enum=tanvo.x402.v1.X402SettlementStatus"`
+	xxx_hidden_Replayed               bool                   `protobuf:"varint,3,opt,name=replayed"`
+	xxx_hidden_Network                *string                `protobuf:"bytes,4,opt,name=network"`
+	xxx_hidden_TransactionHash        *string                `protobuf:"bytes,5,opt,name=transaction_hash,json=transactionHash"`
+	xxx_hidden_PayerAddress           *string                `protobuf:"bytes,6,opt,name=payer_address,json=payerAddress"`
+	xxx_hidden_CustomerId             *string                `protobuf:"bytes,7,opt,name=customer_id,json=customerId"`
+	xxx_hidden_WalletTransactionId    *string                `protobuf:"bytes,8,opt,name=wallet_transaction_id,json=walletTransactionId"`
+	xxx_hidden_ExternalSubscriptionId *string                `protobuf:"bytes,9,opt,name=external_subscription_id,json=externalSubscriptionId"`
+	xxx_hidden_SubscriptionStartedAt  *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=subscription_started_at,json=subscriptionStartedAt"`
+	xxx_hidden_CreditsGranted         *string                `protobuf:"bytes,11,opt,name=credits_granted,json=creditsGranted"`
+	xxx_hidden_SettledAmountCents     int64                  `protobuf:"varint,12,opt,name=settled_amount_cents,json=settledAmountCents"`
+	xxx_hidden_ReconcileAfter         *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=reconcile_after,json=reconcileAfter"`
+	XXX_raceDetectHookData            protoimpl.RaceDetectHookData
+	XXX_presence                      [1]uint32
+	unknownFields                     protoimpl.UnknownFields
+	sizeCache                         protoimpl.SizeCache
+}
+
+func (x *X402Settlement) Reset() {
+	*x = X402Settlement{}
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *X402Settlement) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*X402Settlement) ProtoMessage() {}
+
+func (x *X402Settlement) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *X402Settlement) GetId() string {
+	if x != nil {
+		if x.xxx_hidden_Id != nil {
+			return *x.xxx_hidden_Id
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402Settlement) GetStatus() X402SettlementStatus {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 1) {
+			return x.xxx_hidden_Status
+		}
+	}
+	return X402SettlementStatus_X402_SETTLEMENT_STATUS_UNSPECIFIED
+}
+
+func (x *X402Settlement) GetReplayed() bool {
+	if x != nil {
+		return x.xxx_hidden_Replayed
+	}
+	return false
+}
+
+func (x *X402Settlement) GetNetwork() string {
+	if x != nil {
+		if x.xxx_hidden_Network != nil {
+			return *x.xxx_hidden_Network
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402Settlement) GetTransactionHash() string {
+	if x != nil {
+		if x.xxx_hidden_TransactionHash != nil {
+			return *x.xxx_hidden_TransactionHash
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402Settlement) GetPayerAddress() string {
+	if x != nil {
+		if x.xxx_hidden_PayerAddress != nil {
+			return *x.xxx_hidden_PayerAddress
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402Settlement) GetCustomerId() string {
+	if x != nil {
+		if x.xxx_hidden_CustomerId != nil {
+			return *x.xxx_hidden_CustomerId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402Settlement) GetWalletTransactionId() string {
+	if x != nil {
+		if x.xxx_hidden_WalletTransactionId != nil {
+			return *x.xxx_hidden_WalletTransactionId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402Settlement) GetExternalSubscriptionId() string {
+	if x != nil {
+		if x.xxx_hidden_ExternalSubscriptionId != nil {
+			return *x.xxx_hidden_ExternalSubscriptionId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402Settlement) GetSubscriptionStartedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_SubscriptionStartedAt
+	}
+	return nil
+}
+
+func (x *X402Settlement) GetCreditsGranted() string {
+	if x != nil {
+		if x.xxx_hidden_CreditsGranted != nil {
+			return *x.xxx_hidden_CreditsGranted
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402Settlement) GetSettledAmountCents() int64 {
+	if x != nil {
+		return x.xxx_hidden_SettledAmountCents
+	}
+	return 0
+}
+
+func (x *X402Settlement) GetReconcileAfter() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_ReconcileAfter
+	}
+	return nil
+}
+
+func (x *X402Settlement) SetId(v string) {
+	x.xxx_hidden_Id = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 13)
+}
+
+func (x *X402Settlement) SetStatus(v X402SettlementStatus) {
+	x.xxx_hidden_Status = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 13)
+}
+
+func (x *X402Settlement) SetReplayed(v bool) {
+	x.xxx_hidden_Replayed = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 13)
+}
+
+func (x *X402Settlement) SetNetwork(v string) {
+	x.xxx_hidden_Network = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 13)
+}
+
+func (x *X402Settlement) SetTransactionHash(v string) {
+	x.xxx_hidden_TransactionHash = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 13)
+}
+
+func (x *X402Settlement) SetPayerAddress(v string) {
+	x.xxx_hidden_PayerAddress = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 13)
+}
+
+func (x *X402Settlement) SetCustomerId(v string) {
+	x.xxx_hidden_CustomerId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 13)
+}
+
+func (x *X402Settlement) SetWalletTransactionId(v string) {
+	x.xxx_hidden_WalletTransactionId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 13)
+}
+
+func (x *X402Settlement) SetExternalSubscriptionId(v string) {
+	x.xxx_hidden_ExternalSubscriptionId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 13)
+}
+
+func (x *X402Settlement) SetSubscriptionStartedAt(v *timestamppb.Timestamp) {
+	x.xxx_hidden_SubscriptionStartedAt = v
+}
+
+func (x *X402Settlement) SetCreditsGranted(v string) {
+	x.xxx_hidden_CreditsGranted = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 13)
+}
+
+func (x *X402Settlement) SetSettledAmountCents(v int64) {
+	x.xxx_hidden_SettledAmountCents = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 13)
+}
+
+func (x *X402Settlement) SetReconcileAfter(v *timestamppb.Timestamp) {
+	x.xxx_hidden_ReconcileAfter = v
+}
+
+func (x *X402Settlement) HasId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *X402Settlement) HasStatus() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *X402Settlement) HasReplayed() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *X402Settlement) HasNetwork() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *X402Settlement) HasTransactionHash() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *X402Settlement) HasPayerAddress() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *X402Settlement) HasCustomerId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *X402Settlement) HasWalletTransactionId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
+func (x *X402Settlement) HasExternalSubscriptionId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
+}
+
+func (x *X402Settlement) HasSubscriptionStartedAt() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_SubscriptionStartedAt != nil
+}
+
+func (x *X402Settlement) HasCreditsGranted() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
+}
+
+func (x *X402Settlement) HasSettledAmountCents() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
+}
+
+func (x *X402Settlement) HasReconcileAfter() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_ReconcileAfter != nil
+}
+
+func (x *X402Settlement) ClearId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Id = nil
+}
+
+func (x *X402Settlement) ClearStatus() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Status = X402SettlementStatus_X402_SETTLEMENT_STATUS_UNSPECIFIED
+}
+
+func (x *X402Settlement) ClearReplayed() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Replayed = false
+}
+
+func (x *X402Settlement) ClearNetwork() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Network = nil
+}
+
+func (x *X402Settlement) ClearTransactionHash() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_TransactionHash = nil
+}
+
+func (x *X402Settlement) ClearPayerAddress() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_PayerAddress = nil
+}
+
+func (x *X402Settlement) ClearCustomerId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_CustomerId = nil
+}
+
+func (x *X402Settlement) ClearWalletTransactionId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_WalletTransactionId = nil
+}
+
+func (x *X402Settlement) ClearExternalSubscriptionId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
+	x.xxx_hidden_ExternalSubscriptionId = nil
+}
+
+func (x *X402Settlement) ClearSubscriptionStartedAt() {
+	x.xxx_hidden_SubscriptionStartedAt = nil
+}
+
+func (x *X402Settlement) ClearCreditsGranted() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 10)
+	x.xxx_hidden_CreditsGranted = nil
+}
+
+func (x *X402Settlement) ClearSettledAmountCents() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 11)
+	x.xxx_hidden_SettledAmountCents = 0
+}
+
+func (x *X402Settlement) ClearReconcileAfter() {
+	x.xxx_hidden_ReconcileAfter = nil
+}
+
+type X402Settlement_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The settlement's ID.
+	Id *string
+	// Where it stands.
+	Status *X402SettlementStatus
+	// Whether an earlier call of the same request recorded it.
+	Replayed *bool
+	// The network, as a CAIP-2 identifier.
+	Network *string
+	// The landed transfer's hash; set once settled.
+	TransactionHash *string
+	// The payer's address.
+	PayerAddress *string
+	// The agent's customer, once granted.
+	CustomerId *string
+	// The wallet transaction of the credits, once granted.
+	WalletTransactionId *string
+	// The agent's subscription, to send its events to, once granted.
+	ExternalSubscriptionId *string
+	// When that subscription started.
+	SubscriptionStartedAt *timestamppb.Timestamp
+	// The credits granted, a decimal, once granted.
+	CreditsGranted *string
+	// The settled amount in US cents, floored.
+	SettledAmountCents *int64
+	// When a pending settlement will be reconciled; set while pending.
+	ReconcileAfter *timestamppb.Timestamp
+}
+
+func (b0 X402Settlement_builder) Build() *X402Settlement {
+	m0 := &X402Settlement{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Id != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 13)
+		x.xxx_hidden_Id = b.Id
+	}
+	if b.Status != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 13)
+		x.xxx_hidden_Status = *b.Status
+	}
+	if b.Replayed != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 13)
+		x.xxx_hidden_Replayed = *b.Replayed
+	}
+	if b.Network != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 13)
+		x.xxx_hidden_Network = b.Network
+	}
+	if b.TransactionHash != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 13)
+		x.xxx_hidden_TransactionHash = b.TransactionHash
+	}
+	if b.PayerAddress != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 13)
+		x.xxx_hidden_PayerAddress = b.PayerAddress
+	}
+	if b.CustomerId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 13)
+		x.xxx_hidden_CustomerId = b.CustomerId
+	}
+	if b.WalletTransactionId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 13)
+		x.xxx_hidden_WalletTransactionId = b.WalletTransactionId
+	}
+	if b.ExternalSubscriptionId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 13)
+		x.xxx_hidden_ExternalSubscriptionId = b.ExternalSubscriptionId
+	}
+	x.xxx_hidden_SubscriptionStartedAt = b.SubscriptionStartedAt
+	if b.CreditsGranted != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 13)
+		x.xxx_hidden_CreditsGranted = b.CreditsGranted
+	}
+	if b.SettledAmountCents != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 13)
+		x.xxx_hidden_SettledAmountCents = *b.SettledAmountCents
+	}
+	x.xxx_hidden_ReconcileAfter = b.ReconcileAfter
+	return m0
+}
+
+// CreateX402CreditPurchaseRequest is the request of
+// X402Service.CreateX402CreditPurchase.
+type CreateX402CreditPurchaseRequest struct {
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_CreditPurchase *X402CreditPurchase    `protobuf:"bytes,1,opt,name=credit_purchase,json=creditPurchase"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *CreateX402CreditPurchaseRequest) Reset() {
+	*x = CreateX402CreditPurchaseRequest{}
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateX402CreditPurchaseRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateX402CreditPurchaseRequest) ProtoMessage() {}
+
+func (x *CreateX402CreditPurchaseRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *CreateX402CreditPurchaseRequest) GetCreditPurchase() *X402CreditPurchase {
+	if x != nil {
+		return x.xxx_hidden_CreditPurchase
+	}
+	return nil
+}
+
+func (x *CreateX402CreditPurchaseRequest) SetCreditPurchase(v *X402CreditPurchase) {
+	x.xxx_hidden_CreditPurchase = v
+}
+
+func (x *CreateX402CreditPurchaseRequest) HasCreditPurchase() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_CreditPurchase != nil
+}
+
+func (x *CreateX402CreditPurchaseRequest) ClearCreditPurchase() {
+	x.xxx_hidden_CreditPurchase = nil
+}
+
+type CreateX402CreditPurchaseRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The purchase.
+	CreditPurchase *X402CreditPurchase
+}
+
+func (b0 CreateX402CreditPurchaseRequest_builder) Build() *CreateX402CreditPurchaseRequest {
+	m0 := &CreateX402CreditPurchaseRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_CreditPurchase = b.CreditPurchase
+	return m0
+}
+
+// CreateX402CreditPurchaseResponse is the response of
+// X402Service.CreateX402CreditPurchase.
+type CreateX402CreditPurchaseResponse struct {
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_X402Settlement *X402Settlement        `protobuf:"bytes,1,opt,name=x402_settlement,json=x402Settlement"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *CreateX402CreditPurchaseResponse) Reset() {
+	*x = CreateX402CreditPurchaseResponse{}
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateX402CreditPurchaseResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateX402CreditPurchaseResponse) ProtoMessage() {}
+
+func (x *CreateX402CreditPurchaseResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *CreateX402CreditPurchaseResponse) GetX402Settlement() *X402Settlement {
+	if x != nil {
+		return x.xxx_hidden_X402Settlement
+	}
+	return nil
+}
+
+func (x *CreateX402CreditPurchaseResponse) SetX402Settlement(v *X402Settlement) {
+	x.xxx_hidden_X402Settlement = v
+}
+
+func (x *CreateX402CreditPurchaseResponse) HasX402Settlement() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_X402Settlement != nil
+}
+
+func (x *CreateX402CreditPurchaseResponse) ClearX402Settlement() {
+	x.xxx_hidden_X402Settlement = nil
+}
+
+type CreateX402CreditPurchaseResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The settlement of the payment.
+	X402Settlement *X402Settlement
+}
+
+func (b0 CreateX402CreditPurchaseResponse_builder) Build() *CreateX402CreditPurchaseResponse {
+	m0 := &CreateX402CreditPurchaseResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_X402Settlement = b.X402Settlement
+	return m0
+}
+
 var File_tanvo_x402_v1_x402_proto protoreflect.FileDescriptor
 
 const file_tanvo_x402_v1_x402_proto_rawDesc = "" +
@@ -2242,15 +3376,58 @@ const file_tanvo_x402_v1_x402_proto_rawDesc = "" +
 	"\x05extra\x18\x05 \x01(\v2\x17.google.protobuf.StructR\x05extra\x12\x15\n" +
 	"\x06pay_to\x18\x06 \x01(\tR\x05payTo\x12#\n" +
 	"\ramount_atomic\x18\a \x01(\tR\famountAtomic\x12.\n" +
-	"\x13max_timeout_seconds\x18\b \x01(\x05R\x11maxTimeoutSeconds*V\n" +
+	"\x13max_timeout_seconds\x18\b \x01(\x05R\x11maxTimeoutSeconds\"\xe0\x01\n" +
+	"\x0fX402WalletShape\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n" +
+	"\bcurrency\x18\x02 \x01(\tR\bcurrency\x12\x1f\n" +
+	"\vrate_amount\x18\x03 \x01(\tR\n" +
+	"rateAmount\x12=\n" +
+	"\x1cpaid_top_up_min_amount_cents\x18\x04 \x01(\x03R\x17paidTopUpMinAmountCents\x12=\n" +
+	"\x1cpaid_top_up_max_amount_cents\x18\x05 \x01(\x03R\x17paidTopUpMaxAmountCents\"\xe0\x02\n" +
+	"\x12X402CreditPurchase\x12'\n" +
+	"\x0fconnection_code\x18\x01 \x01(\tR\x0econnectionCode\x12\x1b\n" +
+	"\tplan_code\x18\x02 \x01(\tR\bplanCode\x12\x1f\n" +
+	"\vwallet_code\x18\x03 \x01(\tR\n" +
+	"walletCode\x126\n" +
+	"\x06wallet\x18\x04 \x01(\v2\x1e.tanvo.x402.v1.X402WalletShapeR\x06wallet\x121\n" +
+	"\apayment\x18\x05 \x01(\v2\x17.google.protobuf.StructR\apayment\x12J\n" +
+	"\x14payment_requirements\x18\x06 \x01(\v2\x17.google.protobuf.StructR\x13paymentRequirements\x12,\n" +
+	"\x0fidempotency_key\x18\a \x01(\tB\x03\x80\x01\x01R\x0eidempotencyKey\"\xb4\x05\n" +
+	"\x0eX402Settlement\x12\x14\n" +
+	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x02id\x12A\n" +
+	"\x06status\x18\x02 \x01(\x0e2#.tanvo.x402.v1.X402SettlementStatusB\x04\xe2A\x01\x03R\x06status\x12 \n" +
+	"\breplayed\x18\x03 \x01(\bB\x04\xe2A\x01\x03R\breplayed\x12\x1e\n" +
+	"\anetwork\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\anetwork\x12/\n" +
+	"\x10transaction_hash\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\x0ftransactionHash\x12)\n" +
+	"\rpayer_address\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\fpayerAddress\x12%\n" +
+	"\vcustomer_id\x18\a \x01(\tB\x04\xe2A\x01\x03R\n" +
+	"customerId\x128\n" +
+	"\x15wallet_transaction_id\x18\b \x01(\tB\x04\xe2A\x01\x03R\x13walletTransactionId\x12>\n" +
+	"\x18external_subscription_id\x18\t \x01(\tB\x04\xe2A\x01\x03R\x16externalSubscriptionId\x12X\n" +
+	"\x17subscription_started_at\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x15subscriptionStartedAt\x12-\n" +
+	"\x0fcredits_granted\x18\v \x01(\tB\x04\xe2A\x01\x03R\x0ecreditsGranted\x126\n" +
+	"\x14settled_amount_cents\x18\f \x01(\x03B\x04\xe2A\x01\x03R\x12settledAmountCents\x12I\n" +
+	"\x0freconcile_after\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x0ereconcileAfter\"y\n" +
+	"\x1fCreateX402CreditPurchaseRequest\x12V\n" +
+	"\x0fcredit_purchase\x18\x01 \x01(\v2!.tanvo.x402.v1.X402CreditPurchaseB\n" +
+	"\xe2A\x01\x02\xbaH\x03\xc8\x01\x01R\x0ecreditPurchase\"j\n" +
+	" CreateX402CreditPurchaseResponse\x12F\n" +
+	"\x0fx402_settlement\x18\x01 \x01(\v2\x1d.tanvo.x402.v1.X402SettlementR\x0ex402Settlement*V\n" +
 	"\x0fX402Facilitator\x12 \n" +
 	"\x1cX402_FACILITATOR_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dX402_FACILITATOR_COINBASE_CDP\x10\x01*<\n" +
 	"\tX402Asset\x12\x1a\n" +
 	"\x16X402_ASSET_UNSPECIFIED\x10\x00\x12\x13\n" +
-	"\x0fX402_ASSET_USDC\x10\x012\xd1\t\n" +
+	"\x0fX402_ASSET_USDC\x10\x01*\xa9\x01\n" +
+	"\x14X402SettlementStatus\x12&\n" +
+	"\"X402_SETTLEMENT_STATUS_UNSPECIFIED\x10\x00\x12\"\n" +
+	"\x1eX402_SETTLEMENT_STATUS_PENDING\x10\x01\x12\"\n" +
+	"\x1eX402_SETTLEMENT_STATUS_SETTLED\x10\x02\x12!\n" +
+	"\x1dX402_SETTLEMENT_STATUS_FAILED\x10\x032\x8f\v\n" +
 	"\vX402Service\x12\x87\x01\n" +
-	"\rCheckX402Gate\x12#.tanvo.x402.v1.CheckX402GateRequest\x1a$.tanvo.x402.v1.CheckX402GateResponse\"+\xca\xf3\x18\b \x01*\x04x402\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/x402/gate_checks\x12\xd5\x01\n" +
+	"\rCheckX402Gate\x12#.tanvo.x402.v1.CheckX402GateRequest\x1a$.tanvo.x402.v1.CheckX402GateResponse\"+\xca\xf3\x18\b \x01*\x04x402\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/x402/gate_checks\x12\xbb\x01\n" +
+	"\x18CreateX402CreditPurchase\x12..tanvo.x402.v1.CreateX402CreditPurchaseRequest\x1a/.tanvo.x402.v1.CreateX402CreditPurchaseResponse\">\xca\xf3\x18\b \x01*\x04x402\x82\xd3\xe4\x93\x02,:\x0fcredit_purchase\"\x19/v1/x402/credit_purchases\x12\xd5\x01\n" +
 	"\x14CreateX402Connection\x12*.tanvo.x402.v1.CreateX402ConnectionRequest\x1a+.tanvo.x402.v1.CreateX402ConnectionResponse\"d\xca\xf3\x183\n" +
 	" organization:integrations:create*\x0fx402_connection\x82\xd3\xe4\x93\x02':\x0fx402_connection\"\x14/v1/x402_connections\x12\xd1\x01\n" +
 	"\x11GetX402Connection\x12'.tanvo.x402.v1.GetX402ConnectionRequest\x1a(.tanvo.x402.v1.GetX402ConnectionResponse\"i\xca\xf3\x181\n" +
@@ -2263,63 +3440,79 @@ const file_tanvo_x402_v1_x402_proto_rawDesc = "" +
 	" organization:integrations:delete*\x0fx402_connection\x82\xd3\xe4\x93\x02+*)/v1/x402_connections/{x402_connection_id}B\xb6\x01\n" +
 	"\x11com.tanvo.x402.v1B\tX402ProtoP\x01Z@github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/x402/v1;x402v1\xa2\x02\x03TXX\xaa\x02\rTanvo.X402.V1\xca\x02\rTanvo\\X402\\V1\xe2\x02\x19Tanvo\\X402\\V1\\GPBMetadata\xea\x02\x0fTanvo::X402::V1b\beditionsp\xe8\a"
 
-var file_tanvo_x402_v1_x402_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_tanvo_x402_v1_x402_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_tanvo_x402_v1_x402_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_tanvo_x402_v1_x402_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_tanvo_x402_v1_x402_proto_goTypes = []any{
-	(X402Facilitator)(0),                 // 0: tanvo.x402.v1.X402Facilitator
-	(X402Asset)(0),                       // 1: tanvo.x402.v1.X402Asset
-	(*X402Connection)(nil),               // 2: tanvo.x402.v1.X402Connection
-	(*CreateX402ConnectionRequest)(nil),  // 3: tanvo.x402.v1.CreateX402ConnectionRequest
-	(*CreateX402ConnectionResponse)(nil), // 4: tanvo.x402.v1.CreateX402ConnectionResponse
-	(*GetX402ConnectionRequest)(nil),     // 5: tanvo.x402.v1.GetX402ConnectionRequest
-	(*GetX402ConnectionResponse)(nil),    // 6: tanvo.x402.v1.GetX402ConnectionResponse
-	(*ListX402ConnectionsRequest)(nil),   // 7: tanvo.x402.v1.ListX402ConnectionsRequest
-	(*ListX402ConnectionsResponse)(nil),  // 8: tanvo.x402.v1.ListX402ConnectionsResponse
-	(*UpdateX402ConnectionRequest)(nil),  // 9: tanvo.x402.v1.UpdateX402ConnectionRequest
-	(*UpdateX402ConnectionResponse)(nil), // 10: tanvo.x402.v1.UpdateX402ConnectionResponse
-	(*DeleteX402ConnectionRequest)(nil),  // 11: tanvo.x402.v1.DeleteX402ConnectionRequest
-	(*DeleteX402ConnectionResponse)(nil), // 12: tanvo.x402.v1.DeleteX402ConnectionResponse
-	(*CheckX402GateRequest)(nil),         // 13: tanvo.x402.v1.CheckX402GateRequest
-	(*CheckX402GateResponse)(nil),        // 14: tanvo.x402.v1.CheckX402GateResponse
-	(*X402PaymentRequirement)(nil),       // 15: tanvo.x402.v1.X402PaymentRequirement
-	nil,                                  // 16: tanvo.x402.v1.X402Connection.PayoutAddressesEntry
-	(*timestamppb.Timestamp)(nil),        // 17: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),        // 18: google.protobuf.FieldMask
-	(*structpb.Struct)(nil),              // 19: google.protobuf.Struct
+	(X402Facilitator)(0),                     // 0: tanvo.x402.v1.X402Facilitator
+	(X402Asset)(0),                           // 1: tanvo.x402.v1.X402Asset
+	(X402SettlementStatus)(0),                // 2: tanvo.x402.v1.X402SettlementStatus
+	(*X402Connection)(nil),                   // 3: tanvo.x402.v1.X402Connection
+	(*CreateX402ConnectionRequest)(nil),      // 4: tanvo.x402.v1.CreateX402ConnectionRequest
+	(*CreateX402ConnectionResponse)(nil),     // 5: tanvo.x402.v1.CreateX402ConnectionResponse
+	(*GetX402ConnectionRequest)(nil),         // 6: tanvo.x402.v1.GetX402ConnectionRequest
+	(*GetX402ConnectionResponse)(nil),        // 7: tanvo.x402.v1.GetX402ConnectionResponse
+	(*ListX402ConnectionsRequest)(nil),       // 8: tanvo.x402.v1.ListX402ConnectionsRequest
+	(*ListX402ConnectionsResponse)(nil),      // 9: tanvo.x402.v1.ListX402ConnectionsResponse
+	(*UpdateX402ConnectionRequest)(nil),      // 10: tanvo.x402.v1.UpdateX402ConnectionRequest
+	(*UpdateX402ConnectionResponse)(nil),     // 11: tanvo.x402.v1.UpdateX402ConnectionResponse
+	(*DeleteX402ConnectionRequest)(nil),      // 12: tanvo.x402.v1.DeleteX402ConnectionRequest
+	(*DeleteX402ConnectionResponse)(nil),     // 13: tanvo.x402.v1.DeleteX402ConnectionResponse
+	(*CheckX402GateRequest)(nil),             // 14: tanvo.x402.v1.CheckX402GateRequest
+	(*CheckX402GateResponse)(nil),            // 15: tanvo.x402.v1.CheckX402GateResponse
+	(*X402PaymentRequirement)(nil),           // 16: tanvo.x402.v1.X402PaymentRequirement
+	(*X402WalletShape)(nil),                  // 17: tanvo.x402.v1.X402WalletShape
+	(*X402CreditPurchase)(nil),               // 18: tanvo.x402.v1.X402CreditPurchase
+	(*X402Settlement)(nil),                   // 19: tanvo.x402.v1.X402Settlement
+	(*CreateX402CreditPurchaseRequest)(nil),  // 20: tanvo.x402.v1.CreateX402CreditPurchaseRequest
+	(*CreateX402CreditPurchaseResponse)(nil), // 21: tanvo.x402.v1.CreateX402CreditPurchaseResponse
+	nil,                                      // 22: tanvo.x402.v1.X402Connection.PayoutAddressesEntry
+	(*timestamppb.Timestamp)(nil),            // 23: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),            // 24: google.protobuf.FieldMask
+	(*structpb.Struct)(nil),                  // 25: google.protobuf.Struct
 }
 var file_tanvo_x402_v1_x402_proto_depIdxs = []int32{
 	0,  // 0: tanvo.x402.v1.X402Connection.facilitator:type_name -> tanvo.x402.v1.X402Facilitator
 	1,  // 1: tanvo.x402.v1.X402Connection.asset:type_name -> tanvo.x402.v1.X402Asset
-	16, // 2: tanvo.x402.v1.X402Connection.payout_addresses:type_name -> tanvo.x402.v1.X402Connection.PayoutAddressesEntry
-	17, // 3: tanvo.x402.v1.X402Connection.created_at:type_name -> google.protobuf.Timestamp
-	17, // 4: tanvo.x402.v1.X402Connection.updated_at:type_name -> google.protobuf.Timestamp
-	2,  // 5: tanvo.x402.v1.CreateX402ConnectionRequest.x402_connection:type_name -> tanvo.x402.v1.X402Connection
-	2,  // 6: tanvo.x402.v1.CreateX402ConnectionResponse.x402_connection:type_name -> tanvo.x402.v1.X402Connection
-	2,  // 7: tanvo.x402.v1.GetX402ConnectionResponse.x402_connection:type_name -> tanvo.x402.v1.X402Connection
-	2,  // 8: tanvo.x402.v1.ListX402ConnectionsResponse.x402_connections:type_name -> tanvo.x402.v1.X402Connection
-	2,  // 9: tanvo.x402.v1.UpdateX402ConnectionRequest.x402_connection:type_name -> tanvo.x402.v1.X402Connection
-	18, // 10: tanvo.x402.v1.UpdateX402ConnectionRequest.update_mask:type_name -> google.protobuf.FieldMask
-	2,  // 11: tanvo.x402.v1.UpdateX402ConnectionResponse.x402_connection:type_name -> tanvo.x402.v1.X402Connection
-	2,  // 12: tanvo.x402.v1.DeleteX402ConnectionResponse.x402_connection:type_name -> tanvo.x402.v1.X402Connection
-	15, // 13: tanvo.x402.v1.CheckX402GateResponse.requirements:type_name -> tanvo.x402.v1.X402PaymentRequirement
-	19, // 14: tanvo.x402.v1.X402PaymentRequirement.extra:type_name -> google.protobuf.Struct
-	13, // 15: tanvo.x402.v1.X402Service.CheckX402Gate:input_type -> tanvo.x402.v1.CheckX402GateRequest
-	3,  // 16: tanvo.x402.v1.X402Service.CreateX402Connection:input_type -> tanvo.x402.v1.CreateX402ConnectionRequest
-	5,  // 17: tanvo.x402.v1.X402Service.GetX402Connection:input_type -> tanvo.x402.v1.GetX402ConnectionRequest
-	7,  // 18: tanvo.x402.v1.X402Service.ListX402Connections:input_type -> tanvo.x402.v1.ListX402ConnectionsRequest
-	9,  // 19: tanvo.x402.v1.X402Service.UpdateX402Connection:input_type -> tanvo.x402.v1.UpdateX402ConnectionRequest
-	11, // 20: tanvo.x402.v1.X402Service.DeleteX402Connection:input_type -> tanvo.x402.v1.DeleteX402ConnectionRequest
-	14, // 21: tanvo.x402.v1.X402Service.CheckX402Gate:output_type -> tanvo.x402.v1.CheckX402GateResponse
-	4,  // 22: tanvo.x402.v1.X402Service.CreateX402Connection:output_type -> tanvo.x402.v1.CreateX402ConnectionResponse
-	6,  // 23: tanvo.x402.v1.X402Service.GetX402Connection:output_type -> tanvo.x402.v1.GetX402ConnectionResponse
-	8,  // 24: tanvo.x402.v1.X402Service.ListX402Connections:output_type -> tanvo.x402.v1.ListX402ConnectionsResponse
-	10, // 25: tanvo.x402.v1.X402Service.UpdateX402Connection:output_type -> tanvo.x402.v1.UpdateX402ConnectionResponse
-	12, // 26: tanvo.x402.v1.X402Service.DeleteX402Connection:output_type -> tanvo.x402.v1.DeleteX402ConnectionResponse
-	21, // [21:27] is the sub-list for method output_type
-	15, // [15:21] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	22, // 2: tanvo.x402.v1.X402Connection.payout_addresses:type_name -> tanvo.x402.v1.X402Connection.PayoutAddressesEntry
+	23, // 3: tanvo.x402.v1.X402Connection.created_at:type_name -> google.protobuf.Timestamp
+	23, // 4: tanvo.x402.v1.X402Connection.updated_at:type_name -> google.protobuf.Timestamp
+	3,  // 5: tanvo.x402.v1.CreateX402ConnectionRequest.x402_connection:type_name -> tanvo.x402.v1.X402Connection
+	3,  // 6: tanvo.x402.v1.CreateX402ConnectionResponse.x402_connection:type_name -> tanvo.x402.v1.X402Connection
+	3,  // 7: tanvo.x402.v1.GetX402ConnectionResponse.x402_connection:type_name -> tanvo.x402.v1.X402Connection
+	3,  // 8: tanvo.x402.v1.ListX402ConnectionsResponse.x402_connections:type_name -> tanvo.x402.v1.X402Connection
+	3,  // 9: tanvo.x402.v1.UpdateX402ConnectionRequest.x402_connection:type_name -> tanvo.x402.v1.X402Connection
+	24, // 10: tanvo.x402.v1.UpdateX402ConnectionRequest.update_mask:type_name -> google.protobuf.FieldMask
+	3,  // 11: tanvo.x402.v1.UpdateX402ConnectionResponse.x402_connection:type_name -> tanvo.x402.v1.X402Connection
+	3,  // 12: tanvo.x402.v1.DeleteX402ConnectionResponse.x402_connection:type_name -> tanvo.x402.v1.X402Connection
+	16, // 13: tanvo.x402.v1.CheckX402GateResponse.requirements:type_name -> tanvo.x402.v1.X402PaymentRequirement
+	25, // 14: tanvo.x402.v1.X402PaymentRequirement.extra:type_name -> google.protobuf.Struct
+	17, // 15: tanvo.x402.v1.X402CreditPurchase.wallet:type_name -> tanvo.x402.v1.X402WalletShape
+	25, // 16: tanvo.x402.v1.X402CreditPurchase.payment:type_name -> google.protobuf.Struct
+	25, // 17: tanvo.x402.v1.X402CreditPurchase.payment_requirements:type_name -> google.protobuf.Struct
+	2,  // 18: tanvo.x402.v1.X402Settlement.status:type_name -> tanvo.x402.v1.X402SettlementStatus
+	23, // 19: tanvo.x402.v1.X402Settlement.subscription_started_at:type_name -> google.protobuf.Timestamp
+	23, // 20: tanvo.x402.v1.X402Settlement.reconcile_after:type_name -> google.protobuf.Timestamp
+	18, // 21: tanvo.x402.v1.CreateX402CreditPurchaseRequest.credit_purchase:type_name -> tanvo.x402.v1.X402CreditPurchase
+	19, // 22: tanvo.x402.v1.CreateX402CreditPurchaseResponse.x402_settlement:type_name -> tanvo.x402.v1.X402Settlement
+	14, // 23: tanvo.x402.v1.X402Service.CheckX402Gate:input_type -> tanvo.x402.v1.CheckX402GateRequest
+	20, // 24: tanvo.x402.v1.X402Service.CreateX402CreditPurchase:input_type -> tanvo.x402.v1.CreateX402CreditPurchaseRequest
+	4,  // 25: tanvo.x402.v1.X402Service.CreateX402Connection:input_type -> tanvo.x402.v1.CreateX402ConnectionRequest
+	6,  // 26: tanvo.x402.v1.X402Service.GetX402Connection:input_type -> tanvo.x402.v1.GetX402ConnectionRequest
+	8,  // 27: tanvo.x402.v1.X402Service.ListX402Connections:input_type -> tanvo.x402.v1.ListX402ConnectionsRequest
+	10, // 28: tanvo.x402.v1.X402Service.UpdateX402Connection:input_type -> tanvo.x402.v1.UpdateX402ConnectionRequest
+	12, // 29: tanvo.x402.v1.X402Service.DeleteX402Connection:input_type -> tanvo.x402.v1.DeleteX402ConnectionRequest
+	15, // 30: tanvo.x402.v1.X402Service.CheckX402Gate:output_type -> tanvo.x402.v1.CheckX402GateResponse
+	21, // 31: tanvo.x402.v1.X402Service.CreateX402CreditPurchase:output_type -> tanvo.x402.v1.CreateX402CreditPurchaseResponse
+	5,  // 32: tanvo.x402.v1.X402Service.CreateX402Connection:output_type -> tanvo.x402.v1.CreateX402ConnectionResponse
+	7,  // 33: tanvo.x402.v1.X402Service.GetX402Connection:output_type -> tanvo.x402.v1.GetX402ConnectionResponse
+	9,  // 34: tanvo.x402.v1.X402Service.ListX402Connections:output_type -> tanvo.x402.v1.ListX402ConnectionsResponse
+	11, // 35: tanvo.x402.v1.X402Service.UpdateX402Connection:output_type -> tanvo.x402.v1.UpdateX402ConnectionResponse
+	13, // 36: tanvo.x402.v1.X402Service.DeleteX402Connection:output_type -> tanvo.x402.v1.DeleteX402ConnectionResponse
+	30, // [30:37] is the sub-list for method output_type
+	23, // [23:30] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_tanvo_x402_v1_x402_proto_init() }
@@ -2332,8 +3525,8 @@ func file_tanvo_x402_v1_x402_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tanvo_x402_v1_x402_proto_rawDesc), len(file_tanvo_x402_v1_x402_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   15,
+			NumEnums:      3,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -2,6 +2,7 @@ package x402pay
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strconv"
@@ -294,6 +295,8 @@ func decimalOf(v any) (money.Decimal, error) {
 		return money.Zero, nil
 	case string:
 		return money.Parse(x)
+	case json.Number:
+		return money.Parse(x.String())
 	case float64:
 		return money.Parse(strconv.FormatFloat(x, 'f', -1, 64))
 	case int64:

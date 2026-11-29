@@ -1,7 +1,11 @@
 package x402
 
 import (
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/hex"
 	"math/big"
+	"regexp"
 	"time"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
@@ -64,6 +68,9 @@ func (s SettledBy) Valid() bool { return s == SettledByTanvo || s == SettledByMe
 // String returns the stored form of s.
 func (s SettledBy) String() string { return string(s) }
 
+// HexDigest matches a hexadecimal SHA-256.
+var HexDigest = regexp.MustCompile(`^[0-9a-f]{64}$`)
+
 // Settlement is one attempt to settle a verified payment: the verified
 // facts (payer, payee, amount, digest) and where the transfer stands
 // (parity §1.36).
@@ -110,6 +117,10 @@ type Settlement struct {
 	// PaymentDigest identifies the payment (see [ComputeDigest]); unique
 	// across all organizations among pending and settled settlements.
 	PaymentDigest string
+	// RequestKeyDigest is the hexadecimal SHA-256 of the idempotency key
+	// of the credit purchase request that recorded the settlement; nil
+	// without a key, and always for an invoice payment.
+	RequestKeyDigest *string
 	// PurchaseSettings are the wallet top-up settings of a credit
 	// purchase.
 	PurchaseSettings Object
@@ -181,6 +192,10 @@ func (s *Settlement) Validate() error {
 	if s.SettledBy == SettledByMerchant {
 		v.Check(s.Kind == SettlementKindCreditPurchase && s.Status == SettlementStatusSettled, "settled_by", core.CodeForbidden)
 	}
+	if s.RequestKeyDigest != nil {
+		v.Check(HexDigest.MatchString(*s.RequestKeyDigest), "request_key_digest", core.CodeInvalidFormat)
+		v.Check(s.Kind != SettlementKindInvoicePayment, "request_key_digest", core.CodeForbidden)
+	}
 	return v.Err()
 }
 
@@ -205,13 +220,42 @@ func (s *Settlement) ValidateConnection(c *Connection) error {
 	return v.Err()
 }
 
+// RequestKeyDigestOf returns the digest a settlement keeps of an
+// idempotency key: its hexadecimal SHA-256; nil without a key.
+//
+// source: app/models/x402/settlement.rb:47-49
+func RequestKeyDigestOf(key *string) *string {
+	if key == nil {
+		return nil
+	}
+	sum := sha256.Sum256([]byte(*key))
+	d := hex.EncodeToString(sum[:])
+	return &d
+}
+
+// SameRequest reports whether digest is the request key digest of s, in
+// constant time; a settlement or a request without a key is never the
+// same request.
+//
+// source: app/models/x402/settlement.rb:51-53
+func (s *Settlement) SameRequest(digest *string) bool {
+	return s.RequestKeyDigest != nil && digest != nil &&
+		subtle.ConstantTimeCompare([]byte(*s.RequestKeyDigest), []byte(*digest)) == 1
+}
+
 // SameFacts reports whether next keeps the verified facts of s, which
 // never change once recorded: the payer, the payee, the digest, the
-// purchase settings and the invoice.
+// request key, the purchase settings and the invoice.
 //
 // source: app/models/x402/settlement.rb:20
 func (s *Settlement) SameFacts(next *Settlement) bool {
 	return s.PayerAddress == next.PayerAddress && s.PayeeAddress == next.PayeeAddress &&
 		s.PaymentDigest == next.PaymentDigest && s.InvoiceID == next.InvoiceID &&
+		equalPtr(s.RequestKeyDigest, next.RequestKeyDigest) &&
 		jsonEqual(s.PurchaseSettings, next.PurchaseSettings)
 }
+
+func equalPtr(a, b *string) bool { return (a == nil) == (b == nil) && (a == nil || *a == *b) }
+
+// SameObject reports whether a and b encode to the same JSON.
+func SameObject(a, b Object) bool { return jsonEqual(a, b) }
