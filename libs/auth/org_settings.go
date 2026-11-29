@@ -57,6 +57,9 @@ type OrganizationUpdate struct {
 	// FromEmailEnabled sends document emails from the billing entities'
 	// own addresses ([organization.Organization.FromEmailEnabled]).
 	FromEmailEnabled core.Optional[bool]
+	// X402Mainnet puts the x402 connections on the mainnet networks
+	// ([organization.Organization.X402Mainnet]).
+	X402Mainnet core.Optional[bool]
 }
 
 // OrganizationSettings reads and changes an organization's identity and
@@ -149,6 +152,9 @@ func (s *OrganizationSettings) Update(ctx context.Context, org core.Organization
 		}
 		if u.FromEmailEnabled.Set {
 			o.FromEmailEnabled = u.FromEmailEnabled.Value
+		}
+		if u.X402Mainnet.Set {
+			o.X402Mainnet = u.X402Mainnet.Value
 		}
 		var additions, deletions []organization.AuthenticationMethod
 		if u.AuthenticationMethods.Set {

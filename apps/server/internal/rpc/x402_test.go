@@ -1,6 +1,7 @@
 package rpc_test
 
 import (
+	"context"
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/base64"
@@ -23,6 +24,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
 	"github.com/tanvoxyz/tanvo/libs/core/permission"
+	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/core/subscription"
 	"github.com/tanvoxyz/tanvo/libs/core/wallet"
 	"github.com/tanvoxyz/tanvo/libs/core/x402"
@@ -46,6 +48,7 @@ const (
 type gateSetup struct {
 	s          *rpctest.Server
 	svc        *x402pay.Service
+	box        *auth.AESSecretBox
 	plan       *catalog.Plan
 	metric     *catalog.BillableMetric
 	connection *x402.Connection
@@ -64,7 +67,7 @@ func newGateSetup(t *testing.T, opts ...rpctest.Option) *gateSetup {
 	if err != nil {
 		t.Fatal(err)
 	}
-	g := &gateSetup{s: s, svc: svc}
+	g := &gateSetup{s: s, svc: svc, box: box}
 	g.plan = s.Fixtures.Plan(period.Monthly, 0)
 	g.metric = s.Fixtures.Metric("calls", catalog.AggregationTypeCount, "")
 	s.Fixtures.Charge(g.plan, g.metric, catalog.ChargeModelStandard, `{"amount":"1"}`,
@@ -72,7 +75,8 @@ func newGateSetup(t *testing.T, opts ...rpctest.Option) *gateSetup {
 	return g
 }
 
-// connect creates the connection: Base Sepolia paying out to gatePayTo
+// connect stores the connection, as lago's factory does, without
+// checking it with the facilitator: Base Sepolia paying out to gatePayTo
 // unless opts change it.
 func (g *gateSetup) connect(t *testing.T, opts ...func(*x402pay.ConnectionInput)) {
 	t.Helper()
@@ -80,16 +84,38 @@ func (g *gateSetup) connect(t *testing.T, opts ...func(*x402pay.ConnectionInput)
 		Code: "coinbase_cdp_1", Name: "Coinbase CDP",
 		Networks:        []x402.Network{"eip155:84532"},
 		PayoutAddresses: map[x402.Family]string{x402.FamilyEVM: gatePayTo},
+		AllowedOrigins:  []string{"https://api.example.com"},
 		Credentials:     x402.Credentials{APIKeyID: "test-key-id", APIKeySecret: "test-key-secret"},
 	}
 	for _, o := range opts {
 		o(&in)
 	}
-	c, err := g.svc.CreateConnection(t.Context(), g.s.Org.ID, in)
+	g.connection = g.store(t, in)
+}
+
+// store inserts the connection of in.
+func (g *gateSetup) store(t *testing.T, in x402pay.ConnectionInput) *x402.Connection {
+	t.Helper()
+	plain, err := json.Marshal(in.Credentials)
 	if err != nil {
-		t.Fatalf("CreateConnection: %v", err)
+		t.Fatal(err)
 	}
-	g.connection = c
+	now := g.s.Clock.Now().UTC()
+	c := &x402.Connection{
+		ID: core.NewID[core.X402ConnectionID](core.UUIDv7Generator{}), OrganizationID: g.s.Org.ID,
+		Code: in.Code, Name: in.Name, Facilitator: x402.FacilitatorCoinbaseCDP, Asset: x402.AssetUSDC,
+		Networks: in.Networks, PayoutAddresses: in.PayoutAddresses, AllowedOrigins: in.AllowedOrigins,
+		AutoCreateCustomers: in.AutoCreateCustomers == nil || *in.AutoCreateCustomers, CreatedAt: now, UpdatedAt: now,
+	}
+	if c.Secrets, err = g.box.Seal(t.Context(), c.OrganizationID, plain); err != nil {
+		t.Fatal(err)
+	}
+	if err := g.s.Store.InTx(t.Context(), func(ctx context.Context, r port.Repos) error {
+		return r.X402Connections.Create(ctx, c)
+	}); err != nil {
+		t.Fatalf("create connection: %v", err)
+	}
+	return c
 }
 
 func (g *gateSetup) request(mut ...func(*x402v1.CheckX402GateRequest_builder)) *x402v1.CheckX402GateRequest {

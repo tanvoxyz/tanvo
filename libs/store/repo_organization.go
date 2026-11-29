@@ -42,6 +42,7 @@ func organizationParams(o *organization.Organization) db.CreateOrganizationParam
 		AddressCountry:         o.Address.Country,
 		AuthenticationMethods:  enumStrings(o.AuthenticationMethods),
 		FromEmailEnabled:       o.FromEmailEnabled,
+		X402Mainnet:            o.X402Mainnet,
 		AuditLogsRetentionDays: int32(o.AuditLogsRetentionDays), // validated small
 		MaxWalletsPerCustomer:  int32(o.MaxWalletsPerCustomer),  // validated small
 		DocumentNumberPrefix:   o.DocumentNumberPrefix,
@@ -63,6 +64,7 @@ func organizationOf(r db.Organization) (*organization.Organization, error) {
 		},
 		AuthenticationMethods:  enumsOf[organization.AuthenticationMethod](r.AuthenticationMethods),
 		FromEmailEnabled:       r.FromEmailEnabled,
+		X402Mainnet:            r.X402Mainnet,
 		AuditLogsRetentionDays: int(r.AuditLogsRetentionDays),
 		MaxWalletsPerCustomer:  int(r.MaxWalletsPerCustomer),
 		DocumentNumberPrefix:   r.DocumentNumberPrefix,

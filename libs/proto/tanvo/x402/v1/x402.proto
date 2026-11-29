@@ -4,14 +4,17 @@
 edition = "2023";
 
 // Package tanvo.x402.v1 is the API of x402 payments: stablecoin payments
-// by AI agents over HTTP 402. It serves the gate check of a resource
-// server; connections are configured outside the API.
+// by AI agents over HTTP 402. It manages the organization's connections
+// to an x402 facilitator and serves the gate check of a resource server.
 package tanvo.x402.v1;
 
 import "buf/validate/validate.proto";
 import "google/api/annotations.proto";
 import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/field_mask.proto";
 import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
 import "tanvo/common/v1/options.proto";
 
 // X402Service serves the x402 flow of a resource server (the
@@ -26,9 +29,11 @@ service X402Service {
   // credit_purchase_pending, agent_address_family_unsupported,
   // plan_currency_not_supported, plan_not_usage_only, charge_not_targeted
   // and charge_not_invoiceable.
-  // An unknown connection is not found (connection_not_found); a failure
-  // of the facilitator is unavailable (third_party_error). The calls are
-  // not recorded in the API logs.
+  // An unknown connection is not found (connection_not_found), and one
+  // outside the organization's environment is refused with
+  // connection_code environment_not_enabled; a failure of the
+  // facilitator is unavailable (third_party_error). The calls are not
+  // recorded in the API logs.
   rpc CheckX402Gate(CheckX402GateRequest) returns (CheckX402GateResponse) {
     option (google.api.http) = {
       post: "/v1/x402/gate_checks"
@@ -39,6 +44,258 @@ service X402Service {
       api_resource: "x402"
     };
   }
+
+  // Creates a connection, after checking it with its facilitator: the
+  // credentials are valid, the facilitator supports every network, and
+  // each payout address in use is an account of the credentials' CDP
+  // project. Its networks must be of the organization's environment
+  // (x402_mainnet): mainnets or testnets. A refusal of the facilitator is
+  // an invalid argument: networks unsupported_network; cdp_api_key
+  // invalid_credentials, payment_method_required or
+  // missing_account_read_permission; payout_addresses.<family>
+  // not_in_cdp_project or rejected_by_cdp. A facilitator that cannot
+  // answer is unavailable (third_party_error). The credentials are never
+  // returned, and the API logs mask them.
+  rpc CreateX402Connection(CreateX402ConnectionRequest) returns (CreateX402ConnectionResponse) {
+    option (google.api.http) = {
+      post: "/v1/x402_connections"
+      body: "x402_connection"
+    };
+    option (tanvo.common.v1.access) = {
+      permission: "organization:integrations:create"
+      api_resource: "x402_connection"
+    };
+  }
+
+  // Gets a live connection.
+  rpc GetX402Connection(GetX402ConnectionRequest) returns (GetX402ConnectionResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/x402_connections/{x402_connection_id}"};
+    option (tanvo.common.v1.access) = {
+      permission: "organization:integrations:read"
+      api_resource: "x402_connection"
+    };
+  }
+
+  // Lists the live connections, newest first.
+  rpc ListX402Connections(ListX402ConnectionsRequest) returns (ListX402ConnectionsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/x402_connections"};
+    option (tanvo.common.v1.access) = {
+      permission: "organization:integrations:read"
+      api_resource: "x402_connection"
+    };
+  }
+
+  // Updates a connection; the facilitator and asset are fixed. A change
+  // of the networks, payout addresses or credentials is checked with the
+  // facilitator as on creation; networks may not move from mainnets back
+  // to testnets (mainnet_not_downgradable). An update racing another one
+  // that changed what the facilitator checked is refused with base
+  // changed_concurrently. A connection made without allowed origins must
+  // be given some on its first update.
+  rpc UpdateX402Connection(UpdateX402ConnectionRequest) returns (UpdateX402ConnectionResponse) {
+    option (google.api.http) = {
+      patch: "/v1/x402_connections/{x402_connection.id}"
+      body: "x402_connection"
+    };
+    option (tanvo.common.v1.access) = {
+      permission: "organization:integrations:update"
+      api_resource: "x402_connection"
+    };
+  }
+
+  // Deletes a connection; its settlements keep it.
+  rpc DeleteX402Connection(DeleteX402ConnectionRequest) returns (DeleteX402ConnectionResponse) {
+    option (google.api.http) = {delete: "/v1/x402_connections/{x402_connection_id}"};
+    option (tanvo.common.v1.access) = {
+      permission: "organization:integrations:delete"
+      api_resource: "x402_connection"
+    };
+  }
+}
+
+// X402Facilitator is the facilitator that verifies and settles payments.
+enum X402Facilitator {
+  // Unspecified: coinbase_cdp on creation.
+  X402_FACILITATOR_UNSPECIFIED = 0;
+  // The Coinbase Developer Platform.
+  X402_FACILITATOR_COINBASE_CDP = 1;
+}
+
+// X402Asset is the token payments are made in.
+enum X402Asset {
+  // Unspecified: usdc on creation.
+  X402_ASSET_UNSPECIFIED = 0;
+  // USD Coin.
+  X402_ASSET_USDC = 1;
+}
+
+// X402Connection is an organization's account at an x402 facilitator:
+// the networks it settles on, where it pays out, and which resources it
+// charges for.
+message X402Connection {
+  option (google.api.resource) = {
+    type: "tanvo.xyz/X402Connection"
+    pattern: "x402_connections/{x402_connection}"
+    plural: "x402Connections"
+    singular: "x402Connection"
+  };
+
+  // The connection's ID; on update, an ID or `code:<code>`.
+  string id = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // The organization's ID.
+  string organization_id = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The unique code among the live connections.
+  string code = 3 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.max_len = 255
+  ];
+  // The name.
+  string name = 4 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.max_len = 255
+  ];
+  // The facilitator; set on creation only.
+  X402Facilitator facilitator = 5 [(google.api.field_behavior) = IMMUTABLE];
+  // The token; set on creation only.
+  X402Asset asset = 6 [(google.api.field_behavior) = IMMUTABLE];
+  // The networks it settles on, as CAIP-2 identifiers ("eip155:8453",
+  // "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"), all mainnets or all
+  // testnets.
+  repeated string networks = 7 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).repeated.max_items = 16
+  ];
+  // The payout address of each network family in use, by family: "evm"
+  // or "svm". An EVM address is stored with its EIP-55 checksum.
+  map<string, string> payout_addresses = 8 [(google.api.field_behavior) = REQUIRED];
+  // Lets an agent without a customer pay; its customer is created. Default
+  // true.
+  bool auto_create_customers = 9;
+  // The web origins of the resources it charges for, 1 to 10: https, or
+  // http on localhost, 127.0.0.1 and [::1], without path, query or
+  // fragment. They are stored lowercase without the default port.
+  repeated string allowed_origins = 10 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).repeated.max_items = 64
+  ];
+  // The CDP API key's name; never returned.
+  string cdp_api_key_id = 11 [
+    (google.api.field_behavior) = INPUT_ONLY,
+    debug_redact = true
+  ];
+  // The CDP API key's secret: an EC private key in PEM, or a base64
+  // Ed25519 key; never returned.
+  string cdp_api_key_secret = 12 [
+    (google.api.field_behavior) = INPUT_ONLY,
+    debug_redact = true
+  ];
+  // When it was created.
+  google.protobuf.Timestamp created_at = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When it last changed.
+  google.protobuf.Timestamp updated_at = 14 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// CreateX402ConnectionRequest is the request of
+// X402Service.CreateX402Connection.
+message CreateX402ConnectionRequest {
+  // The connection.
+  X402Connection x402_connection = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+}
+
+// CreateX402ConnectionResponse is the response of
+// X402Service.CreateX402Connection.
+message CreateX402ConnectionResponse {
+  // The created connection.
+  X402Connection x402_connection = 1;
+}
+
+// GetX402ConnectionRequest is the request of
+// X402Service.GetX402Connection.
+message GetX402ConnectionRequest {
+  // The connection's ID or `code:<code>`.
+  string x402_connection_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.(tanvo.common.v1.ref) = true
+  ];
+}
+
+// GetX402ConnectionResponse is the response of
+// X402Service.GetX402Connection.
+message GetX402ConnectionResponse {
+  // The connection.
+  X402Connection x402_connection = 1;
+}
+
+// ListX402ConnectionsRequest is the request of
+// X402Service.ListX402Connections.
+message ListX402ConnectionsRequest {
+  // The maximum number of results; 20 by default, at most 1000.
+  int32 page_size = 1 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 1000
+  }];
+  // The next_page_token of the previous page.
+  string page_token = 2 [(buf.validate.field).string.max_len = 1024];
+}
+
+// ListX402ConnectionsResponse is the response of
+// X402Service.ListX402Connections.
+message ListX402ConnectionsResponse {
+  // The connections of this page.
+  repeated X402Connection x402_connections = 1;
+  // The token of the next page; empty on the last page.
+  string next_page_token = 2;
+}
+
+// UpdateX402ConnectionRequest is the request of
+// X402Service.UpdateX402Connection.
+message UpdateX402ConnectionRequest {
+  option (buf.validate.message).cel = {
+    id: "x402_connection.id"
+    message: "x402_connection.id is required"
+    expression: "has(this.x402_connection.id)"
+  };
+
+  // The new values; x402_connection.id (an ID or `code:<code>`) selects
+  // the connection. The networks, payout addresses and allowed origins
+  // are replaced as wholes.
+  X402Connection x402_connection = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+  // The fields to update; empty updates every field that is set.
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+// UpdateX402ConnectionResponse is the response of
+// X402Service.UpdateX402Connection.
+message UpdateX402ConnectionResponse {
+  // The updated connection.
+  X402Connection x402_connection = 1;
+}
+
+// DeleteX402ConnectionRequest is the request of
+// X402Service.DeleteX402Connection.
+message DeleteX402ConnectionRequest {
+  // The connection's ID or `code:<code>`.
+  string x402_connection_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.(tanvo.common.v1.ref) = true
+  ];
+}
+
+// DeleteX402ConnectionResponse is the response of
+// X402Service.DeleteX402Connection.
+message DeleteX402ConnectionResponse {
+  // The deleted connection.
+  X402Connection x402_connection = 1;
 }
 
 // CheckX402GateRequest is the request of X402Service.CheckX402Gate.

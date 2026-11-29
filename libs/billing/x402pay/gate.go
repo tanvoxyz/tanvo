@@ -186,6 +186,13 @@ func (s *Service) readGate(ctx context.Context, r port.Repos, org core.Organizat
 		return fmt.Errorf("get x402 connection: %w", err)
 	}
 	g.connection = c
+	o, err := r.Organizations.Get(ctx, org)
+	if err != nil {
+		return fmt.Errorf("get organization: %w", err)
+	}
+	if !c.EnvironmentEnabled(x402.EnvironmentOf(o.X402Mainnet)) {
+		return fieldError("connection_code", x402.CodeEnvironmentNotEnabled)
+	}
 	if _, err := routeCheck(ctx, r, org, g.in.PlanCode, g.in.BillableMetricCode); err != nil {
 		return err
 	}

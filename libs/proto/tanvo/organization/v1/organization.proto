@@ -133,6 +133,11 @@ message Organization {
   // the organization's email the reply-to of organization emails; the
   // instance sender otherwise. Default false.
   bool from_email_enabled = 14;
+  // Puts the x402 connections on the mainnet networks; they are on the
+  // testnets otherwise. A connection must stay in the organization's
+  // environment, and one of the other environment cannot take payments.
+  // Default false.
+  bool x402_mainnet = 15;
 }
 
 // GetOrganizationRequest is the request of OrganizationService.GetOrganization.

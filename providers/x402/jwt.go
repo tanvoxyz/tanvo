@@ -10,11 +10,12 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
-	"errors"
 	"fmt"
 	"io"
 	"strings"
 	"time"
+
+	"github.com/tanvoxyz/tanvo/libs/core/x402"
 )
 
 // jwtTTL is how long a request token is valid.
@@ -24,7 +25,7 @@ const jwtTTL = 120 * time.Second
 
 // errNotAKey is a CDP API key secret that is neither a base64 Ed25519 key
 // nor an EC P-256 key in PEM.
-var errNotAKey = errors.New("x402 cdp: the API key secret is not an Ed25519 or EC P-256 key")
+var errNotAKey = fmt.Errorf("x402 cdp: %w: not an Ed25519 or EC P-256 key", x402.ErrInvalidKey)
 
 // cdpToken is a request token of the CDP API.
 //

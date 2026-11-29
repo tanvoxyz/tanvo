@@ -2,11 +2,11 @@
 
 -- name: CreateX402Connection :execrows
 INSERT INTO x402_connections (
-  organization_id, id, code, name, facilitator, asset, networks, payout_addresses, auto_create_customers, secrets,
-  deleted_at, created_at, updated_at
+  organization_id, id, code, name, facilitator, asset, networks, payout_addresses, auto_create_customers, allowed_origins,
+  secrets, deleted_at, created_at, updated_at
 ) VALUES (
-  @organization_id, @id, @code, @name, @facilitator, @asset, @networks, @payout_addresses, @auto_create_customers, @secrets,
-  @deleted_at, @created_at, @updated_at
+  @organization_id, @id, @code, @name, @facilitator, @asset, @networks, @payout_addresses, @auto_create_customers, @allowed_origins,
+  @secrets, @deleted_at, @created_at, @updated_at
 )
 ON CONFLICT DO NOTHING;
 
@@ -15,7 +15,8 @@ UPDATE x402_connections SET
   -- The key columns are assigned to themselves first so that the parameters
   -- follow the order of CreateX402Connection.
   organization_id = @organization_id, id = @id, code = @code, name = @name, facilitator = @facilitator, asset = @asset,
-  networks = @networks, payout_addresses = @payout_addresses, auto_create_customers = @auto_create_customers, secrets = @secrets,
+  networks = @networks, payout_addresses = @payout_addresses, auto_create_customers = @auto_create_customers,
+  allowed_origins = @allowed_origins, secrets = @secrets,
   deleted_at = @deleted_at, created_at = @created_at, updated_at = @updated_at
 WHERE organization_id = @organization_id AND id = @id;
 
@@ -24,6 +25,22 @@ SELECT * FROM x402_connections WHERE organization_id = @organization_id AND id =
 
 -- name: GetX402ConnectionByCode :one
 SELECT * FROM x402_connections WHERE organization_id = @organization_id AND code = @code AND deleted_at IS NULL;
+
+-- name: ListX402Connections :many
+-- The live connections, newest first, then by id (connections_controller.rb
+-- index); the cursor is (@after_at, @after).
+SELECT * FROM x402_connections
+WHERE organization_id = @organization_id AND deleted_at IS NULL
+  AND (sqlc.narg(after)::uuid IS NULL
+       OR created_at < sqlc.narg(after_at)::timestamptz
+       OR (created_at = sqlc.narg(after_at)::timestamptz AND id > sqlc.narg(after)))
+ORDER BY created_at DESC, id
+LIMIT @lim;
+
+-- name: LockX402Connection :one
+-- The connection, its row locked until the transaction ends
+-- (x402/connections/update_service.rb with_lock).
+SELECT * FROM x402_connections WHERE organization_id = @organization_id AND id = @id FOR UPDATE;
 
 -- name: CreateX402Settlement :exec
 INSERT INTO x402_settlements (

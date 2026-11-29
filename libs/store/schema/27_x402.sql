@@ -19,6 +19,9 @@ CREATE TABLE x402_connections (
   -- The payout address of each family: {"evm": "0x…", "svm": "…"}.
   payout_addresses jsonb NOT NULL,
   auto_create_customers boolean NOT NULL DEFAULT true,
+  -- The web origins whose resources the connection's gate charges for,
+  -- normalised (x402/origin.rb); a connection made before v1.57.0 has none.
+  allowed_origins text[] NOT NULL DEFAULT '{}',
   secrets bytea NOT NULL,
   deleted_at timestamptz,
   created_at timestamptz NOT NULL,

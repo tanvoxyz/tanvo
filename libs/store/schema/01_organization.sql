@@ -36,6 +36,9 @@ CREATE TABLE organizations (
   address_country text NOT NULL DEFAULT '',
   authentication_methods text[] NOT NULL,
   from_email_enabled boolean NOT NULL DEFAULT false,
+  -- The x402 environment: mainnet networks when true, testnets otherwise
+  -- (lago's x402_mainnet feature flag).
+  x402_mainnet boolean NOT NULL DEFAULT false,
   audit_logs_retention_days integer NOT NULL,
   max_wallets_per_customer integer NOT NULL,
   document_number_prefix text NOT NULL,

@@ -6,15 +6,17 @@
 /* eslint-disable */
 
 // Package tanvo.x402.v1 is the API of x402 payments: stablecoin payments
-// by AI agents over HTTP 402. It serves the gate check of a resource
-// server; connections are configured outside the API.
+// by AI agents over HTTP 402. It manages the organization's connections
+// to an x402 facilitator and serves the gate check of a resource server.
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import { file_buf_validate_validate } from "../../../buf/validate/validate_pb.js";
 import { file_google_api_annotations } from "../../../google/api/annotations_pb.js";
 import { file_google_api_field_behavior } from "../../../google/api/field_behavior_pb.js";
-import { file_google_protobuf_struct } from "@bufbuild/protobuf/wkt";
+import { file_google_api_resource } from "../../../google/api/resource_pb.js";
+import type { FieldMask, Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_field_mask, file_google_protobuf_struct, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import { file_tanvo_common_v1_options } from "../../common/v1/options_pb.js";
 import type { JsonObject, Message } from "@bufbuild/protobuf";
 
@@ -22,7 +24,371 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file tanvo/x402/v1/x402.proto.
  */
 export const file_tanvo_x402_v1_x402: GenFile = /*@__PURE__*/
-  fileDesc("Chh0YW52by94NDAyL3YxL3g0MDIucHJvdG8SDXRhbnZvLng0MDIudjEinQIKFENoZWNrWDQwMkdhdGVSZXF1ZXN0EhcKD2Nvbm5lY3Rpb25fY29kZRgBIAEoCRIVCg1hZ2VudF9hZGRyZXNzGAIgASgJEhoKCHJlc291cmNlGAMgASgJQgi6SAVyAxiAEBIdCglwbGFuX2NvZGUYBCABKAlCCuJBAQK6SAPIAQESHwoLd2FsbGV0X2NvZGUYBSABKAlCCuJBAQK6SAPIAQESKAoUYmlsbGFibGVfbWV0cmljX2NvZGUYBiABKAlCCuJBAQK6SAPIAQESIAoMYW1vdW50X2NlbnRzGAcgASgDQgriQQECukgDyAEBEi0KGWVzdGltYXRlZF9jYWxsX2Nvc3RfY2VudHMYCCABKANCCuJBAQK6SAPIAQEijwEKFUNoZWNrWDQwMkdhdGVSZXNwb25zZRIXCg9iYWxhbmNlX2NyZWRpdHMYASABKAkSOwoMcmVxdWlyZW1lbnRzGAIgAygLMiUudGFudm8ueDQwMi52MS5YNDAyUGF5bWVudFJlcXVpcmVtZW50EiAKGGV4dGVybmFsX3N1YnNjcmlwdGlvbl9pZBgDIAEoCSLLAQoWWDQwMlBheW1lbnRSZXF1aXJlbWVudBIOCgZzY2hlbWUYASABKAkSDwoHbmV0d29yaxgCIAEoCRINCgVhc3NldBgDIAEoCRIVCg1hc3NldF9hZGRyZXNzGAQgASgJEiYKBWV4dHJhGAUgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBIOCgZwYXlfdG8YBiABKAkSFQoNYW1vdW50X2F0b21pYxgHIAEoCRIbChNtYXhfdGltZW91dF9zZWNvbmRzGAggASgFMpcBCgtYNDAyU2VydmljZRKHAQoNQ2hlY2tYNDAyR2F0ZRIjLnRhbnZvLng0MDIudjEuQ2hlY2tYNDAyR2F0ZVJlcXVlc3QaJC50YW52by54NDAyLnYxLkNoZWNrWDQwMkdhdGVSZXNwb25zZSIryvMYCCABKgR4NDAygtPkkwIZOgEqIhQvdjEveDQwMi9nYXRlX2NoZWNrc0K2AQoRY29tLnRhbnZvLng0MDIudjFCCVg0MDJQcm90b1ABWkBnaXRodWIuY29tL3RhbnZveHl6L3RhbnZvL2xpYnMvcHJvdG8vZ2VuL2dvL3RhbnZvL3g0MDIvdjE7eDQwMnYxogIDVFhYqgINVGFudm8uWDQwMi5WMcoCDVRhbnZvXFg0MDJcVjHiAhlUYW52b1xYNDAyXFYxXEdQQk1ldGFkYXRh6gIPVGFudm86Olg0MDI6OlYxYghlZGl0aW9uc3DoBw", [file_buf_validate_validate, file_google_api_annotations, file_google_api_field_behavior, file_google_protobuf_struct, file_tanvo_common_v1_options]);
+  fileDesc("Chh0YW52by94NDAyL3YxL3g0MDIucHJvdG8SDXRhbnZvLng0MDIudjEi6wUKDlg0MDJDb25uZWN0aW9uEhAKAmlkGAEgASgJQgTiQQEIEh0KD29yZ2FuaXphdGlvbl9pZBgCIAEoCUIE4kEBAxIaCgRjb2RlGAMgASgJQgziQQECukgFcgMY/wESGgoEbmFtZRgEIAEoCUIM4kEBArpIBXIDGP8BEjkKC2ZhY2lsaXRhdG9yGAUgASgOMh4udGFudm8ueDQwMi52MS5YNDAyRmFjaWxpdGF0b3JCBOJBAQUSLQoFYXNzZXQYBiABKA4yGC50YW52by54NDAyLnYxLlg0MDJBc3NldEIE4kEBBRIeCghuZXR3b3JrcxgHIAMoCUIM4kEBArpIBZIBAhAQElIKEHBheW91dF9hZGRyZXNzZXMYCCADKAsyMi50YW52by54NDAyLnYxLlg0MDJDb25uZWN0aW9uLlBheW91dEFkZHJlc3Nlc0VudHJ5QgTiQQECEh0KFWF1dG9fY3JlYXRlX2N1c3RvbWVycxgJIAEoCBIlCg9hbGxvd2VkX29yaWdpbnMYCiADKAlCDOJBAQK6SAWSAQIQQBIfCg5jZHBfYXBpX2tleV9pZBgLIAEoCUIHgAEB4kEBBBIjChJjZHBfYXBpX2tleV9zZWNyZXQYDCABKAlCB4ABAeJBAQQSNAoKY3JlYXRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQMSNAoKdXBkYXRlZF9hdBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQMaNgoUUGF5b3V0QWRkcmVzc2VzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ATpi6kFfChh0YW52by54eXovWDQwMkNvbm5lY3Rpb24SIng0MDJfY29ubmVjdGlvbnMve3g0MDJfY29ubmVjdGlvbn0qD3g0MDJDb25uZWN0aW9uczIOeDQwMkNvbm5lY3Rpb24iYQobQ3JlYXRlWDQwMkNvbm5lY3Rpb25SZXF1ZXN0EkIKD3g0MDJfY29ubmVjdGlvbhgBIAEoCzIdLnRhbnZvLng0MDIudjEuWDQwMkNvbm5lY3Rpb25CCuJBAQK6SAPIAQEiVgocQ3JlYXRlWDQwMkNvbm5lY3Rpb25SZXNwb25zZRI2Cg94NDAyX2Nvbm5lY3Rpb24YASABKAsyHS50YW52by54NDAyLnYxLlg0MDJDb25uZWN0aW9uIkkKGEdldFg0MDJDb25uZWN0aW9uUmVxdWVzdBItChJ4NDAyX2Nvbm5lY3Rpb25faWQYASABKAlCEeJBAQK6SArIAQFyBeCkygYBIlMKGUdldFg0MDJDb25uZWN0aW9uUmVzcG9uc2USNgoPeDQwMl9jb25uZWN0aW9uGAEgASgLMh0udGFudm8ueDQwMi52MS5YNDAyQ29ubmVjdGlvbiJZChpMaXN0WDQwMkNvbm5lY3Rpb25zUmVxdWVzdBIdCglwYWdlX3NpemUYASABKAVCCrpIBxoFGOgHKAASHAoKcGFnZV90b2tlbhgCIAEoCUIIukgFcgMYgAgibwobTGlzdFg0MDJDb25uZWN0aW9uc1Jlc3BvbnNlEjcKEHg0MDJfY29ubmVjdGlvbnMYASADKAsyHS50YW52by54NDAyLnYxLlg0MDJDb25uZWN0aW9uEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSLrAQobVXBkYXRlWDQwMkNvbm5lY3Rpb25SZXF1ZXN0EkIKD3g0MDJfY29ubmVjdGlvbhgBIAEoCzIdLnRhbnZvLng0MDIudjEuWDQwMkNvbm5lY3Rpb25CCuJBAQK6SAPIAQESLwoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrOle6SFQaUgoSeDQwMl9jb25uZWN0aW9uLmlkEh54NDAyX2Nvbm5lY3Rpb24uaWQgaXMgcmVxdWlyZWQaHGhhcyh0aGlzLng0MDJfY29ubmVjdGlvbi5pZCkiVgocVXBkYXRlWDQwMkNvbm5lY3Rpb25SZXNwb25zZRI2Cg94NDAyX2Nvbm5lY3Rpb24YASABKAsyHS50YW52by54NDAyLnYxLlg0MDJDb25uZWN0aW9uIkwKG0RlbGV0ZVg0MDJDb25uZWN0aW9uUmVxdWVzdBItChJ4NDAyX2Nvbm5lY3Rpb25faWQYASABKAlCEeJBAQK6SArIAQFyBeCkygYBIlYKHERlbGV0ZVg0MDJDb25uZWN0aW9uUmVzcG9uc2USNgoPeDQwMl9jb25uZWN0aW9uGAEgASgLMh0udGFudm8ueDQwMi52MS5YNDAyQ29ubmVjdGlvbiKdAgoUQ2hlY2tYNDAyR2F0ZVJlcXVlc3QSFwoPY29ubmVjdGlvbl9jb2RlGAEgASgJEhUKDWFnZW50X2FkZHJlc3MYAiABKAkSGgoIcmVzb3VyY2UYAyABKAlCCLpIBXIDGIAQEh0KCXBsYW5fY29kZRgEIAEoCUIK4kEBArpIA8gBARIfCgt3YWxsZXRfY29kZRgFIAEoCUIK4kEBArpIA8gBARIoChRiaWxsYWJsZV9tZXRyaWNfY29kZRgGIAEoCUIK4kEBArpIA8gBARIgCgxhbW91bnRfY2VudHMYByABKANCCuJBAQK6SAPIAQESLQoZZXN0aW1hdGVkX2NhbGxfY29zdF9jZW50cxgIIAEoA0IK4kEBArpIA8gBASKPAQoVQ2hlY2tYNDAyR2F0ZVJlc3BvbnNlEhcKD2JhbGFuY2VfY3JlZGl0cxgBIAEoCRI7CgxyZXF1aXJlbWVudHMYAiADKAsyJS50YW52by54NDAyLnYxLlg0MDJQYXltZW50UmVxdWlyZW1lbnQSIAoYZXh0ZXJuYWxfc3Vic2NyaXB0aW9uX2lkGAMgASgJIssBChZYNDAyUGF5bWVudFJlcXVpcmVtZW50Eg4KBnNjaGVtZRgBIAEoCRIPCgduZXR3b3JrGAIgASgJEg0KBWFzc2V0GAMgASgJEhUKDWFzc2V0X2FkZHJlc3MYBCABKAkSJgoFZXh0cmEYBSABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0Eg4KBnBheV90bxgGIAEoCRIVCg1hbW91bnRfYXRvbWljGAcgASgJEhsKE21heF90aW1lb3V0X3NlY29uZHMYCCABKAUqVgoPWDQwMkZhY2lsaXRhdG9yEiAKHFg0MDJfRkFDSUxJVEFUT1JfVU5TUEVDSUZJRUQQABIhCh1YNDAyX0ZBQ0lMSVRBVE9SX0NPSU5CQVNFX0NEUBABKjwKCVg0MDJBc3NldBIaChZYNDAyX0FTU0VUX1VOU1BFQ0lGSUVEEAASEwoPWDQwMl9BU1NFVF9VU0RDEAEy0QkKC1g0MDJTZXJ2aWNlEocBCg1DaGVja1g0MDJHYXRlEiMudGFudm8ueDQwMi52MS5DaGVja1g0MDJHYXRlUmVxdWVzdBokLnRhbnZvLng0MDIudjEuQ2hlY2tYNDAyR2F0ZVJlc3BvbnNlIivK8xgIIAEqBHg0MDKC0+STAhk6ASoiFC92MS94NDAyL2dhdGVfY2hlY2tzEtUBChRDcmVhdGVYNDAyQ29ubmVjdGlvbhIqLnRhbnZvLng0MDIudjEuQ3JlYXRlWDQwMkNvbm5lY3Rpb25SZXF1ZXN0GisudGFudm8ueDQwMi52MS5DcmVhdGVYNDAyQ29ubmVjdGlvblJlc3BvbnNlImTK8xgzCiBvcmdhbml6YXRpb246aW50ZWdyYXRpb25zOmNyZWF0ZSoPeDQwMl9jb25uZWN0aW9ugtPkkwInOg94NDAyX2Nvbm5lY3Rpb24iFC92MS94NDAyX2Nvbm5lY3Rpb25zEtEBChFHZXRYNDAyQ29ubmVjdGlvbhInLnRhbnZvLng0MDIudjEuR2V0WDQwMkNvbm5lY3Rpb25SZXF1ZXN0GigudGFudm8ueDQwMi52MS5HZXRYNDAyQ29ubmVjdGlvblJlc3BvbnNlImmQAgHK8xgxCh5vcmdhbml6YXRpb246aW50ZWdyYXRpb25zOnJlYWQqD3g0MDJfY29ubmVjdGlvboLT5JMCKxIpL3YxL3g0MDJfY29ubmVjdGlvbnMve3g0MDJfY29ubmVjdGlvbl9pZH0SwgEKE0xpc3RYNDAyQ29ubmVjdGlvbnMSKS50YW52by54NDAyLnYxLkxpc3RYNDAyQ29ubmVjdGlvbnNSZXF1ZXN0GioudGFudm8ueDQwMi52MS5MaXN0WDQwMkNvbm5lY3Rpb25zUmVzcG9uc2UiVJACAcrzGDEKHm9yZ2FuaXphdGlvbjppbnRlZ3JhdGlvbnM6cmVhZCoPeDQwMl9jb25uZWN0aW9ugtPkkwIWEhQvdjEveDQwMl9jb25uZWN0aW9ucxLqAQoUVXBkYXRlWDQwMkNvbm5lY3Rpb24SKi50YW52by54NDAyLnYxLlVwZGF0ZVg0MDJDb25uZWN0aW9uUmVxdWVzdBorLnRhbnZvLng0MDIudjEuVXBkYXRlWDQwMkNvbm5lY3Rpb25SZXNwb25zZSJ5yvMYMwogb3JnYW5pemF0aW9uOmludGVncmF0aW9uczp1cGRhdGUqD3g0MDJfY29ubmVjdGlvboLT5JMCPDoPeDQwMl9jb25uZWN0aW9uMikvdjEveDQwMl9jb25uZWN0aW9ucy97eDQwMl9jb25uZWN0aW9uLmlkfRLZAQoURGVsZXRlWDQwMkNvbm5lY3Rpb24SKi50YW52by54NDAyLnYxLkRlbGV0ZVg0MDJDb25uZWN0aW9uUmVxdWVzdBorLnRhbnZvLng0MDIudjEuRGVsZXRlWDQwMkNvbm5lY3Rpb25SZXNwb25zZSJoyvMYMwogb3JnYW5pemF0aW9uOmludGVncmF0aW9uczpkZWxldGUqD3g0MDJfY29ubmVjdGlvboLT5JMCKyopL3YxL3g0MDJfY29ubmVjdGlvbnMve3g0MDJfY29ubmVjdGlvbl9pZH1CtgEKEWNvbS50YW52by54NDAyLnYxQglYNDAyUHJvdG9QAVpAZ2l0aHViLmNvbS90YW52b3h5ei90YW52by9saWJzL3Byb3RvL2dlbi9nby90YW52by94NDAyL3YxO3g0MDJ2MaICA1RYWKoCDVRhbnZvLlg0MDIuVjHKAg1UYW52b1xYNDAyXFYx4gIZVGFudm9cWDQwMlxWMVxHUEJNZXRhZGF0YeoCD1RhbnZvOjpYNDAyOjpWMWIIZWRpdGlvbnNw6Ac", [file_buf_validate_validate, file_google_api_annotations, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_field_mask, file_google_protobuf_struct, file_google_protobuf_timestamp, file_tanvo_common_v1_options]);
+
+/**
+ * X402Connection is an organization's account at an x402 facilitator:
+ * the networks it settles on, where it pays out, and which resources it
+ * charges for.
+ *
+ * @generated from message tanvo.x402.v1.X402Connection
+ */
+export type X402Connection = Message<"tanvo.x402.v1.X402Connection"> & {
+  /**
+   * The connection's ID; on update, an ID or `code:<code>`.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * The organization's ID.
+   *
+   * @generated from field: string organization_id = 2;
+   */
+  organizationId: string;
+
+  /**
+   * The unique code among the live connections.
+   *
+   * @generated from field: string code = 3;
+   */
+  code: string;
+
+  /**
+   * The name.
+   *
+   * @generated from field: string name = 4;
+   */
+  name: string;
+
+  /**
+   * The facilitator; set on creation only.
+   *
+   * @generated from field: tanvo.x402.v1.X402Facilitator facilitator = 5;
+   */
+  facilitator: X402Facilitator;
+
+  /**
+   * The token; set on creation only.
+   *
+   * @generated from field: tanvo.x402.v1.X402Asset asset = 6;
+   */
+  asset: X402Asset;
+
+  /**
+   * The networks it settles on, as CAIP-2 identifiers ("eip155:8453",
+   * "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"), all mainnets or all
+   * testnets.
+   *
+   * @generated from field: repeated string networks = 7;
+   */
+  networks: string[];
+
+  /**
+   * The payout address of each network family in use, by family: "evm"
+   * or "svm". An EVM address is stored with its EIP-55 checksum.
+   *
+   * @generated from field: map<string, string> payout_addresses = 8;
+   */
+  payoutAddresses: { [key: string]: string };
+
+  /**
+   * Lets an agent without a customer pay; its customer is created. Default
+   * true.
+   *
+   * @generated from field: bool auto_create_customers = 9;
+   */
+  autoCreateCustomers: boolean;
+
+  /**
+   * The web origins of the resources it charges for, 1 to 10: https, or
+   * http on localhost, 127.0.0.1 and [::1], without path, query or
+   * fragment. They are stored lowercase without the default port.
+   *
+   * @generated from field: repeated string allowed_origins = 10;
+   */
+  allowedOrigins: string[];
+
+  /**
+   * The CDP API key's name; never returned.
+   *
+   * @generated from field: string cdp_api_key_id = 11;
+   */
+  cdpApiKeyId: string;
+
+  /**
+   * The CDP API key's secret: an EC private key in PEM, or a base64
+   * Ed25519 key; never returned.
+   *
+   * @generated from field: string cdp_api_key_secret = 12;
+   */
+  cdpApiKeySecret: string;
+
+  /**
+   * When it was created.
+   *
+   * @generated from field: google.protobuf.Timestamp created_at = 13;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * When it last changed.
+   *
+   * @generated from field: google.protobuf.Timestamp updated_at = 14;
+   */
+  updatedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message tanvo.x402.v1.X402Connection.
+ * Use `create(X402ConnectionSchema)` to create a new message.
+ */
+export const X402ConnectionSchema: GenMessage<X402Connection> = /*@__PURE__*/
+  messageDesc(file_tanvo_x402_v1_x402, 0);
+
+/**
+ * CreateX402ConnectionRequest is the request of
+ * X402Service.CreateX402Connection.
+ *
+ * @generated from message tanvo.x402.v1.CreateX402ConnectionRequest
+ */
+export type CreateX402ConnectionRequest = Message<"tanvo.x402.v1.CreateX402ConnectionRequest"> & {
+  /**
+   * The connection.
+   *
+   * @generated from field: tanvo.x402.v1.X402Connection x402_connection = 1;
+   */
+  x402Connection?: X402Connection | undefined;
+};
+
+/**
+ * Describes the message tanvo.x402.v1.CreateX402ConnectionRequest.
+ * Use `create(CreateX402ConnectionRequestSchema)` to create a new message.
+ */
+export const CreateX402ConnectionRequestSchema: GenMessage<CreateX402ConnectionRequest> = /*@__PURE__*/
+  messageDesc(file_tanvo_x402_v1_x402, 1);
+
+/**
+ * CreateX402ConnectionResponse is the response of
+ * X402Service.CreateX402Connection.
+ *
+ * @generated from message tanvo.x402.v1.CreateX402ConnectionResponse
+ */
+export type CreateX402ConnectionResponse = Message<"tanvo.x402.v1.CreateX402ConnectionResponse"> & {
+  /**
+   * The created connection.
+   *
+   * @generated from field: tanvo.x402.v1.X402Connection x402_connection = 1;
+   */
+  x402Connection?: X402Connection | undefined;
+};
+
+/**
+ * Describes the message tanvo.x402.v1.CreateX402ConnectionResponse.
+ * Use `create(CreateX402ConnectionResponseSchema)` to create a new message.
+ */
+export const CreateX402ConnectionResponseSchema: GenMessage<CreateX402ConnectionResponse> = /*@__PURE__*/
+  messageDesc(file_tanvo_x402_v1_x402, 2);
+
+/**
+ * GetX402ConnectionRequest is the request of
+ * X402Service.GetX402Connection.
+ *
+ * @generated from message tanvo.x402.v1.GetX402ConnectionRequest
+ */
+export type GetX402ConnectionRequest = Message<"tanvo.x402.v1.GetX402ConnectionRequest"> & {
+  /**
+   * The connection's ID or `code:<code>`.
+   *
+   * @generated from field: string x402_connection_id = 1;
+   */
+  x402ConnectionId: string;
+};
+
+/**
+ * Describes the message tanvo.x402.v1.GetX402ConnectionRequest.
+ * Use `create(GetX402ConnectionRequestSchema)` to create a new message.
+ */
+export const GetX402ConnectionRequestSchema: GenMessage<GetX402ConnectionRequest> = /*@__PURE__*/
+  messageDesc(file_tanvo_x402_v1_x402, 3);
+
+/**
+ * GetX402ConnectionResponse is the response of
+ * X402Service.GetX402Connection.
+ *
+ * @generated from message tanvo.x402.v1.GetX402ConnectionResponse
+ */
+export type GetX402ConnectionResponse = Message<"tanvo.x402.v1.GetX402ConnectionResponse"> & {
+  /**
+   * The connection.
+   *
+   * @generated from field: tanvo.x402.v1.X402Connection x402_connection = 1;
+   */
+  x402Connection?: X402Connection | undefined;
+};
+
+/**
+ * Describes the message tanvo.x402.v1.GetX402ConnectionResponse.
+ * Use `create(GetX402ConnectionResponseSchema)` to create a new message.
+ */
+export const GetX402ConnectionResponseSchema: GenMessage<GetX402ConnectionResponse> = /*@__PURE__*/
+  messageDesc(file_tanvo_x402_v1_x402, 4);
+
+/**
+ * ListX402ConnectionsRequest is the request of
+ * X402Service.ListX402Connections.
+ *
+ * @generated from message tanvo.x402.v1.ListX402ConnectionsRequest
+ */
+export type ListX402ConnectionsRequest = Message<"tanvo.x402.v1.ListX402ConnectionsRequest"> & {
+  /**
+   * The maximum number of results; 20 by default, at most 1000.
+   *
+   * @generated from field: int32 page_size = 1;
+   */
+  pageSize: number;
+
+  /**
+   * The next_page_token of the previous page.
+   *
+   * @generated from field: string page_token = 2;
+   */
+  pageToken: string;
+};
+
+/**
+ * Describes the message tanvo.x402.v1.ListX402ConnectionsRequest.
+ * Use `create(ListX402ConnectionsRequestSchema)` to create a new message.
+ */
+export const ListX402ConnectionsRequestSchema: GenMessage<ListX402ConnectionsRequest> = /*@__PURE__*/
+  messageDesc(file_tanvo_x402_v1_x402, 5);
+
+/**
+ * ListX402ConnectionsResponse is the response of
+ * X402Service.ListX402Connections.
+ *
+ * @generated from message tanvo.x402.v1.ListX402ConnectionsResponse
+ */
+export type ListX402ConnectionsResponse = Message<"tanvo.x402.v1.ListX402ConnectionsResponse"> & {
+  /**
+   * The connections of this page.
+   *
+   * @generated from field: repeated tanvo.x402.v1.X402Connection x402_connections = 1;
+   */
+  x402Connections: X402Connection[];
+
+  /**
+   * The token of the next page; empty on the last page.
+   *
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken: string;
+};
+
+/**
+ * Describes the message tanvo.x402.v1.ListX402ConnectionsResponse.
+ * Use `create(ListX402ConnectionsResponseSchema)` to create a new message.
+ */
+export const ListX402ConnectionsResponseSchema: GenMessage<ListX402ConnectionsResponse> = /*@__PURE__*/
+  messageDesc(file_tanvo_x402_v1_x402, 6);
+
+/**
+ * UpdateX402ConnectionRequest is the request of
+ * X402Service.UpdateX402Connection.
+ *
+ * @generated from message tanvo.x402.v1.UpdateX402ConnectionRequest
+ */
+export type UpdateX402ConnectionRequest = Message<"tanvo.x402.v1.UpdateX402ConnectionRequest"> & {
+  /**
+   * The new values; x402_connection.id (an ID or `code:<code>`) selects
+   * the connection. The networks, payout addresses and allowed origins
+   * are replaced as wholes.
+   *
+   * @generated from field: tanvo.x402.v1.X402Connection x402_connection = 1;
+   */
+  x402Connection?: X402Connection | undefined;
+
+  /**
+   * The fields to update; empty updates every field that is set.
+   *
+   * @generated from field: google.protobuf.FieldMask update_mask = 2;
+   */
+  updateMask?: FieldMask | undefined;
+};
+
+/**
+ * Describes the message tanvo.x402.v1.UpdateX402ConnectionRequest.
+ * Use `create(UpdateX402ConnectionRequestSchema)` to create a new message.
+ */
+export const UpdateX402ConnectionRequestSchema: GenMessage<UpdateX402ConnectionRequest> = /*@__PURE__*/
+  messageDesc(file_tanvo_x402_v1_x402, 7);
+
+/**
+ * UpdateX402ConnectionResponse is the response of
+ * X402Service.UpdateX402Connection.
+ *
+ * @generated from message tanvo.x402.v1.UpdateX402ConnectionResponse
+ */
+export type UpdateX402ConnectionResponse = Message<"tanvo.x402.v1.UpdateX402ConnectionResponse"> & {
+  /**
+   * The updated connection.
+   *
+   * @generated from field: tanvo.x402.v1.X402Connection x402_connection = 1;
+   */
+  x402Connection?: X402Connection | undefined;
+};
+
+/**
+ * Describes the message tanvo.x402.v1.UpdateX402ConnectionResponse.
+ * Use `create(UpdateX402ConnectionResponseSchema)` to create a new message.
+ */
+export const UpdateX402ConnectionResponseSchema: GenMessage<UpdateX402ConnectionResponse> = /*@__PURE__*/
+  messageDesc(file_tanvo_x402_v1_x402, 8);
+
+/**
+ * DeleteX402ConnectionRequest is the request of
+ * X402Service.DeleteX402Connection.
+ *
+ * @generated from message tanvo.x402.v1.DeleteX402ConnectionRequest
+ */
+export type DeleteX402ConnectionRequest = Message<"tanvo.x402.v1.DeleteX402ConnectionRequest"> & {
+  /**
+   * The connection's ID or `code:<code>`.
+   *
+   * @generated from field: string x402_connection_id = 1;
+   */
+  x402ConnectionId: string;
+};
+
+/**
+ * Describes the message tanvo.x402.v1.DeleteX402ConnectionRequest.
+ * Use `create(DeleteX402ConnectionRequestSchema)` to create a new message.
+ */
+export const DeleteX402ConnectionRequestSchema: GenMessage<DeleteX402ConnectionRequest> = /*@__PURE__*/
+  messageDesc(file_tanvo_x402_v1_x402, 9);
+
+/**
+ * DeleteX402ConnectionResponse is the response of
+ * X402Service.DeleteX402Connection.
+ *
+ * @generated from message tanvo.x402.v1.DeleteX402ConnectionResponse
+ */
+export type DeleteX402ConnectionResponse = Message<"tanvo.x402.v1.DeleteX402ConnectionResponse"> & {
+  /**
+   * The deleted connection.
+   *
+   * @generated from field: tanvo.x402.v1.X402Connection x402_connection = 1;
+   */
+  x402Connection?: X402Connection | undefined;
+};
+
+/**
+ * Describes the message tanvo.x402.v1.DeleteX402ConnectionResponse.
+ * Use `create(DeleteX402ConnectionResponseSchema)` to create a new message.
+ */
+export const DeleteX402ConnectionResponseSchema: GenMessage<DeleteX402ConnectionResponse> = /*@__PURE__*/
+  messageDesc(file_tanvo_x402_v1_x402, 10);
 
 /**
  * CheckX402GateRequest is the request of X402Service.CheckX402Gate.
@@ -94,7 +460,7 @@ export type CheckX402GateRequest = Message<"tanvo.x402.v1.CheckX402GateRequest">
  * Use `create(CheckX402GateRequestSchema)` to create a new message.
  */
 export const CheckX402GateRequestSchema: GenMessage<CheckX402GateRequest> = /*@__PURE__*/
-  messageDesc(file_tanvo_x402_v1_x402, 0);
+  messageDesc(file_tanvo_x402_v1_x402, 11);
 
 /**
  * CheckX402GateResponse is the response of X402Service.CheckX402Gate.
@@ -132,7 +498,7 @@ export type CheckX402GateResponse = Message<"tanvo.x402.v1.CheckX402GateResponse
  * Use `create(CheckX402GateResponseSchema)` to create a new message.
  */
 export const CheckX402GateResponseSchema: GenMessage<CheckX402GateResponse> = /*@__PURE__*/
-  messageDesc(file_tanvo_x402_v1_x402, 1);
+  messageDesc(file_tanvo_x402_v1_x402, 12);
 
 /**
  * X402PaymentRequirement is one way to pay a top-up: an exact transfer of
@@ -204,7 +570,61 @@ export type X402PaymentRequirement = Message<"tanvo.x402.v1.X402PaymentRequireme
  * Use `create(X402PaymentRequirementSchema)` to create a new message.
  */
 export const X402PaymentRequirementSchema: GenMessage<X402PaymentRequirement> = /*@__PURE__*/
-  messageDesc(file_tanvo_x402_v1_x402, 2);
+  messageDesc(file_tanvo_x402_v1_x402, 13);
+
+/**
+ * X402Facilitator is the facilitator that verifies and settles payments.
+ *
+ * @generated from enum tanvo.x402.v1.X402Facilitator
+ */
+export enum X402Facilitator {
+  /**
+   * Unspecified: coinbase_cdp on creation.
+   *
+   * @generated from enum value: X402_FACILITATOR_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The Coinbase Developer Platform.
+   *
+   * @generated from enum value: X402_FACILITATOR_COINBASE_CDP = 1;
+   */
+  COINBASE_CDP = 1,
+}
+
+/**
+ * Describes the enum tanvo.x402.v1.X402Facilitator.
+ */
+export const X402FacilitatorSchema: GenEnum<X402Facilitator> = /*@__PURE__*/
+  enumDesc(file_tanvo_x402_v1_x402, 0);
+
+/**
+ * X402Asset is the token payments are made in.
+ *
+ * @generated from enum tanvo.x402.v1.X402Asset
+ */
+export enum X402Asset {
+  /**
+   * Unspecified: usdc on creation.
+   *
+   * @generated from enum value: X402_ASSET_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * USD Coin.
+   *
+   * @generated from enum value: X402_ASSET_USDC = 1;
+   */
+  USDC = 1,
+}
+
+/**
+ * Describes the enum tanvo.x402.v1.X402Asset.
+ */
+export const X402AssetSchema: GenEnum<X402Asset> = /*@__PURE__*/
+  enumDesc(file_tanvo_x402_v1_x402, 1);
 
 /**
  * X402Service serves the x402 flow of a resource server (the
@@ -223,9 +643,11 @@ export const X402Service: GenService<{
    * credit_purchase_pending, agent_address_family_unsupported,
    * plan_currency_not_supported, plan_not_usage_only, charge_not_targeted
    * and charge_not_invoiceable.
-   * An unknown connection is not found (connection_not_found); a failure
-   * of the facilitator is unavailable (third_party_error). The calls are
-   * not recorded in the API logs.
+   * An unknown connection is not found (connection_not_found), and one
+   * outside the organization's environment is refused with
+   * connection_code environment_not_enabled; a failure of the
+   * facilitator is unavailable (third_party_error). The calls are not
+   * recorded in the API logs.
    *
    * @generated from rpc tanvo.x402.v1.X402Service.CheckX402Gate
    */
@@ -233,6 +655,72 @@ export const X402Service: GenService<{
     methodKind: "unary";
     input: typeof CheckX402GateRequestSchema;
     output: typeof CheckX402GateResponseSchema;
+  },
+  /**
+   * Creates a connection, after checking it with its facilitator: the
+   * credentials are valid, the facilitator supports every network, and
+   * each payout address in use is an account of the credentials' CDP
+   * project. Its networks must be of the organization's environment
+   * (x402_mainnet): mainnets or testnets. A refusal of the facilitator is
+   * an invalid argument: networks unsupported_network; cdp_api_key
+   * invalid_credentials, payment_method_required or
+   * missing_account_read_permission; payout_addresses.<family>
+   * not_in_cdp_project or rejected_by_cdp. A facilitator that cannot
+   * answer is unavailable (third_party_error). The credentials are never
+   * returned, and the API logs mask them.
+   *
+   * @generated from rpc tanvo.x402.v1.X402Service.CreateX402Connection
+   */
+  createX402Connection: {
+    methodKind: "unary";
+    input: typeof CreateX402ConnectionRequestSchema;
+    output: typeof CreateX402ConnectionResponseSchema;
+  },
+  /**
+   * Gets a live connection.
+   *
+   * @generated from rpc tanvo.x402.v1.X402Service.GetX402Connection
+   */
+  getX402Connection: {
+    methodKind: "unary";
+    input: typeof GetX402ConnectionRequestSchema;
+    output: typeof GetX402ConnectionResponseSchema;
+  },
+  /**
+   * Lists the live connections, newest first.
+   *
+   * @generated from rpc tanvo.x402.v1.X402Service.ListX402Connections
+   */
+  listX402Connections: {
+    methodKind: "unary";
+    input: typeof ListX402ConnectionsRequestSchema;
+    output: typeof ListX402ConnectionsResponseSchema;
+  },
+  /**
+   * Updates a connection; the facilitator and asset are fixed. A change
+   * of the networks, payout addresses or credentials is checked with the
+   * facilitator as on creation; networks may not move from mainnets back
+   * to testnets (mainnet_not_downgradable). An update racing another one
+   * that changed what the facilitator checked is refused with base
+   * changed_concurrently. A connection made without allowed origins must
+   * be given some on its first update.
+   *
+   * @generated from rpc tanvo.x402.v1.X402Service.UpdateX402Connection
+   */
+  updateX402Connection: {
+    methodKind: "unary";
+    input: typeof UpdateX402ConnectionRequestSchema;
+    output: typeof UpdateX402ConnectionResponseSchema;
+  },
+  /**
+   * Deletes a connection; its settlements keep it.
+   *
+   * @generated from rpc tanvo.x402.v1.X402Service.DeleteX402Connection
+   */
+  deleteX402Connection: {
+    methodKind: "unary";
+    input: typeof DeleteX402ConnectionRequestSchema;
+    output: typeof DeleteX402ConnectionResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_tanvo_x402_v1_x402, 0);

@@ -336,6 +336,12 @@ func TestGateCheckConnection(t *testing.T) {
 		})
 		g.refused(t, "connection_not_found")
 	})
+	// source: spec/services/x402/gate_checks/check_service_spec.rb:589-601
+	t.Run("with a testnet connection on an organization running on mainnet", func(t *testing.T) {
+		g := newGate(t)
+		g.mainnet()
+		g.refused(t, "connection_code: environment_not_enabled")
+	})
 }
 
 func TestGateCheckOrder(t *testing.T) {
@@ -550,10 +556,15 @@ func (e *env) otherConnection() *x402.Connection {
 	e.t.Helper()
 	o := organization.New(core.NewID[core.OrganizationID](e.h.IDs), "Other", e.h.Now())
 	e.h.Do(func(ctx context.Context, r port.Repos) error { return r.Organizations.Create(ctx, o) })
-	c, err := e.svc.CreateConnection(e.h.Ctx, o.ID, x402pay.ConnectionInput{
-		Code: "other", Name: "Other", Networks: []x402.Network{baseSepolia},
-		PayoutAddresses: map[x402.Family]string{x402.FamilyEVM: otherPayTo},
-		Credentials:     x402.Credentials{APIKeyID: "other-key-id", APIKeySecret: "other-key-secret"},
+	var c *x402.Connection
+	var err error
+	e.fac.quiet(func() {
+		c, err = e.svc.CreateConnection(e.h.Ctx, o.ID, x402pay.ConnectionInput{
+			Code: "other", Name: "Other", Networks: []x402.Network{baseSepolia},
+			PayoutAddresses: map[x402.Family]string{x402.FamilyEVM: otherPayTo},
+			AllowedOrigins:  []string{"https://other.example.com"},
+			Credentials:     x402.Credentials{APIKeyID: "other-key-id", APIKeySecret: "other-key-secret"},
+		})
 	})
 	if err != nil {
 		e.t.Fatalf("CreateConnection: %v", err)

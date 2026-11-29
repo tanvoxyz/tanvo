@@ -478,6 +478,7 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 	if err != nil {
 		return nil, fmt.Errorf("api: %w", err)
 	}
+	x402Svc.WithSecurityLog(rpc.IntegrationSecurityLog(ad.SecurityLog))
 	x402v1connect.RegisterX402ServiceHandler(server, rpc.NewX402(x402Svc))
 
 	// JSON uses the proto field names (snake_case) and keeps the numbers

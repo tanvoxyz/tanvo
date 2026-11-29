@@ -23,10 +23,16 @@ import (
 // of the request's API log when it is a UUID (lago request.request_id).
 const RequestIDHeader = "X-Request-Id"
 
-// apiLogSkipped are the services whose RPCs are not logged (lago
+// apiLogSkipped are the services and RPCs that are not logged (lago
 // skip_audit_logs!: the events, activity, API and security log
 // controllers, and the x402 gate checks).
-var apiLogSkipped = []string{"tanvo.event.v1.EventService", "tanvo.log.v1.LogService", "tanvo.x402.v1.X402Service"}
+var apiLogSkipped = []string{
+	"tanvo.event.v1.EventService", "tanvo.log.v1.LogService", "tanvo.x402.v1.X402Service/CheckX402Gate",
+}
+
+// filtered replaces the logged value of a debug_redact field (lago's
+// filter_parameters).
+const filtered = "[FILTERED]"
 
 type httpRequestKey struct{}
 
@@ -63,9 +69,9 @@ func APILogs(w *APILogWriter, clock core.Clock, ids core.IDGenerator) connect.Se
 				spec.StreamType != connect.StreamTypeUnary || idempotencyLevel(md) == descriptorpb.MethodOptions_NO_SIDE_EFFECTS {
 				return next(ctx, spec, stream)
 			}
-			service, _ := splitProcedure(spec.Procedure)
+			service, method := splitProcedure(spec.Procedure)
 			for _, s := range apiLogSkipped {
-				if service == s {
+				if service == s || service+"/"+method == s {
 					return next(ctx, spec, stream)
 				}
 			}
@@ -167,12 +173,14 @@ func requestID(ctx context.Context, ids core.IDGenerator) uuid.UUID {
 	return ids.NewUUID()
 }
 
-// messageJSON returns m as a JSON document with the proto field names; nil
-// for nil.
+// messageJSON returns m as a JSON document with the proto field names,
+// the set debug_redact fields masked as [filtered]; nil for nil.
 func messageJSON(m proto.Message) map[string]any {
 	if m == nil {
 		return nil
 	}
+	m = proto.Clone(m)
+	redact(m.ProtoReflect())
 	b, err := protojson.MarshalOptions{UseProtoNames: true}.Marshal(m)
 	if err != nil {
 		return nil
@@ -182,6 +190,37 @@ func messageJSON(m proto.Message) map[string]any {
 		return nil
 	}
 	return out
+}
+
+// redact masks the set debug_redact fields of m and its submessages: a
+// string becomes [filtered], any other value is cleared.
+func redact(m protoreflect.Message) {
+	m.Range(func(fd protoreflect.FieldDescriptor, v protoreflect.Value) bool {
+		if opts, ok := fd.Options().(*descriptorpb.FieldOptions); ok && opts.GetDebugRedact() {
+			if fd.Kind() == protoreflect.StringKind && !fd.IsList() && !fd.IsMap() {
+				m.Set(fd, protoreflect.ValueOfString(filtered))
+			} else {
+				m.Clear(fd)
+			}
+			return true
+		}
+		switch {
+		case fd.IsMap():
+			if fd.MapValue().Message() != nil {
+				v.Map().Range(func(_ protoreflect.MapKey, e protoreflect.Value) bool {
+					redact(e.Message())
+					return true
+				})
+			}
+		case fd.Message() != nil && fd.IsList():
+			for i := range v.List().Len() {
+				redact(v.List().Get(i).Message())
+			}
+		case fd.Message() != nil:
+			redact(v.Message())
+		}
+		return true
+	})
 }
 
 // httpStatus is the HTTP status of a Connect error code (the Connect

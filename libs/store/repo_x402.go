@@ -43,6 +43,10 @@ func x402ConnectionParams(c *x402.Connection) (db.CreateX402ConnectionParams, er
 	if err != nil {
 		return db.CreateX402ConnectionParams{}, fmt.Errorf("x402 connection %s: payout addresses: %w", c.ID, err)
 	}
+	origins := c.AllowedOrigins
+	if origins == nil {
+		origins = []string{}
+	}
 	return db.CreateX402ConnectionParams{
 		OrganizationID:      c.OrganizationID.UUID(),
 		ID:                  c.ID.UUID(),
@@ -53,6 +57,7 @@ func x402ConnectionParams(c *x402.Connection) (db.CreateX402ConnectionParams, er
 		Networks:            networks,
 		PayoutAddresses:     pa,
 		AutoCreateCustomers: c.AutoCreateCustomers,
+		AllowedOrigins:      origins,
 		Secrets:             c.Secrets,
 		DeletedAt:           optUTC(c.DeletedAt),
 		CreatedAt:           utc(c.CreatedAt),
@@ -79,6 +84,7 @@ func x402ConnectionOf(r db.X402Connection) (*x402.Connection, error) {
 		Networks:            networks,
 		PayoutAddresses:     payouts,
 		AutoCreateCustomers: r.AutoCreateCustomers,
+		AllowedOrigins:      r.AllowedOrigins,
 		Secrets:             r.Secrets,
 		DeletedAt:           optUTC(r.DeletedAt),
 		CreatedAt:           utc(r.CreatedAt),
@@ -129,6 +135,38 @@ func (r x402ConnectionRepo) Get(ctx context.Context, org core.OrganizationID, id
 		return nil, getErr("x402 connection", id, err)
 	}
 	return x402ConnectionOf(row)
+}
+
+func (r x402ConnectionRepo) Lock(ctx context.Context, org core.OrganizationID, id core.X402ConnectionID) (*x402.Connection, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return nil, err
+	}
+	row, err := q.LockX402Connection(ctx, db.LockX402ConnectionParams{OrganizationID: org.UUID(), ID: id.UUID()})
+	if err != nil {
+		return nil, getErr("x402 connection", id, err)
+	}
+	return x402ConnectionOf(row)
+}
+
+func (r x402ConnectionRepo) List(ctx context.Context, org core.OrganizationID, page core.PageRequest) (core.Page[*x402.Connection], error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return core.Page[*x402.Connection]{}, err
+	}
+	after, afterAt, lim, err := timeCursorArgs(page)
+	if err != nil {
+		return core.Page[*x402.Connection]{}, err
+	}
+	rows, err := q.ListX402Connections(ctx, db.ListX402ConnectionsParams{
+		OrganizationID: org.UUID(), After: after, AfterAt: afterAt, Lim: lim,
+	})
+	if err != nil {
+		return core.Page[*x402.Connection]{}, fmt.Errorf("list x402 connections: %w", mapErr(err))
+	}
+	return pageOf(rows, page, x402ConnectionOf, func(c *x402.Connection) string {
+		return recentCursor(c.CreatedAt, c.ID.UUID())
+	})
 }
 
 func (r x402ConnectionRepo) GetByCode(ctx context.Context, org core.OrganizationID, code string) (*x402.Connection, error) {

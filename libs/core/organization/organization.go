@@ -43,6 +43,10 @@ type Organization struct {
 	// organization emails, instead of the instance sender (lago's
 	// "from_email" premium integration, a plain setting in Tanvo).
 	FromEmailEnabled bool
+	// X402Mainnet puts the organization's x402 connections on the
+	// mainnet networks; they are on the testnets otherwise (lago's
+	// x402_mainnet feature flag, a plain setting in Tanvo).
+	X402Mainnet bool
 	// AuditLogsRetentionDays is how long audit logs are kept.
 	AuditLogsRetentionDays int
 	// MaxWalletsPerCustomer bounds the active wallets of a customer.

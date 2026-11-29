@@ -740,11 +740,11 @@ v1.55.0 中只有准入检查可达（`config/routes/shared_api.rb:174`）：路
 
 | 功能 | Lago 源码 | Tanvo 模块 | 状态 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| x402 连接（Coinbase CDP 结算方、收款地址、网络、USDC、自动创建客户） | `app/models/x402/connection.rb` | libs/core、libs/store、libs/billing | 已完成 | 没有管理 API：v1.55.0 没有相应路由。`x402pay.Service.CreateConnection` 供运维与测试使用；API 凭据用 `TANVO_SECRET_KEY` 的密钥盒加密 |
+| x402 连接（Coinbase CDP 结算方、收款地址、网络、USDC、自动创建客户、允许的来源）及其管理 API | `app/models/x402/connection.rb`、`app/controllers/api/v1/x402/connections_controller.rb`、`app/services/x402/connections/` | libs/core、libs/store、libs/billing、providers/x402、apps/server | 已完成 | `X402Service.{Create,Get,List,Update,Delete}X402Connection`（`/v1/x402_connections`；ID 或 `code:<code>`）。创建以及网络、收款地址或凭据的任何变更都会向 CDP 核验：先用 `supported` 核验凭据与网络，再查询每个收款地址的账户（`invalid_credentials`、`payment_method_required`、`unsupported_network`、`not_in_cdp_project`、`rejected_by_cdp`、`missing_account_read_permission`）；CDP 无法回答的查询为 `third_party_error`。允许的来源（1 到 10 个，https 或回环地址的 http，经规范化）必填，未保存来源的连接在首次更新时也必须提供。与改变了 CDP 核验内容的更新并发时拒绝为 `changed_concurrently`；删除为软删除。创建、更新与删除以 `integration.*` 记入安全日志。凭据仅可输入，用 `TANVO_SECRET_KEY` 的密钥盒加密，在 API 日志中显示为 `[FILTERED]`（proto `debug_redact`）。校验失败为 InvalidArgument（HTTP 400，而非 422） |
 | 网络 Base、Base Sepolia、Solana 主网与开发网；各网络的 USDC 资产 | `app/services/x402/network.rb`、`app/services/x402/asset.rb` | libs/core | 已完成 | |
-| 准入检查：代理现在能否使用某个指标，或者需要支付什么 | `app/services/x402/gate_checks/check_service.rb`、`app/controllers/api/v1/x402/gate_checks_controller.rb` | libs/billing、apps/server | 已完成 | 余额 − 进行中用量足以支付 1,000 次估算调用时通过（`DEGRADED_CALL_HEADROOM`）。`X402Service.CheckX402Gate`（`POST /v1/x402/gate_checks`），不记录 API 日志。拒绝为 `base` 上的 InvalidArgument（HTTP 400，而非 422）；未知连接为 `connection_not_found`；结算方失败为 Unavailable，原因为 `third_party_error`，ErrorInfo 中带结算方及其消息（Lago 返回 422）。没有 `x402_payments` 开关或高级版限制（§3） |
+| 准入检查：代理现在能否使用某个指标，或者需要支付什么 | `app/services/x402/gate_checks/check_service.rb`、`app/controllers/api/v1/x402/gate_checks_controller.rb` | libs/billing、apps/server | 已完成 | 余额 − 进行中用量足以支付 1,000 次估算调用时通过（`DEGRADED_CALL_HEADROOM`）。`X402Service.CheckX402Gate`（`POST /v1/x402/gate_checks`），不记录 API 日志。拒绝为 `base` 上的 InvalidArgument（HTTP 400，而非 422）；未知连接为 `connection_not_found`，不属于组织环境的连接为 `connection_code` 上的 `environment_not_enabled`；结算方失败为 Unavailable，原因为 `third_party_error`，ErrorInfo 中带结算方及其消息（Lago 返回 422）。没有 `x402_payments` 开关或高级版限制（§3） |
 | 准入检查的路由检查：父套餐及其计费项必须能够以预付钱包控制准入 | `app/services/x402/gate_checks/route_check_service.rb` | libs/billing | 已完成 | |
-| 准入检查接口的 `x402` API 密钥权限范围，以及 `x402_connection` 权限范围 | `app/models/api_key.rb` | libs/auth | 已完成 | 准入检查需要 `x402` 写权限。v1.55.0 没有接口使用 `x402_connection` |
+| 准入检查接口的 `x402` API 密钥权限范围，以及 `x402_connection` 权限范围 | `app/models/api_key.rb` | libs/auth | 已完成 | 准入检查需要 `x402` 写权限；连接 RPC 需要 `x402_connection` 读或写权限 |
 | 启用 x402 的钱包（`x402_enabled`） | `app/models/wallet.rb` | libs/core | 已完成 | 已存储；与 Lago 一样不能通过钱包 API 设置 |
 | 发票的 x402 列（`x402_connection_id`、`x402_payment_token`） | `app/models/invoice.rb` | libs/core | 已完成 | 仅有列：v1.55.0 中没有任何代码设置或读取它们。令牌有跨所有组织的唯一索引（`db/structure.sql:10561`）；连接属于同一组织 |
 | 来自结算方的付款要求 | `app/services/x402/payment_requirements_service.rb` | libs/billing | 已完成 | 读取结算方的 `supported` 类型以确定 Solana 手续费支付方 |
@@ -999,7 +999,7 @@ Lago 的每个时钟任务都成为一个 River 周期任务，或一个在到�
 | 财务助手、AI 对话 | 私有云服务 | ee/assistant | 带 MCP 服务器 |
 | CS 管理工具 | 私有云服务 | ee | 组织开关改为 `tanvo admin` 命令 |
 | 数据管道（`exports_*` 视图的数据仓库同步） | 私有云服务 | ee/pipeline | 视图（§1.43）和删除记录（§1.49）在核心中 |
-| 功能开关 `postgres_enriched_events`、`multi_connection`、`product_catalog`、`realtime_usage`、`account_tree`、`x402_payments`、`stripe_shared_payment_token`、`skip_credit_invoice_auto_payment_delay` | 功能开关 | 核心 | 不带开关直接提供；最后一个成为计费主体设置 |
+| 功能开关 `postgres_enriched_events`、`multi_connection`、`product_catalog`、`realtime_usage`、`account_tree`、`x402_payments`、`stripe_shared_payment_token`、`skip_credit_invoice_auto_payment_delay` | 功能开关 | 核心 | 不带开关直接提供；最后一个成为计费主体设置。v1.57.0 的开关 `x402_mainnet` 成为组织设置 `x402_mainnet`（默认测试网）：连接必须使用组织环境的网络，准入检查拒绝环境之外的连接 |
 | 组织列 `custom_aggregation` | 列开关 | 不移植 | 控制已废弃的 `custom_agg`（§2） |
 
 ---

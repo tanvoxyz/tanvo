@@ -7,6 +7,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/google/uuid"
+
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/x402"
 )
@@ -21,6 +23,7 @@ func newX402Data() *x402Data {
 	return &x402Data{
 		connections: newTable[core.X402ConnectionID](func(c x402.Connection) x402.Connection {
 			c.Networks = slices.Clone(c.Networks)
+			c.AllowedOrigins = slices.Clone(c.AllowedOrigins)
 			c.PayoutAddresses = maps.Clone(c.PayoutAddresses)
 			c.Secrets = slices.Clone(c.Secrets)
 			c.DeletedAt = clonePtr(c.DeletedAt)
@@ -115,6 +118,15 @@ func (r x402ConnectionRepo) Get(_ context.Context, org core.OrganizationID, id c
 		return nil, notFound("x402_connection", id)
 	}
 	return c, nil
+}
+
+func (r x402ConnectionRepo) Lock(ctx context.Context, org core.OrganizationID, id core.X402ConnectionID) (*x402.Connection, error) {
+	return r.Get(ctx, org, id)
+}
+
+func (r x402ConnectionRepo) List(_ context.Context, org core.OrganizationID, page core.PageRequest) (core.Page[*x402.Connection], error) {
+	rows := r.d.connections.find(func(x *x402.Connection) bool { return x.OrganizationID == org && x.DeletedAt == nil })
+	return paginateRecent(rows, func(x *x402.Connection) (time.Time, uuid.UUID) { return x.CreatedAt, x.ID.UUID() }, page)
 }
 
 func (r x402ConnectionRepo) GetByCode(_ context.Context, org core.OrganizationID, code string) (*x402.Connection, error) {

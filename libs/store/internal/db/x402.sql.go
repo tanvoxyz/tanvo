@@ -17,11 +17,11 @@ import (
 const createX402Connection = `-- name: CreateX402Connection :execrows
 
 INSERT INTO x402_connections (
-  organization_id, id, code, name, facilitator, asset, networks, payout_addresses, auto_create_customers, secrets,
-  deleted_at, created_at, updated_at
+  organization_id, id, code, name, facilitator, asset, networks, payout_addresses, auto_create_customers, allowed_origins,
+  secrets, deleted_at, created_at, updated_at
 ) VALUES (
   $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
-  $11, $12, $13
+  $11, $12, $13, $14
 )
 ON CONFLICT DO NOTHING
 `
@@ -36,6 +36,7 @@ type CreateX402ConnectionParams struct {
 	Networks            []string
 	PayoutAddresses     json.RawMessage
 	AutoCreateCustomers bool
+	AllowedOrigins      []string
 	Secrets             []byte
 	DeletedAt           *time.Time
 	CreatedAt           time.Time
@@ -54,6 +55,7 @@ func (q *Queries) CreateX402Connection(ctx context.Context, arg CreateX402Connec
 		arg.Networks,
 		arg.PayoutAddresses,
 		arg.AutoCreateCustomers,
+		arg.AllowedOrigins,
 		arg.Secrets,
 		arg.DeletedAt,
 		arg.CreatedAt,
@@ -137,7 +139,7 @@ func (q *Queries) CreateX402Settlement(ctx context.Context, arg CreateX402Settle
 }
 
 const getX402Connection = `-- name: GetX402Connection :one
-SELECT organization_id, id, code, name, facilitator, asset, networks, payout_addresses, auto_create_customers, secrets, deleted_at, created_at, updated_at FROM x402_connections WHERE organization_id = $1 AND id = $2
+SELECT organization_id, id, code, name, facilitator, asset, networks, payout_addresses, auto_create_customers, allowed_origins, secrets, deleted_at, created_at, updated_at FROM x402_connections WHERE organization_id = $1 AND id = $2
 `
 
 type GetX402ConnectionParams struct {
@@ -158,6 +160,7 @@ func (q *Queries) GetX402Connection(ctx context.Context, arg GetX402ConnectionPa
 		&i.Networks,
 		&i.PayoutAddresses,
 		&i.AutoCreateCustomers,
+		&i.AllowedOrigins,
 		&i.Secrets,
 		&i.DeletedAt,
 		&i.CreatedAt,
@@ -167,7 +170,7 @@ func (q *Queries) GetX402Connection(ctx context.Context, arg GetX402ConnectionPa
 }
 
 const getX402ConnectionByCode = `-- name: GetX402ConnectionByCode :one
-SELECT organization_id, id, code, name, facilitator, asset, networks, payout_addresses, auto_create_customers, secrets, deleted_at, created_at, updated_at FROM x402_connections WHERE organization_id = $1 AND code = $2 AND deleted_at IS NULL
+SELECT organization_id, id, code, name, facilitator, asset, networks, payout_addresses, auto_create_customers, allowed_origins, secrets, deleted_at, created_at, updated_at FROM x402_connections WHERE organization_id = $1 AND code = $2 AND deleted_at IS NULL
 `
 
 type GetX402ConnectionByCodeParams struct {
@@ -188,6 +191,7 @@ func (q *Queries) GetX402ConnectionByCode(ctx context.Context, arg GetX402Connec
 		&i.Networks,
 		&i.PayoutAddresses,
 		&i.AutoCreateCustomers,
+		&i.AllowedOrigins,
 		&i.Secrets,
 		&i.DeletedAt,
 		&i.CreatedAt,
@@ -236,6 +240,65 @@ func (q *Queries) GetX402Settlement(ctx context.Context, arg GetX402SettlementPa
 		&i.UpdatedAt,
 	)
 	return i, err
+}
+
+const listX402Connections = `-- name: ListX402Connections :many
+SELECT organization_id, id, code, name, facilitator, asset, networks, payout_addresses, auto_create_customers, allowed_origins, secrets, deleted_at, created_at, updated_at FROM x402_connections
+WHERE organization_id = $1 AND deleted_at IS NULL
+  AND ($2::uuid IS NULL
+       OR created_at < $3::timestamptz
+       OR (created_at = $3::timestamptz AND id > $2))
+ORDER BY created_at DESC, id
+LIMIT $4
+`
+
+type ListX402ConnectionsParams struct {
+	OrganizationID uuid.UUID
+	After          *uuid.UUID
+	AfterAt        *time.Time
+	Lim            int32
+}
+
+// The live connections, newest first, then by id (connections_controller.rb
+// index); the cursor is (@after_at, @after).
+func (q *Queries) ListX402Connections(ctx context.Context, arg ListX402ConnectionsParams) ([]X402Connection, error) {
+	rows, err := q.db.Query(ctx, listX402Connections,
+		arg.OrganizationID,
+		arg.After,
+		arg.AfterAt,
+		arg.Lim,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []X402Connection{}
+	for rows.Next() {
+		var i X402Connection
+		if err := rows.Scan(
+			&i.OrganizationID,
+			&i.ID,
+			&i.Code,
+			&i.Name,
+			&i.Facilitator,
+			&i.Asset,
+			&i.Networks,
+			&i.PayoutAddresses,
+			&i.AutoCreateCustomers,
+			&i.AllowedOrigins,
+			&i.Secrets,
+			&i.DeletedAt,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listX402PendingReconciliation = `-- name: ListX402PendingReconciliation :many
@@ -295,13 +358,47 @@ func (q *Queries) ListX402PendingReconciliation(ctx context.Context, arg ListX40
 	return items, nil
 }
 
+const lockX402Connection = `-- name: LockX402Connection :one
+SELECT organization_id, id, code, name, facilitator, asset, networks, payout_addresses, auto_create_customers, allowed_origins, secrets, deleted_at, created_at, updated_at FROM x402_connections WHERE organization_id = $1 AND id = $2 FOR UPDATE
+`
+
+type LockX402ConnectionParams struct {
+	OrganizationID uuid.UUID
+	ID             uuid.UUID
+}
+
+// The connection, its row locked until the transaction ends
+// (x402/connections/update_service.rb with_lock).
+func (q *Queries) LockX402Connection(ctx context.Context, arg LockX402ConnectionParams) (X402Connection, error) {
+	row := q.db.QueryRow(ctx, lockX402Connection, arg.OrganizationID, arg.ID)
+	var i X402Connection
+	err := row.Scan(
+		&i.OrganizationID,
+		&i.ID,
+		&i.Code,
+		&i.Name,
+		&i.Facilitator,
+		&i.Asset,
+		&i.Networks,
+		&i.PayoutAddresses,
+		&i.AutoCreateCustomers,
+		&i.AllowedOrigins,
+		&i.Secrets,
+		&i.DeletedAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const updateX402Connection = `-- name: UpdateX402Connection :execrows
 UPDATE x402_connections SET
   -- The key columns are assigned to themselves first so that the parameters
   -- follow the order of CreateX402Connection.
   organization_id = $1, id = $2, code = $3, name = $4, facilitator = $5, asset = $6,
-  networks = $7, payout_addresses = $8, auto_create_customers = $9, secrets = $10,
-  deleted_at = $11, created_at = $12, updated_at = $13
+  networks = $7, payout_addresses = $8, auto_create_customers = $9,
+  allowed_origins = $10, secrets = $11,
+  deleted_at = $12, created_at = $13, updated_at = $14
 WHERE organization_id = $1 AND id = $2
 `
 
@@ -315,6 +412,7 @@ type UpdateX402ConnectionParams struct {
 	Networks            []string
 	PayoutAddresses     json.RawMessage
 	AutoCreateCustomers bool
+	AllowedOrigins      []string
 	Secrets             []byte
 	DeletedAt           *time.Time
 	CreatedAt           time.Time
@@ -332,6 +430,7 @@ func (q *Queries) UpdateX402Connection(ctx context.Context, arg UpdateX402Connec
 		arg.Networks,
 		arg.PayoutAddresses,
 		arg.AutoCreateCustomers,
+		arg.AllowedOrigins,
 		arg.Secrets,
 		arg.DeletedAt,
 		arg.CreatedAt,

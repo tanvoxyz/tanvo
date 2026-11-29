@@ -8,8 +8,8 @@
 // source: tanvo/x402/v1/x402.proto
 
 // Package tanvo.x402.v1 is the API of x402 payments: stablecoin payments
-// by AI agents over HTTP 402. It serves the gate check of a resource
-// server; connections are configured outside the API.
+// by AI agents over HTTP 402. It manages the organization's connections
+// to an x402 facilitator and serves the gate check of a resource server.
 
 package x402v1
 
@@ -19,7 +19,9 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
 	structpb "google.golang.org/protobuf/types/known/structpb"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	unsafe "unsafe"
 )
@@ -30,6 +32,1373 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+// X402Facilitator is the facilitator that verifies and settles payments.
+type X402Facilitator int32
+
+const (
+	// Unspecified: coinbase_cdp on creation.
+	X402Facilitator_X402_FACILITATOR_UNSPECIFIED X402Facilitator = 0
+	// The Coinbase Developer Platform.
+	X402Facilitator_X402_FACILITATOR_COINBASE_CDP X402Facilitator = 1
+)
+
+// Enum value maps for X402Facilitator.
+var (
+	X402Facilitator_name = map[int32]string{
+		0: "X402_FACILITATOR_UNSPECIFIED",
+		1: "X402_FACILITATOR_COINBASE_CDP",
+	}
+	X402Facilitator_value = map[string]int32{
+		"X402_FACILITATOR_UNSPECIFIED":  0,
+		"X402_FACILITATOR_COINBASE_CDP": 1,
+	}
+)
+
+func (x X402Facilitator) Enum() *X402Facilitator {
+	p := new(X402Facilitator)
+	*p = x
+	return p
+}
+
+func (x X402Facilitator) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (X402Facilitator) Descriptor() protoreflect.EnumDescriptor {
+	return file_tanvo_x402_v1_x402_proto_enumTypes[0].Descriptor()
+}
+
+func (X402Facilitator) Type() protoreflect.EnumType {
+	return &file_tanvo_x402_v1_x402_proto_enumTypes[0]
+}
+
+func (x X402Facilitator) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// X402Asset is the token payments are made in.
+type X402Asset int32
+
+const (
+	// Unspecified: usdc on creation.
+	X402Asset_X402_ASSET_UNSPECIFIED X402Asset = 0
+	// USD Coin.
+	X402Asset_X402_ASSET_USDC X402Asset = 1
+)
+
+// Enum value maps for X402Asset.
+var (
+	X402Asset_name = map[int32]string{
+		0: "X402_ASSET_UNSPECIFIED",
+		1: "X402_ASSET_USDC",
+	}
+	X402Asset_value = map[string]int32{
+		"X402_ASSET_UNSPECIFIED": 0,
+		"X402_ASSET_USDC":        1,
+	}
+)
+
+func (x X402Asset) Enum() *X402Asset {
+	p := new(X402Asset)
+	*p = x
+	return p
+}
+
+func (x X402Asset) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (X402Asset) Descriptor() protoreflect.EnumDescriptor {
+	return file_tanvo_x402_v1_x402_proto_enumTypes[1].Descriptor()
+}
+
+func (X402Asset) Type() protoreflect.EnumType {
+	return &file_tanvo_x402_v1_x402_proto_enumTypes[1]
+}
+
+func (x X402Asset) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// X402Connection is an organization's account at an x402 facilitator:
+// the networks it settles on, where it pays out, and which resources it
+// charges for.
+type X402Connection struct {
+	state                          protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Id                  *string                `protobuf:"bytes,1,opt,name=id"`
+	xxx_hidden_OrganizationId      *string                `protobuf:"bytes,2,opt,name=organization_id,json=organizationId"`
+	xxx_hidden_Code                *string                `protobuf:"bytes,3,opt,name=code"`
+	xxx_hidden_Name                *string                `protobuf:"bytes,4,opt,name=name"`
+	xxx_hidden_Facilitator         X402Facilitator        `protobuf:"varint,5,opt,name=facilitator,enum=tanvo.x402.v1.X402Facilitator"`
+	xxx_hidden_Asset               X402Asset              `protobuf:"varint,6,opt,name=asset,enum=tanvo.x402.v1.X402Asset"`
+	xxx_hidden_Networks            []string               `protobuf:"bytes,7,rep,name=networks"`
+	xxx_hidden_PayoutAddresses     map[string]string      `protobuf:"bytes,8,rep,name=payout_addresses,json=payoutAddresses" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	xxx_hidden_AutoCreateCustomers bool                   `protobuf:"varint,9,opt,name=auto_create_customers,json=autoCreateCustomers"`
+	xxx_hidden_AllowedOrigins      []string               `protobuf:"bytes,10,rep,name=allowed_origins,json=allowedOrigins"`
+	xxx_hidden_CdpApiKeyId         *string                `protobuf:"bytes,11,opt,name=cdp_api_key_id,json=cdpApiKeyId"`
+	xxx_hidden_CdpApiKeySecret     *string                `protobuf:"bytes,12,opt,name=cdp_api_key_secret,json=cdpApiKeySecret"`
+	xxx_hidden_CreatedAt           *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=created_at,json=createdAt"`
+	xxx_hidden_UpdatedAt           *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=updated_at,json=updatedAt"`
+	XXX_raceDetectHookData         protoimpl.RaceDetectHookData
+	XXX_presence                   [1]uint32
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
+}
+
+func (x *X402Connection) Reset() {
+	*x = X402Connection{}
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *X402Connection) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*X402Connection) ProtoMessage() {}
+
+func (x *X402Connection) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *X402Connection) GetId() string {
+	if x != nil {
+		if x.xxx_hidden_Id != nil {
+			return *x.xxx_hidden_Id
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402Connection) GetOrganizationId() string {
+	if x != nil {
+		if x.xxx_hidden_OrganizationId != nil {
+			return *x.xxx_hidden_OrganizationId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402Connection) GetCode() string {
+	if x != nil {
+		if x.xxx_hidden_Code != nil {
+			return *x.xxx_hidden_Code
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402Connection) GetName() string {
+	if x != nil {
+		if x.xxx_hidden_Name != nil {
+			return *x.xxx_hidden_Name
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402Connection) GetFacilitator() X402Facilitator {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 4) {
+			return x.xxx_hidden_Facilitator
+		}
+	}
+	return X402Facilitator_X402_FACILITATOR_UNSPECIFIED
+}
+
+func (x *X402Connection) GetAsset() X402Asset {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 5) {
+			return x.xxx_hidden_Asset
+		}
+	}
+	return X402Asset_X402_ASSET_UNSPECIFIED
+}
+
+func (x *X402Connection) GetNetworks() []string {
+	if x != nil {
+		return x.xxx_hidden_Networks
+	}
+	return nil
+}
+
+func (x *X402Connection) GetPayoutAddresses() map[string]string {
+	if x != nil {
+		return x.xxx_hidden_PayoutAddresses
+	}
+	return nil
+}
+
+func (x *X402Connection) GetAutoCreateCustomers() bool {
+	if x != nil {
+		return x.xxx_hidden_AutoCreateCustomers
+	}
+	return false
+}
+
+func (x *X402Connection) GetAllowedOrigins() []string {
+	if x != nil {
+		return x.xxx_hidden_AllowedOrigins
+	}
+	return nil
+}
+
+func (x *X402Connection) GetCdpApiKeyId() string {
+	if x != nil {
+		if x.xxx_hidden_CdpApiKeyId != nil {
+			return *x.xxx_hidden_CdpApiKeyId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402Connection) GetCdpApiKeySecret() string {
+	if x != nil {
+		if x.xxx_hidden_CdpApiKeySecret != nil {
+			return *x.xxx_hidden_CdpApiKeySecret
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *X402Connection) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_CreatedAt
+	}
+	return nil
+}
+
+func (x *X402Connection) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_UpdatedAt
+	}
+	return nil
+}
+
+func (x *X402Connection) SetId(v string) {
+	x.xxx_hidden_Id = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 14)
+}
+
+func (x *X402Connection) SetOrganizationId(v string) {
+	x.xxx_hidden_OrganizationId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 14)
+}
+
+func (x *X402Connection) SetCode(v string) {
+	x.xxx_hidden_Code = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 14)
+}
+
+func (x *X402Connection) SetName(v string) {
+	x.xxx_hidden_Name = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 14)
+}
+
+func (x *X402Connection) SetFacilitator(v X402Facilitator) {
+	x.xxx_hidden_Facilitator = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 14)
+}
+
+func (x *X402Connection) SetAsset(v X402Asset) {
+	x.xxx_hidden_Asset = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 14)
+}
+
+func (x *X402Connection) SetNetworks(v []string) {
+	x.xxx_hidden_Networks = v
+}
+
+func (x *X402Connection) SetPayoutAddresses(v map[string]string) {
+	x.xxx_hidden_PayoutAddresses = v
+}
+
+func (x *X402Connection) SetAutoCreateCustomers(v bool) {
+	x.xxx_hidden_AutoCreateCustomers = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 14)
+}
+
+func (x *X402Connection) SetAllowedOrigins(v []string) {
+	x.xxx_hidden_AllowedOrigins = v
+}
+
+func (x *X402Connection) SetCdpApiKeyId(v string) {
+	x.xxx_hidden_CdpApiKeyId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 14)
+}
+
+func (x *X402Connection) SetCdpApiKeySecret(v string) {
+	x.xxx_hidden_CdpApiKeySecret = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 14)
+}
+
+func (x *X402Connection) SetCreatedAt(v *timestamppb.Timestamp) {
+	x.xxx_hidden_CreatedAt = v
+}
+
+func (x *X402Connection) SetUpdatedAt(v *timestamppb.Timestamp) {
+	x.xxx_hidden_UpdatedAt = v
+}
+
+func (x *X402Connection) HasId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *X402Connection) HasOrganizationId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *X402Connection) HasCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *X402Connection) HasName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *X402Connection) HasFacilitator() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *X402Connection) HasAsset() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *X402Connection) HasAutoCreateCustomers() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
+}
+
+func (x *X402Connection) HasCdpApiKeyId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
+}
+
+func (x *X402Connection) HasCdpApiKeySecret() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
+}
+
+func (x *X402Connection) HasCreatedAt() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_CreatedAt != nil
+}
+
+func (x *X402Connection) HasUpdatedAt() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_UpdatedAt != nil
+}
+
+func (x *X402Connection) ClearId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Id = nil
+}
+
+func (x *X402Connection) ClearOrganizationId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_OrganizationId = nil
+}
+
+func (x *X402Connection) ClearCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Code = nil
+}
+
+func (x *X402Connection) ClearName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Name = nil
+}
+
+func (x *X402Connection) ClearFacilitator() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Facilitator = X402Facilitator_X402_FACILITATOR_UNSPECIFIED
+}
+
+func (x *X402Connection) ClearAsset() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_Asset = X402Asset_X402_ASSET_UNSPECIFIED
+}
+
+func (x *X402Connection) ClearAutoCreateCustomers() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
+	x.xxx_hidden_AutoCreateCustomers = false
+}
+
+func (x *X402Connection) ClearCdpApiKeyId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 10)
+	x.xxx_hidden_CdpApiKeyId = nil
+}
+
+func (x *X402Connection) ClearCdpApiKeySecret() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 11)
+	x.xxx_hidden_CdpApiKeySecret = nil
+}
+
+func (x *X402Connection) ClearCreatedAt() {
+	x.xxx_hidden_CreatedAt = nil
+}
+
+func (x *X402Connection) ClearUpdatedAt() {
+	x.xxx_hidden_UpdatedAt = nil
+}
+
+type X402Connection_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The connection's ID; on update, an ID or `code:<code>`.
+	Id *string
+	// The organization's ID.
+	OrganizationId *string
+	// The unique code among the live connections.
+	Code *string
+	// The name.
+	Name *string
+	// The facilitator; set on creation only.
+	Facilitator *X402Facilitator
+	// The token; set on creation only.
+	Asset *X402Asset
+	// The networks it settles on, as CAIP-2 identifiers ("eip155:8453",
+	// "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"), all mainnets or all
+	// testnets.
+	Networks []string
+	// The payout address of each network family in use, by family: "evm"
+	// or "svm". An EVM address is stored with its EIP-55 checksum.
+	PayoutAddresses map[string]string
+	// Lets an agent without a customer pay; its customer is created. Default
+	// true.
+	AutoCreateCustomers *bool
+	// The web origins of the resources it charges for, 1 to 10: https, or
+	// http on localhost, 127.0.0.1 and [::1], without path, query or
+	// fragment. They are stored lowercase without the default port.
+	AllowedOrigins []string
+	// The CDP API key's name; never returned.
+	CdpApiKeyId *string
+	// The CDP API key's secret: an EC private key in PEM, or a base64
+	// Ed25519 key; never returned.
+	CdpApiKeySecret *string
+	// When it was created.
+	CreatedAt *timestamppb.Timestamp
+	// When it last changed.
+	UpdatedAt *timestamppb.Timestamp
+}
+
+func (b0 X402Connection_builder) Build() *X402Connection {
+	m0 := &X402Connection{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Id != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 14)
+		x.xxx_hidden_Id = b.Id
+	}
+	if b.OrganizationId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 14)
+		x.xxx_hidden_OrganizationId = b.OrganizationId
+	}
+	if b.Code != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 14)
+		x.xxx_hidden_Code = b.Code
+	}
+	if b.Name != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 14)
+		x.xxx_hidden_Name = b.Name
+	}
+	if b.Facilitator != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 14)
+		x.xxx_hidden_Facilitator = *b.Facilitator
+	}
+	if b.Asset != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 14)
+		x.xxx_hidden_Asset = *b.Asset
+	}
+	x.xxx_hidden_Networks = b.Networks
+	x.xxx_hidden_PayoutAddresses = b.PayoutAddresses
+	if b.AutoCreateCustomers != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 14)
+		x.xxx_hidden_AutoCreateCustomers = *b.AutoCreateCustomers
+	}
+	x.xxx_hidden_AllowedOrigins = b.AllowedOrigins
+	if b.CdpApiKeyId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 14)
+		x.xxx_hidden_CdpApiKeyId = b.CdpApiKeyId
+	}
+	if b.CdpApiKeySecret != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 14)
+		x.xxx_hidden_CdpApiKeySecret = b.CdpApiKeySecret
+	}
+	x.xxx_hidden_CreatedAt = b.CreatedAt
+	x.xxx_hidden_UpdatedAt = b.UpdatedAt
+	return m0
+}
+
+// CreateX402ConnectionRequest is the request of
+// X402Service.CreateX402Connection.
+type CreateX402ConnectionRequest struct {
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_X402Connection *X402Connection        `protobuf:"bytes,1,opt,name=x402_connection,json=x402Connection"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *CreateX402ConnectionRequest) Reset() {
+	*x = CreateX402ConnectionRequest{}
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateX402ConnectionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateX402ConnectionRequest) ProtoMessage() {}
+
+func (x *CreateX402ConnectionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *CreateX402ConnectionRequest) GetX402Connection() *X402Connection {
+	if x != nil {
+		return x.xxx_hidden_X402Connection
+	}
+	return nil
+}
+
+func (x *CreateX402ConnectionRequest) SetX402Connection(v *X402Connection) {
+	x.xxx_hidden_X402Connection = v
+}
+
+func (x *CreateX402ConnectionRequest) HasX402Connection() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_X402Connection != nil
+}
+
+func (x *CreateX402ConnectionRequest) ClearX402Connection() {
+	x.xxx_hidden_X402Connection = nil
+}
+
+type CreateX402ConnectionRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The connection.
+	X402Connection *X402Connection
+}
+
+func (b0 CreateX402ConnectionRequest_builder) Build() *CreateX402ConnectionRequest {
+	m0 := &CreateX402ConnectionRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_X402Connection = b.X402Connection
+	return m0
+}
+
+// CreateX402ConnectionResponse is the response of
+// X402Service.CreateX402Connection.
+type CreateX402ConnectionResponse struct {
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_X402Connection *X402Connection        `protobuf:"bytes,1,opt,name=x402_connection,json=x402Connection"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *CreateX402ConnectionResponse) Reset() {
+	*x = CreateX402ConnectionResponse{}
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateX402ConnectionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateX402ConnectionResponse) ProtoMessage() {}
+
+func (x *CreateX402ConnectionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *CreateX402ConnectionResponse) GetX402Connection() *X402Connection {
+	if x != nil {
+		return x.xxx_hidden_X402Connection
+	}
+	return nil
+}
+
+func (x *CreateX402ConnectionResponse) SetX402Connection(v *X402Connection) {
+	x.xxx_hidden_X402Connection = v
+}
+
+func (x *CreateX402ConnectionResponse) HasX402Connection() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_X402Connection != nil
+}
+
+func (x *CreateX402ConnectionResponse) ClearX402Connection() {
+	x.xxx_hidden_X402Connection = nil
+}
+
+type CreateX402ConnectionResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The created connection.
+	X402Connection *X402Connection
+}
+
+func (b0 CreateX402ConnectionResponse_builder) Build() *CreateX402ConnectionResponse {
+	m0 := &CreateX402ConnectionResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_X402Connection = b.X402Connection
+	return m0
+}
+
+// GetX402ConnectionRequest is the request of
+// X402Service.GetX402Connection.
+type GetX402ConnectionRequest struct {
+	state                       protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_X402ConnectionId *string                `protobuf:"bytes,1,opt,name=x402_connection_id,json=x402ConnectionId"`
+	XXX_raceDetectHookData      protoimpl.RaceDetectHookData
+	XXX_presence                [1]uint32
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
+}
+
+func (x *GetX402ConnectionRequest) Reset() {
+	*x = GetX402ConnectionRequest{}
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetX402ConnectionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetX402ConnectionRequest) ProtoMessage() {}
+
+func (x *GetX402ConnectionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetX402ConnectionRequest) GetX402ConnectionId() string {
+	if x != nil {
+		if x.xxx_hidden_X402ConnectionId != nil {
+			return *x.xxx_hidden_X402ConnectionId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetX402ConnectionRequest) SetX402ConnectionId(v string) {
+	x.xxx_hidden_X402ConnectionId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *GetX402ConnectionRequest) HasX402ConnectionId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *GetX402ConnectionRequest) ClearX402ConnectionId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_X402ConnectionId = nil
+}
+
+type GetX402ConnectionRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The connection's ID or `code:<code>`.
+	X402ConnectionId *string
+}
+
+func (b0 GetX402ConnectionRequest_builder) Build() *GetX402ConnectionRequest {
+	m0 := &GetX402ConnectionRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.X402ConnectionId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_X402ConnectionId = b.X402ConnectionId
+	}
+	return m0
+}
+
+// GetX402ConnectionResponse is the response of
+// X402Service.GetX402Connection.
+type GetX402ConnectionResponse struct {
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_X402Connection *X402Connection        `protobuf:"bytes,1,opt,name=x402_connection,json=x402Connection"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *GetX402ConnectionResponse) Reset() {
+	*x = GetX402ConnectionResponse{}
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetX402ConnectionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetX402ConnectionResponse) ProtoMessage() {}
+
+func (x *GetX402ConnectionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetX402ConnectionResponse) GetX402Connection() *X402Connection {
+	if x != nil {
+		return x.xxx_hidden_X402Connection
+	}
+	return nil
+}
+
+func (x *GetX402ConnectionResponse) SetX402Connection(v *X402Connection) {
+	x.xxx_hidden_X402Connection = v
+}
+
+func (x *GetX402ConnectionResponse) HasX402Connection() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_X402Connection != nil
+}
+
+func (x *GetX402ConnectionResponse) ClearX402Connection() {
+	x.xxx_hidden_X402Connection = nil
+}
+
+type GetX402ConnectionResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The connection.
+	X402Connection *X402Connection
+}
+
+func (b0 GetX402ConnectionResponse_builder) Build() *GetX402ConnectionResponse {
+	m0 := &GetX402ConnectionResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_X402Connection = b.X402Connection
+	return m0
+}
+
+// ListX402ConnectionsRequest is the request of
+// X402Service.ListX402Connections.
+type ListX402ConnectionsRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_PageSize    int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize"`
+	xxx_hidden_PageToken   *string                `protobuf:"bytes,2,opt,name=page_token,json=pageToken"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ListX402ConnectionsRequest) Reset() {
+	*x = ListX402ConnectionsRequest{}
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListX402ConnectionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListX402ConnectionsRequest) ProtoMessage() {}
+
+func (x *ListX402ConnectionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListX402ConnectionsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.xxx_hidden_PageSize
+	}
+	return 0
+}
+
+func (x *ListX402ConnectionsRequest) GetPageToken() string {
+	if x != nil {
+		if x.xxx_hidden_PageToken != nil {
+			return *x.xxx_hidden_PageToken
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListX402ConnectionsRequest) SetPageSize(v int32) {
+	x.xxx_hidden_PageSize = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *ListX402ConnectionsRequest) SetPageToken(v string) {
+	x.xxx_hidden_PageToken = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *ListX402ConnectionsRequest) HasPageSize() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ListX402ConnectionsRequest) HasPageToken() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *ListX402ConnectionsRequest) ClearPageSize() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_PageSize = 0
+}
+
+func (x *ListX402ConnectionsRequest) ClearPageToken() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_PageToken = nil
+}
+
+type ListX402ConnectionsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The maximum number of results; 20 by default, at most 1000.
+	PageSize *int32
+	// The next_page_token of the previous page.
+	PageToken *string
+}
+
+func (b0 ListX402ConnectionsRequest_builder) Build() *ListX402ConnectionsRequest {
+	m0 := &ListX402ConnectionsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.PageSize != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_PageSize = *b.PageSize
+	}
+	if b.PageToken != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_PageToken = b.PageToken
+	}
+	return m0
+}
+
+// ListX402ConnectionsResponse is the response of
+// X402Service.ListX402Connections.
+type ListX402ConnectionsResponse struct {
+	state                      protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_X402Connections *[]*X402Connection     `protobuf:"bytes,1,rep,name=x402_connections,json=x402Connections"`
+	xxx_hidden_NextPageToken   *string                `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken"`
+	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
+	XXX_presence               [1]uint32
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *ListX402ConnectionsResponse) Reset() {
+	*x = ListX402ConnectionsResponse{}
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListX402ConnectionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListX402ConnectionsResponse) ProtoMessage() {}
+
+func (x *ListX402ConnectionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListX402ConnectionsResponse) GetX402Connections() []*X402Connection {
+	if x != nil {
+		if x.xxx_hidden_X402Connections != nil {
+			return *x.xxx_hidden_X402Connections
+		}
+	}
+	return nil
+}
+
+func (x *ListX402ConnectionsResponse) GetNextPageToken() string {
+	if x != nil {
+		if x.xxx_hidden_NextPageToken != nil {
+			return *x.xxx_hidden_NextPageToken
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListX402ConnectionsResponse) SetX402Connections(v []*X402Connection) {
+	x.xxx_hidden_X402Connections = &v
+}
+
+func (x *ListX402ConnectionsResponse) SetNextPageToken(v string) {
+	x.xxx_hidden_NextPageToken = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *ListX402ConnectionsResponse) HasNextPageToken() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *ListX402ConnectionsResponse) ClearNextPageToken() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_NextPageToken = nil
+}
+
+type ListX402ConnectionsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The connections of this page.
+	X402Connections []*X402Connection
+	// The token of the next page; empty on the last page.
+	NextPageToken *string
+}
+
+func (b0 ListX402ConnectionsResponse_builder) Build() *ListX402ConnectionsResponse {
+	m0 := &ListX402ConnectionsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_X402Connections = &b.X402Connections
+	if b.NextPageToken != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_NextPageToken = b.NextPageToken
+	}
+	return m0
+}
+
+// UpdateX402ConnectionRequest is the request of
+// X402Service.UpdateX402Connection.
+type UpdateX402ConnectionRequest struct {
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_X402Connection *X402Connection        `protobuf:"bytes,1,opt,name=x402_connection,json=x402Connection"`
+	xxx_hidden_UpdateMask     *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *UpdateX402ConnectionRequest) Reset() {
+	*x = UpdateX402ConnectionRequest{}
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateX402ConnectionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateX402ConnectionRequest) ProtoMessage() {}
+
+func (x *UpdateX402ConnectionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpdateX402ConnectionRequest) GetX402Connection() *X402Connection {
+	if x != nil {
+		return x.xxx_hidden_X402Connection
+	}
+	return nil
+}
+
+func (x *UpdateX402ConnectionRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.xxx_hidden_UpdateMask
+	}
+	return nil
+}
+
+func (x *UpdateX402ConnectionRequest) SetX402Connection(v *X402Connection) {
+	x.xxx_hidden_X402Connection = v
+}
+
+func (x *UpdateX402ConnectionRequest) SetUpdateMask(v *fieldmaskpb.FieldMask) {
+	x.xxx_hidden_UpdateMask = v
+}
+
+func (x *UpdateX402ConnectionRequest) HasX402Connection() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_X402Connection != nil
+}
+
+func (x *UpdateX402ConnectionRequest) HasUpdateMask() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_UpdateMask != nil
+}
+
+func (x *UpdateX402ConnectionRequest) ClearX402Connection() {
+	x.xxx_hidden_X402Connection = nil
+}
+
+func (x *UpdateX402ConnectionRequest) ClearUpdateMask() {
+	x.xxx_hidden_UpdateMask = nil
+}
+
+type UpdateX402ConnectionRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The new values; x402_connection.id (an ID or `code:<code>`) selects
+	// the connection. The networks, payout addresses and allowed origins
+	// are replaced as wholes.
+	X402Connection *X402Connection
+	// The fields to update; empty updates every field that is set.
+	UpdateMask *fieldmaskpb.FieldMask
+}
+
+func (b0 UpdateX402ConnectionRequest_builder) Build() *UpdateX402ConnectionRequest {
+	m0 := &UpdateX402ConnectionRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_X402Connection = b.X402Connection
+	x.xxx_hidden_UpdateMask = b.UpdateMask
+	return m0
+}
+
+// UpdateX402ConnectionResponse is the response of
+// X402Service.UpdateX402Connection.
+type UpdateX402ConnectionResponse struct {
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_X402Connection *X402Connection        `protobuf:"bytes,1,opt,name=x402_connection,json=x402Connection"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *UpdateX402ConnectionResponse) Reset() {
+	*x = UpdateX402ConnectionResponse{}
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateX402ConnectionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateX402ConnectionResponse) ProtoMessage() {}
+
+func (x *UpdateX402ConnectionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpdateX402ConnectionResponse) GetX402Connection() *X402Connection {
+	if x != nil {
+		return x.xxx_hidden_X402Connection
+	}
+	return nil
+}
+
+func (x *UpdateX402ConnectionResponse) SetX402Connection(v *X402Connection) {
+	x.xxx_hidden_X402Connection = v
+}
+
+func (x *UpdateX402ConnectionResponse) HasX402Connection() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_X402Connection != nil
+}
+
+func (x *UpdateX402ConnectionResponse) ClearX402Connection() {
+	x.xxx_hidden_X402Connection = nil
+}
+
+type UpdateX402ConnectionResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The updated connection.
+	X402Connection *X402Connection
+}
+
+func (b0 UpdateX402ConnectionResponse_builder) Build() *UpdateX402ConnectionResponse {
+	m0 := &UpdateX402ConnectionResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_X402Connection = b.X402Connection
+	return m0
+}
+
+// DeleteX402ConnectionRequest is the request of
+// X402Service.DeleteX402Connection.
+type DeleteX402ConnectionRequest struct {
+	state                       protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_X402ConnectionId *string                `protobuf:"bytes,1,opt,name=x402_connection_id,json=x402ConnectionId"`
+	XXX_raceDetectHookData      protoimpl.RaceDetectHookData
+	XXX_presence                [1]uint32
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
+}
+
+func (x *DeleteX402ConnectionRequest) Reset() {
+	*x = DeleteX402ConnectionRequest{}
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteX402ConnectionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteX402ConnectionRequest) ProtoMessage() {}
+
+func (x *DeleteX402ConnectionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DeleteX402ConnectionRequest) GetX402ConnectionId() string {
+	if x != nil {
+		if x.xxx_hidden_X402ConnectionId != nil {
+			return *x.xxx_hidden_X402ConnectionId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *DeleteX402ConnectionRequest) SetX402ConnectionId(v string) {
+	x.xxx_hidden_X402ConnectionId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *DeleteX402ConnectionRequest) HasX402ConnectionId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *DeleteX402ConnectionRequest) ClearX402ConnectionId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_X402ConnectionId = nil
+}
+
+type DeleteX402ConnectionRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The connection's ID or `code:<code>`.
+	X402ConnectionId *string
+}
+
+func (b0 DeleteX402ConnectionRequest_builder) Build() *DeleteX402ConnectionRequest {
+	m0 := &DeleteX402ConnectionRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.X402ConnectionId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_X402ConnectionId = b.X402ConnectionId
+	}
+	return m0
+}
+
+// DeleteX402ConnectionResponse is the response of
+// X402Service.DeleteX402Connection.
+type DeleteX402ConnectionResponse struct {
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_X402Connection *X402Connection        `protobuf:"bytes,1,opt,name=x402_connection,json=x402Connection"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *DeleteX402ConnectionResponse) Reset() {
+	*x = DeleteX402ConnectionResponse{}
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteX402ConnectionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteX402ConnectionResponse) ProtoMessage() {}
+
+func (x *DeleteX402ConnectionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DeleteX402ConnectionResponse) GetX402Connection() *X402Connection {
+	if x != nil {
+		return x.xxx_hidden_X402Connection
+	}
+	return nil
+}
+
+func (x *DeleteX402ConnectionResponse) SetX402Connection(v *X402Connection) {
+	x.xxx_hidden_X402Connection = v
+}
+
+func (x *DeleteX402ConnectionResponse) HasX402Connection() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_X402Connection != nil
+}
+
+func (x *DeleteX402ConnectionResponse) ClearX402Connection() {
+	x.xxx_hidden_X402Connection = nil
+}
+
+type DeleteX402ConnectionResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The deleted connection.
+	X402Connection *X402Connection
+}
+
+func (b0 DeleteX402ConnectionResponse_builder) Build() *DeleteX402ConnectionResponse {
+	m0 := &DeleteX402ConnectionResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_X402Connection = b.X402Connection
+	return m0
+}
 
 // CheckX402GateRequest is the request of X402Service.CheckX402Gate.
 type CheckX402GateRequest struct {
@@ -50,7 +1419,7 @@ type CheckX402GateRequest struct {
 
 func (x *CheckX402GateRequest) Reset() {
 	*x = CheckX402GateRequest{}
-	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[0]
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -62,7 +1431,7 @@ func (x *CheckX402GateRequest) String() string {
 func (*CheckX402GateRequest) ProtoMessage() {}
 
 func (x *CheckX402GateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[0]
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -359,7 +1728,7 @@ type CheckX402GateResponse struct {
 
 func (x *CheckX402GateResponse) Reset() {
 	*x = CheckX402GateResponse{}
-	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[1]
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -371,7 +1740,7 @@ func (x *CheckX402GateResponse) String() string {
 func (*CheckX402GateResponse) ProtoMessage() {}
 
 func (x *CheckX402GateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[1]
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -499,7 +1868,7 @@ type X402PaymentRequirement struct {
 
 func (x *X402PaymentRequirement) Reset() {
 	*x = X402PaymentRequirement{}
-	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[2]
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -511,7 +1880,7 @@ func (x *X402PaymentRequirement) String() string {
 func (*X402PaymentRequirement) ProtoMessage() {}
 
 func (x *X402PaymentRequirement) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[2]
+	mi := &file_tanvo_x402_v1_x402_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -792,7 +2161,60 @@ var File_tanvo_x402_v1_x402_proto protoreflect.FileDescriptor
 
 const file_tanvo_x402_v1_x402_proto_rawDesc = "" +
 	"\n" +
-	"\x18tanvo/x402/v1/x402.proto\x12\rtanvo.x402.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1dtanvo/common/v1/options.proto\"\x94\x03\n" +
+	"\x18tanvo/x402/v1/x402.proto\x12\rtanvo.x402.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dtanvo/common/v1/options.proto\"\x9f\a\n" +
+	"\x0eX402Connection\x12\x14\n" +
+	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x12-\n" +
+	"\x0forganization_id\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x0eorganizationId\x12 \n" +
+	"\x04code\x18\x03 \x01(\tB\f\xe2A\x01\x02\xbaH\x05r\x03\x18\xff\x01R\x04code\x12 \n" +
+	"\x04name\x18\x04 \x01(\tB\f\xe2A\x01\x02\xbaH\x05r\x03\x18\xff\x01R\x04name\x12F\n" +
+	"\vfacilitator\x18\x05 \x01(\x0e2\x1e.tanvo.x402.v1.X402FacilitatorB\x04\xe2A\x01\x05R\vfacilitator\x124\n" +
+	"\x05asset\x18\x06 \x01(\x0e2\x18.tanvo.x402.v1.X402AssetB\x04\xe2A\x01\x05R\x05asset\x12(\n" +
+	"\bnetworks\x18\a \x03(\tB\f\xe2A\x01\x02\xbaH\x05\x92\x01\x02\x10\x10R\bnetworks\x12c\n" +
+	"\x10payout_addresses\x18\b \x03(\v22.tanvo.x402.v1.X402Connection.PayoutAddressesEntryB\x04\xe2A\x01\x02R\x0fpayoutAddresses\x122\n" +
+	"\x15auto_create_customers\x18\t \x01(\bR\x13autoCreateCustomers\x125\n" +
+	"\x0fallowed_origins\x18\n" +
+	" \x03(\tB\f\xe2A\x01\x02\xbaH\x05\x92\x01\x02\x10@R\x0eallowedOrigins\x12,\n" +
+	"\x0ecdp_api_key_id\x18\v \x01(\tB\a\xe2A\x01\x04\x80\x01\x01R\vcdpApiKeyId\x124\n" +
+	"\x12cdp_api_key_secret\x18\f \x01(\tB\a\xe2A\x01\x04\x80\x01\x01R\x0fcdpApiKeySecret\x12?\n" +
+	"\n" +
+	"created_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tcreatedAt\x12?\n" +
+	"\n" +
+	"updated_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tupdatedAt\x1aB\n" +
+	"\x14PayoutAddressesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:b\xeaA_\n" +
+	"\x18tanvo.xyz/X402Connection\x12\"x402_connections/{x402_connection}*\x0fx402Connections2\x0ex402Connection\"q\n" +
+	"\x1bCreateX402ConnectionRequest\x12R\n" +
+	"\x0fx402_connection\x18\x01 \x01(\v2\x1d.tanvo.x402.v1.X402ConnectionB\n" +
+	"\xe2A\x01\x02\xbaH\x03\xc8\x01\x01R\x0ex402Connection\"f\n" +
+	"\x1cCreateX402ConnectionResponse\x12F\n" +
+	"\x0fx402_connection\x18\x01 \x01(\v2\x1d.tanvo.x402.v1.X402ConnectionR\x0ex402Connection\"[\n" +
+	"\x18GetX402ConnectionRequest\x12?\n" +
+	"\x12x402_connection_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
+	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\x10x402ConnectionId\"c\n" +
+	"\x19GetX402ConnectionResponse\x12F\n" +
+	"\x0fx402_connection\x18\x01 \x01(\v2\x1d.tanvo.x402.v1.X402ConnectionR\x0ex402Connection\"n\n" +
+	"\x1aListX402ConnectionsRequest\x12'\n" +
+	"\tpage_size\x18\x01 \x01(\x05B\n" +
+	"\xbaH\a\x1a\x05\x18\xe8\a(\x00R\bpageSize\x12'\n" +
+	"\n" +
+	"page_token\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\tpageToken\"\x8f\x01\n" +
+	"\x1bListX402ConnectionsResponse\x12H\n" +
+	"\x10x402_connections\x18\x01 \x03(\v2\x1d.tanvo.x402.v1.X402ConnectionR\x0fx402Connections\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x87\x02\n" +
+	"\x1bUpdateX402ConnectionRequest\x12R\n" +
+	"\x0fx402_connection\x18\x01 \x01(\v2\x1d.tanvo.x402.v1.X402ConnectionB\n" +
+	"\xe2A\x01\x02\xbaH\x03\xc8\x01\x01R\x0ex402Connection\x12;\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
+	"updateMask:W\xbaHT\x1aR\n" +
+	"\x12x402_connection.id\x12\x1ex402_connection.id is required\x1a\x1chas(this.x402_connection.id)\"f\n" +
+	"\x1cUpdateX402ConnectionResponse\x12F\n" +
+	"\x0fx402_connection\x18\x01 \x01(\v2\x1d.tanvo.x402.v1.X402ConnectionR\x0ex402Connection\"^\n" +
+	"\x1bDeleteX402ConnectionRequest\x12?\n" +
+	"\x12x402_connection_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
+	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\x10x402ConnectionId\"f\n" +
+	"\x1cDeleteX402ConnectionResponse\x12F\n" +
+	"\x0fx402_connection\x18\x01 \x01(\v2\x1d.tanvo.x402.v1.X402ConnectionR\x0ex402Connection\"\x94\x03\n" +
 	"\x14CheckX402GateRequest\x12'\n" +
 	"\x0fconnection_code\x18\x01 \x01(\tR\x0econnectionCode\x12#\n" +
 	"\ragent_address\x18\x02 \x01(\tR\fagentAddress\x12$\n" +
@@ -820,28 +2242,84 @@ const file_tanvo_x402_v1_x402_proto_rawDesc = "" +
 	"\x05extra\x18\x05 \x01(\v2\x17.google.protobuf.StructR\x05extra\x12\x15\n" +
 	"\x06pay_to\x18\x06 \x01(\tR\x05payTo\x12#\n" +
 	"\ramount_atomic\x18\a \x01(\tR\famountAtomic\x12.\n" +
-	"\x13max_timeout_seconds\x18\b \x01(\x05R\x11maxTimeoutSeconds2\x97\x01\n" +
+	"\x13max_timeout_seconds\x18\b \x01(\x05R\x11maxTimeoutSeconds*V\n" +
+	"\x0fX402Facilitator\x12 \n" +
+	"\x1cX402_FACILITATOR_UNSPECIFIED\x10\x00\x12!\n" +
+	"\x1dX402_FACILITATOR_COINBASE_CDP\x10\x01*<\n" +
+	"\tX402Asset\x12\x1a\n" +
+	"\x16X402_ASSET_UNSPECIFIED\x10\x00\x12\x13\n" +
+	"\x0fX402_ASSET_USDC\x10\x012\xd1\t\n" +
 	"\vX402Service\x12\x87\x01\n" +
-	"\rCheckX402Gate\x12#.tanvo.x402.v1.CheckX402GateRequest\x1a$.tanvo.x402.v1.CheckX402GateResponse\"+\xca\xf3\x18\b \x01*\x04x402\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/x402/gate_checksB\xb6\x01\n" +
+	"\rCheckX402Gate\x12#.tanvo.x402.v1.CheckX402GateRequest\x1a$.tanvo.x402.v1.CheckX402GateResponse\"+\xca\xf3\x18\b \x01*\x04x402\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/x402/gate_checks\x12\xd5\x01\n" +
+	"\x14CreateX402Connection\x12*.tanvo.x402.v1.CreateX402ConnectionRequest\x1a+.tanvo.x402.v1.CreateX402ConnectionResponse\"d\xca\xf3\x183\n" +
+	" organization:integrations:create*\x0fx402_connection\x82\xd3\xe4\x93\x02':\x0fx402_connection\"\x14/v1/x402_connections\x12\xd1\x01\n" +
+	"\x11GetX402Connection\x12'.tanvo.x402.v1.GetX402ConnectionRequest\x1a(.tanvo.x402.v1.GetX402ConnectionResponse\"i\xca\xf3\x181\n" +
+	"\x1eorganization:integrations:read*\x0fx402_connection\x82\xd3\xe4\x93\x02+\x12)/v1/x402_connections/{x402_connection_id}\x90\x02\x01\x12\xc2\x01\n" +
+	"\x13ListX402Connections\x12).tanvo.x402.v1.ListX402ConnectionsRequest\x1a*.tanvo.x402.v1.ListX402ConnectionsResponse\"T\xca\xf3\x181\n" +
+	"\x1eorganization:integrations:read*\x0fx402_connection\x82\xd3\xe4\x93\x02\x16\x12\x14/v1/x402_connections\x90\x02\x01\x12\xea\x01\n" +
+	"\x14UpdateX402Connection\x12*.tanvo.x402.v1.UpdateX402ConnectionRequest\x1a+.tanvo.x402.v1.UpdateX402ConnectionResponse\"y\xca\xf3\x183\n" +
+	" organization:integrations:update*\x0fx402_connection\x82\xd3\xe4\x93\x02<:\x0fx402_connection2)/v1/x402_connections/{x402_connection.id}\x12\xd9\x01\n" +
+	"\x14DeleteX402Connection\x12*.tanvo.x402.v1.DeleteX402ConnectionRequest\x1a+.tanvo.x402.v1.DeleteX402ConnectionResponse\"h\xca\xf3\x183\n" +
+	" organization:integrations:delete*\x0fx402_connection\x82\xd3\xe4\x93\x02+*)/v1/x402_connections/{x402_connection_id}B\xb6\x01\n" +
 	"\x11com.tanvo.x402.v1B\tX402ProtoP\x01Z@github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/x402/v1;x402v1\xa2\x02\x03TXX\xaa\x02\rTanvo.X402.V1\xca\x02\rTanvo\\X402\\V1\xe2\x02\x19Tanvo\\X402\\V1\\GPBMetadata\xea\x02\x0fTanvo::X402::V1b\beditionsp\xe8\a"
 
-var file_tanvo_x402_v1_x402_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_tanvo_x402_v1_x402_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_tanvo_x402_v1_x402_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_tanvo_x402_v1_x402_proto_goTypes = []any{
-	(*CheckX402GateRequest)(nil),   // 0: tanvo.x402.v1.CheckX402GateRequest
-	(*CheckX402GateResponse)(nil),  // 1: tanvo.x402.v1.CheckX402GateResponse
-	(*X402PaymentRequirement)(nil), // 2: tanvo.x402.v1.X402PaymentRequirement
-	(*structpb.Struct)(nil),        // 3: google.protobuf.Struct
+	(X402Facilitator)(0),                 // 0: tanvo.x402.v1.X402Facilitator
+	(X402Asset)(0),                       // 1: tanvo.x402.v1.X402Asset
+	(*X402Connection)(nil),               // 2: tanvo.x402.v1.X402Connection
+	(*CreateX402ConnectionRequest)(nil),  // 3: tanvo.x402.v1.CreateX402ConnectionRequest
+	(*CreateX402ConnectionResponse)(nil), // 4: tanvo.x402.v1.CreateX402ConnectionResponse
+	(*GetX402ConnectionRequest)(nil),     // 5: tanvo.x402.v1.GetX402ConnectionRequest
+	(*GetX402ConnectionResponse)(nil),    // 6: tanvo.x402.v1.GetX402ConnectionResponse
+	(*ListX402ConnectionsRequest)(nil),   // 7: tanvo.x402.v1.ListX402ConnectionsRequest
+	(*ListX402ConnectionsResponse)(nil),  // 8: tanvo.x402.v1.ListX402ConnectionsResponse
+	(*UpdateX402ConnectionRequest)(nil),  // 9: tanvo.x402.v1.UpdateX402ConnectionRequest
+	(*UpdateX402ConnectionResponse)(nil), // 10: tanvo.x402.v1.UpdateX402ConnectionResponse
+	(*DeleteX402ConnectionRequest)(nil),  // 11: tanvo.x402.v1.DeleteX402ConnectionRequest
+	(*DeleteX402ConnectionResponse)(nil), // 12: tanvo.x402.v1.DeleteX402ConnectionResponse
+	(*CheckX402GateRequest)(nil),         // 13: tanvo.x402.v1.CheckX402GateRequest
+	(*CheckX402GateResponse)(nil),        // 14: tanvo.x402.v1.CheckX402GateResponse
+	(*X402PaymentRequirement)(nil),       // 15: tanvo.x402.v1.X402PaymentRequirement
+	nil,                                  // 16: tanvo.x402.v1.X402Connection.PayoutAddressesEntry
+	(*timestamppb.Timestamp)(nil),        // 17: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),        // 18: google.protobuf.FieldMask
+	(*structpb.Struct)(nil),              // 19: google.protobuf.Struct
 }
 var file_tanvo_x402_v1_x402_proto_depIdxs = []int32{
-	2, // 0: tanvo.x402.v1.CheckX402GateResponse.requirements:type_name -> tanvo.x402.v1.X402PaymentRequirement
-	3, // 1: tanvo.x402.v1.X402PaymentRequirement.extra:type_name -> google.protobuf.Struct
-	0, // 2: tanvo.x402.v1.X402Service.CheckX402Gate:input_type -> tanvo.x402.v1.CheckX402GateRequest
-	1, // 3: tanvo.x402.v1.X402Service.CheckX402Gate:output_type -> tanvo.x402.v1.CheckX402GateResponse
-	3, // [3:4] is the sub-list for method output_type
-	2, // [2:3] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	0,  // 0: tanvo.x402.v1.X402Connection.facilitator:type_name -> tanvo.x402.v1.X402Facilitator
+	1,  // 1: tanvo.x402.v1.X402Connection.asset:type_name -> tanvo.x402.v1.X402Asset
+	16, // 2: tanvo.x402.v1.X402Connection.payout_addresses:type_name -> tanvo.x402.v1.X402Connection.PayoutAddressesEntry
+	17, // 3: tanvo.x402.v1.X402Connection.created_at:type_name -> google.protobuf.Timestamp
+	17, // 4: tanvo.x402.v1.X402Connection.updated_at:type_name -> google.protobuf.Timestamp
+	2,  // 5: tanvo.x402.v1.CreateX402ConnectionRequest.x402_connection:type_name -> tanvo.x402.v1.X402Connection
+	2,  // 6: tanvo.x402.v1.CreateX402ConnectionResponse.x402_connection:type_name -> tanvo.x402.v1.X402Connection
+	2,  // 7: tanvo.x402.v1.GetX402ConnectionResponse.x402_connection:type_name -> tanvo.x402.v1.X402Connection
+	2,  // 8: tanvo.x402.v1.ListX402ConnectionsResponse.x402_connections:type_name -> tanvo.x402.v1.X402Connection
+	2,  // 9: tanvo.x402.v1.UpdateX402ConnectionRequest.x402_connection:type_name -> tanvo.x402.v1.X402Connection
+	18, // 10: tanvo.x402.v1.UpdateX402ConnectionRequest.update_mask:type_name -> google.protobuf.FieldMask
+	2,  // 11: tanvo.x402.v1.UpdateX402ConnectionResponse.x402_connection:type_name -> tanvo.x402.v1.X402Connection
+	2,  // 12: tanvo.x402.v1.DeleteX402ConnectionResponse.x402_connection:type_name -> tanvo.x402.v1.X402Connection
+	15, // 13: tanvo.x402.v1.CheckX402GateResponse.requirements:type_name -> tanvo.x402.v1.X402PaymentRequirement
+	19, // 14: tanvo.x402.v1.X402PaymentRequirement.extra:type_name -> google.protobuf.Struct
+	13, // 15: tanvo.x402.v1.X402Service.CheckX402Gate:input_type -> tanvo.x402.v1.CheckX402GateRequest
+	3,  // 16: tanvo.x402.v1.X402Service.CreateX402Connection:input_type -> tanvo.x402.v1.CreateX402ConnectionRequest
+	5,  // 17: tanvo.x402.v1.X402Service.GetX402Connection:input_type -> tanvo.x402.v1.GetX402ConnectionRequest
+	7,  // 18: tanvo.x402.v1.X402Service.ListX402Connections:input_type -> tanvo.x402.v1.ListX402ConnectionsRequest
+	9,  // 19: tanvo.x402.v1.X402Service.UpdateX402Connection:input_type -> tanvo.x402.v1.UpdateX402ConnectionRequest
+	11, // 20: tanvo.x402.v1.X402Service.DeleteX402Connection:input_type -> tanvo.x402.v1.DeleteX402ConnectionRequest
+	14, // 21: tanvo.x402.v1.X402Service.CheckX402Gate:output_type -> tanvo.x402.v1.CheckX402GateResponse
+	4,  // 22: tanvo.x402.v1.X402Service.CreateX402Connection:output_type -> tanvo.x402.v1.CreateX402ConnectionResponse
+	6,  // 23: tanvo.x402.v1.X402Service.GetX402Connection:output_type -> tanvo.x402.v1.GetX402ConnectionResponse
+	8,  // 24: tanvo.x402.v1.X402Service.ListX402Connections:output_type -> tanvo.x402.v1.ListX402ConnectionsResponse
+	10, // 25: tanvo.x402.v1.X402Service.UpdateX402Connection:output_type -> tanvo.x402.v1.UpdateX402ConnectionResponse
+	12, // 26: tanvo.x402.v1.X402Service.DeleteX402Connection:output_type -> tanvo.x402.v1.DeleteX402ConnectionResponse
+	21, // [21:27] is the sub-list for method output_type
+	15, // [15:21] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_tanvo_x402_v1_x402_proto_init() }
@@ -854,13 +2332,14 @@ func file_tanvo_x402_v1_x402_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tanvo_x402_v1_x402_proto_rawDesc), len(file_tanvo_x402_v1_x402_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   3,
+			NumEnums:      2,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_tanvo_x402_v1_x402_proto_goTypes,
 		DependencyIndexes: file_tanvo_x402_v1_x402_proto_depIdxs,
+		EnumInfos:         file_tanvo_x402_v1_x402_proto_enumTypes,
 		MessageInfos:      file_tanvo_x402_v1_x402_proto_msgTypes,
 	}.Build()
 	File_tanvo_x402_v1_x402_proto = out.File

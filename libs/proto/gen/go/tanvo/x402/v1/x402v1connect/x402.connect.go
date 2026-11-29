@@ -6,8 +6,8 @@
 // Source: tanvo/x402/v1/x402.proto
 
 // Package tanvo.x402.v1 is the API of x402 payments: stablecoin payments
-// by AI agents over HTTP 402. It serves the gate check of a resource
-// server; connections are configured outside the API.
+// by AI agents over HTTP 402. It manages the organization's connections
+// to an x402 facilitator and serves the gate check of a resource server.
 package x402v1connect
 
 import (
@@ -32,6 +32,21 @@ const (
 const (
 	// X402ServiceCheckX402GateProcedure is the procedure name of the X402Service's CheckX402Gate RPC.
 	X402ServiceCheckX402GateProcedure = "/tanvo.x402.v1.X402Service/CheckX402Gate"
+	// X402ServiceCreateX402ConnectionProcedure is the procedure name of the X402Service's
+	// CreateX402Connection RPC.
+	X402ServiceCreateX402ConnectionProcedure = "/tanvo.x402.v1.X402Service/CreateX402Connection"
+	// X402ServiceGetX402ConnectionProcedure is the procedure name of the X402Service's
+	// GetX402Connection RPC.
+	X402ServiceGetX402ConnectionProcedure = "/tanvo.x402.v1.X402Service/GetX402Connection"
+	// X402ServiceListX402ConnectionsProcedure is the procedure name of the X402Service's
+	// ListX402Connections RPC.
+	X402ServiceListX402ConnectionsProcedure = "/tanvo.x402.v1.X402Service/ListX402Connections"
+	// X402ServiceUpdateX402ConnectionProcedure is the procedure name of the X402Service's
+	// UpdateX402Connection RPC.
+	X402ServiceUpdateX402ConnectionProcedure = "/tanvo.x402.v1.X402Service/UpdateX402Connection"
+	// X402ServiceDeleteX402ConnectionProcedure is the procedure name of the X402Service's
+	// DeleteX402Connection RPC.
+	X402ServiceDeleteX402ConnectionProcedure = "/tanvo.x402.v1.X402Service/DeleteX402Connection"
 )
 
 var (
@@ -40,6 +55,43 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_tanvo_x402_v1_x402_proto.Services().ByName("X402Service").Methods().ByName("CheckX402Gate"),
 			Procedure:  X402ServiceCheckX402GateProcedure,
+		}
+	})
+	x402ServiceCreateX402ConnectionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_tanvo_x402_v1_x402_proto.Services().ByName("X402Service").Methods().ByName("CreateX402Connection"),
+			Procedure:  X402ServiceCreateX402ConnectionProcedure,
+		}
+	})
+	x402ServiceGetX402ConnectionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_tanvo_x402_v1_x402_proto.Services().ByName("X402Service").Methods().ByName("GetX402Connection"),
+			Procedure:        X402ServiceGetX402ConnectionProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	x402ServiceListX402ConnectionsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_tanvo_x402_v1_x402_proto.Services().ByName("X402Service").Methods().ByName("ListX402Connections"),
+			Procedure:        X402ServiceListX402ConnectionsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	x402ServiceUpdateX402ConnectionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_tanvo_x402_v1_x402_proto.Services().ByName("X402Service").Methods().ByName("UpdateX402Connection"),
+			Procedure:  X402ServiceUpdateX402ConnectionProcedure,
+		}
+	})
+	x402ServiceDeleteX402ConnectionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_tanvo_x402_v1_x402_proto.Services().ByName("X402Service").Methods().ByName("DeleteX402Connection"),
+			Procedure:  X402ServiceDeleteX402ConnectionProcedure,
 		}
 	})
 )
@@ -55,10 +107,38 @@ type X402ServiceClient interface {
 	// credit_purchase_pending, agent_address_family_unsupported,
 	// plan_currency_not_supported, plan_not_usage_only, charge_not_targeted
 	// and charge_not_invoiceable.
-	// An unknown connection is not found (connection_not_found); a failure
-	// of the facilitator is unavailable (third_party_error). The calls are
-	// not recorded in the API logs.
+	// An unknown connection is not found (connection_not_found), and one
+	// outside the organization's environment is refused with
+	// connection_code environment_not_enabled; a failure of the
+	// facilitator is unavailable (third_party_error). The calls are not
+	// recorded in the API logs.
 	CheckX402Gate(context.Context, *v1.CheckX402GateRequest) (*v1.CheckX402GateResponse, error)
+	// Creates a connection, after checking it with its facilitator: the
+	// credentials are valid, the facilitator supports every network, and
+	// each payout address in use is an account of the credentials' CDP
+	// project. Its networks must be of the organization's environment
+	// (x402_mainnet): mainnets or testnets. A refusal of the facilitator is
+	// an invalid argument: networks unsupported_network; cdp_api_key
+	// invalid_credentials, payment_method_required or
+	// missing_account_read_permission; payout_addresses.<family>
+	// not_in_cdp_project or rejected_by_cdp. A facilitator that cannot
+	// answer is unavailable (third_party_error). The credentials are never
+	// returned, and the API logs mask them.
+	CreateX402Connection(context.Context, *v1.CreateX402ConnectionRequest) (*v1.CreateX402ConnectionResponse, error)
+	// Gets a live connection.
+	GetX402Connection(context.Context, *v1.GetX402ConnectionRequest) (*v1.GetX402ConnectionResponse, error)
+	// Lists the live connections, newest first.
+	ListX402Connections(context.Context, *v1.ListX402ConnectionsRequest) (*v1.ListX402ConnectionsResponse, error)
+	// Updates a connection; the facilitator and asset are fixed. A change
+	// of the networks, payout addresses or credentials is checked with the
+	// facilitator as on creation; networks may not move from mainnets back
+	// to testnets (mainnet_not_downgradable). An update racing another one
+	// that changed what the facilitator checked is refused with base
+	// changed_concurrently. A connection made without allowed origins must
+	// be given some on its first update.
+	UpdateX402Connection(context.Context, *v1.UpdateX402ConnectionRequest) (*v1.UpdateX402ConnectionResponse, error)
+	// Deletes a connection; its settlements keep it.
+	DeleteX402Connection(context.Context, *v1.DeleteX402ConnectionRequest) (*v1.DeleteX402ConnectionResponse, error)
 }
 
 // NewX402ServiceClient constructs a client for the tanvo.x402.v1.X402Service service. Multiple
@@ -78,10 +158,38 @@ type X402ServiceHandler interface {
 	// credit_purchase_pending, agent_address_family_unsupported,
 	// plan_currency_not_supported, plan_not_usage_only, charge_not_targeted
 	// and charge_not_invoiceable.
-	// An unknown connection is not found (connection_not_found); a failure
-	// of the facilitator is unavailable (third_party_error). The calls are
-	// not recorded in the API logs.
+	// An unknown connection is not found (connection_not_found), and one
+	// outside the organization's environment is refused with
+	// connection_code environment_not_enabled; a failure of the
+	// facilitator is unavailable (third_party_error). The calls are not
+	// recorded in the API logs.
 	CheckX402Gate(context.Context, *v1.CheckX402GateRequest) (*v1.CheckX402GateResponse, error)
+	// Creates a connection, after checking it with its facilitator: the
+	// credentials are valid, the facilitator supports every network, and
+	// each payout address in use is an account of the credentials' CDP
+	// project. Its networks must be of the organization's environment
+	// (x402_mainnet): mainnets or testnets. A refusal of the facilitator is
+	// an invalid argument: networks unsupported_network; cdp_api_key
+	// invalid_credentials, payment_method_required or
+	// missing_account_read_permission; payout_addresses.<family>
+	// not_in_cdp_project or rejected_by_cdp. A facilitator that cannot
+	// answer is unavailable (third_party_error). The credentials are never
+	// returned, and the API logs mask them.
+	CreateX402Connection(context.Context, *v1.CreateX402ConnectionRequest) (*v1.CreateX402ConnectionResponse, error)
+	// Gets a live connection.
+	GetX402Connection(context.Context, *v1.GetX402ConnectionRequest) (*v1.GetX402ConnectionResponse, error)
+	// Lists the live connections, newest first.
+	ListX402Connections(context.Context, *v1.ListX402ConnectionsRequest) (*v1.ListX402ConnectionsResponse, error)
+	// Updates a connection; the facilitator and asset are fixed. A change
+	// of the networks, payout addresses or credentials is checked with the
+	// facilitator as on creation; networks may not move from mainnets back
+	// to testnets (mainnet_not_downgradable). An update racing another one
+	// that changed what the facilitator checked is refused with base
+	// changed_concurrently. A connection made without allowed origins must
+	// be given some on its first update.
+	UpdateX402Connection(context.Context, *v1.UpdateX402ConnectionRequest) (*v1.UpdateX402ConnectionResponse, error)
+	// Deletes a connection; its settlements keep it.
+	DeleteX402Connection(context.Context, *v1.DeleteX402ConnectionRequest) (*v1.DeleteX402ConnectionResponse, error)
 }
 
 // RegisterX402ServiceHandler registers svc as the tanvo.x402.v1.X402Service implementation on
@@ -90,6 +198,11 @@ func RegisterX402ServiceHandler(server *connect.Server, svc X402ServiceHandler) 
 	adapter := x402ServiceHandler{svc: svc}
 	server.Register(
 		connect.Method{Spec: x402ServiceCheckX402GateSpec(), Handler: adapter.checkX402Gate},
+		connect.Method{Spec: x402ServiceCreateX402ConnectionSpec(), Handler: adapter.createX402Connection},
+		connect.Method{Spec: x402ServiceGetX402ConnectionSpec(), Handler: adapter.getX402Connection},
+		connect.Method{Spec: x402ServiceListX402ConnectionsSpec(), Handler: adapter.listX402Connections},
+		connect.Method{Spec: x402ServiceUpdateX402ConnectionSpec(), Handler: adapter.updateX402Connection},
+		connect.Method{Spec: x402ServiceDeleteX402ConnectionSpec(), Handler: adapter.deleteX402Connection},
 	)
 }
 
@@ -98,6 +211,26 @@ type UnimplementedX402ServiceHandler struct{}
 
 func (UnimplementedX402ServiceHandler) CheckX402Gate(context.Context, *v1.CheckX402GateRequest) (*v1.CheckX402GateResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.x402.v1.X402Service.CheckX402Gate is not implemented")
+}
+
+func (UnimplementedX402ServiceHandler) CreateX402Connection(context.Context, *v1.CreateX402ConnectionRequest) (*v1.CreateX402ConnectionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.x402.v1.X402Service.CreateX402Connection is not implemented")
+}
+
+func (UnimplementedX402ServiceHandler) GetX402Connection(context.Context, *v1.GetX402ConnectionRequest) (*v1.GetX402ConnectionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.x402.v1.X402Service.GetX402Connection is not implemented")
+}
+
+func (UnimplementedX402ServiceHandler) ListX402Connections(context.Context, *v1.ListX402ConnectionsRequest) (*v1.ListX402ConnectionsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.x402.v1.X402Service.ListX402Connections is not implemented")
+}
+
+func (UnimplementedX402ServiceHandler) UpdateX402Connection(context.Context, *v1.UpdateX402ConnectionRequest) (*v1.UpdateX402ConnectionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.x402.v1.X402Service.UpdateX402Connection is not implemented")
+}
+
+func (UnimplementedX402ServiceHandler) DeleteX402Connection(context.Context, *v1.DeleteX402ConnectionRequest) (*v1.DeleteX402ConnectionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.x402.v1.X402Service.DeleteX402Connection is not implemented")
 }
 
 type x402ServiceClient struct {
@@ -112,6 +245,46 @@ func (c *x402ServiceClient) CheckX402Gate(ctx context.Context, req *v1.CheckX402
 	return &res, nil
 }
 
+func (c *x402ServiceClient) CreateX402Connection(ctx context.Context, req *v1.CreateX402ConnectionRequest) (*v1.CreateX402ConnectionResponse, error) {
+	var res v1.CreateX402ConnectionResponse
+	if err := c.client.CallUnary(ctx, x402ServiceCreateX402ConnectionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *x402ServiceClient) GetX402Connection(ctx context.Context, req *v1.GetX402ConnectionRequest) (*v1.GetX402ConnectionResponse, error) {
+	var res v1.GetX402ConnectionResponse
+	if err := c.client.CallUnary(ctx, x402ServiceGetX402ConnectionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *x402ServiceClient) ListX402Connections(ctx context.Context, req *v1.ListX402ConnectionsRequest) (*v1.ListX402ConnectionsResponse, error) {
+	var res v1.ListX402ConnectionsResponse
+	if err := c.client.CallUnary(ctx, x402ServiceListX402ConnectionsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *x402ServiceClient) UpdateX402Connection(ctx context.Context, req *v1.UpdateX402ConnectionRequest) (*v1.UpdateX402ConnectionResponse, error) {
+	var res v1.UpdateX402ConnectionResponse
+	if err := c.client.CallUnary(ctx, x402ServiceUpdateX402ConnectionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *x402ServiceClient) DeleteX402Connection(ctx context.Context, req *v1.DeleteX402ConnectionRequest) (*v1.DeleteX402ConnectionResponse, error) {
+	var res v1.DeleteX402ConnectionResponse
+	if err := c.client.CallUnary(ctx, x402ServiceDeleteX402ConnectionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
 type x402ServiceHandler struct{ svc X402ServiceHandler }
 
 func (h x402ServiceHandler) checkX402Gate(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
@@ -120,6 +293,66 @@ func (h x402ServiceHandler) checkX402Gate(ctx context.Context, _ connect.Spec, s
 		return err
 	}
 	res, err := h.svc.CheckX402Gate(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h x402ServiceHandler) createX402Connection(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateX402ConnectionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateX402Connection(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h x402ServiceHandler) getX402Connection(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetX402ConnectionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetX402Connection(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h x402ServiceHandler) listX402Connections(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListX402ConnectionsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListX402Connections(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h x402ServiceHandler) updateX402Connection(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateX402ConnectionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateX402Connection(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h x402ServiceHandler) deleteX402Connection(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteX402ConnectionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteX402Connection(ctx, &req)
 	if err != nil {
 		return err
 	}

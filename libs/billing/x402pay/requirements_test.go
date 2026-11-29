@@ -80,6 +80,7 @@ func TestPaymentRequirements(t *testing.T) {
 	// source: spec/services/x402/payment_requirements_service_spec.rb:64-81
 	t.Run("with a mainnet connection offering both families", func(t *testing.T) {
 		e := newEnv(t, now)
+		e.mainnet()
 		mainnet := x402.Network("solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp")
 		e.fac.supported = []func() (x402.SupportedResult, error){func() (x402.SupportedResult, error) {
 			return supportedWith(mainnet, feePayer), nil

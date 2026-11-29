@@ -22,6 +22,12 @@ type ConnectionRepository interface {
 	// GetByCode returns the live connection code of org, or
 	// core.ErrNotFound.
 	GetByCode(ctx context.Context, org core.OrganizationID, code string) (*Connection, error)
+	// Lock returns the connection id of org, deleted or not, locked
+	// until the transaction ends, or core.ErrNotFound.
+	Lock(ctx context.Context, org core.OrganizationID, id core.X402ConnectionID) (*Connection, error)
+	// List returns a page of the live connections of org, newest first,
+	// then by id.
+	List(ctx context.Context, org core.OrganizationID, page core.PageRequest) (core.Page[*Connection], error)
 }
 
 // The unique rules of settlements, the rule of a [*ConflictError].

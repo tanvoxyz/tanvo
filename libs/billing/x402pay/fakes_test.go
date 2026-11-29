@@ -16,6 +16,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/billing/billingtest"
 	"github.com/tanvoxyz/tanvo/libs/billing/x402pay"
 	"github.com/tanvoxyz/tanvo/libs/core"
+	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/core/x402"
 )
 
@@ -124,6 +125,8 @@ type facilitator struct {
 	verify    func() (x402.VerifyResult, error)
 	settle    func() (x402.SettleResult, error)
 	supported []func() (x402.SupportedResult, error)
+	accounts  map[x402.Family]func() (x402.AccountLookup, error)
+	lookups   []string
 	calls     []string
 	creds     []x402.Credentials
 	payments  []x402.Object
@@ -182,6 +185,18 @@ func (f *facilitator) Supported(context.Context) (x402.SupportedResult, error) {
 	return f.supported[min(n, len(f.supported)-1)]()
 }
 
+func (f *facilitator) LookupAccount(_ context.Context, family x402.Family, address string) (x402.AccountLookup, error) {
+	f.record("lookup_account", nil)
+	f.mu.Lock()
+	f.lookups = append(f.lookups, string(family)+":"+address)
+	fn := f.accounts[family]
+	f.mu.Unlock()
+	if fn == nil {
+		return x402.AccountLookup{Family: family, Outcome: x402.AccountFound, HTTPStatus: 200}, nil
+	}
+	return fn()
+}
+
 // count returns how many times call was made.
 func (f *facilitator) count(call string) int {
 	f.mu.Lock()
@@ -205,13 +220,36 @@ func settled(hash, network string) x402.SettleResult {
 	}
 }
 
-// supportedWith lists the exact scheme on network with a fee payer.
-func supportedWith(network x402.Network, payer string) x402.SupportedResult {
+// supportedWith lists the exact scheme on network with a fee payer, and
+// on others without.
+func supportedWith(network x402.Network, payer string, others ...x402.Network) x402.SupportedResult {
 	k := x402.Object{
 		"x402Version": json.Number("2"), "scheme": "exact", "network": string(network),
 		"extra": map[string]any{"feePayer": payer},
 	}
-	return x402.SupportedResult{Kinds: []x402.SupportedKind{k}, Response: x402.Object{"kinds": []any{k}}}
+	kinds, raw := []x402.SupportedKind{k}, []any{k}
+	for _, n := range others {
+		o := x402.Object{"x402Version": json.Number("2"), "scheme": "exact", "network": string(n)}
+		kinds, raw = append(kinds, o), append(raw, o)
+	}
+	return x402.SupportedResult{Kinds: kinds, Response: x402.Object{"kinds": raw}}
+}
+
+// quiet runs fn with the facilitator's default answers, then restores
+// its script and forgets the calls fn made.
+func (f *facilitator) quiet(fn func()) {
+	f.mu.Lock()
+	supported, accounts := f.supported, f.accounts
+	f.supported = []func() (x402.SupportedResult, error){func() (x402.SupportedResult, error) {
+		return supportedWith(devnet, feePayer, baseSepolia, x402.NetworkBase, x402.NetworkSolana), nil
+	}}
+	f.accounts = nil
+	f.mu.Unlock()
+	fn()
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.supported, f.accounts = supported, accounts
+	f.calls, f.payments, f.creds, f.lookups = nil, nil, nil, nil
 }
 
 // env is a harness with an x402 service over a scripted facilitator.
@@ -246,13 +284,15 @@ func (e *env) connection(networks []x402.Network, payouts map[x402.Family]string
 	e.t.Helper()
 	in := x402pay.ConnectionInput{
 		Code: "coinbase_cdp_" + core.NewID[core.X402ConnectionID](e.h.IDs).String()[30:], Name: "Coinbase CDP",
-		Networks: networks, PayoutAddresses: payouts,
+		Networks: networks, PayoutAddresses: payouts, AllowedOrigins: []string{"https://api.example.com"},
 		Credentials: x402.Credentials{APIKeyID: "test-key-id", APIKeySecret: "test-key-secret"},
 	}
 	for _, o := range opts {
 		o(&in)
 	}
-	c, err := e.svc.CreateConnection(e.h.Ctx, e.h.OrgID(), in)
+	var c *x402.Connection
+	var err error
+	e.fac.quiet(func() { c, err = e.svc.CreateConnection(e.h.Ctx, e.h.OrgID(), in) })
 	if err != nil {
 		e.t.Fatalf("CreateConnection: %v", err)
 	}
@@ -285,4 +325,18 @@ func wantError(t *testing.T, err error, want string) {
 	if got := errorText(err); got != want {
 		t.Errorf("error: got = %q, want = %q", got, want)
 	}
+}
+
+// mainnet puts the harness organization's x402 connections on the
+// mainnets.
+func (e *env) mainnet() {
+	e.t.Helper()
+	e.h.Do(func(ctx context.Context, r port.Repos) error {
+		o, err := r.Organizations.Get(ctx, e.h.OrgID())
+		if err != nil {
+			return err
+		}
+		o.X402Mainnet = true
+		return r.Organizations.Update(ctx, o)
+	})
 }

@@ -18,7 +18,49 @@ var (
 	// ErrFacilitatorUnavailable is no usable answer: no response, a
 	// server error, a malformed answer, or a payer anomaly.
 	ErrFacilitatorUnavailable = errors.New("x402 facilitator: unavailable")
+	// ErrInvalidKey is a credentials secret that is not a key the
+	// facilitator's request tokens can be signed with; no request is
+	// made.
+	//
+	// source: app/services/x402/cdp/jwt.rb (InvalidKeyError)
+	ErrInvalidKey = errors.New("x402 facilitator: the API key secret is not a key")
 )
+
+// AccountOutcome is the answer of a facilitator account lookup.
+type AccountOutcome string
+
+// AccountOutcome values.
+//
+// source: app/services/x402/cdp/accounts_client.rb
+const (
+	// AccountFound is an account of the credentials' project with the
+	// address.
+	AccountFound AccountOutcome = "found"
+	// AccountNotFound is no such account (HTTP 404 not_found).
+	AccountNotFound AccountOutcome = "not_found"
+	// AccountInvalid is an address the facilitator refuses (HTTP 400
+	// invalid_request).
+	AccountInvalid AccountOutcome = "invalid"
+	// AccountForbidden is credentials that may not read accounts (HTTP
+	// 401 or 403).
+	AccountForbidden AccountOutcome = "forbidden"
+	// AccountRateLimited is the facilitator throttling (HTTP 429).
+	AccountRateLimited AccountOutcome = "rate_limited"
+	// AccountUnavailable is no usable answer.
+	AccountUnavailable AccountOutcome = "unavailable"
+)
+
+// AccountLookup is the answer of [Facilitator.LookupAccount].
+type AccountLookup struct {
+	// Family is the family looked up.
+	Family Family
+	// Outcome is the answer.
+	Outcome AccountOutcome
+	// HTTPStatus is the status answered, 0 when there was no answer.
+	HTTPStatus int
+	// ErrorType and CorrelationID are what a refusal carried.
+	ErrorType, CorrelationID string
+}
 
 // FacilitatorError is a facilitator call that failed; it is its Kind.
 //
@@ -158,6 +200,10 @@ type Facilitator interface {
 	Settle(ctx context.Context, payment, requirements Object) (SettleResult, error)
 	// Supported lists the supported payment kinds.
 	Supported(ctx context.Context) (SupportedResult, error)
+	// LookupAccount looks up the account with address of family in the
+	// credentials' project; the outcome carries every answer, and an
+	// error is only a secret that is not a key ([ErrInvalidKey]).
+	LookupAccount(ctx context.Context, family Family, address string) (AccountLookup, error)
 }
 
 // Facilitators opens the facilitator of a connection with its opened

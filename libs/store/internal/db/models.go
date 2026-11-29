@@ -1800,6 +1800,7 @@ type Organization struct {
 	AddressCountry         string
 	AuthenticationMethods  []string
 	FromEmailEnabled       bool
+	X402Mainnet            bool
 	AuditLogsRetentionDays int32
 	MaxWalletsPerCustomer  int32
 	DocumentNumberPrefix   string
@@ -2554,6 +2555,7 @@ type X402Connection struct {
 	Networks            []string
 	PayoutAddresses     json.RawMessage
 	AutoCreateCustomers bool
+	AllowedOrigins      []string
 	Secrets             []byte
 	DeletedAt           *time.Time
 	CreatedAt           time.Time

@@ -163,11 +163,11 @@ const createOrganization = `-- name: CreateOrganization :execrows
 INSERT INTO organizations (
   id, name, slug, email, logo,
   address_line1, address_line2, address_city, address_state, address_zipcode, address_country,
-  authentication_methods, from_email_enabled, audit_logs_retention_days, max_wallets_per_customer, document_number_prefix, created_at, updated_at
+  authentication_methods, from_email_enabled, x402_mainnet, audit_logs_retention_days, max_wallets_per_customer, document_number_prefix, created_at, updated_at
 ) VALUES (
   $1, $2, $3, $4, $5,
   $6, $7, $8, $9, $10, $11,
-  $12, $13, $14, $15, $16, $17, $18
+  $12, $13, $14, $15, $16, $17, $18, $19
 )
 ON CONFLICT DO NOTHING
 `
@@ -186,6 +186,7 @@ type CreateOrganizationParams struct {
 	AddressCountry         string
 	AuthenticationMethods  []string
 	FromEmailEnabled       bool
+	X402Mainnet            bool
 	AuditLogsRetentionDays int32
 	MaxWalletsPerCustomer  int32
 	DocumentNumberPrefix   string
@@ -209,6 +210,7 @@ func (q *Queries) CreateOrganization(ctx context.Context, arg CreateOrganization
 		arg.AddressCountry,
 		arg.AuthenticationMethods,
 		arg.FromEmailEnabled,
+		arg.X402Mainnet,
 		arg.AuditLogsRetentionDays,
 		arg.MaxWalletsPerCustomer,
 		arg.DocumentNumberPrefix,
@@ -568,7 +570,7 @@ func (q *Queries) GetInvoiceCustomSectionByCode(ctx context.Context, arg GetInvo
 }
 
 const getOrganization = `-- name: GetOrganization :one
-SELECT id, name, slug, email, logo, address_line1, address_line2, address_city, address_state, address_zipcode, address_country, authentication_methods, from_email_enabled, audit_logs_retention_days, max_wallets_per_customer, document_number_prefix, created_at, updated_at FROM organizations WHERE id = $1
+SELECT id, name, slug, email, logo, address_line1, address_line2, address_city, address_state, address_zipcode, address_country, authentication_methods, from_email_enabled, x402_mainnet, audit_logs_retention_days, max_wallets_per_customer, document_number_prefix, created_at, updated_at FROM organizations WHERE id = $1
 `
 
 func (q *Queries) GetOrganization(ctx context.Context, id uuid.UUID) (Organization, error) {
@@ -588,6 +590,7 @@ func (q *Queries) GetOrganization(ctx context.Context, id uuid.UUID) (Organizati
 		&i.AddressCountry,
 		&i.AuthenticationMethods,
 		&i.FromEmailEnabled,
+		&i.X402Mainnet,
 		&i.AuditLogsRetentionDays,
 		&i.MaxWalletsPerCustomer,
 		&i.DocumentNumberPrefix,
@@ -598,7 +601,7 @@ func (q *Queries) GetOrganization(ctx context.Context, id uuid.UUID) (Organizati
 }
 
 const getOrganizationBySlug = `-- name: GetOrganizationBySlug :one
-SELECT id, name, slug, email, logo, address_line1, address_line2, address_city, address_state, address_zipcode, address_country, authentication_methods, from_email_enabled, audit_logs_retention_days, max_wallets_per_customer, document_number_prefix, created_at, updated_at FROM organizations WHERE slug = $1
+SELECT id, name, slug, email, logo, address_line1, address_line2, address_city, address_state, address_zipcode, address_country, authentication_methods, from_email_enabled, x402_mainnet, audit_logs_retention_days, max_wallets_per_customer, document_number_prefix, created_at, updated_at FROM organizations WHERE slug = $1
 `
 
 func (q *Queries) GetOrganizationBySlug(ctx context.Context, slug string) (Organization, error) {
@@ -618,6 +621,7 @@ func (q *Queries) GetOrganizationBySlug(ctx context.Context, slug string) (Organ
 		&i.AddressCountry,
 		&i.AuthenticationMethods,
 		&i.FromEmailEnabled,
+		&i.X402Mainnet,
 		&i.AuditLogsRetentionDays,
 		&i.MaxWalletsPerCustomer,
 		&i.DocumentNumberPrefix,
@@ -1052,9 +1056,10 @@ UPDATE organizations SET
   address_line1 = $6, address_line2 = $7, address_city = $8,
   address_state = $9, address_zipcode = $10, address_country = $11,
   authentication_methods = $12, from_email_enabled = $13,
-  audit_logs_retention_days = $14,
-  max_wallets_per_customer = $15, document_number_prefix = $16,
-  created_at = $17, updated_at = $18
+  x402_mainnet = $14,
+  audit_logs_retention_days = $15,
+  max_wallets_per_customer = $16, document_number_prefix = $17,
+  created_at = $18, updated_at = $19
 WHERE id = $1
 `
 
@@ -1072,6 +1077,7 @@ type UpdateOrganizationParams struct {
 	AddressCountry         string
 	AuthenticationMethods  []string
 	FromEmailEnabled       bool
+	X402Mainnet            bool
 	AuditLogsRetentionDays int32
 	MaxWalletsPerCustomer  int32
 	DocumentNumberPrefix   string
@@ -1094,6 +1100,7 @@ func (q *Queries) UpdateOrganization(ctx context.Context, arg UpdateOrganization
 		arg.AddressCountry,
 		arg.AuthenticationMethods,
 		arg.FromEmailEnabled,
+		arg.X402Mainnet,
 		arg.AuditLogsRetentionDays,
 		arg.MaxWalletsPerCustomer,
 		arg.DocumentNumberPrefix,

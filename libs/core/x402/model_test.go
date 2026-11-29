@@ -3,6 +3,7 @@ package x402_test
 import (
 	"math/big"
 	"slices"
+	"strconv"
 	"testing"
 	"time"
 
@@ -26,6 +27,7 @@ func connection(networks []x402.Network, payouts map[x402.Family]string) *x402.C
 	return &x402.Connection{
 		OrganizationID: testOrg, Code: "coinbase_cdp_1", Name: "Coinbase CDP", Facilitator: x402.FacilitatorCoinbaseCDP,
 		Asset: x402.AssetUSDC, Networks: networks, PayoutAddresses: payouts, AutoCreateCustomers: true, Secrets: []byte("sealed"),
+		AllowedOrigins: []string{"https://api.example.com"},
 	}
 }
 
@@ -43,41 +45,56 @@ func TestConnectionValidate(t *testing.T) {
 	t.Parallel()
 	evm := []x402.Network{"eip155:84532"}
 	evmOnly := map[x402.Family]string{x402.FamilyEVM: evmPayout}
+	both := map[x402.Family]string{x402.FamilyEVM: evmPayout, x402.FamilySVM: svmPayout}
+	mainnets := []x402.Network{"eip155:8453", "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"}
+	evmField, svmField := x402.PayoutField(x402.FamilyEVM), x402.PayoutField(x402.FamilySVM)
 	for _, c := range []struct {
 		name     string
 		networks []x402.Network
 		payouts  map[x402.Family]string
+		mainnet  bool
+		stored   []x402.Network
 		field    string
 		want     []string
 	}{
-		// source: spec/models/x402/connection_spec.rb:72-76
-		{"unsupported network", []x402.Network{"eip155:1"}, evmOnly, "networks", []string{core.CodeInvalid}},
-		// source: spec/models/x402/connection_spec.rb:78-82
-		{"mixed environments", []x402.Network{"eip155:8453", "eip155:84532"}, evmOnly, "networks", []string{x402.CodeMixedEnvironments}},
-		// source: spec/models/x402/connection_spec.rb:84-89
-		{"mainnets of both families", []x402.Network{"eip155:8453", "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"}, map[x402.Family]string{x402.FamilyEVM: evmPayout, x402.FamilySVM: svmPayout}, "", nil},
-		// source: spec/models/x402/connection_spec.rb:91-95
-		{"no networks", nil, evmOnly, "networks", []string{core.CodeRequired}},
-		// source: spec/models/x402/connection_spec.rb:101-105
-		{"svm network without svm payout", []x402.Network{"eip155:84532", "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"}, evmOnly, "payout_addresses", []string{x402.CodeMissingSVMPayoutAddress}},
-		// source: spec/models/x402/connection_spec.rb:107-111
-		{"evm network without evm payout", evm, map[x402.Family]string{x402.FamilySVM: svmPayout}, "payout_addresses", []string{x402.CodeMissingEVMPayoutAddress}},
-		// source: spec/models/x402/connection_spec.rb:113-117
-		{"wrong checksum", evm, map[x402.Family]string{x402.FamilyEVM: "0x5AAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"}, "payout_addresses", []string{x402.CodeInvalidChecksum}},
-		// source: spec/models/x402/connection_spec.rb:134-138
-		{"truncated", evm, map[x402.Family]string{x402.FamilyEVM: "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeA"}, "payout_addresses", []string{core.CodeInvalidFormat}},
-		// source: spec/models/x402/connection_spec.rb:140-145
-		{"signature as svm address", []x402.Network{"solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"}, map[x402.Family]string{x402.FamilySVM: x402.Base58Encode(sig(1))}, "payout_addresses", []string{core.CodeInvalidFormat}},
-		// source: spec/models/x402/connection_spec.rb:147-151
-		{"unknown family", evm, map[x402.Family]string{x402.FamilyEVM: evmPayout, "sui": evmPayout}, "payout_addresses", []string{core.CodeInvalid}},
-		// source: spec/models/x402/connection_spec.rb:153-163
-		{"no payouts", evm, nil, "payout_addresses", []string{core.CodeInvalid}},
-		// source: spec/models/x402/connection_spec.rb:174-178
-		{"payout of an unused family", evm, map[x402.Family]string{x402.FamilyEVM: evmPayout, x402.FamilySVM: svmPayout}, "", nil},
+		// source: spec/models/x402/connection_spec.rb:73-77
+		{"unsupported network", []x402.Network{"eip155:1"}, evmOnly, false, nil, "networks", []string{core.CodeInvalid}},
+		// source: spec/models/x402/connection_spec.rb:79-83
+		{"mixed environments", []x402.Network{"eip155:8453", "eip155:84532"}, evmOnly, false, nil, "networks", []string{x402.CodeMixedEnvironments}},
+		// source: spec/models/x402/connection_spec.rb:85-91
+		{"mainnets on testnet", mainnets, both, false, nil, "networks", []string{x402.CodeEnvironmentNotEnabled}},
+		// source: spec/models/x402/connection_spec.rb:92-97
+		{"mainnets on mainnet", mainnets, both, true, nil, "", nil},
+		// source: spec/models/x402/connection_spec.rb:99-103
+		{"testnet on mainnet", evm, evmOnly, true, nil, "networks", []string{x402.CodeEnvironmentNotEnabled}},
+		// source: spec/models/x402/connection_spec.rb:105-111
+		{"stored mainnet to testnet", evm, evmOnly, false, []x402.Network{"eip155:8453"}, "networks", []string{x402.CodeMainnetNotDowngradable}},
+		// source: spec/models/x402/connection_spec.rb:112-116
+		{"stored mainnet to testnet on mainnet", evm, evmOnly, true, []x402.Network{"eip155:8453"}, "networks", []string{x402.CodeEnvironmentNotEnabled}},
+		// source: spec/models/x402/connection_spec.rb:119-127
+		{"stored testnet to mainnet", []x402.Network{"eip155:8453"}, evmOnly, true, evm, "", nil},
+		// source: spec/models/x402/connection_spec.rb:129-133
+		{"no networks", nil, evmOnly, false, nil, "networks", []string{core.CodeRequired}},
+		// source: spec/models/x402/connection_spec.rb:140-144
+		{"svm network without svm payout", []x402.Network{"eip155:84532", "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"}, evmOnly, false, nil, svmField, []string{core.CodeRequired}},
+		// source: spec/models/x402/connection_spec.rb:146-150
+		{"evm network without evm payout", evm, map[x402.Family]string{x402.FamilySVM: svmPayout}, false, nil, evmField, []string{core.CodeRequired}},
+		// source: spec/models/x402/connection_spec.rb:152-156
+		{"wrong checksum", evm, map[x402.Family]string{x402.FamilyEVM: "0x5AAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"}, false, nil, evmField, []string{x402.CodeInvalidChecksum}},
+		// source: spec/models/x402/connection_spec.rb:173-177
+		{"truncated", evm, map[x402.Family]string{x402.FamilyEVM: "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeA"}, false, nil, evmField, []string{core.CodeInvalidFormat}},
+		// source: spec/models/x402/connection_spec.rb:179-184
+		{"signature as svm address", []x402.Network{"solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"}, map[x402.Family]string{x402.FamilySVM: x402.Base58Encode(sig(1))}, false, nil, svmField, []string{core.CodeInvalidFormat}},
+		// source: spec/models/x402/connection_spec.rb:192-197
+		{"unknown family", evm, map[x402.Family]string{x402.FamilyEVM: evmPayout, "sui": evmPayout}, false, nil, "payout_addresses", []string{core.CodeInvalid}},
+		// source: spec/models/x402/connection_spec.rb:205-209
+		{"no payouts", evm, nil, false, nil, "payout_addresses", []string{core.CodeInvalid}},
+		// source: spec/models/x402/connection_spec.rb:220-226
+		{"payout of an unused family", evm, both, false, nil, "", nil},
 	} {
 		conn := connection(c.networks, c.payouts)
 		conn.Normalize()
-		err := conn.Validate()
+		err := conn.Validate(x402.EnvironmentOf(c.mainnet), c.stored)
 		if c.field == "" {
 			if err != nil {
 				t.Errorf("%s: got = %v, want = valid", c.name, err)
@@ -90,20 +107,75 @@ func TestConnectionValidate(t *testing.T) {
 	}
 }
 
+func TestConnectionValidateOrigins(t *testing.T) {
+	t.Parallel()
+	many := func(n int) []string {
+		out := make([]string, n)
+		for i := range out {
+			out[i] = "https://a" + strconv.Itoa(i) + ".example.com"
+		}
+		return out
+	}
+	for _, c := range []struct {
+		name    string
+		origins []string
+		want    []string
+	}{
+		// source: spec/models/x402/connection_spec.rb:243-253
+		{"empty", []string{}, []string{core.CodeRequired}},
+		{"nil", nil, []string{core.CodeRequired}},
+		// source: spec/models/x402/connection_spec.rb:255-276
+		{"duplicate after normalization", []string{"HTTPS://API.example.com:443/", "https://api.example.com"}, nil},
+		{"non-default port", []string{"https://api.example.com:8443"}, nil},
+		{"loopback over http", []string{"http://localhost:3000", "http://127.0.0.1:3000", "http://[::1]:3000"}, nil},
+		// source: spec/models/x402/connection_spec.rb:279-319
+		{"http on a public host", []string{"http://api.example.com"}, []string{core.CodeInvalidFormat}},
+		{"path", []string{"https://api.example.com/v1"}, []string{core.CodeInvalidFormat}},
+		{"credentials", []string{"https://user@api.example.com"}, []string{core.CodeInvalidFormat}},
+		{"another scheme", []string{"ftp://api.example.com"}, []string{core.CodeInvalidFormat}},
+		{"no scheme", []string{"api.example.com"}, []string{core.CodeInvalidFormat}},
+		{"several invalid", []string{"api.example.com", "ftp://api.example.com"}, []string{core.CodeInvalidFormat}},
+		// source: spec/models/x402/connection_spec.rb:320-332
+		{"more than ten", many(11), []string{core.CodeTooLong}},
+		{"eleven deduplicated to ten", append(many(10), "HTTPS://A0.example.com"), nil},
+	} {
+		conn := connection([]x402.Network{"eip155:84532"}, map[x402.Family]string{x402.FamilyEVM: evmPayout})
+		conn.AllowedOrigins = c.origins
+		conn.Normalize()
+		got := fieldCodes(conn.Validate(x402.EnvironmentTestnet, nil), "allowed_origins")
+		if !slices.Equal(got, c.want) {
+			t.Errorf("%s: got = %v, want = %v", c.name, got, c.want)
+		}
+	}
+}
+
+func TestConnectionEnvironment(t *testing.T) {
+	t.Parallel()
+	t.Log("source: app/models/x402/connection.rb:44-50")
+	c := connection([]x402.Network{"eip155:8453"}, nil)
+	if !c.Mainnet() || !c.EnvironmentEnabled(x402.EnvironmentMainnet) || c.EnvironmentEnabled(x402.EnvironmentTestnet) {
+		t.Errorf("mainnet connection: got = %v %v, want = mainnet only", c.Mainnet(), c.EnvironmentEnabled(x402.EnvironmentMainnet))
+	}
+	c.Networks = []x402.Network{"eip155:84532", "eip155:1"}
+	if c.Mainnet() || !c.EnvironmentEnabled(x402.EnvironmentTestnet) {
+		t.Errorf("testnet connection: got = mainnet %v, want = testnet", c.Mainnet())
+	}
+}
+
 func TestConnectionNormalize(t *testing.T) {
 	t.Parallel()
-	// source: spec/models/x402/connection_spec.rb:119-132, 165-172
+	// source: spec/models/x402/connection_spec.rb:158-171, 211-218
 	for _, a := range []string{"0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed", "0x5AAEB6053F3E94C9B9A09F33669435E7EF1BEAED"} {
 		c := connection([]x402.Network{"eip155:84532"}, map[x402.Family]string{x402.FamilyEVM: a})
 		c.Normalize()
-		if err := c.Validate(); err != nil || c.PayoutAddresses[x402.FamilyEVM] != evmPayout {
+		if err := c.Validate(x402.EnvironmentTestnet, nil); err != nil || c.PayoutAddresses[x402.FamilyEVM] != evmPayout {
 			t.Errorf("%s: got = %s, %v, want = %s", a, c.PayoutAddresses[x402.FamilyEVM], err, evmPayout)
 		}
 	}
-	// source: spec/models/x402/connection_spec.rb:40-46
+	// source: spec/models/x402/connection_spec.rb:37-44
 	c := connection([]x402.Network{"eip155:84532"}, map[x402.Family]string{x402.FamilyEVM: evmPayout})
 	c.Code, c.Name, c.Secrets = "", "", nil
-	err := c.Validate()
+	err := c.Validate(x402.EnvironmentTestnet, nil)
 	for _, f := range []string{"code", "name", "secrets"} {
 		if got := fieldCodes(err, f); !slices.Equal(got, []string{core.CodeRequired}) {
 			t.Errorf("%s: got = %v, want = [%s]", f, got, core.CodeRequired)

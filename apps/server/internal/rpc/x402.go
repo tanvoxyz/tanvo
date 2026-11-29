@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
+	"slices"
 
 	"connectrpc.com/connect/v2"
 	"connectrpc.com/connect/v2/connectproto"
@@ -11,6 +13,7 @@ import (
 	"google.golang.org/protobuf/types/known/structpb"
 
 	"github.com/tanvoxyz/tanvo/libs/billing/x402pay"
+	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/x402"
 	x402v1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/x402/v1"
 	"github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/x402/v1/x402v1connect"
@@ -21,7 +24,7 @@ import (
 const ReasonThirdPartyError = "third_party_error"
 
 // X402 serves tanvo.x402.v1.X402Service over the x402 payment service
-// (lago Api::V1::X402::GateChecksController).
+// (lago Api::V1::X402::GateChecksController and ConnectionsController).
 type X402 struct {
 	x402v1connect.UnimplementedX402ServiceHandler
 
@@ -97,4 +100,233 @@ func x402Error(ctx context.Context, err error) error {
 		e = e.WithDetail(d)
 	}
 	return e
+}
+
+// x402ConnectionUpdateFields are the update_mask paths of
+// UpdateX402Connection.
+var x402ConnectionUpdateFields = []string{
+	"code", "name", "networks", "payout_addresses", "auto_create_customers", "allowed_origins",
+	"cdp_api_key_id", "cdp_api_key_secret",
+}
+
+// CreateX402Connection implements X402Service.CreateX402Connection.
+//
+// source: app/controllers/api/v1/x402/connections_controller.rb (create)
+func (s *X402) CreateX402Connection(ctx context.Context, req *x402v1.CreateX402ConnectionRequest) (*x402v1.CreateX402ConnectionResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	b := req.GetX402Connection()
+	in := x402pay.ConnectionInput{
+		Code: b.GetCode(), Name: b.GetName(),
+		Facilitator: x402FacilitatorKind(b.GetFacilitator()), Asset: x402AssetCode(b.GetAsset()),
+		Networks: x402Networks(b.GetNetworks()), PayoutAddresses: x402Payouts(b.GetPayoutAddresses()),
+		AllowedOrigins: slices.Clone(b.GetAllowedOrigins()),
+		Credentials:    x402.Credentials{APIKeyID: b.GetCdpApiKeyId(), APIKeySecret: b.GetCdpApiKeySecret()},
+	}
+	if b.HasAutoCreateCustomers() {
+		in.AutoCreateCustomers = new(b.GetAutoCreateCustomers())
+	}
+	c, err := s.svc.CreateConnection(ctx, p.OrganizationID, in)
+	if err != nil {
+		return nil, x402ConnectionError(ctx, err)
+	}
+	return x402v1.CreateX402ConnectionResponse_builder{X402Connection: x402ConnectionProto(c)}.Build(), nil
+}
+
+// GetX402Connection implements X402Service.GetX402Connection.
+//
+// source: app/controllers/api/v1/x402/connections_controller.rb (show)
+func (s *X402) GetX402Connection(ctx context.Context, req *x402v1.GetX402ConnectionRequest) (*x402v1.GetX402ConnectionResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	c, err := s.lookup(p.OrganizationID).Find(ctx, "x402_connection_id", req.GetX402ConnectionId())
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	return x402v1.GetX402ConnectionResponse_builder{X402Connection: x402ConnectionProto(c)}.Build(), nil
+}
+
+// ListX402Connections implements X402Service.ListX402Connections.
+//
+// source: app/controllers/api/v1/x402/connections_controller.rb (index)
+func (s *X402) ListX402Connections(ctx context.Context, req *x402v1.ListX402ConnectionsRequest) (*x402v1.ListX402ConnectionsResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	page, err := s.svc.ListConnections(ctx, p.OrganizationID, Page(req.GetPageSize(), req.GetPageToken()))
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	return x402v1.ListX402ConnectionsResponse_builder{
+		X402Connections: Items(page, x402ConnectionProto),
+		NextPageToken:   new(page.NextToken),
+	}.Build(), nil
+}
+
+// UpdateX402Connection implements X402Service.UpdateX402Connection.
+// x402_connection.id is an ID or code:<code>. The fields updated are the
+// update_mask paths or, without one, the fields set.
+//
+// source: app/controllers/api/v1/x402/connections_controller.rb (update)
+func (s *X402) UpdateX402Connection(ctx context.Context, req *x402v1.UpdateX402ConnectionRequest) (*x402v1.UpdateX402ConnectionResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	b := req.GetX402Connection()
+	paths, err := UpdatePaths(req.GetUpdateMask(), x402ConnectionUpdateFields, func(path string) bool {
+		switch path {
+		case "code":
+			return b.HasCode()
+		case "name":
+			return b.HasName()
+		case "networks":
+			return len(b.GetNetworks()) > 0
+		case "payout_addresses":
+			return len(b.GetPayoutAddresses()) > 0
+		case "auto_create_customers":
+			return b.HasAutoCreateCustomers()
+		case "allowed_origins":
+			return len(b.GetAllowedOrigins()) > 0
+		case "cdp_api_key_id":
+			return b.HasCdpApiKeyId()
+		case "cdp_api_key_secret":
+			return b.HasCdpApiKeySecret()
+		}
+		return false
+	})
+	if err != nil {
+		return nil, err
+	}
+	cur, err := s.lookup(p.OrganizationID).Find(ctx, "x402_connection.id", b.GetId())
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	var u x402pay.ConnectionUpdate
+	for _, path := range paths {
+		switch path {
+		case "code":
+			u.Code = core.Some(b.GetCode())
+		case "name":
+			u.Name = core.Some(b.GetName())
+		case "networks":
+			u.Networks = core.Some(x402Networks(b.GetNetworks()))
+		case "payout_addresses":
+			u.PayoutAddresses = core.Some(x402Payouts(b.GetPayoutAddresses()))
+		case "auto_create_customers":
+			u.AutoCreateCustomers = core.Some(b.GetAutoCreateCustomers())
+		case "allowed_origins":
+			u.AllowedOrigins = core.Some(slices.Clone(b.GetAllowedOrigins()))
+		case "cdp_api_key_id":
+			u.APIKeyID = core.Some(b.GetCdpApiKeyId())
+		case "cdp_api_key_secret":
+			u.APIKeySecret = core.Some(b.GetCdpApiKeySecret())
+		}
+	}
+	c, err := s.svc.UpdateConnection(ctx, p.OrganizationID, cur.Code, u)
+	if err != nil {
+		return nil, x402ConnectionError(ctx, err)
+	}
+	return x402v1.UpdateX402ConnectionResponse_builder{X402Connection: x402ConnectionProto(c)}.Build(), nil
+}
+
+// DeleteX402Connection implements X402Service.DeleteX402Connection.
+//
+// source: app/controllers/api/v1/x402/connections_controller.rb (destroy)
+func (s *X402) DeleteX402Connection(ctx context.Context, req *x402v1.DeleteX402ConnectionRequest) (*x402v1.DeleteX402ConnectionResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	cur, err := s.lookup(p.OrganizationID).Find(ctx, "x402_connection_id", req.GetX402ConnectionId())
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	c, err := s.svc.DeleteConnection(ctx, p.OrganizationID, cur.Code)
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	return x402v1.DeleteX402ConnectionResponse_builder{X402Connection: x402ConnectionProto(c)}.Build(), nil
+}
+
+func (s *X402) lookup(org core.OrganizationID) Lookup[core.X402ConnectionID, *x402.Connection] {
+	return Lookup[core.X402ConnectionID, *x402.Connection]{
+		ByID: func(ctx context.Context, id core.X402ConnectionID) (*x402.Connection, error) {
+			return s.svc.GetConnectionByID(ctx, org, id)
+		},
+		ByCode: func(ctx context.Context, code string) (*x402.Connection, error) {
+			return s.svc.GetConnection(ctx, org, code)
+		},
+	}
+}
+
+// x402ConnectionError maps the connection service errors, whose field
+// paths are the connection's, onto the request's x402_connection
+// message; facilitator failures are [x402Error].
+func x402ConnectionError(ctx context.Context, err error) error {
+	if v, ok := validationViolations("x402_connection.", err); ok {
+		return withReason(InvalidArgument("invalid x402 connection", v), ReasonValidationErrors)
+	}
+	return x402Error(ctx, err)
+}
+
+func x402FacilitatorKind(f x402v1.X402Facilitator) x402.FacilitatorKind {
+	if f == x402v1.X402Facilitator_X402_FACILITATOR_COINBASE_CDP {
+		return x402.FacilitatorCoinbaseCDP
+	}
+	return ""
+}
+
+func x402AssetCode(a x402v1.X402Asset) x402.AssetCode {
+	if a == x402v1.X402Asset_X402_ASSET_USDC {
+		return x402.AssetUSDC
+	}
+	return ""
+}
+
+func x402Networks(ns []string) []x402.Network {
+	out := make([]x402.Network, len(ns))
+	for i, n := range ns {
+		out[i] = x402.Network(n)
+	}
+	return out
+}
+
+func x402Payouts(m map[string]string) map[x402.Family]string {
+	out := make(map[x402.Family]string, len(m))
+	for k, v := range m {
+		out[x402.Family(k)] = v
+	}
+	return out
+}
+
+func x402ConnectionProto(c *x402.Connection) *x402v1.X402Connection {
+	networks := make([]string, len(c.Networks))
+	for i, n := range c.Networks {
+		networks[i] = string(n)
+	}
+	payouts := make(map[string]string, len(c.PayoutAddresses))
+	for k, v := range maps.All(c.PayoutAddresses) {
+		payouts[string(k)] = v
+	}
+	facilitator := x402v1.X402Facilitator_X402_FACILITATOR_UNSPECIFIED
+	if c.Facilitator == x402.FacilitatorCoinbaseCDP {
+		facilitator = x402v1.X402Facilitator_X402_FACILITATOR_COINBASE_CDP
+	}
+	asset := x402v1.X402Asset_X402_ASSET_UNSPECIFIED
+	if c.Asset == x402.AssetUSDC {
+		asset = x402v1.X402Asset_X402_ASSET_USDC
+	}
+	return x402v1.X402Connection_builder{
+		Id: new(c.ID.String()), OrganizationId: new(c.OrganizationID.String()),
+		Code: new(c.Code), Name: new(c.Name), Facilitator: &facilitator, Asset: &asset,
+		Networks: networks, PayoutAddresses: payouts, AutoCreateCustomers: new(c.AutoCreateCustomers),
+		AllowedOrigins: slices.Clone(c.AllowedOrigins),
+		CreatedAt:      Timestamp(c.CreatedAt), UpdatedAt: Timestamp(c.UpdatedAt),
+	}.Build()
 }

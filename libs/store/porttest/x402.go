@@ -28,6 +28,7 @@ func x402FixtureConnection(e *env, org core.OrganizationID, code string) *x402.C
 		Facilitator: x402.FacilitatorCoinbaseCDP, Asset: x402.AssetUSDC,
 		Networks:            []x402.Network{x402.NetworkBaseSepolia, x402.NetworkSolanaDevnet},
 		PayoutAddresses:     map[x402.Family]string{x402.FamilyEVM: x402Payout, x402.FamilySVM: "2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4"},
+		AllowedOrigins:      []string{"https://api.example.com"},
 		AutoCreateCustomers: true, Secrets: []byte("sealed"), CreatedAt: now, UpdatedAt: now,
 	}
 }
@@ -128,6 +129,41 @@ func testX402(t *testing.T, h Harness) {
 			noErr(t, "Get() discarded", err)
 			equal(t, "Get() discarded", got, conn, x402Cmp)
 			noErr(t, "Create() with a freed code", r.X402Connections.Create(ctx, dup))
+
+			locked, err := r.X402Connections.Lock(ctx, org, dup.ID)
+			noErr(t, "Lock()", err)
+			equal(t, "Lock()", locked, dup, x402Cmp)
+			_, err = r.X402Connections.Lock(ctx, b.OrganizationID, dup.ID)
+			wantErr(t, "Lock() from another organization", err, core.ErrNotFound)
+			return nil
+		})
+	})
+
+	t.Run("connection listing", func(t *testing.T) {
+		t.Parallel()
+		t.Log("source: spec/requests/api/v1/x402/connections_controller_spec.rb:262-282")
+		e := newEnv(t, h)
+		a, b := e.twoOrgs()
+		org := a.OrganizationID
+		older, newer, gone := x402FixtureConnection(e, org, "older"), x402FixtureConnection(e, org, "newer"), x402FixtureConnection(e, org, "gone")
+		newer.CreatedAt, newer.AllowedOrigins = at(time.Hour), []string{}
+		gone.CreatedAt, gone.DeletedAt = at(2*time.Hour), ptr(at(3*time.Hour))
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			for _, c := range []*x402.Connection{older, newer, gone, x402FixtureConnection(e, b.OrganizationID, "theirs")} {
+				noErr(t, "Create()", r.X402Connections.Create(ctx, c))
+			}
+			first, err := r.X402Connections.List(ctx, org, core.PageRequest{Size: 1})
+			noErr(t, "List()", err)
+			equal(t, "List() first page", first.Items, []*x402.Connection{newer}, x402Cmp)
+			if first.NextToken == "" {
+				t.Fatalf("List() first page: got no next token, want one")
+			}
+			second, err := r.X402Connections.List(ctx, org, core.PageRequest{Size: 1, Token: first.NextToken})
+			noErr(t, "List() second page", err)
+			equal(t, "List() second page", second.Items, []*x402.Connection{older}, x402Cmp)
+			if second.NextToken != "" {
+				t.Errorf("List() second page: got next token = %q, want none", second.NextToken)
+			}
 			return nil
 		})
 	})

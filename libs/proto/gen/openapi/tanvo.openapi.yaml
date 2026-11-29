@@ -16351,9 +16351,11 @@ paths:
          credit_purchase_pending, agent_address_family_unsupported,
          plan_currency_not_supported, plan_not_usage_only, charge_not_targeted
          and charge_not_invoiceable.
-         An unknown connection is not found (connection_not_found); a failure
-         of the facilitator is unavailable (third_party_error). The calls are
-         not recorded in the API logs.
+         An unknown connection is not found (connection_not_found), and one
+         outside the organization's environment is refused with
+         connection_code environment_not_enabled; a failure of the
+         facilitator is unavailable (third_party_error). The calls are not
+         recorded in the API logs.
       operationId: tanvo.x402.v1.X402Service.CheckX402Gate
       requestBody:
         content:
@@ -16368,6 +16370,166 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.x402.v1.CheckX402GateResponse'
+  /v1/x402_connections:
+    get:
+      tags:
+        - X402Service
+      summary: ListX402Connections
+      description: Lists the live connections, newest first.
+      operationId: tanvo.x402.v1.X402Service.ListX402Connections
+      parameters:
+        - name: page_size
+          in: query
+          description: The maximum number of results; 20 by default, at most 1000.
+          schema:
+            type: integer
+            title: page_size
+            maximum: 1000
+            minimum: 0
+            format: int32
+        - name: page_token
+          in: query
+          description: The next_page_token of the previous page.
+          schema:
+            type: string
+            title: page_token
+            maxLength: 1024
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.x402.v1.ListX402ConnectionsResponse'
+    post:
+      tags:
+        - X402Service
+      summary: CreateX402Connection
+      description: |-
+        Creates a connection, after checking it with its facilitator: the
+         credentials are valid, the facilitator supports every network, and
+         each payout address in use is an account of the credentials' CDP
+         project. Its networks must be of the organization's environment
+         (x402_mainnet): mainnets or testnets. A refusal of the facilitator is
+         an invalid argument: networks unsupported_network; cdp_api_key
+         invalid_credentials, payment_method_required or
+         missing_account_read_permission; payout_addresses.<family>
+         not_in_cdp_project or rejected_by_cdp. A facilitator that cannot
+         answer is unavailable (third_party_error). The credentials are never
+         returned, and the API logs mask them.
+      operationId: tanvo.x402.v1.X402Service.CreateX402Connection
+      requestBody:
+        description: The connection.
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/tanvo.x402.v1.X402Connection'
+              title: x402_connection
+              description: The connection.
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.x402.v1.CreateX402ConnectionResponse'
+  /v1/x402_connections/{x402_connection.id}:
+    patch:
+      tags:
+        - X402Service
+      summary: UpdateX402Connection
+      description: |-
+        Updates a connection; the facilitator and asset are fixed. A change
+         of the networks, payout addresses or credentials is checked with the
+         facilitator as on creation; networks may not move from mainnets back
+         to testnets (mainnet_not_downgradable). An update racing another one
+         that changed what the facilitator checked is refused with base
+         changed_concurrently. A connection made without allowed origins must
+         be given some on its first update.
+      operationId: tanvo.x402.v1.X402Service.UpdateX402Connection
+      parameters:
+        - name: x402_connection.id
+          in: path
+          description: (IDENTIFIER) The connection's ID; on update, an ID or `code:<code>`.
+          required: true
+          schema:
+            type: string
+            title: id
+        - name: update_mask
+          in: query
+          description: The fields to update; empty updates every field that is set.
+          schema:
+            type: string
+      requestBody:
+        description: |-
+          The new values; x402_connection.id (an ID or `code:<code>`) selects
+           the connection. The networks, payout addresses and allowed origins
+           are replaced as wholes.
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/tanvo.x402.v1.X402Connection'
+              title: x402_connection
+              description: |-
+                The new values; x402_connection.id (an ID or `code:<code>`) selects
+                 the connection. The networks, payout addresses and allowed origins
+                 are replaced as wholes.
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.x402.v1.UpdateX402ConnectionResponse'
+  /v1/x402_connections/{x402_connection_id}:
+    get:
+      tags:
+        - X402Service
+      summary: GetX402Connection
+      description: Gets a live connection.
+      operationId: tanvo.x402.v1.X402Service.GetX402Connection
+      parameters:
+        - name: x402_connection_id
+          in: path
+          description: |
+            The connection's ID or `code:<code>`.
+            string.ref = true
+          required: true
+          schema:
+            type: string
+            title: x402_connection_id
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.x402.v1.GetX402ConnectionResponse'
+    delete:
+      tags:
+        - X402Service
+      summary: DeleteX402Connection
+      description: Deletes a connection; its settlements keep it.
+      operationId: tanvo.x402.v1.X402Service.DeleteX402Connection
+      parameters:
+        - name: x402_connection_id
+          in: path
+          description: |
+            The connection's ID or `code:<code>`.
+            string.ref = true
+          required: true
+          schema:
+            type: string
+            title: x402_connection_id
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.x402.v1.DeleteX402ConnectionResponse'
 components:
   schemas:
     google.protobuf.Duration:
@@ -33339,6 +33501,14 @@ components:
              payment requests) from the issuing billing entity's email, and makes
              the organization's email the reply-to of organization emails; the
              instance sender otherwise. Default false.
+        x402_mainnet:
+          type: boolean
+          title: x402_mainnet
+          description: |-
+            Puts the x402 connections on the mainnet networks; they are on the
+             testnets otherwise. A connection must stay in the organization's
+             environment, and one of the other environment cannot take payments.
+             Default false.
       title: Organization
       additionalProperties: false
       description: |-
@@ -40313,6 +40483,284 @@ components:
       title: CheckX402GateResponse
       additionalProperties: false
       description: CheckX402GateResponse is the response of X402Service.CheckX402Gate.
+    tanvo.x402.v1.CreateX402ConnectionRequest:
+      type: object
+      properties:
+        x402_connection:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.x402.v1.X402Connection'
+          title: x402_connection
+          description: The connection.
+      title: CreateX402ConnectionRequest
+      required:
+        - x402_connection
+      additionalProperties: false
+      description: |-
+        CreateX402ConnectionRequest is the request of
+         X402Service.CreateX402Connection.
+    tanvo.x402.v1.CreateX402ConnectionResponse:
+      type: object
+      properties:
+        x402_connection:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.x402.v1.X402Connection'
+          title: x402_connection
+          description: The created connection.
+      title: CreateX402ConnectionResponse
+      additionalProperties: false
+      description: |-
+        CreateX402ConnectionResponse is the response of
+         X402Service.CreateX402Connection.
+    tanvo.x402.v1.DeleteX402ConnectionRequest:
+      type: object
+      properties:
+        x402_connection_id:
+          type: string
+          title: x402_connection_id
+          description: |
+            The connection's ID or `code:<code>`.
+            string.ref = true
+      title: DeleteX402ConnectionRequest
+      required:
+        - x402_connection_id
+      additionalProperties: false
+      description: |-
+        DeleteX402ConnectionRequest is the request of
+         X402Service.DeleteX402Connection.
+    tanvo.x402.v1.DeleteX402ConnectionResponse:
+      type: object
+      properties:
+        x402_connection:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.x402.v1.X402Connection'
+          title: x402_connection
+          description: The deleted connection.
+      title: DeleteX402ConnectionResponse
+      additionalProperties: false
+      description: |-
+        DeleteX402ConnectionResponse is the response of
+         X402Service.DeleteX402Connection.
+    tanvo.x402.v1.GetX402ConnectionRequest:
+      type: object
+      properties:
+        x402_connection_id:
+          type: string
+          title: x402_connection_id
+          description: |
+            The connection's ID or `code:<code>`.
+            string.ref = true
+      title: GetX402ConnectionRequest
+      required:
+        - x402_connection_id
+      additionalProperties: false
+      description: |-
+        GetX402ConnectionRequest is the request of
+         X402Service.GetX402Connection.
+    tanvo.x402.v1.GetX402ConnectionResponse:
+      type: object
+      properties:
+        x402_connection:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.x402.v1.X402Connection'
+          title: x402_connection
+          description: The connection.
+      title: GetX402ConnectionResponse
+      additionalProperties: false
+      description: |-
+        GetX402ConnectionResponse is the response of
+         X402Service.GetX402Connection.
+    tanvo.x402.v1.ListX402ConnectionsRequest:
+      type: object
+      properties:
+        page_size:
+          type: integer
+          title: page_size
+          maximum: 1000
+          minimum: 0
+          format: int32
+          description: The maximum number of results; 20 by default, at most 1000.
+        page_token:
+          type: string
+          title: page_token
+          maxLength: 1024
+          description: The next_page_token of the previous page.
+      title: ListX402ConnectionsRequest
+      additionalProperties: false
+      description: |-
+        ListX402ConnectionsRequest is the request of
+         X402Service.ListX402Connections.
+    tanvo.x402.v1.ListX402ConnectionsResponse:
+      type: object
+      properties:
+        x402_connections:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.x402.v1.X402Connection'
+          title: x402_connections
+          description: The connections of this page.
+        next_page_token:
+          type: string
+          title: next_page_token
+          description: The token of the next page; empty on the last page.
+      title: ListX402ConnectionsResponse
+      additionalProperties: false
+      description: |-
+        ListX402ConnectionsResponse is the response of
+         X402Service.ListX402Connections.
+    tanvo.x402.v1.UpdateX402ConnectionRequest:
+      type: object
+      properties:
+        x402_connection:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.x402.v1.X402Connection'
+          title: x402_connection
+          description: |-
+            The new values; x402_connection.id (an ID or `code:<code>`) selects
+             the connection. The networks, payout addresses and allowed origins
+             are replaced as wholes.
+        update_mask:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.FieldMask'
+          title: update_mask
+          description: The fields to update; empty updates every field that is set.
+      title: UpdateX402ConnectionRequest
+      required:
+        - x402_connection
+      additionalProperties: false
+      description: |
+        UpdateX402ConnectionRequest is the request of
+         X402Service.UpdateX402Connection.
+        x402_connection.id // x402_connection.id is required
+    tanvo.x402.v1.UpdateX402ConnectionResponse:
+      type: object
+      properties:
+        x402_connection:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.x402.v1.X402Connection'
+          title: x402_connection
+          description: The updated connection.
+      title: UpdateX402ConnectionResponse
+      additionalProperties: false
+      description: |-
+        UpdateX402ConnectionResponse is the response of
+         X402Service.UpdateX402Connection.
+    tanvo.x402.v1.X402Asset:
+      type: string
+      title: X402Asset
+      enum:
+        - X402_ASSET_UNSPECIFIED
+        - X402_ASSET_USDC
+      description: X402Asset is the token payments are made in.
+    tanvo.x402.v1.X402Connection:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          description: (IDENTIFIER) The connection's ID; on update, an ID or `code:<code>`.
+        organization_id:
+          type: string
+          title: organization_id
+          description: The organization's ID.
+          readOnly: true
+        code:
+          type: string
+          title: code
+          maxLength: 255
+          description: The unique code among the live connections.
+        name:
+          type: string
+          title: name
+          maxLength: 255
+          description: The name.
+        facilitator:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.x402.v1.X402Facilitator'
+          title: facilitator
+          description: (IMMUTABLE) The facilitator; set on creation only.
+        asset:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.x402.v1.X402Asset'
+          title: asset
+          description: (IMMUTABLE) The token; set on creation only.
+        networks:
+          type: array
+          items:
+            type: string
+          title: networks
+          maxItems: 16
+          description: |-
+            The networks it settles on, as CAIP-2 identifiers ("eip155:8453",
+             "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"), all mainnets or all
+             testnets.
+        payout_addresses:
+          type: object
+          title: payout_addresses
+          additionalProperties:
+            type: string
+            title: value
+          description: |-
+            The payout address of each network family in use, by family: "evm"
+             or "svm". An EVM address is stored with its EIP-55 checksum.
+        auto_create_customers:
+          type: boolean
+          title: auto_create_customers
+          description: |-
+            Lets an agent without a customer pay; its customer is created. Default
+             true.
+        allowed_origins:
+          type: array
+          items:
+            type: string
+          title: allowed_origins
+          maxItems: 64
+          description: |-
+            The web origins of the resources it charges for, 1 to 10: https, or
+             http on localhost, 127.0.0.1 and [::1], without path, query or
+             fragment. They are stored lowercase without the default port.
+        cdp_api_key_id:
+          type: string
+          title: cdp_api_key_id
+          description: The CDP API key's name; never returned.
+          writeOnly: true
+        cdp_api_key_secret:
+          type: string
+          title: cdp_api_key_secret
+          description: |-
+            The CDP API key's secret: an EC private key in PEM, or a base64
+             Ed25519 key; never returned.
+          writeOnly: true
+        created_at:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: created_at
+          description: When it was created.
+          readOnly: true
+        updated_at:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: updated_at
+          description: When it last changed.
+          readOnly: true
+      title: X402Connection
+      required:
+        - code
+        - name
+        - networks
+        - payout_addresses
+        - allowed_origins
+      additionalProperties: false
+      description: |-
+        X402Connection is an organization's account at an x402 facilitator:
+         the networks it settles on, where it pays out, and which resources it
+         charges for.
+    tanvo.x402.v1.X402Facilitator:
+      type: string
+      title: X402Facilitator
+      enum:
+        - X402_FACILITATOR_UNSPECIFIED
+        - X402_FACILITATOR_COINBASE_CDP
+      description: X402Facilitator is the facilitator that verifies and settles payments.
     tanvo.x402.v1.X402PaymentRequirement:
       type: object
       properties:

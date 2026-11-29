@@ -41,6 +41,7 @@ type Facilitators struct {
 	cfg    config
 	http   *http.Client
 	base   string
+	root   string
 	tracer trace.Tracer
 }
 
@@ -53,10 +54,12 @@ func NewFacilitators(opts ...Option) *Facilitators {
 	if base == "" {
 		base = "https://" + CDPHost + CDPBasePath
 	}
+	base = strings.TrimSuffix(base, "/")
 	return &Facilitators{
 		cfg:    c,
 		http:   c.client(),
-		base:   strings.TrimSuffix(base, "/"),
+		base:   base,
+		root:   strings.TrimSuffix(base, CDPBasePath),
 		tracer: c.tracerProvider.Tracer(instrumentationName),
 	}
 }
@@ -188,7 +191,7 @@ func outcome(o x402.SettleOutcome, tx string, body x402.Object, reason string) x
 func (c *cdp) Supported(ctx context.Context) (x402.SupportedResult, error) {
 	ctx, span := c.start(ctx, "supported")
 	defer span.End()
-	a, err := c.do(ctx, http.MethodGet, "/supported", nil, readTimeout)
+	a, err := c.do(ctx, http.MethodGet, c.f.base+"/supported", CDPBasePath+"/supported", nil, readTimeout)
 	if err != nil {
 		return x402.SupportedResult{}, c.fail(ctx, span, c.unanswered(ctx, "supported", err))
 	}
@@ -302,13 +305,14 @@ func (c *cdp) post(ctx context.Context, path string, payment, requirements x402.
 	if err != nil {
 		return answer{}, fmt.Errorf("x402 cdp: encode %s: %w", strings.TrimPrefix(path, "/"), err)
 	}
-	return c.do(ctx, http.MethodPost, path, body, read)
+	return c.do(ctx, http.MethodPost, c.f.base+path, CDPBasePath+path, body, read)
 }
 
-// do signs and sends one request; a transport failure is a *noResponse.
-func (c *cdp) do(ctx context.Context, method, path string, body []byte, read time.Duration) (answer, error) {
+// do signs for path on the CDP host and sends one request to url; a
+// transport failure is a *noResponse.
+func (c *cdp) do(ctx context.Context, method, url, path string, body []byte, read time.Duration) (answer, error) {
 	token, err := cdpToken{
-		keyID: c.keyID, secret: c.secret, method: method, host: CDPHost, path: CDPBasePath + path,
+		keyID: c.keyID, secret: c.secret, method: method, host: CDPHost, path: path,
 		now: c.f.cfg.now(), random: c.f.cfg.random,
 	}.sign()
 	if err != nil {
@@ -320,7 +324,7 @@ func (c *cdp) do(ctx context.Context, method, path string, body []byte, read tim
 	if body != nil {
 		rd = bytes.NewReader(body)
 	}
-	req, err := http.NewRequestWithContext(ctx, method, c.f.base+path, rd)
+	req, err := http.NewRequestWithContext(ctx, method, url, rd)
 	if err != nil {
 		return answer{}, fmt.Errorf("x402 cdp: build request: %w", err)
 	}
