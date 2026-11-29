@@ -31,12 +31,16 @@ const (
 	TemplateCharge InvoiceTemplate = "charge"
 	// TemplateFixedCharge is the invoice of pay-in-advance fixed charges.
 	TemplateFixedCharge InvoiceTemplate = "fixed_charge"
+	// TemplateProductCatalog is the invoice of contracts and product fees.
+	TemplateProductCatalog InvoiceTemplate = "product_catalog"
 )
 
 // Template returns the template d is printed with, chosen as lago-api's
 // Invoices::GeneratePdfService does.
 func (d *Invoice) Template() InvoiceTemplate {
 	switch {
+	case d.productCatalog():
+		return TemplateProductCatalog
 	case d.Invoice.SelfBilled:
 		return TemplateSelfBilled
 	case d.Invoice.Type == invoice.TypeOneOff:
@@ -94,6 +98,9 @@ func (w *writer) invoiceLayout(d *Invoice) *layout {
 		v.fees = append(v.fees, &d.Fees[i])
 	}
 	tmpl := d.Template()
+	if tmpl == TemplateProductCatalog {
+		return v.catalogInvoiceLayout()
+	}
 	l := w.newLayout(v.documentName(), &d.Party, tmpl != TemplateSelfBilled)
 	l.Info = append(l.Info, [2]string{w.l.T("invoice.invoice_number"), v.inv.Number})
 	if po := d.Invoice.PurchaseOrderNumber; po != nil && *po != "" {
@@ -322,7 +329,7 @@ func (t *totals) creditNotes() {
 func (t *totals) prepaid() {
 	v := t.v
 	inv := v.inv
-	if inv.Type != invoice.TypeSubscription && inv.Type != invoice.TypeProgressiveBilling || !v.d.HasWalletTransactions {
+	if inv.Type != invoice.TypeSubscription && inv.Type != invoice.TypeProgressiveBilling && inv.Type != invoice.TypeContract || !v.d.HasWalletTransactions {
 		return
 	}
 	if inv.PrepaidGrantedCreditAmount > 0 || inv.PrepaidPurchasedCreditAmount > 0 {

@@ -97,13 +97,15 @@
 )
 #v(block-gap)
 
-// Headline amount.
-#text(size: 13.5pt, weight: "bold", data.amount)
-#if data.at("amount_note", default: "") != "" {
-  v(3pt)
-  body1(data.amount_note)
+// Headline amount (none on product catalog invoices).
+#if data.amount != "" {
+  text(size: 13.5pt, weight: "bold", data.amount)
+  if data.at("amount_note", default: "") != "" {
+    v(3pt)
+    body1(data.amount_note)
+  }
+  v(block-gap)
 }
-#v(block-gap)
 
 #let align-of(a) = if a == "right" { right } else { left }
 
@@ -111,12 +113,17 @@
   let main = c.at("text", default: ())
   let sub = c.at("sub", default: ())
   let strong = c.at("bold", default: false)
-  let color = if strong { ink } else if style in ("head", "detail") or (presentation and style in ("plain", "end")) {
+  let color = if style == "filter" { muted } else if strong { ink } else if style in ("head", "detail", "tier") or (presentation and style in ("plain", "end")) {
     muted
   } else { ink }
   stack(
     spacing: 3pt,
-    ..main.map(t => text(weight: if strong { "bold" } else { "regular" }, fill: color, t)),
+    ..main.map(t => text(
+      size: if style in ("filter", "segment", "tier") { small-size } else { 1em },
+      weight: if strong { "bold" } else { "regular" },
+      fill: color,
+      t,
+    )),
     ..sub.map(t => text(size: small-size, fill: muted, t)),
   )
 }
@@ -133,13 +140,14 @@
     let next = if i + 1 < rows.len() { rows.at(i + 1).style } else { none }
     if breakdown {
       cells.push(table.hline(stroke: 0.75pt + rule))
-    } else if s in ("fee", "name") and i > 0 and not presentation {
+    } else if s in ("fee", "name", "group") and i > 0 and not presentation {
       cells.push(table.hline(stroke: 0.75pt + rule))
     }
-    let top = if s in ("fee", "name") { 6pt } else if s == "head" { 3pt } else if breakdown { 6pt } else { 3pt }
-    let bottom = if s == "name" { 0pt } else if next in ("fee", "name", none) and not presentation { 6pt } else { 3pt }
+    let top = if s in ("fee", "name", "group") { 6pt } else if s == "head" { 3pt } else if breakdown { 6pt } else { 3pt }
+    let bottom = if s == "name" { 0pt } else if next in ("fee", "name", "group", none) and not presentation { 6pt } else { 3pt }
+    let level = r.at("indent", default: 0)
     for (j, c) in r.cells.enumerate() {
-      let indent = if j == 0 and s in ("detail", "subtotal") { 6pt } else if j == 0 and presentation and s in ("plain", "end") { 6pt } else { 0pt }
+      let indent = if j == 0 and level > 0 { level * 6pt } else if j == 0 and s in ("detail", "subtotal") { 6pt } else if j == 0 and presentation and s in ("plain", "end") { 6pt } else { 0pt }
       cells.push(pad(top: top, bottom: bottom, left: indent, render-cell(c, s, presentation)))
     }
     if presentation and (s == "end" or s == "head") {

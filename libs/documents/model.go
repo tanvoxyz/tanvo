@@ -122,6 +122,27 @@ type Fee struct {
 	// ProrationDays is the proration of a prorated pay-in-advance charge:
 	// the days billed and the days of the period.
 	ProrationDays *DayRange
+	// Product is the product of a product fee.
+	Product *catalog.Product
+	// ProductCategory is the product's category, nil for a standalone
+	// product.
+	ProductCategory *catalog.ProductCategory
+	// ProductFilter is the product filter a product fee is scoped to (for
+	// a true-up fee, its parent's), nil for the default bucket.
+	ProductFilter *catalog.ProductFilter
+	// RateModel is the pricing model of a product fee: its phase's
+	// override's, else its rate's (lago Fee#rate_model,
+	// app/models/fee.rb:177-179); empty when neither is known.
+	RateModel catalog.ChargeModel
+	// Contract is the contract a product fee bills, nil when it is not
+	// known.
+	Contract *Subscription
+	// TrueUpParent is the fee a true-up fee completes, nil otherwise.
+	TrueUpParent *invoice.Fee
+	// TrueUpMinAmount is, for a product true-up, the minimum of the rate
+	// (phase override, else rate) that priced its parent; nil when that
+	// rate is unknown.
+	TrueUpMinAmount *int64
 	// PayInAdvanceInterval is the charges period holding the billing
 	// instant of a charge fee of a pay-in-advance charge billed in arrears
 	// or not invoiceable, shown instead of the fee's period. The caller

@@ -32,7 +32,9 @@ zh-CN:
     credit_notes: 贷项通知单
     date_from: 自
     date_to: 至
+    description: 描述
     details: "%{resource} 详情"
+    details_title: 明细
     document_name: 发票
     document_tax_name: 增值税发票
     due_date: 到期日 %{date}
@@ -44,6 +46,7 @@ zh-CN:
       standard_payment: 标准付款
     fee_prorated: 费用按期间比例计算，所示单价为平均值
     fees_from_to_date: 费用期间：%{from_date} 至 %{to_date}
+    free_credits: 免费点数
     from_to_date: "%{from_date} 至 %{to_date}"
     graduated:
       fee_per_unit_for_the_first: 前 %{to} 个单位的单位费用
@@ -69,6 +72,7 @@ zh-CN:
     paid_invoice: 已付款发票
     paid_tax_invoice: 已付款增值税发票
     pay_with_bank_transfer: 通过银行转账付款
+    payment_due_date: 到期日
     payment_term: 付款条件
     payment_term_days: "%{net_payment_term} 天"
     percentage:
@@ -84,6 +88,7 @@ zh-CN:
     prepaid_credits_with_value: 预付点数 - %{wallet_name}
     progressive_billing_credit: 已计费用量
     purchase_order_number: 采购订单号
+    quantity: 数量
     quarter: 季度
     quarterly: 按季度
     reached_usage_threshold: 由于您的累计用量已达到 %{usage_amount}，超过 %{threshold_amount} 的阈值，因此生成本累进计费发票。
@@ -117,6 +122,13 @@ zh-CN:
       fr_tax_exempt: 根据法国《税法典》第 259-1 条，客户免税。
       reverse_charge: 反向征税 - 由客户承担纳税义务。
       tax_exempt: 客户免税。
+    tiers:
+      fee_for_first: 前 %{up_to} 个单位的费用
+      fee_for_next: 至多 %{up_to} 个单位的费用
+      fee_for_remaining: 其余单位的费用
+      flat_fee_for_first: 前 %{up_to} 个单位的固定费用
+      flat_fee_for_next: 至多 %{up_to} 个单位的固定费用
+      flat_fee_for_remaining: 其余单位的固定费用
     total: 合计
     total_credits: 点数合计
     total_credits_with_value: 点数合计：%{credit_amount} 点
@@ -133,6 +145,7 @@ zh-CN:
     units: 数量
     units_prorated_per_period: 每%{period}按秒比例计算的单位
     usage_based_fees: 按用量计费的费用
+    usage_breakdown_by: 按 %{keys} 的用量明细
     volume:
       fee_per_unit: 单位费用
       flat_fee_for_all_units: 全部单位的固定费用

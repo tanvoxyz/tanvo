@@ -1,4 +1,4 @@
-# Ported verbatim from lago-api 25b8b7b09: config/locales/nb/credit_note.yml
+# Ported verbatim from lago-api af1b58565: config/locales/nb/credit_note.yml
 ---
 nb:
   credit_note:

@@ -1,0 +1,92 @@
+--- page 1
+Invoice
+Invoice Number
+INV-001
+Issue Date
+Payment term
+0 days
+Due date
+From
+ACME Corporation
+123 Business St
+Suite 100
+94105, San Francisco
+CA
+United States
+billing@acme.com
+Bill to
+Doe Corp - John Doe
+1234567890
+456 Customer Ave
+Apt 202
+New York, NY 10001
+United States
+john.doe@example.com
+Description
+Amount
+Infrastructure
+€20.00
+Data transfer
+€7.00
+Subtotal (excl. tax)
+€0.00
+Total
+€0.00
+Amount due
+€0.00
+INV-001
+Page 1 of 2
+--- page 2
+Details
+Platform - Invoice INV-001 - PO-42
+Description
+Quantity
+Unit price
+Amount
+Infrastructure
+€20.00
+Analytics
+€3.00
+From 1 Oct to 31 Oct 2026
+0
+€0.00
+€3.00
+Compute
+€17.00
+From 1 Oct to 31 Oct 2026
+0
+€0.00
+€10.00
+Compute EU
+From 1 Oct to 31 Oct 2026
+0
+€0.00
+€5.00
+Compute - True-up
+0
+€0.00
+€2.00
+Description
+Quantity
+Unit price
+Amount
+Data transfer
+€7.00
+From 1 Oct to 31 Oct 2026
+0
+€0.00
+€7.00
+Fee for first 100 units
+100
+2%
+€2.00
+Fee for remaining units
+50
+1%
+€0.50
+Flat fee for first 100 units
+1
+€1.00
+€1.00
+INV-001
+Page 2 of 2

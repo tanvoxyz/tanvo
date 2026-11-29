@@ -24,7 +24,8 @@ func (w *writer) creditNoteLayout(d *CreditNote) *layout {
 	l.Info = append(l.Info, [2]string{w.l.T("credit_note.issue_date"), w.date(cn.IssuingDate)})
 	l.Meta = append(l.Meta, metadataRows(&d.Customer)...)
 	from := w.billingEntityLines(&d.BillingEntity)
-	to := w.customerLines(&d.Customer, false, true)
+	catalog := d.productCatalog()
+	to := w.customerLines(&d.Customer, catalog, !catalog)
 	if self {
 		from, to = to, from
 	}
@@ -47,7 +48,14 @@ func (w *writer) creditNoteLayout(d *CreditNote) *layout {
 	case cn.HasOffset():
 		l.AmountNote = w.l.T("credit_note.offset_invoice_notice", i18n.A("invoice_number", d.Invoice.Number), issued)
 	}
-	l.Blocks = append(l.Blocks, w.creditNoteDetails(d)...)
+	var pages []block
+	if catalog {
+		var body []block
+		body, pages = w.catalogCreditNote(d)
+		l.Blocks = append(l.Blocks, body...)
+	} else {
+		l.Blocks = append(l.Blocks, w.creditNoteDetails(d)...)
+	}
 	var codes []string
 	for _, t := range cn.AppliedTaxes {
 		codes = append(codes, t.TaxCode)
@@ -59,7 +67,13 @@ func (w *writer) creditNoteLayout(d *CreditNote) *layout {
 	if self {
 		text = breakLines(w.l.T("credit_note.self_billed.footer"))
 	}
-	w.footer(l, cn.Number, text)
+	reference := cn.Number
+	if catalog {
+		// credit_notes/product_catalog/footer.slim
+		reference = w.l.T("credit_note.document_name") + " " + cn.Number
+	}
+	w.footer(l, reference, text)
+	l.Blocks = append(l.Blocks, pages...)
 	return l
 }
 
@@ -68,10 +82,9 @@ type creditItem struct {
 	fee  *Fee
 }
 
-// creditNoteDetails is templates/credit_notes/_details.
-func (w *writer) creditNoteDetails(d *CreditNote) []block {
-	cn := &d.CreditNote
-	forCredit := d.Invoice.Type == invoice.TypeCredit
+// creditNoteItems are the items of the credit note d with their fees, and
+// its fees by ID.
+func (w *writer) creditNoteItems(d *CreditNote) ([]creditItem, map[core.FeeID]*Fee) {
 	fees := map[core.FeeID]*Fee{}
 	for i := range d.Fees {
 		fees[d.Fees[i].Fee.ID] = &d.Fees[i]
@@ -80,11 +93,49 @@ func (w *writer) creditNoteDetails(d *CreditNote) []block {
 		w.subs[d.Subscriptions[i].Subscription.ID] = &d.Subscriptions[i]
 	}
 	var items []creditItem
-	for _, it := range cn.Items {
+	for _, it := range d.CreditNote.Items {
 		if f := fees[it.FeeID]; f != nil {
 			items = append(items, creditItem{it, f})
 		}
 	}
+	return items, fees
+}
+
+// creditNoteDetails is templates/credit_notes/_details.
+func (w *writer) creditNoteDetails(d *CreditNote) []block {
+	cn := &d.CreditNote
+	var rows []row
+	var cols []column
+	if d.Invoice.Type == invoice.TypeCredit {
+		cols = twoColumns()
+		rows = append(rows,
+			row{Style: rowHead, Cells: []cell{txt(w.l.T("credit_note.item")), txt(w.l.T("credit_note.amount"))}},
+			row{Style: rowFee, Cells: []cell{bold(w.l.T("credit_note.prepaid_credits_for_wallet", i18n.A("wallet_name", d.WalletName))), txt(w.money(cn.RefundAmount))}})
+	} else {
+		cols = threeColumns()
+		rows = append(rows, row{Style: rowHead, Cells: []cell{txt(w.l.T("credit_note.item")), txt(w.l.T("credit_note.tax_rate")), txt(w.l.T("credit_note.amount"))}})
+		rows = append(rows, w.creditNoteRows(d)...)
+	}
+	return []block{{Kind: blockTable, Style: "resume", Columns: cols, Rows: rows}, w.creditNoteTotals(d)}
+}
+
+// creditNoteRows is CreditNoteDetailsHelper#rows: the item, tax rate and
+// amount rows of the credited product fees, then of the subscriptions'
+// and add-ons' fees; none on a credit invoice.
+func (w *writer) creditNoteRows(d *CreditNote) []row {
+	if d.Invoice.Type == invoice.TypeCredit {
+		return nil
+	}
+	all, fees := w.creditNoteItems(d)
+	var products, items []creditItem
+	for _, it := range all {
+		if it.fee.Fee.Type == core.FeeTypeProduct {
+			products = append(products, it)
+		} else {
+			items = append(items, it)
+		}
+	}
+	rows := w.contractRows(products)
 	itemFor := func(id core.FeeID) *creditItem {
 		for i := range items {
 			if items[i].fee.Fee.ID == id {
@@ -93,8 +144,6 @@ func (w *writer) creditNoteDetails(d *CreditNote) []block {
 		}
 		return nil
 	}
-	var rows []row
-	var cols []column
 	add := func(name string, it *creditItem) {
 		rows = append(rows, row{Style: rowFee, Cells: []cell{bold(name), feeTaxes(&it.fee.Fee), txt(w.money(it.item.Amount))}})
 	}
@@ -106,92 +155,91 @@ func (w *writer) creditNoteDetails(d *CreditNote) []block {
 			add(w.l.T("invoice.true_up_metric", i18n.A("metric", w.invoiceName(t.fee))), t)
 		}
 	}
-	if forCredit {
-		cols = twoColumns()
-		rows = append(rows,
-			row{Style: rowHead, Cells: []cell{txt(w.l.T("credit_note.item")), txt(w.l.T("credit_note.amount"))}},
-			row{Style: rowFee, Cells: []cell{bold(w.l.T("credit_note.prepaid_credits_for_wallet", i18n.A("wallet_name", d.WalletName))), txt(w.money(cn.RefundAmount))}})
-	} else {
-		cols = threeColumns()
-		rows = append(rows, row{Style: rowHead, Cells: []cell{txt(w.l.T("credit_note.item")), txt(w.l.T("credit_note.tax_rate")), txt(w.l.T("credit_note.amount"))}})
-		var subIDs []core.SubscriptionID
+	var subIDs []core.SubscriptionID
+	for _, it := range items {
+		if !slices.Contains(subIDs, it.fee.Fee.SubscriptionID) {
+			subIDs = append(subIDs, it.fee.Fee.SubscriptionID)
+		}
+	}
+	parents := map[core.FeeID]*Fee{}
+	for _, f := range fees {
+		if f.TrueUpFee != nil {
+			parents[f.TrueUpFee.ID] = f
+		}
+	}
+	for _, sid := range subIDs {
+		var subItems []creditItem
 		for _, it := range items {
-			if !slices.Contains(subIDs, it.fee.Fee.SubscriptionID) {
-				subIDs = append(subIDs, it.fee.Fee.SubscriptionID)
+			if it.fee.Fee.SubscriptionID == sid {
+				subItems = append(subItems, it)
 			}
 		}
-		parents := map[core.FeeID]*Fee{}
-		for _, f := range fees {
-			if f.TrueUpFee != nil {
-				parents[f.TrueUpFee.ID] = f
-			}
-		}
-		for _, sid := range subIDs {
-			var subItems []creditItem
-			for _, it := range items {
-				if it.fee.Fee.SubscriptionID == sid {
-					subItems = append(subItems, it)
-				}
-			}
-			if sid.IsZero() {
-				for i := range subItems {
-					it := &subItems[i]
-					name := w.invoiceName(it.fee)
-					if p := parents[it.fee.Fee.ID]; p != nil || !it.fee.Fee.TrueUpParentFeeID.IsZero() {
-						parentName := ""
-						if p != nil {
-							parentName = w.invoiceName(p)
-						}
-						name = w.l.T("invoice.true_up_metric", i18n.A("metric", parentName))
+		if sid.IsZero() {
+			for i := range subItems {
+				it := &subItems[i]
+				name := w.invoiceName(it.fee)
+				if p := parents[it.fee.Fee.ID]; p != nil || !it.fee.Fee.TrueUpParentFeeID.IsZero() {
+					parentName := ""
+					if p != nil {
+						parentName = w.invoiceName(p)
 					}
-					add(name, it)
+					name = w.l.T("invoice.true_up_metric", i18n.A("metric", parentName))
+				}
+				add(name, it)
+			}
+			continue
+		}
+		for i := range subItems {
+			it := &subItems[i]
+			if it.fee.Fee.Type == core.FeeTypeSubscription && it.item.Amount > 0 {
+				name := w.l.T("credit_note.subscription")
+				if s := w.subs[sid]; s != nil {
+					name += " - " + s.InvoiceName()
+				}
+				add(name, it)
+			}
+		}
+		for i := range subItems {
+			if it := &subItems[i]; it.fee.Fee.Type == core.FeeTypeFixedCharge {
+				add(w.invoiceName(it.fee)+groupedByDisplay(it.fee), it)
+			}
+		}
+		var charges []*Fee
+		chargeItems := map[core.FeeID]*creditItem{}
+		for i := range subItems {
+			it := &subItems[i]
+			if it.fee.Fee.Type == core.FeeTypeCharge && it.fee.Fee.TrueUpParentFeeID.IsZero() {
+				charges = append(charges, it.fee)
+				chargeItems[it.fee.Fee.ID] = it
+			}
+		}
+		for _, group := range groupByCharge(charges) {
+			allFiltered := true
+			for _, f := range group {
+				allFiltered = allFiltered && !f.Fee.ChargeFilterID.IsZero()
+			}
+			if allFiltered {
+				for _, f := range group {
+					add(w.invoiceName(f)+groupedByDisplay(f)+" • "+filterDisplay(f, " • "), chargeItems[f.Fee.ID])
+				}
+				for _, f := range group {
+					trueUp(f)
 				}
 				continue
 			}
-			for i := range subItems {
-				it := &subItems[i]
-				if it.fee.Fee.Type == core.FeeTypeSubscription && it.item.Amount > 0 {
-					name := w.l.T("credit_note.subscription")
-					if s := w.subs[sid]; s != nil {
-						name += " - " + s.InvoiceName()
-					}
-					add(name, it)
-				}
-			}
-			for i := range subItems {
-				if it := &subItems[i]; it.fee.Fee.Type == core.FeeTypeFixedCharge {
-					add(w.invoiceName(it.fee)+groupedByDisplay(it.fee), it)
-				}
-			}
-			var charges []*Fee
-			chargeItems := map[core.FeeID]*creditItem{}
-			for i := range subItems {
-				it := &subItems[i]
-				if it.fee.Fee.Type == core.FeeTypeCharge && it.fee.Fee.TrueUpParentFeeID.IsZero() {
-					charges = append(charges, it.fee)
-					chargeItems[it.fee.Fee.ID] = it
-				}
-			}
-			for _, group := range groupByCharge(charges) {
-				allFiltered := true
-				for _, f := range group {
-					allFiltered = allFiltered && !f.Fee.ChargeFilterID.IsZero()
-				}
-				if allFiltered {
-					for _, f := range group {
-						add(w.invoiceName(f)+groupedByDisplay(f)+" • "+filterDisplay(f, " • "), chargeItems[f.Fee.ID])
-					}
-					for _, f := range group {
-						trueUp(f)
-					}
-					continue
-				}
-				f := group[0]
-				add(w.invoiceName(f)+groupedByDisplay(f), chargeItems[f.Fee.ID])
-				trueUp(f)
-			}
+			f := group[0]
+			add(w.invoiceName(f)+groupedByDisplay(f), chargeItems[f.Fee.ID])
+			trueUp(f)
 		}
 	}
+	return rows
+}
+
+// creditNoteTotals are the totals of a credit note: coupon adjustment,
+// sub total, taxes, offset, credited and refunded amounts, and total.
+func (w *writer) creditNoteTotals(d *CreditNote) block {
+	cn := &d.CreditNote
+	forCredit := d.Invoice.Type == invoice.TypeCredit
 	t := &totals{}
 	tr := func(label, value string) { t.rows = append(t.rows, totalRow{Label: label, Value: value}) }
 	if cn.CouponsAdjustmentAmount > 0 {
@@ -220,7 +268,7 @@ func (w *writer) creditNoteDetails(d *CreditNote) []block {
 		tr(w.l.T("credit_note.refunded"), w.money(cn.RefundAmount))
 	}
 	t.rows = append(t.rows, totalRow{Label: w.l.T("credit_note.total"), Value: w.money(cn.TotalAmount), Strong: true})
-	return []block{{Kind: blockTable, Style: "resume", Columns: cols, Rows: rows}, t.block()}
+	return t.block()
 }
 
 // receiptLayout is templates/payment_receipts/v1.
@@ -263,21 +311,24 @@ func (w *writer) receiptLayout(d *PaymentReceipt) *layout {
 		for i := range inv.Fees {
 			v.fees = append(v.fees, &inv.Fees[i])
 		}
-		switch inv.Invoice.Type {
-		case invoice.TypeCredit:
+		var pages []block
+		switch {
+		case inv.productCatalog():
+			var body []block
+			body, pages = v.receiptCatalog()
+			l.Blocks = append(l.Blocks, body...)
+		case inv.Invoice.Type == invoice.TypeCredit:
 			l.Blocks = append(l.Blocks, v.credit()...)
-		case invoice.TypeOneOff:
+		case inv.Invoice.Type == invoice.TypeOneOff:
 			l.Blocks = append(l.Blocks, v.oneOff()...)
-		case invoice.TypeAdvanceCharges:
+		case inv.Invoice.Type == invoice.TypeAdvanceCharges:
 			l.Blocks = append(l.Blocks, v.charges()...)
-		case invoice.TypeProgressiveBilling:
+		case inv.Invoice.Type == invoice.TypeProgressiveBilling:
 			l.Blocks = append(l.Blocks, v.progressive()...)
+		case len(v.subs) == 1:
+			l.Blocks = append(l.Blocks, v.subscriptionDetails(false, false)...)
 		default:
-			if len(v.subs) == 1 {
-				l.Blocks = append(l.Blocks, v.subscriptionDetails(false, false)...)
-			} else {
-				l.Blocks = append(l.Blocks, v.subscriptionsSummary()...)
-			}
+			l.Blocks = append(l.Blocks, v.subscriptionsSummary()...)
 		}
 		v.euNotice(l)
 		if inv.UsageThreshold != nil && inv.Invoice.Type == invoice.TypeProgressiveBilling {
@@ -287,7 +338,8 @@ func (w *writer) receiptLayout(d *PaymentReceipt) *layout {
 		}
 		v.customSections(l)
 		w.footer(l, d.Receipt.Number, footerText)
-		if len(v.subs) > 1 {
+		l.Blocks = append(l.Blocks, pages...)
+		if !inv.productCatalog() && len(v.subs) > 1 {
 			l.Blocks = append(l.Blocks, v.subscriptionDetails(true, false)...)
 		}
 	case d.Request != nil:

@@ -81,6 +81,8 @@ func TestAdjustedFeeMatches(t *testing.T) {
 func TestFeeRefsNames(t *testing.T) {
 	display := "Monthly minimum"
 	plan := &catalog.Plan{Name: "Premium", Code: "premium"}
+	productName, billed := "Product invoice name", "Billed product name"
+	product := &catalog.Product{Name: "Compute", Code: "compute", InvoiceDisplayName: &productName}
 	for _, c := range []struct {
 		name string
 		refs FeeRefs
@@ -90,6 +92,10 @@ func TestFeeRefsNames(t *testing.T) {
 		{name: "display name wins", refs: FeeRefs{Plan: plan}, fee: Fee{Type: core.FeeTypeCommitment, InvoiceDisplayName: &display}, want: display},
 		{name: "credit without a transaction", fee: Fee{Type: core.FeeTypeCredit}, want: "credit"},
 		{name: "charge without a charge uses the metric", refs: FeeRefs{Metric: &catalog.BillableMetric{Name: "API calls"}}, fee: Fee{Type: core.FeeTypeCharge}, want: "API calls"},
+		// source: spec/models/fee_spec.rb:270-276
+		{name: "product fee with a display name", refs: FeeRefs{Product: product}, fee: Fee{Type: core.FeeTypeProduct, InvoiceDisplayName: &billed}, want: billed},
+		// source: spec/models/fee_spec.rb:278-285
+		{name: "product fee uses the product's invoice name", refs: FeeRefs{Product: product}, fee: Fee{Type: core.FeeTypeProduct}, want: productName},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			if got := c.refs.InvoiceName(&c.fee); got != c.want {
@@ -99,6 +105,26 @@ func TestFeeRefsNames(t *testing.T) {
 	}
 	if got := (FeeRefs{Plan: plan}).ItemCode(&Fee{Type: core.FeeTypeSubscription}); got != "premium" {
 		t.Errorf("item code: got = %q, want = %q", got, "premium")
+	}
+	// source: spec/models/fee_spec.rb:214-220
+	if got := (FeeRefs{Product: product}).ItemCode(&Fee{Type: core.FeeTypeProduct}); got != "compute" {
+		t.Errorf("item code: got = %q, want = %q", got, "compute")
+	}
+	eu := "EU Premium"
+	compute := &catalog.Product{Name: "Compute"}
+	filtered := FeeRefs{Product: compute, ProductFilter: &catalog.ProductFilter{InvoiceDisplayName: &eu}}
+	pf := Fee{Type: core.FeeTypeProduct, ProductFilterID: core.MustParseID[core.ProductFilterID]("0190a2b4-0000-7000-8000-000000000001")}
+	// source: spec/models/fee_spec.rb:879-884
+	if got := filtered.FilterDisplayName(", "); got != eu {
+		t.Errorf("filter display name: got = %q, want = %q", got, eu)
+	}
+	// source: spec/models/fee_spec.rb:886-902
+	if got := filtered.SortingKey(&pf); got != "compute eu premium" {
+		t.Errorf("sorting key: got = %q, want = %q", got, "compute eu premium")
+	}
+	// source: spec/views/helpers/fee_display_helper_spec.rb:47-66
+	if got := filtered.Title(&pf); got != "Compute • EU Premium" {
+		t.Errorf("title: got = %q, want = %q", got, "Compute • EU Premium")
 	}
 	f := Fee{Type: core.FeeTypeCharge, GroupedBy: map[string]string{"region": "eu", "a": "x", "cloud": ""}}
 	if got := GroupedByDisplay(&f); got != " • x • eu" {

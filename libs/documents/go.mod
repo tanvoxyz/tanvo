@@ -3,6 +3,7 @@ module github.com/tanvoxyz/tanvo/libs/documents
 go 1.27.1
 
 require (
+	github.com/google/go-cmp v0.7.0
 	github.com/tanvoxyz/tanvo/libs/core v0.0.0
 	github.com/tanvoxyz/tanvo/libs/dockertest v0.0.0
 	github.com/tanvoxyz/tanvo/libs/money v0.0.0

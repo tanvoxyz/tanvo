@@ -106,7 +106,10 @@ const (
 
 type row struct {
 	Style string `json:"style"`
-	Cells []cell `json:"cells"`
+	// Indent is the nesting level of the row's first cell (product catalog
+	// details tables).
+	Indent int    `json:"indent,omitempty"`
+	Cells  []cell `json:"cells"`
 }
 
 // cell is a table cell: main lines, in bold when Bold, then muted lines.

@@ -112,6 +112,15 @@ func (c *ProductCategory) Validate() error {
 	return v.Err()
 }
 
+// InvoiceName is the name printed on invoices: the display name, else the
+// name.
+func (c *ProductCategory) InvoiceName() string {
+	if c.InvoiceDisplayName != nil && *c.InvoiceDisplayName != "" {
+		return *c.InvoiceDisplayName
+	}
+	return c.Name
+}
+
 // Product is a sellable item of the product catalog: the usage of a
 // billable metric (metered) or a fixed fee (fixed), priced by rate cards.
 type Product struct {
@@ -206,6 +215,15 @@ type ProductFilter struct {
 	UpdatedAt time.Time
 	// DeletedAt is when the row was discarded; nil while kept.
 	DeletedAt *time.Time
+}
+
+// InvoiceName is the name printed on invoices: the display name, else the
+// name.
+func (f *ProductFilter) InvoiceName() string {
+	if f.InvoiceDisplayName != nil && *f.InvoiceDisplayName != "" {
+		return *f.InvoiceDisplayName
+	}
+	return f.Name
 }
 
 // Validate checks the filter's own fields.

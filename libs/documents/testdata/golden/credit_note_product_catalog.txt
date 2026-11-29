@@ -1,0 +1,55 @@
+--- page 1
+Credit note
+Credit note number
+CN-001
+Invoice number
+INV-001
+Purchase order number
+PO-123
+Issue date
+Oct 05, 2026
+From
+ACME Corporation
+123 Business St
+Suite 100
+94105, San Francisco
+CA
+United States
+billing@acme.com
+Credit to
+Recipient Inc
+1234567890
+2 Recipient Road
+Apt 202
+New York, NY 10001
+United States
+john.doe@example.com
+$5.00
+Credited on customer balance on Oct 05, 2026
+Description
+Amount
+Infrastructure
+$5.00
+Sub total (excl. tax)
+$5.00
+Tax (0%)
+$0.00
+Credited on customer balance
+$5.00
+Total
+$5.00
+Credit note CN-001
+Page 1 of 2
+--- page 2
+Details
+Platform - Credit note CN-001 - PO-123
+Description
+Amount
+Infrastructure
+$5.00
+Data Export
+$5.00
+From 1 Oct to 31 Oct 2026
+$5.00
+Credit note CN-001
+Page 2 of 2

@@ -32,6 +32,16 @@ type FromCore struct {
 	WalletTransactions map[core.WalletTransactionID]wallet.Transaction
 	// Wallets by ID.
 	Wallets map[core.WalletID]wallet.Wallet
+	// Products by ID.
+	Products map[core.ProductID]catalog.Product
+	// ProductCategories by ID.
+	ProductCategories map[core.ProductCategoryID]catalog.ProductCategory
+	// ProductFilters by ID.
+	ProductFilters map[core.ProductFilterID]catalog.ProductFilter
+	// Rates are the rate card rates by ID.
+	Rates map[core.RateCardRateID]catalog.Rate
+	// RatePhases by ID.
+	RatePhases map[core.RatePhaseID]catalog.RatePhase
 }
 
 func ref[K comparable, V any](m map[K]V, k K) *V {
@@ -47,7 +57,9 @@ func ref[K comparable, V any](m map[K]V, k K) *V {
 // caller, which computes them from usage.
 func (c *FromCore) Fees(fees []invoice.Fee) []Fee {
 	trueUps := map[core.FeeID]*invoice.Fee{}
+	byID := map[core.FeeID]*invoice.Fee{}
 	for i := range fees {
+		byID[fees[i].ID] = &fees[i]
 		if p := fees[i].TrueUpParentFeeID; !p.IsZero() {
 			trueUps[p] = &fees[i]
 		}
@@ -55,6 +67,12 @@ func (c *FromCore) Fees(fees []invoice.Fee) []Fee {
 	out := make([]Fee, 0, len(fees))
 	for i := range fees {
 		f := Fee{Fee: fees[i], TrueUpFee: trueUps[fees[i].ID]}
+		if p := fees[i].TrueUpParentFeeID; !p.IsZero() {
+			f.TrueUpParent = byID[p]
+		}
+		if f.Fee.Type == core.FeeTypeProduct {
+			c.product(&f)
+		}
 		if id := f.Fee.ChargeID; !id.IsZero() {
 			f.Charge = ref(c.Charges, id)
 		}
@@ -82,6 +100,50 @@ func (c *FromCore) Fees(fees []invoice.Fee) []Fee {
 		out = append(out, f)
 	}
 	return out
+}
+
+// product sets the catalog objects of the product fee f.
+func (c *FromCore) product(f *Fee) {
+	f.Product = ref(c.Products, f.Fee.ProductID)
+	if f.Product != nil && !f.Product.ProductCategoryID.IsZero() {
+		f.ProductCategory = ref(c.ProductCategories, f.Product.ProductCategoryID)
+	}
+	// A true-up fee carries no filter of its own; it belongs with the fee
+	// it tops up (product_catalog_invoice_helper.rb:341-344).
+	filter := f.Fee.ProductFilterID
+	if f.TrueUpParent != nil {
+		filter = f.TrueUpParent.ProductFilterID
+	}
+	if !filter.IsZero() {
+		f.ProductFilter = ref(c.ProductFilters, filter)
+	}
+	if model, _, ok := c.rate(&f.Fee); ok {
+		f.RateModel = model
+	}
+	if f.TrueUpParent != nil {
+		if _, min, ok := c.rate(f.TrueUpParent); ok {
+			f.TrueUpMinAmount = &min
+		}
+	}
+	if s, ok := c.Subscriptions[f.Fee.SubscriptionID]; ok && s.Contract {
+		f.Contract = &Subscription{Subscription: s}
+		if p, ok := c.Plans[s.PlanID]; ok {
+			f.Contract.Plan = p
+		}
+	}
+}
+
+// rate is the pricing model and the minimum amount of the rate that
+// priced the product fee f (Fee#rate_override, else #rate_card_rate),
+// and whether it is known.
+func (c *FromCore) rate(f *invoice.Fee) (catalog.ChargeModel, int64, bool) {
+	if ph := ref(c.RatePhases, f.RatePhaseID); ph != nil && ph.Override != nil {
+		return ph.Override.RateModel, ph.Override.MinAmount, true
+	}
+	if r := ref(c.Rates, f.RateCardRateID); r != nil {
+		return r.RateModel, r.MinAmount, true
+	}
+	return "", 0, false
 }
 
 // InvoiceSubscriptions returns the view models of an invoice's

@@ -112,6 +112,11 @@ func newCatalog() Catalog {
 		PricingUnits:       map[core.PricingUnitID]catalog.PricingUnit{},
 		WalletTransactions: map[core.WalletTransactionID]wallet.Transaction{},
 		Wallets:            map[core.WalletID]wallet.Wallet{},
+		Products:           map[core.ProductID]catalog.Product{},
+		ProductCategories:  map[core.ProductCategoryID]catalog.ProductCategory{},
+		ProductFilters:     map[core.ProductFilterID]catalog.ProductFilter{},
+		Rates:              map[core.RateCardRateID]catalog.Rate{},
+		RatePhases:         map[core.RatePhaseID]catalog.RatePhase{},
 	}
 }
 
@@ -210,6 +215,9 @@ func (l *loader) feeObjects(ctx context.Context, c *Catalog, f *invoice.Fee) err
 	if err := l.addOn(ctx, c, f.AddOnID); err != nil {
 		return err
 	}
+	if err := l.product(ctx, c, f); err != nil {
+		return err
+	}
 	if id := f.WalletTransactionID; !id.IsZero() {
 		if _, ok := c.WalletTransactions[id]; !ok {
 			t, err := l.r.WalletTransactions.Get(ctx, l.org, id)
@@ -225,6 +233,67 @@ func (l *loader) feeObjects(ctx context.Context, c *Catalog, f *invoice.Fee) err
 						c.Wallets[w.ID] = *w
 					}
 				}
+			}
+		}
+	}
+	return nil
+}
+
+// product loads the product, its category, the product filter, the rate
+// and the phases of the contract rate card of the product fee f. A
+// true-up's filter is its parent's, loaded with the parent.
+func (l *loader) product(ctx context.Context, c *Catalog, f *invoice.Fee) error {
+	if f.Type != core.FeeTypeProduct {
+		return nil
+	}
+	if id := f.ProductID; !id.IsZero() {
+		if _, ok := c.Products[id]; !ok {
+			p, err := l.r.Products.Get(ctx, l.org, id)
+			if ok, err := optional(err); err != nil {
+				return fmt.Errorf("load product %s: %w", id, err)
+			} else if ok {
+				c.Products[id] = *p
+				if cid := p.ProductCategoryID; !cid.IsZero() {
+					if _, ok := c.ProductCategories[cid]; !ok {
+						pc, err := l.r.ProductCategories.Get(ctx, l.org, cid)
+						if ok, err := optional(err); err != nil {
+							return fmt.Errorf("load product category %s: %w", cid, err)
+						} else if ok {
+							c.ProductCategories[cid] = *pc
+						}
+					}
+				}
+			}
+		}
+	}
+	if id := f.ProductFilterID; !id.IsZero() {
+		if _, ok := c.ProductFilters[id]; !ok {
+			pf, err := l.r.ProductFilters.Get(ctx, l.org, id)
+			if ok, err := optional(err); err != nil {
+				return fmt.Errorf("load product filter %s: %w", id, err)
+			} else if ok {
+				c.ProductFilters[id] = *pf
+			}
+		}
+	}
+	if id := f.RateCardRateID; !id.IsZero() {
+		if _, ok := c.Rates[id]; !ok {
+			r, err := l.r.Rates.Get(ctx, l.org, id)
+			if ok, err := optional(err); err != nil {
+				return fmt.Errorf("load rate %s: %w", id, err)
+			} else if ok {
+				c.Rates[id] = *r
+			}
+		}
+	}
+	if id := f.RatePhaseID; !id.IsZero() && !f.SubscriptionRateCardID.IsZero() {
+		if _, ok := c.RatePhases[id]; !ok {
+			ps, err := l.r.ContractRateCards.ListPhases(ctx, l.org, f.SubscriptionRateCardID)
+			if err != nil {
+				return fmt.Errorf("load phases of rate card %s: %w", f.SubscriptionRateCardID, err)
+			}
+			for _, p := range ps {
+				c.RatePhases[p.ID] = *p
 			}
 		}
 	}

@@ -466,6 +466,8 @@ func fromCore(c docgen.Catalog) *documents.FromCore {
 		Plans: c.Plans, Subscriptions: c.Subscriptions, Charges: c.Charges, Metrics: c.Metrics,
 		ChargeFilters: c.ChargeFilters, FixedCharges: c.FixedCharges, AddOns: c.AddOns, PricingUnits: c.PricingUnits,
 		WalletTransactions: c.WalletTransactions, Wallets: c.Wallets,
+		Products: c.Products, ProductCategories: c.ProductCategories, ProductFilters: c.ProductFilters,
+		Rates: c.Rates, RatePhases: c.RatePhases,
 	}
 }
 

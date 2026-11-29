@@ -19,6 +19,7 @@ import (
 
 	"rsc.io/pdf"
 
+	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/payment"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
@@ -227,11 +228,25 @@ func TestRenderKinds(t *testing.T) {
 		{"invoice", port.DocumentInvoice, func(t *testing.T) any { return prepaidCreditsInvoice(300, 200)(t, &ids{}) }},
 		{"invoice_fixed_charges", port.DocumentInvoice, func(t *testing.T) any { return fixedChargesInvoice(false)(t, &ids{}) }},
 		{"invoice_progressive", port.DocumentInvoice, func(t *testing.T) any { return progressiveBillingInvoice(true)(t, &ids{}) }},
+		{"invoice_product_catalog", port.DocumentInvoice, func(t *testing.T) any {
+			f := newCatalogFix(t, invoice.TypeContract)
+			f.trueUp(f.compute, 200, 500)
+			return f.document()
+		}},
 		{"credit_note", port.DocumentCreditNote, func(t *testing.T) any {
 			return creditNoteData("CN-202509-001", 2000, nil, creditSpec{typ: "subscription", name: "Premium", amount: 2000, units: "1"})(t, &ids{})
 		}},
+		{"credit_note_product_catalog", port.DocumentCreditNote, func(t *testing.T) any {
+			return catalogCreditTemplate(t, "CN-001", func(f *catalogFix, fee core.FeeID) []credited { return []credited{{fee, 500}} })
+		}},
 		{"payment_receipt", port.DocumentPaymentReceipt, func(t *testing.T) any {
 			return receiptForInvoice(t, prepaidCreditsInvoice(300, 200)(t, &ids{}))
+		}},
+		{"payment_receipt_product_catalog", port.DocumentPaymentReceipt, func(t *testing.T) any {
+			return catalogReceipt(t, invoice.TypeContract, func(f *catalogFix) {
+				other := f.addContract("Analytics")
+				f.fee(f.compute, 1200, func(fee *invoice.Fee) { fee.SubscriptionID = other.ID })
+			})
 		}},
 		{"payment_request", port.DocumentPaymentRequest, func(t *testing.T) any { return testPaymentRequest(t) }},
 	} {

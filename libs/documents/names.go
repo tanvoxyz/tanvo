@@ -58,7 +58,7 @@ func (w *writer) subscription(f *Fee) *Subscription { return w.subs[f.Fee.Subscr
 func (w *writer) refs(f *Fee) invoice.FeeRefs {
 	r := invoice.FeeRefs{
 		Charge: f.Charge, Metric: f.Metric, ChargeFilter: f.ChargeFilter, FixedCharge: f.FixedCharge,
-		AddOn: f.AddOn, WalletTransaction: f.WalletTransaction,
+		AddOn: f.AddOn, WalletTransaction: f.WalletTransaction, Product: f.Product, ProductFilter: f.ProductFilter,
 	}
 	if s := w.subscription(f); s != nil {
 		r.Subscription, r.Plan = &s.Subscription, &s.Plan
@@ -74,7 +74,7 @@ func (w *writer) itemName(f *Fee) string { return w.refs(f).ItemName(&f.Fee) }
 
 // filterDisplay is Fee#filter_display_name.
 func filterDisplay(f *Fee, sep string) string {
-	return invoice.FeeRefs{ChargeFilter: f.ChargeFilter}.FilterDisplayName(sep)
+	return invoice.FeeRefs{ChargeFilter: f.ChargeFilter, ProductFilter: f.ProductFilter}.FilterDisplayName(sep)
 }
 
 // groupedByDisplay is Fee#grouped_by_display.

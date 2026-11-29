@@ -1,4 +1,4 @@
-# Ported from lago-api 25b8b7b09: config/locales/nb/email.yml (email.payment_request)
+# Ported from lago-api af1b58565: config/locales/nb/email.yml (email.payment_request)
 nb:
   email:
     payment_request:

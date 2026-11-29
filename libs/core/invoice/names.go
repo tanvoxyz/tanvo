@@ -16,8 +16,8 @@ import (
 // names). Only the ones of the fee's type need to be set: Charge, Metric
 // and ChargeFilter for charge fees, AddOn for add-on fees, FixedCharge and
 // its AddOn for fixed-charge fees, WalletTransaction for credit fees, and
-// Subscription and Plan for subscription fees and as the fallback of every
-// type. A commitment fee carries its name in InvoiceDisplayName, set when it
+// Product for product fees, Subscription and Plan for subscription fees and
+// as the fallback of every type. A commitment fee carries its name in InvoiceDisplayName, set when it
 // is built (lago Fees::Commitments::Minimum::BuildFeeBaseService#build_fee).
 type FeeRefs struct {
 	// Charge is the charge of a charge fee.
@@ -32,6 +32,10 @@ type FeeRefs struct {
 	AddOn *catalog.AddOn
 	// WalletTransaction is the transaction of a credit fee.
 	WalletTransaction *wallet.Transaction
+	// Product is the product of a product fee.
+	Product *catalog.Product
+	// ProductFilter is the product filter of a product fee, if any.
+	ProductFilter *catalog.ProductFilter
 	// Subscription is the fee's subscription.
 	Subscription *subscription.Subscription
 	// Plan is the subscription's plan.
@@ -88,6 +92,10 @@ func (r FeeRefs) InvoiceName(f *Fee) string {
 		}
 	case core.FeeTypeCredit:
 		return r.creditName()
+	case core.FeeTypeProduct:
+		if r.Product != nil {
+			return r.Product.InvoiceName()
+		}
 	case core.FeeTypeFixedCharge:
 		if r.FixedCharge != nil {
 			if s := present(r.FixedCharge.InvoiceDisplayName); s != "" {
@@ -112,6 +120,10 @@ func (r FeeRefs) ItemName(f *Fee) string {
 		}
 	case core.FeeTypeCredit:
 		return r.creditName()
+	case core.FeeTypeProduct:
+		if r.Product != nil {
+			return r.Product.Name
+		}
 	}
 	if r.Plan != nil {
 		return r.Plan.Name
@@ -132,6 +144,10 @@ func (r FeeRefs) ItemCode(f *Fee) string {
 		}
 	case core.FeeTypeCredit:
 		return string(core.FeeTypeCredit)
+	case core.FeeTypeProduct:
+		if r.Product != nil {
+			return r.Product.Code
+		}
 	}
 	if r.Plan != nil {
 		return r.Plan.Code
@@ -159,9 +175,13 @@ func (r FeeRefs) ItemDescription(f *Fee) string {
 	return ""
 }
 
-// FilterDisplayName is the display name of the fee's charge filter, its
-// values joined by sep, or "".
+// FilterDisplayName is the display name of the fee's filter: a product
+// filter's invoice name, or a charge filter's values joined by sep; ""
+// without one.
 func (r FeeRefs) FilterDisplayName(sep string) string {
+	if r.ProductFilter != nil {
+		return r.ProductFilter.InvoiceName()
+	}
 	if r.ChargeFilter == nil {
 		return ""
 	}
@@ -198,10 +218,10 @@ func GroupedByDisplay(f *Fee) string {
 }
 
 // Title is the full name of the fee on invoices: its invoice name, pricing
-// group values and charge filter.
+// group values and charge or product filter.
 func (r FeeRefs) Title(f *Fee) string {
 	s := r.InvoiceName(f) + GroupedByDisplay(f)
-	if !f.ChargeFilterID.IsZero() {
+	if !f.ChargeFilterID.IsZero() || !f.ProductFilterID.IsZero() {
 		s += " • " + r.FilterDisplayName(" • ")
 	}
 	return s
@@ -210,7 +230,7 @@ func (r FeeRefs) Title(f *Fee) string {
 // SortingKey is the key invoices sort fees by alphabetically.
 func (r FeeRefs) SortingKey(f *Fee) string {
 	base := strings.ToLower(r.InvoiceName(f) + " " + r.FilterDisplayName(", "))
-	if f.Type != core.FeeTypeCharge || len(f.GroupedBy) == 0 {
+	if (f.Type != core.FeeTypeCharge && f.Type != core.FeeTypeProduct) || len(f.GroupedBy) == 0 {
 		return base
 	}
 	var vals []string

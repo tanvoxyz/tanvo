@@ -60,6 +60,16 @@ type Catalog struct {
 	WalletTransactions map[core.WalletTransactionID]wallet.Transaction
 	// Wallets by ID.
 	Wallets map[core.WalletID]wallet.Wallet
+	// Products by ID.
+	Products map[core.ProductID]catalog.Product
+	// ProductCategories by ID.
+	ProductCategories map[core.ProductCategoryID]catalog.ProductCategory
+	// ProductFilters by ID.
+	ProductFilters map[core.ProductFilterID]catalog.ProductFilter
+	// Rates are the rate card rates by ID.
+	Rates map[core.RateCardRateID]catalog.Rate
+	// RatePhases are the contract rate phases by ID.
+	RatePhases map[core.RatePhaseID]catalog.RatePhase
 }
 
 // FeeExtra is what a document prints for a fee beyond the fee and its
