@@ -240,6 +240,7 @@ var paritySections = map[string][]string{
 	"1.48": nil,
 	"1.49": nil,
 	"1.50": nil,
+	"1.51": nil,
 }
 
 // TestParityReport logs the parity sections without RPCs and checks the
