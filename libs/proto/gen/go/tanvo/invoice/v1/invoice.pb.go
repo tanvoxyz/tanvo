@@ -50,6 +50,8 @@ const (
 	InvoiceType_INVOICE_TYPE_ADVANCE_CHARGES InvoiceType = 4
 	// Usage billed when a usage threshold is crossed.
 	InvoiceType_INVOICE_TYPE_PROGRESSIVE_BILLING InvoiceType = 5
+	// The billing segments of contracts, or their in-advance product fees.
+	InvoiceType_INVOICE_TYPE_CONTRACT InvoiceType = 6
 )
 
 // Enum value maps for InvoiceType.
@@ -61,6 +63,7 @@ var (
 		3: "INVOICE_TYPE_ONE_OFF",
 		4: "INVOICE_TYPE_ADVANCE_CHARGES",
 		5: "INVOICE_TYPE_PROGRESSIVE_BILLING",
+		6: "INVOICE_TYPE_CONTRACT",
 	}
 	InvoiceType_value = map[string]int32{
 		"INVOICE_TYPE_UNSPECIFIED":         0,
@@ -69,6 +72,7 @@ var (
 		"INVOICE_TYPE_ONE_OFF":             3,
 		"INVOICE_TYPE_ADVANCE_CHARGES":     4,
 		"INVOICE_TYPE_PROGRESSIVE_BILLING": 5,
+		"INVOICE_TYPE_CONTRACT":            6,
 	}
 )
 
@@ -4143,6 +4147,7 @@ type Invoice struct {
 	xxx_hidden_AppliedInvoiceCustomSections   *[]*AppliedInvoiceCustomSection `protobuf:"bytes,52,rep,name=applied_invoice_custom_sections,json=appliedInvoiceCustomSections"`
 	xxx_hidden_PurchaseOrderNumber            *string                         `protobuf:"bytes,53,opt,name=purchase_order_number,json=purchaseOrderNumber"`
 	xxx_hidden_X402PaymentUrl                 *string                         `protobuf:"bytes,54,opt,name=x402_payment_url,json=x402PaymentUrl"`
+	xxx_hidden_ContractIds                    []string                        `protobuf:"bytes,55,rep,name=contract_ids,json=contractIds"`
 	XXX_raceDetectHookData                    protoimpl.RaceDetectHookData
 	XXX_presence                              [2]uint32
 	unknownFields                             protoimpl.UnknownFields
@@ -4604,49 +4609,56 @@ func (x *Invoice) GetX402PaymentUrl() string {
 	return ""
 }
 
+func (x *Invoice) GetContractIds() []string {
+	if x != nil {
+		return x.xxx_hidden_ContractIds
+	}
+	return nil
+}
+
 func (x *Invoice) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 54)
 }
 
 func (x *Invoice) SetNumber(v string) {
 	x.xxx_hidden_Number = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 54)
 }
 
 func (x *Invoice) SetCustomerId(v string) {
 	x.xxx_hidden_CustomerId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 54)
 }
 
 func (x *Invoice) SetBillingEntityId(v string) {
 	x.xxx_hidden_BillingEntityId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 54)
 }
 
 func (x *Invoice) SetInvoiceType(v InvoiceType) {
 	x.xxx_hidden_InvoiceType = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 54)
 }
 
 func (x *Invoice) SetStatus(v InvoiceStatus) {
 	x.xxx_hidden_Status = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 54)
 }
 
 func (x *Invoice) SetPaymentStatus(v v1.PaymentStatus) {
 	x.xxx_hidden_PaymentStatus = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 54)
 }
 
 func (x *Invoice) SetTaxStatus(v TaxStatus) {
 	x.xxx_hidden_TaxStatus = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 54)
 }
 
 func (x *Invoice) SetCurrency(v string) {
 	x.xxx_hidden_Currency = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 54)
 }
 
 func (x *Invoice) SetFeesAmount(v *v1.Money) {
@@ -4671,7 +4683,7 @@ func (x *Invoice) SetTaxesAmount(v *v1.Money) {
 
 func (x *Invoice) SetTaxesRate(v string) {
 	x.xxx_hidden_TaxesRate = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 54)
 }
 
 func (x *Invoice) SetSubTotalIncludingTaxesAmount(v *v1.Money) {
@@ -4724,17 +4736,17 @@ func (x *Invoice) SetExpectedFinalizationDate(v *date.Date) {
 
 func (x *Invoice) SetAppliedGracePeriodDays(v int32) {
 	x.xxx_hidden_AppliedGracePeriodDays = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 27, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 27, 54)
 }
 
 func (x *Invoice) SetNetPaymentTermDays(v int32) {
 	x.xxx_hidden_NetPaymentTermDays = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 28, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 28, 54)
 }
 
 func (x *Invoice) SetPaymentOverdue(v bool) {
 	x.xxx_hidden_PaymentOverdue = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 29, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 29, 54)
 }
 
 func (x *Invoice) SetPaymentDisputeLostAt(v *timestamppb.Timestamp) {
@@ -4743,27 +4755,27 @@ func (x *Invoice) SetPaymentDisputeLostAt(v *timestamppb.Timestamp) {
 
 func (x *Invoice) SetSelfBilled(v bool) {
 	x.xxx_hidden_SelfBilled = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 31, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 31, 54)
 }
 
 func (x *Invoice) SetVoidedInvoiceId(v string) {
 	x.xxx_hidden_VoidedInvoiceId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 32, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 32, 54)
 }
 
 func (x *Invoice) SetRegeneratedInvoiceId(v string) {
 	x.xxx_hidden_RegeneratedInvoiceId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 33, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 33, 54)
 }
 
 func (x *Invoice) SetPaymentMethodType(v v1.PaymentMethodType) {
 	x.xxx_hidden_PaymentMethodType = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 34, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 34, 54)
 }
 
 func (x *Invoice) SetPaymentMethodId(v string) {
 	x.xxx_hidden_PaymentMethodId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 35, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 35, 54)
 }
 
 func (x *Invoice) SetMetadata(v []*v1.MetadataItem) {
@@ -4800,12 +4812,12 @@ func (x *Invoice) SetErrors(v []*InvoiceError) {
 
 func (x *Invoice) SetFileAvailable(v bool) {
 	x.xxx_hidden_FileAvailable = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 44, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 44, 54)
 }
 
 func (x *Invoice) SetXmlFileAvailable(v bool) {
 	x.xxx_hidden_XmlFileAvailable = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 45, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 45, 54)
 }
 
 func (x *Invoice) SetFinalizedAt(v *timestamppb.Timestamp) {
@@ -4830,12 +4842,16 @@ func (x *Invoice) SetAppliedInvoiceCustomSections(v []*AppliedInvoiceCustomSecti
 
 func (x *Invoice) SetPurchaseOrderNumber(v string) {
 	x.xxx_hidden_PurchaseOrderNumber = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 51, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 51, 54)
 }
 
 func (x *Invoice) SetX402PaymentUrl(v string) {
 	x.xxx_hidden_X402PaymentUrl = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 52, 53)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 52, 54)
+}
+
+func (x *Invoice) SetContractIds(v []string) {
+	x.xxx_hidden_ContractIds = v
 }
 
 func (x *Invoice) HasId() bool {
@@ -5454,6 +5470,8 @@ type Invoice_builder struct {
 	PurchaseOrderNumber *string
 	// The link an x402 agent pays the invoice at, once generated.
 	X402PaymentUrl *string
+	// The contracts the invoice's fees bill, without repeats.
+	ContractIds []string
 }
 
 func (b0 Invoice_builder) Build() *Invoice {
@@ -5461,39 +5479,39 @@ func (b0 Invoice_builder) Build() *Invoice {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 54)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.Number != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 54)
 		x.xxx_hidden_Number = b.Number
 	}
 	if b.CustomerId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 54)
 		x.xxx_hidden_CustomerId = b.CustomerId
 	}
 	if b.BillingEntityId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 54)
 		x.xxx_hidden_BillingEntityId = b.BillingEntityId
 	}
 	if b.InvoiceType != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 54)
 		x.xxx_hidden_InvoiceType = *b.InvoiceType
 	}
 	if b.Status != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 54)
 		x.xxx_hidden_Status = *b.Status
 	}
 	if b.PaymentStatus != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 54)
 		x.xxx_hidden_PaymentStatus = *b.PaymentStatus
 	}
 	if b.TaxStatus != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 54)
 		x.xxx_hidden_TaxStatus = *b.TaxStatus
 	}
 	if b.Currency != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 54)
 		x.xxx_hidden_Currency = b.Currency
 	}
 	x.xxx_hidden_FeesAmount = b.FeesAmount
@@ -5502,7 +5520,7 @@ func (b0 Invoice_builder) Build() *Invoice {
 	x.xxx_hidden_SubTotalExcludingTaxesAmount = b.SubTotalExcludingTaxesAmount
 	x.xxx_hidden_TaxesAmount = b.TaxesAmount
 	if b.TaxesRate != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 54)
 		x.xxx_hidden_TaxesRate = b.TaxesRate
 	}
 	x.xxx_hidden_SubTotalIncludingTaxesAmount = b.SubTotalIncludingTaxesAmount
@@ -5518,36 +5536,36 @@ func (b0 Invoice_builder) Build() *Invoice {
 	x.xxx_hidden_PaymentDueDate = b.PaymentDueDate
 	x.xxx_hidden_ExpectedFinalizationDate = b.ExpectedFinalizationDate
 	if b.AppliedGracePeriodDays != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 27, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 27, 54)
 		x.xxx_hidden_AppliedGracePeriodDays = *b.AppliedGracePeriodDays
 	}
 	if b.NetPaymentTermDays != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 28, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 28, 54)
 		x.xxx_hidden_NetPaymentTermDays = *b.NetPaymentTermDays
 	}
 	if b.PaymentOverdue != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 29, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 29, 54)
 		x.xxx_hidden_PaymentOverdue = *b.PaymentOverdue
 	}
 	x.xxx_hidden_PaymentDisputeLostAt = b.PaymentDisputeLostAt
 	if b.SelfBilled != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 31, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 31, 54)
 		x.xxx_hidden_SelfBilled = *b.SelfBilled
 	}
 	if b.VoidedInvoiceId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 32, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 32, 54)
 		x.xxx_hidden_VoidedInvoiceId = b.VoidedInvoiceId
 	}
 	if b.RegeneratedInvoiceId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 33, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 33, 54)
 		x.xxx_hidden_RegeneratedInvoiceId = b.RegeneratedInvoiceId
 	}
 	if b.PaymentMethodType != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 34, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 34, 54)
 		x.xxx_hidden_PaymentMethodType = *b.PaymentMethodType
 	}
 	if b.PaymentMethodId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 35, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 35, 54)
 		x.xxx_hidden_PaymentMethodId = b.PaymentMethodId
 	}
 	x.xxx_hidden_Metadata = &b.Metadata
@@ -5559,11 +5577,11 @@ func (b0 Invoice_builder) Build() *Invoice {
 	x.xxx_hidden_InvoiceCustomSectionIds = b.InvoiceCustomSectionIds
 	x.xxx_hidden_Errors = &b.Errors
 	if b.FileAvailable != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 44, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 44, 54)
 		x.xxx_hidden_FileAvailable = *b.FileAvailable
 	}
 	if b.XmlFileAvailable != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 45, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 45, 54)
 		x.xxx_hidden_XmlFileAvailable = *b.XmlFileAvailable
 	}
 	x.xxx_hidden_FinalizedAt = b.FinalizedAt
@@ -5572,13 +5590,14 @@ func (b0 Invoice_builder) Build() *Invoice {
 	x.xxx_hidden_UpdatedAt = b.UpdatedAt
 	x.xxx_hidden_AppliedInvoiceCustomSections = &b.AppliedInvoiceCustomSections
 	if b.PurchaseOrderNumber != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 51, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 51, 54)
 		x.xxx_hidden_PurchaseOrderNumber = b.PurchaseOrderNumber
 	}
 	if b.X402PaymentUrl != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 52, 53)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 52, 54)
 		x.xxx_hidden_X402PaymentUrl = b.X402PaymentUrl
 	}
+	x.xxx_hidden_ContractIds = b.ContractIds
 	return m0
 }
 
@@ -14003,7 +14022,7 @@ const file_tanvo_invoice_v1_invoice_proto_rawDesc = "" +
 	"\x04code\x18\x01 \x01(\x0e2\".tanvo.invoice.v1.InvoiceErrorCodeR\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x129\n" +
 	"\n" +
-	"created_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\xa8\x1c\n" +
+	"created_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\xd1\x1c\n" +
 	"\aInvoice\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x12\x1c\n" +
 	"\x06number\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x06number\x12%\n" +
@@ -14065,7 +14084,8 @@ const file_tanvo_invoice_v1_invoice_proto_rawDesc = "" +
 	"updated_at\x183 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tupdatedAt\x12z\n" +
 	"\x1fapplied_invoice_custom_sections\x184 \x03(\v2-.tanvo.invoice.v1.AppliedInvoiceCustomSectionB\x04\xe2A\x01\x03R\x1cappliedInvoiceCustomSections\x128\n" +
 	"\x15purchase_order_number\x185 \x01(\tB\x04\xe2A\x01\x03R\x13purchaseOrderNumber\x12.\n" +
-	"\x10x402_payment_url\x186 \x01(\tB\x04\xe2A\x01\x03R\x0ex402PaymentUrl:=\xeaA:\n" +
+	"\x10x402_payment_url\x186 \x01(\tB\x04\xe2A\x01\x03R\x0ex402PaymentUrl\x12'\n" +
+	"\fcontract_ids\x187 \x03(\tB\x04\xe2A\x01\x03R\vcontractIds:=\xeaA:\n" +
 	"\x11tanvo.xyz/Invoice\x12\x12invoices/{invoice}*\binvoices2\ainvoiceJ\x04\b&\x10'R\ritem_metadata\"\xcd\x01\n" +
 	"\x1bAppliedInvoiceCustomSection\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
@@ -14381,14 +14401,15 @@ const file_tanvo_invoice_v1_invoice_proto_rawDesc = "" +
 	"!DeleteInvoiceCustomSectionRequest\x12L\n" +
 	"\x19invoice_custom_section_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\x16invoiceCustomSectionId\"$\n" +
-	"\"DeleteInvoiceCustomSectionResponse*\xc5\x01\n" +
+	"\"DeleteInvoiceCustomSectionResponse*\xe0\x01\n" +
 	"\vInvoiceType\x12\x1c\n" +
 	"\x18INVOICE_TYPE_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19INVOICE_TYPE_SUBSCRIPTION\x10\x01\x12\x17\n" +
 	"\x13INVOICE_TYPE_CREDIT\x10\x02\x12\x18\n" +
 	"\x14INVOICE_TYPE_ONE_OFF\x10\x03\x12 \n" +
 	"\x1cINVOICE_TYPE_ADVANCE_CHARGES\x10\x04\x12$\n" +
-	" INVOICE_TYPE_PROGRESSIVE_BILLING\x10\x05*\xa8\x02\n" +
+	" INVOICE_TYPE_PROGRESSIVE_BILLING\x10\x05\x12\x19\n" +
+	"\x15INVOICE_TYPE_CONTRACT\x10\x06*\xa8\x02\n" +
 	"\rInvoiceStatus\x12\x1e\n" +
 	"\x1aINVOICE_STATUS_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19INVOICE_STATUS_GENERATING\x10\x01\x12\x18\n" +

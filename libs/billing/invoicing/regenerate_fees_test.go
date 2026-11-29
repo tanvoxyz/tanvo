@@ -287,6 +287,18 @@ func TestRegenerateFeeSelection(t *testing.T) {
 		})
 		wantNotFound(t, err, "subscription")
 	})
+	// source: spec/services/invoices/regenerate_from_voided_service_spec.rb:947-966
+	t.Run("product catalog invoice", func(t *testing.T) {
+		f := newFixture(t, billingDay)
+		voided, old := f.voidedInvoice(func(fe *invoice.Fee) { fe.Type = core.FeeTypeProduct })
+		_, err := f.svc.Regenerate(f.Ctx, f.OrgID(), voided.ID, invoicing.RegenerateInput{
+			Fees: []invoicing.RegeneratedFee{{FeeID: old.ID, Units: dec("10")}},
+		})
+		wantRule(t, err, invoicing.CodeProductCatalogNotRegenerable)
+		if got := f.Invoices(voided.CustomerID); len(got) != 1 {
+			t.Errorf("invoices got = %d, want = the voided one", len(got))
+		}
+	})
 	t.Run("negative units", func(t *testing.T) {
 		f := newFixture(t, billingDay)
 		voided, old := f.voidedInvoice()

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
@@ -67,6 +68,10 @@ type InvoiceView struct {
 	RegeneratedInvoiceID core.InvoiceID
 	// Subscriptions are the subscriptions billed.
 	Subscriptions []SubscriptionView
+	// ContractIDs are the contracts billed, without repeats: the
+	// contracts the invoice links, as each contract fee's invoice links
+	// its contract (lago V2::InvoiceSerializer#contracts, from the fees).
+	ContractIDs []core.SubscriptionID
 	// Fees are the fees, in creation order.
 	Fees []FeeView
 	// Credits are the deductions.
@@ -425,6 +430,9 @@ func (v *viewer) invoice(ctx context.Context, inv *invoice.Invoice, full bool) (
 			}
 		} else {
 			sv.ExternalID = sub.ExternalID
+			if sub.Contract && !slices.Contains(out.ContractIDs, sub.ID) {
+				out.ContractIDs = append(out.ContractIDs, sub.ID)
+			}
 		}
 		out.Subscriptions = append(out.Subscriptions, sv)
 	}

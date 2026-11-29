@@ -10,6 +10,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/core/subscription"
 )
 
 // Codes of the rule errors of the draft operations.
@@ -19,8 +20,8 @@ const (
 	// CodeTaxesPending rejects the finalization of a draft waiting for
 	// its provider taxes.
 	CodeTaxesPending = "cannot_finalize_with_pending_taxes"
-	// CodeNotRefreshable rejects the refresh of an invoice that is not a
-	// subscription invoice.
+	// CodeNotRefreshable rejects the refresh of an invoice that is neither
+	// a subscription nor a contract invoice.
 	CodeNotRefreshable = "not_refreshable"
 )
 
@@ -47,12 +48,12 @@ func (s *Service) FinalizeDraft(ctx context.Context, org core.OrganizationID, id
 
 // RefreshDraft recomputes the draft id (lago Invoices::RefreshDraftService):
 // its fees, deductions and taxes; it stays a draft. Any other status is
-// returned as is; an invoice other than a subscription one fails with
-// [CodeNotRefreshable].
+// returned as is; an invoice other than a subscription or contract one
+// fails with [CodeNotRefreshable].
 func (s *Service) RefreshDraft(ctx context.Context, org core.OrganizationID, id core.InvoiceID) (*invoice.Invoice, error) {
 	return s.onInvoice(ctx, org, id, func(ctx context.Context, r port.Repos, inv *invoice.Invoice) error {
-		if inv.Type != invoice.TypeSubscription {
-			return core.NewRuleError(CodeNotRefreshable, "only subscription invoices are refreshed")
+		if inv.Type != invoice.TypeSubscription && inv.Type != invoice.TypeContract {
+			return core.NewRuleError(CodeNotRefreshable, "only subscription and contract invoices are refreshed")
 		}
 		if inv.Status != invoice.StatusDraft {
 			return nil
@@ -94,7 +95,7 @@ func (s *Service) finalizeDraft(ctx context.Context, r port.Repos, inv *invoice.
 		return core.NewRuleError(CodeNotDraft, "only drafts are finalized")
 	case inv.TaxStatus == invoice.TaxStatusPending:
 		return core.NewRuleError(CodeTaxesPending, "the draft waits for its provider taxes")
-	case inv.Type == invoice.TypeSubscription:
+	case inv.Type == invoice.TypeSubscription, inv.Type == invoice.TypeContract:
 		return s.regenerate(ctx, r, inv, modeFinalize)
 	}
 	// Progressive billing drafts keep their fees: usage moved on since.
@@ -130,9 +131,18 @@ func (s *Service) finalizeDraft(ctx context.Context, r port.Repos, inv *invoice.
 // subscriptions (lago RefreshDraftService): fees, invoice subscriptions,
 // applied taxes, error details and progressive billing credits are
 // deleted, then the subscriptions are billed again at the same instants.
+// A product catalog draft is recomputed from its billing segments
+// instead ([Service.regenerateSegments]).
 func (s *Service) regenerate(ctx context.Context, r port.Repos, inv *invoice.Invoice, mode genMode) error {
 	org := inv.OrganizationID
 	oldTotal := inv.TotalAmount
+	segs, err := r.BillingSegments.ListByInvoice(ctx, org, inv.ID)
+	if err != nil {
+		return fmt.Errorf("load segments of invoice %s: %w", inv.ID, err)
+	}
+	if inv.Type == invoice.TypeContract || len(segs) > 0 {
+		return s.regenerateSegments(ctx, r, inv, segs, mode)
+	}
 	old, err := r.InvoiceSubscriptions.ListByInvoice(ctx, org, inv.ID)
 	if err != nil {
 		return fmt.Errorf("load subscriptions of invoice %s: %w", inv.ID, err)
@@ -216,6 +226,50 @@ func (s *Service) regenerate(ctx context.Context, r port.Repos, inv *invoice.Inv
 		}
 	}
 	return nil
+}
+
+// regenerateSegments recomputes the product catalog draft inv from the
+// billing segments segs it bills (lago RefreshDraftService for a product
+// catalog invoice): its fees, applied taxes, error details and custom
+// sections are deleted, its invoice subscriptions kept, then the
+// segments are priced again; finalizing keeps the issuing date of a
+// recurring invoice under keep_anchor.
+//
+// source: app/services/invoices/refresh_draft_service.rb:30-62, :94-102, :199-226
+func (s *Service) regenerateSegments(ctx context.Context, r port.Repos, inv *invoice.Invoice, segs []*subscription.BillingSegment, mode genMode) error {
+	org := inv.OrganizationID
+	if len(segs) == 0 {
+		return fmt.Errorf("refresh invoice %s: %w: no billing segment", inv.ID, core.ErrInvalidValue)
+	}
+	oldTotal := inv.TotalAmount
+	if err := r.Fees.DeleteByInvoice(ctx, org, inv.ID); err != nil {
+		return fmt.Errorf("delete fees of invoice %s: %w", inv.ID, err)
+	}
+	if err := r.ErrorDetails.DeleteByInvoice(ctx, org, inv.ID, ""); err != nil {
+		return fmt.Errorf("delete error details of invoice %s: %w", inv.ID, err)
+	}
+	if err := r.AppliedInvoiceCustomSections.DeleteByInvoice(ctx, org, inv.ID); err != nil {
+		return fmt.Errorf("delete custom sections of invoice %s: %w", inv.ID, err)
+	}
+	inv.RefreshRequested = false
+	cenv, err := kernel.LoadCustomerEnv(ctx, r, org, inv.CustomerID, inv.BillingEntityID)
+	if err != nil {
+		return err
+	}
+	bss, contracts, err := s.loadBilledSegments(ctx, r, segs)
+	if err != nil {
+		return err
+	}
+	st, err := s.computeSegments(ctx, r, cenv, inv, bss, contracts)
+	if err != nil {
+		return err
+	}
+	if inv.TotalAmount != oldTotal {
+		if err := flagWalletRefresh(ctx, r, inv); err != nil {
+			return err
+		}
+	}
+	return s.finish(ctx, r, cenv, inv, kindContract, st, mode)
 }
 
 // draftCreditNotes returns what moves the credit notes of the draft inv

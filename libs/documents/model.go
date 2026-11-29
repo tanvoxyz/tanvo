@@ -64,6 +64,20 @@ type Invoice struct {
 	HasWalletTransactions bool
 }
 
+// productCatalog reports whether d is a product catalog invoice: a
+// contract invoice, or one holding a product fee.
+func (d *Invoice) productCatalog() bool {
+	if d.Invoice.Type == invoice.TypeContract {
+		return true
+	}
+	for _, f := range d.Fees {
+		if f.Fee.Type == core.FeeTypeProduct {
+			return true
+		}
+	}
+	return false
+}
+
 // Subscription is a subscription billed on an invoice.
 type Subscription struct {
 	// InvoiceSubscription holds the billed periods.

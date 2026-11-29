@@ -21,6 +21,7 @@
   "invoices.type.oneOff": "一次性",
   "invoices.type.advanceCharges": "预付费用",
   "invoices.type.progressiveBilling": "渐进式计费",
+  "invoices.type.contract": "合同",
   "invoices.type.unspecified": "发票",
   "invoices.status.draft": "草稿",
   "invoices.status.generating": "生成中",

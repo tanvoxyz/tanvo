@@ -31779,6 +31779,14 @@ components:
           title: x402_payment_url
           description: The link an x402 agent pays the invoice at, once generated.
           readOnly: true
+        contract_ids:
+          type: array
+          items:
+            type: string
+            readOnly: true
+          title: contract_ids
+          description: The contracts the invoice's fees bill, without repeats.
+          readOnly: true
       title: Invoice
       additionalProperties: false
       description: Invoice is a billing document.
@@ -32001,6 +32009,7 @@ components:
         - INVOICE_TYPE_ONE_OFF
         - INVOICE_TYPE_ADVANCE_CHARGES
         - INVOICE_TYPE_PROGRESSIVE_BILLING
+        - INVOICE_TYPE_CONTRACT
       description: InvoiceType is what an invoice bills.
     tanvo.invoice.v1.InvoicingReason:
       type: string

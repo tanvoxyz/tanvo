@@ -318,3 +318,31 @@ func TestInvoiceValidate(t *testing.T) {
 		t.Errorf("MarkDisputeLost(draft) got = %v, want = ErrNotAllowed", err)
 	}
 }
+
+// A contract invoice, or one holding a product fee, bills the product
+// catalog.
+//
+// source: spec/models/invoice_spec.rb:629-660
+func TestProductCatalog(t *testing.T) {
+	t.Parallel()
+	product := &Fee{Type: core.FeeTypeProduct}
+	charge := &Fee{Type: core.FeeTypeCharge}
+	for _, tc := range []struct {
+		name string
+		typ  Type
+		fees []*Fee
+		want bool
+	}{
+		{"a contract invoice", TypeContract, nil, true},
+		{"an advance charges invoice of product fees", TypeAdvanceCharges, []*Fee{product}, true},
+		{"a subscription invoice", TypeSubscription, []*Fee{charge}, false},
+		{"an empty one-off invoice", TypeOneOff, nil, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			if got := ProductCatalog(&Invoice{Type: tc.typ}, tc.fees); got != tc.want {
+				t.Errorf("ProductCatalog() got = %t, want = %t", got, tc.want)
+			}
+		})
+	}
+}

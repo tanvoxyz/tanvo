@@ -137,9 +137,10 @@ func cardBilled(fs []*invoice.Fee, card core.SubscriptionRateCardID) bool {
 	return false
 }
 
-// inAdvanceContractInvoice issues the invoice of the in-advance fees of
-// one event on a contract (lago Invoices::CreatePayInAdvanceChargeService
-// with a contract billing context): in the segment's currency, through
+// inAdvanceContractInvoice issues the contract invoice of the in-advance
+// fees of one event on a contract (lago
+// Invoices::CreatePayInAdvanceChargeService with a contract billing
+// context): in the segment's currency, through
 // the contract's billing entity with its purchase order number and its
 // custom sections, linked to the contract over the segment, with the
 // coupons, taxes and credits of a pay-in-advance invoice.
@@ -151,7 +152,7 @@ func (s *Service) inAdvanceContractInvoice(ctx context.Context, r port.Repos, ps
 	if err != nil {
 		return nil, err
 	}
-	inv := kernel.NewInvoice(s.d, cenv, kindInAdvance, ps.Segment.Currency, ts)
+	inv := kernel.NewInvoice(s.d, cenv, kindInAdvanceContract, ps.Segment.Currency, ts)
 	inv.PurchaseOrderNumber = core.NormalizePurchaseOrderNumber(ct.PurchaseOrderNumber)
 	if err := r.Invoices.Create(ctx, inv); err != nil {
 		return nil, fmt.Errorf("create invoice: %w", err)
@@ -181,7 +182,7 @@ func (s *Service) inAdvanceContractInvoice(ctx context.Context, r port.Repos, ps
 	if err != nil {
 		return nil, err
 	}
-	if err := s.finish(ctx, r, cenv, inv, kindInAdvance, st, modeNew); err != nil {
+	if err := s.finish(ctx, r, cenv, inv, kindInAdvanceContract, st, modeNew); err != nil {
 		return nil, err
 	}
 	return inv, kernel.Emit(ctx, s.d, inv.OrganizationID, webhook.EventTypeFeeCreated, "fee", kernel.ObjectID(fs[0].ID), fs[0])

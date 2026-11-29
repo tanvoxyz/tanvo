@@ -187,7 +187,7 @@ Markers used throughout:
 | `ActivationRuleType` | `payment` | SubscriptionActivationRule |
 | `ActivationRuleStatus` | `inactive`, `pending`, `satisfied`, `not_applicable`, `declined`, `failed`, `expired` | SubscriptionActivationRule |
 | `OperationType` | `add`, `remove` | Event (unique count) |
-| `InvoiceType` | `subscription`, `credit`, `one_off`, `advance_charges`, `progressive_billing` | Invoice |
+| `InvoiceType` | `subscription`, `credit`, `one_off`, `advance_charges`, `progressive_billing`, `contract` | Invoice |
 | `InvoiceStatus` | `generating`, `draft`, `open`, `finalized`, `closed`, `voided`, `failed`, `deleted` | Invoice |
 | `PaymentStatus` | `pending`, `succeeded`, `failed` | Invoice, PaymentRequest |
 | `TaxStatus` | `pending`, `succeeded`, `failed` | Invoice |
@@ -974,6 +974,13 @@ The order of deductions and their bases are in §22.7. No total is negative; eac
 * `credit`: the purchase of wallet credits (§14.2). One `credit` fee per paid wallet transaction. If the wallet requires a successful payment, the invoice stays `open` until paid; otherwise it is finalized at once. Either way the credits settle only when the payment succeeds; `invoice.paid_credit_added`.
 * `advance_charges`: at the period end, in-advance fees with `regroup_paid_fees = invoice` that were paid out of band are regrouped on one invoice with `payment_status = succeeded`.
 * `progressive_billing`: §22.16.
+* `contract`: the invoice of a contract's billing segments (arrears and fixed segments, §21.4) and the per-event invoice of an in-advance metered card shown on invoices. A contract invoice and any invoice holding a product fee is a *product catalog invoice*:
+  * Under the customer's grace period, resolved against the invoice's billing entity, a segment invoice is a draft, announced with `invoice.drafted` and `invoice.ready_to_finalize`. Refreshing or finalizing the draft prices its billing segments again; finalizing keeps the issuing date of a recurring invoice under `keep_anchor`.
+  * Finalizing a generating segment invoice sets `payment_status` to `succeeded` when its total is not positive, else `pending`, and publishes it once: `invoice.created`, its documents and its payment. A closed one publishes nothing.
+  * It is paid with the payment method of its earliest created contract of the customer, among the contracts it links and those its fees bill.
+  * It is not synced to accounting providers, nor its payments and credit notes; a credit note crediting a product fee is not either. HubSpot still receives it.
+  * It has no e-invoice XML, and its PDF embeds no Factur-X XML.
+  * Regenerating it once voided is refused with `product_catalog_invoice_not_regenerable`.
 
 **[Dropped]** Invoice type `add_on`, invoice versions (`version_number` gates), `organization_sequential_id` (replaced by `billing_entity_sequential_id`).
 

@@ -187,7 +187,7 @@ erDiagram
 | `ActivationRuleType` | `payment` | SubscriptionActivationRule |
 | `ActivationRuleStatus` | `inactive`、`pending`、`satisfied`、`not_applicable`、`declined`、`failed`、`expired` | SubscriptionActivationRule |
 | `OperationType` | `add`、`remove` | Event（去重计数） |
-| `InvoiceType` | `subscription`、`credit`、`one_off`、`advance_charges`、`progressive_billing` | Invoice |
+| `InvoiceType` | `subscription`、`credit`、`one_off`、`advance_charges`、`progressive_billing`、`contract` | Invoice |
 | `InvoiceStatus` | `generating`、`draft`、`open`、`finalized`、`closed`、`voided`、`failed`、`deleted` | Invoice |
 | `PaymentStatus` | `pending`、`succeeded`、`failed` | Invoice、PaymentRequest |
 | `TaxStatus` | `pending`、`succeeded`、`failed` | Invoice |
@@ -974,6 +974,13 @@ total_amount                     = sub_total_including_taxes_amount − credit_n
 * `credit`：购买钱包额度（§14.2）。每笔付费钱包交易一笔 `credit` 费用。若钱包要求支付成功，发票保持 `open` 直到支付；否则立即定稿。两种情况下额度都只在支付成功后入账；发出 `invoice.paid_credit_added`。
 * `advance_charges`：在周期末，把 `regroup_paid_fees = invoice` 且已在系统外支付的预付费用归并到一张 `payment_status = succeeded` 的发票上。
 * `progressive_billing`：§22.16。
+* `contract`：合同计费片段的发票（后付与固定片段，§21.4），以及在发票上展示的预付计量费率卡按事件开具的发票。合同发票以及任何含产品费用的发票都是*产品目录发票*：
+  * 在客户的宽限期内（按发票的计费主体解析），片段发票为草稿，并发出 `invoice.drafted` 与 `invoice.ready_to_finalize`。刷新或定稿草稿时重新为其计费片段定价；定稿时，`keep_anchor` 下的周期发票保留其开票日期。
+  * 定稿生成中的片段发票时，总额不为正则 `payment_status` 为 `succeeded`，否则为 `pending`，并只发布一次：`invoice.created`、其文档与支付。已关闭的发票不发布。
+  * 使用客户最早创建的合同的支付方式支付，候选为它关联的合同及其费用所计费的合同。
+  * 它及其支付与贷项通知单都不同步到会计服务商；贷记产品费用的贷项通知单也不同步。HubSpot 仍会收到它。
+  * 它没有电子发票 XML，其 PDF 也不嵌入 Factur-X XML。
+  * 作废后重新生成会以 `product_catalog_invoice_not_regenerable` 拒绝。
 
 **[舍弃]** 发票类型 `add_on`、发票版本（`version_number` 门控）、`organization_sequential_id`（由 `billing_entity_sequential_id` 取代）。
 

@@ -105,6 +105,7 @@
   "portal.invoiceType.oneOff": {"message": "One-off", "description": "Invoice type"},
   "portal.invoiceType.advanceCharges": {"message": "Advance charges", "description": "Invoice type"},
   "portal.invoiceType.progressiveBilling": {"message": "Progressive billing", "description": "Invoice type"},
+  "portal.invoiceType.contract": {"message": "Contract", "description": "Invoice type"},
   "portal.invoiceType.unspecified": {"message": "Invoice", "description": "Invoice type"},
   "portal.expiresAt": {"message": "Expires", "description": "Label of when a wallet expires"},
   "portal.emailInvalid": {"message": "Enter valid email addresses, separated by commas.", "description": "Error of the email field"}

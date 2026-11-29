@@ -235,10 +235,11 @@ func TestGenerateInvoiceXML(t *testing.T) {
 	})
 
 	for _, c := range []struct {
-		name    string
-		country string
-		einv    bool
-		hasXML  bool
+		name     string
+		country  string
+		einv     bool
+		hasXML   bool
+		contract bool
 	}{
 		// source: spec/services/invoices/generate_xml_service_spec.rb:23
 		// source: spec/services/invoices/generate_xml_service_spec.rb:96
@@ -247,6 +248,8 @@ func TestGenerateInvoiceXML(t *testing.T) {
 		{name: "country not allowed", country: "BR", einv: true},
 		// source: spec/services/invoices/generate_xml_service_spec.rb:117
 		{name: "einvoicing disabled", country: "FR"},
+		// source: spec/services/invoices/generate_xml_service_spec.rb:123
+		{name: "contract invoice", country: "FR", einv: true, contract: true},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			e := newEnv(t)
@@ -257,7 +260,12 @@ func TestGenerateInvoiceXML(t *testing.T) {
 			if c.hasXML {
 				old = e.blobs.put(t, "invoice.xml", docgen.ContentTypeXML)
 			}
-			inv := e.invoice(func(inv *invoice.Invoice) { inv.XMLFile = old })
+			inv := e.invoice(func(inv *invoice.Invoice) {
+				inv.XMLFile = old
+				if c.contract {
+					inv.Type = invoice.TypeContract
+				}
+			})
 			if err := e.svc.GenerateInvoice(e.Ctx, e.OrgID(), kernel.InvoiceArgs{InvoiceID: inv.ID}); err != nil {
 				t.Fatal(err)
 			}

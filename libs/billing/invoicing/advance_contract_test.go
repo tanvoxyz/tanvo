@@ -268,8 +268,8 @@ func TestInAdvanceContract(t *testing.T) {
 			t.Fatalf("fees = %+v, want = one product fee on an invoice", fs)
 		}
 		inv := f.Invoice(fs[0].InvoiceID)
-		if inv.Type != invoice.TypeSubscription || inv.Status != invoice.StatusFinalized || inv.Currency != billingtest.USD {
-			t.Errorf("type, status, currency = %s, %s, %s, want = subscription, finalized, USD", inv.Type, inv.Status, inv.Currency)
+		if inv.Type != invoice.TypeContract || inv.Status != invoice.StatusFinalized || inv.Currency != billingtest.USD {
+			t.Errorf("type, status, currency = %s, %s, %s, want = contract, finalized, USD", inv.Type, inv.Status, inv.Currency)
 		}
 		if inv.PurchaseOrderNumber == nil || *inv.PurchaseOrderNumber != "PO-CONTRACT-123" {
 			t.Errorf("purchase order number = %v, want = PO-CONTRACT-123", inv.PurchaseOrderNumber)

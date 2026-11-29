@@ -448,6 +448,8 @@ enum InvoiceType {
   INVOICE_TYPE_ADVANCE_CHARGES = 4;
   // Usage billed when a usage threshold is crossed.
   INVOICE_TYPE_PROGRESSIVE_BILLING = 5;
+  // The billing segments of contracts, or their in-advance product fees.
+  INVOICE_TYPE_CONTRACT = 6;
 }
 
 // InvoiceStatus is the state of an invoice.
@@ -935,6 +937,8 @@ message Invoice {
   string purchase_order_number = 53 [(google.api.field_behavior) = OUTPUT_ONLY];
   // The link an x402 agent pays the invoice at, once generated.
   string x402_payment_url = 54 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The contracts the invoice's fees bill, without repeats.
+  repeated string contract_ids = 55 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // AppliedInvoiceCustomSection is an invoice custom section as it stood

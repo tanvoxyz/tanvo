@@ -19,17 +19,20 @@ const (
 	TypeAdvanceCharges Type = "advance_charges"
 	// TypeProgressiveBilling is "progressive_billing": an invoice triggered by a usage threshold.
 	TypeProgressiveBilling Type = "progressive_billing"
+	// TypeContract is "contract": the billing segments of contracts, or
+	// their in-advance product fees.
+	TypeContract Type = "contract"
 )
 
 // TypeValues returns every Type, in declaration order.
 func TypeValues() []Type {
-	return []Type{TypeSubscription, TypeCredit, TypeOneOff, TypeAdvanceCharges, TypeProgressiveBilling}
+	return []Type{TypeSubscription, TypeCredit, TypeOneOff, TypeAdvanceCharges, TypeProgressiveBilling, TypeContract}
 }
 
 // Valid reports whether v is one of the declared Type values.
 func (v Type) Valid() bool {
 	switch v {
-	case TypeSubscription, TypeCredit, TypeOneOff, TypeAdvanceCharges, TypeProgressiveBilling:
+	case TypeSubscription, TypeCredit, TypeOneOff, TypeAdvanceCharges, TypeProgressiveBilling, TypeContract:
 		return true
 	default:
 		return false

@@ -22,6 +22,7 @@ var (
 		invoice.TypeOneOff:             invoicev1.InvoiceType_INVOICE_TYPE_ONE_OFF,
 		invoice.TypeAdvanceCharges:     invoicev1.InvoiceType_INVOICE_TYPE_ADVANCE_CHARGES,
 		invoice.TypeProgressiveBilling: invoicev1.InvoiceType_INVOICE_TYPE_PROGRESSIVE_BILLING,
+		invoice.TypeContract:           invoicev1.InvoiceType_INVOICE_TYPE_CONTRACT,
 	})
 	invStatuses = NewEnum(map[invoice.Status]invoicev1.InvoiceStatus{
 		invoice.StatusGenerating: invoicev1.InvoiceStatus_INVOICE_STATUS_GENERATING,
@@ -341,6 +342,9 @@ func invoiceProto(v *invoicing.InvoiceView) *invoicev1.Invoice {
 			ChargesPeriod:          dateTimeRange(is.ChargesPeriod.From, is.ChargesPeriod.To),
 			FixedChargesPeriod:     dateTimeRange(is.FixedChargesPeriod.From, is.FixedChargesPeriod.To),
 		}.Build())
+	}
+	for _, id := range v.ContractIDs {
+		b.ContractIds = append(b.ContractIds, id.String())
 	}
 	for _, f := range v.Fees {
 		b.Fees = append(b.Fees, feeProto(f))

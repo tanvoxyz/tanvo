@@ -102,13 +102,14 @@ type plan struct {
 
 // decide applies lago's should_generate_xml? and should_generate_pdf?:
 // the XML when forced or when missing for an e-invoicing billing entity,
-// the PDF unless disabled, when forced or missing.
-func (s *Service) decide(o genOptions, hasXML, hasPDF bool, be *organization.BillingEntity) plan {
+// never for a product catalog invoice (noXML), the PDF unless disabled,
+// when forced or missing.
+func (s *Service) decide(o genOptions, hasXML, hasPDF bool, be *organization.BillingEntity, noXML bool) plan {
 	if !s.canRender() {
 		return plan{}
 	}
 	return plan{
-		xml: o.xml && (o.force || (!hasXML && s.render.EInvoicing(be))),
+		xml: o.xml && !noXML && (o.force || (!hasXML && s.render.EInvoicing(be))),
 		pdf: !s.opts.DisablePDF && (o.force || !hasPDF),
 	}
 }
@@ -161,7 +162,7 @@ func (s *Service) discard(ctx context.Context, org core.OrganizationID, refs ...
 //
 // source: app/jobs/invoices/generate_documents_job.rb:20-25
 // source: app/services/invoices/generate_pdf_service.rb:14-26, 92-96
-// source: app/services/invoices/generate_xml_service.rb:14-23, 60-64
+// source: app/services/invoices/generate_xml_service.rb:14-23, 60-65
 func (s *Service) GenerateInvoice(ctx context.Context, org core.OrganizationID, a kernel.InvoiceArgs) error {
 	_, err := s.generateInvoice(ctx, org, a.InvoiceID, genOptions{force: a.Force, xml: true}, a.Notify)
 	return err
@@ -186,7 +187,11 @@ func (s *Service) generateInvoice(ctx context.Context, org core.OrganizationID, 
 		if err != nil {
 			return nil, fmt.Errorf("load billing entity %s: %w", inv.BillingEntityID, err)
 		}
-		if pl = s.decide(o, !inv.XMLFile.IsZero(), !inv.File.IsZero(), be); pl.xml || pl.pdf {
+		fs, err := r.Fees.ListByInvoice(ctx, org, inv.ID)
+		if err != nil {
+			return nil, fmt.Errorf("load fees of invoice %s: %w", inv.ID, err)
+		}
+		if pl = s.decide(o, !inv.XMLFile.IsZero(), !inv.File.IsZero(), be, invoice.ProductCatalog(inv, fs)); pl.xml || pl.pdf {
 			l := &loader{s: s, r: r, org: org}
 			if d, err = l.invoiceData(ctx, inv); err != nil {
 				return nil, err
@@ -292,7 +297,7 @@ func (s *Service) generateCreditNote(ctx context.Context, org core.OrganizationI
 		if err != nil {
 			return nil, fmt.Errorf("load billing entity %s: %w", inv.BillingEntityID, err)
 		}
-		if pl = s.decide(o, !cn.XMLFile.IsZero(), !cn.File.IsZero(), be); pl.xml || pl.pdf {
+		if pl = s.decide(o, !cn.XMLFile.IsZero(), !cn.File.IsZero(), be, false); pl.xml || pl.pdf {
 			l := &loader{s: s, r: r, org: org}
 			if d, err = l.creditNoteData(ctx, cn); err != nil {
 				return nil, err
@@ -397,7 +402,7 @@ func (s *Service) generateReceipt(ctx context.Context, org core.OrganizationID, 
 		if err != nil {
 			return nil, fmt.Errorf("load billing entity %s: %w", rc.BillingEntityID, err)
 		}
-		if pl = s.decide(o, !rc.XMLFile.IsZero(), !rc.File.IsZero(), be); pl.xml || pl.pdf {
+		if pl = s.decide(o, !rc.XMLFile.IsZero(), !rc.File.IsZero(), be, false); pl.xml || pl.pdf {
 			l := &loader{s: s, r: r, org: org}
 			if d, err = l.receiptData(ctx, rc); err != nil {
 				return nil, err

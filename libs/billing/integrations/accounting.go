@@ -365,7 +365,11 @@ func (s *Service) syncInvoice(ctx context.Context, org core.OrganizationID, a ke
 		if e, err = s.loadDoc(ctx, r, c, integration.CategoryAccounting); err != nil || e == nil {
 			return err
 		}
-		if !e.i.SyncInvoices || inv.Status != invoice.StatusFinalized {
+		catalog, err := productCatalog(ctx, r, inv)
+		if err != nil {
+			return err
+		}
+		if !e.i.SyncInvoices || inv.Status != invoice.StatusFinalized || catalog {
 			e = nil
 			return nil
 		}
@@ -440,7 +444,11 @@ func (s *Service) syncCreditNote(ctx context.Context, org core.OrganizationID, i
 		if e, err = s.loadDoc(ctx, r, c, integration.CategoryAccounting); err != nil || e == nil {
 			return err
 		}
-		if !e.i.SyncCreditNotes || cn.Status != creditnote.StatusFinalized {
+		skip, err := skipCreditNoteSync(ctx, r, cn)
+		if err != nil {
+			return err
+		}
+		if !e.i.SyncCreditNotes || cn.Status != creditnote.StatusFinalized || skip {
 			e = nil
 			return nil
 		}
@@ -532,6 +540,9 @@ func (s *Service) EnqueuePaymentSync(ctx context.Context, r port.Repos, p *payme
 	if p.Payable.Type != payment.PayableTypeInvoice || inv == nil || inv.Status != invoice.StatusFinalized || p.Status != payment.StateSucceeded {
 		return nil
 	}
+	if catalog, err := productCatalog(ctx, r, inv); err != nil || catalog {
+		return err
+	}
 	c, err := r.Customers.Get(ctx, inv.OrganizationID, inv.CustomerID)
 	if err != nil {
 		return fmt.Errorf("load customer %s: %w", inv.CustomerID, err)
@@ -541,6 +552,50 @@ func (s *Service) EnqueuePaymentSync(ctx context.Context, r port.Repos, p *payme
 		return err
 	}
 	return kernel.Enqueue(ctx, r, p.OrganizationID, kernel.JobSyncPayment, kernel.PaymentArgs{PaymentID: p.ID}, "payment:"+p.ID.String()+":accounting", time.Time{})
+}
+
+// productCatalog reports whether inv is a product catalog invoice, which
+// accounting providers do not receive, nor its payments and credit notes
+// (lago Invoice#should_sync_invoice?, Payment#should_sync_payment?,
+// CreditNote#should_sync_credit_note?).
+//
+// source: app/models/invoice.rb:553-557, app/models/payment.rb:81-87, app/models/credit_note.rb:110-113
+func productCatalog(ctx context.Context, r port.Repos, inv *invoice.Invoice) (bool, error) {
+	if inv.Type == invoice.TypeContract {
+		return true, nil
+	}
+	fs, err := r.Fees.ListByInvoice(ctx, inv.OrganizationID, inv.ID)
+	if err != nil {
+		return false, fmt.Errorf("load fees of invoice %s: %w", inv.ID, err)
+	}
+	return invoice.ProductCatalog(inv, fs), nil
+}
+
+// skipCreditNoteSync reports whether the credit note cn stays out of the
+// accounting providers: it credits a product catalog invoice, or one of
+// its items credits a product fee, since products have no accounting
+// mapping (lago CreditNote#should_sync_credit_note? and
+// Integrations::Aggregator::CreditNotes::CreateService).
+//
+// source: app/models/credit_note.rb:110-113, app/services/integrations/aggregator/credit_notes/create_service.rb:28
+func skipCreditNoteSync(ctx context.Context, r port.Repos, cn *creditnote.CreditNote) (bool, error) {
+	inv, err := r.Invoices.Get(ctx, cn.OrganizationID, cn.InvoiceID)
+	if err != nil {
+		return false, fmt.Errorf("load invoice %s: %w", cn.InvoiceID, err)
+	}
+	fs, err := r.Fees.ListByInvoice(ctx, inv.OrganizationID, inv.ID)
+	if err != nil {
+		return false, fmt.Errorf("load fees of invoice %s: %w", inv.ID, err)
+	}
+	if invoice.ProductCatalog(inv, fs) {
+		return true, nil
+	}
+	for _, it := range cn.Items {
+		if slices.ContainsFunc(fs, func(f *invoice.Fee) bool { return f.ID == it.FeeID && f.Type == core.FeeTypeProduct }) {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 // syncs reports whether c has a link of category cat whose integration
@@ -590,7 +645,11 @@ func (s *Service) syncPayment(ctx context.Context, org core.OrganizationID, id c
 		if e, err = s.loadDoc(ctx, r, c, integration.CategoryAccounting); err != nil || e == nil {
 			return err
 		}
-		if !e.i.SyncPayments || inv.Status != invoice.StatusFinalized {
+		catalog, err := productCatalog(ctx, r, inv)
+		if err != nil {
+			return err
+		}
+		if !e.i.SyncPayments || inv.Status != invoice.StatusFinalized || catalog {
 			e = nil
 			return nil
 		}

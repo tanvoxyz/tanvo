@@ -14,6 +14,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/core/subscription"
+	"github.com/tanvoxyz/tanvo/libs/core/webhook"
 	"github.com/tanvoxyz/tanvo/libs/period"
 )
 
@@ -163,15 +164,18 @@ type billedSegment struct {
 }
 
 // invoiceSegments builds the invoice of the group's segments still
-// awaiting invoicing: a generating subscription invoice of the first
+// awaiting invoicing: a generating contract invoice of the first
 // segment's billing instant and contract, one invoice subscription per
 // contract, the fees of the fixed products then of the metered ones, the
 // local taxes and totals, the contracts' custom sections; the segments
 // are then done with the invoice (lago
-// BillingSegments::ProcessService#build_invoice). It returns nil when no
-// segment of the group awaits invoicing any more.
+// BillingSegments::ProcessService#build_invoice). Under the customer's
+// grace period, resolved against the invoice's billing entity, the
+// invoice is a draft, announced with invoice.drafted and
+// invoice.ready_to_finalize. It returns nil when no segment of the group
+// awaits invoicing any more.
 //
-// source: app/services/billing_segments/process_service.rb:67-128
+// source: app/services/billing_segments/process_service.rb:103-144, :205-218
 func (s *Service) invoiceSegments(ctx context.Context, r port.Repos, org core.OrganizationID, c core.CustomerID, g segmentGroup) (*invoice.Invoice, error) {
 	awaiting, err := r.BillingSegments.ListAwaitingInvoicing(ctx, org, c)
 	if err != nil {
@@ -181,32 +185,17 @@ func (s *Service) invoiceSegments(ctx context.Context, r port.Repos, org core.Or
 	if len(awaiting) == 0 {
 		return nil, nil
 	}
-	var (
-		fixed, metered []billedSegment
-		contracts      []*subscription.Subscription
-		cenv           *kernel.CustomerEnv
-	)
-	for _, seg := range awaiting {
-		bs, err := s.loadBilledSegment(ctx, r, seg, contracts)
-		if err != nil {
-			return nil, err
-		}
-		if !slices.Contains(contracts, bs.Contract) {
-			contracts = append(contracts, bs.Contract)
-		}
-		if bs.Product.ProductType == catalog.ProductTypeFixed {
-			fixed = append(fixed, bs)
-		} else {
-			metered = append(metered, bs)
-		}
+	bss, contracts, err := s.loadBilledSegments(ctx, r, awaiting)
+	if err != nil {
+		return nil, err
 	}
 	first := awaiting[0]
 	contract := contracts[slices.IndexFunc(contracts, func(ct *subscription.Subscription) bool { return ct.ID == first.SubscriptionID })]
-	if cenv, err = kernel.LoadCustomerEnv(ctx, r, org, c, contract.BillingEntityID); err != nil {
+	cenv, err := kernel.LoadCustomerEnv(ctx, r, org, c, contract.BillingEntityID)
+	if err != nil {
 		return nil, err
 	}
-	k := subscriptionKind(true)
-	inv := kernel.NewInvoice(s.d, cenv, k, first.Currency, first.BillingAt)
+	inv := kernel.NewInvoice(s.d, cenv, kindContract, first.Currency, first.BillingAt)
 	inv.PurchaseOrderNumber = core.NormalizePurchaseOrderNumber(contract.PurchaseOrderNumber)
 	if err := r.Invoices.Create(ctx, inv); err != nil {
 		return nil, fmt.Errorf("create invoice: %w", err)
@@ -216,10 +205,76 @@ func (s *Service) invoiceSegments(ctx context.Context, r port.Repos, org core.Or
 			return nil, err
 		}
 	}
+	if _, err := s.computeSegments(ctx, r, cenv, inv, bss, contracts); err != nil {
+		return nil, err
+	}
+	drafted := inv.AppliedGracePeriodDays > 0
+	if drafted {
+		if err := inv.Transition(invoice.StatusDraft, s.d.Now()); err != nil {
+			return nil, fmt.Errorf("draft invoice %s: %w", inv.ID, err)
+		}
+	}
+	if err := r.Invoices.Update(ctx, inv); err != nil {
+		return nil, fmt.Errorf("save invoice %s: %w", inv.ID, err)
+	}
+	if drafted {
+		if err := flagWalletRefresh(ctx, r, inv); err != nil {
+			return nil, err
+		}
+		if err := s.announceDraft(ctx, r, inv); err != nil {
+			return nil, err
+		}
+	}
+	now := s.d.Now()
+	for _, seg := range awaiting {
+		seg.Status, seg.InvoiceID, seg.UpdatedAt = subscription.SegmentDone, inv.ID, now
+		if err := r.BillingSegments.Update(ctx, seg); err != nil {
+			return nil, fmt.Errorf("mark segment %s done: %w", seg.ID, err)
+		}
+	}
+	return inv, nil
+}
+
+// loadBilledSegments loads what the fees of segs need, and the contracts
+// they bill in order of first appearance.
+func (s *Service) loadBilledSegments(ctx context.Context, r port.Repos, segs []*subscription.BillingSegment) ([]billedSegment, []*subscription.Subscription, error) {
+	var (
+		bss       []billedSegment
+		contracts []*subscription.Subscription
+	)
+	for _, seg := range segs {
+		bs, err := s.loadBilledSegment(ctx, r, seg, contracts)
+		if err != nil {
+			return nil, nil, err
+		}
+		if !slices.Contains(contracts, bs.Contract) {
+			contracts = append(contracts, bs.Contract)
+		}
+		bss = append(bss, bs)
+	}
+	return bss, contracts, nil
+}
+
+// computeSegments computes the fees of the segments bss on inv, those of
+// the fixed products then of the metered ones, stores them, settles the
+// invoice with the organization's own taxes and applies the custom
+// sections of contracts (lago BillingSegments::ComputeInvoiceService
+// with Invoices::ApplyInvoiceCustomSectionsService).
+//
+// source: app/services/billing_segments/compute_invoice_service.rb:14-31
+func (s *Service) computeSegments(ctx context.Context, r port.Repos, cenv *kernel.CustomerEnv, inv *invoice.Invoice, bss []billedSegment, contracts []*subscription.Subscription) (settled, error) {
+	var fixed, metered []billedSegment
+	for _, bs := range bss {
+		if bs.Product.ProductType == catalog.ProductTypeFixed {
+			fixed = append(fixed, bs)
+		} else {
+			metered = append(metered, bs)
+		}
+	}
 	// The metered segments' events are read once for the group, so a
 	// segment none of them reaches is priced without aggregating.
 	//
-	// source: app/services/billing_segments/process_service.rb:84-87, :138-144
+	// source: app/services/billing_segments/compute_invoice_service.rb:18, :126-132
 	if len(metered) > 0 {
 		pss := make([]fees.ProductSegment, len(metered))
 		for i := range metered {
@@ -228,7 +283,7 @@ func (s *Service) invoiceSegments(ctx context.Context, r port.Repos, org core.Or
 		}
 		events, err := s.fees.SegmentEvents(ctx, r, pss)
 		if err != nil {
-			return nil, err
+			return settled{}, err
 		}
 		for i := range metered {
 			metered[i].Events = events
@@ -239,42 +294,33 @@ func (s *Service) invoiceSegments(ctx context.Context, r port.Repos, org core.Or
 		bs.Location = cenv.Location
 		segFees, err := s.fees.ProductFees(ctx, r, inv, bs.ProductSegment)
 		if err != nil {
-			return nil, err
+			return settled{}, err
 		}
 		for _, f := range segFees {
 			if slices.ContainsFunc(fs, func(o *invoice.Fee) bool { return o.ID == f.ID }) {
 				continue
 			}
 			if err := f.Validate(); err != nil {
-				return nil, fmt.Errorf("fee of segment %s: %w", bs.Segment.ID, err)
+				return settled{}, fmt.Errorf("fee of segment %s: %w", bs.Segment.ID, err)
 			}
 			if err := r.Fees.Create(ctx, f); err != nil {
-				return nil, fmt.Errorf("create fee of segment %s: %w", bs.Segment.ID, err)
+				return settled{}, fmt.Errorf("create fee of segment %s: %w", bs.Segment.ID, err)
 			}
 			fs = append(fs, f)
 		}
 	}
-	if _, err := s.settle(ctx, r, cenv, inv, fs, settleOptions{segments: true}); err != nil {
-		return nil, err
+	st, err := s.settle(ctx, r, cenv, inv, fs, settleOptions{segments: true})
+	if err != nil {
+		return settled{}, err
 	}
 	sections := make([]kernel.CustomSectionResource, len(contracts))
 	for i, ct := range contracts {
 		sections[i] = kernel.SubscriptionSectionResource(ct)
 	}
 	if err := s.applyCustomSections(ctx, r, cenv, inv, nil, sections...); err != nil {
-		return nil, err
+		return settled{}, err
 	}
-	if err := r.Invoices.Update(ctx, inv); err != nil {
-		return nil, fmt.Errorf("save invoice %s: %w", inv.ID, err)
-	}
-	now := s.d.Now()
-	for _, seg := range awaiting {
-		seg.Status, seg.InvoiceID, seg.UpdatedAt = subscription.SegmentDone, inv.ID, now
-		if err := r.BillingSegments.Update(ctx, seg); err != nil {
-			return nil, fmt.Errorf("mark segment %s done: %w", seg.ID, err)
-		}
-	}
-	return inv, nil
+	return st, nil
 }
 
 // loadBilledSegment loads the contract (from loaded when there), card,
@@ -340,12 +386,16 @@ func (s *Service) linkContract(ctx context.Context, r port.Repos, inv *invoice.I
 }
 
 // finalizeSegmentInvoices moves the still-generating invoices of the
-// customer's invoiced segments to their final status: finalized, or
-// closed for a zero-amount invoice the customer does not finalize, with
-// no grace period (lago Invoices::TransitionToFinalStatusService from
-// BillingSegments::ProcessService#finalize_generating_invoices).
+// customer's invoiced segments to their final status, by issuing date:
+// finalized, or closed for a zero-amount invoice the customer does not
+// finalize, with no grace period (lago
+// BillingSegments::ProcessService#finalize_generating_invoices). A
+// contract invoice is paid when its total is not positive, and published
+// unless closed: invoice.created with its activity log, its documents and
+// its payment (lago Invoices::FinalizeContractInvoiceService); an invoice
+// no longer generating is left alone, so none is published twice.
 //
-// source: app/services/billing_segments/process_service.rb:145-158, app/services/invoices/transition_to_final_status_service.rb:13-29
+// source: app/services/billing_segments/process_service.rb:220-254, app/services/invoices/finalize_contract_invoice_service.rb:12-42
 func (s *Service) finalizeSegmentInvoices(ctx context.Context, r port.Repos, org core.OrganizationID, c core.CustomerID) error {
 	ids, err := r.BillingSegments.GeneratingInvoiceIDs(ctx, org, c)
 	if err != nil {
@@ -360,11 +410,35 @@ func (s *Service) finalizeSegmentInvoices(ctx context.Context, r port.Repos, org
 		if err != nil {
 			return err
 		}
-		if err := s.conclude(ctx, r, cenv, inv, subscriptionKind(true), settled{}, true); err != nil {
+		if inv.Type != invoice.TypeContract {
+			if err := s.conclude(ctx, r, cenv, inv, subscriptionKind(true), settled{}, true); err != nil {
+				return err
+			}
+			continue
+		}
+		if err := s.finalizeContractInvoice(ctx, r, cenv, inv); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// finalizeContractInvoice finalizes and publishes the generating contract
+// invoice inv (lago Invoices::FinalizeContractInvoiceService).
+//
+// source: app/services/invoices/finalize_contract_invoice_service.rb:12-42
+func (s *Service) finalizeContractInvoice(ctx context.Context, r port.Repos, cenv *kernel.CustomerEnv, inv *invoice.Invoice) error {
+	if inv.Status != invoice.StatusGenerating {
+		return nil
+	}
+	inv.PaymentStatus = core.PaymentStatusPending
+	if inv.TotalAmount <= 0 {
+		inv.PaymentStatus = core.PaymentStatusSucceeded
+	}
+	if err := s.conclude(ctx, r, cenv, inv, kindContract, settled{}, true); err != nil {
+		return err
+	}
+	return s.announce(ctx, r, inv, webhook.EventTypeInvoiceCreated, false)
 }
 
 // enqueueAwaitingCustomers enqueues the segment invoicing of every

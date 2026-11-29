@@ -53,9 +53,13 @@ func (s *Service) trigger(ctx context.Context, r port.Repos, e webhook.Event) er
 		if err != nil || inv.SelfBilled || inv.Status != invoice.StatusFinalized {
 			return err
 		}
+		catalog, err := productCatalog(ctx, r, inv)
+		if err != nil {
+			return err
+		}
 		if on, err := syncs(ctx, r, c, integration.CategoryAccounting, func(i *integration.Integration) bool { return i.SyncInvoices }); err != nil {
 			return err
-		} else if on {
+		} else if on && !catalog {
 			if err := kernel.Enqueue(ctx, r, org, kernel.JobSyncInvoice, kernel.SyncInvoiceArgs{InvoiceID: inv.ID}, "invoice:"+inv.ID.String()+":accounting", time.Time{}); err != nil {
 				return err
 			}
@@ -80,6 +84,9 @@ func (s *Service) trigger(ctx context.Context, r port.Repos, e webhook.Event) er
 		}
 		if cn.Status != creditnote.StatusFinalized {
 			return nil
+		}
+		if skip, err := skipCreditNoteSync(ctx, r, cn); err != nil || skip {
+			return err
 		}
 		c, err := r.Customers.Get(ctx, org, cn.CustomerID)
 		if err != nil {

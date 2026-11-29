@@ -105,6 +105,7 @@
   "portal.invoiceType.oneOff": "一次性",
   "portal.invoiceType.advanceCharges": "預收費用",
   "portal.invoiceType.progressiveBilling": "累進計費",
+  "portal.invoiceType.contract": "合約",
   "portal.invoiceType.unspecified": "發票",
   "portal.expiresAt": "到期時間",
   "portal.emailInvalid": "請輸入有效的電子郵件地址，多個地址以逗號分隔。"

@@ -205,8 +205,8 @@ func (s *Service) Delete(ctx context.Context, org core.OrganizationID, id core.I
 // Api::V1::InvoicesController#refresh) and returns its view.
 func (s *Service) Refresh(ctx context.Context, org core.OrganizationID, id core.InvoiceID) (*InvoiceView, error) {
 	inv, err := s.onVisible(ctx, org, id, func(ctx context.Context, r port.Repos, inv *invoice.Invoice) error {
-		if inv.Type != invoice.TypeSubscription {
-			return core.NewRuleError(CodeNotRefreshable, "only subscription invoices are refreshed")
+		if inv.Type != invoice.TypeSubscription && inv.Type != invoice.TypeContract {
+			return core.NewRuleError(CodeNotRefreshable, "only subscription and contract invoices are refreshed")
 		}
 		if inv.Status != invoice.StatusDraft {
 			return nil

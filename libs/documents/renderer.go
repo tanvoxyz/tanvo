@@ -133,12 +133,16 @@ func (r *Renderer) Render(ctx context.Context, k port.DocumentKind, locale strin
 }
 
 // InvoicePDF renders an invoice. When the billing entity issues
-// e-invoices, its CII XML is attached as a Factur-X/ZUGFeRD invoice.
+// e-invoices, its CII XML is attached as a Factur-X/ZUGFeRD invoice,
+// except to a product catalog invoice (lago
+// Invoices::GeneratePdfService#should_generate_cii_einvoice_xml?).
+//
+// source: app/services/invoices/generate_pdf_service.rb:117-121
 func (r *Renderer) InvoicePDF(ctx context.Context, d *Invoice, locale string) ([]byte, error) {
 	w := newWriter(r.cat, &d.Party, locale, d.Invoice.Currency)
 	l := w.invoiceLayout(d)
 	var xml []byte
-	if einvoice.Eligible(&d.BillingEntity) {
+	if einvoice.Eligible(&d.BillingEntity) && !d.productCatalog() {
 		var err error
 		if xml, err = einvoice.InvoiceCII(w.einvoiceInvoice(d)); err != nil {
 			return nil, fmt.Errorf("documents: invoice %s: %w", d.Invoice.ID, err)

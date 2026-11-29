@@ -21,6 +21,7 @@
   "invoices.type.oneOff": {"message": "One-off", "description": "Invoice type."},
   "invoices.type.advanceCharges": {"message": "Advance charges", "description": "Invoice type: charges paid in advance."},
   "invoices.type.progressiveBilling": {"message": "Progressive billing", "description": "Invoice type: billed on a usage threshold."},
+  "invoices.type.contract": {"message": "Contract", "description": "Invoice type: billed from a contract's rate cards."},
   "invoices.type.unspecified": {"message": "Invoice", "description": "Fallback invoice type."},
   "invoices.status.draft": {"message": "Draft", "description": "Invoice status."},
   "invoices.status.generating": {"message": "Generating", "description": "Invoice status."},

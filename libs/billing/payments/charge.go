@@ -655,6 +655,17 @@ func determineMethod(ctx context.Context, r port.Repos, inv *invoice.Invoice, ar
 	if args.PaymentMethodType != "" || !args.PaymentMethodID.IsZero() {
 		return chosenMethod(ctx, r, org, cust, args.PaymentMethodType, args.PaymentMethodID)
 	}
+	fs, err := r.Fees.ListByInvoice(ctx, org, inv.ID)
+	if err != nil {
+		return nil, wrap(err, "list fees of invoice %s", inv.ID)
+	}
+	if invoice.ProductCatalog(inv, fs) {
+		ct, err := invoiceContract(ctx, r, inv, fs)
+		if err != nil || ct == nil {
+			return nil, err
+		}
+		return chosenMethod(ctx, r, org, cust, ct.PaymentMethodType, ct.PaymentMethodID)
+	}
 	switch inv.Type {
 	case invoice.TypeSubscription, invoice.TypeAdvanceCharges, invoice.TypeProgressiveBilling:
 		links, err := r.InvoiceSubscriptions.ListByInvoice(ctx, org, inv.ID)
@@ -674,6 +685,44 @@ func determineMethod(ctx context.Context, r port.Repos, inv *invoice.Invoice, ar
 	default:
 		return defaultMethod(ctx, r, org, cust)
 	}
+}
+
+// invoiceContract returns the earliest created contract of the product
+// catalog invoice inv, among those it links and those its fees fs bill,
+// by creation then ID; nil without one (lago
+// PaymentMethods::DetermineService#invoice_contract).
+//
+// source: app/services/payment_methods/determine_service.rb:55-61
+func invoiceContract(ctx context.Context, r port.Repos, inv *invoice.Invoice, fs []*invoice.Fee) (*subscription.Subscription, error) {
+	org := inv.OrganizationID
+	links, err := r.InvoiceSubscriptions.ListByInvoice(ctx, org, inv.ID)
+	if err != nil {
+		return nil, wrap(err, "list subscriptions of invoice %s", inv.ID)
+	}
+	var ids []core.SubscriptionID
+	for _, l := range links {
+		ids = append(ids, l.SubscriptionID)
+	}
+	for _, f := range fs {
+		if !f.SubscriptionID.IsZero() {
+			ids = append(ids, f.SubscriptionID)
+		}
+	}
+	slices.SortFunc(ids, func(a, b core.SubscriptionID) int { return a.Compare(b) })
+	var out *subscription.Subscription
+	for _, id := range slices.Compact(ids) {
+		sub, err := r.Subscriptions.Get(ctx, org, id)
+		if err != nil {
+			return nil, wrap(err, "load subscription %s", id)
+		}
+		if !sub.Contract || sub.CustomerID != inv.CustomerID {
+			continue
+		}
+		if out == nil || sub.CreatedAt.Before(out.CreatedAt) || sub.CreatedAt.Equal(out.CreatedAt) && sub.ID.Compare(out.ID) < 0 {
+			out = sub
+		}
+	}
+	return out, nil
 }
 
 // creditMethod is determine_credit_payment_method.

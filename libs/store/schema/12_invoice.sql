@@ -72,7 +72,7 @@ CREATE TABLE invoices (
   CONSTRAINT invoices_customer_fkey FOREIGN KEY (organization_id, customer_id) REFERENCES customers (organization_id, id),
   CONSTRAINT invoices_billing_entity_fkey FOREIGN KEY (organization_id, billing_entity_id) REFERENCES billing_entities (organization_id, id),
   CONSTRAINT invoices_voided_invoice_fkey FOREIGN KEY (organization_id, voided_invoice_id) REFERENCES invoices (organization_id, id),
-  CONSTRAINT invoices_invoice_type_check CHECK (invoice_type IN ('subscription', 'credit', 'one_off', 'advance_charges', 'progressive_billing')),
+  CONSTRAINT invoices_invoice_type_check CHECK (invoice_type IN ('subscription', 'credit', 'one_off', 'advance_charges', 'progressive_billing', 'contract')),
   CONSTRAINT invoices_status_check CHECK (status IN ('generating', 'draft', 'open', 'finalized', 'closed', 'voided', 'failed', 'deleted')),
   CONSTRAINT invoices_payment_status_check CHECK (payment_status IN ('pending', 'succeeded', 'failed')),
   CONSTRAINT invoices_tax_status_check CHECK (tax_status IN ('pending', 'succeeded', 'failed')),

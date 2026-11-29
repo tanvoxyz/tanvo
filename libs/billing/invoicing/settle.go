@@ -25,6 +25,13 @@ var (
 	kindAdvanceCharges = kernel.InvoiceKind{Type: invoice.TypeAdvanceCharges}
 	kindInAdvance      = kernel.InvoiceKind{Type: invoice.TypeSubscription, UsesBillingDate: true}
 	kindProgressive    = kernel.InvoiceKind{Type: invoice.TypeProgressiveBilling, UsesGracePeriod: true}
+	// kindContract is a contract invoice of billing segments, periodic
+	// with the grace period (lago CreateGeneratingService with
+	// subscription_periodic, create_generating_service.rb:15, :84).
+	kindContract = kernel.InvoiceKind{Type: invoice.TypeContract, Recurring: true, UsesGracePeriod: true}
+	// kindInAdvanceContract is the contract invoice of one event's
+	// in-advance product fees, dated on its billing date.
+	kindInAdvanceContract = kernel.InvoiceKind{Type: invoice.TypeContract, UsesBillingDate: true}
 )
 
 // subscriptionKind returns the kind of a subscription invoice; periodic
@@ -50,6 +57,11 @@ func kindOf(inv *invoice.Invoice, iss []*invoice.Subscription) kernel.InvoiceKin
 		return kindProgressive
 	case invoice.TypeAdvanceCharges:
 		return kindAdvanceCharges
+	case invoice.TypeContract:
+		if slices.ContainsFunc(iss, func(is *invoice.Subscription) bool { return is.Reason == invoice.InvoicingReasonInAdvanceCharge }) {
+			return kindInAdvanceContract
+		}
+		return kindContract
 	default:
 		return kernel.InvoiceKind{Type: inv.Type}
 	}
@@ -353,10 +365,10 @@ func (s *Service) announce(ctx context.Context, r port.Repos, inv *invoice.Invoi
 }
 
 // announceDraft emits invoice.drafted for a new draft with its activity
-// log, then, for a subscription invoice whose taxes are not pending,
-// invoice.ready_to_finalize with its activity log.
+// log, then, for a subscription or contract invoice whose taxes are not
+// pending, invoice.ready_to_finalize with its activity log.
 //
-// source: app/services/invoices/subscription_service.rb:92-107,271-275
+// source: app/services/invoices/subscription_service.rb:92-107,271-275, app/services/billing_segments/process_service.rb:207-216
 func (s *Service) announceDraft(ctx context.Context, r port.Repos, inv *invoice.Invoice) error {
 	if err := kernel.Emit(ctx, s.d, inv.OrganizationID, webhook.EventTypeInvoiceDrafted, "invoice", kernel.ObjectID(inv.ID), inv); err != nil {
 		return err
@@ -364,7 +376,7 @@ func (s *Service) announceDraft(ctx context.Context, r port.Repos, inv *invoice.
 	if err := s.d.LogInvoice(ctx, r, auditlog.ActivityInvoiceDrafted, inv); err != nil {
 		return err
 	}
-	if inv.Type != invoice.TypeSubscription || inv.TaxStatus == invoice.TaxStatusPending {
+	if inv.Type != invoice.TypeSubscription && inv.Type != invoice.TypeContract || inv.TaxStatus == invoice.TaxStatusPending {
 		return nil
 	}
 	return s.readyToFinalize(ctx, r, inv)

@@ -1,6 +1,7 @@
 package invoice
 
 import (
+	"slices"
 	"time"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
@@ -327,4 +328,14 @@ func (inv *Invoice) RefundableAmount(creditable, alreadyRefunded int64) int64 {
 		return 0
 	}
 	return max(0, min(creditable, inv.TotalPaidAmount-alreadyRefunded))
+}
+
+// ProductCatalog reports whether inv, whose fees are fees, bills the
+// product catalog: a contract invoice, or one holding a product fee (lago
+// Invoice#product_catalog?). Such invoices are not synced to accounting
+// integrations, carry no e-invoicing XML and are not regenerated.
+//
+// source: app/models/invoice.rb:482-484
+func ProductCatalog(inv *Invoice, fees []*Fee) bool {
+	return inv.Type == TypeContract || slices.ContainsFunc(fees, func(f *Fee) bool { return f.Type == core.FeeTypeProduct })
 }

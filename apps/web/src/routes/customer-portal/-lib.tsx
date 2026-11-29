@@ -174,6 +174,7 @@ const invoiceTypes: Record<InvoiceType, MessageKey> = {
   [InvoiceType.ONE_OFF]: "portal.invoiceType.oneOff",
   [InvoiceType.ADVANCE_CHARGES]: "portal.invoiceType.advanceCharges",
   [InvoiceType.PROGRESSIVE_BILLING]: "portal.invoiceType.progressiveBilling",
+  [InvoiceType.CONTRACT]: "portal.invoiceType.contract",
 };
 
 /** The label of an invoice type. */

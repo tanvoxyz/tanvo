@@ -18,6 +18,10 @@ import (
 // CodeNotVoided rejects the regeneration of an invoice that is not voided.
 const CodeNotVoided = "not_voided"
 
+// CodeProductCatalogNotRegenerable rejects the regeneration of a product
+// catalog invoice (a contract invoice, or one holding a product fee).
+const CodeProductCatalogNotRegenerable = "product_catalog_invoice_not_regenerable"
+
 // VoidInput are the options of [Service.Void].
 type VoidInput struct {
 	// GenerateCreditNote credits the voided invoice with credit notes
@@ -200,6 +204,14 @@ func (s *Service) inRegeneration(ctx context.Context, org core.OrganizationID, i
 		}
 		if err != nil {
 			return fmt.Errorf("load invoice %s: %w", id, asNotFound(err, "invoice"))
+		}
+		// source: app/services/invoices/regenerate_from_voided_service.rb:22
+		fs, err := r.Fees.ListByInvoice(ctx, org, old.ID)
+		if err != nil {
+			return fmt.Errorf("load fees of invoice %s: %w", old.ID, err)
+		}
+		if invoice.ProductCatalog(old, fs) {
+			return core.NewRuleError(CodeProductCatalogNotRegenerable, "product catalog invoices are not regenerated")
 		}
 		if old.Status != invoice.StatusVoided {
 			return core.NewRuleError(CodeNotVoided, "only voided invoices are regenerated")
