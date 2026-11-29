@@ -240,7 +240,7 @@ Lago 用 `License.premium?`、`organization.premium_integrations` 或 `organizat
 | 功能 | Lago 源码 | Tanvo 模块 | 状态 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | 带有自身属性的计费项过滤器 | `app/models/charge_filter.rb`、`app/services/charge_filters/` | libs/metering | 已完成 | 通过计划与订阅的计费项过滤器 RPC（rpc `TestPlanChargeFilters`、`TestSubscriptionChargeFilters`）与计费任务触达 |
-| 全部取值通配符（`__ALL_FILTER_VALUES__`） | `app/models/charge_filter_value.rb` | libs/metering | 已完成 | 通过计费项过滤器 RPC（rpc `TestPlanChargeFilters`）与计费任务触达 |
+| 全部取值通配符（`__ALL_FILTER_VALUES__`） | `app/models/charge_filter_value.rb` | libs/metering | 已完成 | 通过计费项过滤器 RPC（rpc `TestPlanChargeFilters`）与计费任务触达。产品过滤器按同样规则排序（`filter_precedence.rb`）：合同以在分段内（客户本地日期）生效的费率卡定价的过滤器优先；没有值的过滤器不匹配任何事件，也不产生费用；过滤器的范围排除所有与其重叠且排序更靠前的过滤器，共享的用量只计一次 |
 | 过滤器优先级（最具体的过滤器胜出） | `app/services/events/billing_period_filters/matching_and_ignored_service.rb` | libs/metering | 已完成 | 通过计费项过滤器 RPC（rpc `TestPlanChargeFilters`）与计费任务触达 |
 | 事件与过滤器匹配，未匹配事件归入默认桶 | `app/services/charge_filters/event_matching_service.rb` | libs/metering | 已完成 | 通过计费项过滤器 RPC（rpc `TestPlanChargeFilters`）与计费任务触达 |
 | 为计费周期查询最小化被忽略的过滤器 | `app/services/charge_filters/`（`MinimizeIgnoredFilters`） | libs/metering | 已完成 | 由计费任务的存储查询使用 |
@@ -442,7 +442,7 @@ Lago 有两套目录：上面的套餐/计费项目录，以及受 `product_cata
 | 合同的发票自定义段落 | `app/services/invoice_custom_sections/` | libs/billing | 已完成 | 取合同的选择，否则取计费主体的，除非合同跳过它们 |
 | 可恢复的费率卡计划表（从最新持久化的周期恢复，片段去重） | `app/services/billing/rate_cards/cycle_walker.rb`、`app/services/billing/rate_cards/build_schedule_service.rb` | libs/period/schedule、libs/billing/contracts | 已完成 | |
 | 重试时按边界标识复用费用（发票、费率卡、微秒精度的 UTC 边界） | `app/services/fees/charge_service.rb`、`app/models/billing_period_boundaries.rb` | libs/billing/fees | 已完成 | |
-| 预付计量片段按事件定价 | `app/services/events/pay_in_advance_billing_segment_resolver.rb`、`app/services/events/pay_in_advance_service.rb`、`app/services/fees/create_pay_in_advance_service.rb`、`app/services/invoices/create_pay_in_advance_charge_service.rb` | libs/ingest、libs/billing/contracts、libs/billing/fees、libs/billing/invoicing | 已完成 | 绝不在计费时钟触发时定价。没有订阅匹配的事件，若其外部 ID 的活跃合同在该指标的计量产品上有预付费率卡，摄入时即被标记；随后任务按产品与产品过滤器解析出在事件本地日期生效的费率卡（较新的后付费率卡会取代它），以及其计划中覆盖该事件的片段，该片段不从已存储的周期续建，也不存储。每张费率卡每笔交易计一笔费用：片段用量含该事件的价格减去不含它的价格，且仅当事件最佳匹配的产品过滤器（键最多，并列时按创建顺序）就是该费率卡的过滤器。count 不需要属性，其他聚合需要其字段。在发票上显示的费率卡为其费用单独开票（片段的币种，合同的计费主体、采购订单号与自定义区块，优惠券、税与抵扣）；其他费率卡连同税存储费用。作为有意的修正，聚合只保留该费率卡产品过滤器分组内的事件：lago 在此聚合该指标的全部事件，并以 TODO 标注（`charges/pay_in_advance_aggregation_service.rb:57-69`）。与 lago 不同，发票像片段发票一样将合同关联为发票订阅 |
+| 预付计量片段按事件定价 | `app/services/events/pay_in_advance_billing_segment_resolver.rb`、`app/services/events/pay_in_advance_service.rb`、`app/services/fees/create_pay_in_advance_service.rb`、`app/services/invoices/create_pay_in_advance_charge_service.rb` | libs/ingest、libs/billing/contracts、libs/billing/fees、libs/billing/invoicing | 已完成 | 绝不在计费时钟触发时定价。没有订阅匹配的事件，若其外部 ID 的活跃合同在该指标的计量产品上有预付费率卡，摄入时即被标记；随后任务按产品与产品过滤器解析出在事件本地日期生效的费率卡（较新的后付费率卡会取代它），以及其计划中覆盖该事件的片段，该片段不从已存储的周期续建，也不存储。每张费率卡每笔交易计一笔费用：片段用量含该事件的价格减去不含它的价格，且仅当事件最佳匹配的产品过滤器（计费项过滤器的优先级，合同定价的过滤器优先）就是该费率卡的过滤器。count 不需要属性，其他聚合需要其字段。在发票上显示的费率卡为其费用单独开票（片段的币种，合同的计费主体、采购订单号与自定义区块，优惠券、税与抵扣）；其他费率卡连同税存储费用。作为有意的修正，聚合只保留该费率卡产品过滤器分组内的事件：lago 在此聚合该指标的全部事件，并以 TODO 标注（`charges/pay_in_advance_aggregation_service.rb:57-69`）。与 lago 不同，发票像片段发票一样将合同关联为发票订阅 |
 
 ### 1.23 发票
 

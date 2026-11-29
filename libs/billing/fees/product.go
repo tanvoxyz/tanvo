@@ -289,6 +289,13 @@ func (s *Service) meteredProductFees(ctx context.Context, r port.Repos, sp *segm
 		if selected, err = r.ProductFilters.Get(ctx, org, id); err != nil {
 			return nil, fmt.Errorf("load product filter %s: %w", id, err)
 		}
+		if emptyFilter(selected) {
+			return nil, nil
+		}
+	}
+	priced, err := PricedProductFilters(ctx, r, sp.ProductSegment)
+	if err != nil {
+		return nil, err
 	}
 	props, err := sp.properties()
 	if err != nil {
@@ -304,7 +311,7 @@ func (s *Service) meteredProductFees(ctx context.Context, r port.Repos, sp *segm
 		To:             kernel.MeteringTo(seg.EndedAt),
 		PeriodDays:     sp.days,
 		Location:       sp.Location,
-		Filter:         ProductFilterScope(filters, metric, selected),
+		Filter:         ProductFilterScope(filters, metric, selected, priced),
 		GroupBy:        props.Groups().PricingGroupKeys,
 		Prorated:       sp.RateCard.Proration,
 		Dynamic:        seg.RateModel == catalog.ChargeModel(pricing.Dynamic),
@@ -450,49 +457,79 @@ func billedSegmentFees(ctx context.Context, r port.Repos, inv *invoice.Invoice, 
 // ProductFilterScope returns the events a rate card of a metered product
 // bills: those matching the values of its filter (every value of a
 // metric filter for a value left open; no constraint for a card pricing
-// the whole product), less those of the product's other filters it
-// contains, which their own cards bill (lago
-// Events::BillingPeriodFilters::MatchingAndIgnoredService#child_filters
-// over a billing segment target).
+// the whole product), less those of every overlapping filter of the
+// product that takes precedence over it, which bills them (lago
+// Events::BillingPeriodFilters::MatchingAndIgnoredService over a billing
+// segment target). Precedence is the charge filters'
+// ([metering.ComparePrecedence]) after a first rule: a filter priced names one the
+// segment's contract prices (see [PricedProductFilters]), which goes
+// before one it does not; the default bucket comes after every filter.
 //
-// source: app/services/events/billing_period_filters/matching_and_ignored_service.rb:13-20, :52-95, app/services/events/billing_period_filters/sources/billing_segment.rb
-func ProductFilterScope(filters []*catalog.ProductFilter, metric []metering.MetricFilter, selected *catalog.ProductFilter) metering.Filter {
-	empty := &catalog.ProductFilter{}
-	if selected == nil {
-		selected = empty
+// source: app/services/events/billing_period_filters/matching_and_ignored_service.rb, app/services/events/billing_period_filters/sources/billing_segment.rb, app/models/concerns/filter_precedence.rb
+func ProductFilterScope(filters []*catalog.ProductFilter, metric []metering.MetricFilter, selected *catalog.ProductFilter, priced map[core.ProductFilterID]bool) metering.Filter {
+	target := metering.ChargeFilter{Rank: 1}
+	if selected != nil {
+		target = rankedFilter(selected, metric, priced)
 	}
-	matching := filterValues(selected, metric)
-	var ignored []map[string][]string
+	return metering.FilterScope(rankedFilters(filters, metric, priced), metric, target)
+}
+
+// rankedFilters returns filters as charge filters ranked for a contract
+// pricing priced.
+func rankedFilters(filters []*catalog.ProductFilter, metric []metering.MetricFilter, priced map[core.ProductFilterID]bool) []metering.ChargeFilter {
+	out := make([]metering.ChargeFilter, 0, len(filters))
 	for _, f := range filters {
-		if selected != empty && f.ID == selected.ID {
+		out = append(out, rankedFilter(f, metric, priced))
+	}
+	return out
+}
+
+// rankedFilter returns f as a charge filter with its values expanded,
+// ranked first when priced holds it.
+//
+// source: app/services/events/billing_period_filters/sources/billing_segment.rb:17-21
+func rankedFilter(f *catalog.ProductFilter, metric []metering.MetricFilter, priced map[core.ProductFilterID]bool) metering.ChargeFilter {
+	rank := 1
+	if priced[f.ID] {
+		rank = 0
+	}
+	return metering.ChargeFilter{ID: f.ID.String(), Values: filterValues(f, metric), CreatedAt: f.CreatedAt, Rank: rank}
+}
+
+// emptyFilter reports whether f constrains no key: it matches no event
+// and has no bucket to bill.
+//
+// source: app/services/events/billing_period_filters/sources/filter_source.rb:14-15
+func emptyFilter(f *catalog.ProductFilter) bool { return len(f.Values) == 0 }
+
+// PricedProductFilters returns the filters of the segment's product its
+// contract prices: those of the rate cards of the contract's kept cards
+// effective on a day of the segment, in the customer's time zone (lago
+// BillingSegment#priced_product_filter_ids).
+//
+// source: app/models/billing_segment.rb:85-99
+func PricedProductFilters(ctx context.Context, r port.Repos, ps ProductSegment) (map[core.ProductFilterID]bool, error) {
+	org := ps.Segment.OrganizationID
+	cards, err := r.ContractRateCards.ListBySubscription(ctx, org, ps.Contract.ID)
+	if err != nil {
+		return nil, fmt.Errorf("list rate cards of contract %s: %w", ps.Contract.ID, err)
+	}
+	from := core.DateOf(ps.Segment.StartedAt, ps.Location)
+	to := core.DateOf(kernel.MeteringTo(ps.Segment.EndedAt), ps.Location)
+	out := map[core.ProductFilterID]bool{}
+	for _, c := range cards {
+		if c.EffectiveDate.Before(from) || c.EffectiveDate.After(to) {
 			continue
 		}
-		child := filterValues(f, metric)
-		if !containsMatching(child, matching) {
-			continue
+		rc, err := r.RateCards.Get(ctx, org, c.RateCardID)
+		if err != nil {
+			return nil, fmt.Errorf("load rate card %s: %w", c.RateCardID, err)
 		}
-		if sameKeys(child, matching) {
-			switch {
-			case identical(child, matching):
-				if !older(f, selected) {
-					continue
-				}
-			case !subset(child, matching):
-				for k, values := range child {
-					if allValues(selected, k) {
-						continue
-					}
-					child[k] = slices.DeleteFunc(slices.Clone(values), func(v string) bool { return slices.Contains(matching[k], v) })
-				}
-			}
+		if rc.ProductID == ps.Product.ID && !rc.ProductFilterID.IsZero() {
+			out[rc.ProductFilterID] = true
 		}
-		ignored = append(ignored, child)
 	}
-	scope := metering.Filter{Ignored: metering.MinimizeIgnoredFilters(ignored)}
-	if len(matching) > 0 {
-		scope.Matching = matching
-	}
-	return scope
+	return out, nil
 }
 
 // filterValues returns the values of f by key, a value left open standing
@@ -518,79 +555,4 @@ func filterValues(f *catalog.ProductFilter, metric []metering.MetricFilter) map[
 		}
 	}
 	return out
-}
-
-// allValues reports whether f leaves key open (lago
-// Sources::BillingSegment#all_filter_values?).
-func allValues(f *catalog.ProductFilter, key string) bool {
-	n, open := 0, false
-	for _, v := range f.Values {
-		if v.Key == key {
-			n++
-			open = v.Value == nil
-		}
-	}
-	return n == 1 && open
-}
-
-// containsMatching reports whether child has, for every key of matching,
-// one of its values.
-func containsMatching(child, matching map[string][]string) bool {
-	for k, values := range matching {
-		if !slices.ContainsFunc(values, func(v string) bool { return slices.Contains(child[k], v) }) {
-			return false
-		}
-	}
-	return true
-}
-
-// sameKeys reports whether a and b have the same keys.
-func sameKeys(a, b map[string][]string) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for k := range a {
-		if _, ok := b[k]; !ok {
-			return false
-		}
-	}
-	return true
-}
-
-// identical reports whether child has the values of matching for every
-// key.
-func identical(child, matching map[string][]string) bool {
-	for k, values := range child {
-		a, b := slices.Clone(values), slices.Clone(matching[k])
-		slices.Sort(a)
-		slices.Sort(b)
-		if !slices.Equal(a, b) {
-			return false
-		}
-	}
-	return true
-}
-
-// subset reports whether every value of child is one of matching.
-func subset(child, matching map[string][]string) bool {
-	for k, values := range child {
-		for _, v := range values {
-			if !slices.Contains(matching[k], v) {
-				return false
-			}
-		}
-	}
-	return true
-}
-
-// older reports whether f was created before selected, by creation time
-// then ID; every filter is older than an unsaved one.
-func older(f, selected *catalog.ProductFilter) bool {
-	if selected.CreatedAt.IsZero() {
-		return true
-	}
-	if c := f.CreatedAt.Compare(selected.CreatedAt); c != 0 {
-		return c < 0
-	}
-	return f.ID.String() < selected.ID.String()
 }

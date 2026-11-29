@@ -72,6 +72,10 @@ type ChargeFilter struct {
 	// CreatedAt orders filters of the same specificity. The zero time marks
 	// an unsaved filter, which comes after every saved one.
 	CreatedAt time.Time `json:"created_at,omitzero"`
+	// Rank orders filters before every other criterion, the lower first:
+	// charge filters leave it zero, a product filter its contract does not
+	// price ranks 1.
+	Rank int `json:"rank,omitzero"`
 }
 
 // Expand returns the filter values with [AllFilterValues] replaced by the
@@ -94,10 +98,14 @@ func (f ChargeFilter) Expand(metric []MetricFilter) map[string][]string {
 }
 
 // ComparePrecedence orders two filters by the precedence of billing an event
-// matching both: the filter with more keys first, then the one allowing
+// matching both: the filter of lower [ChargeFilter.Rank] first, then the
+// one with more keys, then the one allowing
 // fewer values, then the older one (an unsaved filter last, ties broken by
 // ID). It returns a negative number when a takes precedence over b.
 func ComparePrecedence(a, b ChargeFilter, metric []MetricFilter) int {
+	if c := cmp.Compare(a.Rank, b.Rank); c != 0 {
+		return c
+	}
 	ea, eb := a.Expand(metric), b.Expand(metric)
 	if c := cmp.Compare(len(eb), len(ea)); c != 0 {
 		return c
@@ -180,11 +188,19 @@ func ChargeFilterScope(filters []ChargeFilter, metric []MetricFilter, id string)
 		}
 		selected = filters[i]
 	}
-	matching := selected.Expand(metric)
+	return FilterScope(filters, metric, selected), nil
+}
 
+// FilterScope returns the [Filter] selecting the events billed on
+// selected among filters: a filter with an ID, or an unsaved one standing
+// for the default bucket, which ranks by its [ChargeFilter.Rank] after
+// every saved filter. The filter of selected's ID in filters is skipped.
+// See [ChargeFilterScope].
+func FilterScope(filters []ChargeFilter, metric []MetricFilter, selected ChargeFilter) Filter {
+	matching := selected.Expand(metric)
 	var ignored []map[string][]string
 	for _, f := range filters {
-		if id != "" && f.ID == id {
+		if selected.ID != "" && f.ID == selected.ID {
 			continue
 		}
 		values := f.Expand(metric)
@@ -195,12 +211,11 @@ func ChargeFilterScope(filters []ChargeFilter, metric []MetricFilter, id string)
 			ignored = append(ignored, values)
 		}
 	}
-
 	scope := Filter{Ignored: MinimizeIgnoredFilters(ignored)}
 	if len(matching) > 0 {
 		scope.Matching = matching
 	}
-	return scope, nil
+	return scope
 }
 
 func overlaps(child, matching map[string][]string) bool {

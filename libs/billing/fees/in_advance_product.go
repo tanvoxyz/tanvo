@@ -3,8 +3,10 @@ package fees
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
+	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
@@ -37,7 +39,11 @@ func (s *Service) InAdvanceProductFees(ctx context.Context, r port.Repos, ps Pro
 		return nil, fmt.Errorf("list filters of product %s: %w", ps.Product.ID, err)
 	}
 	metric := kernel.MeteringMetricFilters(m)
-	match := MatchProductFilter(filters, metric, ev.Event.Properties)
+	priced, err := PricedProductFilters(ctx, r, ps)
+	if err != nil {
+		return nil, err
+	}
+	match := MatchProductFilter(filters, metric, ev.Event.Properties, priced)
 	var selected *catalog.ProductFilter
 	if id := ps.RateCard.ProductFilterID; !id.IsZero() {
 		if match == nil || match.ID != id {
@@ -62,7 +68,7 @@ func (s *Service) InAdvanceProductFees(ctx context.Context, r port.Repos, ps Pro
 		To:             kernel.MeteringTo(seg.EndedAt),
 		PeriodDays:     sp.days,
 		Location:       ps.Location,
-		Filter:         ProductFilterScope(filters, metric, selected),
+		Filter:         ProductFilterScope(filters, metric, selected, priced),
 		GroupValues:    groups,
 		Prorated:       ps.RateCard.Proration,
 		Dynamic:        seg.RateModel == catalog.ChargeModel(pricing.Dynamic),
@@ -133,23 +139,17 @@ func (s *Service) InAdvanceProductFees(ctx context.Context, r port.Repos, ps Pro
 // MatchProductFilter returns the product filter an event with properties
 // p is billed on: among the filters whose every key the event carries
 // with one of the filter's values (a value left open standing for every
-// value of the metric filter), the one with the most keys, ties keeping
-// the first of filters; nil when none matches (lago
-// Events::BillingPeriodFilters::EventMatchingService over a billing
-// segment target).
+// value of the metric filter), the one taking precedence (see
+// [ProductFilterScope]); nil when none matches. A filter without values
+// matches no event (lago Events::BillingPeriodFilters::EventMatchingService
+// over a billing segment target).
 //
-// source: app/services/events/billing_period_filters/event_matching_service.rb:15-31, app/services/events/billing_period_filters/sources/billing_segment.rb:19-30
-func MatchProductFilter(filters []*catalog.ProductFilter, metric []metering.MetricFilter, p metering.Properties) *catalog.ProductFilter {
-	var best *catalog.ProductFilter
-	bestKeys := -1
-	for _, f := range filters {
-		values := filterValues(f, metric)
-		if !valuesMatch(values, p) {
-			continue
-		}
-		if len(values) > bestKeys {
-			best, bestKeys = f, len(values)
-		}
+// source: app/services/events/billing_period_filters/event_matching_service.rb:15-21, app/services/events/billing_period_filters/sources/billing_segment.rb
+func MatchProductFilter(filters []*catalog.ProductFilter, metric []metering.MetricFilter, p metering.Properties, priced map[core.ProductFilterID]bool) *catalog.ProductFilter {
+	kept := slices.DeleteFunc(slices.Clone(filters), emptyFilter)
+	_, i := metering.MatchChargeFilter(rankedFilters(kept, metric, priced), metric, p)
+	if i < 0 {
+		return nil
 	}
-	return best
+	return kept[i]
 }
