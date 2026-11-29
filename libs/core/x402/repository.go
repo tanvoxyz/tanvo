@@ -70,6 +70,9 @@ type SettlementRepository interface {
 	Update(ctx context.Context, s *Settlement) error
 	// Get returns the settlement id of org, or core.ErrNotFound.
 	Get(ctx context.Context, org core.OrganizationID, id core.X402SettlementID) (*Settlement, error)
+	// Lock returns the settlement id of org locked for update until the
+	// transaction ends, or core.ErrNotFound.
+	Lock(ctx context.Context, org core.OrganizationID, id core.X402SettlementID) (*Settlement, error)
 	// PendingCreditPurchaseExists reports whether payer has a pending
 	// credit purchase in org.
 	PendingCreditPurchaseExists(ctx context.Context, org core.OrganizationID, payer string) (bool, error)

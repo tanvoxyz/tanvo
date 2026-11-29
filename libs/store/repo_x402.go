@@ -372,6 +372,18 @@ func (r x402SettlementRepo) Get(ctx context.Context, org core.OrganizationID, id
 	return x402SettlementOf(row)
 }
 
+func (r x402SettlementRepo) Lock(ctx context.Context, org core.OrganizationID, id core.X402SettlementID) (*x402.Settlement, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return nil, err
+	}
+	row, err := q.LockX402Settlement(ctx, db.LockX402SettlementParams{OrganizationID: org.UUID(), ID: id.UUID()})
+	if err != nil {
+		return nil, getErr("x402 settlement", id, err)
+	}
+	return x402SettlementOf(row)
+}
+
 func (r x402SettlementRepo) PendingCreditPurchaseExists(ctx context.Context, org core.OrganizationID, payer string) (bool, error) {
 	q, err := r.t.queries(ctx, org)
 	if err != nil {

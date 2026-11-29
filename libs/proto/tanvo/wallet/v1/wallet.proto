@@ -277,6 +277,8 @@ enum TransactionSource {
   TRANSACTION_SOURCE_INTERVAL = 2;
   // A recurring threshold rule.
   TRANSACTION_SOURCE_THRESHOLD = 3;
+  // An x402 credit purchase.
+  TRANSACTION_SOURCE_X402 = 4;
 }
 
 // RecurringTrigger is when a recurring rule tops up.

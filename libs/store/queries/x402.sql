@@ -65,6 +65,9 @@ WHERE organization_id = @organization_id AND id = @id;
 -- name: GetX402Settlement :one
 SELECT * FROM x402_settlements WHERE organization_id = @organization_id AND id = @id;
 
+-- name: LockX402Settlement :one
+SELECT * FROM x402_settlements WHERE organization_id = @organization_id AND id = @id FOR UPDATE;
+
 -- name: X402PendingCreditPurchaseExists :one
 SELECT EXISTS (
   SELECT 1 FROM x402_settlements

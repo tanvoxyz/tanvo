@@ -75,6 +75,7 @@ var (
 		wallet.TransactionSourceManual:    walletv1.TransactionSource_TRANSACTION_SOURCE_MANUAL,
 		wallet.TransactionSourceInterval:  walletv1.TransactionSource_TRANSACTION_SOURCE_INTERVAL,
 		wallet.TransactionSourceThreshold: walletv1.TransactionSource_TRANSACTION_SOURCE_THRESHOLD,
+		wallet.TransactionSourceX402:      walletv1.TransactionSource_TRANSACTION_SOURCE_X402,
 	})
 	walletRuleTriggers = NewEnum(map[wallet.RecurringTrigger]walletv1.RecurringTrigger{
 		wallet.RecurringTriggerInterval:  walletv1.RecurringTrigger_RECURRING_TRIGGER_INTERVAL,

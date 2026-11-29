@@ -78,6 +78,8 @@ type CreateInput struct {
 	InvoiceCustomSections *CustomSections
 	// Metadata is the wallet's metadata (create_service.rb:100).
 	Metadata core.Metadata
+	// X402Enabled lets x402 agents top the wallet up (lago x402_enabled).
+	X402Enabled bool
 	// Connections, keyed by category, choose the wallet's connections
 	// (domain §15.5); categories left out inherit.
 	Connections map[string]kernel.ConnectionChoice
@@ -172,6 +174,7 @@ func (s *Service) create(ctx context.Context, r port.Repos, org core.Organizatio
 	w.BillingEntityID = in.BillingEntityID
 	w.PurchaseOrderNumber = core.NormalizePurchaseOrderNumber(in.PurchaseOrderNumber)
 	w.Metadata = in.Metadata.Clone()
+	w.X402Enabled = in.X402Enabled
 	if w.InvoiceCustomSections, err = attachSections(ctx, r, org, w.InvoiceCustomSections, in.InvoiceCustomSections); err != nil {
 		return nil, err
 	}

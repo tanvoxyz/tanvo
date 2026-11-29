@@ -72,6 +72,15 @@ func CreditFromMinor(amount money.Decimal, currency money.Currency, rate money.D
 	return Credit{Credits: CreditsFromMinor(n, currency, rate), Amount: n}, nil
 }
 
+// CreditForMinor values a settled amount in minor units of currency: the
+// amount is kept as it is and buys amount ÷ rate credits, floored to
+// [CreditPlaces] places, so that 10.00 EUR at 3,000 EUR per credit is
+// 0.00333 credits worth 10.00 EUR (lago WalletCredit with amount_cents,
+// used by x402 credit purchases).
+func CreditForMinor(amount int64, currency money.Currency, rate money.Decimal) Credit {
+	return Credit{Credits: NormalizeCredits(currency.FromMinor(amount).Div(rate)), Amount: amount}
+}
+
 // RoundsToZero reports whether a positive number of credits is worth less
 // than half a minor unit, so that a top-up of them is rejected (domain
 // §22.9). Zero and negative credits do not round to zero.

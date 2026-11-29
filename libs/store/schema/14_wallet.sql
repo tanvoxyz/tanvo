@@ -194,7 +194,7 @@ CREATE TABLE wallet_transactions (
     (transaction_type = 'outbound' AND transaction_status IN ('invoiced', 'voided'))
   ),
   CONSTRAINT wallet_transactions_status_check CHECK (status IN ('pending', 'settled', 'failed')),
-  CONSTRAINT wallet_transactions_source_check CHECK (source IN ('manual', 'interval', 'threshold')),
+  CONSTRAINT wallet_transactions_source_check CHECK (source IN ('manual', 'interval', 'threshold', 'x402')),
   CONSTRAINT wallet_transactions_amount_check CHECK (amount >= 0),
   CONSTRAINT wallet_transactions_credit_amount_check CHECK (credit_amount >= 0),
   CONSTRAINT wallet_transactions_remaining_amount_check CHECK (remaining_amount IS NULL OR (transaction_type = 'inbound' AND remaining_amount >= 0)),

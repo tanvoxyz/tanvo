@@ -247,6 +247,8 @@ const (
 	TransactionSource_TRANSACTION_SOURCE_INTERVAL TransactionSource = 2
 	// A recurring threshold rule.
 	TransactionSource_TRANSACTION_SOURCE_THRESHOLD TransactionSource = 3
+	// An x402 credit purchase.
+	TransactionSource_TRANSACTION_SOURCE_X402 TransactionSource = 4
 )
 
 // Enum value maps for TransactionSource.
@@ -256,12 +258,14 @@ var (
 		1: "TRANSACTION_SOURCE_MANUAL",
 		2: "TRANSACTION_SOURCE_INTERVAL",
 		3: "TRANSACTION_SOURCE_THRESHOLD",
+		4: "TRANSACTION_SOURCE_X402",
 	}
 	TransactionSource_value = map[string]int32{
 		"TRANSACTION_SOURCE_UNSPECIFIED": 0,
 		"TRANSACTION_SOURCE_MANUAL":      1,
 		"TRANSACTION_SOURCE_INTERVAL":    2,
 		"TRANSACTION_SOURCE_THRESHOLD":   3,
+		"TRANSACTION_SOURCE_X402":        4,
 	}
 )
 
@@ -7223,12 +7227,13 @@ const file_tanvo_wallet_v1_wallet_proto_rawDesc = "" +
 	"\x1dSETTLEMENT_STATUS_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19SETTLEMENT_STATUS_PENDING\x10\x01\x12\x1d\n" +
 	"\x19SETTLEMENT_STATUS_SETTLED\x10\x02\x12\x1c\n" +
-	"\x18SETTLEMENT_STATUS_FAILED\x10\x03*\x99\x01\n" +
+	"\x18SETTLEMENT_STATUS_FAILED\x10\x03*\xb6\x01\n" +
 	"\x11TransactionSource\x12\"\n" +
 	"\x1eTRANSACTION_SOURCE_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19TRANSACTION_SOURCE_MANUAL\x10\x01\x12\x1f\n" +
 	"\x1bTRANSACTION_SOURCE_INTERVAL\x10\x02\x12 \n" +
-	"\x1cTRANSACTION_SOURCE_THRESHOLD\x10\x03*v\n" +
+	"\x1cTRANSACTION_SOURCE_THRESHOLD\x10\x03\x12\x1b\n" +
+	"\x17TRANSACTION_SOURCE_X402\x10\x04*v\n" +
 	"\x10RecurringTrigger\x12!\n" +
 	"\x1dRECURRING_TRIGGER_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aRECURRING_TRIGGER_INTERVAL\x10\x01\x12\x1f\n" +

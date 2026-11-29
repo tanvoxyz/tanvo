@@ -202,7 +202,7 @@ erDiagram
 | `TransactionType` | `inbound`、`outbound` | WalletTransaction |
 | `TransactionStatus` | `purchased`、`granted`、`voided`、`invoiced` | WalletTransaction |
 | `WalletTransactionStatus` | `pending`、`settled`、`failed` | WalletTransaction |
-| `WalletTransactionSource` | `manual`、`interval`、`threshold` | WalletTransaction |
+| `WalletTransactionSource` | `manual`、`interval`、`threshold`、`x402` | WalletTransaction |
 | `RecurringMethod` | `fixed`、`target` | RecurringTransactionRule |
 | `RecurringTrigger` | `interval`、`threshold` | RecurringTransactionRule |
 | `RuleStatus` | `active`、`terminated` | RecurringTransactionRule |

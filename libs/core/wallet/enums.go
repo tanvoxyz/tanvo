@@ -245,17 +245,19 @@ const (
 	TransactionSourceInterval TransactionSource = "interval"
 	// TransactionSourceThreshold is "threshold": a threshold recurring rule.
 	TransactionSourceThreshold TransactionSource = "threshold"
+	// TransactionSourceX402 is "x402": an x402 credit purchase.
+	TransactionSourceX402 TransactionSource = "x402"
 )
 
 // TransactionSourceValues returns every TransactionSource, in declaration order.
 func TransactionSourceValues() []TransactionSource {
-	return []TransactionSource{TransactionSourceManual, TransactionSourceInterval, TransactionSourceThreshold}
+	return []TransactionSource{TransactionSourceManual, TransactionSourceInterval, TransactionSourceThreshold, TransactionSourceX402}
 }
 
 // Valid reports whether v is one of the declared TransactionSource values.
 func (v TransactionSource) Valid() bool {
 	switch v {
-	case TransactionSourceManual, TransactionSourceInterval, TransactionSourceThreshold:
+	case TransactionSourceManual, TransactionSourceInterval, TransactionSourceThreshold, TransactionSourceX402:
 		return true
 	default:
 		return false

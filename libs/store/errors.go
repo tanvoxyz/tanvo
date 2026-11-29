@@ -21,6 +21,10 @@ const (
 	pgInvalidText         = "22P02"
 	pgStringTooLong       = "22001"
 	pgNumericOutOfRange   = "22003"
+	pgSerialization       = "40001"
+	pgDeadlock            = "40P01"
+	pgLockNotAvailable    = "55P03"
+	pgQueryCanceled       = "57014"
 )
 
 // mapErr translates database errors into the errors of the repository
@@ -31,6 +35,8 @@ const (
 //     referenced (a delete) and core.ErrNotFound when the referenced row is
 //     missing (an insert or update);
 //   - check, not-null and invalid-input violations are core.ErrInvalidValue;
+//   - serialization failures, deadlocks, lock timeouts and statement
+//     timeouts are core.ErrRetryable;
 //   - pgx.ErrNoRows is core.ErrNotFound.
 func mapErr(err error) error {
 	if err == nil {
@@ -53,6 +59,8 @@ func mapErr(err error) error {
 		return fmt.Errorf("%s: referenced row missing: %w: %w", pgErr.ConstraintName, core.ErrNotFound, err)
 	case pgCheckViolation, pgNotNullViolation, pgInvalidText, pgStringTooLong, pgNumericOutOfRange:
 		return fmt.Errorf("%w: %w", core.ErrInvalidValue, err)
+	case pgSerialization, pgDeadlock, pgLockNotAvailable, pgQueryCanceled:
+		return fmt.Errorf("%w: %w", core.ErrRetryable, err)
 	default:
 		return err
 	}

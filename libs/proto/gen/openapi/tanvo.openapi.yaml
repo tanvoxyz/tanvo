@@ -39491,6 +39491,7 @@ components:
         - TRANSACTION_SOURCE_MANUAL
         - TRANSACTION_SOURCE_INTERVAL
         - TRANSACTION_SOURCE_THRESHOLD
+        - TRANSACTION_SOURCE_X402
       description: TransactionSource is what created a wallet transaction.
     tanvo.wallet.v1.TransactionStatus:
       type: string

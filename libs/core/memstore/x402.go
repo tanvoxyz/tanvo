@@ -213,6 +213,12 @@ func (r x402SettlementRepo) Get(_ context.Context, org core.OrganizationID, id c
 	return s, nil
 }
 
+// Lock is [x402SettlementRepo.Get]: memstore transactions are
+// serialized.
+func (r x402SettlementRepo) Lock(ctx context.Context, org core.OrganizationID, id core.X402SettlementID) (*x402.Settlement, error) {
+	return r.Get(ctx, org, id)
+}
+
 func (r x402SettlementRepo) PendingCreditPurchaseExists(_ context.Context, org core.OrganizationID, payer string) (bool, error) {
 	return r.d.settlements.any(func(s *x402.Settlement) bool {
 		return s.OrganizationID == org && s.Kind == x402.SettlementKindCreditPurchase &&

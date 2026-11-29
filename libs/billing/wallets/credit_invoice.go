@@ -109,6 +109,12 @@ func (s *Service) billPaidCredit(ctx context.Context, r port.Repos, w *wallet.Wa
 			return err
 		}
 	}
+	// An x402 purchase was paid on chain: its invoice is paid by the x402
+	// settlement, never through a payment provider (lago
+	// paid_credit_service.rb:103-107).
+	if t.Source == wallet.TransactionSourceX402 {
+		return nil
+	}
 	return kernel.Enqueue(ctx, r, org, kernel.JobCreateInvoicePayment, kernel.InvoiceArgs{InvoiceID: inv.ID}, inv.ID.String(), time.Time{})
 }
 

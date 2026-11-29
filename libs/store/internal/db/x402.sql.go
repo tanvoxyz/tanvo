@@ -391,6 +391,48 @@ func (q *Queries) LockX402Connection(ctx context.Context, arg LockX402Connection
 	return i, err
 }
 
+const lockX402Settlement = `-- name: LockX402Settlement :one
+SELECT organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id, kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents, transaction_hash, reconcile_after, payment_digest, purchase_settings, payload, error_reason, created_at, updated_at FROM x402_settlements WHERE organization_id = $1 AND id = $2 FOR UPDATE
+`
+
+type LockX402SettlementParams struct {
+	OrganizationID uuid.UUID
+	ID             uuid.UUID
+}
+
+func (q *Queries) LockX402Settlement(ctx context.Context, arg LockX402SettlementParams) (X402Settlement, error) {
+	row := q.db.QueryRow(ctx, lockX402Settlement, arg.OrganizationID, arg.ID)
+	var i X402Settlement
+	err := row.Scan(
+		&i.OrganizationID,
+		&i.ID,
+		&i.X402ConnectionID,
+		&i.CustomerID,
+		&i.SubscriptionID,
+		&i.WalletTransactionID,
+		&i.PaymentID,
+		&i.InvoiceID,
+		&i.Kind,
+		&i.Status,
+		&i.SettledBy,
+		&i.Network,
+		&i.Asset,
+		&i.PayerAddress,
+		&i.PayeeAddress,
+		&i.SettledAmountAtomic,
+		&i.SettledAmountCents,
+		&i.TransactionHash,
+		&i.ReconcileAfter,
+		&i.PaymentDigest,
+		&i.PurchaseSettings,
+		&i.Payload,
+		&i.ErrorReason,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const updateX402Connection = `-- name: UpdateX402Connection :execrows
 UPDATE x402_connections SET
   -- The key columns are assigned to themselves first so that the parameters

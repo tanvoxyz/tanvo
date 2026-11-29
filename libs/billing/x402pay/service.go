@@ -31,6 +31,7 @@ type Service struct {
 	facilitators x402.Facilitators
 	log          *slog.Logger
 	seclog       SecurityLogger
+	grants       Grants
 }
 
 // New returns the service over d; box opens the connections' credentials

@@ -434,11 +434,15 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 		catalogv1connect.RegisterChargeServiceHandler(server, rpc.NewCharges(o.Billing.Plans))
 		catalogv1connect.RegisterFixedChargeServiceHandler(server, rpc.NewFixedCharges(o.Billing.Plans))
 	}
+	// The x402 credit grants create the agent's customer, wallet and
+	// subscription.
+	x402Grants := x402pay.Grants{Customers: customerSvc, Wallets: walletSvc}
 	if o.Billing != nil {
 		// The subscriptions read the engine's events for the hourly usage.
 		subscriptionDeps := *billingDeps
 		subscriptionDeps.Events = o.Billing.Events()
 		subscriptionSvc := subscriptions.New(&subscriptionDeps, o.Billing.Lifecycle, o.Billing.Usage, o.Billing.Plans)
+		x402Grants.Subscriptions = subscriptionSvc
 		subscriptionv1connect.RegisterSubscriptionServiceHandler(server, rpc.NewSubscriptions(subscriptionSvc).WithPayments(paymentSvc))
 		subscriptionv1connect.RegisterContractServiceHandler(server, rpc.NewContracts(o.Billing.Contracts, productSvc))
 		usagev1connect.RegisterUsageServiceHandler(server, rpc.NewUsage(subscriptionSvc))
@@ -478,7 +482,7 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 	if err != nil {
 		return nil, fmt.Errorf("api: %w", err)
 	}
-	x402Svc.WithSecurityLog(rpc.IntegrationSecurityLog(ad.SecurityLog))
+	x402Svc.WithSecurityLog(rpc.IntegrationSecurityLog(ad.SecurityLog)).WithGrants(x402Grants)
 	x402v1connect.RegisterX402ServiceHandler(server, rpc.NewX402(x402Svc))
 
 	// JSON uses the proto field names (snake_case) and keeps the numbers

@@ -28,6 +28,10 @@ var (
 	// as the shared cache server, does not answer: the operation did not
 	// happen and may be tried again.
 	ErrUnavailable = errors.New("unavailable")
+	// ErrRetryable is returned when the database gave up on a statement
+	// that may succeed if the transaction is run again: a deadlock, a
+	// serialization failure, a lock or statement timeout.
+	ErrRetryable = errors.New("retryable")
 )
 
 // InvalidEnum returns an error wrapping [ErrInvalidValue] for value s of the
