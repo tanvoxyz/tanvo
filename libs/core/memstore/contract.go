@@ -139,6 +139,16 @@ func (r contractRepo) ListDueForActivation(_ context.Context, org core.Organizat
 	}), nil
 }
 
+func (r contractRepo) ListDueForTermination(_ context.Context, org core.OrganizationID, t time.Time) ([]*subscription.Subscription, error) {
+	return r.contracts(func(x *subscription.Subscription) bool {
+		if x.OrganizationID != org || x.Status != subscription.StatusActive || x.EndingAt == nil || x.EndingAt.After(t) {
+			return false
+		}
+		c, ok := r.st.customer.customers.get(x.CustomerID)
+		return ok && !c.Deleted()
+	}), nil
+}
+
 func (r contractRepo) ExistsForPlan(_ context.Context, org core.OrganizationID, plan core.PlanID) (bool, error) {
 	return len(r.contracts(func(x *subscription.Subscription) bool {
 		return x.OrganizationID == org && x.PlanID == plan
@@ -291,19 +301,33 @@ func (r contractRateCardRepo) Exists(_ context.Context, org core.OrganizationID,
 // due reports whether the card x is due at t (lago
 // ContractRateCard.due_for_billing).
 func (r contractRateCardRepo) due(x *subscription.RateCard, t time.Time) (core.CustomerID, bool) {
-	if !kept(x.DeletedAt) || x.NextBillingAt == nil || x.NextBillingAt.After(t) {
+	if x.NextBillingAt == nil || x.NextBillingAt.After(t) {
 		return core.CustomerID{}, false
 	}
 	s, ok := r.st.subscription.subscriptions.get(x.SubscriptionID)
 	if !ok || s.Status != subscription.StatusActive || s.SubscriptionAt.After(t) {
 		return core.CustomerID{}, false
 	}
+	return s.CustomerID, r.beforeEnd(x)
+}
+
+// beforeEnd reports whether the card x is kept, priced and starts before
+// its contract's end, planned or by a termination, with its customer not
+// deleted (lago ContractRateCard.priced.starting_before_contract_end).
+func (r contractRateCardRepo) beforeEnd(x *subscription.RateCard) bool {
+	if !kept(x.DeletedAt) {
+		return false
+	}
+	s, ok := r.st.subscription.subscriptions.get(x.SubscriptionID)
+	if !ok {
+		return false
+	}
 	c, ok := r.st.customer.customers.get(s.CustomerID)
 	if !ok || c.Deleted() {
-		return core.CustomerID{}, false
+		return false
 	}
 	if !r.st.productCatalog.rates.any(func(rt *catalog.Rate) bool { return rt.RateCardID == x.RateCardID && kept(rt.DeletedAt) }) {
-		return core.CustomerID{}, false
+		return false
 	}
 	loc := c.Timezone
 	if loc == nil {
@@ -313,10 +337,17 @@ func (r contractRateCardRepo) due(x *subscription.RateCard, t time.Time) (core.C
 			loc = time.UTC
 		}
 	}
-	if s.EndingAt != nil && !s.EndingAt.After(x.EffectiveDate.Midnight(loc)) {
-		return core.CustomerID{}, false
+	end := s.EndingAt
+	if t := s.TerminatedAt; t != nil && (end == nil || t.Before(*end)) {
+		end = t
 	}
-	return s.CustomerID, true
+	return end == nil || end.After(x.EffectiveDate.Midnight(loc))
+}
+
+func (r contractRateCardRepo) ListBeforeContractEnd(_ context.Context, org core.OrganizationID, sub core.SubscriptionID) ([]*subscription.RateCard, error) {
+	return r.cards().find(func(x *subscription.RateCard) bool {
+		return x.OrganizationID == org && x.SubscriptionID == sub && r.beforeEnd(x)
+	}), nil
 }
 
 func (r contractRateCardRepo) ListDueForBilling(_ context.Context, org core.OrganizationID, customer core.CustomerID, t time.Time) ([]*subscription.RateCard, error) {

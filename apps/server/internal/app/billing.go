@@ -161,6 +161,9 @@ func billingSchedule() []clockDispatch {
 		// activate_contracts_job.rb: a pending contract is a pending
 		// subscription.
 		{jobs.KindActivateContracts, organization.WorkPendingSubscriptions, kernel.JobActivateContracts, instant, false},
+		// terminate_ended_contracts_job.rb: an ended contract is an active
+		// subscription.
+		{jobs.KindTerminateEndedContracts, organization.WorkActiveSubscriptions, kernel.JobTerminateEndedContracts, instant, false},
 		// create_billing_segments_job.rb: a contract with a due rate card is
 		// an active subscription.
 		{jobs.KindCreateBillingSegments, organization.WorkActiveSubscriptions, kernel.JobCreateBillingSegments, instant, false},

@@ -80,6 +80,17 @@ WHERE s.organization_id = @organization_id AND s.contract AND s.status = 'pendin
   AND s.subscription_at <= @at::timestamptz AND cu.deleted_at IS NULL
 ORDER BY s.id;
 
+-- name: ListContractsDueForTermination :many
+-- contract.rb due_for_termination joined to kept customers.
+SELECT sqlc.embed(s),
+  ARRAY(SELECT c.invoice_custom_section_id FROM subscription_invoice_custom_sections c
+        WHERE c.organization_id = s.organization_id AND c.subscription_id = s.id ORDER BY c.position)::uuid[] AS invoice_custom_section_ids
+FROM subscriptions s
+JOIN customers cu ON cu.organization_id = s.organization_id AND cu.id = s.customer_id
+WHERE s.organization_id = @organization_id AND s.contract AND s.status = 'active'
+  AND s.ending_at <= @at::timestamptz AND cu.deleted_at IS NULL
+ORDER BY s.id;
+
 -- name: ContractExistsForPlan :one
 SELECT EXISTS (
   SELECT 1 FROM subscriptions s
@@ -148,8 +159,24 @@ WHERE rc.organization_id = @organization_id AND rc.deleted_at IS NULL
   AND EXISTS (
     SELECT 1 FROM rate_card_rates r
     WHERE r.organization_id = rc.organization_id AND r.rate_card_id = rc.rate_card_id AND r.deleted_at IS NULL)
-  AND (s.ending_at IS NULL
-       OR s.ending_at > (rc.effective_date::timestamp AT TIME ZONE COALESCE(cu.timezone, be.timezone, 'UTC')))
+  AND (LEAST(s.ending_at, s.terminated_at) IS NULL
+       OR LEAST(s.ending_at, s.terminated_at) > (rc.effective_date::timestamp AT TIME ZONE COALESCE(cu.timezone, be.timezone, 'UTC')))
+ORDER BY rc.id;
+
+-- name: ListSubscriptionRateCardsBeforeContractEnd :many
+-- contract_rate_card.rb priced.starting_before_contract_end of one
+-- contract: its kept, priced cards starting before its end, planned or by
+-- a termination.
+SELECT rc.* FROM subscription_rate_cards rc
+JOIN subscriptions s ON s.organization_id = rc.organization_id AND s.id = rc.subscription_id
+JOIN customers cu ON cu.organization_id = s.organization_id AND cu.id = s.customer_id
+JOIN billing_entities be ON be.organization_id = cu.organization_id AND be.id = cu.billing_entity_id
+WHERE rc.organization_id = @organization_id AND rc.subscription_id = @subscription_id AND rc.deleted_at IS NULL
+  AND EXISTS (
+    SELECT 1 FROM rate_card_rates r
+    WHERE r.organization_id = rc.organization_id AND r.rate_card_id = rc.rate_card_id AND r.deleted_at IS NULL)
+  AND (LEAST(s.ending_at, s.terminated_at) IS NULL
+       OR LEAST(s.ending_at, s.terminated_at) > (rc.effective_date::timestamp AT TIME ZONE COALESCE(cu.timezone, be.timezone, 'UTC')))
 ORDER BY rc.id;
 
 -- name: ListCustomersDueForContractBilling :many
@@ -164,8 +191,8 @@ WHERE rc.organization_id = @organization_id AND rc.deleted_at IS NULL
   AND EXISTS (
     SELECT 1 FROM rate_card_rates r
     WHERE r.organization_id = rc.organization_id AND r.rate_card_id = rc.rate_card_id AND r.deleted_at IS NULL)
-  AND (s.ending_at IS NULL
-       OR s.ending_at > (rc.effective_date::timestamp AT TIME ZONE COALESCE(cu.timezone, be.timezone, 'UTC')))
+  AND (LEAST(s.ending_at, s.terminated_at) IS NULL
+       OR LEAST(s.ending_at, s.terminated_at) > (rc.effective_date::timestamp AT TIME ZONE COALESCE(cu.timezone, be.timezone, 'UTC')))
 ORDER BY s.customer_id;
 
 -- name: DiscardSubscriptionRatePhases :exec

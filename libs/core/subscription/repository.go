@@ -264,6 +264,10 @@ type ContractRepository interface {
 	// ListDueForActivation returns the pending contracts started by t
 	// whose customer is not deleted, ordered by ID.
 	ListDueForActivation(ctx context.Context, org core.OrganizationID, t time.Time) ([]*Subscription, error)
+	// ListDueForTermination returns the active contracts whose planned
+	// end (EndingAt) is at or before t and whose customer is not deleted,
+	// ordered by ID (lago Contract.due_for_termination).
+	ListDueForTermination(ctx context.Context, org core.OrganizationID, t time.Time) ([]*Subscription, error)
 	// ExistsForPlan reports whether a contract, in any status, is priced
 	// by the plan.
 	ExistsForPlan(ctx context.Context, org core.OrganizationID, plan core.PlanID) (bool, error)

@@ -32,8 +32,8 @@ const (
 
 // RateCard is a rate card applied to a contract (lago ContractRateCard):
 // the card's prices on the card's own billing schedule, from EffectiveDate
-// to the contract's end (the contract's EndingAt is the only end of its
-// cards). Its phases are [catalog.RatePhase] rows owned by the card
+// to the contract's end (the earlier of its EndingAt and TerminatedAt is
+// the only end of its cards). Its phases are [catalog.RatePhase] rows owned by the card
 // (SubscriptionRateCardID). At most one kept card per contract and rate
 // card.
 type RateCard struct {
@@ -134,10 +134,16 @@ type RateCardRepository interface {
 	// ListDueForBilling returns the customer's kept cards due at t (lago
 	// ContractRateCard.due_for_billing): next_billing_at ≤ t, the contract
 	// active and started by t, the customer not deleted, the rate card
-	// priced (it has a kept rate), and the contract not ended by the
-	// card's start (its effective date's midnight in the customer's time
-	// zone, else its billing entity's, else UTC). Ordered by ID.
+	// priced (it has a kept rate), and the contract not ended, planned or
+	// by a termination, by the card's start (its effective date's
+	// midnight in the customer's time zone, else its billing entity's,
+	// else UTC). Ordered by ID.
 	ListDueForBilling(ctx context.Context, org core.OrganizationID, customer core.CustomerID, t time.Time) ([]*RateCard, error)
+	// ListBeforeContractEnd returns the contract's kept, priced cards
+	// starting before its end, planned or by a termination, whatever
+	// their clock (lago ContractRateCard.priced.starting_before_contract_end).
+	// Ordered by ID.
+	ListBeforeContractEnd(ctx context.Context, org core.OrganizationID, sub core.SubscriptionID) ([]*RateCard, error)
 	// CustomersDueForBilling returns the customers having a card due at t
 	// (as ListDueForBilling), ordered by ID.
 	CustomersDueForBilling(ctx context.Context, org core.OrganizationID, t time.Time) ([]core.CustomerID, error)

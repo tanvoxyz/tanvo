@@ -19,6 +19,16 @@ const (
 	// Contracts::ActivateJob); its args are [SubscriptionArgs], unique per
 	// contract ([ActivateContractKey]).
 	JobActivateContract = "billing.activate_contract"
+	// JobTerminateEndedContracts enqueues the [JobTerminateContract] of
+	// every active contract of an organization whose planned end has come
+	// by the clock instant and whose customer is not deleted (lago
+	// Clock::TerminateEndedContractsJob and
+	// Contracts::TerminateAllEndedService); its args are [InstantArgs].
+	JobTerminateEndedContracts = "billing.terminate_ended_contracts"
+	// JobTerminateContract terminates one contract at its planned end
+	// (lago Contracts::TerminateJob); its args are [SubscriptionArgs],
+	// unique per contract ([TerminateContractKey]).
+	JobTerminateContract = "billing.terminate_contract"
 	// JobCreateBillingSegments enqueues the [JobScheduleBillingSegments]
 	// of every customer having a contract rate card due at the clock
 	// instant (lago Clock::CreateBillingSegmentsJob); its args are
@@ -44,6 +54,17 @@ const (
 // contract id (lago unique :until_executing,
 // app/jobs/contracts/activate_job.rb:13).
 func ActivateContractKey(id core.SubscriptionID) string { return "activate_contract:" + id.String() }
+
+// TerminateContractKey is the unique key of the [JobTerminateContract]
+// of contract id (lago unique :until_executing,
+// app/jobs/contracts/terminate_job.rb:13).
+func TerminateContractKey(id core.SubscriptionID) string { return "terminate_contract:" + id.String() }
+
+// EnqueueTerminateContract enqueues the [JobTerminateContract] of
+// contract id.
+func EnqueueTerminateContract(ctx context.Context, r port.Repos, org core.OrganizationID, id core.SubscriptionID) error {
+	return Enqueue(ctx, r, org, JobTerminateContract, SubscriptionArgs{SubscriptionID: id}, TerminateContractKey(id), time.Time{})
+}
 
 // ScheduleSegmentsKey is the unique key of the [JobScheduleBillingSegments]
 // of customer id (lago unique :until_executing,
@@ -73,7 +94,7 @@ func EnqueueProcessSegments(ctx context.Context, r port.Repos, org core.Organiza
 // contractJobKinds returns the job kinds of contracts.
 func contractJobKinds() []string {
 	return []string{
-		JobActivateContracts, JobActivateContract, JobCreateBillingSegments, JobScheduleBillingSegments,
+		JobActivateContracts, JobActivateContract, JobTerminateEndedContracts, JobTerminateContract, JobCreateBillingSegments, JobScheduleBillingSegments,
 		JobProcessBillingSegmentsAll, JobProcessBillingSegments,
 	}
 }

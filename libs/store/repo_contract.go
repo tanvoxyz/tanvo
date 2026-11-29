@@ -123,6 +123,20 @@ func (r contractRepo) ListDueForActivation(ctx context.Context, org core.Organiz
 	})
 }
 
+func (r contractRepo) ListDueForTermination(ctx context.Context, org core.OrganizationID, t time.Time) ([]*subscription.Subscription, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := q.ListContractsDueForTermination(ctx, db.ListContractsDueForTerminationParams{OrganizationID: org.UUID(), At: utc(t)})
+	if err != nil {
+		return nil, fmt.Errorf("list contracts due for termination: %w", mapErr(err))
+	}
+	return convAll(rows, func(r db.ListContractsDueForTerminationRow) (*subscription.Subscription, error) {
+		return subscriptionOf(subscriptionRow(r))
+	})
+}
+
 func (r contractRepo) ExistsForPlan(ctx context.Context, org core.OrganizationID, plan core.PlanID) (bool, error) {
 	q, err := r.t.queries(ctx, org)
 	if err != nil {
@@ -303,6 +317,20 @@ func (r contractRateCardRepo) ListDueForBilling(ctx context.Context, org core.Or
 	rows, err := r.due(ctx, org, optUUID(customer), t)
 	if err != nil {
 		return nil, err
+	}
+	return convAll(rows, contractRateCardOf)
+}
+
+func (r contractRateCardRepo) ListBeforeContractEnd(ctx context.Context, org core.OrganizationID, sub core.SubscriptionID) ([]*subscription.RateCard, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := q.ListSubscriptionRateCardsBeforeContractEnd(ctx, db.ListSubscriptionRateCardsBeforeContractEndParams{
+		OrganizationID: org.UUID(), SubscriptionID: sub.UUID(),
+	})
+	if err != nil {
+		return nil, fmt.Errorf("list contract rate cards before contract end: %w", mapErr(err))
 	}
 	return convAll(rows, contractRateCardOf)
 }

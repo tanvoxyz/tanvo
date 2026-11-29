@@ -50,6 +50,7 @@ func TestTimingNext(t *testing.T) {
 var lagoClock = map[string]string{
 	"activate_subscriptions":                     "every 5m0s",
 	"activate_contracts":                         "every 5m0s",
+	"terminate_ended_contracts":                  "every 5m0s",
 	"refresh_draft_invoices":                     "every 5m0s",
 	"process_subscription_activity":              "every 1m0s",
 	"refresh_lifetime_usages":                    "every 5m0s",

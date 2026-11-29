@@ -35,19 +35,40 @@ func (s *Service) ScheduleSegments(ctx context.Context, org core.OrganizationID,
 		if err != nil {
 			return fmt.Errorf("list due rate cards of %s: %w", c, err)
 		}
-		for _, card := range cards {
-			segs, err := s.scheduleCard(ctx, r, card, ts)
-			if err != nil {
-				return err
-			}
-			out = append(out, segs...)
-		}
-		return nil
+		out, err = s.scheduleCards(ctx, r, cards, ts)
+		return err
 	})
-	if errors.Is(err, core.ErrConflict) && strings.Contains(err.Error(), subscription.CodeOverlappingPeriods) {
-		return nil, fieldError("billing_segment", subscription.CodeOverlappingPeriods)
+	if err != nil {
+		return nil, overlapError(err)
 	}
-	return out, err
+	return out, nil
+}
+
+// scheduleCards stores the segments each card owes at ts and advances
+// its clock.
+//
+// source: app/services/billing_segments/schedule_service.rb:22-24
+func (s *Service) scheduleCards(ctx context.Context, r port.Repos, cards []*subscription.RateCard, ts time.Time) ([]*subscription.BillingSegment, error) {
+	var out []*subscription.BillingSegment
+	for _, card := range cards {
+		segs, err := s.scheduleCard(ctx, r, card, ts)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, segs...)
+	}
+	return out, nil
+}
+
+// overlapError maps a segment overlapping a stored one to the failure
+// billing_segment overlapping_periods.
+//
+// source: app/services/billing_segments/schedule_service.rb:34-39
+func overlapError(err error) error {
+	if errors.Is(err, core.ErrConflict) && strings.Contains(err.Error(), subscription.CodeOverlappingPeriods) {
+		return fieldError("billing_segment", subscription.CodeOverlappingPeriods)
+	}
+	return err
 }
 
 // scheduleCard stores the segments card owes at ts and advances its
@@ -192,13 +213,14 @@ func (s *Service) segmentRow(c *subscription.Subscription, card *subscription.Ra
 }
 
 // HandleJob runs the contract jobs: the activation clock and
-// [kernel.JobActivateContract], the segment clock and
+// [kernel.JobActivateContract], the termination clock and
+// [kernel.JobTerminateContract], the segment clock and
 // [kernel.JobScheduleBillingSegments]. It reports whether the kind is
 // one of them.
 func (s *Service) HandleJob(ctx context.Context, j port.Job) (bool, error) {
 	org := j.OrganizationID
 	switch j.Kind {
-	case kernel.JobActivateContracts, kernel.JobCreateBillingSegments:
+	case kernel.JobActivateContracts, kernel.JobCreateBillingSegments, kernel.JobTerminateEndedContracts:
 		var a kernel.InstantArgs
 		if err := json.Unmarshal(j.Args, &a); err != nil {
 			return true, fmt.Errorf("decode %s args: %w", j.Kind, err)
@@ -206,8 +228,12 @@ func (s *Service) HandleJob(ctx context.Context, j port.Job) (bool, error) {
 		if a.At.IsZero() {
 			return true, fmt.Errorf("%s: %w: no instant", j.Kind, core.ErrInvalidValue)
 		}
-		if j.Kind == kernel.JobActivateContracts {
+		switch j.Kind {
+		case kernel.JobActivateContracts:
 			_, err := s.ActivateAllPending(ctx, org, a.At)
+			return true, err
+		case kernel.JobTerminateEndedContracts:
+			_, err := s.TerminateAllEnded(ctx, org, a.At)
 			return true, err
 		}
 		return true, s.enqueueDueCustomers(ctx, org, a.At)
@@ -227,6 +253,13 @@ func (s *Service) HandleJob(ctx context.Context, j port.Job) (bool, error) {
 			return true, err
 		}
 		return true, nil
+	case kernel.JobTerminateContract:
+		var a kernel.SubscriptionArgs
+		if err := json.Unmarshal(j.Args, &a); err != nil {
+			return true, fmt.Errorf("decode %s args: %w", j.Kind, err)
+		}
+		_, err := s.TerminateEnded(ctx, org, a.SubscriptionID)
+		return true, err
 	case kernel.JobScheduleBillingSegments:
 		var a kernel.CustomerArgs
 		if err := json.Unmarshal(j.Args, &a); err != nil {

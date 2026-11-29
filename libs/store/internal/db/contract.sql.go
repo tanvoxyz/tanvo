@@ -832,6 +832,82 @@ func (q *Queries) ListContractsDueForActivation(ctx context.Context, arg ListCon
 	return items, nil
 }
 
+const listContractsDueForTermination = `-- name: ListContractsDueForTermination :many
+SELECT s.organization_id, s.id, s.external_id, s.customer_id, s.plan_id, s.contract, s.billing_anchor_date, s.name, s.billing_time, s.status, s.subscription_at, s.started_at, s.ending_at, s.terminated_at, s.canceled_at, s.trial_ended_at, s.cancellation_reason, s.previous_subscription_id, s.on_termination_credit_note, s.on_termination_invoice, s.payment_method_type, s.payment_method_id, s.progressive_billing_disabled, s.consolidate_invoice, s.purchase_order_number, s.billing_entity_id, s.skip_invoice_custom_sections, s.next_billing_at, s.skip_daily_usage, s.last_received_event_on, s.created_at, s.updated_at,
+  ARRAY(SELECT c.invoice_custom_section_id FROM subscription_invoice_custom_sections c
+        WHERE c.organization_id = s.organization_id AND c.subscription_id = s.id ORDER BY c.position)::uuid[] AS invoice_custom_section_ids
+FROM subscriptions s
+JOIN customers cu ON cu.organization_id = s.organization_id AND cu.id = s.customer_id
+WHERE s.organization_id = $1 AND s.contract AND s.status = 'active'
+  AND s.ending_at <= $2::timestamptz AND cu.deleted_at IS NULL
+ORDER BY s.id
+`
+
+type ListContractsDueForTerminationParams struct {
+	OrganizationID uuid.UUID
+	At             time.Time
+}
+
+type ListContractsDueForTerminationRow struct {
+	Subscription            Subscription
+	InvoiceCustomSectionIds []uuid.UUID
+}
+
+// contract.rb due_for_termination joined to kept customers.
+func (q *Queries) ListContractsDueForTermination(ctx context.Context, arg ListContractsDueForTerminationParams) ([]ListContractsDueForTerminationRow, error) {
+	rows, err := q.db.Query(ctx, listContractsDueForTermination, arg.OrganizationID, arg.At)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListContractsDueForTerminationRow{}
+	for rows.Next() {
+		var i ListContractsDueForTerminationRow
+		if err := rows.Scan(
+			&i.Subscription.OrganizationID,
+			&i.Subscription.ID,
+			&i.Subscription.ExternalID,
+			&i.Subscription.CustomerID,
+			&i.Subscription.PlanID,
+			&i.Subscription.Contract,
+			&i.Subscription.BillingAnchorDate,
+			&i.Subscription.Name,
+			&i.Subscription.BillingTime,
+			&i.Subscription.Status,
+			&i.Subscription.SubscriptionAt,
+			&i.Subscription.StartedAt,
+			&i.Subscription.EndingAt,
+			&i.Subscription.TerminatedAt,
+			&i.Subscription.CanceledAt,
+			&i.Subscription.TrialEndedAt,
+			&i.Subscription.CancellationReason,
+			&i.Subscription.PreviousSubscriptionID,
+			&i.Subscription.OnTerminationCreditNote,
+			&i.Subscription.OnTerminationInvoice,
+			&i.Subscription.PaymentMethodType,
+			&i.Subscription.PaymentMethodID,
+			&i.Subscription.ProgressiveBillingDisabled,
+			&i.Subscription.ConsolidateInvoice,
+			&i.Subscription.PurchaseOrderNumber,
+			&i.Subscription.BillingEntityID,
+			&i.Subscription.SkipInvoiceCustomSections,
+			&i.Subscription.NextBillingAt,
+			&i.Subscription.SkipDailyUsage,
+			&i.Subscription.LastReceivedEventOn,
+			&i.Subscription.CreatedAt,
+			&i.Subscription.UpdatedAt,
+			&i.InvoiceCustomSectionIds,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listCustomersAwaitingSegmentInvoicing = `-- name: ListCustomersAwaitingSegmentInvoicing :many
 SELECT DISTINCT b.customer_id FROM billing_segments b
 JOIN customers cu ON cu.organization_id = b.organization_id AND cu.id = b.customer_id
@@ -876,8 +952,8 @@ WHERE rc.organization_id = $1 AND rc.deleted_at IS NULL
   AND EXISTS (
     SELECT 1 FROM rate_card_rates r
     WHERE r.organization_id = rc.organization_id AND r.rate_card_id = rc.rate_card_id AND r.deleted_at IS NULL)
-  AND (s.ending_at IS NULL
-       OR s.ending_at > (rc.effective_date::timestamp AT TIME ZONE COALESCE(cu.timezone, be.timezone, 'UTC')))
+  AND (LEAST(s.ending_at, s.terminated_at) IS NULL
+       OR LEAST(s.ending_at, s.terminated_at) > (rc.effective_date::timestamp AT TIME ZONE COALESCE(cu.timezone, be.timezone, 'UTC')))
 ORDER BY s.customer_id
 `
 
@@ -1073,6 +1149,60 @@ func (q *Queries) ListSubscriptionRateCards(ctx context.Context, arg ListSubscri
 	return items, nil
 }
 
+const listSubscriptionRateCardsBeforeContractEnd = `-- name: ListSubscriptionRateCardsBeforeContractEnd :many
+SELECT rc.organization_id, rc.id, rc.subscription_id, rc.rate_card_id, rc.units, rc.effective_date, rc.billing_anchor_date, rc.next_billing_at, rc.created_at, rc.updated_at, rc.deleted_at FROM subscription_rate_cards rc
+JOIN subscriptions s ON s.organization_id = rc.organization_id AND s.id = rc.subscription_id
+JOIN customers cu ON cu.organization_id = s.organization_id AND cu.id = s.customer_id
+JOIN billing_entities be ON be.organization_id = cu.organization_id AND be.id = cu.billing_entity_id
+WHERE rc.organization_id = $1 AND rc.subscription_id = $2 AND rc.deleted_at IS NULL
+  AND EXISTS (
+    SELECT 1 FROM rate_card_rates r
+    WHERE r.organization_id = rc.organization_id AND r.rate_card_id = rc.rate_card_id AND r.deleted_at IS NULL)
+  AND (LEAST(s.ending_at, s.terminated_at) IS NULL
+       OR LEAST(s.ending_at, s.terminated_at) > (rc.effective_date::timestamp AT TIME ZONE COALESCE(cu.timezone, be.timezone, 'UTC')))
+ORDER BY rc.id
+`
+
+type ListSubscriptionRateCardsBeforeContractEndParams struct {
+	OrganizationID uuid.UUID
+	SubscriptionID uuid.UUID
+}
+
+// contract_rate_card.rb priced.starting_before_contract_end of one
+// contract: its kept, priced cards starting before its end, planned or by
+// a termination.
+func (q *Queries) ListSubscriptionRateCardsBeforeContractEnd(ctx context.Context, arg ListSubscriptionRateCardsBeforeContractEndParams) ([]SubscriptionRateCard, error) {
+	rows, err := q.db.Query(ctx, listSubscriptionRateCardsBeforeContractEnd, arg.OrganizationID, arg.SubscriptionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []SubscriptionRateCard{}
+	for rows.Next() {
+		var i SubscriptionRateCard
+		if err := rows.Scan(
+			&i.OrganizationID,
+			&i.ID,
+			&i.SubscriptionID,
+			&i.RateCardID,
+			&i.Units,
+			&i.EffectiveDate,
+			&i.BillingAnchorDate,
+			&i.NextBillingAt,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.DeletedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listSubscriptionRateCardsDueForBilling = `-- name: ListSubscriptionRateCardsDueForBilling :many
 SELECT rc.organization_id, rc.id, rc.subscription_id, rc.rate_card_id, rc.units, rc.effective_date, rc.billing_anchor_date, rc.next_billing_at, rc.created_at, rc.updated_at, rc.deleted_at FROM subscription_rate_cards rc
 JOIN subscriptions s ON s.organization_id = rc.organization_id AND s.id = rc.subscription_id
@@ -1086,8 +1216,8 @@ WHERE rc.organization_id = $1 AND rc.deleted_at IS NULL
   AND EXISTS (
     SELECT 1 FROM rate_card_rates r
     WHERE r.organization_id = rc.organization_id AND r.rate_card_id = rc.rate_card_id AND r.deleted_at IS NULL)
-  AND (s.ending_at IS NULL
-       OR s.ending_at > (rc.effective_date::timestamp AT TIME ZONE COALESCE(cu.timezone, be.timezone, 'UTC')))
+  AND (LEAST(s.ending_at, s.terminated_at) IS NULL
+       OR LEAST(s.ending_at, s.terminated_at) > (rc.effective_date::timestamp AT TIME ZONE COALESCE(cu.timezone, be.timezone, 'UTC')))
 ORDER BY rc.id
 `
 

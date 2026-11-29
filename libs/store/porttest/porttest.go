@@ -59,6 +59,7 @@ func groups() []group {
 		{"catalog_features", testCatalogFeatures},
 		{"plan_deletion", testPlanDeletion},
 		{"subscription", testSubscription},
+		{"contract", testContract},
 		{"subscription_list", testSubscriptionList},
 		{"fixed_charge_units_override", testFixedChargeUnitsOverride},
 		{"daily_usage", testDailyUsage},

@@ -434,6 +434,7 @@ Lago 有两套目录：上面的套餐/计费项目录，以及受 `product_cata
 | 合同 API | `app/controllers/api/v2/contracts_controller.rb`、`app/controllers/api/v2/contract_rate_cards_controller.rb` | apps/server、libs/proto | 已完成 | `ContractService`：合同按 `external_id`（读取接受可选状态），费率卡按 `rate_card_code`，费率阶段按 ID。`billing_entity_id` 为 UUID |
 | 预付合同在创建时计费 | `app/services/contracts/create_service.rb`、`app/jobs/billing_segments/schedule_job.rb` | libs/billing/contracts | 已完成 | 订阅的计费任务随订阅一起入队（[领域模型 §21.4](domain.zh-CN.md#214-合同产品目录)） |
 | 终止有效合同、取消待生效合同，绝不删除 | `app/services/contracts/terminate_service.rb` | libs/billing/contracts | 已完成 | 订阅状态转换（领域模型 §9.2） |
+| 合同终止及到达计划结束时计费并结清 | `app/services/contracts/terminate_service.rb`、`app/services/contracts/terminate_all_ended_service.rb`、`app/jobs/contracts/terminate_job.rb`、`app/services/billing_segments/schedule_final_segments_service.rb` | libs/billing/contracts | 已完成 | 先取客户的计费锁，再取合同锁：在结束前开始的有定价费率卡无论其时钟如何都写出结清片段，时钟停止，并入队片段开票；费率卡的计划表在 `ending_at` 与 `terminated_at` 中较早者结束。时钟任务 `clock.terminate_ended_contracts`（每 5 分钟）为每个 `ending_at` 已过且客户未删除的有效合同入队一个 `billing.terminate_contract`；该任务在 `ending_at` 终止合同，除非合同此后已被终止或结束时间被推后 |
 | 有效合同的编辑白名单（`contract_locked`） | `app/services/contracts/update_service.rb` | libs/billing/contracts | 已完成 | 适用于由费率卡定价的订阅 |
 | 合同结束日期是其费率卡的唯一结束 | `app/models/contract_rate_card.rb` | libs/billing/contracts | 已完成 | 订阅的 `ending_at` |
 | 生效计费锚点日期 | `app/models/contract.rb` | libs/core | 已完成 | 显式锚点，否则为客户时区下的开始日；以 `effective_billing_anchor_date` 返回 |
@@ -956,7 +957,7 @@ Lago 的每个时钟任务都成为一个 River 周期任务，或一个在到�
 
 | 功能 | Lago 源码 | Tanvo 模块 | 状态 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| 激活订阅与合同、刷新草稿（每 5 分钟） | `clock.rb` | libs/jobs | 已完成 | 合同激活分派给有待生效订阅的组织 |
+| 激活订阅与合同、终止已结束的合同、刷新草稿（每 5 分钟） | `clock.rb` | libs/jobs | 已完成 | 合同激活分派给有待生效订阅的组织，已结束合同的终止分派给有有效订阅的组织 |
 | 订阅活动处理（每分钟） | `clock.rb` | libs/jobs | 已完成 | 由每个订阅每分钟一个的延迟任务代替（§1.32）；该时钟任务类型未注册 |
 | 刷新生命周期用量与钱包实时余额（每 5 分钟） | `clock.rb` | libs/jobs | 已完成 | 与 lago 选择条件相同：已开票用量被标记的生命周期用量，以及被标记 `awaiting_wallet_refresh` 且有活跃钱包、没有 `tax_error` 错误详情的客户（`without_tax_errors`；`app/jobs/clock/refresh_lifetime_usages_job.rb:9-19`、`app/jobs/clock/refresh_wallets_ongoing_balance_job.rb:10`）。钱包也由用量刷新信号刷新（§1.29） |
 | 终止已结束的订阅、校验事件（每小时 :05） | `clock.rb` | libs/jobs | 已完成 | 两者均已装配；事件校验按组织与时钟小时各入队一个任务 |

@@ -86,7 +86,7 @@ func buildScheduleFrom(ctx context.Context, r port.Repos, c *subscription.Subscr
 	cs := &cardSchedule{rateCard: rc, rates: map[string]*catalog.Rate{}, phases: map[string]*catalog.RatePhase{}}
 	p := schedule.Params{
 		StartsAt: card.EffectiveDate.Midnight(loc),
-		EndsAt:   c.EndingAt,
+		EndsAt:   contractEnd(c),
 		Anchor:   schedule.Date{Year: card.BillingAnchorDate.Year, Month: card.BillingAnchorDate.Month, Day: card.BillingAnchorDate.Day},
 		Location: loc,
 		ResumeAt: resumeAt,
@@ -120,6 +120,18 @@ func buildScheduleFrom(ctx context.Context, r port.Repos, c *subscription.Subscr
 		return nil, invalidSchedule(err)
 	}
 	return cs, nil
+}
+
+// contractEnd is the end of contract c's cards: the earlier of its
+// planned end and its termination, or nil.
+//
+// source: app/services/billing/rate_cards/build_schedule_service.rb:53-57
+func contractEnd(c *subscription.Subscription) *time.Time {
+	end := c.EndingAt
+	if t := c.TerminatedAt; t != nil && (end == nil || t.Before(*end)) {
+		end = t
+	}
+	return end
 }
 
 // invalidSchedule is the failure of a schedule that cannot be built (lago

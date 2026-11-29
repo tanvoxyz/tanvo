@@ -96,6 +96,7 @@ type Periodic struct {
 const (
 	KindActivateSubscriptions            = "clock.activate_subscriptions"
 	KindActivateContracts                = "clock.activate_contracts"
+	KindTerminateEndedContracts          = "clock.terminate_ended_contracts"
 	KindRefreshDraftInvoices             = "clock.refresh_draft_invoices"
 	KindProcessSubscriptionActivities    = "clock.process_subscription_activities"
 	KindRefreshLifetimeUsages            = "clock.refresh_lifetime_usages"
@@ -184,6 +185,7 @@ func Schedule() []Periodic {
 	return []Periodic{
 		{KindActivateSubscriptions, port.QueueBilling, Every(5 * time.Minute), rb + "activate_subscriptions", dir + "activate_subscriptions_job.rb"},
 		{KindActivateContracts, port.QueueBilling, Every(5 * time.Minute), rb + "activate_contracts", dir + "activate_contracts_job.rb"},
+		{KindTerminateEndedContracts, port.QueueBilling, Every(5 * time.Minute), rb + "terminate_ended_contracts", dir + "terminate_ended_contracts_job.rb"},
 		{KindRefreshDraftInvoices, port.QueueBilling, Every(5 * time.Minute), rb + "refresh_draft_invoices", dir + "refresh_draft_invoices_job.rb"},
 		{KindProcessSubscriptionActivities, port.QueueBilling, Every(time.Minute), rb + "process_subscription_activity", dir + "process_all_subscription_activities_job.rb"},
 		{KindRefreshLifetimeUsages, port.QueueBilling, Every(5 * time.Minute), rb + "refresh_lifetime_usages", dir + "refresh_lifetime_usages_job.rb"},

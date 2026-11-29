@@ -472,12 +472,14 @@ func (s *Service) reseed(ctx context.Context, r port.Repos, c *subscription.Subs
 	return nil
 }
 
-// Terminate ends the terminatable contract with the external ID (lago
-// Contracts::TerminateService): an active contract is terminated now, a
-// pending one canceled; any other is contract cannot_terminate. Billing
-// itself stops at the contract's end, not on its status.
+// Terminate ends the terminatable contract with the external ID now
+// (lago Contracts::TerminateService): an active contract is terminated
+// and its open periods billed, a pending one canceled; any other is
+// contract cannot_terminate. A closing segment overlapping a stored one
+// fails with billing_segment overlapping_periods and leaves the contract
+// as it was.
 //
-// source: app/services/contracts/terminate_service.rb:20-40
+// source: app/services/contracts/terminate_service.rb:21-67
 func (s *Service) Terminate(ctx context.Context, org core.OrganizationID, externalID string) (*View, error) {
 	var out *View
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
@@ -488,28 +490,129 @@ func (s *Service) Terminate(ctx context.Context, org core.OrganizationID, extern
 		if err != nil {
 			return fmt.Errorf("load contract %q: %w", externalID, err)
 		}
-		if c, err = lockContract(ctx, r, c); err != nil {
+		if c, err = lockForTermination(ctx, r, c); err != nil {
 			return err
 		}
-		now := s.d.Now()
-		switch c.Status {
-		case subscription.StatusActive:
-			err = c.Terminate(now)
-		case subscription.StatusPending:
-			err = c.Cancel(now, "")
-		default:
-			return fieldError("contract", subscription.CodeCannotTerminate)
-		}
-		if err != nil {
+		if err := s.terminate(ctx, r, c, s.d.Now()); err != nil {
 			return err
-		}
-		if err := r.Subscriptions.Update(ctx, c); err != nil {
-			return fmt.Errorf("update contract %s: %w", c.ID, err)
 		}
 		out, err = view(ctx, r, c)
 		return err
 	})
-	return out, err
+	if err != nil {
+		return nil, overlapError(err)
+	}
+	return out, nil
+}
+
+// TerminateEnded terminates the contract id at its planned end once that
+// has come, and reports whether it did (lago Contracts::TerminateJob): a
+// contract terminated by hand, or given a later end, since the job was
+// enqueued is left alone.
+//
+// source: app/jobs/contracts/terminate_job.rb:17-22
+func (s *Service) TerminateEnded(ctx context.Context, org core.OrganizationID, id core.SubscriptionID) (bool, error) {
+	done := false
+	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
+		done = false
+		c, err := r.Subscriptions.Get(ctx, org, id)
+		if errors.Is(err, core.ErrNotFound) {
+			return nil
+		}
+		if err != nil {
+			return fmt.Errorf("load contract %s: %w", id, err)
+		}
+		if c, err = lockForTermination(ctx, r, c); err != nil {
+			return err
+		}
+		if !c.Contract || c.Status != subscription.StatusActive || c.EndingAt == nil || c.EndingAt.After(s.d.Now()) {
+			return nil
+		}
+		done = true
+		return s.terminate(ctx, r, c, *c.EndingAt)
+	})
+	if err != nil {
+		return false, overlapError(err)
+	}
+	return done, nil
+}
+
+// TerminateAllEnded enqueues the [kernel.JobTerminateContract] of every
+// active contract whose planned end is at or before at and whose
+// customer is kept (lago Contracts::TerminateAllEndedService).
+//
+// source: app/services/contracts/terminate_all_ended_service.rb:14-21
+func (s *Service) TerminateAllEnded(ctx context.Context, org core.OrganizationID, at time.Time) (int, error) {
+	n := 0
+	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
+		due, err := r.Contracts.ListDueForTermination(ctx, org, at)
+		if err != nil {
+			return fmt.Errorf("list contracts due for termination: %w", err)
+		}
+		for _, c := range due {
+			if err := kernel.EnqueueTerminateContract(ctx, r, org, c.ID); err != nil {
+				return err
+			}
+		}
+		n = len(due)
+		return nil
+	})
+	return n, err
+}
+
+// lockForTermination takes the customer's billing schedule lock, then
+// the contract's, and returns the contract re-read under them: writing a
+// segment needs the first, so the reverse order would deadlock with a
+// running clock. A pending contract the clock just activated is then
+// terminated rather than canceled.
+//
+// source: app/services/contracts/terminate_service.rb:27-32
+func lockForTermination(ctx context.Context, r port.Repos, c *subscription.Subscription) (*subscription.Subscription, error) {
+	if err := kernel.LockCustomer(ctx, r, c.OrganizationID, c.CustomerID, customer.LockScopeBillingSchedule); err != nil {
+		return nil, err
+	}
+	return lockContract(ctx, r, c)
+}
+
+// terminate ends the locked contract c at ts: an active one is
+// terminated and what its priced cards still owe up to ts is written as
+// segments, whose invoicing is then enqueued; a pending one is canceled
+// (lago Contracts::TerminateService#terminate and
+// BillingSegments::ScheduleFinalSegmentsService).
+//
+// source: app/services/contracts/terminate_service.rb:34-41,60-65
+// source: app/services/billing_segments/schedule_final_segments_service.rb:16-19
+func (s *Service) terminate(ctx context.Context, r port.Repos, c *subscription.Subscription, ts time.Time) error {
+	var err error
+	switch c.Status {
+	case subscription.StatusActive:
+		err = c.Terminate(ts)
+	case subscription.StatusPending:
+		err = c.Cancel(ts, "")
+	default:
+		return fieldError("contract", subscription.CodeCannotTerminate)
+	}
+	if err != nil {
+		return err
+	}
+	if err := r.Subscriptions.Update(ctx, c); err != nil {
+		return fmt.Errorf("update contract %s: %w", c.ID, err)
+	}
+	if c.Status != subscription.StatusTerminated {
+		return nil
+	}
+	cards, err := r.ContractRateCards.ListBeforeContractEnd(ctx, c.OrganizationID, c.ID)
+	if err != nil {
+		return fmt.Errorf("list rate cards of %s: %w", c.ID, err)
+	}
+	segs, err := s.scheduleCards(ctx, r, cards, ts)
+	if err != nil {
+		return err
+	}
+	if len(segs) == 0 {
+		return nil
+	}
+	return kernel.EnqueueProcessSegments(ctx, r, c.OrganizationID, c.CustomerID)
 }
 
 // Activate activates the pending contract id once its start has come
