@@ -77,6 +77,9 @@ type InvoiceView struct {
 	Errors []*invoice.ErrorDetail
 	// CustomSections are the custom sections printed on the invoice.
 	CustomSections []*invoice.AppliedCustomSection
+	// X402PaymentURL is the invoice's x402 payment link; "" without a
+	// payment token.
+	X402PaymentURL string
 }
 
 // viewer loads the related records of views in one transaction, caching
@@ -94,6 +97,9 @@ type viewer struct {
 	addOns  map[core.AddOnID]*catalog.AddOn
 	subs    map[core.SubscriptionID]*subscription.Subscription
 	plans   map[core.PlanID]*catalog.Plan
+	// x402PaymentURLs is the base of the x402 payment links; "" renders
+	// none.
+	x402PaymentURLs string
 }
 
 func newViewer(r port.Repos, org core.OrganizationID) *viewer {
@@ -372,6 +378,9 @@ func (v *viewer) fee(ctx context.Context, f *invoice.Fee) (FeeView, error) {
 // V1::InvoiceSerializer without includes).
 func (v *viewer) invoice(ctx context.Context, inv *invoice.Invoice, full bool) (*InvoiceView, error) {
 	out := &InvoiceView{Invoice: inv}
+	if inv.X402PaymentToken != nil && v.x402PaymentURLs != "" {
+		out.X402PaymentURL = v.x402PaymentURLs + *inv.X402PaymentToken
+	}
 	v.invCust[inv.ID] = inv.CustomerID
 	if inv.Status == invoice.StatusVoided {
 		re, err := v.r.Invoices.GetRegenerated(ctx, v.org, inv.ID)

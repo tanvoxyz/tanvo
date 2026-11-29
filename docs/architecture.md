@@ -237,7 +237,7 @@ Billing relies on exact `numeric` arithmetic, transactions spanning many tables,
 
 ### 5.4 Tenancy
 * Every business table has `organization_id` as the first column of its primary key or of a unique index, and every query filters by it.
-* The exceptions are the x402 settlement's payment digest and transaction hash, which are unique across all organizations so that two organizations sharing a payout address are never both credited for one transfer ([Domain §24](domain.md#24-design-decisions), item 14), and the invoice's x402 payment token, a column with a unique index that nothing sets or reads yet, as in v1.55.0 ([Domain §11.1](domain.md#111-fields)). Reads still filter by organization.
+* The exceptions are the x402 settlement's payment digest and transaction hash, which are unique across all organizations so that two organizations sharing a payout address are never both credited for one transfer ([Domain §24](domain.md#24-design-decisions), item 14), and the invoice's x402 payment token, a column with a unique index that the invoice payment link sets ([Domain §11.1](domain.md#111-fields)). Reads still filter by organization.
 * Tanvo Cloud additionally enables row-level security policies bound to `SET LOCAL tanvo.organization_id`, as defense in depth.
 
 ### 5.5 Conventions
@@ -496,7 +496,7 @@ Settings are `TANVO_*` environment variables over an optional TOML file (`--conf
 | `TANVO_STREAMING_KINESIS_ENDPOINT` | | Kinesis endpoint overriding the regional one (tests, LocalStack, VPC endpoints) |
 | `TANVO_STREAMING_STS_ENDPOINT` | | STS endpoint overriding the regional one |
 | `TANVO_WEBHOOKS_TIMEOUT` | `30s` | Bound on one delivery attempt |
-| `TANVO_API_URL` | | Public API URL; payment providers deliver their webhooks to `TANVO_API_URL/webhooks/{provider}/{connection_id}`, registered at the provider when a connection is created; unset registers none |
+| `TANVO_API_URL` | | Public API URL; payment providers deliver their webhooks to `TANVO_API_URL/webhooks/{provider}/{connection_id}`, registered at the provider when a connection is created; unset registers none. Invoices link their x402 payment at `TANVO_API_URL/x402/invoice_payments/<token>`; unset renders no link |
 | `TANVO_GOCARDLESS_CLIENT_ID` | | Client ID of the GoCardless partner application merchants connect to by OAuth; unset, GoCardless cannot be connected |
 | `TANVO_GOCARDLESS_CLIENT_SECRET` | | Its client secret |
 | `TANVO_GOCARDLESS_SANDBOX` | `false` | Connect merchants through the GoCardless sandbox |

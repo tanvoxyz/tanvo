@@ -56,6 +56,8 @@ func newBilling(cfg config.Config, tx port.Transactor, stores *EventStores, cloc
 	if err != nil {
 		return nil, fmt.Errorf("billing: %w", err)
 	}
+	// Invoices link their x402 payment under the public API URL.
+	e.Invoices.WithX402PaymentURLs(cfg.APIURL)
 	// A completed VIES check finalizes the invoices held for it.
 	customers.WithVIESInvoiceFinalizer(e.Invoices)(e.Customers)
 	return e, nil

@@ -13,6 +13,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/billing/integrations"
 	"github.com/tanvoxyz/tanvo/libs/billing/invoicing"
 	"github.com/tanvoxyz/tanvo/libs/billing/payments"
+	"github.com/tanvoxyz/tanvo/libs/billing/x402pay"
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/money"
@@ -38,6 +39,16 @@ type Invoices struct {
 	// docs links and resends the documents; nil leaves the links empty
 	// and ResendInvoice Unimplemented.
 	docs DocumentFiles
+	// x402 mints the invoices' x402 payment links; nil leaves
+	// GenerateInvoiceX402PaymentUrl Unimplemented.
+	x402 *x402pay.Service
+}
+
+// WithX402 returns s minting x402 payment links with x.
+func (s *Invoices) WithX402(x *x402pay.Service) *Invoices {
+	c := *s
+	c.x402 = x
+	return &c
 }
 
 // WithFiles returns s linking and resending documents with docs.
@@ -559,6 +570,30 @@ func (s *Invoices) GenerateInvoicePaymentUrl(ctx context.Context, req *invoicev1
 		return nil, Error(ctx, err)
 	}
 	return invoicev1.GenerateInvoicePaymentUrlResponse_builder{PaymentUrl: new(u)}.Build(), nil
+}
+
+// GenerateInvoiceX402PaymentUrl implements
+// InvoiceService.GenerateInvoiceX402PaymentUrl (lago
+// Api::V1::InvoicesController#x402_payment_url): binds the invoice to the
+// x402 connection and returns its payment link.
+func (s *Invoices) GenerateInvoiceX402PaymentUrl(ctx context.Context, req *invoicev1.GenerateInvoiceX402PaymentUrlRequest) (*invoicev1.GenerateInvoiceX402PaymentUrlResponse, error) {
+	if s.x402 == nil {
+		return nil, connect.NewError(connect.CodeUnimplemented, "x402 payments are not available")
+	}
+	p, id, err := s.target(ctx, req.GetInvoiceId())
+	if err != nil {
+		return nil, err
+	}
+	if _, err := s.x402.MintPaymentLink(ctx, p.OrganizationID, id, req.GetConnectionCode()); err != nil {
+		return nil, Error(ctx, err)
+	}
+	v, err := s.svc.View(ctx, p.OrganizationID, id)
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	return invoicev1.GenerateInvoiceX402PaymentUrlResponse_builder{
+		InvoiceId: new(id.String()), X402ConnectionCode: new(req.GetConnectionCode()), X402PaymentUrl: new(v.X402PaymentURL),
+	}.Build(), nil
 }
 
 // target returns the caller and the invoice ID of a request.

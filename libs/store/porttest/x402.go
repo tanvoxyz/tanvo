@@ -412,6 +412,62 @@ func testX402(t *testing.T, h Harness) {
 		})
 	})
 
+	// source: spec/models/invoice_spec.rb x402_payment_refusal
+	t.Run("unpaid invoice payments", func(t *testing.T) {
+		t.Parallel()
+		e := newEnv(t, h)
+		a, b := e.twoOrgs()
+		org := a.OrganizationID
+		p := invoiceFixtureParents(e, a)
+		conn := x402FixtureConnection(e, org, "cdp")
+		var invs [5]core.InvoiceID
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			noErr(t, "Create() connection", r.X402Connections.Create(ctx, conn))
+			for i := range invs {
+				inv := invoiceFixtureMinimal(e, p, now)
+				noErr(t, "Create() invoice", r.Invoices.Create(ctx, inv))
+				invs[i] = inv.ID
+			}
+			return nil
+		})
+		pay := &payment.Payment{
+			ID: core.NewID[core.PaymentID](e.ids), OrganizationID: org, Payable: payment.InvoicePayable(invs[3]),
+			CustomerID: p.customers[0], Kind: payment.KindX402, Status: payment.StateSucceeded, Amount: 100,
+			Currency: invoiceEUR, PaidAt: ptr(now), CreatedAt: now, UpdatedAt: now,
+		}
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			noErr(t, "Create() payment", r.Payments.Create(ctx, pay))
+			paid := x402InvoicePayment(x402FixtureSettlement(e, conn, 401), invs[3])
+			paid.PaymentID = pay.ID
+			for _, s := range []*x402.Settlement{
+				x402InvoicePayment(x402Failed(x402FixtureSettlement(e, conn, 400)), invs[0]),
+				x402InvoicePayment(x402Pending(x402FixtureSettlement(e, conn, 402), now), invs[1]),
+				x402InvoicePayment(x402FixtureSettlement(e, conn, 403), invs[2]),
+				paid,
+			} {
+				noErr(t, "Create()", r.X402Settlements.Create(ctx, s))
+			}
+			for _, tc := range []struct {
+				name string
+				org  core.OrganizationID
+				inv  core.InvoiceID
+				want bool
+			}{
+				{"failed", org, invs[0], false},
+				{"pending", org, invs[1], true},
+				{"settled without payment", org, invs[2], true},
+				{"paid", org, invs[3], false},
+				{"no attempt", org, invs[4], false},
+				{"other organization", b.OrganizationID, invs[1], false},
+			} {
+				got, err := r.X402Settlements.UnpaidInvoicePaymentExists(ctx, tc.org, tc.inv)
+				noErr(t, "UnpaidInvoicePaymentExists() "+tc.name, err)
+				equal(t, "UnpaidInvoicePaymentExists() "+tc.name, got, tc.want)
+			}
+			return nil
+		})
+	})
+
 	// source: db/migrate/20261016163945_create_x402_sign_in_nonces.rb, app/jobs/clock/x402_sign_in_nonces_cleanup_job.rb
 	t.Run("sign-in nonces", func(t *testing.T) {
 		t.Parallel()

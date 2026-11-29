@@ -7777,6 +7777,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.invoice.v1.GenerateInvoicePaymentUrlResponse'
+  /v1/invoices/{invoice_id}:generate_x402_payment_url:
+    post:
+      tags:
+        - InvoiceService
+      summary: GenerateInvoiceX402PaymentUrl
+      description: |-
+        Binds an unpaid USD invoice to an x402 connection and returns the
+         link an agent pays it at; a link bound to another connection stops
+         working.
+      operationId: tanvo.invoice.v1.InvoiceService.GenerateInvoiceX402PaymentUrl
+      parameters:
+        - name: invoice_id
+          in: path
+          description: The invoice's ID.
+          required: true
+          schema:
+            type: string
+            title: invoice_id
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                connection_code:
+                  type: string
+                  title: connection_code
+                  description: |-
+                    The code of the x402 connection the invoice is paid through; a blank
+                     one is value_is_mandatory.
+              title: GenerateInvoiceX402PaymentUrlRequest
+              additionalProperties: false
+              description: GenerateInvoiceX402PaymentUrlRequest is the request of InvoiceService.GenerateInvoiceX402PaymentUrl.
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.invoice.v1.GenerateInvoiceX402PaymentUrlResponse'
   /v1/invoices/{invoice_id}:lose_dispute:
     post:
       tags:
@@ -31164,6 +31206,43 @@ components:
       title: GenerateInvoicePaymentUrlResponse
       additionalProperties: false
       description: GenerateInvoicePaymentUrlResponse is the response of InvoiceService.GenerateInvoicePaymentUrl.
+    tanvo.invoice.v1.GenerateInvoiceX402PaymentUrlRequest:
+      type: object
+      properties:
+        invoice_id:
+          type: string
+          title: invoice_id
+          format: uuid
+          description: The invoice's ID.
+        connection_code:
+          type: string
+          title: connection_code
+          description: |-
+            The code of the x402 connection the invoice is paid through; a blank
+             one is value_is_mandatory.
+      title: GenerateInvoiceX402PaymentUrlRequest
+      required:
+        - invoice_id
+      additionalProperties: false
+      description: GenerateInvoiceX402PaymentUrlRequest is the request of InvoiceService.GenerateInvoiceX402PaymentUrl.
+    tanvo.invoice.v1.GenerateInvoiceX402PaymentUrlResponse:
+      type: object
+      properties:
+        invoice_id:
+          type: string
+          title: invoice_id
+          description: The invoice's ID.
+        x402_connection_code:
+          type: string
+          title: x402_connection_code
+          description: The code of the x402 connection the link is bound to.
+        x402_payment_url:
+          type: string
+          title: x402_payment_url
+          description: The link an x402 agent pays the invoice at.
+      title: GenerateInvoiceX402PaymentUrlResponse
+      additionalProperties: false
+      description: GenerateInvoiceX402PaymentUrlResponse is the response of InvoiceService.GenerateInvoiceX402PaymentUrl.
     tanvo.invoice.v1.GetFeeRequest:
       type: object
       properties:
@@ -31549,6 +31628,11 @@ components:
           type: string
           title: purchase_order_number
           description: The customer's purchase order number.
+          readOnly: true
+        x402_payment_url:
+          type: string
+          title: x402_payment_url
+          description: The link an x402 agent pays the invoice at, once generated.
           readOnly: true
       title: Invoice
       additionalProperties: false

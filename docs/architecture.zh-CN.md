@@ -237,7 +237,7 @@ ee/* ──▶ proto / ee/*  (never any other in-repo module)
 
 ### 5.4 租户隔离
 * 每张业务表都把 `organization_id` 作为主键或某个唯一索引的第一列，每个查询都按它过滤。
-* 例外是 x402 结算的支付摘要和交易哈希，它们在所有组织间唯一，使共用收款地址的两个组织绝不会为同一笔转账都入账（[领域模型 §24](domain.zh-CN.md#24-设计决定)，第 14 条）；以及发票的 x402 支付令牌，它是一个带唯一索引的列，与 v1.55.0 一样尚无任何代码设置或读取它（[领域模型 §11.1](domain.zh-CN.md#111-字段)）。读取仍按组织过滤。
+* 例外是 x402 结算的支付摘要和交易哈希，它们在所有组织间唯一，使共用收款地址的两个组织绝不会为同一笔转账都入账（[领域模型 §24](domain.zh-CN.md#24-设计决定)，第 14 条）；以及发票的 x402 支付令牌，它是一个带唯一索引的列，由发票支付链接设置（[领域模型 §11.1](domain.zh-CN.md#111-字段)）。读取仍按组织过滤。
 * Tanvo Cloud 另外启用绑定到 `SET LOCAL tanvo.organization_id` 的行级安全策略，作为纵深防御。
 
 ### 5.5 约定
@@ -496,7 +496,7 @@ POST /v1/events, /v1/events:batch
 | `TANVO_STREAMING_KINESIS_ENDPOINT` | | 覆盖区域端点的 Kinesis 端点（测试、LocalStack、VPC 端点） |
 | `TANVO_STREAMING_STS_ENDPOINT` | | 覆盖区域端点的 STS 端点 |
 | `TANVO_WEBHOOKS_TIMEOUT` | `30s` | 单次投递尝试的时限 |
-| `TANVO_API_URL` | | API 的公网 URL；支付服务商把 webhook 发到 `TANVO_API_URL/webhooks/{provider}/{connection_id}`，创建连接时向服务商注册；未设置则不注册 |
+| `TANVO_API_URL` | | API 的公网 URL；支付服务商把 webhook 发到 `TANVO_API_URL/webhooks/{provider}/{connection_id}`，创建连接时向服务商注册；未设置则不注册。发票的 x402 支付链接为 `TANVO_API_URL/x402/invoice_payments/<令牌>`；未设置则不呈现链接 |
 | `TANVO_GOCARDLESS_CLIENT_ID` | | 商户通过 OAuth 连接的 GoCardless 合作伙伴应用的客户端 ID；未设置时无法连接 GoCardless |
 | `TANVO_GOCARDLESS_CLIENT_SECRET` | | 该应用的客户端密钥 |
 | `TANVO_GOCARDLESS_SANDBOX` | `false` | 通过 GoCardless 沙箱连接商户 |

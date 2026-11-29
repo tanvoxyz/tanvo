@@ -903,3 +903,24 @@ func (q *Queries) X402PendingCreditPurchaseExists(ctx context.Context, arg X402P
 	err := row.Scan(&exists)
 	return exists, err
 }
+
+const x402UnpaidInvoicePaymentExists = `-- name: X402UnpaidInvoicePaymentExists :one
+SELECT EXISTS (
+  SELECT 1 FROM x402_settlements
+  WHERE organization_id = $1 AND invoice_id = $2
+    AND status <> 'failed' AND payment_id IS NULL
+)
+`
+
+type X402UnpaidInvoicePaymentExistsParams struct {
+	OrganizationID uuid.UUID
+	InvoiceID      *uuid.UUID
+}
+
+// An attempt of the invoice in progress (invoice.rb x402_payment_in_progress?).
+func (q *Queries) X402UnpaidInvoicePaymentExists(ctx context.Context, arg X402UnpaidInvoicePaymentExistsParams) (bool, error) {
+	row := q.db.QueryRow(ctx, x402UnpaidInvoicePaymentExists, arg.OrganizationID, arg.InvoiceID)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}

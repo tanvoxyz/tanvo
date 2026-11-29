@@ -433,7 +433,6 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 	}
 	if o.Billing != nil {
 		invoicev1connect.RegisterFeeServiceHandler(server, rpc.NewFees(o.Billing.Invoices))
-		invoicev1connect.RegisterInvoiceServiceHandler(server, rpc.NewInvoices(o.Billing.Invoices, paymentSvc).WithIntegrations(integrationSvc).WithFiles(o.Files))
 		catalogv1connect.RegisterPlanServiceHandler(server, rpc.NewPlans(o.Billing.Plans))
 		catalogv1connect.RegisterChargeServiceHandler(server, rpc.NewCharges(o.Billing.Plans))
 		catalogv1connect.RegisterFixedChargeServiceHandler(server, rpc.NewFixedCharges(o.Billing.Plans))
@@ -488,6 +487,10 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 	}
 	x402Svc.WithSecurityLog(rpc.IntegrationSecurityLog(ad.SecurityLog)).WithGrants(x402Grants).WithPayments(paymentSvc)
 	x402v1connect.RegisterX402ServiceHandler(server, rpc.NewX402(x402Svc))
+	if o.Billing != nil {
+		invoicev1connect.RegisterInvoiceServiceHandler(server, rpc.NewInvoices(o.Billing.Invoices, paymentSvc).
+			WithIntegrations(integrationSvc).WithFiles(o.Files).WithX402(x402Svc))
+	}
 
 	// JSON uses the proto field names (snake_case) and keeps the numbers
 	// of event properties exact, on both transports.

@@ -337,6 +337,9 @@ func invoiceProto(v *invoicing.InvoiceView) *invoicev1.Invoice {
 	if inv.PurchaseOrderNumber != nil {
 		b.PurchaseOrderNumber = new(*inv.PurchaseOrderNumber)
 	}
+	if v.X402PaymentURL != "" {
+		b.X402PaymentUrl = new(v.X402PaymentURL)
+	}
 	for _, cs := range v.CustomSections {
 		as := invoicev1.AppliedInvoiceCustomSection_builder{
 			Id:        new(cs.ID.String()),

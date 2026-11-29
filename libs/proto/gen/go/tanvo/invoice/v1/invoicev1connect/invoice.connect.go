@@ -92,6 +92,9 @@ const (
 	// InvoiceServiceGenerateInvoicePaymentUrlProcedure is the procedure name of the InvoiceService's
 	// GenerateInvoicePaymentUrl RPC.
 	InvoiceServiceGenerateInvoicePaymentUrlProcedure = "/tanvo.invoice.v1.InvoiceService/GenerateInvoicePaymentUrl"
+	// InvoiceServiceGenerateInvoiceX402PaymentUrlProcedure is the procedure name of the
+	// InvoiceService's GenerateInvoiceX402PaymentUrl RPC.
+	InvoiceServiceGenerateInvoiceX402PaymentUrlProcedure = "/tanvo.invoice.v1.InvoiceService/GenerateInvoiceX402PaymentUrl"
 	// InvoiceServicePreviewInvoiceProcedure is the procedure name of the InvoiceService's
 	// PreviewInvoice RPC.
 	InvoiceServicePreviewInvoiceProcedure = "/tanvo.invoice.v1.InvoiceService/PreviewInvoice"
@@ -271,6 +274,13 @@ var (
 			Procedure:  InvoiceServiceGenerateInvoicePaymentUrlProcedure,
 		}
 	})
+	invoiceServiceGenerateInvoiceX402PaymentUrlSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_tanvo_invoice_v1_invoice_proto.Services().ByName("InvoiceService").Methods().ByName("GenerateInvoiceX402PaymentUrl"),
+			Procedure:  InvoiceServiceGenerateInvoiceX402PaymentUrlProcedure,
+		}
+	})
 	invoiceServicePreviewInvoiceSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -337,6 +347,10 @@ type InvoiceServiceClient interface {
 	ResendInvoice(context.Context, *v1.ResendInvoiceRequest) (*v1.ResendInvoiceResponse, error)
 	// Returns a payment provider checkout URL for an unpaid invoice.
 	GenerateInvoicePaymentUrl(context.Context, *v1.GenerateInvoicePaymentUrlRequest) (*v1.GenerateInvoicePaymentUrlResponse, error)
+	// Binds an unpaid USD invoice to an x402 connection and returns the
+	// link an agent pays it at; a link bound to another connection stops
+	// working.
+	GenerateInvoiceX402PaymentUrl(context.Context, *v1.GenerateInvoiceX402PaymentUrlRequest) (*v1.GenerateInvoiceX402PaymentUrlResponse, error)
 	// Previews the next invoice of a customer: a proposal for a new
 	// subscription, the projection of existing ones, a termination or a
 	// plan change. Nothing is stored.
@@ -400,6 +414,10 @@ type InvoiceServiceHandler interface {
 	ResendInvoice(context.Context, *v1.ResendInvoiceRequest) (*v1.ResendInvoiceResponse, error)
 	// Returns a payment provider checkout URL for an unpaid invoice.
 	GenerateInvoicePaymentUrl(context.Context, *v1.GenerateInvoicePaymentUrlRequest) (*v1.GenerateInvoicePaymentUrlResponse, error)
+	// Binds an unpaid USD invoice to an x402 connection and returns the
+	// link an agent pays it at; a link bound to another connection stops
+	// working.
+	GenerateInvoiceX402PaymentUrl(context.Context, *v1.GenerateInvoiceX402PaymentUrlRequest) (*v1.GenerateInvoiceX402PaymentUrlResponse, error)
 	// Previews the next invoice of a customer: a proposal for a new
 	// subscription, the projection of existing ones, a termination or a
 	// plan change. Nothing is stored.
@@ -433,6 +451,7 @@ func RegisterInvoiceServiceHandler(server *connect.Server, svc InvoiceServiceHan
 		connect.Method{Spec: invoiceServiceDownloadInvoiceSpec(), Handler: adapter.downloadInvoice},
 		connect.Method{Spec: invoiceServiceResendInvoiceSpec(), Handler: adapter.resendInvoice},
 		connect.Method{Spec: invoiceServiceGenerateInvoicePaymentUrlSpec(), Handler: adapter.generateInvoicePaymentUrl},
+		connect.Method{Spec: invoiceServiceGenerateInvoiceX402PaymentUrlSpec(), Handler: adapter.generateInvoiceX402PaymentUrl},
 		connect.Method{Spec: invoiceServicePreviewInvoiceSpec(), Handler: adapter.previewInvoice},
 		connect.Method{Spec: invoiceServiceSetInvoiceSalesforceIdSpec(), Handler: adapter.setInvoiceSalesforceId},
 	)
@@ -519,6 +538,10 @@ func (UnimplementedInvoiceServiceHandler) ResendInvoice(context.Context, *v1.Res
 
 func (UnimplementedInvoiceServiceHandler) GenerateInvoicePaymentUrl(context.Context, *v1.GenerateInvoicePaymentUrlRequest) (*v1.GenerateInvoicePaymentUrlResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.invoice.v1.InvoiceService.GenerateInvoicePaymentUrl is not implemented")
+}
+
+func (UnimplementedInvoiceServiceHandler) GenerateInvoiceX402PaymentUrl(context.Context, *v1.GenerateInvoiceX402PaymentUrlRequest) (*v1.GenerateInvoiceX402PaymentUrlResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.invoice.v1.InvoiceService.GenerateInvoiceX402PaymentUrl is not implemented")
 }
 
 func (UnimplementedInvoiceServiceHandler) PreviewInvoice(context.Context, *v1.PreviewInvoiceRequest) (*v1.PreviewInvoiceResponse, error) {
@@ -688,6 +711,14 @@ func (c *invoiceServiceClient) ResendInvoice(ctx context.Context, req *v1.Resend
 func (c *invoiceServiceClient) GenerateInvoicePaymentUrl(ctx context.Context, req *v1.GenerateInvoicePaymentUrlRequest) (*v1.GenerateInvoicePaymentUrlResponse, error) {
 	var res v1.GenerateInvoicePaymentUrlResponse
 	if err := c.client.CallUnary(ctx, invoiceServiceGenerateInvoicePaymentUrlSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *invoiceServiceClient) GenerateInvoiceX402PaymentUrl(ctx context.Context, req *v1.GenerateInvoiceX402PaymentUrlRequest) (*v1.GenerateInvoiceX402PaymentUrlResponse, error) {
+	var res v1.GenerateInvoiceX402PaymentUrlResponse
+	if err := c.client.CallUnary(ctx, invoiceServiceGenerateInvoiceX402PaymentUrlSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -945,6 +976,18 @@ func (h invoiceServiceHandler) generateInvoicePaymentUrl(ctx context.Context, _ 
 		return err
 	}
 	res, err := h.svc.GenerateInvoicePaymentUrl(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h invoiceServiceHandler) generateInvoiceX402PaymentUrl(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GenerateInvoiceX402PaymentUrlRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GenerateInvoiceX402PaymentUrl(ctx, &req)
 	if err != nil {
 		return err
 	}

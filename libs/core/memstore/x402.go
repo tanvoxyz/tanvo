@@ -281,6 +281,12 @@ func (r x402SettlementRepo) PendingCreditPurchaseExists(_ context.Context, org c
 	}), nil
 }
 
+func (r x402SettlementRepo) UnpaidInvoicePaymentExists(_ context.Context, org core.OrganizationID, invoice core.InvoiceID) (bool, error) {
+	return r.d.settlements.any(func(s *x402.Settlement) bool {
+		return s.OrganizationID == org && s.InvoiceID == invoice && s.Status != x402.SettlementStatusFailed && s.PaymentID.IsZero()
+	}), nil
+}
+
 func (r x402SettlementRepo) ListGrantRetryDue(_ context.Context, org core.OrganizationID, before time.Time) ([]*x402.Settlement, error) {
 	rows := r.d.settlements.find(func(s *x402.Settlement) bool {
 		return s.OrganizationID == org && x402GrantRetry(s, before)

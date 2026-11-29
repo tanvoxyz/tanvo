@@ -91,6 +91,9 @@ type SettlementRepository interface {
 	// PendingCreditPurchaseExists reports whether payer has a pending
 	// credit purchase in org.
 	PendingCreditPurchaseExists(ctx context.Context, org core.OrganizationID, payer string) (bool, error)
+	// UnpaidInvoicePaymentExists reports whether invoice has a settlement
+	// in org that is not failed and records no payment yet.
+	UnpaidInvoicePaymentExists(ctx context.Context, org core.OrganizationID, invoice core.InvoiceID) (bool, error)
 	// ListPendingReconciliation returns the pending settlements of org
 	// whose reconciliation time is at or before now, oldest first.
 	ListPendingReconciliation(ctx context.Context, org core.OrganizationID, now time.Time) ([]*Settlement, error)

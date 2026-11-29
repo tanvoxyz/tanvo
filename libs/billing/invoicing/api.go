@@ -93,7 +93,7 @@ func (s *Service) View(ctx context.Context, org core.OrganizationID, id core.Inv
 		if err != nil {
 			return err
 		}
-		out, err = newViewer(r, org).invoice(ctx, inv, true)
+		out, err = s.viewer(r, org).invoice(ctx, inv, true)
 		return err
 	})
 	return out, err
@@ -111,7 +111,7 @@ func (s *Service) ListViews(ctx context.Context, org core.OrganizationID, f invo
 		if err != nil {
 			return fmt.Errorf("list invoices: %w", err)
 		}
-		v := newViewer(r, org)
+		v := s.viewer(r, org)
 		out = core.Page[*InvoiceView]{NextToken: p.NextToken, Items: make([]*InvoiceView, 0, len(p.Items))}
 		for _, inv := range p.Items {
 			iv, err := v.invoice(ctx, inv, false)
@@ -136,7 +136,7 @@ func (s *Service) view(ctx context.Context, org core.OrganizationID, inv *invoic
 		if err != nil {
 			return fmt.Errorf("load invoice %s: %w", inv.ID, err)
 		}
-		out, err = newViewer(r, org).invoice(ctx, cur, true)
+		out, err = s.viewer(r, org).invoice(ctx, cur, true)
 		return err
 	})
 	return out, err
@@ -274,7 +274,7 @@ func (s *Service) RegenerateView(ctx context.Context, org core.OrganizationID, i
 	var out *InvoiceView
 	err := s.inRegeneration(ctx, org, id, in, func(ctx context.Context, r port.Repos, inv *invoice.Invoice) error {
 		var err error
-		out, err = newViewer(r, org).invoice(ctx, inv, true)
+		out, err = s.viewer(r, org).invoice(ctx, inv, true)
 		return err
 	})
 	if err != nil {

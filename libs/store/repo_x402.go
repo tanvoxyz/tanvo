@@ -427,6 +427,18 @@ func (r x402SettlementRepo) PendingCreditPurchaseExists(ctx context.Context, org
 	return ok, nil
 }
 
+func (r x402SettlementRepo) UnpaidInvoicePaymentExists(ctx context.Context, org core.OrganizationID, invoice core.InvoiceID) (bool, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return false, err
+	}
+	ok, err := q.X402UnpaidInvoicePaymentExists(ctx, db.X402UnpaidInvoicePaymentExistsParams{OrganizationID: org.UUID(), InvoiceID: new(invoice.UUID())})
+	if err != nil {
+		return false, fmt.Errorf("x402 unpaid invoice payment: %w", mapErr(err))
+	}
+	return ok, nil
+}
+
 func (r x402SettlementRepo) ListPendingReconciliation(ctx context.Context, org core.OrganizationID, now time.Time) ([]*x402.Settlement, error) {
 	q, err := r.t.queries(ctx, org)
 	if err != nil {

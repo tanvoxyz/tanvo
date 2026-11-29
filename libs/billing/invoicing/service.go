@@ -2,12 +2,14 @@ package invoicing
 
 import (
 	"context"
+	"strings"
 
 	"github.com/tanvoxyz/tanvo/libs/billing/creditnotes"
 	"github.com/tanvoxyz/tanvo/libs/billing/deduct"
 	"github.com/tanvoxyz/tanvo/libs/billing/fees"
 	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
 	"github.com/tanvoxyz/tanvo/libs/core"
+	"github.com/tanvoxyz/tanvo/libs/core/port"
 )
 
 // CreditInvoiceHandler reacts to the voiding of a credit invoice (a wallet
@@ -39,6 +41,9 @@ type Service struct {
 	// paymentURLs makes invoice checkout links; nil fails
 	// [Service.PaymentURL] with [ErrPaymentURLUnavailable].
 	paymentURLs PaymentURLGenerator
+	// x402PaymentURLs is the base of the x402 payment links of invoices
+	// ("<api url>/x402/invoice_payments/"); "" renders none.
+	x402PaymentURLs string
 }
 
 // New returns the service over the checked dependencies d, with its own
@@ -59,6 +64,26 @@ func (s *Service) WithCreditNotes(cn *creditnotes.Service) *Service {
 func (s *Service) WithPaymentURLs(g PaymentURLGenerator) *Service {
 	s.paymentURLs = g
 	return s
+}
+
+// WithX402PaymentURLs renders the x402 payment link of an invoice with a
+// payment token as apiURL + "/x402/invoice_payments/" + token, and
+// returns the service.
+//
+// source: app/models/invoice.rb x402_payment_url
+func (s *Service) WithX402PaymentURLs(apiURL string) *Service {
+	s.x402PaymentURLs = ""
+	if apiURL != "" {
+		s.x402PaymentURLs = strings.TrimSuffix(apiURL, "/") + "/x402/invoice_payments/"
+	}
+	return s
+}
+
+// viewer returns a viewer of the invoices of org read through r.
+func (s *Service) viewer(r port.Repos, org core.OrganizationID) *viewer {
+	v := newViewer(r, org)
+	v.x402PaymentURLs = s.x402PaymentURLs
+	return v
 }
 
 // WithCreditInvoices sets the handler of voided credit invoices, and

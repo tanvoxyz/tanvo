@@ -264,6 +264,20 @@ service InvoiceService {
     };
   }
 
+  // Binds an unpaid USD invoice to an x402 connection and returns the
+  // link an agent pays it at; a link bound to another connection stops
+  // working.
+  rpc GenerateInvoiceX402PaymentUrl(GenerateInvoiceX402PaymentUrlRequest) returns (GenerateInvoiceX402PaymentUrlResponse) {
+    option (google.api.http) = {
+      post: "/v1/invoices/{invoice_id}:generate_x402_payment_url"
+      body: "*"
+    };
+    option (tanvo.common.v1.access) = {
+      permission: "invoices:update"
+      api_resource: "invoice"
+    };
+  }
+
   // Previews the next invoice of a customer: a proposal for a new
   // subscription, the projection of existing ones, a termination or a
   // plan change. Nothing is stored.
@@ -875,6 +889,8 @@ message Invoice {
   repeated AppliedInvoiceCustomSection applied_invoice_custom_sections = 52 [(google.api.field_behavior) = OUTPUT_ONLY];
   // The customer's purchase order number.
   string purchase_order_number = 53 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The link an x402 agent pays the invoice at, once generated.
+  string x402_payment_url = 54 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // AppliedInvoiceCustomSection is an invoice custom section as it stood
@@ -1379,6 +1395,29 @@ message GenerateInvoicePaymentUrlRequest {
     (buf.validate.field).required = true,
     (buf.validate.field).string.uuid = true
   ];
+}
+
+// GenerateInvoiceX402PaymentUrlRequest is the request of InvoiceService.GenerateInvoiceX402PaymentUrl.
+message GenerateInvoiceX402PaymentUrlRequest {
+  // The invoice's ID.
+  string invoice_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  // The code of the x402 connection the invoice is paid through; a blank
+  // one is value_is_mandatory.
+  string connection_code = 2;
+}
+
+// GenerateInvoiceX402PaymentUrlResponse is the response of InvoiceService.GenerateInvoiceX402PaymentUrl.
+message GenerateInvoiceX402PaymentUrlResponse {
+  // The invoice's ID.
+  string invoice_id = 1;
+  // The code of the x402 connection the link is bound to.
+  string x402_connection_code = 2;
+  // The link an x402 agent pays the invoice at.
+  string x402_payment_url = 3;
 }
 
 // GenerateInvoicePaymentUrlResponse is the response of InvoiceService.GenerateInvoicePaymentUrl.

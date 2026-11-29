@@ -41,6 +41,10 @@ import (
 // instead of applying the migrations.
 const SchemaEnv = "TANVO_STORE_TEST_SCHEMA"
 
+// APIURL is the public API URL the invoices' x402 payment links are
+// under.
+const APIURL = "https://api.tanvo.test"
+
 // Now is the initial instant of the server's clock.
 var Now = time.Date(2025, 3, 15, 12, 0, 0, 0, time.UTC)
 
@@ -165,6 +169,7 @@ func New(t testing.TB, opts ...Option) *Server {
 	if err != nil {
 		t.Fatalf("rpctest: billing engine: %v", err)
 	}
+	engine.Invoices.WithX402PaymentURLs(APIURL)
 	s := &Server{Store: st, Admin: pgtest.Pool(t, db.AdminDSN), Clock: h.Clock, Fixtures: h, Org: h.Org, Billing: engine}
 	o := app.APIOptions{
 		Tx: st, Billing: engine, MaxBytes: 8 << 20, Log: slog.New(slog.DiscardHandler), Clock: h.Clock,

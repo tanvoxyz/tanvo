@@ -115,7 +115,7 @@ erDiagram
 ## 2. 标识符与约定
 
 ### 2.1 标识符
-* 每一行都有服务端生成的 `id`（UUIDv7）和 `organization_id`；每个查询都按 `organization_id` 过滤（[架构 §5.4](architecture.zh-CN.md#54-租户隔离)）。跨租户的唯一索引有 x402 结算的支付摘要和交易哈希（§24，第 14 条），以及发票的 `x402_payment_token`（lago `db/structure.sql:10561`），v1.55.0 既不设置也不读取这一列。
+* 每一行都有服务端生成的 `id`（UUIDv7）和 `organization_id`；每个查询都按 `organization_id` 过滤（[架构 §5.4](architecture.zh-CN.md#54-租户隔离)）。跨租户的唯一索引有 x402 结算的支付摘要和交易哈希（§24，第 14 条），以及发票的 `x402_payment_token`（lago `db/structure.sql:10561`），由发票支付链接设置。
 * 面向客户的标识符在组织内唯一：客户、订阅和钱包使用 `external_id`；计费指标、套餐、附加项、优惠券、税、功能、计费主体、定价单位、催收活动、集成、告警和钱包使用 `code`。
 * API 通过 `id` 或带前缀的标识符 `external_id:<value>` / `code:<value>` 定位资源（[架构 §4.2](architecture.zh-CN.md#42-经由-vanguard-的-rest)）。
 * 除另有说明外，`code` 长度为 1–255 个字符；资源被引用后 `code` 即不可变，具体见各实体。
@@ -895,7 +895,7 @@ stateDiagram-v2
 | `applied_grace_period_days` | `int` | |
 | `net_payment_term_days` | `int` | ≥ 0；客户适用的净付款期限的快照（§24，第 12 条） |
 | `purchase_order_number` | `string(255)?` | 取自归并到该发票的订阅（§9.6）、钱包交易或钱包（`credit`），或请求（`one_off`）；重新生成时沿用已作废发票的，除非请求替换（空白即清除） |
-| `x402_connection_id`、`x402_payment_token` | `ID?`、`string?` | 一个 x402 连接（同一组织）和一个支付令牌，令牌设置时在所有组织间唯一；与 v1.55.0 一样仅有列，v1.55.0 既不设置也不读取它们 |
+| `x402_connection_id`、`x402_payment_token` | `ID?`、`string?` | 一个 x402 连接（同一组织）和一个支付令牌，令牌设置时在所有组织间唯一；由 x402 支付链接绑定，签发令牌（32 个随机字节的十六进制）并在连接不变时保留；API 以 `x402_payment_url` 呈现该链接 |
 | `payment_overdue` | `bool` | |
 | `payment_dispute_lost_at` | `Time?` | |
 | `self_billed` | `bool` | 客户 `account_type = partner` |

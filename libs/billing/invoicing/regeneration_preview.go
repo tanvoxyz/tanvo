@@ -63,7 +63,7 @@ func (s *Service) RegenerationPreview(ctx context.Context, org core.Organization
 		if err := r.InvoiceAppliedTaxes.ReplaceForInvoice(ctx, org, inv.ID, res.AppliedTaxes); err != nil {
 			return fmt.Errorf("save taxes of invoice %s: %w", inv.ID, err)
 		}
-		if out, err = newViewer(r, org).invoice(ctx, inv, true); err != nil {
+		if out, err = s.viewer(r, org).invoice(ctx, inv, true); err != nil {
 			return err
 		}
 		// The preview is a copy, without the invoice's credits.
