@@ -86,7 +86,7 @@ INSERT INTO fees (
   amount_details, taxes_amount, taxes_precise_amount, taxes_rate, taxes_base_rate, precise_coupons_amount,
   precise_credit_notes_amount, currency, pay_in_advance, invoiceable, payment_status,
   from_datetime, to_datetime, charges_from_datetime, charges_to_datetime, billing_timestamp, charges_duration_days,
-  fixed_charges_from_datetime, fixed_charges_to_datetime, fixed_charges_duration_days,
+  fixed_charges_from_datetime, fixed_charges_to_datetime, fixed_charges_duration_days, product_filter_values,
   true_up_parent_fee_id, original_fee_id, pricing_unit_usage, applied_taxes, presentation_breakdowns, pay_in_advance_event_id,
   pay_in_advance_event_transaction_id, succeeded_at, failed_at, refunded_at, created_at, updated_at
 ) VALUES (
@@ -97,9 +97,9 @@ INSERT INTO fees (
   $27, $28, $29, $30, $31, $32,
   $33, $34, $35, $36, $37,
   $38, $39, $40, $41, $42, $43,
-  $44, $45, $46,
-  $47, $48, $49, $50, $51, $52,
-  $53, $54, $55, $56, $57, $58
+  $44, $45, $46, $47,
+  $48, $49, $50, $51, $52, $53,
+  $54, $55, $56, $57, $58, $59
 )
 ON CONFLICT DO NOTHING
 `
@@ -151,6 +151,7 @@ type CreateFeeParams struct {
 	FixedChargesFromDatetime       time.Time
 	FixedChargesToDatetime         time.Time
 	FixedChargesDurationDays       int32
+	ProductFilterValues            json.RawMessage
 	TrueUpParentFeeID              *uuid.UUID
 	OriginalFeeID                  *uuid.UUID
 	PricingUnitUsage               json.RawMessage
@@ -213,6 +214,7 @@ func (q *Queries) CreateFee(ctx context.Context, arg CreateFeeParams) (int64, er
 		arg.FixedChargesFromDatetime,
 		arg.FixedChargesToDatetime,
 		arg.FixedChargesDurationDays,
+		arg.ProductFilterValues,
 		arg.TrueUpParentFeeID,
 		arg.OriginalFeeID,
 		arg.PricingUnitUsage,
@@ -870,7 +872,7 @@ func (q *Queries) FindInvoiceSubscriptionByReason(ctx context.Context, arg FindI
 }
 
 const getFee = `-- name: GetFee :one
-SELECT organization_id, id, invoice_id, subscription_id, fee_type, charge_id, charge_filter_id, fixed_charge_id, add_on_id, commitment_id, wallet_transaction_id, subscription_rate_card_id, product_id, product_filter_id, rate_card_rate_id, rate_phase_id, grouped_by, invoice_display_name, description, amount, precise_amount, unit_amount, precise_unit_amount, units, total_aggregated_units, events_count, amount_details, taxes_amount, taxes_precise_amount, taxes_rate, taxes_base_rate, precise_coupons_amount, precise_credit_notes_amount, currency, pay_in_advance, invoiceable, payment_status, from_datetime, to_datetime, charges_from_datetime, charges_to_datetime, billing_timestamp, charges_duration_days, fixed_charges_from_datetime, fixed_charges_to_datetime, fixed_charges_duration_days, true_up_parent_fee_id, original_fee_id, pricing_unit_usage, applied_taxes, presentation_breakdowns, pay_in_advance_event_id, pay_in_advance_event_transaction_id, succeeded_at, failed_at, refunded_at, created_at, updated_at, deleted_at FROM fees WHERE organization_id = $1 AND id = $2 AND deleted_at IS NULL
+SELECT organization_id, id, invoice_id, subscription_id, fee_type, charge_id, charge_filter_id, fixed_charge_id, add_on_id, commitment_id, wallet_transaction_id, subscription_rate_card_id, product_id, product_filter_id, rate_card_rate_id, rate_phase_id, grouped_by, invoice_display_name, description, amount, precise_amount, unit_amount, precise_unit_amount, units, total_aggregated_units, events_count, amount_details, taxes_amount, taxes_precise_amount, taxes_rate, taxes_base_rate, precise_coupons_amount, precise_credit_notes_amount, currency, pay_in_advance, invoiceable, payment_status, from_datetime, to_datetime, charges_from_datetime, charges_to_datetime, billing_timestamp, charges_duration_days, fixed_charges_from_datetime, fixed_charges_to_datetime, fixed_charges_duration_days, product_filter_values, true_up_parent_fee_id, original_fee_id, pricing_unit_usage, applied_taxes, presentation_breakdowns, pay_in_advance_event_id, pay_in_advance_event_transaction_id, succeeded_at, failed_at, refunded_at, created_at, updated_at, deleted_at FROM fees WHERE organization_id = $1 AND id = $2 AND deleted_at IS NULL
 `
 
 type GetFeeParams struct {
@@ -928,6 +930,7 @@ func (q *Queries) GetFee(ctx context.Context, arg GetFeeParams) (Fee, error) {
 		&i.FixedChargesFromDatetime,
 		&i.FixedChargesToDatetime,
 		&i.FixedChargesDurationDays,
+		&i.ProductFilterValues,
 		&i.TrueUpParentFeeID,
 		&i.OriginalFeeID,
 		&i.PricingUnitUsage,
@@ -1250,7 +1253,7 @@ func (q *Queries) ListAdjustedFeesByInvoice(ctx context.Context, arg ListAdjuste
 }
 
 const listFees = `-- name: ListFees :many
-SELECT organization_id, id, invoice_id, subscription_id, fee_type, charge_id, charge_filter_id, fixed_charge_id, add_on_id, commitment_id, wallet_transaction_id, subscription_rate_card_id, product_id, product_filter_id, rate_card_rate_id, rate_phase_id, grouped_by, invoice_display_name, description, amount, precise_amount, unit_amount, precise_unit_amount, units, total_aggregated_units, events_count, amount_details, taxes_amount, taxes_precise_amount, taxes_rate, taxes_base_rate, precise_coupons_amount, precise_credit_notes_amount, currency, pay_in_advance, invoiceable, payment_status, from_datetime, to_datetime, charges_from_datetime, charges_to_datetime, billing_timestamp, charges_duration_days, fixed_charges_from_datetime, fixed_charges_to_datetime, fixed_charges_duration_days, true_up_parent_fee_id, original_fee_id, pricing_unit_usage, applied_taxes, presentation_breakdowns, pay_in_advance_event_id, pay_in_advance_event_transaction_id, succeeded_at, failed_at, refunded_at, created_at, updated_at, deleted_at FROM fees f
+SELECT organization_id, id, invoice_id, subscription_id, fee_type, charge_id, charge_filter_id, fixed_charge_id, add_on_id, commitment_id, wallet_transaction_id, subscription_rate_card_id, product_id, product_filter_id, rate_card_rate_id, rate_phase_id, grouped_by, invoice_display_name, description, amount, precise_amount, unit_amount, precise_unit_amount, units, total_aggregated_units, events_count, amount_details, taxes_amount, taxes_precise_amount, taxes_rate, taxes_base_rate, precise_coupons_amount, precise_credit_notes_amount, currency, pay_in_advance, invoiceable, payment_status, from_datetime, to_datetime, charges_from_datetime, charges_to_datetime, billing_timestamp, charges_duration_days, fixed_charges_from_datetime, fixed_charges_to_datetime, fixed_charges_duration_days, product_filter_values, true_up_parent_fee_id, original_fee_id, pricing_unit_usage, applied_taxes, presentation_breakdowns, pay_in_advance_event_id, pay_in_advance_event_transaction_id, succeeded_at, failed_at, refunded_at, created_at, updated_at, deleted_at FROM fees f
 WHERE f.organization_id = $1 AND f.deleted_at IS NULL
   AND ($2::uuid IS NULL OR f.invoice_id = $2)
   AND ($3::uuid IS NULL OR f.subscription_id = $3)
@@ -1402,6 +1405,7 @@ func (q *Queries) ListFees(ctx context.Context, arg ListFeesParams) ([]Fee, erro
 			&i.FixedChargesFromDatetime,
 			&i.FixedChargesToDatetime,
 			&i.FixedChargesDurationDays,
+			&i.ProductFilterValues,
 			&i.TrueUpParentFeeID,
 			&i.OriginalFeeID,
 			&i.PricingUnitUsage,
@@ -1427,7 +1431,7 @@ func (q *Queries) ListFees(ctx context.Context, arg ListFeesParams) ([]Fee, erro
 }
 
 const listFeesByCharge = `-- name: ListFeesByCharge :many
-SELECT organization_id, id, invoice_id, subscription_id, fee_type, charge_id, charge_filter_id, fixed_charge_id, add_on_id, commitment_id, wallet_transaction_id, subscription_rate_card_id, product_id, product_filter_id, rate_card_rate_id, rate_phase_id, grouped_by, invoice_display_name, description, amount, precise_amount, unit_amount, precise_unit_amount, units, total_aggregated_units, events_count, amount_details, taxes_amount, taxes_precise_amount, taxes_rate, taxes_base_rate, precise_coupons_amount, precise_credit_notes_amount, currency, pay_in_advance, invoiceable, payment_status, from_datetime, to_datetime, charges_from_datetime, charges_to_datetime, billing_timestamp, charges_duration_days, fixed_charges_from_datetime, fixed_charges_to_datetime, fixed_charges_duration_days, true_up_parent_fee_id, original_fee_id, pricing_unit_usage, applied_taxes, presentation_breakdowns, pay_in_advance_event_id, pay_in_advance_event_transaction_id, succeeded_at, failed_at, refunded_at, created_at, updated_at, deleted_at FROM fees WHERE organization_id = $1 AND charge_id = $2 AND deleted_at IS NULL ORDER BY id
+SELECT organization_id, id, invoice_id, subscription_id, fee_type, charge_id, charge_filter_id, fixed_charge_id, add_on_id, commitment_id, wallet_transaction_id, subscription_rate_card_id, product_id, product_filter_id, rate_card_rate_id, rate_phase_id, grouped_by, invoice_display_name, description, amount, precise_amount, unit_amount, precise_unit_amount, units, total_aggregated_units, events_count, amount_details, taxes_amount, taxes_precise_amount, taxes_rate, taxes_base_rate, precise_coupons_amount, precise_credit_notes_amount, currency, pay_in_advance, invoiceable, payment_status, from_datetime, to_datetime, charges_from_datetime, charges_to_datetime, billing_timestamp, charges_duration_days, fixed_charges_from_datetime, fixed_charges_to_datetime, fixed_charges_duration_days, product_filter_values, true_up_parent_fee_id, original_fee_id, pricing_unit_usage, applied_taxes, presentation_breakdowns, pay_in_advance_event_id, pay_in_advance_event_transaction_id, succeeded_at, failed_at, refunded_at, created_at, updated_at, deleted_at FROM fees WHERE organization_id = $1 AND charge_id = $2 AND deleted_at IS NULL ORDER BY id
 `
 
 type ListFeesByChargeParams struct {
@@ -1491,6 +1495,7 @@ func (q *Queries) ListFeesByCharge(ctx context.Context, arg ListFeesByChargePara
 			&i.FixedChargesFromDatetime,
 			&i.FixedChargesToDatetime,
 			&i.FixedChargesDurationDays,
+			&i.ProductFilterValues,
 			&i.TrueUpParentFeeID,
 			&i.OriginalFeeID,
 			&i.PricingUnitUsage,
@@ -1516,7 +1521,7 @@ func (q *Queries) ListFeesByCharge(ctx context.Context, arg ListFeesByChargePara
 }
 
 const listFeesByEventTransaction = `-- name: ListFeesByEventTransaction :many
-SELECT organization_id, id, invoice_id, subscription_id, fee_type, charge_id, charge_filter_id, fixed_charge_id, add_on_id, commitment_id, wallet_transaction_id, subscription_rate_card_id, product_id, product_filter_id, rate_card_rate_id, rate_phase_id, grouped_by, invoice_display_name, description, amount, precise_amount, unit_amount, precise_unit_amount, units, total_aggregated_units, events_count, amount_details, taxes_amount, taxes_precise_amount, taxes_rate, taxes_base_rate, precise_coupons_amount, precise_credit_notes_amount, currency, pay_in_advance, invoiceable, payment_status, from_datetime, to_datetime, charges_from_datetime, charges_to_datetime, billing_timestamp, charges_duration_days, fixed_charges_from_datetime, fixed_charges_to_datetime, fixed_charges_duration_days, true_up_parent_fee_id, original_fee_id, pricing_unit_usage, applied_taxes, presentation_breakdowns, pay_in_advance_event_id, pay_in_advance_event_transaction_id, succeeded_at, failed_at, refunded_at, created_at, updated_at, deleted_at FROM fees
+SELECT organization_id, id, invoice_id, subscription_id, fee_type, charge_id, charge_filter_id, fixed_charge_id, add_on_id, commitment_id, wallet_transaction_id, subscription_rate_card_id, product_id, product_filter_id, rate_card_rate_id, rate_phase_id, grouped_by, invoice_display_name, description, amount, precise_amount, unit_amount, precise_unit_amount, units, total_aggregated_units, events_count, amount_details, taxes_amount, taxes_precise_amount, taxes_rate, taxes_base_rate, precise_coupons_amount, precise_credit_notes_amount, currency, pay_in_advance, invoiceable, payment_status, from_datetime, to_datetime, charges_from_datetime, charges_to_datetime, billing_timestamp, charges_duration_days, fixed_charges_from_datetime, fixed_charges_to_datetime, fixed_charges_duration_days, product_filter_values, true_up_parent_fee_id, original_fee_id, pricing_unit_usage, applied_taxes, presentation_breakdowns, pay_in_advance_event_id, pay_in_advance_event_transaction_id, succeeded_at, failed_at, refunded_at, created_at, updated_at, deleted_at FROM fees
 WHERE organization_id = $1 AND subscription_id = $2
   AND pay_in_advance_event_transaction_id = $3 AND deleted_at IS NULL
 ORDER BY id
@@ -1584,6 +1589,7 @@ func (q *Queries) ListFeesByEventTransaction(ctx context.Context, arg ListFeesBy
 			&i.FixedChargesFromDatetime,
 			&i.FixedChargesToDatetime,
 			&i.FixedChargesDurationDays,
+			&i.ProductFilterValues,
 			&i.TrueUpParentFeeID,
 			&i.OriginalFeeID,
 			&i.PricingUnitUsage,
@@ -1609,7 +1615,7 @@ func (q *Queries) ListFeesByEventTransaction(ctx context.Context, arg ListFeesBy
 }
 
 const listFeesByInvoice = `-- name: ListFeesByInvoice :many
-SELECT organization_id, id, invoice_id, subscription_id, fee_type, charge_id, charge_filter_id, fixed_charge_id, add_on_id, commitment_id, wallet_transaction_id, subscription_rate_card_id, product_id, product_filter_id, rate_card_rate_id, rate_phase_id, grouped_by, invoice_display_name, description, amount, precise_amount, unit_amount, precise_unit_amount, units, total_aggregated_units, events_count, amount_details, taxes_amount, taxes_precise_amount, taxes_rate, taxes_base_rate, precise_coupons_amount, precise_credit_notes_amount, currency, pay_in_advance, invoiceable, payment_status, from_datetime, to_datetime, charges_from_datetime, charges_to_datetime, billing_timestamp, charges_duration_days, fixed_charges_from_datetime, fixed_charges_to_datetime, fixed_charges_duration_days, true_up_parent_fee_id, original_fee_id, pricing_unit_usage, applied_taxes, presentation_breakdowns, pay_in_advance_event_id, pay_in_advance_event_transaction_id, succeeded_at, failed_at, refunded_at, created_at, updated_at, deleted_at FROM fees WHERE organization_id = $1 AND invoice_id = $2 AND deleted_at IS NULL ORDER BY id
+SELECT organization_id, id, invoice_id, subscription_id, fee_type, charge_id, charge_filter_id, fixed_charge_id, add_on_id, commitment_id, wallet_transaction_id, subscription_rate_card_id, product_id, product_filter_id, rate_card_rate_id, rate_phase_id, grouped_by, invoice_display_name, description, amount, precise_amount, unit_amount, precise_unit_amount, units, total_aggregated_units, events_count, amount_details, taxes_amount, taxes_precise_amount, taxes_rate, taxes_base_rate, precise_coupons_amount, precise_credit_notes_amount, currency, pay_in_advance, invoiceable, payment_status, from_datetime, to_datetime, charges_from_datetime, charges_to_datetime, billing_timestamp, charges_duration_days, fixed_charges_from_datetime, fixed_charges_to_datetime, fixed_charges_duration_days, product_filter_values, true_up_parent_fee_id, original_fee_id, pricing_unit_usage, applied_taxes, presentation_breakdowns, pay_in_advance_event_id, pay_in_advance_event_transaction_id, succeeded_at, failed_at, refunded_at, created_at, updated_at, deleted_at FROM fees WHERE organization_id = $1 AND invoice_id = $2 AND deleted_at IS NULL ORDER BY id
 `
 
 type ListFeesByInvoiceParams struct {
@@ -1673,6 +1679,7 @@ func (q *Queries) ListFeesByInvoice(ctx context.Context, arg ListFeesByInvoicePa
 			&i.FixedChargesFromDatetime,
 			&i.FixedChargesToDatetime,
 			&i.FixedChargesDurationDays,
+			&i.ProductFilterValues,
 			&i.TrueUpParentFeeID,
 			&i.OriginalFeeID,
 			&i.PricingUnitUsage,
@@ -1698,7 +1705,7 @@ func (q *Queries) ListFeesByInvoice(ctx context.Context, arg ListFeesByInvoicePa
 }
 
 const listFeesBySubscriptionPeriod = `-- name: ListFeesBySubscriptionPeriod :many
-SELECT organization_id, id, invoice_id, subscription_id, fee_type, charge_id, charge_filter_id, fixed_charge_id, add_on_id, commitment_id, wallet_transaction_id, subscription_rate_card_id, product_id, product_filter_id, rate_card_rate_id, rate_phase_id, grouped_by, invoice_display_name, description, amount, precise_amount, unit_amount, precise_unit_amount, units, total_aggregated_units, events_count, amount_details, taxes_amount, taxes_precise_amount, taxes_rate, taxes_base_rate, precise_coupons_amount, precise_credit_notes_amount, currency, pay_in_advance, invoiceable, payment_status, from_datetime, to_datetime, charges_from_datetime, charges_to_datetime, billing_timestamp, charges_duration_days, fixed_charges_from_datetime, fixed_charges_to_datetime, fixed_charges_duration_days, true_up_parent_fee_id, original_fee_id, pricing_unit_usage, applied_taxes, presentation_breakdowns, pay_in_advance_event_id, pay_in_advance_event_transaction_id, succeeded_at, failed_at, refunded_at, created_at, updated_at, deleted_at FROM fees
+SELECT organization_id, id, invoice_id, subscription_id, fee_type, charge_id, charge_filter_id, fixed_charge_id, add_on_id, commitment_id, wallet_transaction_id, subscription_rate_card_id, product_id, product_filter_id, rate_card_rate_id, rate_phase_id, grouped_by, invoice_display_name, description, amount, precise_amount, unit_amount, precise_unit_amount, units, total_aggregated_units, events_count, amount_details, taxes_amount, taxes_precise_amount, taxes_rate, taxes_base_rate, precise_coupons_amount, precise_credit_notes_amount, currency, pay_in_advance, invoiceable, payment_status, from_datetime, to_datetime, charges_from_datetime, charges_to_datetime, billing_timestamp, charges_duration_days, fixed_charges_from_datetime, fixed_charges_to_datetime, fixed_charges_duration_days, product_filter_values, true_up_parent_fee_id, original_fee_id, pricing_unit_usage, applied_taxes, presentation_breakdowns, pay_in_advance_event_id, pay_in_advance_event_transaction_id, succeeded_at, failed_at, refunded_at, created_at, updated_at, deleted_at FROM fees
 WHERE organization_id = $1 AND subscription_id = $2 AND from_datetime = $3
   AND deleted_at IS NULL
 ORDER BY id
@@ -1766,6 +1773,7 @@ func (q *Queries) ListFeesBySubscriptionPeriod(ctx context.Context, arg ListFees
 			&i.FixedChargesFromDatetime,
 			&i.FixedChargesToDatetime,
 			&i.FixedChargesDurationDays,
+			&i.ProductFilterValues,
 			&i.TrueUpParentFeeID,
 			&i.OriginalFeeID,
 			&i.PricingUnitUsage,
@@ -1791,7 +1799,7 @@ func (q *Queries) ListFeesBySubscriptionPeriod(ctx context.Context, arg ListFees
 }
 
 const listFeesUnbilledInAdvance = `-- name: ListFeesUnbilledInAdvance :many
-SELECT organization_id, id, invoice_id, subscription_id, fee_type, charge_id, charge_filter_id, fixed_charge_id, add_on_id, commitment_id, wallet_transaction_id, subscription_rate_card_id, product_id, product_filter_id, rate_card_rate_id, rate_phase_id, grouped_by, invoice_display_name, description, amount, precise_amount, unit_amount, precise_unit_amount, units, total_aggregated_units, events_count, amount_details, taxes_amount, taxes_precise_amount, taxes_rate, taxes_base_rate, precise_coupons_amount, precise_credit_notes_amount, currency, pay_in_advance, invoiceable, payment_status, from_datetime, to_datetime, charges_from_datetime, charges_to_datetime, billing_timestamp, charges_duration_days, fixed_charges_from_datetime, fixed_charges_to_datetime, fixed_charges_duration_days, true_up_parent_fee_id, original_fee_id, pricing_unit_usage, applied_taxes, presentation_breakdowns, pay_in_advance_event_id, pay_in_advance_event_transaction_id, succeeded_at, failed_at, refunded_at, created_at, updated_at, deleted_at FROM fees
+SELECT organization_id, id, invoice_id, subscription_id, fee_type, charge_id, charge_filter_id, fixed_charge_id, add_on_id, commitment_id, wallet_transaction_id, subscription_rate_card_id, product_id, product_filter_id, rate_card_rate_id, rate_phase_id, grouped_by, invoice_display_name, description, amount, precise_amount, unit_amount, precise_unit_amount, units, total_aggregated_units, events_count, amount_details, taxes_amount, taxes_precise_amount, taxes_rate, taxes_base_rate, precise_coupons_amount, precise_credit_notes_amount, currency, pay_in_advance, invoiceable, payment_status, from_datetime, to_datetime, charges_from_datetime, charges_to_datetime, billing_timestamp, charges_duration_days, fixed_charges_from_datetime, fixed_charges_to_datetime, fixed_charges_duration_days, product_filter_values, true_up_parent_fee_id, original_fee_id, pricing_unit_usage, applied_taxes, presentation_breakdowns, pay_in_advance_event_id, pay_in_advance_event_transaction_id, succeeded_at, failed_at, refunded_at, created_at, updated_at, deleted_at FROM fees
 WHERE organization_id = $1 AND invoice_id IS NULL AND pay_in_advance AND invoiceable
   AND payment_status = 'succeeded' AND created_at < $2 AND deleted_at IS NULL
 ORDER BY id
@@ -1858,6 +1866,7 @@ func (q *Queries) ListFeesUnbilledInAdvance(ctx context.Context, arg ListFeesUnb
 			&i.FixedChargesFromDatetime,
 			&i.FixedChargesToDatetime,
 			&i.FixedChargesDurationDays,
+			&i.ProductFilterValues,
 			&i.TrueUpParentFeeID,
 			&i.OriginalFeeID,
 			&i.PricingUnitUsage,
@@ -2874,14 +2883,14 @@ UPDATE fees SET
   charges_to_datetime = $41, billing_timestamp = $42,
   charges_duration_days = $43,
   fixed_charges_from_datetime = $44, fixed_charges_to_datetime = $45,
-  fixed_charges_duration_days = $46,
-  true_up_parent_fee_id = $47, original_fee_id = $48,
-  pricing_unit_usage = $49, applied_taxes = $50,
-  presentation_breakdowns = $51,
-  pay_in_advance_event_id = $52,
-  pay_in_advance_event_transaction_id = $53,
-  succeeded_at = $54, failed_at = $55, refunded_at = $56,
-  created_at = $57, updated_at = $58
+  fixed_charges_duration_days = $46, product_filter_values = $47,
+  true_up_parent_fee_id = $48, original_fee_id = $49,
+  pricing_unit_usage = $50, applied_taxes = $51,
+  presentation_breakdowns = $52,
+  pay_in_advance_event_id = $53,
+  pay_in_advance_event_transaction_id = $54,
+  succeeded_at = $55, failed_at = $56, refunded_at = $57,
+  created_at = $58, updated_at = $59
 WHERE organization_id = $1 AND id = $2
 `
 
@@ -2932,6 +2941,7 @@ type UpdateFeeParams struct {
 	FixedChargesFromDatetime       time.Time
 	FixedChargesToDatetime         time.Time
 	FixedChargesDurationDays       int32
+	ProductFilterValues            json.RawMessage
 	TrueUpParentFeeID              *uuid.UUID
 	OriginalFeeID                  *uuid.UUID
 	PricingUnitUsage               json.RawMessage
@@ -2994,6 +3004,7 @@ func (q *Queries) UpdateFee(ctx context.Context, arg UpdateFeeParams) (int64, er
 		arg.FixedChargesFromDatetime,
 		arg.FixedChargesToDatetime,
 		arg.FixedChargesDurationDays,
+		arg.ProductFilterValues,
 		arg.TrueUpParentFeeID,
 		arg.OriginalFeeID,
 		arg.PricingUnitUsage,

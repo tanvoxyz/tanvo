@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/go-cmp/cmp"
+
 	"github.com/tanvoxyz/tanvo/libs/billing/billingtest"
 	"github.com/tanvoxyz/tanvo/libs/billing/products"
 	"github.com/tanvoxyz/tanvo/libs/billing/refs"
@@ -566,6 +568,14 @@ func TestProcessMeteredSegments(t *testing.T) {
 		assert(t, fee2, check{3, 3, 6000})
 		if fee1.ProductFilterID != pf1.ID || fee2.ProductFilterID != pf2.ID {
 			t.Errorf("fee filters = %s, %s, want = %s, %s", fee1.ProductFilterID, fee2.ProductFilterID, pf1.ID, pf2.ID)
+		}
+		// source: spec/services/fees/charge_service_billing_segment_spec.rb:380
+		eu := "eu"
+		if diff := cmp.Diff(map[string][]*string{"region": {&eu}}, fee1.Properties.ProductFilterValues); diff != "" {
+			t.Errorf("fee filter values (-want +got):\n%s", diff)
+		}
+		if fee1.PayInAdvance {
+			t.Errorf("fee pay in advance = true, want = false")
 		}
 	})
 	// A card whose filter no event reaches is priced without reading the

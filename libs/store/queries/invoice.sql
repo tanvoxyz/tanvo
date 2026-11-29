@@ -219,7 +219,7 @@ INSERT INTO fees (
   amount_details, taxes_amount, taxes_precise_amount, taxes_rate, taxes_base_rate, precise_coupons_amount,
   precise_credit_notes_amount, currency, pay_in_advance, invoiceable, payment_status,
   from_datetime, to_datetime, charges_from_datetime, charges_to_datetime, billing_timestamp, charges_duration_days,
-  fixed_charges_from_datetime, fixed_charges_to_datetime, fixed_charges_duration_days,
+  fixed_charges_from_datetime, fixed_charges_to_datetime, fixed_charges_duration_days, product_filter_values,
   true_up_parent_fee_id, original_fee_id, pricing_unit_usage, applied_taxes, presentation_breakdowns, pay_in_advance_event_id,
   pay_in_advance_event_transaction_id, succeeded_at, failed_at, refunded_at, created_at, updated_at
 ) VALUES (
@@ -230,7 +230,7 @@ INSERT INTO fees (
   @amount_details, @taxes_amount, @taxes_precise_amount, @taxes_rate, @taxes_base_rate, @precise_coupons_amount,
   @precise_credit_notes_amount, @currency, @pay_in_advance, @invoiceable, @payment_status,
   @from_datetime, @to_datetime, @charges_from_datetime, @charges_to_datetime, @billing_timestamp, @charges_duration_days,
-  @fixed_charges_from_datetime, @fixed_charges_to_datetime, @fixed_charges_duration_days,
+  @fixed_charges_from_datetime, @fixed_charges_to_datetime, @fixed_charges_duration_days, @product_filter_values,
   @true_up_parent_fee_id, @original_fee_id, @pricing_unit_usage, @applied_taxes, @presentation_breakdowns, @pay_in_advance_event_id,
   @pay_in_advance_event_transaction_id, @succeeded_at, @failed_at, @refunded_at, @created_at, @updated_at
 )
@@ -254,7 +254,7 @@ UPDATE fees SET
   charges_to_datetime = @charges_to_datetime, billing_timestamp = @billing_timestamp,
   charges_duration_days = @charges_duration_days,
   fixed_charges_from_datetime = @fixed_charges_from_datetime, fixed_charges_to_datetime = @fixed_charges_to_datetime,
-  fixed_charges_duration_days = @fixed_charges_duration_days,
+  fixed_charges_duration_days = @fixed_charges_duration_days, product_filter_values = @product_filter_values,
   true_up_parent_fee_id = @true_up_parent_fee_id, original_fee_id = @original_fee_id,
   pricing_unit_usage = @pricing_unit_usage, applied_taxes = @applied_taxes,
   presentation_breakdowns = @presentation_breakdowns,

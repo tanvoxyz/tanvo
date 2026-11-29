@@ -10,6 +10,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/money"
+	catalogv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/catalog/v1"
 	commonv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/common/v1"
 	invoicev1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/invoice/v1"
 )
@@ -212,6 +213,9 @@ func feeProto(v invoicing.FeeView) *invoicev1.Fee {
 			UnitAmount:     new(Decimal(p.PreciseUnitAmount)),
 		}.Build()
 	}
+	if v.Product != nil {
+		b.Product = feeProductProto(f, v.Product)
+	}
 	for _, t := range f.AppliedTaxes {
 		at := invoicev1.AppliedTax_builder{
 			TaxId:         idString(t.TaxID),
@@ -228,6 +232,54 @@ func feeProto(v invoicing.FeeView) *invoicev1.Fee {
 		b.AppliedTaxes = append(b.AppliedTaxes, at.Build())
 	}
 	return b.Build()
+}
+
+// feeProductProto converts what the product fee f was priced from.
+func feeProductProto(f *invoice.Fee, p *invoicing.FeeProduct) *invoicev1.FeeProduct {
+	b := invoicev1.FeeProduct_builder{
+		ProductId:          idString(f.ProductID),
+		ProductFilterId:    idString(f.ProductFilterID),
+		ContractRateCardId: idString(f.SubscriptionRateCardID),
+		RateId:             idString(f.RateCardRateID),
+		RatePhaseId:        idString(f.RatePhaseID),
+	}
+	if p.Product != nil {
+		b.ProductCode = new(p.Product.Code)
+		b.ProductInvoiceDisplayName = new(catalogName(p.Product.InvoiceDisplayName, p.Product.Name))
+	}
+	if c := p.Category; c != nil {
+		b.ProductCategoryId = new(c.ID.String())
+		b.ProductCategoryCode = new(c.Code)
+		b.ProductCategoryInvoiceDisplayName = new(catalogName(c.InvoiceDisplayName, c.Name))
+	}
+	if pf := p.Filter; pf != nil {
+		b.ProductFilterCode = new(pf.Code)
+		b.ProductFilterInvoiceDisplayName = new(catalogName(pf.InvoiceDisplayName, pf.Name))
+	}
+	for _, fv := range p.FilterValueEntries() {
+		e := catalogv1.ProductFilterValue_builder{Key: new(fv.Key)}
+		if fv.Value != nil {
+			e.Value = new(*fv.Value)
+		}
+		b.ProductFilterValues = append(b.ProductFilterValues, e.Build())
+	}
+	if rc := p.RateCard; rc != nil {
+		b.RateCardId = new(rc.ID.String())
+		b.RateCardCode = new(rc.Code)
+	}
+	if p.Rate != nil {
+		b.RateCode = new(p.Rate.Code)
+	}
+	return b.Build()
+}
+
+// catalogName returns a catalog record's name on invoices: its display
+// name, else its name (lago #invoice_name).
+func catalogName(display *string, name string) string {
+	if display != nil && *display != "" {
+		return *display
+	}
+	return name
 }
 
 // invoiceProto converts an invoice view.

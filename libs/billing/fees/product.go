@@ -138,7 +138,10 @@ func (sp *segmentPricing) properties() (pricing.Properties, error) {
 }
 
 // newProductFee returns a product fee of the segment on inv, with its period
-// boundaries (lago BillingPeriodBoundaries#to_contract_fee_properties).
+// boundaries (lago BillingPeriodBoundaries#to_contract_fee_properties),
+// paid in advance when the rate card bills in advance.
+//
+// source: app/services/billing_segments/fees/compute_service.rb:46
 func (s *Service) newProductFee(sp *segmentPricing, inv *invoice.Invoice) *invoice.Fee {
 	seg := sp.Segment
 	now := s.d.Now()
@@ -159,6 +162,7 @@ func (s *Service) newProductFee(sp *segmentPricing, inv *invoice.Invoice) *invoi
 		TaxesPreciseAmount:     money.Zero,
 		TaxesRate:              money.Zero,
 		Currency:               seg.Currency,
+		PayInAdvance:           sp.RateCard.BillingTiming == catalog.BillingTimingAdvance,
 		Invoiceable:            true,
 		PaymentStatus:          invoice.FeePaymentStatusPending,
 		Properties: invoice.FeeProperties{
@@ -196,6 +200,7 @@ func (s *Service) productTrueUp(sp *segmentPricing, parent *invoice.Fee, used, p
 	f.Units, f.TotalAggregatedUnits = money.One, money.One
 	f.EventsCount = 0
 	f.ProductFilterID = core.ProductFilterID{}
+	f.Properties.ProductFilterValues = nil
 	f.TrueUpParentFeeID = parent.ID
 	return f, nil
 }
@@ -345,6 +350,7 @@ func (s *Service) meteredProductFees(ctx context.Context, r port.Repos, sp *segm
 		f := s.newProductFee(sp, inv)
 		if selected != nil {
 			f.ProductFilterID = selected.ID
+			f.Properties.ProductFilterValues = ProductFilterValues(selected)
 		}
 		setAmount(f, amounts.Amount, sp.cur.pricingUnit)
 		f.Units = units
@@ -553,6 +559,26 @@ func filterValues(f *catalog.ProductFilter, metric []metering.MetricFilter) map[
 		if _, ok := out[v.Key]; !ok {
 			out[v.Key] = nil
 		}
+	}
+	return out
+}
+
+// ProductFilterValues returns the values of f by metric filter key, a nil
+// value standing for every value of the key (lago ProductFilter#to_h): what
+// a fee billed on f stores; nil without a filter.
+//
+// source: app/models/product_filter.rb:38-42
+func ProductFilterValues(f *catalog.ProductFilter) map[string][]*string {
+	if f == nil {
+		return nil
+	}
+	out := map[string][]*string{}
+	for _, v := range f.Values {
+		var value *string
+		if v.Value != nil {
+			value = new(*v.Value)
+		}
+		out[v.Key] = append(out[v.Key], value)
 	}
 	return out
 }

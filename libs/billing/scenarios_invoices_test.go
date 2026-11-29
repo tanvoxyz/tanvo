@@ -3,6 +3,7 @@ package billing_test
 import (
 	"fmt"
 	"maps"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -1600,7 +1601,7 @@ func invCheckFeeProps(t *testing.T, f *invoice.Fee, ts, from, to, cfrom string, 
 	}
 	got := f.Properties
 	got.Timestamp, got.From, got.To, got.ChargesFrom, got.ChargesTo = got.Timestamp.UTC(), got.From.UTC(), got.To.UTC(), got.ChargesFrom.UTC(), got.ChargesTo.UTC()
-	if got != want {
+	if !reflect.DeepEqual(got, want) {
 		t.Errorf("fee properties = %+v, want = %+v", got, want)
 	}
 }

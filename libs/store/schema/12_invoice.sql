@@ -199,6 +199,11 @@ CREATE TABLE fees (
   fixed_charges_from_datetime timestamptz NOT NULL,
   fixed_charges_to_datetime timestamptz NOT NULL,
   fixed_charges_duration_days integer NOT NULL,
+  -- The values of the product filter a segment-backed metered product fee
+  -- was billed on, by metric filter key, a null value standing for every
+  -- value (lago properties.product_filter_values); null without a filter
+  -- and on true-ups.
+  product_filter_values jsonb,
   true_up_parent_fee_id uuid,
   -- The root fee of a void and regenerate chain: the fee of the first
   -- voided invoice that this fee was copied from.
@@ -225,6 +230,7 @@ CREATE TABLE fees (
   CONSTRAINT fees_payment_status_check CHECK (payment_status IN ('pending', 'succeeded', 'failed', 'refunded')),
   CONSTRAINT fees_currency_check CHECK (currency <> ''),
   CONSTRAINT fees_grouped_by_check CHECK (jsonb_typeof(grouped_by) = 'object'),
+  CONSTRAINT fees_product_filter_values_check CHECK (product_filter_values IS NULL OR jsonb_typeof(product_filter_values) = 'object'),
   CONSTRAINT fees_applied_taxes_check CHECK (jsonb_typeof(applied_taxes) = 'array'),
   CONSTRAINT fees_presentation_breakdowns_check CHECK (jsonb_typeof(presentation_breakdowns) = 'array')
 );

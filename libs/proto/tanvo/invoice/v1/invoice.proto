@@ -14,6 +14,7 @@ import "google/api/resource.proto";
 import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
 import "google/type/date.proto";
+import "tanvo/catalog/v1/product.proto";
 import "tanvo/common/v1/enums.proto";
 import "tanvo/common/v1/options.proto";
 import "tanvo/common/v1/types.proto";
@@ -698,6 +699,49 @@ message Fee {
   // The units of a charge fee by the presentation keys its charge
   // displays on invoices.
   repeated tanvo.common.v1.PresentationBreakdown presentation_breakdowns = 44 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // What a product fee was priced from; unset on other fees.
+  FeeProduct product = 45 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// FeeProduct names the catalog records a product fee was priced from,
+// discarded ones included (lago V2::FeeSerializer).
+message FeeProduct {
+  // The product.
+  string product_id = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The product's code.
+  string product_code = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The product's name on invoices: its display name, else its name.
+  string product_invoice_display_name = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The product's category; unset without one.
+  string product_category_id = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The category's code.
+  string product_category_code = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The category's name on invoices: its display name, else its name.
+  string product_category_invoice_display_name = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The product filter the fee was billed on; unset for the default
+  // bucket and true-ups.
+  string product_filter_id = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The filter's code.
+  string product_filter_code = 8 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The filter's name on invoices: its display name, else its name.
+  string product_filter_invoice_display_name = 9 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The filter's values when the fee was billed, by key, an unset value
+  // matching every value of the key; for fees billed before the values
+  // were kept, the filter's current values.
+  repeated tanvo.catalog.v1.ProductFilterValue product_filter_values = 10 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The rate card.
+  string rate_card_id = 11 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The rate card's code.
+  string rate_card_code = 12 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The contract's rate card.
+  string contract_rate_card_id = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The rate of the card the fee was priced at.
+  string rate_id = 14 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The rate's code.
+  string rate_code = 15 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The contract rate card's phase the fee was priced at; unset without
+  // phases.
+  string rate_phase_id = 16 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // FeeTier is the part of a fee priced by one tier.

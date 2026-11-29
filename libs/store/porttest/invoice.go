@@ -693,6 +693,7 @@ func testInvoiceFees(t *testing.T, h Harness) {
 		From: from, To: from.AddDate(0, 1, 0).Add(-time.Microsecond), ChargesFrom: from.AddDate(0, -1, 0),
 		ChargesTo: from.Add(-time.Microsecond), Timestamp: from.AddDate(0, 1, 0), ChargesDurationDays: 31,
 		FixedChargesFrom: from.AddDate(0, 1, 0), FixedChargesTo: from.AddDate(0, 2, 0), FixedChargesDurationDays: 30,
+		ProductFilterValues: map[string][]*string{"region": {ptr("eu"), ptr("us")}, "tier": {nil}},
 	}
 	full.PresentationBreakdowns = []invoice.PresentationBreakdown{
 		{PresentationBy: map[string]*string{"region": ptr("eu"), "team": nil}, Units: money.MustParse("600000.5")},
@@ -812,6 +813,7 @@ func testInvoiceFees(t *testing.T, h Harness) {
 		upd.Amount = 1
 		upd.Units = money.MustParse("3.000001")
 		upd.GroupedBy = map[string]string{"region": "us"}
+		upd.Properties.ProductFilterValues = nil
 		noErr(t, "Update()", r.Fees.Update(ctx, &upd))
 		got, err = r.Fees.Get(ctx, p.org, full.ID)
 		noErr(t, "Get() updated", err)

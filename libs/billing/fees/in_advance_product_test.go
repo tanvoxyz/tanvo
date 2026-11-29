@@ -183,3 +183,32 @@ func TestProductFilterScope(t *testing.T) {
 		})
 	}
 }
+
+// A fee billed on a product filter stores its values by key, a value left
+// open as nil; nil without a filter.
+//
+// source: spec/services/fees/charge_service_billing_segment_spec.rb:368-392
+func TestProductFilterValues(t *testing.T) {
+	t.Parallel()
+	day := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
+	for _, tc := range []struct {
+		name   string
+		filter *catalog.ProductFilter
+		want   map[string][]*string
+	}{
+		{"no filter", nil, nil},
+		{"a value", testFilter("00000000-0000-0000-0000-000000000001", day, values("region", "eu")...), map[string][]*string{"region": {str("eu")}}},
+		{"an open value", testFilter("00000000-0000-0000-0000-000000000002", day, values("region")...), map[string][]*string{"region": {nil}}},
+		{
+			"values of two keys", testFilter("00000000-0000-0000-0000-000000000003", day, append(values("region", "eu", "us"), values("tier")...)...),
+			map[string][]*string{"region": {str("eu"), str("us")}, "tier": {nil}},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			if diff := cmp.Diff(tc.want, ProductFilterValues(tc.filter)); diff != "" {
+				t.Errorf("ProductFilterValues() (-want +got):\n%s", diff)
+			}
+		})
+	}
+}

@@ -31133,6 +31133,12 @@ components:
             The units of a charge fee by the presentation keys its charge
              displays on invoices.
           readOnly: true
+        product:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.invoice.v1.FeeProduct'
+          title: product
+          description: What a product fee was priced from; unset on other fees.
+          readOnly: true
       title: Fee
       additionalProperties: false
       description: Fee is a line of an invoice, or an in-advance fee.
@@ -31155,6 +31161,103 @@ components:
         - FEE_PAYMENT_STATUS_FAILED
         - FEE_PAYMENT_STATUS_REFUNDED
       description: FeePaymentStatus is the payment state of an in-advance fee.
+    tanvo.invoice.v1.FeeProduct:
+      type: object
+      properties:
+        product_id:
+          type: string
+          title: product_id
+          description: The product.
+          readOnly: true
+        product_code:
+          type: string
+          title: product_code
+          description: The product's code.
+          readOnly: true
+        product_invoice_display_name:
+          type: string
+          title: product_invoice_display_name
+          description: 'The product''s name on invoices: its display name, else its name.'
+          readOnly: true
+        product_category_id:
+          type: string
+          title: product_category_id
+          description: The product's category; unset without one.
+          readOnly: true
+        product_category_code:
+          type: string
+          title: product_category_code
+          description: The category's code.
+          readOnly: true
+        product_category_invoice_display_name:
+          type: string
+          title: product_category_invoice_display_name
+          description: 'The category''s name on invoices: its display name, else its name.'
+          readOnly: true
+        product_filter_id:
+          type: string
+          title: product_filter_id
+          description: |-
+            The product filter the fee was billed on; unset for the default
+             bucket and true-ups.
+          readOnly: true
+        product_filter_code:
+          type: string
+          title: product_filter_code
+          description: The filter's code.
+          readOnly: true
+        product_filter_invoice_display_name:
+          type: string
+          title: product_filter_invoice_display_name
+          description: 'The filter''s name on invoices: its display name, else its name.'
+          readOnly: true
+        product_filter_values:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.catalog.v1.ProductFilterValue'
+          title: product_filter_values
+          description: |-
+            The filter's values when the fee was billed, by key, an unset value
+             matching every value of the key; for fees billed before the values
+             were kept, the filter's current values.
+          readOnly: true
+        rate_card_id:
+          type: string
+          title: rate_card_id
+          description: The rate card.
+          readOnly: true
+        rate_card_code:
+          type: string
+          title: rate_card_code
+          description: The rate card's code.
+          readOnly: true
+        contract_rate_card_id:
+          type: string
+          title: contract_rate_card_id
+          description: The contract's rate card.
+          readOnly: true
+        rate_id:
+          type: string
+          title: rate_id
+          description: The rate of the card the fee was priced at.
+          readOnly: true
+        rate_code:
+          type: string
+          title: rate_code
+          description: The rate's code.
+          readOnly: true
+        rate_phase_id:
+          type: string
+          title: rate_phase_id
+          description: |-
+            The contract rate card's phase the fee was priced at; unset without
+             phases.
+          readOnly: true
+      title: FeeProduct
+      additionalProperties: false
+      description: |-
+        FeeProduct names the catalog records a product fee was priced from,
+         discarded ones included (lago V2::FeeSerializer).
     tanvo.invoice.v1.FeeTier:
       type: object
       properties:

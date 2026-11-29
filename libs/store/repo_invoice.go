@@ -60,6 +60,27 @@ func invoiceMapJSON(m map[string]string) []byte {
 	return b
 }
 
+// filterValuesJSON encodes product filter values; nil stays NULL.
+func filterValuesJSON(m map[string][]*string) []byte {
+	if m == nil {
+		return nil
+	}
+	b, _ := json.Marshal(m) // string slices always encode
+	return b
+}
+
+// filterValuesOf decodes product filter values; NULL is nil.
+func filterValuesOf(b []byte) (map[string][]*string, error) {
+	if b == nil {
+		return nil, nil
+	}
+	m := map[string][]*string{}
+	if err := decodeJSON(b, &m); err != nil {
+		return nil, err
+	}
+	return m, nil
+}
+
 // invoiceMapOf decodes a jsonb object of strings (empty to nil).
 func invoiceMapOf(b []byte) (map[string]string, error) {
 	var m map[string]string
@@ -759,6 +780,7 @@ func feeParams(f *invoice.Fee) (db.CreateFeeParams, error) {
 		FixedChargesFromDatetime:       utc(f.Properties.FixedChargesFrom),
 		FixedChargesToDatetime:         utc(f.Properties.FixedChargesTo),
 		FixedChargesDurationDays:       int32(f.Properties.FixedChargesDurationDays), // a period length in days
+		ProductFilterValues:            filterValuesJSON(f.Properties.ProductFilterValues),
 		TrueUpParentFeeID:              optUUID(f.TrueUpParentFeeID),
 		OriginalFeeID:                  optUUID(f.OriginalFeeID),
 		PricingUnitUsage:               unitUsage,
@@ -792,6 +814,10 @@ func feeOf(r db.Fee) (*invoice.Fee, error) {
 	groupedBy, err := invoiceMapOf(r.GroupedBy)
 	if err != nil {
 		return nil, fmt.Errorf("fee %s: grouped by: %w", r.ID, err)
+	}
+	filterValues, err := filterValuesOf(r.ProductFilterValues)
+	if err != nil {
+		return nil, fmt.Errorf("fee %s: product filter values: %w", r.ID, err)
 	}
 	var taxes []feeAppliedTaxJSON
 	if err := decodeJSON(r.AppliedTaxes, &taxes); err != nil {
@@ -860,6 +886,7 @@ func feeOf(r db.Fee) (*invoice.Fee, error) {
 			FixedChargesFrom:         utc(r.FixedChargesFromDatetime),
 			FixedChargesTo:           utc(r.FixedChargesToDatetime),
 			FixedChargesDurationDays: int(r.FixedChargesDurationDays),
+			ProductFilterValues:      filterValues,
 		},
 		TrueUpParentFeeID:              optIDOf[core.FeeID](r.TrueUpParentFeeID),
 		OriginalFeeID:                  optIDOf[core.FeeID](r.OriginalFeeID),

@@ -34,6 +34,8 @@ type FeeView struct {
 	// keys its charge displays on invoices (lago V1::FeeSerializer,
 	// app/serializers/v1/fee_serializer.rb:60).
 	PresentationBreakdowns []invoice.PresentationBreakdown
+	// Product names what a product fee was priced from; nil on other fees.
+	Product *FeeProduct
 }
 
 // SubscriptionView is an invoice subscription with the external ID of the
@@ -97,6 +99,13 @@ type viewer struct {
 	addOns  map[core.AddOnID]*catalog.AddOn
 	subs    map[core.SubscriptionID]*subscription.Subscription
 	plans   map[core.PlanID]*catalog.Plan
+
+	products          map[core.ProductID]*catalog.Product
+	categories        map[core.ProductCategoryID]*catalog.ProductCategory
+	productFilters    map[core.ProductFilterID]*catalog.ProductFilter
+	rateCards         map[core.RateCardID]*catalog.RateCard
+	rates             map[core.RateCardRateID]*catalog.Rate
+	contractRateCards map[core.SubscriptionRateCardID]*subscription.RateCard
 	// x402PaymentURLs is the base of the x402 payment links; "" renders
 	// none.
 	x402PaymentURLs string
@@ -115,6 +124,13 @@ func newViewer(r port.Repos, org core.OrganizationID) *viewer {
 		addOns:  map[core.AddOnID]*catalog.AddOn{},
 		subs:    map[core.SubscriptionID]*subscription.Subscription{},
 		plans:   map[core.PlanID]*catalog.Plan{},
+
+		products:          map[core.ProductID]*catalog.Product{},
+		categories:        map[core.ProductCategoryID]*catalog.ProductCategory{},
+		productFilters:    map[core.ProductFilterID]*catalog.ProductFilter{},
+		rateCards:         map[core.RateCardID]*catalog.RateCard{},
+		rates:             map[core.RateCardRateID]*catalog.Rate{},
+		contractRateCards: map[core.SubscriptionRateCardID]*subscription.RateCard{},
 	}
 }
 
@@ -322,6 +338,11 @@ func (v *viewer) fees(ctx context.Context, fs []*invoice.Fee, siblings map[core.
 				return nil, err
 			}
 			fv.PresentationBreakdowns = invoice.DisplayedPresentationBreakdowns(f.PresentationBreakdowns, v.keys[f.ChargeID])
+		}
+		if f.Type == core.FeeTypeProduct {
+			if fv.Product, err = v.feeProduct(ctx, f); err != nil {
+				return nil, err
+			}
 		}
 		if fv.InvoiceName, err = v.invoiceName(ctx, f); err != nil {
 			return nil, err

@@ -1363,6 +1363,7 @@ type Fee struct {
 	FixedChargesFromDatetime       time.Time
 	FixedChargesToDatetime         time.Time
 	FixedChargesDurationDays       int32
+	ProductFilterValues            json.RawMessage
 	TrueUpParentFeeID              *uuid.UUID
 	OriginalFeeID                  *uuid.UUID
 	PricingUnitUsage               json.RawMessage

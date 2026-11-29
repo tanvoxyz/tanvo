@@ -37,6 +37,12 @@ type FeeProperties struct {
 	// FixedChargesDurationDays is the length of the fixed charges period
 	// in days.
 	FixedChargesDurationDays int
+	// ProductFilterValues are the values of the product filter a
+	// segment-backed metered product fee was billed on, by metric filter
+	// key, a nil value standing for every value of the key (lago
+	// properties.product_filter_values); nil without a filter, on
+	// true-ups, and on fees billed before they were stored.
+	ProductFilterValues map[string][]*string
 }
 
 // ChargesPeriod returns the charges period (ChargesFrom, ChargesTo).
@@ -317,6 +323,13 @@ func CloneFee(f Fee) Fee {
 	f.AmountDetails = slices.Clone(f.AmountDetails)
 	f.AppliedTaxes = slices.Clone(f.AppliedTaxes)
 	f.PresentationBreakdowns = ClonePresentationBreakdowns(f.PresentationBreakdowns)
+	if f.Properties.ProductFilterValues != nil {
+		values := make(map[string][]*string, len(f.Properties.ProductFilterValues))
+		for k, vs := range f.Properties.ProductFilterValues {
+			values[k] = slices.Clone(vs)
+		}
+		f.Properties.ProductFilterValues = values
+	}
 	if f.PricingUnitUsage != nil {
 		p := *f.PricingUnitUsage
 		f.PricingUnitUsage = &p
