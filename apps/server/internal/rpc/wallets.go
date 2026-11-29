@@ -119,6 +119,7 @@ var walletUpdateFields = []string{
 	"paid_top_up_min_amount", "paid_top_up_max_amount", "allowed_fee_types",
 	"billable_metric_ids", "billing_entity_id", "payment_method_type", "payment_method_id", "connections",
 	"metadata", "purchase_order_number", "skip_invoice_custom_sections", "invoice_custom_section_ids",
+	"x402_enabled",
 }
 
 // CreateWallet implements WalletService.CreateWallet (lago
@@ -311,6 +312,8 @@ func (s *Wallets) UpdateWallet(ctx context.Context, req *walletv1.UpdateWalletRe
 			return w.HasSkipInvoiceCustomSections()
 		case "invoice_custom_section_ids":
 			return len(w.GetInvoiceCustomSectionIds()) > 0
+		case "x402_enabled":
+			return w.HasX402Enabled()
 		}
 		return false
 	})
@@ -330,6 +333,8 @@ func (s *Wallets) UpdateWallet(ctx context.Context, req *walletv1.UpdateWalletRe
 			in.ExpirationAt = wallets.To(TimePtr(w.GetExpiresAt()))
 		case "invoice_requires_successful_payment":
 			in.InvoiceRequiresSuccessfulPayment = new(w.GetInvoiceRequiresSuccessfulPayment())
+		case "x402_enabled":
+			in.X402Enabled = new(w.GetX402Enabled())
 		case "paid_top_up_min_amount":
 			v, err := walletMinor("wallet.paid_top_up_min_amount", w.GetPaidTopUpMinAmount() != "", w.GetPaidTopUpMinAmount(), cur.Currency)
 			if err != nil {
@@ -999,6 +1004,7 @@ func (s *Wallets) walletProto(ctx context.Context, org core.OrganizationID, w *w
 		PaidTopUpMaxAmount:               walletMajor(w.PaidTopUpMaxAmount, c),
 		InvoiceRequiresSuccessfulPayment: new(w.InvoiceRequiresSuccessfulPayment),
 		Traceable:                        new(w.Traceable),
+		X402Enabled:                      new(w.X402Enabled),
 		RecurringTransactionRules:        rules,
 		Metadata:                         Metadata(w.Metadata),
 		PurchaseOrderNumber:              w.PurchaseOrderNumber,

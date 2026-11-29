@@ -358,6 +358,8 @@ type UpdateInput struct {
 	// Connections, keyed by category, change the wallet's connection
 	// choices (domain §15.5); categories left out keep theirs.
 	Connections map[string]kernel.ConnectionChoice
+	// X402Enabled turns x402 top-ups and payments on or off.
+	X402Enabled *bool
 }
 
 // Update changes an active wallet and emits wallet.updated.
@@ -405,6 +407,9 @@ func (s *Service) update(ctx context.Context, r port.Repos, org core.Organizatio
 	}
 	// update_service.rb:141-145.
 	kernel.ValidateConnections(&v, in.Connections)
+	if err := s.validateX402(ctx, r, &v, w, in); err != nil {
+		return nil, err
+	}
 	if err := v.Err(); err != nil {
 		return nil, err
 	}
@@ -489,6 +494,9 @@ func (s *Service) update(ctx context.Context, r port.Repos, org core.Organizatio
 			w.PaymentMethodType = in.PaymentMethod.Type
 		}
 		w.PaymentMethodID = in.PaymentMethod.ID
+	}
+	if in.X402Enabled != nil {
+		w.X402Enabled = *in.X402Enabled
 	}
 	w.UpdatedAt = now
 	if err := w.Validate(); err != nil {
@@ -633,3 +641,55 @@ func checkCredits(v *core.Validator, field, code string, d *money.Decimal) bool 
 }
 
 func positive(d *money.Decimal) bool { return d != nil && wallet.NormalizeCredits(*d).IsPositive() }
+
+// The refusals of an x402 wallet update.
+const (
+	// CodeX402CurrencyNotSupported refuses x402 on a wallet not in USD.
+	CodeX402CurrencyNotSupported = "currency_not_supported"
+	// CodeWalletRefreshUnavailable refuses x402 on an installation whose
+	// gate checks cannot reserve calls: without a shared cache.
+	CodeWalletRefreshUnavailable = "wallet_refresh_unavailable"
+	// CodeRecurringRulesNotSupported refuses x402 on a wallet keeping
+	// recurring transaction rules.
+	CodeRecurringRulesNotSupported = "recurring_transaction_rules_not_supported"
+	// CodeNotSupportedForX402Wallet refuses recurring transaction rules on
+	// an x402 wallet.
+	CodeNotSupportedForX402Wallet = "not_supported_for_x402_wallet"
+)
+
+// x402Currency is the currency of an x402 wallet.
+const x402Currency = "USD"
+
+// validateX402 checks the x402 setting of the update of w: turning it on
+// needs a USD wallet, the reservation counter and no recurring
+// transaction rules left after the update; an x402 wallet that stays one
+// takes no new rules.
+//
+// source: app/services/wallets/validate_x402_service.rb
+func (s *Service) validateX402(ctx context.Context, r port.Repos, v *core.Validator, w *wallet.Wallet, in *UpdateInput) error {
+	after := w.X402Enabled
+	if in.X402Enabled != nil {
+		after = *in.X402Enabled
+	}
+	if !after {
+		return nil
+	}
+	if w.X402Enabled {
+		if in.RecurringTransactionRules.Set && len(in.RecurringTransactionRules.Value) > 0 {
+			v.Add("recurring_transaction_rules", CodeNotSupportedForX402Wallet)
+		}
+		return nil
+	}
+	v.Check(w.Currency.Code() == x402Currency, "x402_enabled", CodeX402CurrencyNotSupported)
+	v.Check(s.reservations != nil, "x402_enabled", CodeWalletRefreshUnavailable)
+	rules := len(in.RecurringTransactionRules.Value) > 0
+	if !in.RecurringTransactionRules.Set {
+		active, err := r.RecurringTransactionRules.ListByWallet(ctx, w.OrganizationID, w.ID)
+		if err != nil {
+			return fmt.Errorf("list rules of wallet %s: %w", w.ID, err)
+		}
+		rules = slices.ContainsFunc(active, func(x *wallet.RecurringTransactionRule) bool { return x.Status == wallet.RuleStatusActive })
+	}
+	v.Check(!rules, "x402_enabled", CodeRecurringRulesNotSupported)
+	return nil
+}

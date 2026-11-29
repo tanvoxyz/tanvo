@@ -1242,6 +1242,7 @@ type Wallet struct {
 	xxx_hidden_IgnorePaidTopUpLimitsOnCreation  bool                            `protobuf:"varint,42,opt,name=ignore_paid_top_up_limits_on_creation,json=ignorePaidTopUpLimitsOnCreation"`
 	xxx_hidden_SkipInvoiceCustomSections        bool                            `protobuf:"varint,43,opt,name=skip_invoice_custom_sections,json=skipInvoiceCustomSections"`
 	xxx_hidden_InvoiceCustomSectionIds          []string                        `protobuf:"bytes,44,rep,name=invoice_custom_section_ids,json=invoiceCustomSectionIds"`
+	xxx_hidden_X402Enabled                      bool                            `protobuf:"varint,45,opt,name=x402_enabled,json=x402Enabled"`
 	XXX_raceDetectHookData                      protoimpl.RaceDetectHookData
 	XXX_presence                                [2]uint32
 	unknownFields                               protoimpl.UnknownFields
@@ -1645,44 +1646,51 @@ func (x *Wallet) GetInvoiceCustomSectionIds() []string {
 	return nil
 }
 
+func (x *Wallet) GetX402Enabled() bool {
+	if x != nil {
+		return x.xxx_hidden_X402Enabled
+	}
+	return false
+}
+
 func (x *Wallet) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 45)
 }
 
 func (x *Wallet) SetCustomerId(v string) {
 	x.xxx_hidden_CustomerId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 45)
 }
 
 func (x *Wallet) SetCode(v string) {
 	x.xxx_hidden_Code = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 45)
 }
 
 func (x *Wallet) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 45)
 }
 
 func (x *Wallet) SetStatus(v WalletStatus) {
 	x.xxx_hidden_Status = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 45)
 }
 
 func (x *Wallet) SetCurrency(v string) {
 	x.xxx_hidden_Currency = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 45)
 }
 
 func (x *Wallet) SetRateAmount(v string) {
 	x.xxx_hidden_RateAmount = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 45)
 }
 
 func (x *Wallet) SetPriority(v int32) {
 	x.xxx_hidden_Priority = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 45)
 }
 
 func (x *Wallet) SetExpiresAt(v *timestamppb.Timestamp) {
@@ -1695,7 +1703,7 @@ func (x *Wallet) SetBalanceAmount(v *v1.Money) {
 
 func (x *Wallet) SetCreditsBalance(v string) {
 	x.xxx_hidden_CreditsBalance = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 45)
 }
 
 func (x *Wallet) SetOngoingBalanceAmount(v *v1.Money) {
@@ -1704,7 +1712,7 @@ func (x *Wallet) SetOngoingBalanceAmount(v *v1.Money) {
 
 func (x *Wallet) SetCreditsOngoingBalance(v string) {
 	x.xxx_hidden_CreditsOngoingBalance = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 45)
 }
 
 func (x *Wallet) SetOngoingUsageBalanceAmount(v *v1.Money) {
@@ -1713,7 +1721,7 @@ func (x *Wallet) SetOngoingUsageBalanceAmount(v *v1.Money) {
 
 func (x *Wallet) SetCreditsOngoingUsageBalance(v string) {
 	x.xxx_hidden_CreditsOngoingUsageBalance = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 45)
 }
 
 func (x *Wallet) SetConsumedAmount(v *v1.Money) {
@@ -1722,22 +1730,22 @@ func (x *Wallet) SetConsumedAmount(v *v1.Money) {
 
 func (x *Wallet) SetConsumedCredits(v string) {
 	x.xxx_hidden_ConsumedCredits = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 45)
 }
 
 func (x *Wallet) SetPaidTopUpMinAmount(v string) {
 	x.xxx_hidden_PaidTopUpMinAmount = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 45)
 }
 
 func (x *Wallet) SetPaidTopUpMaxAmount(v string) {
 	x.xxx_hidden_PaidTopUpMaxAmount = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 45)
 }
 
 func (x *Wallet) SetInvoiceRequiresSuccessfulPayment(v bool) {
 	x.xxx_hidden_InvoiceRequiresSuccessfulPayment = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 19, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 19, 45)
 }
 
 func (x *Wallet) SetAllowedFeeTypes(v []v1.FeeType) {
@@ -1750,22 +1758,22 @@ func (x *Wallet) SetBillableMetricIds(v []string) {
 
 func (x *Wallet) SetTraceable(v bool) {
 	x.xxx_hidden_Traceable = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 22, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 22, 45)
 }
 
 func (x *Wallet) SetBillingEntityId(v string) {
 	x.xxx_hidden_BillingEntityId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 23, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 23, 45)
 }
 
 func (x *Wallet) SetPaymentMethodType(v v1.PaymentMethodType) {
 	x.xxx_hidden_PaymentMethodType = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 24, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 24, 45)
 }
 
 func (x *Wallet) SetPaymentMethodId(v string) {
 	x.xxx_hidden_PaymentMethodId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 25, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 25, 45)
 }
 
 func (x *Wallet) SetMetadata(v []*v1.MetadataItem) {
@@ -1778,17 +1786,17 @@ func (x *Wallet) SetRecurringTransactionRules(v []*RecurringTransactionRule) {
 
 func (x *Wallet) SetPaidCredits(v string) {
 	x.xxx_hidden_PaidCredits = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 28, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 28, 45)
 }
 
 func (x *Wallet) SetGrantedCredits(v string) {
 	x.xxx_hidden_GrantedCredits = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 29, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 29, 45)
 }
 
 func (x *Wallet) SetDepletedOngoingBalance(v bool) {
 	x.xxx_hidden_DepletedOngoingBalance = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 30, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 30, 45)
 }
 
 func (x *Wallet) SetLastBalanceSyncAt(v *timestamppb.Timestamp) {
@@ -1817,17 +1825,17 @@ func (x *Wallet) SetConnections(v map[string]*v1.ConnectionChoice) {
 
 func (x *Wallet) SetPurchaseOrderNumber(v string) {
 	x.xxx_hidden_PurchaseOrderNumber = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 37, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 37, 45)
 }
 
 func (x *Wallet) SetTransactionName(v string) {
 	x.xxx_hidden_TransactionName = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 38, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 38, 45)
 }
 
 func (x *Wallet) SetTransactionPriority(v int32) {
 	x.xxx_hidden_TransactionPriority = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 39, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 39, 45)
 }
 
 func (x *Wallet) SetTransactionMetadata(v []*v1.MetadataItem) {
@@ -1836,16 +1844,21 @@ func (x *Wallet) SetTransactionMetadata(v []*v1.MetadataItem) {
 
 func (x *Wallet) SetIgnorePaidTopUpLimitsOnCreation(v bool) {
 	x.xxx_hidden_IgnorePaidTopUpLimitsOnCreation = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 41, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 41, 45)
 }
 
 func (x *Wallet) SetSkipInvoiceCustomSections(v bool) {
 	x.xxx_hidden_SkipInvoiceCustomSections = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 42, 44)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 42, 45)
 }
 
 func (x *Wallet) SetInvoiceCustomSectionIds(v []string) {
 	x.xxx_hidden_InvoiceCustomSectionIds = v
+}
+
+func (x *Wallet) SetX402Enabled(v bool) {
+	x.xxx_hidden_X402Enabled = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 44, 45)
 }
 
 func (x *Wallet) HasId() bool {
@@ -2107,6 +2120,13 @@ func (x *Wallet) HasSkipInvoiceCustomSections() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[1]), 42)
 }
 
+func (x *Wallet) HasX402Enabled() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[1]), 44)
+}
+
 func (x *Wallet) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -2282,6 +2302,11 @@ func (x *Wallet) ClearSkipInvoiceCustomSections() {
 	x.xxx_hidden_SkipInvoiceCustomSections = false
 }
 
+func (x *Wallet) ClearX402Enabled() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[1]), 44)
+	x.xxx_hidden_X402Enabled = false
+}
+
 type Wallet_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -2378,6 +2403,13 @@ type Wallet_builder struct {
 	SkipInvoiceCustomSections *bool
 	// The invoice custom sections (IDs or `code:<code>`) of the credit invoices; the customer's when empty.
 	InvoiceCustomSectionIds []string
+	// Lets x402 agents buy the wallet's credits and pay with them; set with
+	// UpdateWallet. Turning it on needs a USD wallet without recurring
+	// transaction rules, on a server with a shared cache (TANVO_CACHE_URL):
+	// otherwise x402_enabled is currency_not_supported,
+	// wallet_refresh_unavailable or recurring_transaction_rules_not_supported.
+	// An x402 wallet takes no recurring transaction rules.
+	X402Enabled *bool
 }
 
 func (b0 Wallet_builder) Build() *Wallet {
@@ -2385,100 +2417,100 @@ func (b0 Wallet_builder) Build() *Wallet {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 45)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.CustomerId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 45)
 		x.xxx_hidden_CustomerId = b.CustomerId
 	}
 	if b.Code != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 45)
 		x.xxx_hidden_Code = b.Code
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 45)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Status != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 45)
 		x.xxx_hidden_Status = *b.Status
 	}
 	if b.Currency != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 45)
 		x.xxx_hidden_Currency = b.Currency
 	}
 	if b.RateAmount != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 45)
 		x.xxx_hidden_RateAmount = b.RateAmount
 	}
 	if b.Priority != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 45)
 		x.xxx_hidden_Priority = *b.Priority
 	}
 	x.xxx_hidden_ExpiresAt = b.ExpiresAt
 	x.xxx_hidden_BalanceAmount = b.BalanceAmount
 	if b.CreditsBalance != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 45)
 		x.xxx_hidden_CreditsBalance = b.CreditsBalance
 	}
 	x.xxx_hidden_OngoingBalanceAmount = b.OngoingBalanceAmount
 	if b.CreditsOngoingBalance != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 45)
 		x.xxx_hidden_CreditsOngoingBalance = b.CreditsOngoingBalance
 	}
 	x.xxx_hidden_OngoingUsageBalanceAmount = b.OngoingUsageBalanceAmount
 	if b.CreditsOngoingUsageBalance != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 45)
 		x.xxx_hidden_CreditsOngoingUsageBalance = b.CreditsOngoingUsageBalance
 	}
 	x.xxx_hidden_ConsumedAmount = b.ConsumedAmount
 	if b.ConsumedCredits != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 45)
 		x.xxx_hidden_ConsumedCredits = b.ConsumedCredits
 	}
 	if b.PaidTopUpMinAmount != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 45)
 		x.xxx_hidden_PaidTopUpMinAmount = b.PaidTopUpMinAmount
 	}
 	if b.PaidTopUpMaxAmount != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 45)
 		x.xxx_hidden_PaidTopUpMaxAmount = b.PaidTopUpMaxAmount
 	}
 	if b.InvoiceRequiresSuccessfulPayment != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 19, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 19, 45)
 		x.xxx_hidden_InvoiceRequiresSuccessfulPayment = *b.InvoiceRequiresSuccessfulPayment
 	}
 	x.xxx_hidden_AllowedFeeTypes = b.AllowedFeeTypes
 	x.xxx_hidden_BillableMetricIds = b.BillableMetricIds
 	if b.Traceable != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 22, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 22, 45)
 		x.xxx_hidden_Traceable = *b.Traceable
 	}
 	if b.BillingEntityId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 23, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 23, 45)
 		x.xxx_hidden_BillingEntityId = b.BillingEntityId
 	}
 	if b.PaymentMethodType != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 24, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 24, 45)
 		x.xxx_hidden_PaymentMethodType = *b.PaymentMethodType
 	}
 	if b.PaymentMethodId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 25, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 25, 45)
 		x.xxx_hidden_PaymentMethodId = b.PaymentMethodId
 	}
 	x.xxx_hidden_Metadata = &b.Metadata
 	x.xxx_hidden_RecurringTransactionRules = &b.RecurringTransactionRules
 	if b.PaidCredits != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 28, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 28, 45)
 		x.xxx_hidden_PaidCredits = b.PaidCredits
 	}
 	if b.GrantedCredits != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 29, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 29, 45)
 		x.xxx_hidden_GrantedCredits = b.GrantedCredits
 	}
 	if b.DepletedOngoingBalance != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 30, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 30, 45)
 		x.xxx_hidden_DepletedOngoingBalance = *b.DepletedOngoingBalance
 	}
 	x.xxx_hidden_LastBalanceSyncAt = b.LastBalanceSyncAt
@@ -2488,27 +2520,31 @@ func (b0 Wallet_builder) Build() *Wallet {
 	x.xxx_hidden_UpdatedAt = b.UpdatedAt
 	x.xxx_hidden_Connections = b.Connections
 	if b.PurchaseOrderNumber != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 37, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 37, 45)
 		x.xxx_hidden_PurchaseOrderNumber = b.PurchaseOrderNumber
 	}
 	if b.TransactionName != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 38, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 38, 45)
 		x.xxx_hidden_TransactionName = b.TransactionName
 	}
 	if b.TransactionPriority != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 39, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 39, 45)
 		x.xxx_hidden_TransactionPriority = *b.TransactionPriority
 	}
 	x.xxx_hidden_TransactionMetadata = &b.TransactionMetadata
 	if b.IgnorePaidTopUpLimitsOnCreation != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 41, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 41, 45)
 		x.xxx_hidden_IgnorePaidTopUpLimitsOnCreation = *b.IgnorePaidTopUpLimitsOnCreation
 	}
 	if b.SkipInvoiceCustomSections != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 42, 44)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 42, 45)
 		x.xxx_hidden_SkipInvoiceCustomSections = *b.SkipInvoiceCustomSections
 	}
 	x.xxx_hidden_InvoiceCustomSectionIds = b.InvoiceCustomSectionIds
+	if b.X402Enabled != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 44, 45)
+		x.xxx_hidden_X402Enabled = *b.X402Enabled
+	}
 	return m0
 }
 
@@ -6992,7 +7028,7 @@ const file_tanvo_wallet_v1_wallet_proto_rawDesc = "" +
 	"\x1ainvoice_custom_section_ids\x18\x18 \x03(\tB\x13\xbaH\x10\x92\x01\r\x102\x18\x01\"\ar\x05\xe0\xa4\xca\x06\x01R\x17invoiceCustomSectionIds\x1aa\n" +
 	"\x10ConnectionsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x127\n" +
-	"\x05value\x18\x02 \x01(\v2!.tanvo.common.v1.ConnectionChoiceR\x05value:\x028\x01\"\xe7\x17\n" +
+	"\x05value\x18\x02 \x01(\v2!.tanvo.common.v1.ConnectionChoiceR\x05value:\x028\x01\"\x8a\x18\n" +
 	"\x06Wallet\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x120\n" +
 	"\vcustomer_id\x18\x02 \x01(\tB\x0f\xe2A\x02\x02\x05\xbaH\ar\x05\xe0\xa4\xca\x06\x01R\n" +
@@ -7046,7 +7082,8 @@ const file_tanvo_wallet_v1_wallet_proto_rawDesc = "" +
 	"\x14transaction_metadata\x18) \x03(\v2\x1d.tanvo.common.v1.MetadataItemB\f\xe2A\x01\x04\xbaH\x05\x92\x01\x02\x10\x0fR\x13transactionMetadata\x12T\n" +
 	"%ignore_paid_top_up_limits_on_creation\x18* \x01(\bB\x04\xe2A\x01\x04R\x1fignorePaidTopUpLimitsOnCreation\x12?\n" +
 	"\x1cskip_invoice_custom_sections\x18+ \x01(\bR\x19skipInvoiceCustomSections\x12P\n" +
-	"\x1ainvoice_custom_section_ids\x18, \x03(\tB\x13\xbaH\x10\x92\x01\r\x102\x18\x01\"\ar\x05\xe0\xa4\xca\x06\x01R\x17invoiceCustomSectionIds\x1aa\n" +
+	"\x1ainvoice_custom_section_ids\x18, \x03(\tB\x13\xbaH\x10\x92\x01\r\x102\x18\x01\"\ar\x05\xe0\xa4\xca\x06\x01R\x17invoiceCustomSectionIds\x12!\n" +
+	"\fx402_enabled\x18- \x01(\bR\vx402Enabled\x1aa\n" +
 	"\x10ConnectionsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x127\n" +
 	"\x05value\x18\x02 \x01(\v2!.tanvo.common.v1.ConnectionChoiceR\x05value:\x028\x01:8\xeaA5\n" +

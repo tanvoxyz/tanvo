@@ -39899,6 +39899,16 @@ components:
           maxItems: 50
           uniqueItems: true
           description: The invoice custom sections (IDs or `code:<code>`) of the credit invoices; the customer's when empty.
+        x402_enabled:
+          type: boolean
+          title: x402_enabled
+          description: |-
+            Lets x402 agents buy the wallet's credits and pay with them; set with
+             UpdateWallet. Turning it on needs a USD wallet without recurring
+             transaction rules, on a server with a shared cache (TANVO_CACHE_URL):
+             otherwise x402_enabled is currency_not_supported,
+             wallet_refresh_unavailable or recurring_transaction_rules_not_supported.
+             An x402 wallet takes no recurring transaction rules.
       title: Wallet
       required:
         - customer_id

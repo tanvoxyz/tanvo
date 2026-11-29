@@ -59,7 +59,7 @@ type Service struct {
 // New returns the service over the checked dependencies d. Ongoing
 // balances count no usage until a [UsageSource] is set with
 // [Service.WithUsage].
-func New(d *kernel.Deps) *Service { return &Service{d: d} }
+func New(d *kernel.Deps) *Service { return &Service{d: d, reservations: d.X402Reservations} }
 
 // WithUsage returns a copy of the service that reads the customers' current
 // usage from u when refreshing ongoing balances.
@@ -78,9 +78,11 @@ func (s *Service) WithStreamer(st Streamer) *Service {
 	return &c
 }
 
-// WithReservations returns a copy of the service whose ongoing balance
-// refreshes hand off the x402 reservations of the customer's x402 wallets
-// to r: the refreshed usage counts the calls the gate checks reserved.
+// WithReservations returns a copy of the service over the reservation
+// counter r instead of [kernel.Deps.X402Reservations]: its ongoing
+// balance refreshes hand off the x402 reservations of the customer's x402
+// wallets to r, since the refreshed usage counts the calls the gate
+// checks reserved, and only with r can a wallet turn x402 on.
 func (s *Service) WithReservations(r x402.Reservations) *Service {
 	c := *s
 	c.reservations = r

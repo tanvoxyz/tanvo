@@ -168,3 +168,33 @@ func TestCreateWalletTransactionTargetedVoid(t *testing.T) {
 		t.Errorf("earlier grant: got = %v (%v), want = 5.00 remaining", got.GetWalletTransaction().GetRemainingAmount(), err)
 	}
 }
+
+// TestUpdateWalletX402 checks x402_enabled on UpdateWallet; the server of
+// the tests has no shared cache, so turning it on is refused.
+//
+// source: spec/support/shared_examples/wallet_actions.rb:1446-1470
+func TestUpdateWalletX402(t *testing.T) {
+	t.Parallel()
+	f := newWalletFixture(t)
+	update := func(w *wallet.Wallet, on bool) (*walletv1.Wallet, error) {
+		resp, err := f.c.UpdateWallet(t.Context(), walletv1.UpdateWalletRequest_builder{
+			Wallet:     walletv1.Wallet_builder{Id: new(w.ID.String()), X402Enabled: new(on)}.Build(),
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"x402_enabled"}},
+		}.Build())
+		return resp.GetWallet(), err
+	}
+	t.Run("without a shared cache", func(t *testing.T) {
+		_, err := update(f.s.Fixtures.Wallet(f.cust, "10"), true)
+		walletWantViolation(t, err, "wallet.x402_enabled", "wallet_refresh_unavailable")
+	})
+	t.Run("with an x402 wallet turned off", func(t *testing.T) {
+		w := f.s.Fixtures.Wallet(f.cust, "10", func(w *wallet.Wallet) { w.Code, w.X402Enabled = new("agent"), true })
+		got, err := update(w, false)
+		if err != nil {
+			t.Fatalf("UpdateWallet: %v", err)
+		}
+		if got.GetX402Enabled() {
+			t.Errorf("x402_enabled: got = true, want = false")
+		}
+	})
+}
