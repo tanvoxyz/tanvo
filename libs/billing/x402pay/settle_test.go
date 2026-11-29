@@ -28,11 +28,13 @@ type spyTx struct {
 	creates    int
 	failCreate error
 	failUpdate error
+	// onCreate runs in the transaction before each settlement is created.
+	onCreate func(ctx context.Context, r port.Repos) error
 }
 
 func (s *spyTx) InTx(ctx context.Context, fn func(ctx context.Context, r port.Repos) error) error {
 	return s.inner.InTx(ctx, func(ctx context.Context, r port.Repos) error {
-		r.X402Settlements = spySettlements{SettlementRepository: r.X402Settlements, tx: s}
+		r.X402Settlements = spySettlements{SettlementRepository: r.X402Settlements, tx: s, r: r}
 		return fn(ctx, r)
 	})
 }
@@ -40,11 +42,17 @@ func (s *spyTx) InTx(ctx context.Context, fn func(ctx context.Context, r port.Re
 type spySettlements struct {
 	x402.SettlementRepository
 	tx *spyTx
+	r  port.Repos
 }
 
 func (s spySettlements) Create(ctx context.Context, st *x402.Settlement) error {
 	if s.tx.failCreate != nil {
 		return s.tx.failCreate
+	}
+	if s.tx.onCreate != nil {
+		if err := s.tx.onCreate(ctx, s.r); err != nil {
+			return err
+		}
 	}
 	if err := s.SettlementRepository.Create(ctx, st); err != nil {
 		return err
@@ -500,7 +508,7 @@ func TestSettleInvoicePayment(t *testing.T) {
 		authorization(c.payment)["value"] = "1050000"
 		c.in.Kind, c.in.PurchaseSettings = x402.SettlementKindInvoicePayment, nil
 		c.in.Invoice = c.h.StoredInvoice(c.h.Customer(), append([]func(*invoice.Invoice){func(inv *invoice.Invoice) {
-			inv.TotalAmount = 105
+			inv.TotalAmount, inv.X402ConnectionID = 105, c.connection.ID
 		}}, opts...)...)
 		return c
 	}
@@ -543,6 +551,79 @@ func TestSettleInvoicePayment(t *testing.T) {
 			s.InvoiceID = c.in.Invoice.ID
 		})
 		c.refusedBeforeSettle(t, "base: invoice_payment_pending")
+	})
+	// source: spec/services/x402/settlements/settle_service_spec.rb:538-567
+	refusedAfterInsert := func(t *testing.T, c *settleCase, want, code string) {
+		t.Helper()
+		_, err := c.run()
+		wantError(t, err, want)
+		if n := c.fac.count("settle"); n != 0 {
+			t.Errorf("settle calls: got = %d, want = 0", n)
+		}
+		sts := billingtest.Read(c.h, func(ctx context.Context, r port.Repos) ([]*x402.Settlement, error) {
+			return r.X402Settlements.ListByInvoice(ctx, c.h.OrgID(), c.in.Invoice.ID)
+		})
+		i := slices.IndexFunc(sts, func(s *x402.Settlement) bool { return s.PaymentDigest == "digest" })
+		if i < 0 || sts[i].Status != x402.SettlementStatusFailed || reason(sts[i]) != code {
+			t.Errorf("settlement: got = %v, want = failed with %s", sts, code)
+		}
+		if !strings.Contains(c.log.String(), "reason="+code+" network=eip155:84532") {
+			t.Errorf("log: got = %q, want = reason=%s", c.log.String(), code)
+		}
+	}
+	during := func(c *settleCase, change func(ctx context.Context, r port.Repos) error) {
+		c.spy.onCreate = func(ctx context.Context, r port.Repos) error {
+			c.spy.onCreate = nil
+			return change(ctx, r)
+		}
+	}
+	updateInvoice := func(c *settleCase, change func(*invoice.Invoice)) func(ctx context.Context, r port.Repos) error {
+		return func(ctx context.Context, r port.Repos) error {
+			inv, err := r.Invoices.Get(ctx, c.h.OrgID(), c.in.Invoice.ID)
+			if err != nil {
+				return err
+			}
+			change(inv)
+			return r.Invoices.Update(ctx, inv)
+		}
+	}
+	afterInsert := []struct {
+		name, source, want, reason string
+		change                     func(c *settleCase) func(ctx context.Context, r port.Repos) error
+	}{
+		{"when the invoice is paid meanwhile", "569-575", "payment: amount_mismatch", "amount_mismatch", func(c *settleCase) func(context.Context, port.Repos) error {
+			return updateInvoice(c, func(inv *invoice.Invoice) { inv.TotalPaidAmount, inv.PaymentStatus = 105, core.PaymentStatusSucceeded })
+		}},
+		{"when the invoice is only marked paid meanwhile", "577-585", "base: " + x402pay.CodeInvoiceNotPayable, x402pay.CodeInvoiceNotPayable, func(c *settleCase) func(context.Context, port.Repos) error {
+			return updateInvoice(c, func(inv *invoice.Invoice) { inv.PaymentStatus = core.PaymentStatusSucceeded })
+		}},
+		{"when another attempt settles meanwhile", "587-595", "base: invoice_payment_pending", "invoice_payment_pending", func(c *settleCase) func(context.Context, port.Repos) error {
+			other := newPendingSettlement(c.env, c.connection, otherPayTo, x402.SettlementKindInvoicePayment, func(s *x402.Settlement) {
+				s.InvoiceID, s.Status, s.ReconcileAfter = c.in.Invoice.ID, x402.SettlementStatusSettled, nil
+			})
+			return func(ctx context.Context, r port.Repos) error { return r.X402Settlements.Create(ctx, other) }
+		}},
+		{"when the invoice is rebound meanwhile", "597-603", "invoice: x402_connection_changed", "x402_connection_changed", func(c *settleCase) func(context.Context, port.Repos) error {
+			other := c.connection2(t)
+			return updateInvoice(c, func(inv *invoice.Invoice) { inv.X402ConnectionID = other.ID })
+		}},
+	}
+	for _, tt := range afterInsert {
+		t.Run(tt.name, func(t *testing.T) {
+			// source: spec/services/x402/settlements/settle_service_spec.rb:{tt.source}
+			c := setup(t)
+			during(c, tt.change(c))
+			refusedAfterInsert(t, c, tt.want, tt.reason)
+		})
+	}
+	// source: spec/services/x402/settlements/settle_service_spec.rb:605-625
+	t.Run("when the invoice was rebound to another connection", func(t *testing.T) {
+		c := setup(t)
+		other := c.connection2(t)
+		c.in.Invoice = c.h.StoredInvoice(c.h.Customer(), func(inv *invoice.Invoice) {
+			inv.TotalAmount, inv.X402ConnectionID = 105, other.ID
+		})
+		refusedAfterInsert(t, c, "invoice: x402_connection_changed", "x402_connection_changed")
 	})
 }
 

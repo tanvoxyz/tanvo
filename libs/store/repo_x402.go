@@ -427,6 +427,26 @@ func (r x402SettlementRepo) PendingCreditPurchaseExists(ctx context.Context, org
 	return ok, nil
 }
 
+func (r x402SettlementRepo) ListByInvoice(ctx context.Context, org core.OrganizationID, invoice core.InvoiceID) ([]*x402.Settlement, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := q.ListX402SettlementsByInvoice(ctx, db.ListX402SettlementsByInvoiceParams{OrganizationID: org.UUID(), InvoiceID: new(invoice.UUID())})
+	if err != nil {
+		return nil, fmt.Errorf("list x402 settlements of invoice: %w", mapErr(err))
+	}
+	out := make([]*x402.Settlement, 0, len(rows))
+	for _, row := range rows {
+		s, err := x402SettlementOf(row)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, s)
+	}
+	return out, nil
+}
+
 func (r x402SettlementRepo) UnpaidInvoicePaymentExists(ctx context.Context, org core.OrganizationID, invoice core.InvoiceID) (bool, error) {
 	q, err := r.t.queries(ctx, org)
 	if err != nil {

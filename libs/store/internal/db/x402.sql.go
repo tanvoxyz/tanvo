@@ -683,6 +683,64 @@ func (q *Queries) ListX402PendingReconciliation(ctx context.Context, arg ListX40
 	return items, nil
 }
 
+const listX402SettlementsByInvoice = `-- name: ListX402SettlementsByInvoice :many
+SELECT organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id, kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents, transaction_hash, reconcile_after, payment_digest, request_key_digest, purchase_settings, payload, error_reason, created_at, updated_at FROM x402_settlements
+WHERE organization_id = $1 AND invoice_id = $2
+ORDER BY created_at, id
+`
+
+type ListX402SettlementsByInvoiceParams struct {
+	OrganizationID uuid.UUID
+	InvoiceID      *uuid.UUID
+}
+
+func (q *Queries) ListX402SettlementsByInvoice(ctx context.Context, arg ListX402SettlementsByInvoiceParams) ([]X402Settlement, error) {
+	rows, err := q.db.Query(ctx, listX402SettlementsByInvoice, arg.OrganizationID, arg.InvoiceID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []X402Settlement{}
+	for rows.Next() {
+		var i X402Settlement
+		if err := rows.Scan(
+			&i.OrganizationID,
+			&i.ID,
+			&i.X402ConnectionID,
+			&i.CustomerID,
+			&i.SubscriptionID,
+			&i.WalletTransactionID,
+			&i.PaymentID,
+			&i.InvoiceID,
+			&i.Kind,
+			&i.Status,
+			&i.SettledBy,
+			&i.Network,
+			&i.Asset,
+			&i.PayerAddress,
+			&i.PayeeAddress,
+			&i.SettledAmountAtomic,
+			&i.SettledAmountCents,
+			&i.TransactionHash,
+			&i.ReconcileAfter,
+			&i.PaymentDigest,
+			&i.RequestKeyDigest,
+			&i.PurchaseSettings,
+			&i.Payload,
+			&i.ErrorReason,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const lockX402Connection = `-- name: LockX402Connection :one
 SELECT organization_id, id, code, name, facilitator, asset, networks, payout_addresses, auto_create_customers, allowed_origins, secrets, deleted_at, created_at, updated_at FROM x402_connections WHERE organization_id = $1 AND id = $2 FOR UPDATE
 `

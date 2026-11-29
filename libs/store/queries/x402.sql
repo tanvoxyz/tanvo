@@ -92,6 +92,11 @@ SELECT EXISTS (
     AND kind = 'credit_purchase' AND status = 'pending'
 );
 
+-- name: ListX402SettlementsByInvoice :many
+SELECT * FROM x402_settlements
+WHERE organization_id = @organization_id AND invoice_id = @invoice_id
+ORDER BY created_at, id;
+
 -- name: X402UnpaidInvoicePaymentExists :one
 -- An attempt of the invoice in progress (invoice.rb x402_payment_in_progress?).
 SELECT EXISTS (

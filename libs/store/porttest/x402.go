@@ -6,12 +6,14 @@ import (
 	"fmt"
 	"math/big"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/google/go-cmp/cmp"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
+	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/organization"
 	"github.com/tanvoxyz/tanvo/libs/core/payment"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
@@ -464,6 +466,48 @@ func testX402(t *testing.T, h Harness) {
 				noErr(t, "UnpaidInvoicePaymentExists() "+tc.name, err)
 				equal(t, "UnpaidInvoicePaymentExists() "+tc.name, got, tc.want)
 			}
+			second := x402InvoicePayment(x402Failed(x402FixtureSettlement(e, conn, 404)), invs[0])
+			second.CreatedAt, second.UpdatedAt = at(time.Minute), at(time.Minute)
+			noErr(t, "Create() a second attempt", r.X402Settlements.Create(ctx, second))
+			got, err := r.X402Settlements.ListByInvoice(ctx, org, invs[0])
+			noErr(t, "ListByInvoice()", err)
+			if len(got) != 2 || got[0].PayerAddress != fmt.Sprintf("0x%040x", 400) || got[1].ID != second.ID {
+				t.Errorf("ListByInvoice() got = %d settlements, want = the two attempts, oldest first", len(got))
+			}
+			got, err = r.X402Settlements.ListByInvoice(ctx, b.OrganizationID, invs[0])
+			noErr(t, "ListByInvoice() other organization", err)
+			equal(t, "ListByInvoice() other organization", len(got), 0)
+			return nil
+		})
+	})
+
+	// source: db/structure.sql:10561 (index_invoices_on_x402_payment_token)
+	t.Run("invoice x402 payment tokens", func(t *testing.T) {
+		t.Parallel()
+		e := newEnv(t, h)
+		a, _ := e.twoOrgs()
+		p := invoiceFixtureParents(e, a)
+		conn := x402FixtureConnection(e, a.OrganizationID, "cdp")
+		token := strings.Repeat("ab", 16) + strings.ReplaceAll(core.NewID[core.InvoiceID](e.ids).String(), "-", "")
+		var inv *invoice.Invoice
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			noErr(t, "Create() connection", r.X402Connections.Create(ctx, conn))
+			inv = invoiceFixtureMinimal(e, p, now)
+			inv.X402ConnectionID, inv.X402PaymentToken = conn.ID, &token
+			noErr(t, "Create() invoice", r.Invoices.Create(ctx, inv))
+			return nil
+		})
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			org, id, err := r.Invoices.FindByX402PaymentToken(ctx, token)
+			noErr(t, "FindByX402PaymentToken()", err)
+			if org != inv.OrganizationID || id != inv.ID {
+				t.Errorf("FindByX402PaymentToken() got = %v %v, want = %v %v", org, id, inv.OrganizationID, inv.ID)
+			}
+			return nil
+		})
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			_, _, err := r.Invoices.FindByX402PaymentToken(ctx, strings.Repeat("0", 64))
+			wantErr(t, "FindByX402PaymentToken() unknown", err, core.ErrNotFound)
 			return nil
 		})
 	})

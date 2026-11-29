@@ -636,6 +636,13 @@ func (e *env) otherConnection() *x402.Connection {
 // through c; options run before it is stored.
 func pendingPurchase(t *testing.T, e *env, c *x402.Connection, payer string, kind x402.SettlementKind, opts ...func(*x402.Settlement)) *x402.Settlement {
 	t.Helper()
+	s := newPendingSettlement(e, c, payer, kind, opts...)
+	e.h.Do(func(ctx context.Context, r port.Repos) error { return r.X402Settlements.Create(ctx, s) })
+	return s
+}
+
+// newPendingSettlement is the unsaved settlement of [pendingPurchase].
+func newPendingSettlement(e *env, c *x402.Connection, payer string, kind x402.SettlementKind, opts ...func(*x402.Settlement)) *x402.Settlement {
 	at := e.h.Now().Add(5 * time.Minute)
 	s := &x402.Settlement{
 		ID: core.NewID[core.X402SettlementID](e.h.IDs), OrganizationID: c.OrganizationID, ConnectionID: c.ID,
@@ -654,7 +661,6 @@ func pendingPurchase(t *testing.T, e *env, c *x402.Connection, payer string, kin
 		o(s)
 	}
 	s.Normalize()
-	e.h.Do(func(ctx context.Context, r port.Repos) error { return r.X402Settlements.Create(ctx, s) })
 	return s
 }
 

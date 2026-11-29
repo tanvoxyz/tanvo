@@ -29,6 +29,9 @@ const (
 	// CodeInvoicePaymentPending is an invoice with an x402 payment in
 	// progress.
 	CodeInvoicePaymentPending = "invoice_payment_pending"
+	// CodeX402ConnectionChanged is an invoice bound to another connection
+	// than the one paid through.
+	CodeX402ConnectionChanged = "x402_connection_changed"
 	// CodeInvoiceBoundToMainnet is an invoice bound to a mainnet
 	// connection that a testnet connection would take over.
 	CodeInvoiceBoundToMainnet = "invoice_bound_to_mainnet"

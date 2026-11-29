@@ -728,6 +728,25 @@ func (q *Queries) DiscardUninvoicedFee(ctx context.Context, arg DiscardUninvoice
 	return result.RowsAffected(), nil
 }
 
+const findInvoiceByX402PaymentToken = `-- name: FindInvoiceByX402PaymentToken :one
+SELECT organization_id, id FROM invoices WHERE x402_payment_token = $1
+`
+
+type FindInvoiceByX402PaymentTokenRow struct {
+	OrganizationID uuid.UUID
+	ID             uuid.UUID
+}
+
+// FindInvoiceByX402PaymentToken is cross-organization (the public x402
+// payment links): the invoice holding the token, unique across all
+// organizations.
+func (q *Queries) FindInvoiceByX402PaymentToken(ctx context.Context, x402PaymentToken *string) (FindInvoiceByX402PaymentTokenRow, error) {
+	row := q.db.QueryRow(ctx, findInvoiceByX402PaymentToken, x402PaymentToken)
+	var i FindInvoiceByX402PaymentTokenRow
+	err := row.Scan(&i.OrganizationID, &i.ID)
+	return i, err
+}
+
 const findInvoiceSubscriptionByCharges = `-- name: FindInvoiceSubscriptionByCharges :one
 SELECT organization_id, id, invoice_id, subscription_id, invoicing_reason, from_datetime, to_datetime, charges_from_datetime, charges_to_datetime, fixed_charges_from_datetime, fixed_charges_to_datetime, billing_timestamp, recurring, regenerated_invoice_id, created_at FROM invoice_subscriptions
 WHERE organization_id = $1 AND subscription_id = $2 AND recurring

@@ -8,6 +8,7 @@ import (
 	"math/big"
 	"time"
 
+	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
@@ -84,6 +85,11 @@ func (s *Service) Settle(ctx context.Context, in SettleInput) (*SettleResult, er
 	if err != nil {
 		return nil, err
 	}
+	if in.Invoice != nil {
+		if err := s.failOnChangedInvoice(ctx, in, st); err != nil {
+			return nil, err
+		}
+	}
 	res := &SettleResult{Settlement: st}
 	fac, err := s.facilitator(ctx, vp.Connection)
 	if err != nil {
@@ -135,18 +141,90 @@ func invoiceFailure(in SettleInput) (field, code string) {
 	if inv.Currency.String() != invoiceCurrency {
 		return "invoice", "currencies_does_not_match"
 	}
-	due := new(big.Int)
-	if cents := inv.TotalDueAmount(); cents > 0 {
-		a, ok := x402.LookupAsset(in.Payment.Connection.Asset, in.Payment.Network())
-		if !ok {
-			return "payment", "amount_mismatch"
-		}
-		due = a.AtomicFromCents(cents)
-	}
-	if atomic := in.Payment.SettledAmountAtomic(); atomic == nil || atomic.Cmp(due) != 0 {
+	if !paysDue(in.Payment, inv) {
 		return "payment", "amount_mismatch"
 	}
 	return "", ""
+}
+
+// paysDue reports whether the payment transfers the invoice's due amount
+// in the connection's asset.
+func paysDue(vp *VerifiedPayment, inv *invoice.Invoice) bool {
+	due := new(big.Int)
+	if cents := inv.TotalDueAmount(); cents > 0 {
+		a, ok := x402.LookupAsset(vp.Connection.Asset, vp.Network())
+		if !ok {
+			return false
+		}
+		due = a.AtomicFromCents(cents)
+	}
+	atomic := vp.SettledAmountAtomic()
+	return atomic != nil && atomic.Cmp(due) == 0
+}
+
+// failOnChangedInvoice reads the invoice again under its lock once the
+// pending settlement st is recorded: an invoice rebound to another
+// connection, whose due amount changed, that was paid, or with another
+// attempt that has not failed fails st with the reason and refuses the
+// payment before it is settled.
+//
+// source: app/services/x402/settlements/settle_service.rb fail_on_changed_invoice
+func (s *Service) failOnChangedInvoice(ctx context.Context, in SettleInput, st *x402.Settlement) error {
+	var field, code string
+	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
+		org := st.OrganizationID
+		if err := kernel.LockInvoice(ctx, r, org, st.InvoiceID); err != nil {
+			return err
+		}
+		inv, err := r.Invoices.Get(ctx, org, st.InvoiceID)
+		if err != nil {
+			return fmt.Errorf("get invoice: %w", err)
+		}
+		if field, code, err = changedInvoiceRefusal(ctx, r, in.Payment, inv, st); err != nil || code == "" {
+			return err
+		}
+		cur, err := r.X402Settlements.Lock(ctx, org, st.ID)
+		if err != nil {
+			return fmt.Errorf("lock x402 settlement %s: %w", st.ID, err)
+		}
+		cur.Status, cur.ReconcileAfter, cur.ErrorReason, cur.UpdatedAt = x402.SettlementStatusFailed, nil, &code, s.d.Clock.Now().UTC()
+		if err := r.X402Settlements.Update(ctx, cur); err != nil {
+			return fmt.Errorf("fail x402 settlement %s: %w", st.ID, err)
+		}
+		*st = *cur
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	if code == "" {
+		return nil
+	}
+	s.logFailure(ctx, in.Payment, code)
+	return fieldError(field, code)
+}
+
+// changedInvoiceRefusal is why the invoice, read again, no longer takes
+// the payment that st records.
+func changedInvoiceRefusal(ctx context.Context, r port.Repos, vp *VerifiedPayment, inv *invoice.Invoice, st *x402.Settlement) (field, code string, err error) {
+	switch {
+	case inv.X402ConnectionID != vp.Connection.ID:
+		return "invoice", CodeX402ConnectionChanged, nil
+	case !paysDue(vp, inv):
+		return "payment", "amount_mismatch", nil
+	case inv.PaymentStatus == core.PaymentStatusSucceeded:
+		return "base", CodeInvoiceNotPayable, nil
+	}
+	others, err := r.X402Settlements.ListByInvoice(ctx, inv.OrganizationID, inv.ID)
+	if err != nil {
+		return "", "", fmt.Errorf("list x402 settlements of invoice: %w", err)
+	}
+	for _, o := range others {
+		if o.ID != st.ID && o.Status != x402.SettlementStatusFailed {
+			return "base", CodeInvoicePaymentPending, nil
+		}
+	}
+	return "", "", nil
 }
 
 // insertPending records the pending settlement of the payment.

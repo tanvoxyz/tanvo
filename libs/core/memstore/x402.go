@@ -281,6 +281,17 @@ func (r x402SettlementRepo) PendingCreditPurchaseExists(_ context.Context, org c
 	}), nil
 }
 
+func (r x402SettlementRepo) ListByInvoice(_ context.Context, org core.OrganizationID, invoice core.InvoiceID) ([]*x402.Settlement, error) {
+	rows := r.d.settlements.find(func(s *x402.Settlement) bool { return s.OrganizationID == org && s.InvoiceID == invoice })
+	slices.SortStableFunc(rows, func(a, b *x402.Settlement) int {
+		if c := a.CreatedAt.Compare(b.CreatedAt); c != 0 {
+			return c
+		}
+		return a.ID.Compare(b.ID)
+	})
+	return rows, nil
+}
+
 func (r x402SettlementRepo) UnpaidInvoicePaymentExists(_ context.Context, org core.OrganizationID, invoice core.InvoiceID) (bool, error) {
 	return r.d.settlements.any(func(s *x402.Settlement) bool {
 		return s.OrganizationID == org && s.InvoiceID == invoice && s.Status != x402.SettlementStatusFailed && s.PaymentID.IsZero()
