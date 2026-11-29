@@ -158,17 +158,20 @@ const (
 	MappableTypeAddOn MappableType = "add_on"
 	// MappableTypeBillableMetric is "billable_metric": a billable metric.
 	MappableTypeBillableMetric MappableType = "billable_metric"
+	// MappableTypeProduct is "product": a product, the item of its product
+	// fees on tax providers.
+	MappableTypeProduct MappableType = "product"
 )
 
 // MappableTypeValues returns every MappableType, in declaration order.
 func MappableTypeValues() []MappableType {
-	return []MappableType{MappableTypeAddOn, MappableTypeBillableMetric}
+	return []MappableType{MappableTypeAddOn, MappableTypeBillableMetric, MappableTypeProduct}
 }
 
 // Valid reports whether v is one of the declared MappableType values.
 func (v MappableType) Valid() bool {
 	switch v {
-	case MappableTypeAddOn, MappableTypeBillableMetric:
+	case MappableTypeAddOn, MappableTypeBillableMetric, MappableTypeProduct:
 		return true
 	default:
 		return false

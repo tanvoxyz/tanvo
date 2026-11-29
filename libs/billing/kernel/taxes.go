@@ -80,6 +80,8 @@ type TaxResolver struct {
 	fixedCharges  map[core.FixedChargeID]*catalog.FixedCharge
 	addOns        map[core.AddOnID]*catalog.AddOn
 	commitments   map[core.CommitmentID]*catalog.Commitment
+	rates         map[core.RateCardRateID]*catalog.Rate
+	rateCards     map[core.RateCardID]*catalog.RateCard
 	explicitTaxes map[core.FeeID][]core.TaxID
 }
 
@@ -93,6 +95,8 @@ func NewTaxResolver(r port.Repos, env *CustomerEnv) *TaxResolver {
 		fixedCharges:  map[core.FixedChargeID]*catalog.FixedCharge{},
 		addOns:        map[core.AddOnID]*catalog.AddOn{},
 		commitments:   map[core.CommitmentID]*catalog.Commitment{},
+		rates:         map[core.RateCardRateID]*catalog.Rate{},
+		rateCards:     map[core.RateCardID]*catalog.RateCard{},
 		explicitTaxes: map[core.FeeID][]core.TaxID{},
 	}
 }
@@ -127,14 +131,22 @@ func (t *TaxResolver) Candidates(ctx context.Context, f *invoice.Fee) (catalog.T
 		}
 		c.Explicit = ex
 	}
-	// A product fee bills a contract rate card, which may have no plan and
-	// never takes its taxes.
-	if !f.SubscriptionID.IsZero() && f.Type != core.FeeTypeProduct {
+	// A contract may have no plan: its product fees then skip the level.
+	if !f.SubscriptionID.IsZero() {
 		p, err := t.plan(ctx, f.SubscriptionID)
 		if err != nil {
 			return c, err
 		}
-		c.Plan = p.TaxIDs
+		if p != nil {
+			c.Plan = p.TaxIDs
+		}
+	}
+	if f.Type == core.FeeTypeProduct && !f.RateCardRateID.IsZero() {
+		rc, err := t.rateCardOf(ctx, f.RateCardRateID)
+		if err != nil {
+			return c, err
+		}
+		c.RateCard = rc.TaxIDs
 	}
 	if !f.ChargeID.IsZero() {
 		ch, err := t.charge(ctx, f.ChargeID)
@@ -223,12 +235,28 @@ func (t *TaxResolver) plan(ctx context.Context, s core.SubscriptionID) (*catalog
 	if err != nil {
 		return nil, fmt.Errorf("load subscription %s: %w", s, err)
 	}
+	if sub.PlanID.IsZero() {
+		t.plans[s] = nil
+		return nil, nil
+	}
 	p, err := t.r.Plans.Get(ctx, t.org, sub.PlanID)
 	if err != nil {
 		return nil, fmt.Errorf("load plan %s: %w", sub.PlanID, err)
 	}
 	t.plans[s] = p
 	return p, nil
+}
+
+// rateCardOf loads the rate card of the rate id, discarded or kept: a
+// fee keeps resolving after its catalog records are discarded.
+func (t *TaxResolver) rateCardOf(ctx context.Context, id core.RateCardRateID) (*catalog.RateCard, error) {
+	rate, err := cached(ctx, t.rates, id, func(ctx context.Context) (*catalog.Rate, error) { return t.r.Rates.Get(ctx, t.org, id) })
+	if err != nil {
+		return nil, err
+	}
+	return cached(ctx, t.rateCards, rate.RateCardID, func(ctx context.Context) (*catalog.RateCard, error) {
+		return t.r.RateCards.Get(ctx, t.org, rate.RateCardID)
+	})
 }
 
 func (t *TaxResolver) charge(ctx context.Context, id core.ChargeID) (*catalog.Charge, error) {

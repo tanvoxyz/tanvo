@@ -1,6 +1,7 @@
 package invoice
 
 import (
+	"errors"
 	"slices"
 	"testing"
 	"time"
@@ -179,5 +180,43 @@ func TestGroupUnbilled(t *testing.T) {
 	}
 	if want := []int{2, 1, 1}; !slices.Equal(got, want) {
 		t.Errorf("GroupUnbilled() sizes got = %v, want = %v", got, want)
+	}
+}
+
+// TestProductFeeValidate checks that a product fee names its contract rate
+// card and the rate it was priced from.
+//
+// source: spec/models/fee_spec.rb:116
+func TestProductFeeValidate(t *testing.T) {
+	card := core.MustParseID[core.SubscriptionRateCardID]("0190a2b4-0000-7000-8000-000000000011")
+	rate := core.MustParseID[core.RateCardRateID]("0190a2b4-0000-7000-8000-000000000012")
+	for _, c := range []struct {
+		name string
+		card core.SubscriptionRateCardID
+		rate core.RateCardRateID
+		want string
+	}{
+		{name: "card and rate", card: card, rate: rate},
+		{name: "no rate", card: card, want: "rate_card_rate_id"},
+		{name: "no card", rate: rate, want: "subscription_rate_card_id"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			f := &Fee{
+				Type: core.FeeTypeProduct, Currency: money.MustCurrency("USD"), InvoiceID: core.MustParseID[core.InvoiceID]("0190a2b4-0000-7000-8000-000000000013"),
+				PreciseAmount: money.Zero, Units: money.Zero, SubscriptionRateCardID: c.card, RateCardRateID: c.rate,
+			}
+			err := f.Validate()
+			var got string
+			if fe := (*core.ValidationError)(nil); errors.As(err, &fe) {
+				for _, e := range fe.Errors {
+					got = e.Field
+				}
+			} else if err != nil {
+				t.Fatalf("Validate() = %v", err)
+			}
+			if got != c.want {
+				t.Errorf("got = %q, want = %q", got, c.want)
+			}
+		})
 	}
 }

@@ -11,6 +11,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
 	"github.com/tanvoxyz/tanvo/libs/billing/products"
 	"github.com/tanvoxyz/tanvo/libs/billing/refs"
+	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
@@ -58,11 +59,15 @@ func (s *contractScenario) product(code string, typ catalog.ProductType, m *cata
 
 // addRateCard creates a USD rate card of the product with a monthly
 // standard rate of the amount from the instant, and applies it to the
-// plan.
-func (s *contractScenario) addRateCard(code, product string, timing catalog.BillingTiming, proration bool, from time.Time, amount string) {
+// plan, with the taxes of the codes.
+func (s *contractScenario) addRateCard(code, product string, timing catalog.BillingTiming, proration bool, from time.Time, amount string, taxes ...string) {
 	s.T.Helper()
+	var taxRefs []refs.Ref
+	for _, t := range taxes {
+		taxRefs = append(taxRefs, refs.ByCode(t))
+	}
 	c, err := s.cards.CreateRateCard(s.Ctx, s.OrgID(), products.RateCardInput{
-		Product: refs.ByCode(product), Code: code, Name: code, Currency: billingtest.USD, BillingTiming: timing, Proration: &proration,
+		Product: refs.ByCode(product), Code: code, Name: code, Currency: billingtest.USD, BillingTiming: timing, Proration: &proration, Taxes: taxRefs,
 		Rates: []products.RateInput{{
 			Code: code + "-rate", EffectiveFrom: from, RateModel: catalog.ChargeModelStandard,
 			Properties: catalog.MustProperties(`{"amount":"` + amount + `"}`), BillingIntervalUnit: catalog.IntervalUnitMonth,
@@ -256,4 +261,65 @@ func TestScenarioTerminateContractMidPeriod(t *testing.T) {
 			t.Errorf("contract: got = %s at %v, want = terminated at %s", got.Status, got.TerminatedAt, terminated)
 		}
 	})
+}
+
+// A product fee takes its rate card's taxes, else the contract plan's, the
+// customer's, the billing entity's: a $100 month taxed at the first level
+// that has any.
+func TestScenarioProductFeeTaxes(t *testing.T) {
+	t.Parallel()
+	started := time.Date(2026, time.August, 1, 0, 0, 0, 0, time.UTC)
+	ended := time.Date(2026, time.September, 1, 0, 0, 0, 0, time.UTC)
+	for _, c := range []struct {
+		name             string
+		card, plan, cust bool
+		wantTaxes        int64
+	}{
+		{name: "the rate card's taxes win", card: true, plan: true, cust: true, wantTaxes: 1_000},
+		{name: "the plan's without rate card taxes", plan: true, cust: true, wantTaxes: 2_000},
+		{name: "the customer's without plan taxes", cust: true, wantTaxes: 500},
+		{name: "untaxed without any level", wantTaxes: 0},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			t.Log("source: spec/services/fees/apply_taxes_service_spec.rb:348-395")
+			s := newContractScenario(t, started.AddDate(0, 0, -1), time.UTC)
+			cardTax := s.Tax("card_vat", "10")
+			planTax := s.Tax("plan_vat", "20")
+			custTax := s.Tax("cust_vat", "5")
+			s.Do(func(ctx context.Context, r port.Repos) error {
+				if c.plan {
+					s.plan.TaxIDs = []core.TaxID{planTax.ID}
+					if err := r.Plans.Update(ctx, s.plan); err != nil {
+						return err
+					}
+				}
+				if c.cust {
+					s.cust.TaxIDs = []core.TaxID{custTax.ID}
+					return r.Customers.Update(ctx, s.cust)
+				}
+				return nil
+			})
+			s.product("platform", catalog.ProductTypeFixed, nil)
+			var taxes []string
+			if c.card {
+				taxes = []string{cardTax.Code}
+			}
+			s.addRateCard("platform-arrears", "platform", catalog.BillingTimingArrears, true, started, "100", taxes...)
+			s.travelTo(started.Add(5 * time.Minute))
+			s.createContract("taxed-contract", started, ended)
+			s.travelTo(ended.Add(5 * time.Minute))
+			s.contractClock(kernel.JobTerminateEndedContracts, kernel.JobCreateBillingSegments, kernel.JobProcessBillingSegmentsAll)
+			invs := s.Invoices(s.cust.ID)
+			if len(invs) != 1 {
+				t.Fatalf("invoices: got = %d, want = 1", len(invs))
+			}
+			if got := invs[0].TaxesAmount; got != c.wantTaxes {
+				t.Errorf("taxes: got = %d, want = %d", got, c.wantTaxes)
+			}
+			if got, want := invs[0].TotalAmount, 10_000+c.wantTaxes; got != want {
+				t.Errorf("total: got = %d, want = %d", got, want)
+			}
+		})
+	}
 }

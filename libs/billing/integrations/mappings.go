@@ -495,6 +495,16 @@ func mappableObject(ctx context.Context, r port.Repos, org core.OrganizationID, 
 			id = m.ID.UUID()
 		}
 		err = e
+	case integration.MappableTypeProduct:
+		// source: app/services/integration_mappings/create_service.rb:29-34
+		p, e := refs.Products(r, org).One(ctx, ref)
+		if errors.Is(e, core.ErrNotFound) {
+			return uuid.Nil, core.NotFound("product")
+		}
+		if e == nil {
+			id = p.ID.UUID()
+		}
+		err = e
 	default:
 		return uuid.Nil, &core.ValidationError{Errors: []core.FieldError{{Field: "mappable_type", Code: core.CodeInvalid}}}
 	}

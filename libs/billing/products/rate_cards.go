@@ -4,12 +4,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
+	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
 	"github.com/tanvoxyz/tanvo/libs/billing/refs"
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/auditlog"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
+	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/money"
 )
@@ -260,17 +263,25 @@ func (s *Service) UpdateRateCard(ctx context.Context, org core.OrganizationID, i
 		if err := validateRateCard(ctx, r, k); err != nil {
 			return err
 		}
+		taxesChanged := false
 		if in.Taxes.Set {
+			was := c.TaxIDs
 			if c.TaxIDs, err = refs.Taxes(r, org).IDs(ctx, in.Taxes.Value); err != nil {
 				return err
 			}
 			if c.TaxIDs == nil {
 				c.TaxIDs = []core.TaxID{}
 			}
+			taxesChanged = !sameTaxes(was, c.TaxIDs)
 		}
 		c.UpdatedAt = s.d.Now()
 		if err := r.RateCards.Update(ctx, c); err != nil {
 			return conflict(err, "code")
+		}
+		if taxesChanged {
+			if err := s.refreshRateCardDrafts(ctx, r, org, rates); err != nil {
+				return err
+			}
 		}
 		out = c
 		// source: app/services/rate_cards/update_service.rb:19-22
@@ -280,6 +291,49 @@ func (s *Service) UpdateRateCard(ctx context.Context, org core.OrganizationID, i
 		return nil, fmt.Errorf("update rate card %s: %w", id, err)
 	}
 	return out, nil
+}
+
+// refreshRateCardDrafts flags for refresh the draft invoices holding a
+// fee priced from one of the rates, so they take the card's new taxes.
+//
+// source: app/services/rate_cards/apply_taxes_service.rb:32, 49-55
+func (s *Service) refreshRateCardDrafts(ctx context.Context, r port.Repos, org core.OrganizationID, rates []*catalog.Rate) error {
+	if len(rates) == 0 {
+		return nil
+	}
+	ids := make(map[core.RateCardRateID]bool, len(rates))
+	for _, rt := range rates {
+		ids[rt.ID] = true
+	}
+	drafts, err := kernel.All(func(p core.PageRequest) (core.Page[*invoice.Invoice], error) {
+		return r.Invoices.List(ctx, org, invoice.Filter{Statuses: []invoice.Status{invoice.StatusDraft}}, p)
+	})
+	if err != nil {
+		return fmt.Errorf("list draft invoices: %w", err)
+	}
+	now := s.d.Now()
+	for _, inv := range drafts {
+		if inv.RefreshRequested {
+			continue
+		}
+		fees, err := r.Fees.ListByInvoice(ctx, org, inv.ID)
+		if err != nil {
+			return fmt.Errorf("list fees of invoice %s: %w", inv.ID, err)
+		}
+		if !slices.ContainsFunc(fees, func(f *invoice.Fee) bool { return ids[f.RateCardRateID] }) {
+			continue
+		}
+		inv.RefreshRequested, inv.UpdatedAt = true, now
+		if err := r.Invoices.Update(ctx, inv); err != nil {
+			return fmt.Errorf("flag draft invoice %s: %w", inv.ID, err)
+		}
+	}
+	return nil
+}
+
+// sameTaxes reports whether a and b hold the same taxes, in any order.
+func sameTaxes(a, b []core.TaxID) bool {
+	return len(a) == len(b) && !slices.ContainsFunc(a, func(id core.TaxID) bool { return !slices.Contains(b, id) })
 }
 
 // DeleteRateCard deletes the rate card id with its rates. A card a plan

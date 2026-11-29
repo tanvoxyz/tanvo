@@ -155,6 +155,21 @@ func AddOns(r port.Repos, org core.OrganizationID) Finder[core.AddOnID, *catalog
 	}
 }
 
+// Products finds the organization's kept products (resource "product").
+func Products(r port.Repos, org core.OrganizationID) Finder[core.ProductID, *catalog.Product] {
+	return Finder[core.ProductID, *catalog.Product]{
+		Resource: "product",
+		Get: func(ctx context.Context, id core.ProductID) (*catalog.Product, error) {
+			return r.Products.Get(ctx, org, id)
+		},
+		GetByCode: func(ctx context.Context, code string) (*catalog.Product, error) {
+			return r.Products.GetByCode(ctx, org, code)
+		},
+		ID:        func(p *catalog.Product) core.ProductID { return p.ID },
+		Discarded: func(p *catalog.Product) bool { return p.DeletedAt != nil },
+	}
+}
+
 // PricingUnits finds the organization's pricing units (resource
 // "pricing_unit").
 func PricingUnits(r port.Repos, org core.OrganizationID) Finder[core.PricingUnitID, *catalog.PricingUnit] {

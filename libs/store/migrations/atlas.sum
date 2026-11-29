@@ -1,4 +1,4 @@
-h1:cHZR4Dm5YjPO8b6xYZBOOAxrOO4zDS/M2LDf0ZStm/Q=
+h1:PPRjirIRxiS1mjeOT/SC2Owz4XieRmK9i/XQbVGG0NU=
 20261023063856_init.sql h1:uZYUuHOtHpwAsZ8N5Y7hts02c+rDFtFQIs7KnC8cYHA=
 20261023064656_job_outbox_unique_org.sql h1:EYvgBwVtueYiMKEA34sjRFTySA0ueKsAQ83ccjVsi1Y=
 20261023081947_invoice_subscription_keys.sql h1:Iapy3LJtOOsXs9rkTGjAb4UBKqyaEOpYC5J+I3IWjus=
@@ -26,3 +26,4 @@ h1:cHZR4Dm5YjPO8b6xYZBOOAxrOO4zDS/M2LDf0ZStm/Q=
 20261129175415_x402_sign_in_nonces.sql h1:2hht/vzpqn4LQw/KnTsjNP4JzfvXkep90v2vnrusbww=
 20261129191002_fee_product_filter_values.sql h1:mM241zjhRCkoaym3T6X3E36pTNGltZnp/Nj2JtMABU4=
 20261129192651_invoices_contract_type.sql h1:dapgpA5G1Av5XiHDkhWiKA/7EbYYevcn/fZoIskzydY=
+20261129231311_integration_mappings_product.sql h1:rlLY6wQdsoUKsRXPLBg5Lya0kq6S79RuPp1qV3J86Tk=

@@ -1338,9 +1338,10 @@ A sign-in is routed to the connections of its method claiming the email's domain
 `integration_id`, `customer_id`, `external_customer_id`, `subsidiary_id?`, `sync_with_provider bool`, `is_default`. A customer has at most one tax integration customer; for other categories several connections are allowed with one default, at most one per provider (`customer_id` `value_already_exist`). Several customers may link the same external customer. HubSpot connections also hold the `targeted_object` (companies or contacts) and the contact's `email`. `customer.<category>_provider_created` / `_error` are emitted.
 
 ### 17.3 Mappings
-* `IntegrationMapping`: maps an add-on or billable metric to an external item {`external_id`, `external_account_code`, `external_name`}, optionally per billing entity.
+* `IntegrationMapping`: maps an add-on, billable metric or product to an external item {`external_id`, `external_account_code`, `external_name`}, optionally per billing entity.
 * `IntegrationCollectionMapping`: one mapping per `CollectionMappingType` (and per billing entity optionally). NetSuite collection mappings additionally carry `tax_nexus`, `tax_type`, `tax_code`; `currencies` maps currency codes to external codes.
-* Resolution, for an add-on or metric (or a collection type): its mapping for the document's billing entity → that entity's `fallback_item` → its mapping without billing entity → the `fallback_item` without billing entity. `tax` takes no `fallback_item`. An unmapped item is sent empty, and the provider's rejection fails the sync with the provider error webhook.
+* A product's mapping is the item tax providers (Anrok, Avalara) receive for its product fees, on invoices and credit notes; accounting syncs do not use it. Creating one for a product outside the organization is `product_not_found`.
+* Resolution, for an add-on, metric or product (or a collection type): its mapping for the document's billing entity → that entity's `fallback_item` → its mapping without billing entity → the `fallback_item` without billing entity. `tax` takes no `fallback_item`. An unmapped item is sent empty, and the provider's rejection fails the sync with the provider error webhook.
 * `IntegrationItem` caches the external catalog (`item_type ∈ {standard, tax, account}`).
 * `IntegrationResource` records each synced object {`resource_type`, `external_id`}, which makes syncs idempotent.
 
@@ -1606,10 +1607,12 @@ Zero-decimal (JPY, KRW, …) and three-decimal (BHD, KWD, …) currencies use th
   3. the charge's taxes (for a charge priced by a rate card, the rate card's taxes);
   4. the fixed charge's taxes;
   5. the commitment's taxes;
-  6. the plan's taxes (subscription, charge, fixed-charge and commitment fees);
-  7. the customer's taxes;
-  8. the billing entity's default taxes.
+  6. for a product fee, its rate card's taxes;
+  7. the plan's taxes (subscription, charge, fixed-charge, commitment and product fees; a contract without a plan skips it);
+  8. the customer's taxes;
+  9. the billing entity's default taxes.
 * `credit` fees (wallet purchases) are not taxed.
+* Changing a rate card's set of taxes flags the drafts holding a fee of its rates for refresh; updating or deleting a tax flags the drafts of the customers it applies to and those holding a fee it was applied to.
 * Each tax line on a fee: `round_half_up(taxable base × rate / 100)` with `taxable base = (fee amount − coupons − progressive credits) × taxes_base_rate`.
 * Invoice applied taxes are grouped by tax code: `fees_amount` (Σ bases), `amount` = rounded Σ unrounded fee tax amounts, snapshot of code, name, rate and description. `taxable_base_amount` is the part of `fees_amount` a tax provider reports as taxable (0 otherwise); documents print `taxable_base_amount` when it is positive, else `fees_amount`, and an applied tax without a tax and with a positive taxable base is a provider tax.
 * **EU tax management** (billing entity flag): Tanvo maintains taxes `eu_<country>_standard`, `eu_<country>_exception_<territory>` (postcode-based exceptions), `eu_reverse_charge` (0%) and `eu_tax_exempt` (0%) from a vendored EU VAT rate table. **[Change]** Codes drop Lago's `lago_` prefix. The customer's tax is:

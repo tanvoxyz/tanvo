@@ -132,6 +132,8 @@ const (
 	MappableType_MAPPABLE_TYPE_ADD_ON MappableType = 1
 	// A billable metric.
 	MappableType_MAPPABLE_TYPE_BILLABLE_METRIC MappableType = 2
+	// A product: the item tax providers receive for its product fees.
+	MappableType_MAPPABLE_TYPE_PRODUCT MappableType = 3
 )
 
 // Enum value maps for MappableType.
@@ -140,11 +142,13 @@ var (
 		0: "MAPPABLE_TYPE_UNSPECIFIED",
 		1: "MAPPABLE_TYPE_ADD_ON",
 		2: "MAPPABLE_TYPE_BILLABLE_METRIC",
+		3: "MAPPABLE_TYPE_PRODUCT",
 	}
 	MappableType_value = map[string]int32{
 		"MAPPABLE_TYPE_UNSPECIFIED":     0,
 		"MAPPABLE_TYPE_ADD_ON":          1,
 		"MAPPABLE_TYPE_BILLABLE_METRIC": 2,
+		"MAPPABLE_TYPE_PRODUCT":         3,
 	}
 )
 
@@ -8632,11 +8636,12 @@ const file_tanvo_integration_v1_integration_proto_rawDesc = "" +
 	"\x1cINTEGRATION_PROVIDER_AVALARA\x10\n" +
 	"\x12 \n" +
 	"\x1cINTEGRATION_PROVIDER_HUBSPOT\x10\v\x12#\n" +
-	"\x1fINTEGRATION_PROVIDER_SALESFORCE\x10\f*j\n" +
+	"\x1fINTEGRATION_PROVIDER_SALESFORCE\x10\f*\x85\x01\n" +
 	"\fMappableType\x12\x1d\n" +
 	"\x19MAPPABLE_TYPE_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14MAPPABLE_TYPE_ADD_ON\x10\x01\x12!\n" +
-	"\x1dMAPPABLE_TYPE_BILLABLE_METRIC\x10\x02*\xb0\x03\n" +
+	"\x1dMAPPABLE_TYPE_BILLABLE_METRIC\x10\x02\x12\x19\n" +
+	"\x15MAPPABLE_TYPE_PRODUCT\x10\x03*\xb0\x03\n" +
 	"\x15CollectionMappingType\x12'\n" +
 	"#COLLECTION_MAPPING_TYPE_UNSPECIFIED\x10\x00\x12)\n" +
 	"%COLLECTION_MAPPING_TYPE_FALLBACK_ITEM\x10\x01\x12\"\n" +

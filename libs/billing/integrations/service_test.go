@@ -409,6 +409,34 @@ func TestMappings(t *testing.T) {
 		}
 		created = m
 	})
+	// source: spec/services/integration_mappings/create_service_spec.rb:87
+	// source: spec/models/integration_mappings/base_mapping_spec.rb:18
+	t.Run("create a product mapping", func(t *testing.T) {
+		p := &catalog.Product{
+			ID: core.NewID[core.ProductID](h.IDs), OrganizationID: h.OrgID(), ProductType: catalog.ProductTypeFixed,
+			Code: "platform", Name: "Platform", CreatedAt: h.Now(), UpdatedAt: h.Now(),
+		}
+		h.Do(func(ctx context.Context, r port.Repos) error { return r.Products.Create(ctx, p) })
+		m, err := svc.CreateMapping(ctx, h.OrgID(), i.ID, integrations.MappingInput{
+			MappableType: integration.MappableTypeProduct, Mappable: refs.ByID(p.ID), ExternalID: "product-code",
+		})
+		if err != nil {
+			t.Fatalf("CreateMapping: %v", err)
+		}
+		if m.MappableType != integration.MappableTypeProduct || m.MappableID != p.ID.UUID() {
+			t.Errorf("got = %s %s, want = product %s", m.MappableType, m.MappableID, p.ID)
+		}
+	})
+	// source: spec/services/integration_mappings/create_service_spec.rb:101
+	t.Run("a product outside the organization is product_not_found", func(t *testing.T) {
+		_, err := svc.CreateMapping(ctx, h.OrgID(), i.ID, integrations.MappingInput{
+			MappableType: integration.MappableTypeProduct, Mappable: refs.ByID(core.NewID[core.ProductID](h.IDs)), ExternalID: "x",
+		})
+		var nf *core.NotFoundError
+		if !errors.As(err, &nf) || nf.Resource != "product" {
+			t.Errorf("error: got = %v, want = product_not_found", err)
+		}
+	})
 	t.Run("update", func(t *testing.T) {
 		// source: spec/services/integration_mappings/update_service_spec.rb:25, 35
 		code, name := "code-2", "Name1"

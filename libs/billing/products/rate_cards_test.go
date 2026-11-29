@@ -12,6 +12,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/billing/refs"
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
+	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/organization"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/money"
@@ -510,6 +511,68 @@ func TestNextPendingRate(t *testing.T) {
 			}
 			if got != tc.want {
 				t.Errorf("NextPendingRate got = %q, want = %q", got, tc.want)
+			}
+		})
+	}
+}
+
+// TestRateCardTaxesRefreshDrafts checks that changing a rate card's taxes
+// flags the draft invoices holding a fee of its rates, and nothing else.
+func TestRateCardTaxesRefreshDrafts(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		name   string
+		line   string
+		before []string
+		after  []string
+		status invoice.Status
+		want   bool
+	}{
+		{name: "changed assignments flag a draft", line: "43", after: []string{"vat1", "vat2"}, status: invoice.StatusDraft, want: true},
+		{name: "unchanged assignments leave it", line: "53", before: []string{"vat1", "vat2"}, after: []string{"vat2", "vat1"}, status: invoice.StatusDraft},
+		{name: "removing every tax flags a draft", line: "67", before: []string{"vat1"}, after: []string{}, status: invoice.StatusDraft, want: true},
+		{name: "a finalized invoice is left", line: "75", after: []string{"vat1"}, status: invoice.StatusFinalized},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			t.Logf("source: spec/services/rate_cards/apply_taxes_service_spec.rb:%s", c.line)
+			f := newFixture(t)
+			f.h.Tax("vat1", "10")
+			f.h.Tax("vat2", "5")
+			taxRefs := func(codes []string) []refs.Ref {
+				out := []refs.Ref{}
+				for _, code := range codes {
+					out = append(out, refs.ByCode(code))
+				}
+				return out
+			}
+			card := f.card(t, "api", func(in *products.RateCardInput) {
+				in.Rates = []products.RateInput{standard(t, "r", now)}
+				in.Taxes = taxRefs(c.before)
+			})
+			rates := billingtest.Read(f.h, func(ctx context.Context, r port.Repos) ([]*catalog.Rate, error) {
+				return r.Rates.ListByRateCard(ctx, f.h.OrgID(), card.ID)
+			})
+			inv := f.h.StoredInvoice(f.h.Customer(), func(i *invoice.Invoice) { i.Status = c.status })
+			f.h.StoredFee(inv, 1000, func(fe *invoice.Fee) {
+				fe.Type, fe.RateCardRateID = core.FeeTypeProduct, rates[0].ID
+				fe.SubscriptionRateCardID = core.NewID[core.SubscriptionRateCardID](f.h.IDs)
+			})
+			untouched := f.h.StoredInvoice(f.h.Customer(), func(i *invoice.Invoice) { i.Status = invoice.StatusDraft })
+			f.h.StoredFee(untouched, 1000)
+			if _, err := f.s.UpdateRateCard(t.Context(), f.h.OrgID(), card.ID, products.RateCardUpdate{Taxes: core.Some(taxRefs(c.after))}); err != nil {
+				t.Fatalf("UpdateRateCard() error = %v", err)
+			}
+			get := func(id core.InvoiceID) *invoice.Invoice {
+				return billingtest.Read(f.h, func(ctx context.Context, r port.Repos) (*invoice.Invoice, error) {
+					return r.Invoices.Get(ctx, f.h.OrgID(), id)
+				})
+			}
+			if got := get(inv.ID).RefreshRequested; got != c.want {
+				t.Errorf("refresh requested: got = %v, want = %v", got, c.want)
+			}
+			if got := get(untouched.ID).RefreshRequested; got {
+				t.Errorf("other draft refresh requested: got = %v, want = false", got)
 			}
 		})
 	}

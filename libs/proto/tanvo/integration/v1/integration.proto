@@ -242,6 +242,8 @@ enum MappableType {
   MAPPABLE_TYPE_ADD_ON = 1;
   // A billable metric.
   MAPPABLE_TYPE_BILLABLE_METRIC = 2;
+  // A product: the item tax providers receive for its product fees.
+  MAPPABLE_TYPE_PRODUCT = 3;
 }
 
 // CollectionMappingType is the collection a collection mapping maps.

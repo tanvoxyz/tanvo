@@ -30094,6 +30094,7 @@ components:
         - MAPPABLE_TYPE_UNSPECIFIED
         - MAPPABLE_TYPE_ADD_ON
         - MAPPABLE_TYPE_BILLABLE_METRIC
+        - MAPPABLE_TYPE_PRODUCT
       description: MappableType is the kind of object an item mapping maps.
     tanvo.integration.v1.MoneyhashSettings:
       type: object

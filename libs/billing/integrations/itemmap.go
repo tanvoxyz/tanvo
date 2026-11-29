@@ -47,8 +47,8 @@ func newItemMapper(ctx context.Context, r port.Repos, org core.OrganizationID, i
 // it: a charge fee maps as its billable metric, an add-on or fixed-charge
 // fee as its add-on, a commitment fee as the minimum commitment, a
 // subscription fee as the subscription fee; credit and product fees map
-// to nothing (lago taxes/base_payload.rb:8-20 and
-// accounting payloads, base_payload.rb:21-51).
+// to nothing (lago accounting payloads, base_payload.rb:21-51). Tax
+// payloads use [itemMapper.taxFee].
 func (m *itemMapper) fee(ctx context.Context, f *invoice.Fee) (*integration.ExternalItem, error) {
 	switch {
 	case f.Type == core.FeeTypeCharge:
@@ -74,7 +74,19 @@ func (m *itemMapper) fee(ctx context.Context, f *invoice.Fee) (*integration.Exte
 	}
 }
 
-// object resolves the mapping of an add-on or billable metric.
+// taxFee returns the external item of the fee f on a tax provider: a
+// product fee maps as its product, any other fee as [itemMapper.fee].
+//
+// source: app/services/integrations/aggregator/taxes/base_payload.rb:9-20
+func (m *itemMapper) taxFee(ctx context.Context, f *invoice.Fee) (*integration.ExternalItem, error) {
+	if f.Type == core.FeeTypeProduct {
+		return m.object(integration.MappableTypeProduct, f.ProductID.UUID()), nil
+	}
+	return m.fee(ctx, f)
+}
+
+// object resolves the mapping of an add-on, billable metric or product,
+// falling back to the default item.
 func (m *itemMapper) object(t integration.MappableType, id uuid.UUID) *integration.ExternalItem {
 	it, err := integration.Resolve(integration.ResolveInput{
 		Mappings: m.mappings, CollectionMappings: m.collections,

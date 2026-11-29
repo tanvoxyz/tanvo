@@ -1436,3 +1436,59 @@ func TestReportInvoiceTaxesJob(t *testing.T) {
 		}
 	})
 }
+
+// TestProductFeeItemCode checks that tax providers receive a product
+// fee's product mapping as its item code, falling back to the default
+// item when the product is not mapped, on invoices and credit notes.
+func TestProductFeeItemCode(t *testing.T) {
+	for _, c := range []struct {
+		p                   integration.Provider
+		invoice, creditNote string
+	}{
+		{integration.ProviderAnrok, "invoices/payloads/anrok_spec.rb:86", "credit_notes/payloads/anrok_spec.rb:117"},
+		{integration.ProviderAvalara, "invoices/payloads/avalara_spec.rb:99", "credit_notes/payloads/avalara_spec.rb:202"},
+	} {
+		p := c.p
+		t.Run(string(p), func(t *testing.T) {
+			t.Log("source: spec/services/integrations/aggregator/taxes/" + c.invoice)
+			t.Log("source: spec/services/integrations/aggregator/taxes/" + c.creditNote)
+			ctx := context.Background()
+			f := newTaxFixture(t, p, nil)
+			mapped := core.NewID[core.ProductID](f.h.IDs)
+			unmapped := core.NewID[core.ProductID](f.h.IDs)
+			m := &integration.Mapping{
+				ID: core.NewID[core.IntegrationMappingID](f.h.IDs), OrganizationID: f.h.OrgID(), IntegrationID: f.integ.ID,
+				MappableType: integration.MappableTypeProduct, MappableID: mapped.UUID(), ExternalID: "p1",
+				CreatedAt: now, UpdatedAt: now,
+			}
+			f.h.Do(func(ctx context.Context, r port.Repos) error { return r.IntegrationMappings.Create(ctx, m) })
+			inv := f.h.StoredInvoice(f.cust)
+			product := func(id core.ProductID) func(*invoice.Fee) {
+				return func(fe *invoice.Fee) {
+					fe.Type, fe.SubscriptionID, fe.ProductID = core.FeeTypeProduct, f.sub.ID, id
+					fe.SubscriptionRateCardID = core.NewID[core.SubscriptionRateCardID](f.h.IDs)
+					fe.RateCardRateID = core.NewID[core.RateCardRateID](f.h.IDs)
+				}
+			}
+			a := f.fee(inv, 100, product(mapped))
+			b := f.fee(inv, 100, product(unmapped), createdAt(now.Add(time.Second)))
+			if _, err := f.taxes.ComputeTaxes(ctx, kernel.TaxRequest{Customer: f.cust, Invoice: inv, Fees: []*invoice.Fee{a, b}}); err != nil {
+				t.Fatalf("ComputeTaxes: %v", err)
+			}
+			codes := func(tx *integration.TaxTransaction) []string {
+				var out []string
+				for _, l := range tx.Lines {
+					out = append(out, l.ItemCode)
+				}
+				return out
+			}
+			if got := codes(f.gw.reports[0]); !slices.Equal(got, []string{"p1", "1"}) {
+				t.Errorf("invoice codes: got = %v, want = [p1 1]", got)
+			}
+			tx := f.reportLines(t, inv, f.creditNote(inv, []*invoice.Fee{a, b}, 100, 100))
+			if got := codes(tx); !slices.Equal(got, []string{"p1", "1"}) {
+				t.Errorf("credit note codes: got = %v, want = [p1 1]", got)
+			}
+		})
+	}
+}

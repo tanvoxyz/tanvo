@@ -21,7 +21,7 @@ type Mapping struct {
 	IntegrationID core.IntegrationID
 	// MappableType is the kind of the mapped object.
 	MappableType MappableType
-	// MappableID is the id of the add-on or billable metric.
+	// MappableID is the id of the add-on, billable metric or product.
 	MappableID uuid.UUID
 	// BillingEntityID scopes the mapping to one billing entity; zero
 	// applies to all.
@@ -136,11 +136,11 @@ type ResolveInput struct {
 	Mappings []*Mapping
 	// CollectionMappings are the integration's collection mappings.
 	CollectionMappings []*CollectionMapping
-	// MappableType and MappableID identify an add-on or metric; leave
+	// MappableType and MappableID identify an add-on, metric or product; leave
 	// MappableID nil for objects that only have a collection (taxes,
 	// coupons, …).
 	MappableType MappableType
-	// MappableID is the id of the add-on or billable metric.
+	// MappableID is the id of the add-on, billable metric or product.
 	MappableID uuid.UUID
 	// Collection is the collection mapping type of an object without its
 	// own mapping (subscription_fee, minimum_commitment, coupon…); empty

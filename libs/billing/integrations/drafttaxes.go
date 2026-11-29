@@ -75,7 +75,7 @@ func (t *Taxes) DraftInvoiceTaxes(ctx context.Context, org core.OrganizationID, 
 		tx = e.transaction()
 		tx.IssuingDate, tx.Currency = e.env.Today(t.s.d.Now()), cur
 		for _, f := range taxableDraftFees(fees) {
-			item, err := e.mapper.fee(ctx, f)
+			item, err := e.mapper.taxFee(ctx, f)
 			if err != nil {
 				return err
 			}

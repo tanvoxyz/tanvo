@@ -133,6 +133,8 @@ const (
 	TaxSourceFixedCharge TaxSource = "fixed_charge"
 	// TaxSourceCommitment is "commitment": the commitment's taxes.
 	TaxSourceCommitment TaxSource = "commitment"
+	// TaxSourceRateCard is "rate_card": the taxes of a product fee's rate card.
+	TaxSourceRateCard TaxSource = "rate_card"
 	// TaxSourcePlan is "plan": the plan's taxes.
 	TaxSourcePlan TaxSource = "plan"
 	// TaxSourceCustomer is "customer": the customer's taxes.
@@ -143,13 +145,13 @@ const (
 
 // TaxSourceValues returns every TaxSource, in declaration order.
 func TaxSourceValues() []TaxSource {
-	return []TaxSource{TaxSourceExplicit, TaxSourceAddOn, TaxSourceCharge, TaxSourceFixedCharge, TaxSourceCommitment, TaxSourcePlan, TaxSourceCustomer, TaxSourceBillingEntity}
+	return []TaxSource{TaxSourceExplicit, TaxSourceAddOn, TaxSourceCharge, TaxSourceFixedCharge, TaxSourceCommitment, TaxSourceRateCard, TaxSourcePlan, TaxSourceCustomer, TaxSourceBillingEntity}
 }
 
 // Valid reports whether v is one of the declared TaxSource values.
 func (v TaxSource) Valid() bool {
 	switch v {
-	case TaxSourceExplicit, TaxSourceAddOn, TaxSourceCharge, TaxSourceFixedCharge, TaxSourceCommitment, TaxSourcePlan, TaxSourceCustomer, TaxSourceBillingEntity:
+	case TaxSourceExplicit, TaxSourceAddOn, TaxSourceCharge, TaxSourceFixedCharge, TaxSourceCommitment, TaxSourceRateCard, TaxSourcePlan, TaxSourceCustomer, TaxSourceBillingEntity:
 		return true
 	default:
 		return false

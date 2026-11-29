@@ -287,7 +287,7 @@ func (t *Taxes) invoiceTransaction(ctx context.Context, e *taxEnv, req kernel.Ta
 		}
 	}
 	for _, l := range lines {
-		item, err := e.mapper.fee(ctx, l.fees[0])
+		item, err := e.mapper.taxFee(ctx, l.fees[0])
 		if err != nil {
 			return nil, err
 		}
@@ -603,7 +603,7 @@ func (t *Taxes) creditNoteTransaction(ctx context.Context, r port.Repos, e *taxE
 		for _, n := range g {
 			sum = sum.Add(items[n].subTotal)
 		}
-		code, err := e.mapper.fee(ctx, f)
+		code, err := e.mapper.taxFee(ctx, f)
 		if err != nil {
 			return nil, err
 		}

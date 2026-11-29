@@ -1338,9 +1338,10 @@ stateDiagram-v2
 `integration_id`、`customer_id`、`external_customer_id`、`subsidiary_id?`、`sync_with_provider bool`、`is_default`。客户至多有一个税务集成客户；其他类别允许多个连接，其中一个为默认，每个提供者至多一个（`customer_id` `value_already_exist`）。多个客户可链接同一个外部客户。HubSpot 连接还保存 `targeted_object`（companies 或 contacts）与联系人的 `email`。发出 `customer.<category>_provider_created` / `_error`。
 
 ### 17.3 映射
-* `IntegrationMapping`：把附加项或计费指标映射到外部条目 {`external_id`、`external_account_code`、`external_name`}，可选按计费主体区分。
+* `IntegrationMapping`：把附加项、计费指标或产品映射到外部条目 {`external_id`、`external_account_code`、`external_name`}，可选按计费主体区分。
 * `IntegrationCollectionMapping`：每个 `CollectionMappingType` 一条映射（可选按计费主体区分）。NetSuite 的集合映射另外带有 `tax_nexus`、`tax_type`、`tax_code`；`currencies` 把币种代码映射为外部代码。
-* 解析（附加项或计量指标，或集合类型）：文档所属开票主体的映射 → 该主体的 `fallback_item` → 不限开票主体的映射 → 不限开票主体的 `fallback_item`。`tax` 不使用 `fallback_item`。未映射的条目以空值发送，服务商拒绝后同步失败，并发出服务商错误 webhook。
+* 产品的映射是税务服务商（Anrok、Avalara）为其产品费用收到的条目，用于发票与贷项通知单；会计同步不使用它。为组织外的产品创建映射返回 `product_not_found`。
+* 解析（附加项、计量指标或产品，或集合类型）：文档所属开票主体的映射 → 该主体的 `fallback_item` → 不限开票主体的映射 → 不限开票主体的 `fallback_item`。`tax` 不使用 `fallback_item`。未映射的条目以空值发送，服务商拒绝后同步失败，并发出服务商错误 webhook。
 * `IntegrationItem` 缓存外部目录（`item_type ∈ {standard, tax, account}`）。
 * `IntegrationResource` 记录每个已同步对象 {`resource_type`、`external_id`}，使同步幂等。
 
@@ -1606,10 +1607,12 @@ Tanvo 统一两套目录，并把合同建模为订阅（§24，第 2–3 条）
   3. 计费项的税（由费率卡定价的计费项取费率卡的税）；
   4. 固定计费项的税；
   5. 承诺消费的税；
-  6. 套餐的税（订阅费、计费项、固定计费项和承诺消费费用）；
-  7. 客户的税；
-  8. 计费主体的默认税。
+  6. 产品费用取其费率卡的税；
+  7. 套餐的税（订阅费、计费项、固定计费项、承诺消费和产品费用；没有套餐的合同跳过此级）；
+  8. 客户的税；
+  9. 计费主体的默认税。
 * `credit` 费用（钱包购买）不计税。
+* 修改费率卡的税集合时，持有其费率之费用的草稿被标记为待刷新；更新或删除税时，标记其适用客户的草稿以及持有曾应用该税之费用的草稿。
 * 费用上的每个税行：`round_half_up(应税基数 × rate / 100)`，其中 `应税基数 = (费用金额 − 优惠券 − 渐进式抵扣) × taxes_base_rate`。
 * 发票的已应用税按税码分组：`fees_amount`（Σ 基数）、`amount` = 各笔未取整费用税额之和取整、代码/名称/税率/描述的快照。`taxable_base_amount` 是税务服务商报告的 `fees_amount` 中的应税部分（否则为 0）；单据在其为正时打印 `taxable_base_amount`，否则打印 `fees_amount`；没有税且应税基数为正的已应用税是服务商税。
 * **欧盟税务管理**（计费主体开关）：Tanvo 依据内置的欧盟增值税税率表维护税 `eu_<country>_standard`、`eu_<country>_exception_<territory>`（按邮编的例外）、`eu_reverse_charge`（0%）和 `eu_tax_exempt`（0%）。**[变更]** 代码去掉 Lago 的 `lago_` 前缀。客户的税为：

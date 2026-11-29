@@ -78,6 +78,7 @@ var (
 	mappableTypes = NewEnum(map[integration.MappableType]integrationv1.MappableType{
 		integration.MappableTypeAddOn:          integrationv1.MappableType_MAPPABLE_TYPE_ADD_ON,
 		integration.MappableTypeBillableMetric: integrationv1.MappableType_MAPPABLE_TYPE_BILLABLE_METRIC,
+		integration.MappableTypeProduct:        integrationv1.MappableType_MAPPABLE_TYPE_PRODUCT,
 	})
 	collectionMappingTypes = NewEnum(map[integration.CollectionMappingType]integrationv1.CollectionMappingType{
 		integration.CollectionMappingTypeFallbackItem:      integrationv1.CollectionMappingType_COLLECTION_MAPPING_TYPE_FALLBACK_ITEM,

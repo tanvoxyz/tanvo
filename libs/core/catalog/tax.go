@@ -201,14 +201,16 @@ type TaxCandidates struct {
 	// AddOn are the taxes of the fee's add-on (add-on and fixed-charge
 	// fees).
 	AddOn []core.TaxID
-	// Charge are the taxes of the fee's charge (charge and product fees).
+	// Charge are the taxes of the fee's charge (charge fees).
 	Charge []core.TaxID
 	// FixedCharge are the taxes of the fee's fixed charge.
 	FixedCharge []core.TaxID
 	// Commitment are the taxes of the fee's commitment.
 	Commitment []core.TaxID
+	// RateCard are the taxes of the rate card of a product fee's rate.
+	RateCard []core.TaxID
 	// Plan are the taxes of the subscription's plan (subscription, charge,
-	// fixed-charge and commitment fees).
+	// fixed-charge, commitment and product fees).
 	Plan []core.TaxID
 	// Customer are the customer's taxes.
 	Customer []core.TaxID
@@ -220,16 +222,16 @@ type TaxCandidates struct {
 // list, in the order of domain §22.10, among the levels that apply to t,
 // and the level it came from. Credit fees (wallet purchases) are never
 // taxed: the result is nil with an empty source. Product fees (contract
-// rate cards) have no charge and no plan level: they take the customer's
-// taxes, else the billing entity's.
+// rate cards) take their rate card's taxes, else the contract's plan's,
+// the customer's, the billing entity's.
 //
-// source: app/services/fees/apply_taxes_service.rb:70-81
+// source: app/services/fees/apply_taxes_service.rb:65-90
 func ResolveTaxes(t core.FeeType, c TaxCandidates) ([]core.TaxID, TaxSource) {
 	if t == core.FeeTypeCredit {
 		return nil, ""
 	}
 	onPlan := t == core.FeeTypeSubscription || t == core.FeeTypeCharge || t == core.FeeTypeFixedCharge ||
-		t == core.FeeTypeCommitment
+		t == core.FeeTypeCommitment || t == core.FeeTypeProduct
 	levels := []struct {
 		applies bool
 		taxes   []core.TaxID
@@ -240,6 +242,7 @@ func ResolveTaxes(t core.FeeType, c TaxCandidates) ([]core.TaxID, TaxSource) {
 		{t == core.FeeTypeCharge, c.Charge, TaxSourceCharge},
 		{t == core.FeeTypeFixedCharge, c.FixedCharge, TaxSourceFixedCharge},
 		{t == core.FeeTypeCommitment, c.Commitment, TaxSourceCommitment},
+		{t == core.FeeTypeProduct, c.RateCard, TaxSourceRateCard},
 		{onPlan, c.Plan, TaxSourcePlan},
 		{true, c.Customer, TaxSourceCustomer},
 		{true, c.BillingEntity, TaxSourceBillingEntity},

@@ -263,7 +263,7 @@ func TestEnumValues(t *testing.T) {
 		t.Errorf("resource types: got = %v, want = %v", got, want)
 	}
 	// source: spec/models/integration_mappings/base_mapping_spec.rb:18
-	if got, want := MappableTypeValues(), []MappableType{"add_on", "billable_metric"}; !slices.Equal(got, want) {
+	if got, want := MappableTypeValues(), []MappableType{"add_on", "billable_metric", "product"}; !slices.Equal(got, want) {
 		t.Errorf("mappable types: got = %v, want = %v", got, want)
 	}
 	if err := (&Mapping{MappableType: "plan"}).Validate(); !slices.Contains(fieldErrors(err), "mappable_type: invalid_value") {

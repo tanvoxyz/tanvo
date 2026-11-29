@@ -139,7 +139,7 @@ CREATE TABLE integration_mappings (
   CONSTRAINT integration_mappings_organization_fkey FOREIGN KEY (organization_id) REFERENCES organizations (id),
   CONSTRAINT integration_mappings_integration_fkey FOREIGN KEY (organization_id, integration_id) REFERENCES integrations (organization_id, id) ON DELETE CASCADE,
   CONSTRAINT integration_mappings_billing_entity_fkey FOREIGN KEY (organization_id, billing_entity_id) REFERENCES billing_entities (organization_id, id),
-  CONSTRAINT integration_mappings_mappable_type_check CHECK (mappable_type IN ('add_on', 'billable_metric'))
+  CONSTRAINT integration_mappings_mappable_type_check CHECK (mappable_type IN ('add_on', 'billable_metric', 'product'))
 );
 
 CREATE UNIQUE INDEX integration_mappings_mappable_key ON integration_mappings (organization_id, integration_id, mappable_type, mappable_id) WHERE billing_entity_id IS NULL;

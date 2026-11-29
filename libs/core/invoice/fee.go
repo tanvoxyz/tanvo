@@ -278,6 +278,8 @@ func (f *Fee) Validate() error {
 		v.Check(!f.SubscriptionID.IsZero(), "subscription_id", core.CodeRequired)
 	case core.FeeTypeProduct:
 		v.Check(!f.SubscriptionRateCardID.IsZero(), "subscription_rate_card_id", core.CodeRequired)
+		// source: app/models/fee.rb:71
+		v.Check(!f.RateCardRateID.IsZero(), "rate_card_rate_id", core.CodeRequired)
 	}
 	if f.InvoiceID.IsZero() {
 		v.Check(f.PayInAdvance, "invoice_id", core.CodeRequired)

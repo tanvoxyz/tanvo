@@ -340,10 +340,12 @@ func (s *Service) requestRefresh(ctx context.Context, r port.Repos, ds []*invoic
 }
 
 // drafts returns the draft invoices of the customers the tax id applies
-// to: the kept customers that have the tax, and those without taxes of
-// their own whose billing entity has it.
+// to (the kept customers that have the tax, and those without taxes of
+// their own whose billing entity has it) and the drafts holding a fee the
+// tax applied to, such as a product fee taxed through its rate card.
 //
-// source: app/models/tax.rb:57-71
+// source: app/models/tax.rb:17, 57-71
+// source: app/services/taxes/update_service.rb:18
 func drafts(ctx context.Context, r port.Repos, t *catalog.Tax) ([]*invoice.Invoice, error) {
 	all, err := kernel.All(func(p core.PageRequest) (core.Page[*invoice.Invoice], error) {
 		return r.Invoices.List(ctx, t.OrganizationID, invoice.Filter{Statuses: []invoice.Status{invoice.StatusDraft}}, p)
@@ -371,11 +373,30 @@ func drafts(ctx context.Context, r port.Repos, t *catalog.Tax) ([]*invoice.Invoi
 			ok = applies(t.ID, c, be)
 			customers[inv.CustomerID] = ok
 		}
+		if !ok {
+			if ok, err = feesTaxed(ctx, r, inv, t.ID); err != nil {
+				return nil, err
+			}
+		}
 		if ok {
 			out = append(out, inv)
 		}
 	}
 	return out, nil
+}
+
+// feesTaxed reports whether a fee of the invoice inv carries the tax id.
+func feesTaxed(ctx context.Context, r port.Repos, inv *invoice.Invoice, id core.TaxID) (bool, error) {
+	fees, err := r.Fees.ListByInvoice(ctx, inv.OrganizationID, inv.ID)
+	if err != nil {
+		return false, fmt.Errorf("list fees of invoice %s: %w", inv.ID, err)
+	}
+	for _, f := range fees {
+		if slices.ContainsFunc(f.AppliedTaxes, func(a invoice.FeeAppliedTax) bool { return a.TaxID == id }) {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 // entityDrafts returns the draft invoices of the billing entity be.

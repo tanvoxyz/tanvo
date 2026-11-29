@@ -120,8 +120,12 @@ func TestResolveTaxes(t *testing.T) {
 		{"fixed charge", core.FeeTypeFixedCharge, TaxCandidates{FixedCharge: b, Plan: a}, b, TaxSourceFixedCharge},
 		{"charge fee", core.FeeTypeCharge, all, a, TaxSourceCharge},
 		{"charge fee ignores add-on", core.FeeTypeCharge, TaxCandidates{AddOn: a, Plan: b}, b, TaxSourcePlan},
-		// source: app/services/fees/apply_taxes_service.rb:70-81
-		{"product fee ignores charge and plan", core.FeeTypeProduct, TaxCandidates{Charge: a, Plan: b, Customer: c}, c, TaxSourceCustomer},
+		// source: spec/services/fees/apply_taxes_service_spec.rb:348-395
+		{"product fee takes its rate card's", core.FeeTypeProduct, TaxCandidates{RateCard: a, Plan: b, Customer: c}, a, TaxSourceRateCard},
+		{"product fee falls back to the plan", core.FeeTypeProduct, TaxCandidates{Charge: a, Plan: b, Customer: c}, b, TaxSourcePlan},
+		{"product fee falls back to the customer", core.FeeTypeProduct, TaxCandidates{Charge: a, Customer: c}, c, TaxSourceCustomer},
+		{"product fee falls back to the billing entity", core.FeeTypeProduct, TaxCandidates{BillingEntity: b}, b, TaxSourceBillingEntity},
+		{"rate card ignored on other fees", core.FeeTypeCharge, TaxCandidates{RateCard: a, Customer: c}, c, TaxSourceCustomer},
 		{"commitment fee", core.FeeTypeCommitment, all, a, TaxSourceCommitment},
 		{"subscription fee", core.FeeTypeSubscription, all, b, TaxSourcePlan},
 		{"customer", core.FeeTypeSubscription, TaxCandidates{Customer: c, BillingEntity: a}, c, TaxSourceCustomer},

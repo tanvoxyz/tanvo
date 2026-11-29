@@ -372,3 +372,46 @@ func TestList(t *testing.T) {
 		}
 	})
 }
+
+// TestDraftFeeTaxes checks that updating or deleting a tax flags the
+// drafts holding a fee it applied to, even when it applies to none of
+// their customers (a product fee taxed through its rate card), and leaves
+// the other drafts alone.
+func TestDraftFeeTaxes(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		name   string
+		source string
+		change func(*testing.T, *taxes.Service, *billingtest.Harness, core.TaxID) error
+	}{
+		{name: "update", source: "spec/services/taxes/update_service_spec.rb:128", change: func(t *testing.T, s *taxes.Service, h *billingtest.Harness, id core.TaxID) error {
+			_, err := s.Update(t.Context(), h.OrgID(), id, taxes.UpdateInput{Rate: core.Some(money.MustParse("12"))})
+			return err
+		}},
+		{name: "delete", source: "spec/services/taxes/destroy_service_spec.rb:38", change: func(t *testing.T, s *taxes.Service, h *billingtest.Harness, id core.TaxID) error {
+			_, err := s.Delete(t.Context(), h.OrgID(), id)
+			return err
+		}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			t.Log("source: " + c.source)
+			h, s := setup(t)
+			x := h.Tax("card_vat", "10")
+			cust := h.Customer()
+			taxed := draft(h, cust)
+			h.StoredFee(taxed, 1000, h.FeeTax(x))
+			other := draft(h, cust)
+			h.StoredFee(other, 1000)
+			if err := c.change(t, s, h, x.ID); err != nil {
+				t.Fatalf("%s error = %v", c.name, err)
+			}
+			if got := refreshRequested(h, taxed.ID); !got {
+				t.Errorf("taxed draft refresh requested: got = %v, want = true", got)
+			}
+			if got := refreshRequested(h, other.ID); got {
+				t.Errorf("other draft refresh requested: got = %v, want = false", got)
+			}
+		})
+	}
+}
