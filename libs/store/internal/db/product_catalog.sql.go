@@ -1588,23 +1588,37 @@ WHERE c.organization_id = $1 AND c.deleted_at IS NULL
       AND (p.product_category_id = ANY($5::uuid[])
            OR ($6::boolean AND p.product_category_id IS NULL))
   ))
-  AND ($7::uuid IS NULL
-       OR c.created_at < $8::timestamptz
-       OR (c.created_at = $8::timestamptz AND c.id > $7))
+  AND ($7::text IS NULL OR c.currency = $7)
+  AND ($8::uuid IS NULL OR NOT EXISTS (
+    SELECT 1 FROM plan_rate_cards a JOIN rate_cards pc ON pc.organization_id = a.organization_id AND pc.id = a.rate_card_id
+    WHERE a.organization_id = c.organization_id AND a.plan_id = $8 AND a.deleted_at IS NULL
+      AND pc.product_id = c.product_id AND pc.product_filter_id IS NOT DISTINCT FROM c.product_filter_id
+  ))
+  AND ($9::uuid IS NULL OR NOT EXISTS (
+    SELECT 1 FROM subscription_rate_cards a JOIN rate_cards pc ON pc.organization_id = a.organization_id AND pc.id = a.rate_card_id
+    WHERE a.organization_id = c.organization_id AND a.subscription_id = $9 AND a.deleted_at IS NULL
+      AND pc.product_id = c.product_id AND pc.product_filter_id IS NOT DISTINCT FROM c.product_filter_id
+  ))
+  AND ($10::uuid IS NULL
+       OR c.created_at < $11::timestamptz
+       OR (c.created_at = $11::timestamptz AND c.id > $10))
 ORDER BY c.created_at DESC, c.id
-LIMIT $9
+LIMIT $12
 `
 
 type ListRateCardsParams struct {
-	OrganizationID   uuid.UUID
-	Search           *string
-	ProductIds       []uuid.UUID
-	ProductFilterIds []uuid.UUID
-	CategoryIds      []uuid.UUID
-	WithoutCategory  bool
-	After            *uuid.UUID
-	AfterAt          *time.Time
-	Lim              int32
+	OrganizationID     uuid.UUID
+	Search             *string
+	ProductIds         []uuid.UUID
+	ProductFilterIds   []uuid.UUID
+	CategoryIds        []uuid.UUID
+	WithoutCategory    bool
+	Currency           *string
+	PricedOnPlanID     *uuid.UUID
+	PricedOnContractID *uuid.UUID
+	After              *uuid.UUID
+	AfterAt            *time.Time
+	Lim                int32
 }
 
 type ListRateCardsRow struct {
@@ -1629,7 +1643,9 @@ type ListRateCardsRow struct {
 
 // Newest first, then by id; the cursor is (@after_at, @after). The
 // category restriction keeps cards of the products of @category_ids, and
-// of uncategorized products when @without_category.
+// of uncategorized products when @without_category; the priced_on
+// restrictions drop the cards whose (product, product filter) slice the
+// plan or contract prices with a kept card.
 func (q *Queries) ListRateCards(ctx context.Context, arg ListRateCardsParams) ([]ListRateCardsRow, error) {
 	rows, err := q.db.Query(ctx, listRateCards,
 		arg.OrganizationID,
@@ -1638,6 +1654,9 @@ func (q *Queries) ListRateCards(ctx context.Context, arg ListRateCardsParams) ([
 		arg.ProductFilterIds,
 		arg.CategoryIds,
 		arg.WithoutCategory,
+		arg.Currency,
+		arg.PricedOnPlanID,
+		arg.PricedOnContractID,
 		arg.After,
 		arg.AfterAt,
 		arg.Lim,

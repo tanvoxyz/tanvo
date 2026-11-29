@@ -337,6 +337,16 @@ type RateCardList struct {
 	// WithoutCategory keeps cards of uncategorized products; with
 	// Categories, either matches.
 	WithoutCategory bool
+	// Currency, when not empty, keeps cards of this currency code.
+	Currency string
+	// ExcludePricedOnPlan, when not zero, drops the cards of a slice
+	// (product and product filter) the plan prices; a missing plan is
+	// core.NotFound("plan").
+	ExcludePricedOnPlan core.PlanID
+	// ExcludePricedOnContract, when not zero, drops the cards of a slice
+	// the contract prices; a missing contract is
+	// core.NotFound("contract").
+	ExcludePricedOnContract core.SubscriptionID
 }
 
 // ListRateCards returns a page of the rate cards matching q, most recent
@@ -353,14 +363,46 @@ func (s *Service) ListRateCards(ctx context.Context, org core.OrganizationID, q 
 		if err != nil {
 			return core.Page[*catalog.RateCard]{}, err
 		}
+		if err := pricingOwnersExist(ctx, r, org, q); err != nil {
+			return core.Page[*catalog.RateCard]{}, err
+		}
 		return r.RateCards.List(ctx, org, catalog.RateCardQuery{
-			Search:                 q.Search,
-			ProductIDs:             products,
-			ProductFilterIDs:       q.Filters,
-			ProductCategoryIDs:     cats,
-			WithoutProductCategory: q.WithoutCategory,
+			Search:                    q.Search,
+			ProductIDs:                products,
+			ProductFilterIDs:          q.Filters,
+			ProductCategoryIDs:        cats,
+			WithoutProductCategory:    q.WithoutCategory,
+			Currency:                  q.Currency,
+			ExcludePricedOnPlanID:     q.ExcludePricedOnPlan,
+			ExcludePricedOnContractID: q.ExcludePricedOnContract,
 		}, page)
 	})
+}
+
+// pricingOwnersExist checks that the plan and contract whose priced
+// slices q excludes exist in the organization.
+//
+// source: app/queries/rate_cards_query.rb:107-121
+func pricingOwnersExist(ctx context.Context, r port.Repos, org core.OrganizationID, q RateCardList) error {
+	if id := q.ExcludePricedOnPlan; !id.IsZero() {
+		p, err := r.Plans.Get(ctx, org, id)
+		if errors.Is(err, core.ErrNotFound) || err == nil && p.Status == catalog.PlanStatusDeleted {
+			return core.NotFound("plan")
+		}
+		if err != nil {
+			return fmt.Errorf("get plan: %w", err)
+		}
+	}
+	if id := q.ExcludePricedOnContract; !id.IsZero() {
+		c, err := r.Subscriptions.Get(ctx, org, id)
+		if errors.Is(err, core.ErrNotFound) || err == nil && !c.Contract {
+			return core.NotFound("contract")
+		}
+		if err != nil {
+			return fmt.Errorf("get contract: %w", err)
+		}
+	}
+	return nil
 }
 
 // RateCardDetails are the read-only fields lago serializes with a card:
@@ -374,16 +416,20 @@ type RateCardDetails struct {
 	RatesCount int
 	// ActiveRate is the rate in effect now, nil before the first.
 	ActiveRate *catalog.Rate
+	// NextPendingRate is the soonest rate taking effect after the
+	// instant asked for, nil without one.
+	NextPendingRate *catalog.Rate
 	// Rates are the card's rates, latest effective first.
 	Rates []*catalog.Rate
 	// Now is the instant the statuses are read at.
 	Now time.Time
 }
 
-// Details returns the details of the card c.
+// Details returns the details of the card c; its next pending rate is
+// the soonest taking effect after pendingFrom, now when zero.
 //
-// source: app/serializers/v2/rate_card_serializer.rb:5-31
-func (s *Service) Details(ctx context.Context, c *catalog.RateCard) (RateCardDetails, error) {
+// source: app/serializers/v2/rate_card_serializer.rb:5-31, app/graphql/sources/next_pending_rate.rb
+func (s *Service) Details(ctx context.Context, c *catalog.RateCard, pendingFrom time.Time) (RateCardDetails, error) {
 	return read(ctx, s.d, func(ctx context.Context, r port.Repos) (RateCardDetails, error) {
 		var d RateCardDetails
 		var err error
@@ -401,6 +447,14 @@ func (s *Service) Details(ctx context.Context, c *catalog.RateCard) (RateCardDet
 		d.Now = s.d.Now()
 		d.RatesCount = len(d.Rates)
 		d.ActiveRate = catalog.ActiveRate(d.Rates, d.Now)
+		if pendingFrom.IsZero() {
+			pendingFrom = d.Now
+		}
+		for _, rt := range d.Rates {
+			if rt.EffectiveFrom.After(pendingFrom) && (d.NextPendingRate == nil || rt.EffectiveFrom.Before(d.NextPendingRate.EffectiveFrom)) {
+				d.NextPendingRate = rt
+			}
+		}
 		return d, nil
 	})
 }

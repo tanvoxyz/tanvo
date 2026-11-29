@@ -10,6 +10,7 @@ import (
 
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
+	"github.com/tanvoxyz/tanvo/libs/core/subscription"
 )
 
 // productCatalogData holds the product catalog: categories, products,
@@ -472,7 +473,10 @@ func (r productFilterRepo) MetricReferences(_ context.Context, org core.Organiza
 func sameFilterValue(a, b *string) bool { return (a == nil) == (b == nil) && (a == nil || *a == *b) }
 
 // rateCardRepo implements catalog.RateCardRepository.
-type rateCardRepo struct{ d *productCatalogData }
+type rateCardRepo struct {
+	d  *productCatalogData
+	st *state
+}
 
 func (r rateCardRepo) check(c *catalog.RateCard) error {
 	if r.d.rateCards.any(func(x *catalog.RateCard) bool {
@@ -552,11 +556,31 @@ func (r rateCardRepo) List(_ context.Context, org core.OrganizationID, q catalog
 				return false
 			}
 		}
-		return true
+		if q.Currency != "" && c.Currency.Code() != q.Currency {
+			return false
+		}
+		return !r.pricedOn(c, q.ExcludePricedOnPlanID, q.ExcludePricedOnContractID)
 	})
 	return paginateRecent(rows, recentKey(
 		func(c *catalog.RateCard) time.Time { return c.CreatedAt },
 		func(c *catalog.RateCard) uuid.UUID { return c.ID.UUID() }), page)
+}
+
+// pricedOn reports whether the plan or contract (when not zero) prices
+// the slice of c, its product and product filter, with a kept card.
+func (r rateCardRepo) pricedOn(c *catalog.RateCard, plan core.PlanID, contract core.SubscriptionID) bool {
+	slice := func(id core.RateCardID) bool {
+		o, ok := r.d.rateCards.get(id)
+		return ok && o.ProductID == c.ProductID && o.ProductFilterID == c.ProductFilterID
+	}
+	if !plan.IsZero() && r.d.planRateCards.any(func(p *catalog.PlanRateCard) bool {
+		return p.OrganizationID == c.OrganizationID && p.PlanID == plan && kept(p.DeletedAt) && slice(p.RateCardID)
+	}) {
+		return true
+	}
+	return !contract.IsZero() && r.st.subscription.rateCards.any(func(x *subscription.RateCard) bool {
+		return x.OrganizationID == c.OrganizationID && x.SubscriptionID == contract && kept(x.DeletedAt) && slice(x.RateCardID)
+	})
 }
 
 // rateRepo implements catalog.RateRepository.

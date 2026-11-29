@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"time"
 
 	"github.com/tanvoxyz/tanvo/libs/billing/products"
 	"github.com/tanvoxyz/tanvo/libs/billing/refs"
@@ -118,15 +119,18 @@ func (s *RateCards) GetRateCard(ctx context.Context, req *catalogv1.GetRateCardR
 	if err != nil {
 		return nil, err
 	}
-	return cardResponse(ctx, s, c, func(rc *catalogv1.RateCard) *catalogv1.GetRateCardResponse {
-		return catalogv1.GetRateCardResponse_builder{RateCard: rc}.Build()
-	})
+	rc, err := s.cardProtoAt(ctx, c, Time(req.GetNextPendingRateFrom()))
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	return catalogv1.GetRateCardResponse_builder{RateCard: rc}.Build(), nil
 }
 
 // ListRateCards implements RateCardService.ListRateCards: most recent
 // first, searched by name or code. The filter takes product_id,
-// product_filter_id and product_category_id (each an OR of several) and
-// without_product_category.
+// product_filter_id and product_category_id (each an OR of several),
+// without_product_category, currency, exclude_priced_on_plan_id and
+// exclude_priced_on_contract_id.
 func (s *RateCards) ListRateCards(ctx context.Context, req *catalogv1.ListRateCardsRequest) (*catalogv1.ListRateCardsResponse, error) {
 	p, err := principal(ctx)
 	if err != nil {
@@ -142,8 +146,9 @@ func (s *RateCards) ListRateCards(ctx context.Context, req *catalogv1.ListRateCa
 		return nil, Error(ctx, err)
 	}
 	out := make([]*catalogv1.RateCard, len(page.Items))
+	from := Time(req.GetNextPendingRateFrom())
 	for i, c := range page.Items {
-		if out[i], err = s.cardProto(ctx, c); err != nil {
+		if out[i], err = s.cardProtoAt(ctx, c, from); err != nil {
 			return nil, Error(ctx, err)
 		}
 	}
@@ -467,7 +472,13 @@ func (s *RateCards) rateProto(ctx context.Context, org core.OrganizationID, c *c
 }
 
 func (s *RateCards) cardProto(ctx context.Context, c *catalog.RateCard) (*catalogv1.RateCard, error) {
-	d, err := s.svc.Details(ctx, c)
+	return s.cardProtoAt(ctx, c, time.Time{})
+}
+
+// cardProtoAt converts c, its next pending rate resolved from
+// pendingFrom (now when zero).
+func (s *RateCards) cardProtoAt(ctx context.Context, c *catalog.RateCard, pendingFrom time.Time) (*catalogv1.RateCard, error) {
+	d, err := s.svc.Details(ctx, c, pendingFrom)
 	if err != nil {
 		return nil, err
 	}
@@ -491,7 +502,8 @@ func rateCardList(s string) (products.RateCardList, error) {
 	if err != nil {
 		return q, err
 	}
-	eq, err := Equalities(e, "product_id", "product_filter_id", "product_category_id", "without_product_category")
+	eq, err := Equalities(e, "product_id", "product_filter_id", "product_category_id", "without_product_category",
+		"currency", "exclude_priced_on_plan_id", "exclude_priced_on_contract_id")
 	if err != nil {
 		return q, err
 	}
@@ -513,6 +525,27 @@ func rateCardList(s string) (products.RateCardList, error) {
 		return q, err
 	}
 	q.WithoutCategory = without != nil && *without
+	if q.Currency, err = FilterSingle("currency", eq["currency"]); err != nil {
+		return q, err
+	}
+	plan, err := FilterSingle("exclude_priced_on_plan_id", eq["exclude_priced_on_plan_id"])
+	if err != nil {
+		return q, err
+	}
+	if plan != "" {
+		if q.ExcludePricedOnPlan, err = core.ParseID[core.PlanID](plan); err != nil {
+			return q, filterError(fmt.Sprintf("field %q takes a plan ID", "exclude_priced_on_plan_id"))
+		}
+	}
+	contract, err := FilterSingle("exclude_priced_on_contract_id", eq["exclude_priced_on_contract_id"])
+	if err != nil {
+		return q, err
+	}
+	if contract != "" {
+		if q.ExcludePricedOnContract, err = core.ParseID[core.SubscriptionID](contract); err != nil {
+			return q, filterError(fmt.Sprintf("field %q takes a contract ID", "exclude_priced_on_contract_id"))
+		}
+	}
 	return q, nil
 }
 
@@ -663,9 +696,12 @@ func rateCardProto(c *catalog.RateCard, d products.RateCardDetails) *catalogv1.R
 	for i, id := range c.TaxIDs {
 		taxIDs[i] = id.String()
 	}
-	var active *catalogv1.Rate
+	var active, pending *catalogv1.Rate
 	if d.ActiveRate != nil {
 		active = rateProtoOf(d.ActiveRate, c.Currency, catalog.RateStatusAt(d.ActiveRate, d.Rates, d.Now))
+	}
+	if d.NextPendingRate != nil {
+		pending = rateProtoOf(d.NextPendingRate, c.Currency, catalog.RateStatusAt(d.NextPendingRate, d.Rates, d.Now))
 	}
 	b := catalogv1.RateCard_builder{
 		Id:               new(c.ID.String()),
@@ -684,6 +720,7 @@ func rateCardProto(c *catalog.RateCard, d products.RateCardDetails) *catalogv1.R
 		TaxIds:           taxIDs,
 		RatesCount:       new(int32(d.RatesCount)), //nolint:gosec // bounded by the card's rates
 		ActiveRate:       active,
+		NextPendingRate:  pending,
 	}
 	if c.RegroupPaidFees != "" {
 		b.RegroupPaidFees = new(chargeRegroups.Proto(c.RegroupPaidFees))

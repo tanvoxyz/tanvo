@@ -12328,7 +12328,10 @@ paths:
           in: query
           description: |-
             An AIP-160 filter over `product_id`, `product_filter_id`,
-             `product_category_id` and `without_product_category` (a boolean).
+             `product_category_id`, `without_product_category` (a boolean),
+             `currency`, and `exclude_priced_on_plan_id` and
+             `exclude_priced_on_contract_id`: a plan or contract ID whose priced
+             slices (product and product filter) drop their cards from the list.
           schema:
             type: string
             title: filter
@@ -12340,6 +12343,15 @@ paths:
             type: string
             title: search
             maxLength: 255
+        - name: next_pending_rate_from
+          in: query
+          description: The instant next_pending_rate is resolved from; now when unset.
+          schema:
+            type: string
+            examples:
+              - "2023-01-15T01:30:15.01Z"
+              - "2024-12-25T12:00:00Z"
+            format: date-time
       responses:
         "200":
           description: Success
@@ -12428,6 +12440,15 @@ paths:
           schema:
             type: string
             title: rate_card_id
+        - name: next_pending_rate_from
+          in: query
+          description: The instant next_pending_rate is resolved from; now when unset.
+          schema:
+            type: string
+            examples:
+              - "2023-01-15T01:30:15.01Z"
+              - "2024-12-25T12:00:00Z"
+            format: date-time
       responses:
         "200":
           description: Success
@@ -22125,6 +22146,11 @@ components:
           description: |
             The rate card's ID or `code:<code>`.
             string.ref = true
+        next_pending_rate_from:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: next_pending_rate_from
+          description: The instant next_pending_rate is resolved from; now when unset.
       title: GetRateCardRequest
       required:
         - rate_card_id
@@ -22821,12 +22847,20 @@ components:
           maxLength: 2048
           description: |-
             An AIP-160 filter over `product_id`, `product_filter_id`,
-             `product_category_id` and `without_product_category` (a boolean).
+             `product_category_id`, `without_product_category` (a boolean),
+             `currency`, and `exclude_priced_on_plan_id` and
+             `exclude_priced_on_contract_id`: a plan or contract ID whose priced
+             slices (product and product filter) drop their cards from the list.
         search:
           type: string
           title: search
           maxLength: 255
           description: A search over the name and code.
+        next_pending_rate_from:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: next_pending_rate_from
+          description: The instant next_pending_rate is resolved from; now when unset.
       title: ListRateCardsRequest
       additionalProperties: false
       description: ListRateCardsRequest is the request of RateCardService.ListRateCards.
@@ -23894,6 +23928,14 @@ components:
             - $ref: '#/components/schemas/tanvo.catalog.v1.Rate'
           title: active_rate
           description: The rate in effect; unset before the first rate takes effect.
+          readOnly: true
+        next_pending_rate:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.catalog.v1.Rate'
+          title: next_pending_rate
+          description: |-
+            The soonest rate taking effect after the request's
+             next_pending_rate_from, now by default; unset without one.
           readOnly: true
       title: RateCard
       required:

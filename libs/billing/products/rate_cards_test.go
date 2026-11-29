@@ -3,6 +3,7 @@ package products_test
 import (
 	"context"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -14,6 +15,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/organization"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/money"
+	"github.com/tanvoxyz/tanvo/libs/period"
 )
 
 var eur = money.MustCurrency("EUR")
@@ -371,4 +373,144 @@ func TestRates(t *testing.T) {
 		_, _, err = f.s.Rate(t.Context(), f.h.OrgID(), refs.ByID(c.ID), refs.ByID(pending.ID))
 		wantNotFound(t, err, "rate_card_rate")
 	})
+}
+
+func TestListRateCards(t *testing.T) {
+	t.Parallel()
+	// cards returns a fixture with a USD card of the product (one), a EUR
+	// card of another product (two) and a USD card of an EU filter of the
+	// product (filtered).
+	cards := func(t *testing.T) (f *fixture, one, two, filtered *catalog.RateCard) {
+		t.Helper()
+		f = newFixture(t)
+		other, err := f.s.CreateProduct(t.Context(), f.h.OrgID(), products.ProductInput{
+			Code: "other", Name: "Other", ProductType: catalog.ProductTypeMetered, Metric: refs.ByID(f.metric.ID),
+		})
+		if err != nil {
+			t.Fatalf("CreateProduct() error = %v", err)
+		}
+		one = f.card(t, "growth_usd")
+		two = f.card(t, "standard_eur", func(in *products.RateCardInput) {
+			in.Product, in.Currency = refs.ByID(other.ID), eur
+		})
+		filtered = f.card(t, "filtered", func(in *products.RateCardInput) { in.Filter = refs.ByID(f.filter(t, "eu", "eu").ID) })
+		return f, one, two, filtered
+	}
+	list := func(t *testing.T, f *fixture, q products.RateCardList) ([]core.RateCardID, error) {
+		t.Helper()
+		page, err := f.s.ListRateCards(t.Context(), f.h.OrgID(), q, core.PageRequest{})
+		ids := make([]core.RateCardID, 0, len(page.Items))
+		for _, c := range page.Items {
+			ids = append(ids, c.ID)
+		}
+		slices.SortFunc(ids, func(a, b core.RateCardID) int { return strings.Compare(a.String(), b.String()) })
+		return ids, err
+	}
+	sorted := func(cs ...*catalog.RateCard) []core.RateCardID {
+		ids := make([]core.RateCardID, 0, len(cs))
+		for _, c := range cs {
+			ids = append(ids, c.ID)
+		}
+		slices.SortFunc(ids, func(a, b core.RateCardID) int { return strings.Compare(a.String(), b.String()) })
+		return ids
+	}
+	// source: spec/queries/rate_cards_query_spec.rb:117
+	t.Run("filters on the currency", func(t *testing.T) {
+		t.Parallel()
+		f, one, _, filtered := cards(t)
+		got, err := list(t, f, products.RateCardList{Currency: "USD"})
+		if want := sorted(one, filtered); err != nil || !slices.Equal(got, want) {
+			t.Errorf("ListRateCards(USD) got = %v, %v, want = %v", got, err, want)
+		}
+	})
+	// source: spec/queries/rate_cards_query_spec.rb:145
+	// source: spec/queries/rate_cards_query_spec.rb:158
+	// source: spec/queries/rate_cards_query_spec.rb:166
+	// source: spec/queries/rate_cards_query_spec.rb:174
+	t.Run("drops the cards of the slices a plan prices", func(t *testing.T) {
+		t.Parallel()
+		f, one, two, filtered := cards(t)
+		priced := f.card(t, "priced")
+		plan := f.attach(t, priced)
+		got, err := list(t, f, products.RateCardList{ExcludePricedOnPlan: plan.ID})
+		if want := sorted(two, filtered); err != nil || !slices.Equal(got, want) {
+			t.Errorf("ListRateCards(plan) got = %v, %v, want = %v", got, err, want)
+		}
+		filterPlan := f.attach(t, f.card(t, "priced_eu", func(in *products.RateCardInput) { in.Filter = refs.ByID(filtered.ProductFilterID) }))
+		got, err = list(t, f, products.RateCardList{ExcludePricedOnPlan: filterPlan.ID})
+		if want := sorted(one, two, priced); err != nil || !slices.Equal(got, want) {
+			t.Errorf("ListRateCards(filter plan) got = %v, %v, want = %v", got, err, want)
+		}
+		empty := f.h.Plan(period.Monthly, 0)
+		got, err = list(t, f, products.RateCardList{ExcludePricedOnPlan: empty.ID})
+		if err != nil || len(got) != 5 {
+			t.Errorf("ListRateCards(another plan) got = %v, %v, want every card", got, err)
+		}
+		if _, err := f.s.DeletePlanRateCard(t.Context(), f.h.OrgID(), refs.ByID(plan.ID), refs.ByCode(priced.Code)); err != nil {
+			t.Fatalf("DeletePlanRateCard() error = %v", err)
+		}
+		got, err = list(t, f, products.RateCardList{ExcludePricedOnPlan: plan.ID})
+		if err != nil || len(got) != 5 {
+			t.Errorf("ListRateCards(deleted applied card) got = %v, %v, want every card", got, err)
+		}
+	})
+	// source: spec/queries/rate_cards_query_spec.rb:193
+	t.Run("drops the cards of the slices a contract prices", func(t *testing.T) {
+		t.Parallel()
+		f, _, two, filtered := cards(t)
+		contract := f.h.Contract(f.h.Customer(), nil)
+		f.h.ContractRateCard(contract, f.card(t, "priced"))
+		got, err := list(t, f, products.RateCardList{ExcludePricedOnContract: contract.ID})
+		if want := sorted(two, filtered); err != nil || !slices.Equal(got, want) {
+			t.Errorf("ListRateCards(contract) got = %v, %v, want = %v", got, err, want)
+		}
+	})
+	// source: spec/queries/rate_cards_query_spec.rb:182
+	// source: spec/queries/rate_cards_query_spec.rb:200
+	t.Run("refuses a plan or contract of another organization", func(t *testing.T) {
+		t.Parallel()
+		f, _, _, _ := cards(t)
+		_, err := list(t, f, products.RateCardList{ExcludePricedOnPlan: core.NewID[core.PlanID](f.h.IDs)})
+		wantNotFound(t, err, "plan")
+		_, err = list(t, f, products.RateCardList{ExcludePricedOnContract: core.NewID[core.SubscriptionID](f.h.IDs)})
+		wantNotFound(t, err, "contract")
+	})
+}
+
+// source: app/graphql/sources/next_pending_rate.rb
+func TestNextPendingRate(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t)
+	c := f.card(t, "api-usd", func(in *products.RateCardInput) {
+		in.Rates = []products.RateInput{
+			standard(t, "first", now),
+			standard(t, "third", now.AddDate(0, 2, 0)),
+			standard(t, "second", now.AddDate(0, 1, 0)),
+		}
+	})
+	for _, tc := range []struct {
+		name string
+		from time.Time
+		want string
+	}{
+		{"from now", time.Time{}, "second"},
+		{"from before the first rate", now.AddDate(0, 0, -1), "first"},
+		{"from a later instant", now.AddDate(0, 1, 0), "third"},
+		{"after the last rate", now.AddDate(0, 3, 0), ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			d, err := f.s.Details(t.Context(), c, tc.from)
+			if err != nil {
+				t.Fatalf("Details() error = %v", err)
+			}
+			got := ""
+			if d.NextPendingRate != nil {
+				got = d.NextPendingRate.Code
+			}
+			if got != tc.want {
+				t.Errorf("NextPendingRate got = %q, want = %q", got, tc.want)
+			}
+		})
+	}
 }

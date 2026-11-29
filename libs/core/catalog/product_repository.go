@@ -140,6 +140,15 @@ type RateCardQuery struct {
 	// WithoutProductCategory keeps cards of uncategorized products;
 	// combined with ProductCategoryIDs, either matches.
 	WithoutProductCategory bool
+	// Currency, when not empty, keeps cards of this currency code.
+	Currency string
+	// ExcludePricedOnPlanID, when not zero, drops the cards whose slice
+	// (product and product filter, a missing filter matching a missing
+	// one) the plan prices with a kept card.
+	ExcludePricedOnPlanID core.PlanID
+	// ExcludePricedOnContractID, when not zero, drops the cards whose
+	// slice the contract prices with a kept card.
+	ExcludePricedOnContractID core.SubscriptionID
 }
 
 // RateCardRepository stores rate cards with their taxes. Every method is

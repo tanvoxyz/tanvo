@@ -311,7 +311,7 @@ func (tx *storeTx) bind() port.Repos {
 		ProductCategories: productCategoryRepo{st.productCatalog},
 		Products:          productRepo{st.productCatalog},
 		ProductFilters:    productFilterRepo{st.productCatalog, st},
-		RateCards:         rateCardRepo{st.productCatalog},
+		RateCards:         rateCardRepo{st.productCatalog, st},
 		Rates:             rateRepo{st.productCatalog},
 		PlanRateCards:     planRateCardRepo{st.productCatalog},
 

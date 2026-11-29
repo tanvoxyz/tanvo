@@ -239,7 +239,9 @@ FROM rate_cards c WHERE c.organization_id = @organization_id AND c.code = @code 
 -- name: ListRateCards :many
 -- Newest first, then by id; the cursor is (@after_at, @after). The
 -- category restriction keeps cards of the products of @category_ids, and
--- of uncategorized products when @without_category.
+-- of uncategorized products when @without_category; the priced_on
+-- restrictions drop the cards whose (product, product filter) slice the
+-- plan or contract prices with a kept card.
 SELECT c.*,
   ARRAY(SELECT t.tax_id FROM rate_card_taxes t
         WHERE t.organization_id = c.organization_id AND t.rate_card_id = c.id ORDER BY t.position)::uuid[] AS tax_ids
@@ -253,6 +255,17 @@ WHERE c.organization_id = @organization_id AND c.deleted_at IS NULL
     WHERE p.organization_id = c.organization_id AND p.id = c.product_id
       AND (p.product_category_id = ANY(@category_ids::uuid[])
            OR (@without_category::boolean AND p.product_category_id IS NULL))
+  ))
+  AND (sqlc.narg(currency)::text IS NULL OR c.currency = sqlc.narg(currency))
+  AND (sqlc.narg(priced_on_plan_id)::uuid IS NULL OR NOT EXISTS (
+    SELECT 1 FROM plan_rate_cards a JOIN rate_cards pc ON pc.organization_id = a.organization_id AND pc.id = a.rate_card_id
+    WHERE a.organization_id = c.organization_id AND a.plan_id = sqlc.narg(priced_on_plan_id) AND a.deleted_at IS NULL
+      AND pc.product_id = c.product_id AND pc.product_filter_id IS NOT DISTINCT FROM c.product_filter_id
+  ))
+  AND (sqlc.narg(priced_on_contract_id)::uuid IS NULL OR NOT EXISTS (
+    SELECT 1 FROM subscription_rate_cards a JOIN rate_cards pc ON pc.organization_id = a.organization_id AND pc.id = a.rate_card_id
+    WHERE a.organization_id = c.organization_id AND a.subscription_id = sqlc.narg(priced_on_contract_id) AND a.deleted_at IS NULL
+      AND pc.product_id = c.product_id AND pc.product_filter_id IS NOT DISTINCT FROM c.product_filter_id
   ))
   AND (sqlc.narg(after)::uuid IS NULL
        OR c.created_at < sqlc.narg(after_at)::timestamptz

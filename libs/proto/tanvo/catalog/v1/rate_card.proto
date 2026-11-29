@@ -392,6 +392,9 @@ message RateCard {
   int32 rates_count = 18 [(google.api.field_behavior) = OUTPUT_ONLY];
   // The rate in effect; unset before the first rate takes effect.
   Rate active_rate = 19 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The soonest rate taking effect after the request's
+  // next_pending_rate_from, now by default; unset without one.
+  Rate next_pending_rate = 20 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // RateOverride replaces a rate's prices during a phase.
@@ -494,6 +497,8 @@ message GetRateCardRequest {
     (buf.validate.field).required = true,
     (buf.validate.field).string.(tanvo.common.v1.ref) = true
   ];
+  // The instant next_pending_rate is resolved from; now when unset.
+  google.protobuf.Timestamp next_pending_rate_from = 2;
 }
 
 // GetRateCardResponse is the response of RateCardService.GetRateCard.
@@ -512,10 +517,15 @@ message ListRateCardsRequest {
   // The next_page_token of the previous page.
   string page_token = 2 [(buf.validate.field).string.max_len = 1024];
   // An AIP-160 filter over `product_id`, `product_filter_id`,
-  // `product_category_id` and `without_product_category` (a boolean).
+  // `product_category_id`, `without_product_category` (a boolean),
+  // `currency`, and `exclude_priced_on_plan_id` and
+  // `exclude_priced_on_contract_id`: a plan or contract ID whose priced
+  // slices (product and product filter) drop their cards from the list.
   string filter = 3 [(buf.validate.field).string.max_len = 2048];
   // A search over the name and code.
   string search = 4 [(buf.validate.field).string.max_len = 255];
+  // The instant next_pending_rate is resolved from; now when unset.
+  google.protobuf.Timestamp next_pending_rate_from = 5;
 }
 
 // ListRateCardsResponse is the response of RateCardService.ListRateCards.

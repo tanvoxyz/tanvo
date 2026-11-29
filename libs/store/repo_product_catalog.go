@@ -679,7 +679,9 @@ func (r rateCardRepo) List(ctx context.Context, org core.OrganizationID, f catal
 	rows, err := q.ListRateCards(ctx, db.ListRateCardsParams{
 		OrganizationID: org.UUID(), Search: searchArg(f.Search), ProductIds: nonNil(uuids(f.ProductIDs)),
 		ProductFilterIds: nonNil(uuids(f.ProductFilterIDs)), CategoryIds: nonNil(uuids(f.ProductCategoryIDs)),
-		WithoutCategory: f.WithoutProductCategory, After: after, AfterAt: afterAt, Lim: lim,
+		WithoutCategory: f.WithoutProductCategory, Currency: optString(f.Currency),
+		PricedOnPlanID: optUUID(f.ExcludePricedOnPlanID), PricedOnContractID: optUUID(f.ExcludePricedOnContractID),
+		After: after, AfterAt: afterAt, Lim: lim,
 	})
 	if err != nil {
 		return core.Page[*catalog.RateCard]{}, fmt.Errorf("list rate cards: %w", mapErr(err))
