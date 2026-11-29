@@ -173,7 +173,7 @@ func New(t testing.TB, opts ...Option) *Server {
 	s := &Server{Store: st, Admin: pgtest.Pool(t, db.AdminDSN), Clock: h.Clock, Fixtures: h, Org: h.Org, Billing: engine}
 	o := app.APIOptions{
 		Tx: st, Billing: engine, MaxBytes: 8 << 20, Log: slog.New(slog.DiscardHandler), Clock: h.Clock,
-		AppURL: "https://app.tanvo.test", SecretKey: SecretKey,
+		AppURL: "https://app.tanvo.test", APIURL: APIURL, SecretKey: SecretKey,
 		// Cheap hashing: the tests do not measure password costs.
 		PasswordParams: auth.Argon2Params{Memory: 64, Time: 1, Threads: 1, SaltLength: 16, KeyLength: 32},
 	}

@@ -179,7 +179,7 @@ ee/* ──▶ proto / ee/*  (never any other in-repo module)
 * Writes accept an `Idempotency-Key` header ([§4.5](#45-idempotency)).
 
 ### 4.3 Non-RPC HTTP
-Provider webhooks (`POST /webhooks/{provider}/{connection_id}`), document downloads (`GET /documents/{id}`), health (`/healthz`, `/readyz`) and metrics (`/metrics`) are plain `net/http` handlers.
+Provider webhooks (`POST /webhooks/{provider}/{connection_id}`), the x402 invoice payment links (`GET|POST /x402/invoice_payments/{token}`, public, speaking the x402 v2 headers), document downloads (`GET /documents/{id}`), health (`/healthz`, `/readyz`) and metrics (`/metrics`) are plain `net/http` handlers.
 
 ### 4.4 Authentication and Authorization
 * **Principals**: an API key (organization-scoped, hashed with SHA-256, shown once, with optional expiry, rotation with overlap, last-used tracking) or a user session (organization membership).
@@ -496,7 +496,7 @@ Settings are `TANVO_*` environment variables over an optional TOML file (`--conf
 | `TANVO_STREAMING_KINESIS_ENDPOINT` | | Kinesis endpoint overriding the regional one (tests, LocalStack, VPC endpoints) |
 | `TANVO_STREAMING_STS_ENDPOINT` | | STS endpoint overriding the regional one |
 | `TANVO_WEBHOOKS_TIMEOUT` | `30s` | Bound on one delivery attempt |
-| `TANVO_API_URL` | | Public API URL; payment providers deliver their webhooks to `TANVO_API_URL/webhooks/{provider}/{connection_id}`, registered at the provider when a connection is created; unset registers none. Invoices link their x402 payment at `TANVO_API_URL/x402/invoice_payments/<token>`; unset renders no link |
+| `TANVO_API_URL` | | Public API URL; payment providers deliver their webhooks to `TANVO_API_URL/webhooks/{provider}/{connection_id}`, registered at the provider when a connection is created; unset registers none. Invoices link their x402 payment at `TANVO_API_URL/x402/invoice_payments/<token>`, where agents pay it; unset renders no link and serves no payment link |
 | `TANVO_GOCARDLESS_CLIENT_ID` | | Client ID of the GoCardless partner application merchants connect to by OAuth; unset, GoCardless cannot be connected |
 | `TANVO_GOCARDLESS_CLIENT_SECRET` | | Its client secret |
 | `TANVO_GOCARDLESS_SANDBOX` | `false` | Connect merchants through the GoCardless sandbox |

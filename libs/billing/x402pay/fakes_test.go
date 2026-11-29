@@ -131,6 +131,7 @@ type facilitator struct {
 	calls     []string
 	creds     []x402.Credentials
 	payments  []x402.Object
+	reqs      []x402.Object
 	onSettle  func()
 }
 
@@ -144,23 +145,40 @@ func (f *facilitator) For(kind x402.FacilitatorKind, creds x402.Credentials) (x4
 	return f, nil
 }
 
-func (f *facilitator) record(call string, payment x402.Object) {
+func (f *facilitator) record(call string, payment x402.Object, reqs ...x402.Object) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.calls = append(f.calls, call)
 	f.payments = append(f.payments, payment)
+	var r x402.Object
+	if len(reqs) > 0 {
+		r = reqs[0]
+	}
+	f.reqs = append(f.reqs, r)
 }
 
-func (f *facilitator) Verify(_ context.Context, payment, _ x402.Object) (x402.VerifyResult, error) {
-	f.record("verify", payment)
+// sent returns the payment and requirements of the calls named call.
+func (f *facilitator) sent(call string) (payments, reqs []x402.Object) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for i, c := range f.calls {
+		if c == call {
+			payments, reqs = append(payments, f.payments[i]), append(reqs, f.reqs[i])
+		}
+	}
+	return payments, reqs
+}
+
+func (f *facilitator) Verify(_ context.Context, payment, reqs x402.Object) (x402.VerifyResult, error) {
+	f.record("verify", payment, reqs)
 	if f.verify == nil {
 		return x402.VerifyResult{Valid: true, Payer: evmPayer, Response: x402.Object{"isValid": true, "payer": evmPayer}}, nil
 	}
 	return f.verify()
 }
 
-func (f *facilitator) Settle(_ context.Context, payment, _ x402.Object) (x402.SettleResult, error) {
-	f.record("settle", payment)
+func (f *facilitator) Settle(_ context.Context, payment, reqs x402.Object) (x402.SettleResult, error) {
+	f.record("settle", payment, reqs)
 	if f.onSettle != nil {
 		f.onSettle()
 	}
@@ -250,7 +268,7 @@ func (f *facilitator) quiet(fn func()) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.supported, f.accounts = supported, accounts
-	f.calls, f.payments, f.creds, f.lookups = nil, nil, nil, nil
+	f.calls, f.payments, f.reqs, f.creds, f.lookups = nil, nil, nil, nil, nil
 }
 
 // env is a harness with an x402 service over a scripted facilitator.

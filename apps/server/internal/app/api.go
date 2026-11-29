@@ -187,6 +187,10 @@ type APIOptions struct {
 	// and the billing engine; nil serves the payment RPCs with a service
 	// without providers.
 	Payments *payments.Service
+	// APIURL is the public URL of the API (TANVO_API_URL), the base of the
+	// x402 invoice payment links; blank leaves
+	// [rpc.X402InvoicePaymentPatterns] unmounted.
+	APIURL string
 	// InboundWebhooks stores the payment provider webhooks; nil leaves
 	// [rpc.InboundWebhookPattern] unmounted.
 	InboundWebhooks *webhooks.Inbound
@@ -509,6 +513,14 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 	}
 	// REST update masks accept the proto field names, as the JSON does.
 	mux.Handle(restPrefix, rpc.RESTRequests(rpc.RESTFieldMasks(rest)))
+	if o.APIURL != "" {
+		payLinks := &rpc.X402InvoicePayments{
+			Tx: o.Tx, X402: x402Svc, PaymentURLs: strings.TrimSuffix(o.APIURL, "/") + rpc.X402InvoicePaymentPath, Log: o.Log,
+		}
+		for _, p := range rpc.X402InvoicePaymentPatterns {
+			mux.Handle(p, payLinks)
+		}
+	}
 	if o.InboundWebhooks != nil {
 		mux.Handle(rpc.InboundWebhookPattern, &rpc.InboundWebhooks{Tx: o.Tx, Receiver: o.InboundWebhooks, Acks: paymentSvc, Log: o.Log})
 	}

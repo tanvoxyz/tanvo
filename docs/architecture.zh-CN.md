@@ -179,7 +179,7 @@ ee/* ──▶ proto / ee/*  (never any other in-repo module)
 * 写操作接受 `Idempotency-Key` 请求头（[§4.5](#45-幂等)）。
 
 ### 4.3 非 RPC 的 HTTP
-提供者 webhook（`POST /webhooks/{provider}/{connection_id}`）、文档下载（`GET /documents/{id}`）、健康检查（`/healthz`、`/readyz`）与指标（`/metrics`）是普通的 `net/http` handler。
+提供者 webhook（`POST /webhooks/{provider}/{connection_id}`）、x402 发票支付链接（`GET|POST /x402/invoice_payments/{token}`，公开，使用 x402 v2 头部）、文档下载（`GET /documents/{id}`）、健康检查（`/healthz`、`/readyz`）与指标（`/metrics`）是普通的 `net/http` handler。
 
 ### 4.4 认证与授权
 * **主体**：API key（限定于组织，以 SHA-256 哈希存储，只显示一次，可选过期时间，轮换时新旧并存一段时间，记录最近使用时间）或用户会话（组织成员身份）。
@@ -496,7 +496,7 @@ POST /v1/events, /v1/events:batch
 | `TANVO_STREAMING_KINESIS_ENDPOINT` | | 覆盖区域端点的 Kinesis 端点（测试、LocalStack、VPC 端点） |
 | `TANVO_STREAMING_STS_ENDPOINT` | | 覆盖区域端点的 STS 端点 |
 | `TANVO_WEBHOOKS_TIMEOUT` | `30s` | 单次投递尝试的时限 |
-| `TANVO_API_URL` | | API 的公网 URL；支付服务商把 webhook 发到 `TANVO_API_URL/webhooks/{provider}/{connection_id}`，创建连接时向服务商注册；未设置则不注册。发票的 x402 支付链接为 `TANVO_API_URL/x402/invoice_payments/<令牌>`；未设置则不呈现链接 |
+| `TANVO_API_URL` | | API 的公网 URL；支付服务商把 webhook 发到 `TANVO_API_URL/webhooks/{provider}/{connection_id}`，创建连接时向服务商注册；未设置则不注册。发票的 x402 支付链接为 `TANVO_API_URL/x402/invoice_payments/<令牌>`，代理在此支付；未设置则不呈现链接，也不提供支付链接 |
 | `TANVO_GOCARDLESS_CLIENT_ID` | | 商户通过 OAuth 连接的 GoCardless 合作伙伴应用的客户端 ID；未设置时无法连接 GoCardless |
 | `TANVO_GOCARDLESS_CLIENT_SECRET` | | 该应用的客户端密钥 |
 | `TANVO_GOCARDLESS_SANDBOX` | `false` | 通过 GoCardless 沙箱连接商户 |
