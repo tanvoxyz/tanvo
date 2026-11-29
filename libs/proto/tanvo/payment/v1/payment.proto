@@ -279,6 +279,22 @@ message Payment {
   google.protobuf.Timestamp created_at = 18;
   // When the payment last changed.
   google.protobuf.Timestamp updated_at = 19;
+  // The x402 settlement of an x402 payment: the on-chain transfer it
+  // records.
+  PaymentX402Settlement x402_settlement = 20;
+}
+
+// PaymentX402Settlement is the on-chain transfer an x402 payment
+// records.
+message PaymentX402Settlement {
+  // The settlement's ID.
+  string id = 1;
+  // The CAIP-2 network of the transfer.
+  string network = 2;
+  // The transfer's transaction hash.
+  string transaction_hash = 3;
+  // The address that paid.
+  string payer_address = 4;
 }
 
 // Refund is money returned for a payment.

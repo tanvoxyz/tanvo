@@ -34,7 +34,7 @@ func PaymentCII(in *Payment) ([]byte, error) {
 		ciiTradeDelivery(n, created)
 		ciiTradeSettlement(n, cur, func(n *node) {
 			switch p.Kind {
-			case payment.KindManual:
+			case payment.KindManual, payment.KindX402:
 				ciiPaymentMeans(n, d.settlement, paymentStandard, amount)
 			case payment.KindProvider:
 				ciiPaymentMeans(n, d.settlement, paymentCreditCard, amount)
@@ -120,21 +120,28 @@ func (d paymentDoc) note() string {
 		" received via " + d.mode() + " for invoice " + d.invoiceNumbers()
 }
 
-// mode is "Manual" or the payment provider.
+// mode is "Manual", "x402" or the payment provider
+// (e_invoices/payments/common.rb:27-35).
 func (d paymentDoc) mode() string {
-	if d.in.Payment.Kind == payment.KindManual {
+	switch d.in.Payment.Kind {
+	case payment.KindManual:
 		return "Manual"
+	case payment.KindX402:
+		return "x402"
 	}
 	return d.in.ProviderType
 }
 
-// method is the payment method: "manual", "provider" when the provider gave
-// no detail, or the provider's method type.
+// method is the payment method: "manual", "x402", "provider" when the
+// provider gave no detail, or the provider's method type
+// (e_invoices/payments/cii/builder.rb:46-52).
 func (d paymentDoc) method() string {
 	p := d.in.Payment
 	switch {
 	case p.Kind == payment.KindManual:
 		return "manual"
+	case p.Kind == payment.KindX402:
+		return "x402"
 	case p.ProviderPaymentMethod.IsZero():
 		return "provider"
 	default:

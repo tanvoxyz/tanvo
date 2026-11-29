@@ -105,6 +105,9 @@ CREATE UNIQUE INDEX x402_settlements_pending_invoice_key ON x402_settlements (or
 CREATE UNIQUE INDEX x402_settlements_payment_key ON x402_settlements (organization_id, payment_id) WHERE payment_id IS NOT NULL;
 CREATE INDEX x402_settlements_connection_idx ON x402_settlements (organization_id, x402_connection_id);
 CREATE INDEX x402_settlements_customer_idx ON x402_settlements (organization_id, customer_id) WHERE customer_id IS NOT NULL;
+-- One settlement per granted wallet transaction.
+CREATE UNIQUE INDEX x402_settlements_wallet_transaction_key ON x402_settlements (organization_id, wallet_transaction_id)
+  WHERE wallet_transaction_id IS NOT NULL;
 CREATE INDEX x402_settlements_invoice_idx ON x402_settlements (organization_id, invoice_id) WHERE invoice_id IS NOT NULL;
 CREATE INDEX x402_settlements_pending_reconcile_after_idx ON x402_settlements (organization_id, reconcile_after) WHERE status = 'pending';
 

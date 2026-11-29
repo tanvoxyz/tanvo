@@ -8,6 +8,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
 	"github.com/tanvoxyz/tanvo/libs/core/payment"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/core/x402"
 )
 
 // Detail is a payment with what the API shows beside it.
@@ -18,6 +19,9 @@ type Detail struct {
 	InvoiceIDs []core.InvoiceID
 	// ReceiptID is the payment's receipt; zero without one.
 	ReceiptID core.PaymentReceiptID
+	// X402Settlement is the settlement an x402 payment records; nil for
+	// other payments.
+	X402Settlement *x402.Settlement
 }
 
 // CustomerRef names a customer by ID or by external ID; the zero value
@@ -174,6 +178,16 @@ func detail(ctx context.Context, r port.Repos, p *payment.Payment) (*Detail, err
 		d.ReceiptID = rc.ID
 	case !errors.Is(err, core.ErrNotFound):
 		return nil, wrap(err, "load receipt of payment %s", p.ID)
+	}
+	if p.Kind == payment.KindX402 {
+		// source: app/serializers/v1/payment_serializer.rb:34,54-65
+		st, err := r.X402Settlements.GetByPayment(ctx, p.OrganizationID, p.ID)
+		switch {
+		case err == nil:
+			d.X402Settlement = st
+		case !errors.Is(err, core.ErrNotFound):
+			return nil, wrap(err, "load x402 settlement of payment %s", p.ID)
+		}
 	}
 	return d, nil
 }

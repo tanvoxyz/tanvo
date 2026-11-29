@@ -211,13 +211,13 @@ func (f InvoiceFacts) DueAmount() int64 {
 	return max(f.TotalAmount-f.TotalPaidAmount-f.FinalizedOffsetAmount, 0)
 }
 
-// ValidateManual checks a new manual payment of an invoice (domain §15.1):
-// the invoice was not paid by a succeeded payment request
+// ValidateManual checks a new manual or x402 payment of an invoice
+// (domain §15.1): the invoice was not paid by a succeeded payment request
 // ([core.RuleError] payment_request_is_already_succeeded), a credit invoice
 // is paid in full, and the amount does not exceed the amount due. Provider
 // payments and payment request payables are not checked.
 func (p *Payment) ValidateManual(f InvoiceFacts) error {
-	if p.Kind != KindManual || p.Payable.Type != PayableTypeInvoice {
+	if p.Kind == KindProvider || p.Payable.Type != PayableTypeInvoice {
 		return nil
 	}
 	if f.SucceededPaymentRequest {

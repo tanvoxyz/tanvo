@@ -62,6 +62,20 @@ func TestPaymentCII(t *testing.T) {
 			},
 		},
 		{
+			name: "x402 payment mode", source: src + "77", doc: paymentCII(newPaymentInput(payment.KindX402, payment.MethodDetails{})),
+			checks: []check{
+				val(doc+"/ram:IncludedNote/ram:Content",
+					"Receipt for payment of BRL 10.00 received via x402 for invoice INV-24680-OIC-E"),
+			},
+		},
+		{
+			name: "x402 payment means", source: src + "225", doc: paymentCII(newPaymentInput(payment.KindX402, payment.MethodDetails{})),
+			checks: []check{
+				val("//ram:SpecifiedTradeSettlementPaymentMeans/ram:TypeCode", "1"),
+				none("//ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeSettlementFinancialCard"),
+			},
+		},
+		{
 			name: "manual payment means", source: src + "190", doc: paymentCII(manual),
 			checks: []check{
 				val("//ram:SpecifiedTradeSettlementPaymentMeans/ram:TypeCode", "1"),
@@ -149,6 +163,12 @@ func TestPaymentUBL(t *testing.T) {
 				val("//cbc:Note", "Receipt for payment of BRL 10.00 received via Manual for invoice INV-24680-OIC-E"),
 				has("//cac:SenderParty"),
 				has("//cac:ReceiverParty"),
+			},
+		},
+		{
+			name: "x402 payment mode", source: src + "65", doc: paymentUBL(newPaymentInput(payment.KindX402, payment.MethodDetails{})),
+			checks: []check{
+				val("//cbc:Note", "Receipt for payment of BRL 10.00 received via x402 for invoice INV-24680-OIC-E"),
 			},
 		},
 		{

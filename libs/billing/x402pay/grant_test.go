@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/tanvoxyz/tanvo/libs/billing/customers"
+	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
 	"github.com/tanvoxyz/tanvo/libs/billing/lifecycle"
 	"github.com/tanvoxyz/tanvo/libs/billing/plans"
 	"github.com/tanvoxyz/tanvo/libs/billing/subscriptions"
@@ -194,8 +195,8 @@ func TestGrantFirstPurchase(t *testing.T) {
 	if !slices.Contains(g.h.Webhooks(), "wallet_transaction.created") {
 		t.Errorf("webhooks: got = %v, want = wallet_transaction.created", g.h.Webhooks())
 	}
-	if slices.Contains(g.h.JobKinds(), "create_invoice_payment") {
-		t.Errorf("jobs: got = %v, want = no provider payment of an x402 purchase", g.h.JobKinds())
+	if jobs := g.h.JobKinds(); !slices.Contains(jobs, kernel.JobCreateX402Payment) || slices.Contains(jobs, kernel.JobCreateInvoicePayment) {
+		t.Errorf("jobs: got = %v, want = the x402 payment of the credit invoice, no provider payment", jobs)
 	}
 }
 

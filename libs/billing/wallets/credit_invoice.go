@@ -113,7 +113,8 @@ func (s *Service) billPaidCredit(ctx context.Context, r port.Repos, w *wallet.Wa
 	// settlement, never through a payment provider (lago
 	// paid_credit_service.rb:103-107).
 	if t.Source == wallet.TransactionSourceX402 {
-		return nil
+		return kernel.Enqueue(ctx, r, org, kernel.JobCreateX402Payment,
+			kernel.X402PaymentArgs{InvoiceID: inv.ID, WalletTransactionID: t.ID}, inv.ID.String(), time.Time{})
 	}
 	return kernel.Enqueue(ctx, r, org, kernel.JobCreateInvoicePayment, kernel.InvoiceArgs{InvoiceID: inv.ID}, inv.ID.String(), time.Time{})
 }

@@ -168,6 +168,10 @@ func (r x402SettlementRepo) check(s *x402.Settlement) error {
 		return x.OrganizationID == s.OrganizationID && x.Status == x402.SettlementStatusPending && x.InvoiceID == s.InvoiceID
 	}):
 		return &x402.ConflictError{Rule: x402.RulePendingInvoice}
+	case !s.WalletTransactionID.IsZero() && other(func(x *x402.Settlement) bool {
+		return x.OrganizationID == s.OrganizationID && x.WalletTransactionID == s.WalletTransactionID
+	}):
+		return &x402.ConflictError{Rule: x402.RuleWalletTransaction}
 	case !s.PaymentID.IsZero() && other(func(x *x402.Settlement) bool {
 		return x.OrganizationID == s.OrganizationID && x.PaymentID == s.PaymentID
 	}):
@@ -217,6 +221,26 @@ func (r x402SettlementRepo) Get(_ context.Context, org core.OrganizationID, id c
 // serialized.
 func (r x402SettlementRepo) Lock(ctx context.Context, org core.OrganizationID, id core.X402SettlementID) (*x402.Settlement, error) {
 	return r.Get(ctx, org, id)
+}
+
+func (r x402SettlementRepo) GetByWalletTransaction(_ context.Context, org core.OrganizationID, customer core.CustomerID, wt core.WalletTransactionID) (*x402.Settlement, error) {
+	rows := r.d.settlements.find(func(s *x402.Settlement) bool {
+		return s.OrganizationID == org && s.CustomerID == customer && s.WalletTransactionID == wt
+	})
+	if len(rows) == 0 {
+		return nil, notFound("x402_settlement", wt)
+	}
+	return rows[0], nil
+}
+
+func (r x402SettlementRepo) GetByPayment(_ context.Context, org core.OrganizationID, payment core.PaymentID) (*x402.Settlement, error) {
+	rows := r.d.settlements.find(func(s *x402.Settlement) bool {
+		return s.OrganizationID == org && !payment.IsZero() && s.PaymentID == payment
+	})
+	if len(rows) == 0 {
+		return nil, notFound("x402_settlement", payment)
+	}
+	return rows[0], nil
 }
 
 func (r x402SettlementRepo) PendingCreditPurchaseExists(_ context.Context, org core.OrganizationID, payer string) (bool, error) {

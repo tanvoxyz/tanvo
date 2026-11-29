@@ -34130,6 +34130,13 @@ components:
             - $ref: '#/components/schemas/google.protobuf.Timestamp'
           title: updated_at
           description: When the payment last changed.
+        x402_settlement:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.payment.v1.PaymentX402Settlement'
+          title: x402_settlement
+          description: |-
+            The x402 settlement of an x402 payment: the on-chain transfer it
+             records.
       title: Payment
       additionalProperties: false
       description: Payment is money received for an invoice or a payment request.
@@ -34304,6 +34311,30 @@ components:
       title: PaymentRequest
       additionalProperties: false
       description: PaymentRequest asks a customer to pay overdue invoices at once.
+    tanvo.payment.v1.PaymentX402Settlement:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          description: The settlement's ID.
+        network:
+          type: string
+          title: network
+          description: The CAIP-2 network of the transfer.
+        transaction_hash:
+          type: string
+          title: transaction_hash
+          description: The transfer's transaction hash.
+        payer_address:
+          type: string
+          title: payer_address
+          description: The address that paid.
+      title: PaymentX402Settlement
+      additionalProperties: false
+      description: |-
+        PaymentX402Settlement is the on-chain transfer an x402 payment
+         records.
     tanvo.payment.v1.Refund:
       type: object
       properties:

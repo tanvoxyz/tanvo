@@ -7,6 +7,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/billing/payments"
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/payment"
+	"github.com/tanvoxyz/tanvo/libs/core/x402"
 	"github.com/tanvoxyz/tanvo/libs/money"
 	commonv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/common/v1"
 	paymentv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/payment/v1"
@@ -271,5 +272,18 @@ func payProto(d *payments.Detail) *paymentv1.Payment {
 		PaidAt:               TimestampPtr(p.PaidAt),
 		CreatedAt:            Timestamp(p.CreatedAt),
 		UpdatedAt:            Timestamp(p.UpdatedAt),
+		X402Settlement:       payX402Settlement(d.X402Settlement),
+	}.Build()
+}
+
+// payX402Settlement renders the settlement an x402 payment records
+// (lago V1::PaymentSerializer#x402_settlement); nil renders none.
+func payX402Settlement(s *x402.Settlement) *paymentv1.PaymentX402Settlement {
+	if s == nil {
+		return nil
+	}
+	return paymentv1.PaymentX402Settlement_builder{
+		Id: new(s.ID.String()), Network: new(string(s.Network)), TransactionHash: s.TransactionHash,
+		PayerAddress: new(s.PayerAddress),
 	}.Build()
 }

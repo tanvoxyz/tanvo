@@ -410,6 +410,7 @@ type Payment struct {
 	xxx_hidden_PaidAt               *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=paid_at,json=paidAt"`
 	xxx_hidden_CreatedAt            *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=created_at,json=createdAt"`
 	xxx_hidden_UpdatedAt            *timestamppb.Timestamp `protobuf:"bytes,19,opt,name=updated_at,json=updatedAt"`
+	xxx_hidden_X402Settlement       *PaymentX402Settlement `protobuf:"bytes,20,opt,name=x402_settlement,json=x402Settlement"`
 	XXX_raceDetectHookData          protoimpl.RaceDetectHookData
 	XXX_presence                    [1]uint32
 	unknownFields                   protoimpl.UnknownFields
@@ -610,24 +611,31 @@ func (x *Payment) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Payment) GetX402Settlement() *PaymentX402Settlement {
+	if x != nil {
+		return x.xxx_hidden_X402Settlement
+	}
+	return nil
+}
+
 func (x *Payment) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 19)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 20)
 }
 
 func (x *Payment) SetPayableType(v PayableType) {
 	x.xxx_hidden_PayableType = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 19)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 20)
 }
 
 func (x *Payment) SetInvoiceId(v string) {
 	x.xxx_hidden_InvoiceId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 19)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 20)
 }
 
 func (x *Payment) SetPaymentRequestId(v string) {
 	x.xxx_hidden_PaymentRequestId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 19)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 20)
 }
 
 func (x *Payment) SetInvoiceIds(v []string) {
@@ -636,22 +644,22 @@ func (x *Payment) SetInvoiceIds(v []string) {
 
 func (x *Payment) SetCustomerId(v string) {
 	x.xxx_hidden_CustomerId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 19)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 20)
 }
 
 func (x *Payment) SetKind(v PaymentKind) {
 	x.xxx_hidden_Kind = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 19)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 20)
 }
 
 func (x *Payment) SetStatus(v v1.PaymentStatus) {
 	x.xxx_hidden_Status = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 19)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 20)
 }
 
 func (x *Payment) SetProviderStatus(v string) {
 	x.xxx_hidden_ProviderStatus = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 19)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 20)
 }
 
 func (x *Payment) SetAmount(v *v1.Money) {
@@ -660,22 +668,22 @@ func (x *Payment) SetAmount(v *v1.Money) {
 
 func (x *Payment) SetReference(v string) {
 	x.xxx_hidden_Reference = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 19)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 20)
 }
 
 func (x *Payment) SetIntegrationId(v string) {
 	x.xxx_hidden_IntegrationId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 19)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 20)
 }
 
 func (x *Payment) SetProviderPaymentId(v string) {
 	x.xxx_hidden_ProviderPaymentId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 19)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 20)
 }
 
 func (x *Payment) SetPaymentMethodId(v string) {
 	x.xxx_hidden_PaymentMethodId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 19)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 20)
 }
 
 func (x *Payment) SetPaymentMethodDetails(v *PaymentMethodDetails) {
@@ -684,7 +692,7 @@ func (x *Payment) SetPaymentMethodDetails(v *PaymentMethodDetails) {
 
 func (x *Payment) SetPaymentReceiptId(v string) {
 	x.xxx_hidden_PaymentReceiptId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 19)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 20)
 }
 
 func (x *Payment) SetPaidAt(v *timestamppb.Timestamp) {
@@ -697,6 +705,10 @@ func (x *Payment) SetCreatedAt(v *timestamppb.Timestamp) {
 
 func (x *Payment) SetUpdatedAt(v *timestamppb.Timestamp) {
 	x.xxx_hidden_UpdatedAt = v
+}
+
+func (x *Payment) SetX402Settlement(v *PaymentX402Settlement) {
+	x.xxx_hidden_X402Settlement = v
 }
 
 func (x *Payment) HasId() bool {
@@ -825,6 +837,13 @@ func (x *Payment) HasUpdatedAt() bool {
 	return x.xxx_hidden_UpdatedAt != nil
 }
 
+func (x *Payment) HasX402Settlement() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_X402Settlement != nil
+}
+
 func (x *Payment) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -910,6 +929,10 @@ func (x *Payment) ClearUpdatedAt() {
 	x.xxx_hidden_UpdatedAt = nil
 }
 
+func (x *Payment) ClearX402Settlement() {
+	x.xxx_hidden_X402Settlement = nil
+}
+
 type Payment_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -951,6 +974,9 @@ type Payment_builder struct {
 	CreatedAt *timestamppb.Timestamp
 	// When the payment last changed.
 	UpdatedAt *timestamppb.Timestamp
+	// The x402 settlement of an x402 payment: the on-chain transfer it
+	// records.
+	X402Settlement *PaymentX402Settlement
 }
 
 func (b0 Payment_builder) Build() *Payment {
@@ -958,63 +984,247 @@ func (b0 Payment_builder) Build() *Payment {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 19)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 20)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.PayableType != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 19)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 20)
 		x.xxx_hidden_PayableType = *b.PayableType
 	}
 	if b.InvoiceId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 19)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 20)
 		x.xxx_hidden_InvoiceId = b.InvoiceId
 	}
 	if b.PaymentRequestId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 19)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 20)
 		x.xxx_hidden_PaymentRequestId = b.PaymentRequestId
 	}
 	x.xxx_hidden_InvoiceIds = b.InvoiceIds
 	if b.CustomerId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 19)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 20)
 		x.xxx_hidden_CustomerId = b.CustomerId
 	}
 	if b.Kind != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 19)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 20)
 		x.xxx_hidden_Kind = *b.Kind
 	}
 	if b.Status != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 19)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 20)
 		x.xxx_hidden_Status = *b.Status
 	}
 	if b.ProviderStatus != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 19)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 20)
 		x.xxx_hidden_ProviderStatus = b.ProviderStatus
 	}
 	x.xxx_hidden_Amount = b.Amount
 	if b.Reference != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 19)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 20)
 		x.xxx_hidden_Reference = b.Reference
 	}
 	if b.IntegrationId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 19)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 20)
 		x.xxx_hidden_IntegrationId = b.IntegrationId
 	}
 	if b.ProviderPaymentId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 19)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 20)
 		x.xxx_hidden_ProviderPaymentId = b.ProviderPaymentId
 	}
 	if b.PaymentMethodId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 19)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 20)
 		x.xxx_hidden_PaymentMethodId = b.PaymentMethodId
 	}
 	x.xxx_hidden_PaymentMethodDetails = b.PaymentMethodDetails
 	if b.PaymentReceiptId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 19)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 20)
 		x.xxx_hidden_PaymentReceiptId = b.PaymentReceiptId
 	}
 	x.xxx_hidden_PaidAt = b.PaidAt
 	x.xxx_hidden_CreatedAt = b.CreatedAt
 	x.xxx_hidden_UpdatedAt = b.UpdatedAt
+	x.xxx_hidden_X402Settlement = b.X402Settlement
+	return m0
+}
+
+// PaymentX402Settlement is the on-chain transfer an x402 payment
+// records.
+type PaymentX402Settlement struct {
+	state                      protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Id              *string                `protobuf:"bytes,1,opt,name=id"`
+	xxx_hidden_Network         *string                `protobuf:"bytes,2,opt,name=network"`
+	xxx_hidden_TransactionHash *string                `protobuf:"bytes,3,opt,name=transaction_hash,json=transactionHash"`
+	xxx_hidden_PayerAddress    *string                `protobuf:"bytes,4,opt,name=payer_address,json=payerAddress"`
+	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
+	XXX_presence               [1]uint32
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *PaymentX402Settlement) Reset() {
+	*x = PaymentX402Settlement{}
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PaymentX402Settlement) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PaymentX402Settlement) ProtoMessage() {}
+
+func (x *PaymentX402Settlement) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *PaymentX402Settlement) GetId() string {
+	if x != nil {
+		if x.xxx_hidden_Id != nil {
+			return *x.xxx_hidden_Id
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PaymentX402Settlement) GetNetwork() string {
+	if x != nil {
+		if x.xxx_hidden_Network != nil {
+			return *x.xxx_hidden_Network
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PaymentX402Settlement) GetTransactionHash() string {
+	if x != nil {
+		if x.xxx_hidden_TransactionHash != nil {
+			return *x.xxx_hidden_TransactionHash
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PaymentX402Settlement) GetPayerAddress() string {
+	if x != nil {
+		if x.xxx_hidden_PayerAddress != nil {
+			return *x.xxx_hidden_PayerAddress
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PaymentX402Settlement) SetId(v string) {
+	x.xxx_hidden_Id = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+}
+
+func (x *PaymentX402Settlement) SetNetwork(v string) {
+	x.xxx_hidden_Network = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+}
+
+func (x *PaymentX402Settlement) SetTransactionHash(v string) {
+	x.xxx_hidden_TransactionHash = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *PaymentX402Settlement) SetPayerAddress(v string) {
+	x.xxx_hidden_PayerAddress = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *PaymentX402Settlement) HasId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *PaymentX402Settlement) HasNetwork() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *PaymentX402Settlement) HasTransactionHash() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *PaymentX402Settlement) HasPayerAddress() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *PaymentX402Settlement) ClearId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Id = nil
+}
+
+func (x *PaymentX402Settlement) ClearNetwork() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Network = nil
+}
+
+func (x *PaymentX402Settlement) ClearTransactionHash() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_TransactionHash = nil
+}
+
+func (x *PaymentX402Settlement) ClearPayerAddress() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_PayerAddress = nil
+}
+
+type PaymentX402Settlement_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The settlement's ID.
+	Id *string
+	// The CAIP-2 network of the transfer.
+	Network *string
+	// The transfer's transaction hash.
+	TransactionHash *string
+	// The address that paid.
+	PayerAddress *string
+}
+
+func (b0 PaymentX402Settlement_builder) Build() *PaymentX402Settlement {
+	m0 := &PaymentX402Settlement{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Id != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		x.xxx_hidden_Id = b.Id
+	}
+	if b.Network != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		x.xxx_hidden_Network = b.Network
+	}
+	if b.TransactionHash != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		x.xxx_hidden_TransactionHash = b.TransactionHash
+	}
+	if b.PayerAddress != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_PayerAddress = b.PayerAddress
+	}
 	return m0
 }
 
@@ -1039,7 +1249,7 @@ type Refund struct {
 
 func (x *Refund) Reset() {
 	*x = Refund{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[2]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1051,7 +1261,7 @@ func (x *Refund) String() string {
 func (*Refund) ProtoMessage() {}
 
 func (x *Refund) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[2]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1404,7 +1614,7 @@ type PaymentMethod struct {
 
 func (x *PaymentMethod) Reset() {
 	*x = PaymentMethod{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[3]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1416,7 +1626,7 @@ func (x *PaymentMethod) String() string {
 func (*PaymentMethod) ProtoMessage() {}
 
 func (x *PaymentMethod) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[3]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1674,7 +1884,7 @@ type PaymentRequest struct {
 
 func (x *PaymentRequest) Reset() {
 	*x = PaymentRequest{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[4]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1686,7 +1896,7 @@ func (x *PaymentRequest) String() string {
 func (*PaymentRequest) ProtoMessage() {}
 
 func (x *PaymentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[4]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2075,7 +2285,7 @@ type PaymentReceipt struct {
 
 func (x *PaymentReceipt) Reset() {
 	*x = PaymentReceipt{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[5]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2087,7 +2297,7 @@ func (x *PaymentReceipt) String() string {
 func (*PaymentReceipt) ProtoMessage() {}
 
 func (x *PaymentReceipt) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[5]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2334,7 +2544,7 @@ type CreatePaymentRequest struct {
 
 func (x *CreatePaymentRequest) Reset() {
 	*x = CreatePaymentRequest{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[6]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2346,7 +2556,7 @@ func (x *CreatePaymentRequest) String() string {
 func (*CreatePaymentRequest) ProtoMessage() {}
 
 func (x *CreatePaymentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[6]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2503,7 +2713,7 @@ type CreatePaymentResponse struct {
 
 func (x *CreatePaymentResponse) Reset() {
 	*x = CreatePaymentResponse{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[7]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2515,7 +2725,7 @@ func (x *CreatePaymentResponse) String() string {
 func (*CreatePaymentResponse) ProtoMessage() {}
 
 func (x *CreatePaymentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[7]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2575,7 +2785,7 @@ type GetPaymentRequest struct {
 
 func (x *GetPaymentRequest) Reset() {
 	*x = GetPaymentRequest{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[8]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2587,7 +2797,7 @@ func (x *GetPaymentRequest) String() string {
 func (*GetPaymentRequest) ProtoMessage() {}
 
 func (x *GetPaymentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[8]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2653,7 +2863,7 @@ type GetPaymentResponse struct {
 
 func (x *GetPaymentResponse) Reset() {
 	*x = GetPaymentResponse{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[9]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2665,7 +2875,7 @@ func (x *GetPaymentResponse) String() string {
 func (*GetPaymentResponse) ProtoMessage() {}
 
 func (x *GetPaymentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[9]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2729,7 +2939,7 @@ type ListPaymentsRequest struct {
 
 func (x *ListPaymentsRequest) Reset() {
 	*x = ListPaymentsRequest{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[10]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2741,7 +2951,7 @@ func (x *ListPaymentsRequest) String() string {
 func (*ListPaymentsRequest) ProtoMessage() {}
 
 func (x *ListPaymentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[10]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2947,7 +3157,7 @@ type ListPaymentsResponse struct {
 
 func (x *ListPaymentsResponse) Reset() {
 	*x = ListPaymentsResponse{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[11]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2959,7 +3169,7 @@ func (x *ListPaymentsResponse) String() string {
 func (*ListPaymentsResponse) ProtoMessage() {}
 
 func (x *ListPaymentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[11]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3045,7 +3255,7 @@ type ListRefundsRequest struct {
 
 func (x *ListRefundsRequest) Reset() {
 	*x = ListRefundsRequest{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[12]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3057,7 +3267,7 @@ func (x *ListRefundsRequest) String() string {
 func (*ListRefundsRequest) ProtoMessage() {}
 
 func (x *ListRefundsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[12]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3190,7 +3400,7 @@ type ListRefundsResponse struct {
 
 func (x *ListRefundsResponse) Reset() {
 	*x = ListRefundsResponse{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[13]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3202,7 +3412,7 @@ func (x *ListRefundsResponse) String() string {
 func (*ListRefundsResponse) ProtoMessage() {}
 
 func (x *ListRefundsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[13]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3288,7 +3498,7 @@ type ListPaymentMethodsRequest struct {
 
 func (x *ListPaymentMethodsRequest) Reset() {
 	*x = ListPaymentMethodsRequest{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[14]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3300,7 +3510,7 @@ func (x *ListPaymentMethodsRequest) String() string {
 func (*ListPaymentMethodsRequest) ProtoMessage() {}
 
 func (x *ListPaymentMethodsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[14]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3432,7 +3642,7 @@ type ListPaymentMethodsResponse struct {
 
 func (x *ListPaymentMethodsResponse) Reset() {
 	*x = ListPaymentMethodsResponse{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[15]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3444,7 +3654,7 @@ func (x *ListPaymentMethodsResponse) String() string {
 func (*ListPaymentMethodsResponse) ProtoMessage() {}
 
 func (x *ListPaymentMethodsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[15]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3529,7 +3739,7 @@ type SetDefaultPaymentMethodRequest struct {
 
 func (x *SetDefaultPaymentMethodRequest) Reset() {
 	*x = SetDefaultPaymentMethodRequest{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[16]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3541,7 +3751,7 @@ func (x *SetDefaultPaymentMethodRequest) String() string {
 func (*SetDefaultPaymentMethodRequest) ProtoMessage() {}
 
 func (x *SetDefaultPaymentMethodRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[16]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3640,7 +3850,7 @@ type SetDefaultPaymentMethodResponse struct {
 
 func (x *SetDefaultPaymentMethodResponse) Reset() {
 	*x = SetDefaultPaymentMethodResponse{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[17]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3652,7 +3862,7 @@ func (x *SetDefaultPaymentMethodResponse) String() string {
 func (*SetDefaultPaymentMethodResponse) ProtoMessage() {}
 
 func (x *SetDefaultPaymentMethodResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[17]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3713,7 +3923,7 @@ type DeletePaymentMethodRequest struct {
 
 func (x *DeletePaymentMethodRequest) Reset() {
 	*x = DeletePaymentMethodRequest{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[18]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3725,7 +3935,7 @@ func (x *DeletePaymentMethodRequest) String() string {
 func (*DeletePaymentMethodRequest) ProtoMessage() {}
 
 func (x *DeletePaymentMethodRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[18]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3823,7 +4033,7 @@ type DeletePaymentMethodResponse struct {
 
 func (x *DeletePaymentMethodResponse) Reset() {
 	*x = DeletePaymentMethodResponse{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[19]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3835,7 +4045,7 @@ func (x *DeletePaymentMethodResponse) String() string {
 func (*DeletePaymentMethodResponse) ProtoMessage() {}
 
 func (x *DeletePaymentMethodResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[19]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3874,7 +4084,7 @@ type CreatePaymentRequestRequest struct {
 
 func (x *CreatePaymentRequestRequest) Reset() {
 	*x = CreatePaymentRequestRequest{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[20]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3886,7 +4096,7 @@ func (x *CreatePaymentRequestRequest) String() string {
 func (*CreatePaymentRequestRequest) ProtoMessage() {}
 
 func (x *CreatePaymentRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[20]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4064,7 +4274,7 @@ type CreatePaymentRequestResponse struct {
 
 func (x *CreatePaymentRequestResponse) Reset() {
 	*x = CreatePaymentRequestResponse{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[21]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4076,7 +4286,7 @@ func (x *CreatePaymentRequestResponse) String() string {
 func (*CreatePaymentRequestResponse) ProtoMessage() {}
 
 func (x *CreatePaymentRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[21]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4136,7 +4346,7 @@ type GetPaymentRequestRequest struct {
 
 func (x *GetPaymentRequestRequest) Reset() {
 	*x = GetPaymentRequestRequest{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[22]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4148,7 +4358,7 @@ func (x *GetPaymentRequestRequest) String() string {
 func (*GetPaymentRequestRequest) ProtoMessage() {}
 
 func (x *GetPaymentRequestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[22]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4214,7 +4424,7 @@ type GetPaymentRequestResponse struct {
 
 func (x *GetPaymentRequestResponse) Reset() {
 	*x = GetPaymentRequestResponse{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[23]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4226,7 +4436,7 @@ func (x *GetPaymentRequestResponse) String() string {
 func (*GetPaymentRequestResponse) ProtoMessage() {}
 
 func (x *GetPaymentRequestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[23]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4289,7 +4499,7 @@ type ListPaymentRequestsRequest struct {
 
 func (x *ListPaymentRequestsRequest) Reset() {
 	*x = ListPaymentRequestsRequest{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[24]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4301,7 +4511,7 @@ func (x *ListPaymentRequestsRequest) String() string {
 func (*ListPaymentRequestsRequest) ProtoMessage() {}
 
 func (x *ListPaymentRequestsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[24]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4472,7 +4682,7 @@ type ListPaymentRequestsResponse struct {
 
 func (x *ListPaymentRequestsResponse) Reset() {
 	*x = ListPaymentRequestsResponse{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[25]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4484,7 +4694,7 @@ func (x *ListPaymentRequestsResponse) String() string {
 func (*ListPaymentRequestsResponse) ProtoMessage() {}
 
 func (x *ListPaymentRequestsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[25]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4568,7 +4778,7 @@ type GetPaymentReceiptRequest struct {
 
 func (x *GetPaymentReceiptRequest) Reset() {
 	*x = GetPaymentReceiptRequest{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[26]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4580,7 +4790,7 @@ func (x *GetPaymentReceiptRequest) String() string {
 func (*GetPaymentReceiptRequest) ProtoMessage() {}
 
 func (x *GetPaymentReceiptRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[26]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4646,7 +4856,7 @@ type GetPaymentReceiptResponse struct {
 
 func (x *GetPaymentReceiptResponse) Reset() {
 	*x = GetPaymentReceiptResponse{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[27]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4658,7 +4868,7 @@ func (x *GetPaymentReceiptResponse) String() string {
 func (*GetPaymentReceiptResponse) ProtoMessage() {}
 
 func (x *GetPaymentReceiptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[27]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4720,7 +4930,7 @@ type ListPaymentReceiptsRequest struct {
 
 func (x *ListPaymentReceiptsRequest) Reset() {
 	*x = ListPaymentReceiptsRequest{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[28]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4732,7 +4942,7 @@ func (x *ListPaymentReceiptsRequest) String() string {
 func (*ListPaymentReceiptsRequest) ProtoMessage() {}
 
 func (x *ListPaymentReceiptsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[28]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4865,7 +5075,7 @@ type ListPaymentReceiptsResponse struct {
 
 func (x *ListPaymentReceiptsResponse) Reset() {
 	*x = ListPaymentReceiptsResponse{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[29]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4877,7 +5087,7 @@ func (x *ListPaymentReceiptsResponse) String() string {
 func (*ListPaymentReceiptsResponse) ProtoMessage() {}
 
 func (x *ListPaymentReceiptsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[29]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4961,7 +5171,7 @@ type DownloadPaymentReceiptRequest struct {
 
 func (x *DownloadPaymentReceiptRequest) Reset() {
 	*x = DownloadPaymentReceiptRequest{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[30]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4973,7 +5183,7 @@ func (x *DownloadPaymentReceiptRequest) String() string {
 func (*DownloadPaymentReceiptRequest) ProtoMessage() {}
 
 func (x *DownloadPaymentReceiptRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[30]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5040,7 +5250,7 @@ type DownloadPaymentReceiptResponse struct {
 
 func (x *DownloadPaymentReceiptResponse) Reset() {
 	*x = DownloadPaymentReceiptResponse{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[31]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5052,7 +5262,7 @@ func (x *DownloadPaymentReceiptResponse) String() string {
 func (*DownloadPaymentReceiptResponse) ProtoMessage() {}
 
 func (x *DownloadPaymentReceiptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[31]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5140,7 +5350,7 @@ type ResendPaymentReceiptRequest struct {
 
 func (x *ResendPaymentReceiptRequest) Reset() {
 	*x = ResendPaymentReceiptRequest{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[32]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5152,7 +5362,7 @@ func (x *ResendPaymentReceiptRequest) String() string {
 func (*ResendPaymentReceiptRequest) ProtoMessage() {}
 
 func (x *ResendPaymentReceiptRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[32]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5259,7 +5469,7 @@ type ResendPaymentReceiptResponse struct {
 
 func (x *ResendPaymentReceiptResponse) Reset() {
 	*x = ResendPaymentReceiptResponse{}
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[33]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5271,7 +5481,7 @@ func (x *ResendPaymentReceiptResponse) String() string {
 func (*ResendPaymentReceiptResponse) ProtoMessage() {}
 
 func (x *ResendPaymentReceiptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[33]
+	mi := &file_tanvo_payment_v1_payment_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5304,7 +5514,7 @@ const file_tanvo_payment_v1_payment_proto_rawDesc = "" +
 	"\x05brand\x18\x02 \x01(\tR\x05brand\x12\x14\n" +
 	"\x05last4\x18\x03 \x01(\tR\x05last4\x12\x1b\n" +
 	"\texp_month\x18\x04 \x01(\x05R\bexpMonth\x12\x19\n" +
-	"\bexp_year\x18\x05 \x01(\x05R\aexpYear\"\xcb\a\n" +
+	"\bexp_year\x18\x05 \x01(\x05R\aexpYear\"\x9d\b\n" +
 	"\aPayment\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x12@\n" +
 	"\fpayable_type\x18\x02 \x01(\x0e2\x1d.tanvo.payment.v1.PayableTypeR\vpayableType\x12\x1d\n" +
@@ -5330,8 +5540,14 @@ const file_tanvo_payment_v1_payment_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt:=\xeaA:\n" +
-	"\x11tanvo.xyz/Payment\x12\x12payments/{payment}*\bpayments2\apayment\"\xb5\x03\n" +
+	"updated_at\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12P\n" +
+	"\x0fx402_settlement\x18\x14 \x01(\v2'.tanvo.payment.v1.PaymentX402SettlementR\x0ex402Settlement:=\xeaA:\n" +
+	"\x11tanvo.xyz/Payment\x12\x12payments/{payment}*\bpayments2\apayment\"\x91\x01\n" +
+	"\x15PaymentX402Settlement\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
+	"\anetwork\x18\x02 \x01(\tR\anetwork\x12)\n" +
+	"\x10transaction_hash\x18\x03 \x01(\tR\x0ftransactionHash\x12#\n" +
+	"\rpayer_address\x18\x04 \x01(\tR\fpayerAddress\"\xb5\x03\n" +
 	"\x06Refund\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -5548,122 +5764,124 @@ const file_tanvo_payment_v1_payment_proto_rawDesc = "" +
 	"\x14com.tanvo.payment.v1B\fPaymentProtoP\x01ZFgithub.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/payment/v1;paymentv1\xa2\x02\x03TPX\xaa\x02\x10Tanvo.Payment.V1\xca\x02\x10Tanvo\\Payment\\V1\xe2\x02\x1cTanvo\\Payment\\V1\\GPBMetadata\xea\x02\x12Tanvo::Payment::V1b\beditionsp\xe8\a"
 
 var file_tanvo_payment_v1_payment_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_tanvo_payment_v1_payment_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
+var file_tanvo_payment_v1_payment_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
 var file_tanvo_payment_v1_payment_proto_goTypes = []any{
 	(PaymentKind)(0),                        // 0: tanvo.payment.v1.PaymentKind
 	(PayableType)(0),                        // 1: tanvo.payment.v1.PayableType
 	(RefundReason)(0),                       // 2: tanvo.payment.v1.RefundReason
 	(*PaymentMethodDetails)(nil),            // 3: tanvo.payment.v1.PaymentMethodDetails
 	(*Payment)(nil),                         // 4: tanvo.payment.v1.Payment
-	(*Refund)(nil),                          // 5: tanvo.payment.v1.Refund
-	(*PaymentMethod)(nil),                   // 6: tanvo.payment.v1.PaymentMethod
-	(*PaymentRequest)(nil),                  // 7: tanvo.payment.v1.PaymentRequest
-	(*PaymentReceipt)(nil),                  // 8: tanvo.payment.v1.PaymentReceipt
-	(*CreatePaymentRequest)(nil),            // 9: tanvo.payment.v1.CreatePaymentRequest
-	(*CreatePaymentResponse)(nil),           // 10: tanvo.payment.v1.CreatePaymentResponse
-	(*GetPaymentRequest)(nil),               // 11: tanvo.payment.v1.GetPaymentRequest
-	(*GetPaymentResponse)(nil),              // 12: tanvo.payment.v1.GetPaymentResponse
-	(*ListPaymentsRequest)(nil),             // 13: tanvo.payment.v1.ListPaymentsRequest
-	(*ListPaymentsResponse)(nil),            // 14: tanvo.payment.v1.ListPaymentsResponse
-	(*ListRefundsRequest)(nil),              // 15: tanvo.payment.v1.ListRefundsRequest
-	(*ListRefundsResponse)(nil),             // 16: tanvo.payment.v1.ListRefundsResponse
-	(*ListPaymentMethodsRequest)(nil),       // 17: tanvo.payment.v1.ListPaymentMethodsRequest
-	(*ListPaymentMethodsResponse)(nil),      // 18: tanvo.payment.v1.ListPaymentMethodsResponse
-	(*SetDefaultPaymentMethodRequest)(nil),  // 19: tanvo.payment.v1.SetDefaultPaymentMethodRequest
-	(*SetDefaultPaymentMethodResponse)(nil), // 20: tanvo.payment.v1.SetDefaultPaymentMethodResponse
-	(*DeletePaymentMethodRequest)(nil),      // 21: tanvo.payment.v1.DeletePaymentMethodRequest
-	(*DeletePaymentMethodResponse)(nil),     // 22: tanvo.payment.v1.DeletePaymentMethodResponse
-	(*CreatePaymentRequestRequest)(nil),     // 23: tanvo.payment.v1.CreatePaymentRequestRequest
-	(*CreatePaymentRequestResponse)(nil),    // 24: tanvo.payment.v1.CreatePaymentRequestResponse
-	(*GetPaymentRequestRequest)(nil),        // 25: tanvo.payment.v1.GetPaymentRequestRequest
-	(*GetPaymentRequestResponse)(nil),       // 26: tanvo.payment.v1.GetPaymentRequestResponse
-	(*ListPaymentRequestsRequest)(nil),      // 27: tanvo.payment.v1.ListPaymentRequestsRequest
-	(*ListPaymentRequestsResponse)(nil),     // 28: tanvo.payment.v1.ListPaymentRequestsResponse
-	(*GetPaymentReceiptRequest)(nil),        // 29: tanvo.payment.v1.GetPaymentReceiptRequest
-	(*GetPaymentReceiptResponse)(nil),       // 30: tanvo.payment.v1.GetPaymentReceiptResponse
-	(*ListPaymentReceiptsRequest)(nil),      // 31: tanvo.payment.v1.ListPaymentReceiptsRequest
-	(*ListPaymentReceiptsResponse)(nil),     // 32: tanvo.payment.v1.ListPaymentReceiptsResponse
-	(*DownloadPaymentReceiptRequest)(nil),   // 33: tanvo.payment.v1.DownloadPaymentReceiptRequest
-	(*DownloadPaymentReceiptResponse)(nil),  // 34: tanvo.payment.v1.DownloadPaymentReceiptResponse
-	(*ResendPaymentReceiptRequest)(nil),     // 35: tanvo.payment.v1.ResendPaymentReceiptRequest
-	(*ResendPaymentReceiptResponse)(nil),    // 36: tanvo.payment.v1.ResendPaymentReceiptResponse
-	(v1.PaymentStatus)(0),                   // 37: tanvo.common.v1.PaymentStatus
-	(*v1.Money)(nil),                        // 38: tanvo.common.v1.Money
-	(*timestamppb.Timestamp)(nil),           // 39: google.protobuf.Timestamp
-	(v1.RefundStatus)(0),                    // 40: tanvo.common.v1.RefundStatus
-	(v1.PaymentMethodType)(0),               // 41: tanvo.common.v1.PaymentMethodType
-	(*v1.Document)(nil),                     // 42: tanvo.common.v1.Document
+	(*PaymentX402Settlement)(nil),           // 5: tanvo.payment.v1.PaymentX402Settlement
+	(*Refund)(nil),                          // 6: tanvo.payment.v1.Refund
+	(*PaymentMethod)(nil),                   // 7: tanvo.payment.v1.PaymentMethod
+	(*PaymentRequest)(nil),                  // 8: tanvo.payment.v1.PaymentRequest
+	(*PaymentReceipt)(nil),                  // 9: tanvo.payment.v1.PaymentReceipt
+	(*CreatePaymentRequest)(nil),            // 10: tanvo.payment.v1.CreatePaymentRequest
+	(*CreatePaymentResponse)(nil),           // 11: tanvo.payment.v1.CreatePaymentResponse
+	(*GetPaymentRequest)(nil),               // 12: tanvo.payment.v1.GetPaymentRequest
+	(*GetPaymentResponse)(nil),              // 13: tanvo.payment.v1.GetPaymentResponse
+	(*ListPaymentsRequest)(nil),             // 14: tanvo.payment.v1.ListPaymentsRequest
+	(*ListPaymentsResponse)(nil),            // 15: tanvo.payment.v1.ListPaymentsResponse
+	(*ListRefundsRequest)(nil),              // 16: tanvo.payment.v1.ListRefundsRequest
+	(*ListRefundsResponse)(nil),             // 17: tanvo.payment.v1.ListRefundsResponse
+	(*ListPaymentMethodsRequest)(nil),       // 18: tanvo.payment.v1.ListPaymentMethodsRequest
+	(*ListPaymentMethodsResponse)(nil),      // 19: tanvo.payment.v1.ListPaymentMethodsResponse
+	(*SetDefaultPaymentMethodRequest)(nil),  // 20: tanvo.payment.v1.SetDefaultPaymentMethodRequest
+	(*SetDefaultPaymentMethodResponse)(nil), // 21: tanvo.payment.v1.SetDefaultPaymentMethodResponse
+	(*DeletePaymentMethodRequest)(nil),      // 22: tanvo.payment.v1.DeletePaymentMethodRequest
+	(*DeletePaymentMethodResponse)(nil),     // 23: tanvo.payment.v1.DeletePaymentMethodResponse
+	(*CreatePaymentRequestRequest)(nil),     // 24: tanvo.payment.v1.CreatePaymentRequestRequest
+	(*CreatePaymentRequestResponse)(nil),    // 25: tanvo.payment.v1.CreatePaymentRequestResponse
+	(*GetPaymentRequestRequest)(nil),        // 26: tanvo.payment.v1.GetPaymentRequestRequest
+	(*GetPaymentRequestResponse)(nil),       // 27: tanvo.payment.v1.GetPaymentRequestResponse
+	(*ListPaymentRequestsRequest)(nil),      // 28: tanvo.payment.v1.ListPaymentRequestsRequest
+	(*ListPaymentRequestsResponse)(nil),     // 29: tanvo.payment.v1.ListPaymentRequestsResponse
+	(*GetPaymentReceiptRequest)(nil),        // 30: tanvo.payment.v1.GetPaymentReceiptRequest
+	(*GetPaymentReceiptResponse)(nil),       // 31: tanvo.payment.v1.GetPaymentReceiptResponse
+	(*ListPaymentReceiptsRequest)(nil),      // 32: tanvo.payment.v1.ListPaymentReceiptsRequest
+	(*ListPaymentReceiptsResponse)(nil),     // 33: tanvo.payment.v1.ListPaymentReceiptsResponse
+	(*DownloadPaymentReceiptRequest)(nil),   // 34: tanvo.payment.v1.DownloadPaymentReceiptRequest
+	(*DownloadPaymentReceiptResponse)(nil),  // 35: tanvo.payment.v1.DownloadPaymentReceiptResponse
+	(*ResendPaymentReceiptRequest)(nil),     // 36: tanvo.payment.v1.ResendPaymentReceiptRequest
+	(*ResendPaymentReceiptResponse)(nil),    // 37: tanvo.payment.v1.ResendPaymentReceiptResponse
+	(v1.PaymentStatus)(0),                   // 38: tanvo.common.v1.PaymentStatus
+	(*v1.Money)(nil),                        // 39: tanvo.common.v1.Money
+	(*timestamppb.Timestamp)(nil),           // 40: google.protobuf.Timestamp
+	(v1.RefundStatus)(0),                    // 41: tanvo.common.v1.RefundStatus
+	(v1.PaymentMethodType)(0),               // 42: tanvo.common.v1.PaymentMethodType
+	(*v1.Document)(nil),                     // 43: tanvo.common.v1.Document
 }
 var file_tanvo_payment_v1_payment_proto_depIdxs = []int32{
 	1,  // 0: tanvo.payment.v1.Payment.payable_type:type_name -> tanvo.payment.v1.PayableType
 	0,  // 1: tanvo.payment.v1.Payment.kind:type_name -> tanvo.payment.v1.PaymentKind
-	37, // 2: tanvo.payment.v1.Payment.status:type_name -> tanvo.common.v1.PaymentStatus
-	38, // 3: tanvo.payment.v1.Payment.amount:type_name -> tanvo.common.v1.Money
+	38, // 2: tanvo.payment.v1.Payment.status:type_name -> tanvo.common.v1.PaymentStatus
+	39, // 3: tanvo.payment.v1.Payment.amount:type_name -> tanvo.common.v1.Money
 	3,  // 4: tanvo.payment.v1.Payment.payment_method_details:type_name -> tanvo.payment.v1.PaymentMethodDetails
-	39, // 5: tanvo.payment.v1.Payment.paid_at:type_name -> google.protobuf.Timestamp
-	39, // 6: tanvo.payment.v1.Payment.created_at:type_name -> google.protobuf.Timestamp
-	39, // 7: tanvo.payment.v1.Payment.updated_at:type_name -> google.protobuf.Timestamp
-	2,  // 8: tanvo.payment.v1.Refund.reason:type_name -> tanvo.payment.v1.RefundReason
-	38, // 9: tanvo.payment.v1.Refund.amount:type_name -> tanvo.common.v1.Money
-	40, // 10: tanvo.payment.v1.Refund.status:type_name -> tanvo.common.v1.RefundStatus
-	39, // 11: tanvo.payment.v1.Refund.created_at:type_name -> google.protobuf.Timestamp
-	3,  // 12: tanvo.payment.v1.PaymentMethod.details:type_name -> tanvo.payment.v1.PaymentMethodDetails
-	39, // 13: tanvo.payment.v1.PaymentMethod.created_at:type_name -> google.protobuf.Timestamp
-	38, // 14: tanvo.payment.v1.PaymentRequest.amount:type_name -> tanvo.common.v1.Money
-	37, // 15: tanvo.payment.v1.PaymentRequest.payment_status:type_name -> tanvo.common.v1.PaymentStatus
-	41, // 16: tanvo.payment.v1.PaymentRequest.payment_method_type:type_name -> tanvo.common.v1.PaymentMethodType
-	39, // 17: tanvo.payment.v1.PaymentRequest.created_at:type_name -> google.protobuf.Timestamp
-	39, // 18: tanvo.payment.v1.PaymentRequest.updated_at:type_name -> google.protobuf.Timestamp
-	4,  // 19: tanvo.payment.v1.PaymentReceipt.payment:type_name -> tanvo.payment.v1.Payment
-	39, // 20: tanvo.payment.v1.PaymentReceipt.created_at:type_name -> google.protobuf.Timestamp
-	39, // 21: tanvo.payment.v1.CreatePaymentRequest.paid_at:type_name -> google.protobuf.Timestamp
-	4,  // 22: tanvo.payment.v1.CreatePaymentResponse.payment:type_name -> tanvo.payment.v1.Payment
-	4,  // 23: tanvo.payment.v1.GetPaymentResponse.payment:type_name -> tanvo.payment.v1.Payment
-	4,  // 24: tanvo.payment.v1.ListPaymentsResponse.payments:type_name -> tanvo.payment.v1.Payment
-	5,  // 25: tanvo.payment.v1.ListRefundsResponse.refunds:type_name -> tanvo.payment.v1.Refund
-	6,  // 26: tanvo.payment.v1.ListPaymentMethodsResponse.payment_methods:type_name -> tanvo.payment.v1.PaymentMethod
-	6,  // 27: tanvo.payment.v1.SetDefaultPaymentMethodResponse.payment_method:type_name -> tanvo.payment.v1.PaymentMethod
-	41, // 28: tanvo.payment.v1.CreatePaymentRequestRequest.payment_method_type:type_name -> tanvo.common.v1.PaymentMethodType
-	7,  // 29: tanvo.payment.v1.CreatePaymentRequestResponse.payment_request:type_name -> tanvo.payment.v1.PaymentRequest
-	7,  // 30: tanvo.payment.v1.GetPaymentRequestResponse.payment_request:type_name -> tanvo.payment.v1.PaymentRequest
-	7,  // 31: tanvo.payment.v1.ListPaymentRequestsResponse.payment_requests:type_name -> tanvo.payment.v1.PaymentRequest
-	8,  // 32: tanvo.payment.v1.GetPaymentReceiptResponse.payment_receipt:type_name -> tanvo.payment.v1.PaymentReceipt
-	8,  // 33: tanvo.payment.v1.ListPaymentReceiptsResponse.payment_receipts:type_name -> tanvo.payment.v1.PaymentReceipt
-	42, // 34: tanvo.payment.v1.DownloadPaymentReceiptResponse.pdf:type_name -> tanvo.common.v1.Document
-	42, // 35: tanvo.payment.v1.DownloadPaymentReceiptResponse.xml:type_name -> tanvo.common.v1.Document
-	9,  // 36: tanvo.payment.v1.PaymentService.CreatePayment:input_type -> tanvo.payment.v1.CreatePaymentRequest
-	11, // 37: tanvo.payment.v1.PaymentService.GetPayment:input_type -> tanvo.payment.v1.GetPaymentRequest
-	13, // 38: tanvo.payment.v1.PaymentService.ListPayments:input_type -> tanvo.payment.v1.ListPaymentsRequest
-	15, // 39: tanvo.payment.v1.PaymentService.ListRefunds:input_type -> tanvo.payment.v1.ListRefundsRequest
-	17, // 40: tanvo.payment.v1.PaymentMethodService.ListPaymentMethods:input_type -> tanvo.payment.v1.ListPaymentMethodsRequest
-	19, // 41: tanvo.payment.v1.PaymentMethodService.SetDefaultPaymentMethod:input_type -> tanvo.payment.v1.SetDefaultPaymentMethodRequest
-	21, // 42: tanvo.payment.v1.PaymentMethodService.DeletePaymentMethod:input_type -> tanvo.payment.v1.DeletePaymentMethodRequest
-	23, // 43: tanvo.payment.v1.PaymentRequestService.CreatePaymentRequest:input_type -> tanvo.payment.v1.CreatePaymentRequestRequest
-	25, // 44: tanvo.payment.v1.PaymentRequestService.GetPaymentRequest:input_type -> tanvo.payment.v1.GetPaymentRequestRequest
-	27, // 45: tanvo.payment.v1.PaymentRequestService.ListPaymentRequests:input_type -> tanvo.payment.v1.ListPaymentRequestsRequest
-	29, // 46: tanvo.payment.v1.PaymentReceiptService.GetPaymentReceipt:input_type -> tanvo.payment.v1.GetPaymentReceiptRequest
-	31, // 47: tanvo.payment.v1.PaymentReceiptService.ListPaymentReceipts:input_type -> tanvo.payment.v1.ListPaymentReceiptsRequest
-	33, // 48: tanvo.payment.v1.PaymentReceiptService.DownloadPaymentReceipt:input_type -> tanvo.payment.v1.DownloadPaymentReceiptRequest
-	35, // 49: tanvo.payment.v1.PaymentReceiptService.ResendPaymentReceipt:input_type -> tanvo.payment.v1.ResendPaymentReceiptRequest
-	10, // 50: tanvo.payment.v1.PaymentService.CreatePayment:output_type -> tanvo.payment.v1.CreatePaymentResponse
-	12, // 51: tanvo.payment.v1.PaymentService.GetPayment:output_type -> tanvo.payment.v1.GetPaymentResponse
-	14, // 52: tanvo.payment.v1.PaymentService.ListPayments:output_type -> tanvo.payment.v1.ListPaymentsResponse
-	16, // 53: tanvo.payment.v1.PaymentService.ListRefunds:output_type -> tanvo.payment.v1.ListRefundsResponse
-	18, // 54: tanvo.payment.v1.PaymentMethodService.ListPaymentMethods:output_type -> tanvo.payment.v1.ListPaymentMethodsResponse
-	20, // 55: tanvo.payment.v1.PaymentMethodService.SetDefaultPaymentMethod:output_type -> tanvo.payment.v1.SetDefaultPaymentMethodResponse
-	22, // 56: tanvo.payment.v1.PaymentMethodService.DeletePaymentMethod:output_type -> tanvo.payment.v1.DeletePaymentMethodResponse
-	24, // 57: tanvo.payment.v1.PaymentRequestService.CreatePaymentRequest:output_type -> tanvo.payment.v1.CreatePaymentRequestResponse
-	26, // 58: tanvo.payment.v1.PaymentRequestService.GetPaymentRequest:output_type -> tanvo.payment.v1.GetPaymentRequestResponse
-	28, // 59: tanvo.payment.v1.PaymentRequestService.ListPaymentRequests:output_type -> tanvo.payment.v1.ListPaymentRequestsResponse
-	30, // 60: tanvo.payment.v1.PaymentReceiptService.GetPaymentReceipt:output_type -> tanvo.payment.v1.GetPaymentReceiptResponse
-	32, // 61: tanvo.payment.v1.PaymentReceiptService.ListPaymentReceipts:output_type -> tanvo.payment.v1.ListPaymentReceiptsResponse
-	34, // 62: tanvo.payment.v1.PaymentReceiptService.DownloadPaymentReceipt:output_type -> tanvo.payment.v1.DownloadPaymentReceiptResponse
-	36, // 63: tanvo.payment.v1.PaymentReceiptService.ResendPaymentReceipt:output_type -> tanvo.payment.v1.ResendPaymentReceiptResponse
-	50, // [50:64] is the sub-list for method output_type
-	36, // [36:50] is the sub-list for method input_type
-	36, // [36:36] is the sub-list for extension type_name
-	36, // [36:36] is the sub-list for extension extendee
-	0,  // [0:36] is the sub-list for field type_name
+	40, // 5: tanvo.payment.v1.Payment.paid_at:type_name -> google.protobuf.Timestamp
+	40, // 6: tanvo.payment.v1.Payment.created_at:type_name -> google.protobuf.Timestamp
+	40, // 7: tanvo.payment.v1.Payment.updated_at:type_name -> google.protobuf.Timestamp
+	5,  // 8: tanvo.payment.v1.Payment.x402_settlement:type_name -> tanvo.payment.v1.PaymentX402Settlement
+	2,  // 9: tanvo.payment.v1.Refund.reason:type_name -> tanvo.payment.v1.RefundReason
+	39, // 10: tanvo.payment.v1.Refund.amount:type_name -> tanvo.common.v1.Money
+	41, // 11: tanvo.payment.v1.Refund.status:type_name -> tanvo.common.v1.RefundStatus
+	40, // 12: tanvo.payment.v1.Refund.created_at:type_name -> google.protobuf.Timestamp
+	3,  // 13: tanvo.payment.v1.PaymentMethod.details:type_name -> tanvo.payment.v1.PaymentMethodDetails
+	40, // 14: tanvo.payment.v1.PaymentMethod.created_at:type_name -> google.protobuf.Timestamp
+	39, // 15: tanvo.payment.v1.PaymentRequest.amount:type_name -> tanvo.common.v1.Money
+	38, // 16: tanvo.payment.v1.PaymentRequest.payment_status:type_name -> tanvo.common.v1.PaymentStatus
+	42, // 17: tanvo.payment.v1.PaymentRequest.payment_method_type:type_name -> tanvo.common.v1.PaymentMethodType
+	40, // 18: tanvo.payment.v1.PaymentRequest.created_at:type_name -> google.protobuf.Timestamp
+	40, // 19: tanvo.payment.v1.PaymentRequest.updated_at:type_name -> google.protobuf.Timestamp
+	4,  // 20: tanvo.payment.v1.PaymentReceipt.payment:type_name -> tanvo.payment.v1.Payment
+	40, // 21: tanvo.payment.v1.PaymentReceipt.created_at:type_name -> google.protobuf.Timestamp
+	40, // 22: tanvo.payment.v1.CreatePaymentRequest.paid_at:type_name -> google.protobuf.Timestamp
+	4,  // 23: tanvo.payment.v1.CreatePaymentResponse.payment:type_name -> tanvo.payment.v1.Payment
+	4,  // 24: tanvo.payment.v1.GetPaymentResponse.payment:type_name -> tanvo.payment.v1.Payment
+	4,  // 25: tanvo.payment.v1.ListPaymentsResponse.payments:type_name -> tanvo.payment.v1.Payment
+	6,  // 26: tanvo.payment.v1.ListRefundsResponse.refunds:type_name -> tanvo.payment.v1.Refund
+	7,  // 27: tanvo.payment.v1.ListPaymentMethodsResponse.payment_methods:type_name -> tanvo.payment.v1.PaymentMethod
+	7,  // 28: tanvo.payment.v1.SetDefaultPaymentMethodResponse.payment_method:type_name -> tanvo.payment.v1.PaymentMethod
+	42, // 29: tanvo.payment.v1.CreatePaymentRequestRequest.payment_method_type:type_name -> tanvo.common.v1.PaymentMethodType
+	8,  // 30: tanvo.payment.v1.CreatePaymentRequestResponse.payment_request:type_name -> tanvo.payment.v1.PaymentRequest
+	8,  // 31: tanvo.payment.v1.GetPaymentRequestResponse.payment_request:type_name -> tanvo.payment.v1.PaymentRequest
+	8,  // 32: tanvo.payment.v1.ListPaymentRequestsResponse.payment_requests:type_name -> tanvo.payment.v1.PaymentRequest
+	9,  // 33: tanvo.payment.v1.GetPaymentReceiptResponse.payment_receipt:type_name -> tanvo.payment.v1.PaymentReceipt
+	9,  // 34: tanvo.payment.v1.ListPaymentReceiptsResponse.payment_receipts:type_name -> tanvo.payment.v1.PaymentReceipt
+	43, // 35: tanvo.payment.v1.DownloadPaymentReceiptResponse.pdf:type_name -> tanvo.common.v1.Document
+	43, // 36: tanvo.payment.v1.DownloadPaymentReceiptResponse.xml:type_name -> tanvo.common.v1.Document
+	10, // 37: tanvo.payment.v1.PaymentService.CreatePayment:input_type -> tanvo.payment.v1.CreatePaymentRequest
+	12, // 38: tanvo.payment.v1.PaymentService.GetPayment:input_type -> tanvo.payment.v1.GetPaymentRequest
+	14, // 39: tanvo.payment.v1.PaymentService.ListPayments:input_type -> tanvo.payment.v1.ListPaymentsRequest
+	16, // 40: tanvo.payment.v1.PaymentService.ListRefunds:input_type -> tanvo.payment.v1.ListRefundsRequest
+	18, // 41: tanvo.payment.v1.PaymentMethodService.ListPaymentMethods:input_type -> tanvo.payment.v1.ListPaymentMethodsRequest
+	20, // 42: tanvo.payment.v1.PaymentMethodService.SetDefaultPaymentMethod:input_type -> tanvo.payment.v1.SetDefaultPaymentMethodRequest
+	22, // 43: tanvo.payment.v1.PaymentMethodService.DeletePaymentMethod:input_type -> tanvo.payment.v1.DeletePaymentMethodRequest
+	24, // 44: tanvo.payment.v1.PaymentRequestService.CreatePaymentRequest:input_type -> tanvo.payment.v1.CreatePaymentRequestRequest
+	26, // 45: tanvo.payment.v1.PaymentRequestService.GetPaymentRequest:input_type -> tanvo.payment.v1.GetPaymentRequestRequest
+	28, // 46: tanvo.payment.v1.PaymentRequestService.ListPaymentRequests:input_type -> tanvo.payment.v1.ListPaymentRequestsRequest
+	30, // 47: tanvo.payment.v1.PaymentReceiptService.GetPaymentReceipt:input_type -> tanvo.payment.v1.GetPaymentReceiptRequest
+	32, // 48: tanvo.payment.v1.PaymentReceiptService.ListPaymentReceipts:input_type -> tanvo.payment.v1.ListPaymentReceiptsRequest
+	34, // 49: tanvo.payment.v1.PaymentReceiptService.DownloadPaymentReceipt:input_type -> tanvo.payment.v1.DownloadPaymentReceiptRequest
+	36, // 50: tanvo.payment.v1.PaymentReceiptService.ResendPaymentReceipt:input_type -> tanvo.payment.v1.ResendPaymentReceiptRequest
+	11, // 51: tanvo.payment.v1.PaymentService.CreatePayment:output_type -> tanvo.payment.v1.CreatePaymentResponse
+	13, // 52: tanvo.payment.v1.PaymentService.GetPayment:output_type -> tanvo.payment.v1.GetPaymentResponse
+	15, // 53: tanvo.payment.v1.PaymentService.ListPayments:output_type -> tanvo.payment.v1.ListPaymentsResponse
+	17, // 54: tanvo.payment.v1.PaymentService.ListRefunds:output_type -> tanvo.payment.v1.ListRefundsResponse
+	19, // 55: tanvo.payment.v1.PaymentMethodService.ListPaymentMethods:output_type -> tanvo.payment.v1.ListPaymentMethodsResponse
+	21, // 56: tanvo.payment.v1.PaymentMethodService.SetDefaultPaymentMethod:output_type -> tanvo.payment.v1.SetDefaultPaymentMethodResponse
+	23, // 57: tanvo.payment.v1.PaymentMethodService.DeletePaymentMethod:output_type -> tanvo.payment.v1.DeletePaymentMethodResponse
+	25, // 58: tanvo.payment.v1.PaymentRequestService.CreatePaymentRequest:output_type -> tanvo.payment.v1.CreatePaymentRequestResponse
+	27, // 59: tanvo.payment.v1.PaymentRequestService.GetPaymentRequest:output_type -> tanvo.payment.v1.GetPaymentRequestResponse
+	29, // 60: tanvo.payment.v1.PaymentRequestService.ListPaymentRequests:output_type -> tanvo.payment.v1.ListPaymentRequestsResponse
+	31, // 61: tanvo.payment.v1.PaymentReceiptService.GetPaymentReceipt:output_type -> tanvo.payment.v1.GetPaymentReceiptResponse
+	33, // 62: tanvo.payment.v1.PaymentReceiptService.ListPaymentReceipts:output_type -> tanvo.payment.v1.ListPaymentReceiptsResponse
+	35, // 63: tanvo.payment.v1.PaymentReceiptService.DownloadPaymentReceipt:output_type -> tanvo.payment.v1.DownloadPaymentReceiptResponse
+	37, // 64: tanvo.payment.v1.PaymentReceiptService.ResendPaymentReceipt:output_type -> tanvo.payment.v1.ResendPaymentReceiptResponse
+	51, // [51:65] is the sub-list for method output_type
+	37, // [37:51] is the sub-list for method input_type
+	37, // [37:37] is the sub-list for extension type_name
+	37, // [37:37] is the sub-list for extension extendee
+	0,  // [0:37] is the sub-list for field type_name
 }
 
 func init() { file_tanvo_payment_v1_payment_proto_init() }
@@ -5677,7 +5895,7 @@ func file_tanvo_payment_v1_payment_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tanvo_payment_v1_payment_proto_rawDesc), len(file_tanvo_payment_v1_payment_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   34,
+			NumMessages:   35,
 			NumExtensions: 0,
 			NumServices:   4,
 		},

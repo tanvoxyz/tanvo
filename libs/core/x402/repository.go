@@ -42,6 +42,9 @@ const (
 	RulePendingInvoice = "pending_invoice"
 	// RulePayment is one settlement per payment.
 	RulePayment = "payment"
+	// RuleWalletTransaction is one settlement per granted wallet
+	// transaction.
+	RuleWalletTransaction = "wallet_transaction"
 	// RuleTransactionHash is one settlement per transaction hash and
 	// network, across all organizations.
 	RuleTransactionHash = "transaction_hash"
@@ -73,6 +76,12 @@ type SettlementRepository interface {
 	// Lock returns the settlement id of org locked for update until the
 	// transaction ends, or core.ErrNotFound.
 	Lock(ctx context.Context, org core.OrganizationID, id core.X402SettlementID) (*Settlement, error)
+	// GetByWalletTransaction returns the settlement of org that granted
+	// the wallet transaction wt to customer, or core.ErrNotFound.
+	GetByWalletTransaction(ctx context.Context, org core.OrganizationID, customer core.CustomerID, wt core.WalletTransactionID) (*Settlement, error)
+	// GetByPayment returns the settlement of org paid by payment, or
+	// core.ErrNotFound.
+	GetByPayment(ctx context.Context, org core.OrganizationID, payment core.PaymentID) (*Settlement, error)
 	// PendingCreditPurchaseExists reports whether payer has a pending
 	// credit purchase in org.
 	PendingCreditPurchaseExists(ctx context.Context, org core.OrganizationID, payer string) (bool, error)

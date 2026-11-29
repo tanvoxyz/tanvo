@@ -194,6 +194,7 @@ var x402SettlementRules = map[string]string{
 	"x402_settlements_pending_invoice_key":               x402.RulePendingInvoice,
 	"x402_settlements_payment_key":                       x402.RulePayment,
 	"x402_settlements_transaction_hash_key":              x402.RuleTransactionHash,
+	"x402_settlements_wallet_transaction_key":            x402.RuleWalletTransaction,
 }
 
 // x402SettlementErr turns the violation of a unique rule into an
@@ -380,6 +381,32 @@ func (r x402SettlementRepo) Lock(ctx context.Context, org core.OrganizationID, i
 	row, err := q.LockX402Settlement(ctx, db.LockX402SettlementParams{OrganizationID: org.UUID(), ID: id.UUID()})
 	if err != nil {
 		return nil, getErr("x402 settlement", id, err)
+	}
+	return x402SettlementOf(row)
+}
+
+func (r x402SettlementRepo) GetByWalletTransaction(ctx context.Context, org core.OrganizationID, customer core.CustomerID, wt core.WalletTransactionID) (*x402.Settlement, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return nil, err
+	}
+	row, err := q.GetX402SettlementByWalletTransaction(ctx, db.GetX402SettlementByWalletTransactionParams{
+		OrganizationID: org.UUID(), CustomerID: optUUID(customer), WalletTransactionID: optUUID(wt),
+	})
+	if err != nil {
+		return nil, getErr("x402 settlement of wallet transaction", wt, err)
+	}
+	return x402SettlementOf(row)
+}
+
+func (r x402SettlementRepo) GetByPayment(ctx context.Context, org core.OrganizationID, payment core.PaymentID) (*x402.Settlement, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return nil, err
+	}
+	row, err := q.GetX402SettlementByPayment(ctx, db.GetX402SettlementByPaymentParams{OrganizationID: org.UUID(), PaymentID: optUUID(payment)})
+	if err != nil {
+		return nil, getErr("x402 settlement of payment", payment, err)
 	}
 	return x402SettlementOf(row)
 }

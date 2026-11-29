@@ -58,7 +58,20 @@ const (
 	// provider (args [AuthorizationArgs]; lago
 	// PaymentProviders::CancelPaymentAuthorizationJob).
 	JobCancelAuthorization = "payments.cancel_authorization"
+	// JobCreateX402Payment pays the credit invoice of an x402 credit
+	// purchase with the purchase's settlement (args [X402PaymentArgs];
+	// lago X402::CreditPurchases::CreatePaymentJob).
+	JobCreateX402Payment = "payments.create_x402_payment"
 )
+
+// X402PaymentArgs are the args of [JobCreateX402Payment].
+type X402PaymentArgs struct {
+	// InvoiceID is the credit invoice.
+	InvoiceID core.InvoiceID `json:"invoice_id"`
+	// WalletTransactionID is the purchased wallet transaction the
+	// settlement granted.
+	WalletTransactionID core.WalletTransactionID `json:"wallet_transaction_id"`
+}
 
 // PaymentJobKinds returns the kinds of the payments orchestration,
 // [JobCreateInvoicePayment] included.
@@ -67,7 +80,7 @@ func PaymentJobKinds() []string {
 		JobCreateInvoicePayment, JobCreateRequestPayment, JobSendPaymentRequestEmail, JobSyncProviderCustomer,
 		JobSetPaymentMethod, JobExpireCheckout, JobCancelAbandonedPayments, JobCancelAbandonedPayment,
 		JobRegisterProviderWebhook, JobExpireConnectionCheckouts, JobUpdatePaymentReference, JobCancelPayment,
-		JobCancelAuthorization,
+		JobCancelAuthorization, JobCreateX402Payment,
 	}
 }
 

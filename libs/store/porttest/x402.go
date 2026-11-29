@@ -13,7 +13,9 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/payment"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/core/wallet"
 	"github.com/tanvoxyz/tanvo/libs/core/x402"
+	"github.com/tanvoxyz/tanvo/libs/money"
 )
 
 // x402Payout is the EVM payout address of the fixtures.
@@ -198,6 +200,63 @@ func testX402(t *testing.T, h Harness) {
 			equal(t, "Get() updated keeps the verified facts", got, &want, x402Cmp)
 			return nil
 		})
+	})
+
+	t.Run("lookups", func(t *testing.T) {
+		t.Parallel()
+		e := newEnv(t, h)
+		p, other := subscriptionFixtures(e)
+		org := p.org
+		conn := x402FixtureConnection(e, org, "cdp")
+		sub := p.newSub(e, "x402_sub")
+		w := wallet.New(org, core.NewID[core.WalletID](e.ids), p.customer.ID, p.customer.Currency, money.MustParse("1"), now)
+		if w.Currency.Code() == "" {
+			w.Currency = walletEUR
+		}
+		wt := &wallet.Transaction{
+			ID: core.NewID[core.WalletTransactionID](e.ids), OrganizationID: org, WalletID: w.ID,
+			TransactionType: wallet.TransactionTypeInbound, TransactionStatus: wallet.TransactionStatusPurchased,
+			Status: wallet.SettlementStatusSettled, Source: wallet.TransactionSourceX402, Currency: w.Currency,
+			Amount: 1000, CreditAmount: money.MustParse("1000"), Priority: 50, SettledAt: ptr(now), CreatedAt: now, UpdatedAt: now,
+		}
+		pay := &payment.Payment{
+			ID: core.NewID[core.PaymentID](e.ids), OrganizationID: org, Payable: payment.InvoicePayable(walletFixtureInvoice(e, p.entity, p.customer.ID, "X402-1")),
+			CustomerID: p.customer.ID, Kind: payment.KindX402, Status: payment.StateSucceeded, Amount: 1000,
+			Currency: w.Currency, PaidAt: ptr(now), CreatedAt: now, UpdatedAt: now,
+		}
+		granted := x402FixtureSettlement(e, conn, 1)
+		granted.CustomerID, granted.SubscriptionID, granted.WalletTransactionID, granted.PaymentID = p.customer.ID, sub.ID, wt.ID, pay.ID
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			noErr(t, "Create() connection", r.X402Connections.Create(ctx, conn))
+			noErr(t, "Create() subscription", r.Subscriptions.Create(ctx, sub))
+			noErr(t, "Create() wallet", r.Wallets.Create(ctx, w))
+			noErr(t, "Create() wallet transaction", r.WalletTransactions.Create(ctx, wt))
+			noErr(t, "Create() payment", r.Payments.Create(ctx, pay))
+			noErr(t, "Create() settlement", r.X402Settlements.Create(ctx, granted))
+			noErr(t, "Create() ungranted settlement", r.X402Settlements.Create(ctx, x402FixtureSettlement(e, conn, 2)))
+
+			got, err := r.X402Settlements.GetByWalletTransaction(ctx, org, p.customer.ID, wt.ID)
+			noErr(t, "GetByWalletTransaction()", err)
+			equal(t, "GetByWalletTransaction()", got, granted, x402Cmp)
+			_, err = r.X402Settlements.GetByWalletTransaction(ctx, org, p.other.ID, wt.ID)
+			wantErr(t, "GetByWalletTransaction() of another customer", err, core.ErrNotFound)
+			_, err = r.X402Settlements.GetByWalletTransaction(ctx, other.org, p.customer.ID, wt.ID)
+			wantErr(t, "GetByWalletTransaction() from another organization", err, core.ErrNotFound)
+
+			got, err = r.X402Settlements.GetByPayment(ctx, org, pay.ID)
+			noErr(t, "GetByPayment()", err)
+			equal(t, "GetByPayment()", got, granted, x402Cmp)
+			_, err = r.X402Settlements.GetByPayment(ctx, other.org, pay.ID)
+			wantErr(t, "GetByPayment() from another organization", err, core.ErrNotFound)
+			_, err = r.X402Settlements.GetByPayment(ctx, org, core.NewID[core.PaymentID](e.ids))
+			wantErr(t, "GetByPayment() unknown", err, core.ErrNotFound)
+			return nil
+		})
+		dup := x402FixtureSettlement(e, conn, 3)
+		dup.CustomerID, dup.SubscriptionID, dup.WalletTransactionID = p.customer.ID, sub.ID, wt.ID
+		wantX402Conflict(t, "Create() with a granted wallet transaction", e.txErr(func(ctx context.Context, r port.Repos) error {
+			return r.X402Settlements.Create(ctx, dup)
+		}), x402.RuleWalletTransaction)
 	})
 
 	// source: spec/models/x402/settlement_spec.rb:53-65

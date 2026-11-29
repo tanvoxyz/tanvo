@@ -241,7 +241,7 @@ func QueueOf(kind string) port.Queue {
 	case JobCreateInvoicePayment, JobProcessDunningCampaigns, JobProcessDunningCustomer, JobProcessDunningAttempt,
 		JobCreateRequestPayment, JobSendPaymentRequestEmail, JobSyncProviderCustomer, JobSetPaymentMethod,
 		JobExpireCheckout, JobCancelAbandonedPayments, JobCancelAbandonedPayment, JobRegisterProviderWebhook, JobExpireConnectionCheckouts,
-		JobUpdatePaymentReference, JobCancelPayment, JobCancelAuthorization:
+		JobUpdatePaymentReference, JobCancelPayment, JobCancelAuthorization, JobCreateX402Payment:
 		return port.QueuePayments
 	case JobSendDocumentEmail:
 		// lago SendEmailJob queue_as "mailers"; Tanvo's emails run on

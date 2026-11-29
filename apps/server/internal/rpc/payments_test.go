@@ -1,8 +1,11 @@
 package rpc_test
 
 import (
+	"context"
 	"fmt"
+	"math/big"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -10,6 +13,8 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/payment"
+	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/core/x402"
 )
 
 // payMoney is the JSON of a Money.
@@ -247,5 +252,73 @@ func TestListRefundsRPCUnimplemented(t *testing.T) {
 	s := rpctest.New(t)
 	if status, body := s.REST(t, s.APIKey, http.MethodGet, "/v1/refunds", nil); status != http.StatusNotImplemented {
 		t.Fatalf("got status = %d (%s), want = %d", status, body, http.StatusNotImplemented)
+	}
+}
+
+// source: spec/serializers/v1/payment_serializer_spec.rb (x402 payments)
+func TestGetX402PaymentRPC(t *testing.T) {
+	t.Parallel()
+	s := rpctest.New(t)
+	cust := s.Fixtures.Customer()
+	inv := s.Fixtures.StoredInvoice(cust, payFinalized(1000, 1000))
+	p := s.Fixtures.StoredPayment(payment.InvoicePayable(inv.ID), cust.ID, 1000, payment.StateSucceeded, core.IntegrationID{})
+	manual := s.Fixtures.StoredPayment(payment.InvoicePayable(inv.ID), cust.ID, 0, payment.StateSucceeded, core.IntegrationID{})
+	ids := core.UUIDv7Generator{}
+	hash := "0x" + strings.Repeat("cd", 32)
+	now := s.Clock.Now()
+	conn := &x402.Connection{
+		ID: core.NewID[core.X402ConnectionID](ids), OrganizationID: s.Org.ID, Code: "cdp", Name: "CDP",
+		Facilitator: x402.FacilitatorCoinbaseCDP, Asset: x402.AssetUSDC, Networks: []x402.Network{"eip155:84532"},
+		PayoutAddresses: map[x402.Family]string{x402.FamilyEVM: "0x94bA479439C2f1bA5f5DaCBD06Ea0c129604B4a5"},
+		AllowedOrigins:  []string{"https://api.example.com"}, Secrets: []byte("sealed"), CreatedAt: now, UpdatedAt: now,
+	}
+	st := &x402.Settlement{
+		ID: core.NewID[core.X402SettlementID](ids), OrganizationID: s.Org.ID, ConnectionID: conn.ID,
+		Kind: x402.SettlementKindInvoicePayment, Status: x402.SettlementStatusSettled, SettledBy: x402.SettledByTanvo,
+		Network: "eip155:84532", Asset: "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+		PayerAddress: "0xf4a43B9cc729c9E4E139CB86808f48e3eD09Dcb2", PayeeAddress: "0x94bA479439C2f1bA5f5DaCBD06Ea0c129604B4a5",
+		SettledAmountAtomic: big.NewInt(10_000_000), SettledAmountCents: 1000, TransactionHash: &hash,
+		PaymentDigest: "digest", Payload: x402.Object{}, InvoiceID: inv.ID, PaymentID: p.ID, CreatedAt: now, UpdatedAt: now,
+	}
+	st.Normalize()
+	if err := s.Store.InTx(t.Context(), func(ctx context.Context, r port.Repos) error {
+		p.Kind = payment.KindX402
+		if err := r.Payments.Update(ctx, p); err != nil {
+			return err
+		}
+		if err := r.X402Connections.Create(ctx, conn); err != nil {
+			return err
+		}
+		return r.X402Settlements.Create(ctx, st)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	type settlement struct {
+		ID              string `json:"id"`
+		Network         string `json:"network"`
+		TransactionHash string `json:"transaction_hash"`
+		PayerAddress    string `json:"payer_address"`
+	}
+	get := func(id core.PaymentID) (string, *settlement) {
+		status, body := s.REST(t, s.APIKey, http.MethodGet, "/v1/payments/"+id.String(), nil)
+		if status != http.StatusOK {
+			t.Fatalf("got status = %d (%s), want = 200", status, body)
+		}
+		out := decode[struct {
+			Payment struct {
+				Kind           string      `json:"kind"`
+				X402Settlement *settlement `json:"x402_settlement"`
+			} `json:"payment"`
+		}](t, body).Payment
+		return out.Kind, out.X402Settlement
+	}
+
+	kind, got := get(p.ID)
+	want := settlement{ID: st.ID.String(), Network: "eip155:84532", TransactionHash: hash, PayerAddress: st.PayerAddress}
+	if kind != "PAYMENT_KIND_X402" || got == nil || *got != want {
+		t.Errorf("x402 payment: got = %s %+v, want = PAYMENT_KIND_X402 %+v", kind, got, want)
+	}
+	if _, got := get(manual.ID); got != nil {
+		t.Errorf("x402 settlement of a provider payment: got = %+v, want = none", got)
 	}
 }

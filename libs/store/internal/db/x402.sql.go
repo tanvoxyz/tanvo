@@ -242,6 +242,92 @@ func (q *Queries) GetX402Settlement(ctx context.Context, arg GetX402SettlementPa
 	return i, err
 }
 
+const getX402SettlementByPayment = `-- name: GetX402SettlementByPayment :one
+SELECT organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id, kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents, transaction_hash, reconcile_after, payment_digest, purchase_settings, payload, error_reason, created_at, updated_at FROM x402_settlements WHERE organization_id = $1 AND payment_id = $2
+`
+
+type GetX402SettlementByPaymentParams struct {
+	OrganizationID uuid.UUID
+	PaymentID      *uuid.UUID
+}
+
+func (q *Queries) GetX402SettlementByPayment(ctx context.Context, arg GetX402SettlementByPaymentParams) (X402Settlement, error) {
+	row := q.db.QueryRow(ctx, getX402SettlementByPayment, arg.OrganizationID, arg.PaymentID)
+	var i X402Settlement
+	err := row.Scan(
+		&i.OrganizationID,
+		&i.ID,
+		&i.X402ConnectionID,
+		&i.CustomerID,
+		&i.SubscriptionID,
+		&i.WalletTransactionID,
+		&i.PaymentID,
+		&i.InvoiceID,
+		&i.Kind,
+		&i.Status,
+		&i.SettledBy,
+		&i.Network,
+		&i.Asset,
+		&i.PayerAddress,
+		&i.PayeeAddress,
+		&i.SettledAmountAtomic,
+		&i.SettledAmountCents,
+		&i.TransactionHash,
+		&i.ReconcileAfter,
+		&i.PaymentDigest,
+		&i.PurchaseSettings,
+		&i.Payload,
+		&i.ErrorReason,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getX402SettlementByWalletTransaction = `-- name: GetX402SettlementByWalletTransaction :one
+SELECT organization_id, id, x402_connection_id, customer_id, subscription_id, wallet_transaction_id, payment_id, invoice_id, kind, status, settled_by, network, asset, payer_address, payee_address, settled_amount_atomic, settled_amount_cents, transaction_hash, reconcile_after, payment_digest, purchase_settings, payload, error_reason, created_at, updated_at FROM x402_settlements
+WHERE organization_id = $1 AND customer_id = $2 AND wallet_transaction_id = $3
+`
+
+type GetX402SettlementByWalletTransactionParams struct {
+	OrganizationID      uuid.UUID
+	CustomerID          *uuid.UUID
+	WalletTransactionID *uuid.UUID
+}
+
+func (q *Queries) GetX402SettlementByWalletTransaction(ctx context.Context, arg GetX402SettlementByWalletTransactionParams) (X402Settlement, error) {
+	row := q.db.QueryRow(ctx, getX402SettlementByWalletTransaction, arg.OrganizationID, arg.CustomerID, arg.WalletTransactionID)
+	var i X402Settlement
+	err := row.Scan(
+		&i.OrganizationID,
+		&i.ID,
+		&i.X402ConnectionID,
+		&i.CustomerID,
+		&i.SubscriptionID,
+		&i.WalletTransactionID,
+		&i.PaymentID,
+		&i.InvoiceID,
+		&i.Kind,
+		&i.Status,
+		&i.SettledBy,
+		&i.Network,
+		&i.Asset,
+		&i.PayerAddress,
+		&i.PayeeAddress,
+		&i.SettledAmountAtomic,
+		&i.SettledAmountCents,
+		&i.TransactionHash,
+		&i.ReconcileAfter,
+		&i.PaymentDigest,
+		&i.PurchaseSettings,
+		&i.Payload,
+		&i.ErrorReason,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const listX402Connections = `-- name: ListX402Connections :many
 SELECT organization_id, id, code, name, facilitator, asset, networks, payout_addresses, auto_create_customers, allowed_origins, secrets, deleted_at, created_at, updated_at FROM x402_connections
 WHERE organization_id = $1 AND deleted_at IS NULL

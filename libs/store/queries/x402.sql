@@ -68,6 +68,13 @@ SELECT * FROM x402_settlements WHERE organization_id = @organization_id AND id =
 -- name: LockX402Settlement :one
 SELECT * FROM x402_settlements WHERE organization_id = @organization_id AND id = @id FOR UPDATE;
 
+-- name: GetX402SettlementByWalletTransaction :one
+SELECT * FROM x402_settlements
+WHERE organization_id = @organization_id AND customer_id = @customer_id AND wallet_transaction_id = @wallet_transaction_id;
+
+-- name: GetX402SettlementByPayment :one
+SELECT * FROM x402_settlements WHERE organization_id = @organization_id AND payment_id = @payment_id;
+
 -- name: X402PendingCreditPurchaseExists :one
 SELECT EXISTS (
   SELECT 1 FROM x402_settlements
