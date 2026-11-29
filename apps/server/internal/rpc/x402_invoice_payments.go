@@ -168,7 +168,7 @@ func (h *X402InvoicePayments) renderError(ctx context.Context, w http.ResponseWr
 	}
 }
 
-// setX402Header sets the x402 header name to v; false when v cannot be
+// setHeader sets the x402 header name to v; false when v cannot be
 // encoded.
 func setHeader(w http.ResponseWriter, name string, v x402.Object) bool {
 	h, err := x402pay.EncodeHeader(v)
@@ -179,7 +179,7 @@ func setHeader(w http.ResponseWriter, name string, v x402.Object) bool {
 	return true
 }
 
-// writeX402Error writes lago's error body: the status, its text, the code
+// writeLagoError writes lago's error body: the status, its text, the code
 // and, when present, the details.
 func writeLagoError(w http.ResponseWriter, status int, code string, details any) {
 	body := map[string]any{"status": status, "error": http.StatusText(status), "code": code}
