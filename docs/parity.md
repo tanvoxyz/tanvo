@@ -553,7 +553,7 @@ Lago carries two catalogs: the plan/charge catalog above and a newer product cat
 | Feature | Lago source | Tanvo module | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | Credits table linking coupons, credit notes and progressive billing to invoices | `app/models/credit.rb` | libs/billing | done | Reached through the billing jobs and `InvoiceService` end to end (cli scenarios) |
-| Credit note credits on invoices | `app/services/credits/credit_note_service.rb` | libs/billing | done | Reached through the billing jobs and `InvoiceService` end to end (cli scenarios) |
+| Credit note credits on invoices | `app/services/credits/credit_note_service.rb`, `app/services/billing_segments/compute_invoice_service.rb` | libs/billing, libs/store | done | Reached through the billing jobs and `InvoiceService` end to end (cli scenarios). Oldest first, then by ID; whether the invoice already took its credit notes is checked under the customer's lock. A note crediting a product fee, or a fee of a contract rate card, applies only to invoices of its own invoice's billing entity (`CreditNotes.ListAvailable`, porttest `available by billing entity`). A billing segment invoice takes the available credit notes, and no prepaid credit, once its taxes are computed at finalization, a draft only when it is finalized (invoicing `TestContractInvoiceCreditNotes`) |
 | Prepaid credits from wallets allocated by wallet priority and allowed fee types | `app/services/credits/applied_prepaid_credits_service.rb` | libs/billing | done | End to end in cli `TestScenarioPrepaidCredits` |
 | Progressive billing credits | `app/services/credits/progressive_billing_service.rb` | libs/billing | done | End to end in cli `TestScenarioProgressiveBilling` |
 | Application order: progressive billing, coupons, taxes, credit notes, prepaid credits | `app/services/invoices/subscription_service.rb`, `app/services/invoices/calculate_fees_service.rb` | libs/billing | done | End to end in cli `TestScenarioBillingCycle` |
@@ -562,7 +562,7 @@ Lago carries two catalogs: the plan/charge catalog above and a newer product cat
 
 | Feature | Lago source | Tanvo module | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| Credit note creation with credit, refund and offset amounts | `app/services/credit_notes/create_service.rb` | libs/billing | done | end to end in cli `TestScenarioPartialCreditNote` and `TestScenarioStripePaymentAndRefund`, API in rpc `TestCreateCreditNoteCases` |
+| Credit note creation with credit, refund and offset amounts | `app/services/credit_notes/create_service.rb` | libs/billing | done | end to end in cli `TestScenarioPartialCreditNote` and `TestScenarioStripePaymentAndRefund`, API in rpc `TestCreateCreditNoteCases`. A manual note, and an estimate, refuse an open (lago `pending`) or failed invoice with `invalid_type_or_status` (creditnotes `TestInvoiceStatus`) |
 | Credit status (available, consumed, voided) and refund status (pending, succeeded, failed) | `app/models/credit_note.rb` | libs/core | done | libs/core/creditnote, `core.RefundStatus` |
 | Reasons duplicated charge, product unsatisfactory, order change, order cancellation, fraudulent charge, other | `app/models/credit_note.rb` | libs/core | done | libs/core/creditnote |
 | Draft, finalized statuses | `app/models/credit_note.rb` | libs/core | done | libs/core/creditnote |

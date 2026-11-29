@@ -102,6 +102,12 @@ type settleOptions struct {
 	// Invoices::ComputeAmountsFromFees without provider taxes,
 	// app/services/billing_segments/process_service.rb:94).
 	segments bool
+	// creditNotes applies, with segments, the available credit notes after
+	// taxes, once the taxes are computed: a billing segment invoice being
+	// finalized.
+	//
+	// source: app/services/billing_segments/compute_invoice_service.rb:25-28, :100-104
+	creditNotes bool
 }
 
 // settled is the outcome of [Service.settle].
@@ -129,7 +135,7 @@ type settled struct {
 // a tax error detail (not the invoice). A provider failure is not an
 // error: it is reported in the outcome with the tax status.
 func (s *Service) settle(ctx context.Context, r port.Repos, env *kernel.CustomerEnv, inv *invoice.Invoice, fees []*invoice.Fee, o settleOptions) (settled, error) {
-	dopts := deduct.Options{Draft: o.draft, Preview: o.preview, Plans: o.plans}
+	dopts := deduct.Options{Draft: o.draft, Preview: o.preview, Plans: o.plans, CreditNotesOnly: o.segments}
 	var before deduct.BeforeTaxes
 	switch {
 	case o.aggregate, o.segments:
@@ -186,7 +192,7 @@ func (s *Service) settle(ctx context.Context, r port.Repos, env *kernel.Customer
 			return settled{}, err
 		}
 	}
-	if inv.TaxStatus == invoice.TaxStatusSucceeded && !o.aggregate && !o.segments {
+	if inv.TaxStatus == invoice.TaxStatusSucceeded && !o.aggregate && (!o.segments || o.creditNotes) {
 		if o.preview && o.previewCreditNote != nil {
 			if c := o.previewCreditNote.credit(s.d, inv); c != nil {
 				out.credits = append(out.credits, c)

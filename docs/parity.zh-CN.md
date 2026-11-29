@@ -553,7 +553,7 @@ Lago 有两套目录：上面的套餐/计费项目录，以及受 `product_cata
 | 功能 | Lago 源码 | Tanvo 模块 | 状态 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | 把优惠券、贷项通知单与渐进式计费关联到发票的额度表 | `app/models/credit.rb` | libs/billing | 已完成 | 通过计费任务与 `InvoiceService` 端到端触达（cli 场景） |
-| 发票上的贷项通知单额度 | `app/services/credits/credit_note_service.rb` | libs/billing | 已完成 | 通过计费任务与 `InvoiceService` 端到端触达（cli 场景） |
+| 发票上的贷项通知单额度 | `app/services/credits/credit_note_service.rb`、`app/services/billing_segments/compute_invoice_service.rb` | libs/billing、libs/store | 已完成 | 通过计费任务与 `InvoiceService` 端到端触达（cli 场景）。按创建时间、再按 ID 从早到晚；发票是否已用过贷项通知单在客户锁内检查。贷记产品费用或合同费率卡费用的贷项通知单，只用于与其所属发票同一计费主体的发票（`CreditNotes.ListAvailable`，porttest `available by billing entity`）。计费分段发票在定稿时、税额算出后使用可用的贷项通知单，不使用预付额度；草稿发票仅在定稿时使用（invoicing `TestContractInvoiceCreditNotes`） |
 | 按钱包优先级与允许的费用类型分配的钱包预付额度 | `app/services/credits/applied_prepaid_credits_service.rb` | libs/billing | 已完成 | 在 cli `TestScenarioPrepaidCredits` 中端到端运行 |
 | 渐进式计费额度 | `app/services/credits/progressive_billing_service.rb` | libs/billing | 已完成 | 在 cli `TestScenarioProgressiveBilling` 中端到端运行 |
 | 应用顺序：渐进式计费、优惠券、税、贷项通知单、预付额度 | `app/services/invoices/subscription_service.rb`、`app/services/invoices/calculate_fees_service.rb` | libs/billing | 已完成 | 在 cli `TestScenarioBillingCycle` 中端到端运行 |
@@ -562,7 +562,7 @@ Lago 有两套目录：上面的套餐/计费项目录，以及受 `product_cata
 
 | 功能 | Lago 源码 | Tanvo 模块 | 状态 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| 创建带额度、退款与抵销金额的贷项通知单 | `app/services/credit_notes/create_service.rb` | libs/billing | 已完成 | 端到端见 cli `TestScenarioPartialCreditNote`与 `TestScenarioStripePaymentAndRefund`，API 见 rpc `TestCreateCreditNoteCases` |
+| 创建带额度、退款与抵销金额的贷项通知单 | `app/services/credit_notes/create_service.rb` | libs/billing | 已完成 | 端到端见 cli `TestScenarioPartialCreditNote`与 `TestScenarioStripePaymentAndRefund`，API 见 rpc `TestCreateCreditNoteCases`。手动贷项通知单与预估拒绝处于 open（lago `pending`）或 failed 状态的发票，返回 `invalid_type_or_status`（creditnotes `TestInvoiceStatus`） |
 | 额度状态（available、consumed、voided）与退款状态（pending、succeeded、failed） | `app/models/credit_note.rb` | libs/core | 已完成 | libs/core/creditnote、`core.RefundStatus` |
 | 原因：重复收费、产品不满意、订单变更、订单取消、欺诈收费、其他 | `app/models/credit_note.rb` | libs/core | 已完成 | libs/core/creditnote |
 | 状态 draft、finalized | `app/models/credit_note.rb` | libs/core | 已完成 | libs/core/creditnote |

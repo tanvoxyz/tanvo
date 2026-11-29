@@ -1,6 +1,7 @@
 package memstore
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"slices"
@@ -144,13 +145,29 @@ func (r creditNoteRepo) ListByInvoice(_ context.Context, org core.OrganizationID
 	return r.d.creditNotes.find(func(x *creditnote.CreditNote) bool { return x.OrganizationID == org && x.InvoiceID == inv }), nil
 }
 
-func (r creditNoteRepo) ListAvailable(_ context.Context, org core.OrganizationID, customer core.CustomerID, currency money.Currency) ([]*creditnote.CreditNote, error) {
+func (r creditNoteRepo) ListAvailable(_ context.Context, org core.OrganizationID, customer core.CustomerID, currency money.Currency, billingEntity core.BillingEntityID) ([]*creditnote.CreditNote, error) {
 	rows := r.d.creditNotes.find(func(x *creditnote.CreditNote) bool {
 		return x.OrganizationID == org && x.CustomerID == customer && x.Currency == currency &&
-			x.Status == creditnote.StatusFinalized && x.CreditStatus == creditnote.CreditStatusAvailable && x.BalanceAmount > 0
+			x.Status == creditnote.StatusFinalized && x.CreditStatus == creditnote.CreditStatusAvailable && x.BalanceAmount > 0 &&
+			r.appliesTo(x, billingEntity)
 	})
-	slices.SortStableFunc(rows, func(a, b *creditnote.CreditNote) int { return a.CreatedAt.Compare(b.CreatedAt) })
+	slices.SortStableFunc(rows, func(a, b *creditnote.CreditNote) int {
+		return cmp.Or(a.CreatedAt.Compare(b.CreatedAt), cmp.Compare(a.ID.String(), b.ID.String()))
+	})
 	return rows, nil
+}
+
+// appliesTo reports whether cn may be applied to an invoice of
+// billingEntity: a note crediting a product fee, or a fee of a contract
+// rate card, only to invoices of its own invoice's billing entity.
+func (r creditNoteRepo) appliesTo(cn *creditnote.CreditNote, billingEntity core.BillingEntityID) bool {
+	if inv, ok := r.st.invoice.invoices.get(cn.InvoiceID); ok && inv.BillingEntityID == billingEntity {
+		return true
+	}
+	return !slices.ContainsFunc(cn.Items, func(it creditnote.Item) bool {
+		f, ok := r.st.invoice.fees.get(it.FeeID)
+		return ok && (f.Type == core.FeeTypeProduct || !f.SubscriptionRateCardID.IsZero())
+	})
 }
 
 func (r creditNoteRepo) ListItemsByCreditNote(ctx context.Context, org core.OrganizationID, id core.CreditNoteID) ([]creditnote.Item, error) {

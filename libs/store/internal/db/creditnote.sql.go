@@ -390,20 +390,35 @@ func (q *Queries) InsertCreditNoteItem(ctx context.Context, arg InsertCreditNote
 }
 
 const listAvailableCreditNotes = `-- name: ListAvailableCreditNotes :many
-SELECT organization_id, id, invoice_id, customer_id, number, sequential_id, status, credit_status, refund_status, reason, description, credit_amount, refund_amount, offset_amount, balance_amount, sub_total_excluding_taxes_amount, coupons_adjustment_amount, precise_coupons_adjustment_amount, taxes_amount, precise_taxes_amount, taxes_rate, total_amount, currency, issuing_date, metadata, file, xml_file, refunded_at, voided_at, created_at, updated_at FROM credit_notes
-WHERE organization_id = $1 AND customer_id = $2 AND currency = $3
-  AND status = 'finalized' AND credit_status = 'available' AND balance_amount > 0
-ORDER BY created_at, id
+SELECT cn.organization_id, cn.id, cn.invoice_id, cn.customer_id, cn.number, cn.sequential_id, cn.status, cn.credit_status, cn.refund_status, cn.reason, cn.description, cn.credit_amount, cn.refund_amount, cn.offset_amount, cn.balance_amount, cn.sub_total_excluding_taxes_amount, cn.coupons_adjustment_amount, cn.precise_coupons_adjustment_amount, cn.taxes_amount, cn.precise_taxes_amount, cn.taxes_rate, cn.total_amount, cn.currency, cn.issuing_date, cn.metadata, cn.file, cn.xml_file, cn.refunded_at, cn.voided_at, cn.created_at, cn.updated_at FROM credit_notes cn
+JOIN invoices i ON i.organization_id = cn.organization_id AND i.id = cn.invoice_id
+WHERE cn.organization_id = $1 AND cn.customer_id = $2 AND cn.currency = $3
+  AND cn.status = 'finalized' AND cn.credit_status = 'available' AND cn.balance_amount > 0
+  AND (i.billing_entity_id = $4 OR NOT EXISTS (
+    SELECT 1 FROM credit_note_items it
+    JOIN fees f ON f.organization_id = it.organization_id AND f.id = it.fee_id
+    WHERE it.organization_id = cn.organization_id AND it.credit_note_id = cn.id AND (f.fee_type = 'product' OR f.subscription_rate_card_id IS NOT NULL)
+  ))
+ORDER BY cn.created_at, cn.id
 `
 
 type ListAvailableCreditNotesParams struct {
-	OrganizationID uuid.UUID
-	CustomerID     uuid.UUID
-	Currency       string
+	OrganizationID  uuid.UUID
+	CustomerID      uuid.UUID
+	Currency        string
+	BillingEntityID uuid.UUID
 }
 
+// A credit note crediting a product fee, or a fee of a contract rate card,
+// applies only to invoices of its own invoice's billing entity
+// (credits/credit_note_service.rb:80-88).
 func (q *Queries) ListAvailableCreditNotes(ctx context.Context, arg ListAvailableCreditNotesParams) ([]CreditNote, error) {
-	rows, err := q.db.Query(ctx, listAvailableCreditNotes, arg.OrganizationID, arg.CustomerID, arg.Currency)
+	rows, err := q.db.Query(ctx, listAvailableCreditNotes,
+		arg.OrganizationID,
+		arg.CustomerID,
+		arg.Currency,
+		arg.BillingEntityID,
+	)
 	if err != nil {
 		return nil, err
 	}

@@ -72,7 +72,7 @@ func (s *Service) ApplyAfterTaxes(ctx context.Context, r port.Repos, env *kernel
 		return out, err
 	}
 	out.CreditNotes = n
-	if remaining() > 0 {
+	if remaining() > 0 && !opts.CreditNotesOnly {
 		n, err := s.applyPrepaidCredits(ctx, r, inv, fees, appliedTaxes, remaining(), opts, &out)
 		if err != nil {
 			return out, err

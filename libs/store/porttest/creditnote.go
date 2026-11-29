@@ -139,6 +139,10 @@ func testCreditNote(t *testing.T, h Harness) {
 		t.Parallel()
 		testCreditNoteDelete(t, h)
 	})
+	t.Run("available by billing entity", func(t *testing.T) {
+		t.Parallel()
+		testCreditNoteAvailableBillingEntity(t, h)
+	})
 	t.Run("organization isolation", func(t *testing.T) {
 		t.Parallel()
 		testCreditNoteIsolation(t, h)
@@ -372,13 +376,13 @@ func testCreditNoteQueries(t *testing.T, h Harness) {
 		noErr(t, "ListByInvoice()", err)
 		equal(t, "ListByInvoice()", byInv, []*creditnote.CreditNote{a2, a1, empty, voided, draft, usd})
 
-		av, err := r.CreditNotes.ListAvailable(ctx, p.org, p.customers[0], creditNoteEUR)
+		av, err := r.CreditNotes.ListAvailable(ctx, p.org, p.customers[0], creditNoteEUR, be.ID)
 		noErr(t, "ListAvailable()", err)
 		equal(t, "ListAvailable() oldest first", av, []*creditnote.CreditNote{a1, a2})
-		av, err = r.CreditNotes.ListAvailable(ctx, p.org, p.customers[0], money.MustCurrency("USD"))
+		av, err = r.CreditNotes.ListAvailable(ctx, p.org, p.customers[0], money.MustCurrency("USD"), be.ID)
 		noErr(t, "ListAvailable() USD", err)
 		equal(t, "ListAvailable() USD", ids(av, creditNoteID), []core.CreditNoteID{usd.ID})
-		av, err = r.CreditNotes.ListAvailable(ctx, p.org, core.NewID[core.CustomerID](e.ids), creditNoteEUR)
+		av, err = r.CreditNotes.ListAvailable(ctx, p.org, core.NewID[core.CustomerID](e.ids), creditNoteEUR, be.ID)
 		noErr(t, "ListAvailable() no customer", err)
 		equal(t, "ListAvailable() no customer", len(av), 0)
 
@@ -448,6 +452,73 @@ func testCreditNoteDelete(t *testing.T, h Harness) {
 	})
 }
 
+// testCreditNoteAvailableBillingEntity checks that a credit note crediting
+// a product fee, or a fee of a contract rate card, applies only to invoices
+// of its own invoice's billing entity, while other notes apply to every
+// billing entity.
+func testCreditNoteAvailableBillingEntity(t *testing.T, h Harness) {
+	e := newEnv(t, h)
+	_, be := e.org("Acme")
+	p := creditNoteFixtureParents(e, be)
+	other := organization.NewBillingEntity(p.org, core.NewID[core.BillingEntityID](e.ids), "other", "Other", now)
+	fee := func(typ core.FeeType, card bool) *invoice.Fee {
+		f := &invoice.Fee{
+			ID: core.NewID[core.FeeID](e.ids), OrganizationID: p.org, InvoiceID: p.invoices[0], Type: typ,
+			Amount: 1000, Currency: creditNoteEUR, CreatedAt: now, UpdatedAt: now,
+		}
+		if card {
+			f.SubscriptionRateCardID = core.NewID[core.SubscriptionRateCardID](e.ids)
+		}
+		return f
+	}
+	product, carded := fee(core.FeeTypeProduct, true), fee(core.FeeTypeSubscription, true)
+	e.tx(func(ctx context.Context, r port.Repos) error {
+		if err := r.BillingEntities.Create(ctx, other); err != nil {
+			return err
+		}
+		for _, f := range []*invoice.Fee{product, carded} {
+			if err := r.Fees.Create(ctx, f); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	avail := func(created time.Time, fees ...core.FeeID) *creditnote.CreditNote {
+		cn := creditNoteFixtureMinimal(e, p, created)
+		cn.Status, cn.CreditStatus, cn.BalanceAmount, cn.CreditAmount = creditnote.StatusFinalized, creditnote.CreditStatusAvailable, 15, 15
+		for _, f := range fees {
+			cn.Items = append(cn.Items, creditNoteFixtureItem(e, f, 5))
+		}
+		return cn
+	}
+	// The add-on note's invoice also holds the uncredited product fee.
+	addOn := avail(at(time.Hour), p.fees[0])
+	mixed := avail(at(2*time.Hour), product.ID, p.fees[1])
+	card := avail(at(3*time.Hour), carded.ID)
+	e.tx(func(ctx context.Context, r port.Repos) error {
+		for _, cn := range []*creditnote.CreditNote{addOn, mixed, card} {
+			noErr(t, "Create()", r.CreditNotes.Create(ctx, cn))
+		}
+		return nil
+	})
+	e.tx(func(ctx context.Context, r port.Repos) error {
+		for _, c := range []struct {
+			name, line string
+			be         core.BillingEntityID
+			want       []core.CreditNoteID
+		}{
+			{"same billing entity", "195-199", be.ID, []core.CreditNoteID{addOn.ID, mixed.ID, card.ID}},
+			{"other billing entity", "202-237, 259-277", other.ID, []core.CreditNoteID{addOn.ID}},
+		} {
+			t.Logf("source: spec/services/credits/credit_note_service_spec.rb:%s", c.line)
+			got, err := r.CreditNotes.ListAvailable(ctx, p.org, p.customers[0], creditNoteEUR, c.be)
+			noErr(t, "ListAvailable() "+c.name, err)
+			equal(t, "ListAvailable() "+c.name, ids(got, creditNoteID), c.want)
+		}
+		return nil
+	})
+}
+
 func testCreditNoteIsolation(t *testing.T, h Harness) {
 	e := newEnv(t, h)
 	a, b := e.twoOrgs()
@@ -472,7 +543,7 @@ func testCreditNoteIsolation(t *testing.T, h Harness) {
 		got, err := r.CreditNotes.ListByInvoice(ctx, org, pa.invoices[0])
 		noErr(t, "ListByInvoice()", err)
 		equal(t, "ListByInvoice()", len(got), 0)
-		got, err = r.CreditNotes.ListAvailable(ctx, org, pa.customers[0], creditNoteEUR)
+		got, err = r.CreditNotes.ListAvailable(ctx, org, pa.customers[0], creditNoteEUR, b.ID)
 		noErr(t, "ListAvailable()", err)
 		equal(t, "ListAvailable()", len(got), 0)
 		_, err = r.CreditNotes.ListItemsByCreditNote(ctx, org, cnA.ID)

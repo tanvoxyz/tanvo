@@ -144,9 +144,11 @@ type Repository interface {
 	// order.
 	ListByInvoice(ctx context.Context, org core.OrganizationID, invoice core.InvoiceID) ([]*CreditNote, error)
 	// ListAvailable returns the finalized credit notes of a customer with
-	// an available, positive balance in currency, oldest first: the credits
-	// applied to a new invoice (§22.7).
-	ListAvailable(ctx context.Context, org core.OrganizationID, customer core.CustomerID, currency money.Currency) ([]*CreditNote, error)
+	// an available, positive balance in currency, oldest first (then by
+	// ID): the credits applied to a new invoice of billingEntity (§22.7).
+	// A note crediting a product fee, or a fee of a contract rate card, is
+	// left out unless its invoice belongs to billingEntity.
+	ListAvailable(ctx context.Context, org core.OrganizationID, customer core.CustomerID, currency money.Currency, billingEntity core.BillingEntityID) ([]*CreditNote, error)
 	// ListItemsByCreditNote returns the items of one credit note.
 	ListItemsByCreditNote(ctx context.Context, org core.OrganizationID, id core.CreditNoteID) ([]Item, error)
 	// CreditedByFee returns, for each of fees, the amount credited by the

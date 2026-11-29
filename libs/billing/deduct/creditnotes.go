@@ -15,12 +15,22 @@ import (
 
 // applyCreditNotes runs step 4 (lago Credits::CreditNoteService) under the
 // customer's credit_notes lock: the customer's available credit notes in
-// the invoice currency, not issued on the invoice, oldest first, each
+// the invoice currency, not issued on the invoice, oldest first (a note
+// crediting a contract's product fee only on invoices of its invoice's
+// billing entity), each
 // taking min(balance, remaining) and spreading it over the fees after
 // taxes. remaining is the invoice total left; the amount applied is
 // returned.
 func (s *Service) applyCreditNotes(ctx context.Context, r port.Repos, inv *invoice.Invoice, fees []*invoice.Fee, remaining int64, opts Options, out *AfterTaxes) (int64, error) {
 	org := inv.OrganizationID
+	if !opts.Preview {
+		if err := kernel.LockCustomer(ctx, r, org, inv.CustomerID, customer.LockScopeCreditNotes); err != nil {
+			return 0, err
+		}
+	}
+	// Checked under the lock, so that an invoice finalized twice at once
+	// (a catch-up of generating invoices) takes its credit notes once
+	// (credit_note_service.rb:22-26).
 	existing, err := r.Credits.ListByInvoice(ctx, org, inv.ID)
 	if err != nil {
 		return 0, fmt.Errorf("list credits of invoice %s: %w", inv.ID, err)
@@ -28,12 +38,7 @@ func (s *Service) applyCreditNotes(ctx context.Context, r port.Repos, inv *invoi
 	if slices.ContainsFunc(existing, func(c *invoice.Credit) bool { return c.Kind() == invoice.CreditKindCreditNote }) {
 		return 0, nil
 	}
-	if !opts.Preview {
-		if err := kernel.LockCustomer(ctx, r, org, inv.CustomerID, customer.LockScopeCreditNotes); err != nil {
-			return 0, err
-		}
-	}
-	notes, err := r.CreditNotes.ListAvailable(ctx, org, inv.CustomerID, inv.Currency)
+	notes, err := r.CreditNotes.ListAvailable(ctx, org, inv.CustomerID, inv.Currency, inv.BillingEntityID)
 	if err != nil {
 		return 0, fmt.Errorf("list available credit notes: %w", err)
 	}

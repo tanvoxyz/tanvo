@@ -221,11 +221,17 @@ func (s *Service) build(st *invoiceState, in CreateInput, issuingDate core.Date)
 	return cn, nil
 }
 
-// validTypeOrStatus reports whether a manual credit note may be issued: a
-// credit invoice needs its active wallet and either a successful payment,
-// or only an offset while its payment is pending or failed.
+// validTypeOrStatus reports whether a manual credit note may be issued: not
+// on an open or failed invoice, and on a credit invoice only with its
+// active wallet and either a successful payment, or only an offset while
+// its payment is pending or failed.
+//
+// source: app/services/credit_notes/create_service.rb:156-176
 func (st *invoiceState) validTypeOrStatus(in CreateInput) bool {
 	inv := st.inv
+	if !creditableStatus(inv.Status) {
+		return false
+	}
 	if inv.Type != invoice.TypeCredit {
 		return true
 	}
@@ -442,4 +448,13 @@ func (s *Service) logActivity(ctx context.Context, r port.Repos, t auditlog.Acti
 		Type: t, OrganizationID: cn.OrganizationID, ResourceType: auditlog.ResourceCreditNote, ResourceID: cn.ID.UUID(),
 		Object: cn, CustomerID: cn.CustomerID,
 	})
+}
+
+// creditableStatus reports whether a manual credit note may be issued on
+// an invoice in status s: not while it is open (lago pending, awaiting its
+// taxes or another gate) or failed.
+//
+// source: app/services/credit_notes/estimate_service.rb:54-55
+func creditableStatus(s invoice.Status) bool {
+	return s != invoice.StatusOpen && s != invoice.StatusFailed
 }

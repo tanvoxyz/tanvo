@@ -85,10 +85,19 @@ SELECT * FROM credit_notes WHERE organization_id = @organization_id AND id = ANY
 SELECT * FROM credit_notes WHERE organization_id = @organization_id AND invoice_id = @invoice_id ORDER BY id;
 
 -- name: ListAvailableCreditNotes :many
-SELECT * FROM credit_notes
-WHERE organization_id = @organization_id AND customer_id = @customer_id AND currency = @currency
-  AND status = 'finalized' AND credit_status = 'available' AND balance_amount > 0
-ORDER BY created_at, id;
+-- A credit note crediting a product fee, or a fee of a contract rate card,
+-- applies only to invoices of its own invoice's billing entity
+-- (credits/credit_note_service.rb:80-88).
+SELECT cn.* FROM credit_notes cn
+JOIN invoices i ON i.organization_id = cn.organization_id AND i.id = cn.invoice_id
+WHERE cn.organization_id = @organization_id AND cn.customer_id = @customer_id AND cn.currency = @currency
+  AND cn.status = 'finalized' AND cn.credit_status = 'available' AND cn.balance_amount > 0
+  AND (i.billing_entity_id = @billing_entity_id OR NOT EXISTS (
+    SELECT 1 FROM credit_note_items it
+    JOIN fees f ON f.organization_id = it.organization_id AND f.id = it.fee_id
+    WHERE it.organization_id = cn.organization_id AND it.credit_note_id = cn.id AND (f.fee_type = 'product' OR f.subscription_rate_card_id IS NOT NULL)
+  ))
+ORDER BY cn.created_at, cn.id;
 
 -- name: ListCreditNoteItems :many
 SELECT * FROM credit_note_items

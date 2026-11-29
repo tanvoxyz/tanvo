@@ -205,10 +205,10 @@ func (s *Service) invoiceSegments(ctx context.Context, r port.Repos, org core.Or
 			return nil, err
 		}
 	}
-	if _, err := s.computeSegments(ctx, r, cenv, inv, bss, contracts); err != nil {
+	drafted := inv.AppliedGracePeriodDays > 0
+	if _, err := s.computeSegments(ctx, r, cenv, inv, bss, contracts, !drafted); err != nil {
 		return nil, err
 	}
-	drafted := inv.AppliedGracePeriodDays > 0
 	if drafted {
 		if err := inv.Transition(invoice.StatusDraft, s.d.Now()); err != nil {
 			return nil, fmt.Errorf("draft invoice %s: %w", inv.ID, err)
@@ -257,12 +257,13 @@ func (s *Service) loadBilledSegments(ctx context.Context, r port.Repos, segs []*
 
 // computeSegments computes the fees of the segments bss on inv, those of
 // the fixed products then of the metered ones, stores them, settles the
-// invoice with the organization's own taxes and applies the custom
-// sections of contracts (lago BillingSegments::ComputeInvoiceService
-// with Invoices::ApplyInvoiceCustomSectionsService).
+// invoice with the organization's own taxes, applies the available credit
+// notes when finalizing, and applies the custom sections of contracts
+// (lago BillingSegments::ComputeInvoiceService with
+// Invoices::ApplyInvoiceCustomSectionsService).
 //
 // source: app/services/billing_segments/compute_invoice_service.rb:14-31
-func (s *Service) computeSegments(ctx context.Context, r port.Repos, cenv *kernel.CustomerEnv, inv *invoice.Invoice, bss []billedSegment, contracts []*subscription.Subscription) (settled, error) {
+func (s *Service) computeSegments(ctx context.Context, r port.Repos, cenv *kernel.CustomerEnv, inv *invoice.Invoice, bss []billedSegment, contracts []*subscription.Subscription, finalize bool) (settled, error) {
 	var fixed, metered []billedSegment
 	for _, bs := range bss {
 		if bs.Product.ProductType == catalog.ProductTypeFixed {
@@ -309,7 +310,7 @@ func (s *Service) computeSegments(ctx context.Context, r port.Repos, cenv *kerne
 			fs = append(fs, f)
 		}
 	}
-	st, err := s.settle(ctx, r, cenv, inv, fs, settleOptions{segments: true})
+	st, err := s.settle(ctx, r, cenv, inv, fs, settleOptions{segments: true, creditNotes: finalize})
 	if err != nil {
 		return settled{}, err
 	}

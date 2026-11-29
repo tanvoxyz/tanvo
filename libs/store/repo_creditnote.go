@@ -318,13 +318,13 @@ func (r creditNoteRepo) ListByInvoice(ctx context.Context, org core.Organization
 	return creditNoteList(ctx, q, org, rows, err)
 }
 
-func (r creditNoteRepo) ListAvailable(ctx context.Context, org core.OrganizationID, customer core.CustomerID, currency money.Currency) ([]*creditnote.CreditNote, error) {
+func (r creditNoteRepo) ListAvailable(ctx context.Context, org core.OrganizationID, customer core.CustomerID, currency money.Currency, billingEntity core.BillingEntityID) ([]*creditnote.CreditNote, error) {
 	q, err := r.t.queries(ctx, org)
 	if err != nil {
 		return nil, err
 	}
 	rows, err := q.ListAvailableCreditNotes(ctx, db.ListAvailableCreditNotesParams{
-		OrganizationID: org.UUID(), CustomerID: customer.UUID(), Currency: currency.Code(),
+		OrganizationID: org.UUID(), CustomerID: customer.UUID(), Currency: currency.Code(), BillingEntityID: billingEntity.UUID(),
 	})
 	return creditNoteList(ctx, q, org, rows, err)
 }

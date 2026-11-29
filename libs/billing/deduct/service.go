@@ -30,6 +30,11 @@ type Options struct {
 	// Plans are the plans of subscriptions that are not stored, for
 	// previews of new subscriptions; stored subscriptions are looked up.
 	Plans map[core.SubscriptionID]*catalog.Plan
+	// CreditNotesOnly applies the credit notes, and no prepaid credit,
+	// after taxes: the deductions of a billing segment invoice at
+	// finalization (lago BillingSegments::ComputeInvoiceService
+	// #apply_credit_notes).
+	CreditNotesOnly bool
 }
 
 // FeeAmount is an amount on one fee, in minor units.

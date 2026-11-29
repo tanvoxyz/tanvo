@@ -386,7 +386,7 @@ func TestPreviewRequestTerminationCredit(t *testing.T) {
 				t.Errorf("total = %d, want = %d", got, want)
 			}
 			if got := billingtest.Read(f.Harness, func(ctx context.Context, r port.Repos) (int, error) {
-				ns, err := r.CreditNotes.ListAvailable(ctx, f.OrgID(), f.cust.ID, f.plan.Currency)
+				ns, err := r.CreditNotes.ListAvailable(ctx, f.OrgID(), f.cust.ID, f.plan.Currency, f.cust.BillingEntityID)
 				return len(ns), err
 			}); got != 0 {
 				t.Errorf("stored credit notes = %d, want = 0", got)

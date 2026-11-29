@@ -260,7 +260,7 @@ func (s *Service) regenerateSegments(ctx context.Context, r port.Repos, inv *inv
 	if err != nil {
 		return err
 	}
-	st, err := s.computeSegments(ctx, r, cenv, inv, bss, contracts)
+	st, err := s.computeSegments(ctx, r, cenv, inv, bss, contracts, mode == modeFinalize)
 	if err != nil {
 		return err
 	}

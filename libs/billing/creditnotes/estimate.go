@@ -27,7 +27,7 @@ func (s *Service) Estimate(ctx context.Context, org core.OrganizationID, invoice
 
 func (s *Service) estimate(st *invoiceState, items []ItemInput) (*creditnote.CreditNote, error) {
 	inv := st.inv
-	if inv.Type == invoice.TypeCredit && (inv.PaymentStatus != core.PaymentStatusSucceeded || st.wallet == nil) {
+	if !creditableStatus(inv.Status) || inv.Type == invoice.TypeCredit && (inv.PaymentStatus != core.PaymentStatusSucceeded || st.wallet == nil) {
 		return nil, rule(CodeInvalidTypeOrStatus, "invoice cannot be credited in its type or status")
 	}
 	cn := &creditnote.CreditNote{
