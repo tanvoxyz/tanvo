@@ -191,7 +191,7 @@ func New(ctx context.Context, o Options) (_ *App, err error) {
 	}
 	streams := newStreamProducer(cfg, a.log, tp, mp)
 	if a.billing, err = newBilling(cfg, a.store, a.stores, clock, a.log, pay.svc.Refunds(), triggers, integ.taxes, streams,
-		a.caches.named(cacheUsage, cfg.UsageCacheEntries)); err != nil {
+		a.caches.named(cacheUsage, cfg.UsageCacheEntries), a.caches.x402Reservations()); err != nil {
 		return nil, err
 	}
 	if err := (streamingJobs{engine: a.billing}).register(reg); err != nil {
@@ -282,7 +282,7 @@ func New(ctx context.Context, o Options) (_ *App, err error) {
 			Tx: a.store, Ingest: svc, EventReader: reader, AttributedUsage: a.stores, Billing: a.billing, MaxBytes: cfg.HTTPMaxBodyBytes, TrustedProxies: cfg.TrustedProxies,
 			Log: a.log, TracerProvider: tp, MeterProvider: mp, Clock: clock, AppURL: cfg.AppURL,
 			DisableSignup: cfg.DisableSignup, AnalyticsCacheTTL: cfg.AnalyticsCacheTTL,
-			AnalyticsCache: a.caches.named(cacheAnalytics, memoryCacheEntries), APIKeyCache: a.caches.sharedOnly(cacheAPIKeys), APIKeyCacheTTL: cfg.APIKeyCacheTTL, GoogleClientID: cfg.GoogleAuthClientID, GoogleClientSecret: cfg.GoogleAuthClientSecret,
+			AnalyticsCache: a.caches.named(cacheAnalytics, memoryCacheEntries), X402Reservations: a.caches.x402Reservations(), APIKeyCache: a.caches.sharedOnly(cacheAPIKeys), APIKeyCacheTTL: cfg.APIKeyCacheTTL, GoogleClientID: cfg.GoogleAuthClientID, GoogleClientSecret: cfg.GoogleAuthClientSecret,
 			WebhooksAllowPrivate: cfg.WebhooksAllowPrivate, OIDCAllowPrivate: cfg.OIDCAllowPrivate, SecretKey: secretKey,
 			ServiceTokenKeys: serviceTokenKeys,
 			Payments:         pay.svc, InboundWebhooks: pay.inbound, Integrations: integ.svc,

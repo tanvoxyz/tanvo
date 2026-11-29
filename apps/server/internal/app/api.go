@@ -142,6 +142,9 @@ type APIOptions struct {
 	// AnalyticsCacheTTL is how long a computed analytics report is reused;
 	// 0 computes every report.
 	AnalyticsCacheTTL time.Duration
+	// X402Reservations counts the wallet balance the x402 gate checks
+	// reserved; nil leaves them to their headroom of calls.
+	X402Reservations x402.Reservations
 	// AnalyticsCache keeps the reports; nil keeps them in an in-process
 	// cache.
 	AnalyticsCache port.Cache
@@ -290,7 +293,8 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 
 	billingDeps := &kernel.Deps{
 		Tx: o.Tx, Clock: o.Clock, IDs: core.UUIDv7Generator{}, Webhooks: &webhooks.Emitter{Tx: o.Tx}, Logger: o.Log,
-		ActivityLogs: auditlog.NewActivityProducer(o.Clock, core.UUIDv7Generator{}, rpc.ActivityActor),
+		ActivityLogs:     auditlog.NewActivityProducer(o.Clock, core.UUIDv7Generator{}, rpc.ActivityActor),
+		X402Reservations: o.X402Reservations,
 	}
 	// The analytics reports of the API and of the customer portal share
 	// one cache, as lago's share the Rails cache.

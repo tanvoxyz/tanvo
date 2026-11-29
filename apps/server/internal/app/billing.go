@@ -21,6 +21,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/auditlog"
 	"github.com/tanvoxyz/tanvo/libs/core/organization"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/core/x402"
 	"github.com/tanvoxyz/tanvo/libs/ingest"
 	"github.com/tanvoxyz/tanvo/libs/ingest/kafka"
 	"github.com/tanvoxyz/tanvo/libs/jobs"
@@ -32,10 +33,11 @@ import (
 // credit-note refunds sent through refunds (nil leaves them pending). No
 // tax provider is wired: customers taxed by a provider wait for it.
 func newBilling(cfg config.Config, tx port.Transactor, stores *EventStores, clock core.Clock, log *slog.Logger, refunds kernel.RefundGateway,
-	emitter port.WebhookEmitter, taxes kernel.TaxProvider, streams port.StreamProducer, usageCache port.Cache,
+	emitter port.WebhookEmitter, taxes kernel.TaxProvider, streams port.StreamProducer, usageCache port.Cache, reservations x402.Reservations,
 ) (*billing.Engine, error) {
 	deps := kernel.Deps{
 		Streaming:        streams,
+		X402Reservations: reservations,
 		Refunds:          refunds,
 		Taxes:            taxes,
 		Tx:               tx,

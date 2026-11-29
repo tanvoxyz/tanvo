@@ -13,6 +13,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/core/x402"
 	"github.com/tanvoxyz/tanvo/libs/metering"
 	"github.com/tanvoxyz/tanvo/libs/money"
 	"github.com/tanvoxyz/tanvo/libs/tax"
@@ -46,6 +47,9 @@ type Deps struct {
 	// Streaming writes the usage-refreshed events to the organizations'
 	// streaming destinations (parity §1.40); nil streams nothing.
 	Streaming port.StreamProducer
+	// X402Reservations counts the wallet balance the x402 gate checks
+	// reserved; nil leaves the gate checks to their headroom of calls.
+	X402Reservations x402.Reservations
 	// Logger logs; nil means slog.Default().
 	Logger *slog.Logger
 	// Transient reports an error the job's retry policy runs again with

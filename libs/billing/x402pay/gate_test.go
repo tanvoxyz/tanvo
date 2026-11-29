@@ -20,6 +20,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/subscription"
 	"github.com/tanvoxyz/tanvo/libs/core/wallet"
 	"github.com/tanvoxyz/tanvo/libs/core/x402"
+	"github.com/tanvoxyz/tanvo/libs/core/x402/x402test"
 	"github.com/tanvoxyz/tanvo/libs/money"
 	"github.com/tanvoxyz/tanvo/libs/period"
 )
@@ -227,12 +228,12 @@ func TestGateCheckFloor(t *testing.T) {
 		s := g.subscription(c)
 		g.want(t, gateWant{requirements: []x402pay.Requirement{evmRequirement}, external: s.ExternalID})
 	})
-	t.Run("with an estimate whose headroom overflows", func(t *testing.T) {
+	t.Run("with the largest accepted estimate", func(t *testing.T) {
 		g := newGate(t)
 		c := g.customer()
 		g.funded(c)
 		s := g.subscription(c)
-		g.in.EstimatedCallCostCents = new(int64(1) << 62)
+		g.in.EstimatedCallCostCents = new(int64(x402.MaxEstimatedCallCostCents))
 		g.want(t, gateWant{requirements: []x402pay.Requirement{evmRequirement}, external: s.ExternalID})
 	})
 }
@@ -310,7 +311,7 @@ func TestGateCheckInput(t *testing.T) {
 		})
 	}
 	// source: spec/services/x402/gate_checks/check_service_spec.rb:250-266
-	for _, v := range []int64{0, -1} {
+	for _, v := range []int64{0, -1, x402.MaxEstimatedCallCostCents + 1} {
 		g := newGate(t)
 		g.in.EstimatedCallCostCents = new(v)
 		g.refused(t, "estimated_call_cost_cents: invalid_value")
@@ -597,3 +598,85 @@ func pendingPurchase(t *testing.T, e *env, c *x402.Connection, payer string, kin
 	e.h.Do(func(ctx context.Context, r port.Repos) error { return r.X402Settlements.Create(ctx, s) })
 	return s
 }
+
+func TestGateCheckReservations(t *testing.T) {
+	// reserved sets up the spec's wallet, 9 credits net of 2 of ongoing
+	// usage, with held reservations, and returns the counter.
+	//
+	// source: spec/services/x402/gate_checks/check_service_spec.rb:443-454
+	setup := func(t *testing.T, held int64, opts ...func(*subscription.Subscription)) (*gateEnv, *x402test.Reservations, *wallet.Wallet, string) {
+		t.Helper()
+		g := newGate(t)
+		res := &x402test.Reservations{}
+		g.svc.WithReservations(res)
+		c := g.customer()
+		w := g.wallet(c, "11", func(w *wallet.Wallet) {
+			w.OngoingUsageBalanceAmount, w.CreditsOngoingUsageBalance = 200, money.MustParse("2")
+		})
+		s := g.subscription(c, opts...)
+		if held > 0 {
+			res.Set(w.ID, held)
+		}
+		return g, res, w, s.ExternalID
+	}
+	challenge := []x402pay.Requirement{evmRequirement}
+	reserved := func(t *testing.T, res *x402test.Reservations, w *wallet.Wallet, want int64, counted bool) {
+		t.Helper()
+		got, ok := res.Reserved()[w.ID]
+		if ok != counted || got != want {
+			t.Errorf("reserved: got = %d (counted %v), want = %d (counted %v)", got, ok, want, counted)
+		}
+	}
+	tests := []struct {
+		name, source string
+		held, cost   int64
+		challenged   bool
+		after        int64
+	}{
+		{"passes below the floor and holds the reservation", "456-460", 0, 1, false, 1},
+		{"with reservations already held", "462-470", 898, 1, false, 899},
+		{"when one more call is not covered", "472-479", 899, 1, true, 899},
+		{"with the largest accepted estimate", "481-498", 5, x402.MaxEstimatedCallCostCents, true, 5},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// source: spec/services/x402/gate_checks/check_service_spec.rb:{tt.source}
+			g, res, w, external := setup(t, tt.held)
+			g.in.EstimatedCallCostCents = new(tt.cost)
+			want := gateWant{external: external}
+			if tt.challenged {
+				want.requirements = challenge
+			}
+			g.want(t, want)
+			reserved(t, res, w, tt.after, true)
+		})
+	}
+	// source: spec/services/x402/gate_checks/check_service_spec.rb:500-508
+	t.Run("with several calls in a row", func(t *testing.T) {
+		g, res, w, external := setup(t, 0)
+		g.in.EstimatedCallCostCents = new(int64(300))
+		g.want(t, gateWant{external: external})
+		g.want(t, gateWant{external: external})
+		g.want(t, gateWant{requirements: challenge, external: external})
+		reserved(t, res, w, 600, true)
+	})
+	// source: spec/services/x402/gate_checks/check_service_spec.rb:510-516
+	t.Run("with a pending subscription", func(t *testing.T) {
+		g, res, w, _ := setup(t, 0, startsTomorrow)
+		g.refused(t, "base: subscription_not_active")
+		reserved(t, res, w, 0, false)
+	})
+	// source: spec/services/x402/gate_checks/check_service_spec.rb:518-540
+	t.Run("when the counter is unavailable", func(t *testing.T) {
+		g, res, _, external := setup(t, 0)
+		res.Err = errors.New("connection refused")
+		g.want(t, gateWant{requirements: challenge, external: external})
+		if !strings.Contains(g.log.String(), "x402 reservation counter unavailable") {
+			t.Errorf("log: got = %q, want = the counter reported unavailable", g.log.String())
+		}
+	})
+}
+
+// startsTomorrow makes a subscription pending: it starts the day after
+// its creation.
+func startsTomorrow(s *subscription.Subscription) { s.SubscriptionAt = s.CreatedAt.AddDate(0, 0, 1) }

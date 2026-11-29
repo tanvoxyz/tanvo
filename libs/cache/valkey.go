@@ -75,6 +75,8 @@ type Valkey struct {
 	client atomic.Pointer[valkey.Client]
 
 	incr    *valkey.Lua
+	incrBy  *valkey.Lua
+	release *valkey.Lua
 	acquire *valkey.Lua
 	renew   *valkey.Lua
 	errs    metric.Int64Counter
@@ -237,6 +239,8 @@ func NewValkey(ctx context.Context, rawURL string, opts ...ValkeyOption) (*Valke
 		cfg:     cfg,
 		opt:     opt,
 		incr:    valkey.NewLuaScript(incrScript),
+		incrBy:  valkey.NewLuaScript(incrByScript),
+		release: valkey.NewLuaScript(claimReleaseScript),
 		acquire: valkey.NewLuaScript(slotAcquireScript),
 		renew:   valkey.NewLuaScript(slotRenewScript),
 		errs:    errs,
@@ -249,7 +253,7 @@ func NewValkey(ctx context.Context, rawURL string, opts ...ValkeyOption) (*Valke
 		return w
 	}
 	v.readers.New = func() any { return flate.NewReader(nil) }
-	for _, op := range []string{"get", "decode", "set", "delete", "incr", "slot-acquire", "slot-renew", "slot-release", "connect"} {
+	for _, op := range []string{"get", "decode", "set", "delete", "incr", "counter", "claim", "slot-acquire", "slot-renew", "slot-release", "connect"} {
 		v.errAttr[op] = metric.WithAttributeSet(attribute.NewSet(AttrOperation.String(op)))
 		v.logs[op] = &limiter{}
 	}

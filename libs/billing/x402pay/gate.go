@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"math"
 	"slices"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
@@ -129,7 +128,7 @@ func (s *Service) GateCheck(ctx context.Context, org core.OrganizationID, in Gat
 	if g.wallet != nil {
 		res.BalanceCredits = g.wallet.CreditsBalance.Sub(g.wallet.CreditsOngoingUsageBalance)
 	}
-	if g.active != nil && g.wallet != nil && g.covered() {
+	if g.active != nil && g.wallet != nil && s.covered(ctx, g) {
 		return res, nil
 	}
 	if m := g.wallet; m != nil && m.PaidTopUpMaxAmount != nil && *in.AmountCents > *m.PaidTopUpMaxAmount {
@@ -165,6 +164,9 @@ func (g *gate) inputErrors() error {
 	}
 	positive("amount_cents", g.in.AmountCents)
 	positive("estimated_call_cost_cents", g.in.EstimatedCallCostCents)
+	if n := g.in.EstimatedCallCostCents; n != nil {
+		v.Check(*n <= x402.MaxEstimatedCallCostCents, "estimated_call_cost_cents", core.CodeInvalid)
+	}
 	if a := g.in.AgentAddress; a != nil {
 		g.agent = *a
 		if g.agent != "" && len(g.agent) <= maxAgentAddressLength {
@@ -242,13 +244,38 @@ func (s *Service) readGate(ctx context.Context, r port.Repos, org core.Organizat
 }
 
 // covered reports whether the wallet's balance net of its ongoing usage
-// covers the headroom of estimated calls.
-func (g *gate) covered() bool {
+// covers the estimated call: with the reservation counter, the balance
+// net of every call reserved since the last refresh, this one included,
+// must still cover one more call, and a call refused gives its
+// reservation back; without one, or when it is unavailable, the balance
+// must cover the headroom of calls.
+//
+// source: app/services/x402/gate_checks/check_service.rb:165
+func (s *Service) covered(ctx context.Context, g *gate) bool {
 	cost := *g.in.EstimatedCallCostCents
-	if cost > math.MaxInt64/degradedCallHeadroom {
-		return false
+	w := g.wallet
+	base := w.BalanceAmount - w.OngoingUsageBalanceAmount
+	if s.reservations != nil {
+		reserved, err := s.reservations.Reserve(ctx, w.CustomerID, w.ID, cost)
+		if err == nil {
+			if base-reserved >= cost {
+				return true
+			}
+			if err := s.reservations.Release(ctx, w.CustomerID, w.ID, cost); err != nil {
+				s.unavailable(ctx, w, err)
+			}
+			return false
+		}
+		s.unavailable(ctx, w, err)
 	}
-	return g.wallet.BalanceAmount-g.wallet.OngoingUsageBalanceAmount >= degradedCallHeadroom*cost
+	// The headroom of the largest estimate accepted does not overflow.
+	return base >= degradedCallHeadroom*cost
+}
+
+// unavailable logs a failure of the reservation counter.
+func (s *Service) unavailable(ctx context.Context, w *wallet.Wallet, err error) {
+	s.log.WarnContext(ctx, "x402 reservation counter unavailable", "organization_id", w.OrganizationID.String(),
+		"wallet_id", w.ID.String(), "error", err.Error())
 }
 
 // routeCheck checks the route of a gate check: the original plan with

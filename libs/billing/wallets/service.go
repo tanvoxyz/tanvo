@@ -3,6 +3,7 @@ package wallets
 import (
 	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
 	"github.com/tanvoxyz/tanvo/libs/core"
+	"github.com/tanvoxyz/tanvo/libs/core/x402"
 )
 
 // Validation codes the service reports besides the core ones.
@@ -49,9 +50,10 @@ const (
 
 // Service is the wallets service.
 type Service struct {
-	d        *kernel.Deps
-	usage    UsageSource
-	streamer Streamer
+	d            *kernel.Deps
+	usage        UsageSource
+	streamer     Streamer
+	reservations x402.Reservations
 }
 
 // New returns the service over the checked dependencies d. Ongoing
@@ -73,6 +75,15 @@ func (s *Service) WithUsage(u UsageSource) *Service {
 func (s *Service) WithStreamer(st Streamer) *Service {
 	c := *s
 	c.streamer = st
+	return &c
+}
+
+// WithReservations returns a copy of the service whose ongoing balance
+// refreshes hand off the x402 reservations of the customer's x402 wallets
+// to r: the refreshed usage counts the calls the gate checks reserved.
+func (s *Service) WithReservations(r x402.Reservations) *Service {
+	c := *s
+	c.reservations = r
 	return &c
 }
 

@@ -33,6 +33,15 @@ type Service struct {
 	seclog       SecurityLogger
 	grants       Grants
 	chains       x402.ChainReaders
+	reservations x402.Reservations
+}
+
+// WithReservations sets the reservation counter of the gate checks,
+// [kernel.Deps.X402Reservations] by default, and returns s; without one,
+// a gate check asks the wallet to cover the headroom of calls.
+func (s *Service) WithReservations(r x402.Reservations) *Service {
+	s.reservations = r
+	return s
 }
 
 // New returns the service over d; box opens the connections' credentials
@@ -51,7 +60,7 @@ func New(d *kernel.Deps, box Sealer, facilitators x402.Facilitators) (*Service, 
 	if log == nil {
 		log = slog.Default()
 	}
-	return &Service{d: d, box: box, facilitators: facilitators, log: log}, nil
+	return &Service{d: d, box: box, facilitators: facilitators, log: log, reservations: d.X402Reservations}, nil
 }
 
 // facilitator opens the facilitator of c with its credentials.

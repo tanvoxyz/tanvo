@@ -292,6 +292,18 @@ func TestValkeyUnreachable(t *testing.T) {
 	if _, err := v.Incr(ctx, "n", time.Hour); !errors.Is(err, cache.ErrNotConnected) {
 		t.Errorf("Incr() = %v, want = ErrNotConnected", err)
 	}
+	if _, err := v.IncrBy(ctx, "n", 1, time.Hour); !errors.Is(err, cache.ErrNotConnected) {
+		t.Errorf("IncrBy() = %v, want = ErrNotConnected", err)
+	}
+	if _, err := v.Counter(ctx, "n"); !errors.Is(err, cache.ErrNotConnected) {
+		t.Errorf("Counter() = %v, want = ErrNotConnected", err)
+	}
+	if _, err := v.Claim(ctx, "c", "t", time.Hour); !errors.Is(err, cache.ErrNotConnected) {
+		t.Errorf("Claim() = %v, want = ErrNotConnected", err)
+	}
+	if _, err := v.ReleaseClaim(ctx, "c", "t", nil, time.Hour); !errors.Is(err, cache.ErrNotConnected) {
+		t.Errorf("ReleaseClaim() = %v, want = ErrNotConnected", err)
+	}
 	if err := v.Ping(ctx); !errors.Is(err, cache.ErrNotConnected) {
 		t.Errorf("Ping() = %v, want = ErrNotConnected", err)
 	}
@@ -438,4 +450,55 @@ func (s *syncBuffer) String() string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.b.String()
+}
+
+func TestValkeyCountersAndClaims(t *testing.T) {
+	ctx := context.Background()
+	for _, b := range backends(t) {
+		t.Run(b.name, func(t *testing.T) {
+			v := newValkey(t, b.url)
+			if got, err := v.Counter(ctx, "n"); err != nil || got != 0 {
+				t.Fatalf("Counter(missing) = %d, %v, want = 0, nil", got, err)
+			}
+			if got, err := v.IncrBy(ctx, "n", 7, time.Hour); err != nil || got != 7 {
+				t.Fatalf("IncrBy(7) = %d, %v, want = 7, nil", got, err)
+			}
+			if got, err := v.IncrBy(ctx, "n", -2, time.Hour); err != nil || got != 5 {
+				t.Fatalf("IncrBy(-2) = %d, %v, want = 5, nil", got, err)
+			}
+			if got, err := v.Counter(ctx, "n"); err != nil || got != 5 {
+				t.Errorf("Counter(n) = %d, %v, want = 5, nil", got, err)
+			}
+			if ok, err := v.Claim(ctx, "c", "one", time.Minute); err != nil || !ok {
+				t.Fatalf("Claim(one) = %v, %v, want = true, nil", ok, err)
+			}
+			if ok, err := v.Claim(ctx, "c", "two", time.Minute); err != nil || ok {
+				t.Fatalf("Claim(two) = %v, %v, want = false, nil", ok, err)
+			}
+			// Another token releases nothing.
+			if ok, err := v.ReleaseClaim(ctx, "c", "two", map[string]int64{"n": 5}, time.Hour); err != nil || ok {
+				t.Fatalf("ReleaseClaim(two) = %v, %v, want = false, nil", ok, err)
+			}
+			if got, _ := v.Counter(ctx, "n"); got != 5 {
+				t.Errorf("Counter(n) after a foreign release = %d, want = 5", got)
+			}
+			if ok, err := v.ReleaseClaim(ctx, "c", "one", map[string]int64{"n": 3}, time.Hour); err != nil || !ok {
+				t.Fatalf("ReleaseClaim(one) = %v, %v, want = true, nil", ok, err)
+			}
+			if got, _ := v.Counter(ctx, "n"); got != 2 {
+				t.Errorf("Counter(n) after the release = %d, want = 2", got)
+			}
+			// The claim is free again, and a short one expires.
+			if ok, err := v.Claim(ctx, "c", "two", 50*time.Millisecond); err != nil || !ok {
+				t.Fatalf("Claim(two) after the release = %v, %v, want = true, nil", ok, err)
+			}
+			eventually(t, 5*time.Second, "the claim to expire", func() bool {
+				ok, err := v.Claim(ctx, "c", "three", time.Minute)
+				return err == nil && ok
+			})
+			if err := v.Delete(ctx, "n", "c"); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
 }

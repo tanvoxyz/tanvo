@@ -16,6 +16,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/core/wallet"
 	"github.com/tanvoxyz/tanvo/libs/core/webhook"
+	"github.com/tanvoxyz/tanvo/libs/core/x402"
 	"github.com/tanvoxyz/tanvo/libs/money"
 )
 
@@ -194,6 +195,7 @@ func (s *Service) RefreshOngoingBalances(ctx context.Context, org core.Organizat
 			fees     []UsageFee
 			computed ComputedUsage
 			gen      int64
+			held     *heldReservations
 		)
 		// The refresh is claimed, in a transaction of its own, before the
 		// usage is read: the claim waits for the transactions that flagged
@@ -217,10 +219,14 @@ func (s *Service) RefreshOngoingBalances(ctx context.Context, org core.Organizat
 			if len(seen) == 0 {
 				return nil
 			}
+			// The reservations are captured before the usage is read, so
+			// that the usage counts every call they hold.
+			held = s.captureReservations(ctx, c, seen)
 			fees, computed, err = s.ongoingUsage(ctx, r, org, c)
 			return err
 		})
 		if err != nil {
+			held.drop(ctx)
 			return nil, err
 		}
 		if len(seen) == 0 {
@@ -259,16 +265,96 @@ func (s *Service) RefreshOngoingBalances(ctx context.Context, org core.Organizat
 			}
 			return nil
 		})
+		if err != nil || stale {
+			held.drop(ctx)
+		}
 		if err != nil {
 			return nil, err
 		}
 		if !stale {
+			held.release(ctx)
 			if after != nil {
 				after(ctx)
 			}
 			return out, nil
 		}
 	}
+}
+
+// heldReservations are the x402 reservations a refresh captured under its
+// claim; a nil one holds nothing.
+type heldReservations struct {
+	s        *Service
+	customer core.CustomerID
+	claim    x402.RefreshClaim
+	captured map[core.WalletID]int64
+}
+
+// captureReservations claims the x402 reservations of the customer's
+// x402-enabled wallets ws and captures them; nil when none of ws is
+// x402-enabled, without a reservation counter, or when another refresh
+// holds the claim, whose reservations then stay held. A failure of the
+// counter is logged: the reservations stay held until they expire.
+//
+// source: app/services/customers/refresh_wallets_service.rb:57-68
+func (s *Service) captureReservations(ctx context.Context, c core.CustomerID, ws []*wallet.Wallet) *heldReservations {
+	if s.reservations == nil || !slices.ContainsFunc(ws, func(w *wallet.Wallet) bool { return w.X402Enabled }) {
+		return nil
+	}
+	claim, err := s.reservations.ClaimRefresh(ctx, c)
+	if err != nil {
+		s.reservationsUnavailable(ctx, c, err)
+		return nil
+	}
+	if claim == nil {
+		return nil
+	}
+	h := &heldReservations{s: s, customer: c, claim: claim, captured: map[core.WalletID]int64{}}
+	for _, w := range ws {
+		if !w.X402Enabled {
+			continue
+		}
+		n, err := s.reservations.Capture(ctx, c, w.ID)
+		if err != nil {
+			// lago reads the counter through the cache, which reads a
+			// failure as zero.
+			s.reservationsUnavailable(ctx, c, err)
+			continue
+		}
+		if n != 0 {
+			h.captured[w.ID] = n
+		}
+	}
+	return h
+}
+
+// release hands the captured reservations off once the refreshed
+// balances, which count them, are saved.
+//
+// source: app/services/customers/refresh_wallets_service.rb:70-81
+func (h *heldReservations) release(ctx context.Context) {
+	if h == nil {
+		return
+	}
+	if err := h.claim.Release(ctx, h.captured); err != nil {
+		h.s.reservationsUnavailable(ctx, h.customer, err)
+	}
+}
+
+// drop frees the claim of a refresh that saved nothing, leaving the
+// reservations held.
+func (h *heldReservations) drop(ctx context.Context) {
+	if h == nil {
+		return
+	}
+	if err := h.claim.Drop(ctx); err != nil {
+		h.s.reservationsUnavailable(ctx, h.customer, err)
+	}
+}
+
+// reservationsUnavailable logs a failure of the reservation counter.
+func (s *Service) reservationsUnavailable(ctx context.Context, c core.CustomerID, err error) {
+	s.d.Logger.WarnContext(ctx, "x402 refresh claim unavailable", "customer_id", c, "error", err.Error())
 }
 
 // ongoingUsage returns the usage fees of customer id and, when the usage

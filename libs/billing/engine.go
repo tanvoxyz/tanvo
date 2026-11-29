@@ -88,6 +88,9 @@ func New(d Deps, opts ...Option) (*Engine, error) {
 	deps := &d
 	u := usage.New(deps)
 	w := wallets.New(deps).WithUsage(u)
+	if deps.X402Reservations != nil {
+		w = w.WithReservations(deps.X402Reservations)
+	}
 	var st *streaming.Service
 	if deps.Streaming != nil {
 		st = streaming.New(deps, u, deps.Streaming)
