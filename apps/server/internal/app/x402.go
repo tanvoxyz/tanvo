@@ -26,9 +26,10 @@ import (
 
 // newX402Reconciliation returns the x402 service of the workers: it reads
 // pending settlements on chain through the JSON-RPC endpoints of
-// cfg.X402RPCURLs and grants credit purchases with the billing engine's
-// customers, wallets and subscriptions.
-func newX402Reconciliation(cfg config.Config, tx port.Transactor, clock core.Clock, engine *billing.Engine, emitter port.WebhookEmitter,
+// cfg.X402RPCURLs, grants credit purchases with the billing engine's
+// customers, wallets and subscriptions, and records invoice payments with
+// pay.
+func newX402Reconciliation(cfg config.Config, tx port.Transactor, clock core.Clock, engine *billing.Engine, pay x402pay.InvoicePayments, emitter port.WebhookEmitter,
 	log *slog.Logger, tp trace.TracerProvider, mp metric.MeterProvider,
 ) (*x402pay.Service, error) {
 	urls, err := x402prov.ParseRPCURLs(cfg.X402RPCURLs)
@@ -44,7 +45,7 @@ func newX402Reconciliation(cfg config.Config, tx port.Transactor, clock core.Clo
 	}
 	chains := x402prov.NewChainReaders(x402prov.WithRPCURLs(urls), x402prov.WithTracerProvider(tp),
 		x402prov.WithMeterProvider(mp), x402prov.WithLogger(log))
-	return svc.WithChainReaders(chains).WithGrants(x402pay.Grants{
+	return svc.WithChainReaders(chains).WithPayments(pay).WithGrants(x402pay.Grants{
 		Customers: engine.Customers, Wallets: engine.Wallets,
 		Subscriptions: subscriptions.New(deps, engine.Lifecycle, engine.Usage, engine.Plans),
 	}), nil

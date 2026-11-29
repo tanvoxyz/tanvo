@@ -34,6 +34,7 @@ type Service struct {
 	grants       Grants
 	chains       x402.ChainReaders
 	reservations x402.Reservations
+	payments     InvoicePayments
 }
 
 // WithReservations sets the reservation counter of the gate checks,

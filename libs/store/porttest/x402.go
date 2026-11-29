@@ -357,6 +357,61 @@ func testX402(t *testing.T, h Harness) {
 		})
 	})
 
+	// source: app/models/x402/settlement.rb:41-45 (payment_retry_due)
+	t.Run("payment retries", func(t *testing.T) {
+		t.Parallel()
+		e := newEnv(t, h)
+		a, b := e.twoOrgs()
+		org := a.OrganizationID
+		p := invoiceFixtureParents(e, a)
+		conn := x402FixtureConnection(e, org, "cdp")
+		n := 200
+		var inv core.InvoiceID
+		unpaid := func(ago time.Duration, opts ...func(*x402.Settlement)) *x402.Settlement {
+			n++
+			s := x402InvoicePayment(x402FixtureSettlement(e, conn, n), inv)
+			s.CreatedAt, s.UpdatedAt = at(-ago), at(-ago)
+			for _, o := range opts {
+				o(s)
+			}
+			return s
+		}
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			noErr(t, "Create() connection", r.X402Connections.Create(ctx, conn))
+			i := invoiceFixtureMinimal(e, p, now)
+			noErr(t, "Create() invoice", r.Invoices.Create(ctx, i))
+			inv = i.ID
+			due := unpaid(4 * time.Minute)
+			retried := unpaid(3*time.Minute, func(s *x402.Settlement) { s.ErrorReason = ptr("rate_limited") })
+			for _, s := range []*x402.Settlement{
+				due, retried,
+				unpaid(time.Minute),
+				unpaid(3*time.Minute, func(s *x402.Settlement) { s.ErrorReason = ptr(x402.ReasonPaymentNotRecorded) }),
+				unpaid(3*time.Minute, func(s *x402.Settlement) { x402Failed(s) }),
+				x402FixtureSettlement(e, conn, 299), // a credit purchase
+			} {
+				noErr(t, "Create()", r.X402Settlements.Create(ctx, s))
+			}
+			got, err := r.X402Settlements.ListPaymentRetryDue(ctx, org, now.Add(-x402.PaymentRetryDelay))
+			noErr(t, "ListPaymentRetryDue()", err)
+			equal(t, "ListPaymentRetryDue()", got, []*x402.Settlement{due, retried}, x402Cmp)
+			got, err = r.X402Settlements.ListPaymentRetryDue(ctx, b.OrganizationID, now)
+			noErr(t, "ListPaymentRetryDue() other organization", err)
+			equal(t, "ListPaymentRetryDue() other organization", len(got), 0)
+			for _, tc := range []struct {
+				at   time.Time
+				want bool
+			}{{at(-3 * time.Minute), false}, {now, true}} {
+				orgs, err := r.Organizations.WithWork(ctx, organization.WorkX402Reconciliation, tc.at)
+				noErr(t, "WithWork()", err)
+				if got := slices.Contains(orgs, org); got != tc.want {
+					t.Errorf("WithWork(x402_reconciliation, %v) has the organization: got = %v, want = %v", tc.at, got, tc.want)
+				}
+			}
+			return nil
+		})
+	})
+
 	// source: db/migrate/20261016163945_create_x402_sign_in_nonces.rb, app/jobs/clock/x402_sign_in_nonces_cleanup_job.rb
 	t.Run("sign-in nonces", func(t *testing.T) {
 		t.Parallel()

@@ -98,6 +98,10 @@ type SettlementRepository interface {
 	// no wallet transaction, last changed at or before before, oldest
 	// first.
 	ListGrantRetryDue(ctx context.Context, org core.OrganizationID, before time.Time) ([]*Settlement, error)
+	// ListPaymentRetryDue returns the settled invoice payments of org with
+	// no payment and no error reason payment_not_recorded, last changed
+	// at or before before, oldest first.
+	ListPaymentRetryDue(ctx context.Context, org core.OrganizationID, before time.Time) ([]*Settlement, error)
 }
 
 func jsonEqual(a, b Object) bool {

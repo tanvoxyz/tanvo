@@ -216,9 +216,9 @@ func (r organizationRepo) WithWork(_ context.Context, w organization.Work, at ti
 			return false
 		})
 	case organization.WorkX402Reconciliation:
-		grantBefore := at.Add(-x402.GrantRetryDelay)
+		grantBefore, paymentBefore := at.Add(-x402.GrantRetryDelay), at.Add(-x402.PaymentRetryDelay)
 		st.x402.settlements.find(func(s *x402.Settlement) bool {
-			if x402ReconcileDue(s, at) || x402GrantRetry(s, grantBefore) {
+			if x402ReconcileDue(s, at) || x402GrantRetry(s, grantBefore) || x402PaymentRetry(s, paymentBefore) {
 				return add(s.OrganizationID)
 			}
 			return false

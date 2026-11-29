@@ -232,7 +232,7 @@ func New(ctx context.Context, o Options) (_ *App, err error) {
 	if err := (paymentJobs{w: pay, billing: bj, composer: composer, sender: sender, docs: a.docs, log: a.log}).register(reg); err != nil {
 		return nil, err
 	}
-	x402Svc, err := newX402Reconciliation(cfg, a.store, clock, a.billing, triggers, a.log, tp, mp)
+	x402Svc, err := newX402Reconciliation(cfg, a.store, clock, a.billing, pay.svc, triggers, a.log, tp, mp)
 	if err != nil {
 		return nil, err
 	}

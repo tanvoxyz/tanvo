@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/tanvoxyz/tanvo/libs/billing/billingtest"
+	"github.com/tanvoxyz/tanvo/libs/billing/payments"
 	"github.com/tanvoxyz/tanvo/libs/billing/x402pay"
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
@@ -276,6 +277,7 @@ func newEnvOn(t *testing.T, h *billingtest.Harness) *env {
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
+	svc.WithPayments(payments.New(h.Deps))
 	return &env{t: t, h: h, svc: svc, fac: fac, log: &log}
 }
 

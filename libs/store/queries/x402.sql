@@ -103,6 +103,12 @@ WHERE organization_id = @organization_id AND kind = 'credit_purchase' AND status
   AND wallet_transaction_id IS NULL AND updated_at <= @before
 ORDER BY updated_at, id;
 
+-- name: ListX402PaymentRetryDue :many
+SELECT * FROM x402_settlements
+WHERE organization_id = @organization_id AND kind = 'invoice_payment' AND status = 'settled'
+  AND payment_id IS NULL AND error_reason IS DISTINCT FROM 'payment_not_recorded' AND updated_at <= @before
+ORDER BY updated_at, id;
+
 -- name: RecordX402SignInNonce :execrows
 INSERT INTO x402_sign_in_nonces (organization_id, agent_address, nonce, created_at)
 VALUES (@organization_id, @agent_address, @nonce, @created_at)

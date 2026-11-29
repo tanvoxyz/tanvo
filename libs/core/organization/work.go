@@ -101,8 +101,9 @@ const (
 	WorkAbandonedPayments Work = "abandoned_payments"
 	// WorkX402Reconciliation: pending x402 settlements whose
 	// reconciliation time has come, and settled credit purchases not
-	// granted for x402.GrantRetryDelay, at the instant (their
-	// reconciliation).
+	// granted for x402.GrantRetryDelay, and settled invoice payments
+	// without their payment for x402.PaymentRetryDelay, at the instant
+	// (their reconciliation).
 	WorkX402Reconciliation Work = "x402_reconciliation"
 	// WorkExpiredX402SignInNonces: Sign-In-with-X nonces created
 	// x402.SignInNonceRetention before the instant (their cleanup).

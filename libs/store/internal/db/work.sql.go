@@ -708,16 +708,21 @@ UNION
 SELECT organization_id FROM x402_settlements
 WHERE kind = 'credit_purchase' AND status = 'settled' AND wallet_transaction_id IS NULL
   AND updated_at <= $2::timestamptz
+UNION
+SELECT organization_id FROM x402_settlements
+WHERE kind = 'invoice_payment' AND status = 'settled' AND payment_id IS NULL
+  AND error_reason IS DISTINCT FROM 'payment_not_recorded' AND updated_at <= $3::timestamptz
 ORDER BY organization_id
 `
 
 type ListOrganizationsWithX402ReconciliationParams struct {
-	Now         time.Time
-	GrantBefore time.Time
+	Now           time.Time
+	GrantBefore   time.Time
+	PaymentBefore time.Time
 }
 
 func (q *Queries) ListOrganizationsWithX402Reconciliation(ctx context.Context, arg ListOrganizationsWithX402ReconciliationParams) ([]uuid.UUID, error) {
-	rows, err := q.db.Query(ctx, listOrganizationsWithX402Reconciliation, arg.Now, arg.GrantBefore)
+	rows, err := q.db.Query(ctx, listOrganizationsWithX402Reconciliation, arg.Now, arg.GrantBefore, arg.PaymentBefore)
 	if err != nil {
 		return nil, err
 	}

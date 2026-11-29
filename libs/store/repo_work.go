@@ -86,7 +86,10 @@ func (r organizationRepo) WithWork(ctx context.Context, w organization.Work, at 
 	case organization.WorkExpiredX402SignInNonces:
 		rows, err = q.ListOrganizationsWithExpiredX402SignInNonces(ctx, at.Add(-x402.SignInNonceRetention))
 	case organization.WorkX402Reconciliation:
-		rows, err = q.ListOrganizationsWithX402Reconciliation(ctx, db.ListOrganizationsWithX402ReconciliationParams{Now: at, GrantBefore: at.Add(-x402.GrantRetryDelay)})
+		rows, err = q.ListOrganizationsWithX402Reconciliation(ctx, db.ListOrganizationsWithX402ReconciliationParams{
+			Now: at, GrantBefore: at.Add(-x402.GrantRetryDelay),
+			PaymentBefore: at.Add(-x402.PaymentRetryDelay),
+		})
 	}
 	if err != nil {
 		return nil, fmt.Errorf("list organizations with %s: %w", w, mapErr(err))

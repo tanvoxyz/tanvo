@@ -467,6 +467,26 @@ func (r x402SettlementRepo) ListGrantRetryDue(ctx context.Context, org core.Orga
 	return out, nil
 }
 
+func (r x402SettlementRepo) ListPaymentRetryDue(ctx context.Context, org core.OrganizationID, before time.Time) ([]*x402.Settlement, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := q.ListX402PaymentRetryDue(ctx, db.ListX402PaymentRetryDueParams{OrganizationID: org.UUID(), Before: utc(before)})
+	if err != nil {
+		return nil, fmt.Errorf("list x402 payment retries: %w", mapErr(err))
+	}
+	out := make([]*x402.Settlement, 0, len(rows))
+	for _, row := range rows {
+		s, err := x402SettlementOf(row)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, s)
+	}
+	return out, nil
+}
+
 func (r x402SettlementRepo) GetByTransactionHash(ctx context.Context, org core.OrganizationID, network x402.Network, hash string) (*x402.Settlement, error) {
 	q, err := r.t.queries(ctx, org)
 	if err != nil {

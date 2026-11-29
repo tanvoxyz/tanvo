@@ -149,6 +149,10 @@ UNION
 SELECT organization_id FROM x402_settlements
 WHERE kind = 'credit_purchase' AND status = 'settled' AND wallet_transaction_id IS NULL
   AND updated_at <= @grant_before::timestamptz
+UNION
+SELECT organization_id FROM x402_settlements
+WHERE kind = 'invoice_payment' AND status = 'settled' AND payment_id IS NULL
+  AND error_reason IS DISTINCT FROM 'payment_not_recorded' AND updated_at <= @payment_before::timestamptz
 ORDER BY organization_id;
 
 -- name: ListOrganizationsWithExpiredX402SignInNonces :many

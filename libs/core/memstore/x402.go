@@ -294,6 +294,19 @@ func (r x402SettlementRepo) ListGrantRetryDue(_ context.Context, org core.Organi
 	return rows, nil
 }
 
+func (r x402SettlementRepo) ListPaymentRetryDue(_ context.Context, org core.OrganizationID, before time.Time) ([]*x402.Settlement, error) {
+	rows := r.d.settlements.find(func(s *x402.Settlement) bool {
+		return s.OrganizationID == org && x402PaymentRetry(s, before)
+	})
+	slices.SortStableFunc(rows, func(a, b *x402.Settlement) int {
+		if c := a.UpdatedAt.Compare(b.UpdatedAt); c != 0 {
+			return c
+		}
+		return a.ID.Compare(b.ID)
+	})
+	return rows, nil
+}
+
 func (r x402SettlementRepo) ListPendingReconciliation(_ context.Context, org core.OrganizationID, now time.Time) ([]*x402.Settlement, error) {
 	rows := r.d.settlements.find(func(s *x402.Settlement) bool {
 		return s.OrganizationID == org && x402ReconcileDue(s, now)
@@ -312,6 +325,14 @@ func (r x402SettlementRepo) ListPendingReconciliation(_ context.Context, org cor
 func x402GrantRetry(s *x402.Settlement, before time.Time) bool {
 	return s.Kind == x402.SettlementKindCreditPurchase && s.Status == x402.SettlementStatusSettled &&
 		s.WalletTransactionID.IsZero() && !s.UpdatedAt.After(before)
+}
+
+// x402PaymentRetry reports whether s is a settled invoice payment without
+// its payment, last changed at or before before, and not given up.
+func x402PaymentRetry(s *x402.Settlement, before time.Time) bool {
+	return s.Kind == x402.SettlementKindInvoicePayment && s.Status == x402.SettlementStatusSettled &&
+		s.PaymentID.IsZero() && (s.ErrorReason == nil || *s.ErrorReason != x402.ReasonPaymentNotRecorded) &&
+		!s.UpdatedAt.After(before)
 }
 
 // x402ReconcileDue reports whether s is pending with its reconciliation

@@ -250,13 +250,17 @@ func TestReconcileUnlanded(t *testing.T) {
 // source: spec/services/x402/settlements/reconcile_service_spec.rb:83-101
 func TestReconcileInvoicePayment(t *testing.T) {
 	e := newReconcile(t)
-	s := pendingPurchase(t, e.env, e.conn, evmPayer, x402.SettlementKindInvoicePayment, func(s *x402.Settlement) {
+	s := invoicePayment(t, e.env, e.conn, payable(e.env, 100), func(s *x402.Settlement) {
 		s.Payload = x402.Object{"payment": x402.Object{"id": "landed"}}
 	})
 	got := e.reconcile(t, s)
 	wantState(t, got, x402.SettlementStatusSettled, &chainHash, nil)
 	if !got.WalletTransactionID.IsZero() {
 		t.Error("got a grant, want = none")
+	}
+	_, inv, ps := e.stored(t, s)
+	if len(ps) != 1 || got.PaymentID != ps[0].ID || ps[0].Amount != 100 || inv.PaymentStatus != core.PaymentStatusSucceeded {
+		t.Errorf("got = %d payments, linked %v, invoice %s, want = the payment of 100 linked and the invoice paid", len(ps), got.PaymentID, inv.PaymentStatus)
 	}
 }
 

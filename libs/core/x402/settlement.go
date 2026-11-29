@@ -78,6 +78,20 @@ var HexDigest = regexp.MustCompile(`^[0-9a-f]{64}$`)
 // source: app/models/x402/settlement.rb:8 (GRANT_RETRY_DELAY)
 const GrantRetryDelay = 2 * time.Minute
 
+// PaymentRetryDelay is how long a settled invoice payment stays without
+// its payment before the reconciliation records it, leaving the payment
+// request time to record it itself.
+//
+// source: app/models/x402/settlement.rb:9 (PAYMENT_RETRY_DELAY)
+const PaymentRetryDelay = 2 * time.Minute
+
+// ReasonPaymentNotRecorded is the error reason of a settled invoice
+// payment whose payment could not be recorded; the reconciliation no
+// longer retries it.
+//
+// source: app/services/x402/invoices/finish_payment_service.rb:37
+const ReasonPaymentNotRecorded = "payment_not_recorded"
+
 // Settlement is one attempt to settle a verified payment: the verified
 // facts (payer, payee, amount, digest) and where the transfer stands
 // (parity §1.36).

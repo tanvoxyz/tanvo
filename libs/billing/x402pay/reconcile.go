@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
 	"github.com/tanvoxyz/tanvo/libs/core"
@@ -28,8 +29,10 @@ func (s *Service) WithChainReaders(c x402.ChainReaders) *Service {
 // ReconcileSettlements enqueues a [kernel.JobReconcileX402Settlement] for
 // each settlement of org due for reconciliation at args.At: the pending
 // settlements whose reconciliation time has come, then the settled credit
-// purchases left without a grant for [x402.GrantRetryDelay]. Each
-// settlement has one reconciliation queued at a time.
+// purchases left without a grant for [x402.GrantRetryDelay], then the
+// settled invoice payments left without their payment for
+// [x402.PaymentRetryDelay]. Each settlement has one reconciliation queued
+// at a time.
 //
 // source: app/jobs/clock/reconcile_x402_settlements_job.rb
 func (s *Service) ReconcileSettlements(ctx context.Context, org core.OrganizationID, args kernel.InstantArgs) error {
@@ -42,7 +45,11 @@ func (s *Service) ReconcileSettlements(ctx context.Context, org core.Organizatio
 		if err != nil {
 			return fmt.Errorf("list x402 grant retries: %w", err)
 		}
-		for _, st := range append(pending, ungranted...) {
+		unpaid, err := r.X402Settlements.ListPaymentRetryDue(ctx, org, args.At.Add(-x402.PaymentRetryDelay))
+		if err != nil {
+			return fmt.Errorf("list x402 payment retries: %w", err)
+		}
+		for _, st := range slices.Concat(pending, ungranted, unpaid) {
 			if err := kernel.Enqueue(ctx, r, org, kernel.JobReconcileX402Settlement, kernel.X402SettlementArgs{SettlementID: st.ID},
 				"x402_settlement:"+st.ID.String()+":reconcile", s.d.Now()); err != nil {
 				return err
@@ -62,6 +69,9 @@ func (s *Service) ReconcileSettlements(ctx context.Context, org core.Organizatio
 //   - a transaction another settlement of the organization recorded
 //     fails the settlement with transaction_already_recorded when that one
 //     is settled, and leaves it pending (logged) when that one failed;
+//   - a landed invoice payment, and a settled one without its payment
+//     that was not given up (payment_not_recorded), records the payment
+//     of its invoice ([Service.FinishPayment]);
 //   - a settled credit purchase without a wallet transaction is granted.
 //
 // Chain and grant failures are logged and leave the settlement for the
@@ -82,8 +92,13 @@ func (s *Service) ReconcileSettlement(ctx context.Context, org core.Organization
 	if err != nil {
 		return err
 	}
-	if st.Status == x402.SettlementStatusPending {
+	switch {
+	case st.Status == x402.SettlementStatusPending:
 		if st, err = s.reconcilePending(ctx, st); err != nil {
+			return err
+		}
+	case unpaid(st):
+		if _, err := s.FinishPayment(ctx, st, deref(st.TransactionHash)); err != nil {
 			return err
 		}
 	}
@@ -93,6 +108,20 @@ func (s *Service) ReconcileSettlement(ctx context.Context, org core.Organization
 		}
 	}
 	return nil
+}
+
+// unpaid reports whether st is a settled invoice payment without its
+// payment that was not given up.
+func unpaid(st *x402.Settlement) bool {
+	return st.Kind == x402.SettlementKindInvoicePayment && st.Status == x402.SettlementStatusSettled && st.PaymentID.IsZero() &&
+		(st.ErrorReason == nil || *st.ErrorReason != x402.ReasonPaymentNotRecorded)
+}
+
+func deref(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
 }
 
 // settlement reads the settlement id of org.
@@ -151,12 +180,20 @@ func (s *Service) reconcilePending(ctx context.Context, st *x402.Settlement) (*x
 // markSettled records the pending settlement settled with the chain's
 // transaction, resolving a transaction another settlement holds.
 //
-// An invoice payment is recorded settled too; its payment follows with
-// the invoice payment retry.
+// An invoice payment records its payment too ([Service.FinishPayment]).
 func (s *Service) markSettled(ctx context.Context, st *x402.Settlement, hash string) (*x402.Settlement, error) {
-	out, err := s.transition(ctx, st, func(x *x402.Settlement) {
-		x.Status, x.TransactionHash = x402.SettlementStatusSettled, &hash
-	})
+	var out *x402.Settlement
+	var err error
+	if st.Kind == x402.SettlementKindInvoicePayment {
+		var f *FinishedPayment
+		if f, err = s.FinishPayment(ctx, st, hash); err == nil {
+			out = f.Settlement
+		}
+	} else {
+		out, err = s.transition(ctx, st, func(x *x402.Settlement) {
+			x.Status, x.TransactionHash = x402.SettlementStatusSettled, &hash
+		})
+	}
 	if ce, ok := errors.AsType[*x402.ConflictError](err); ok && ce.Rule == x402.RuleTransactionHash {
 		return s.resolveConflict(ctx, st, hash)
 	}
