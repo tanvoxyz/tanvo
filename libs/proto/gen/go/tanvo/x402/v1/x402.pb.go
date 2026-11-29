@@ -1456,13 +1456,13 @@ func (b0 DeleteX402ConnectionResponse_builder) Build() *DeleteX402ConnectionResp
 type CheckX402GateRequest struct {
 	state                             protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_ConnectionCode         *string                `protobuf:"bytes,1,opt,name=connection_code,json=connectionCode"`
-	xxx_hidden_AgentAddress           *string                `protobuf:"bytes,2,opt,name=agent_address,json=agentAddress"`
 	xxx_hidden_Resource               *string                `protobuf:"bytes,3,opt,name=resource"`
 	xxx_hidden_PlanCode               *string                `protobuf:"bytes,4,opt,name=plan_code,json=planCode"`
 	xxx_hidden_WalletCode             *string                `protobuf:"bytes,5,opt,name=wallet_code,json=walletCode"`
 	xxx_hidden_BillableMetricCode     *string                `protobuf:"bytes,6,opt,name=billable_metric_code,json=billableMetricCode"`
 	xxx_hidden_AmountCents            int64                  `protobuf:"varint,7,opt,name=amount_cents,json=amountCents"`
 	xxx_hidden_EstimatedCallCostCents int64                  `protobuf:"varint,8,opt,name=estimated_call_cost_cents,json=estimatedCallCostCents"`
+	xxx_hidden_Siwx                   *structpb.Value        `protobuf:"bytes,9,opt,name=siwx"`
 	XXX_raceDetectHookData            protoimpl.RaceDetectHookData
 	XXX_presence                      [1]uint32
 	unknownFields                     protoimpl.UnknownFields
@@ -1498,16 +1498,6 @@ func (x *CheckX402GateRequest) GetConnectionCode() string {
 	if x != nil {
 		if x.xxx_hidden_ConnectionCode != nil {
 			return *x.xxx_hidden_ConnectionCode
-		}
-		return ""
-	}
-	return ""
-}
-
-func (x *CheckX402GateRequest) GetAgentAddress() string {
-	if x != nil {
-		if x.xxx_hidden_AgentAddress != nil {
-			return *x.xxx_hidden_AgentAddress
 		}
 		return ""
 	}
@@ -1568,44 +1558,50 @@ func (x *CheckX402GateRequest) GetEstimatedCallCostCents() int64 {
 	return 0
 }
 
+func (x *CheckX402GateRequest) GetSiwx() *structpb.Value {
+	if x != nil {
+		return x.xxx_hidden_Siwx
+	}
+	return nil
+}
+
 func (x *CheckX402GateRequest) SetConnectionCode(v string) {
 	x.xxx_hidden_ConnectionCode = &v
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 8)
 }
 
-func (x *CheckX402GateRequest) SetAgentAddress(v string) {
-	x.xxx_hidden_AgentAddress = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 8)
-}
-
 func (x *CheckX402GateRequest) SetResource(v string) {
 	x.xxx_hidden_Resource = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 8)
 }
 
 func (x *CheckX402GateRequest) SetPlanCode(v string) {
 	x.xxx_hidden_PlanCode = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
 }
 
 func (x *CheckX402GateRequest) SetWalletCode(v string) {
 	x.xxx_hidden_WalletCode = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 8)
 }
 
 func (x *CheckX402GateRequest) SetBillableMetricCode(v string) {
 	x.xxx_hidden_BillableMetricCode = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 8)
 }
 
 func (x *CheckX402GateRequest) SetAmountCents(v int64) {
 	x.xxx_hidden_AmountCents = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 8)
 }
 
 func (x *CheckX402GateRequest) SetEstimatedCallCostCents(v int64) {
 	x.xxx_hidden_EstimatedCallCostCents = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 8)
+}
+
+func (x *CheckX402GateRequest) SetSiwx(v *structpb.Value) {
+	x.xxx_hidden_Siwx = v
 }
 
 func (x *CheckX402GateRequest) HasConnectionCode() bool {
@@ -1615,53 +1611,53 @@ func (x *CheckX402GateRequest) HasConnectionCode() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
 }
 
-func (x *CheckX402GateRequest) HasAgentAddress() bool {
+func (x *CheckX402GateRequest) HasResource() bool {
 	if x == nil {
 		return false
 	}
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
 }
 
-func (x *CheckX402GateRequest) HasResource() bool {
+func (x *CheckX402GateRequest) HasPlanCode() bool {
 	if x == nil {
 		return false
 	}
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
 }
 
-func (x *CheckX402GateRequest) HasPlanCode() bool {
+func (x *CheckX402GateRequest) HasWalletCode() bool {
 	if x == nil {
 		return false
 	}
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
 }
 
-func (x *CheckX402GateRequest) HasWalletCode() bool {
+func (x *CheckX402GateRequest) HasBillableMetricCode() bool {
 	if x == nil {
 		return false
 	}
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
 }
 
-func (x *CheckX402GateRequest) HasBillableMetricCode() bool {
+func (x *CheckX402GateRequest) HasAmountCents() bool {
 	if x == nil {
 		return false
 	}
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
 }
 
-func (x *CheckX402GateRequest) HasAmountCents() bool {
+func (x *CheckX402GateRequest) HasEstimatedCallCostCents() bool {
 	if x == nil {
 		return false
 	}
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
 }
 
-func (x *CheckX402GateRequest) HasEstimatedCallCostCents() bool {
+func (x *CheckX402GateRequest) HasSiwx() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+	return x.xxx_hidden_Siwx != nil
 }
 
 func (x *CheckX402GateRequest) ClearConnectionCode() {
@@ -1669,39 +1665,38 @@ func (x *CheckX402GateRequest) ClearConnectionCode() {
 	x.xxx_hidden_ConnectionCode = nil
 }
 
-func (x *CheckX402GateRequest) ClearAgentAddress() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
-	x.xxx_hidden_AgentAddress = nil
-}
-
 func (x *CheckX402GateRequest) ClearResource() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
 	x.xxx_hidden_Resource = nil
 }
 
 func (x *CheckX402GateRequest) ClearPlanCode() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
 	x.xxx_hidden_PlanCode = nil
 }
 
 func (x *CheckX402GateRequest) ClearWalletCode() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
 	x.xxx_hidden_WalletCode = nil
 }
 
 func (x *CheckX402GateRequest) ClearBillableMetricCode() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
 	x.xxx_hidden_BillableMetricCode = nil
 }
 
 func (x *CheckX402GateRequest) ClearAmountCents() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
 	x.xxx_hidden_AmountCents = 0
 }
 
 func (x *CheckX402GateRequest) ClearEstimatedCallCostCents() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
 	x.xxx_hidden_EstimatedCallCostCents = 0
+}
+
+func (x *CheckX402GateRequest) ClearSiwx() {
+	x.xxx_hidden_Siwx = nil
 }
 
 type CheckX402GateRequest_builder struct {
@@ -1709,9 +1704,6 @@ type CheckX402GateRequest_builder struct {
 
 	// The connection's code.
 	ConnectionCode *string
-	// The agent's wallet address, an EVM or Solana address; it identifies
-	// the customer. Without it, the agent is a stranger.
-	AgentAddress *string
 	// The resource called; informative.
 	Resource *string
 	// The usage-only USD plan of the agent's subscription.
@@ -1725,6 +1717,17 @@ type CheckX402GateRequest_builder struct {
 	// The estimated cost of the call, in US cents; positive. The wallet
 	// passes when its balance covers a thousand calls.
 	EstimatedCallCostCents *int64
+	// The agent's Sign-In-with-X proof (CAIP-122, as the x402 sign-in-with-x
+	// extension sends it): the signed message's fields (domain, address,
+	// statement, uri, version, chainId, type, nonce, issuedAt,
+	// expirationTime, notBefore, requestId, resources) and its signature,
+	// EIP-191 on EVM or Ed25519 on Solana. It proves the agent's address,
+	// which identifies the customer; its domain and uri must be on an
+	// allowed origin of the connection, it is accepted for five minutes
+	// after it is issued, and its nonce once per agent. Without it, the
+	// agent is a stranger. A value that is not an object is refused with
+	// value_is_invalid.
+	Siwx *structpb.Value
 }
 
 func (b0 CheckX402GateRequest_builder) Build() *CheckX402GateRequest {
@@ -1735,34 +1738,31 @@ func (b0 CheckX402GateRequest_builder) Build() *CheckX402GateRequest {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 8)
 		x.xxx_hidden_ConnectionCode = b.ConnectionCode
 	}
-	if b.AgentAddress != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 8)
-		x.xxx_hidden_AgentAddress = b.AgentAddress
-	}
 	if b.Resource != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 8)
 		x.xxx_hidden_Resource = b.Resource
 	}
 	if b.PlanCode != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
 		x.xxx_hidden_PlanCode = b.PlanCode
 	}
 	if b.WalletCode != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 8)
 		x.xxx_hidden_WalletCode = b.WalletCode
 	}
 	if b.BillableMetricCode != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 8)
 		x.xxx_hidden_BillableMetricCode = b.BillableMetricCode
 	}
 	if b.AmountCents != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 8)
 		x.xxx_hidden_AmountCents = *b.AmountCents
 	}
 	if b.EstimatedCallCostCents != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 8)
 		x.xxx_hidden_EstimatedCallCostCents = *b.EstimatedCallCostCents
 	}
+	x.xxx_hidden_Siwx = b.Siwx
 	return m0
 }
 
@@ -1772,6 +1772,8 @@ type CheckX402GateResponse struct {
 	xxx_hidden_BalanceCredits         *string                    `protobuf:"bytes,1,opt,name=balance_credits,json=balanceCredits"`
 	xxx_hidden_Requirements           *[]*X402PaymentRequirement `protobuf:"bytes,2,rep,name=requirements"`
 	xxx_hidden_ExternalSubscriptionId *string                    `protobuf:"bytes,3,opt,name=external_subscription_id,json=externalSubscriptionId"`
+	xxx_hidden_SubscriptionStartedAt  *timestamppb.Timestamp     `protobuf:"bytes,4,opt,name=subscription_started_at,json=subscriptionStartedAt"`
+	xxx_hidden_SignInChains           []string                   `protobuf:"bytes,5,rep,name=sign_in_chains,json=signInChains"`
 	XXX_raceDetectHookData            protoimpl.RaceDetectHookData
 	XXX_presence                      [1]uint32
 	unknownFields                     protoimpl.UnknownFields
@@ -1832,9 +1834,23 @@ func (x *CheckX402GateResponse) GetExternalSubscriptionId() string {
 	return ""
 }
 
+func (x *CheckX402GateResponse) GetSubscriptionStartedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_SubscriptionStartedAt
+	}
+	return nil
+}
+
+func (x *CheckX402GateResponse) GetSignInChains() []string {
+	if x != nil {
+		return x.xxx_hidden_SignInChains
+	}
+	return nil
+}
+
 func (x *CheckX402GateResponse) SetBalanceCredits(v string) {
 	x.xxx_hidden_BalanceCredits = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
 }
 
 func (x *CheckX402GateResponse) SetRequirements(v []*X402PaymentRequirement) {
@@ -1843,7 +1859,15 @@ func (x *CheckX402GateResponse) SetRequirements(v []*X402PaymentRequirement) {
 
 func (x *CheckX402GateResponse) SetExternalSubscriptionId(v string) {
 	x.xxx_hidden_ExternalSubscriptionId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+}
+
+func (x *CheckX402GateResponse) SetSubscriptionStartedAt(v *timestamppb.Timestamp) {
+	x.xxx_hidden_SubscriptionStartedAt = v
+}
+
+func (x *CheckX402GateResponse) SetSignInChains(v []string) {
+	x.xxx_hidden_SignInChains = v
 }
 
 func (x *CheckX402GateResponse) HasBalanceCredits() bool {
@@ -1860,6 +1884,13 @@ func (x *CheckX402GateResponse) HasExternalSubscriptionId() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
 }
 
+func (x *CheckX402GateResponse) HasSubscriptionStartedAt() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_SubscriptionStartedAt != nil
+}
+
 func (x *CheckX402GateResponse) ClearBalanceCredits() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_BalanceCredits = nil
@@ -1868,6 +1899,10 @@ func (x *CheckX402GateResponse) ClearBalanceCredits() {
 func (x *CheckX402GateResponse) ClearExternalSubscriptionId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
 	x.xxx_hidden_ExternalSubscriptionId = nil
+}
+
+func (x *CheckX402GateResponse) ClearSubscriptionStartedAt() {
+	x.xxx_hidden_SubscriptionStartedAt = nil
 }
 
 type CheckX402GateResponse_builder struct {
@@ -1882,6 +1917,13 @@ type CheckX402GateResponse_builder struct {
 	// The agent's active subscription, to send its events to; empty when
 	// there is none.
 	ExternalSubscriptionId *string
+	// When the agent's active subscription started; unset when there is
+	// none.
+	SubscriptionStartedAt *timestamppb.Timestamp
+	// The networks an agent may sign in on, as CAIP-2 identifiers: those of
+	// the environment of the connection and of the families of its
+	// networks; set with the requirements only.
+	SignInChains []string
 }
 
 func (b0 CheckX402GateResponse_builder) Build() *CheckX402GateResponse {
@@ -1889,14 +1931,16 @@ func (b0 CheckX402GateResponse_builder) Build() *CheckX402GateResponse {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.BalanceCredits != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
 		x.xxx_hidden_BalanceCredits = b.BalanceCredits
 	}
 	x.xxx_hidden_Requirements = &b.Requirements
 	if b.ExternalSubscriptionId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
 		x.xxx_hidden_ExternalSubscriptionId = b.ExternalSubscriptionId
 	}
+	x.xxx_hidden_SubscriptionStartedAt = b.SubscriptionStartedAt
+	x.xxx_hidden_SignInChains = b.SignInChains
 	return m0
 }
 
@@ -3348,10 +3392,9 @@ const file_tanvo_x402_v1_x402_proto_rawDesc = "" +
 	"\x12x402_connection_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\x10x402ConnectionId\"f\n" +
 	"\x1cDeleteX402ConnectionResponse\x12F\n" +
-	"\x0fx402_connection\x18\x01 \x01(\v2\x1d.tanvo.x402.v1.X402ConnectionR\x0ex402Connection\"\x94\x03\n" +
+	"\x0fx402_connection\x18\x01 \x01(\v2\x1d.tanvo.x402.v1.X402ConnectionR\x0ex402Connection\"\xb0\x03\n" +
 	"\x14CheckX402GateRequest\x12'\n" +
-	"\x0fconnection_code\x18\x01 \x01(\tR\x0econnectionCode\x12#\n" +
-	"\ragent_address\x18\x02 \x01(\tR\fagentAddress\x12$\n" +
+	"\x0fconnection_code\x18\x01 \x01(\tR\x0econnectionCode\x12$\n" +
 	"\bresource\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x10R\bresource\x12'\n" +
 	"\tplan_code\x18\x04 \x01(\tB\n" +
 	"\xe2A\x01\x02\xbaH\x03\xc8\x01\x01R\bplanCode\x12+\n" +
@@ -3363,11 +3406,14 @@ const file_tanvo_x402_v1_x402_proto_rawDesc = "" +
 	"\famount_cents\x18\a \x01(\x03B\n" +
 	"\xe2A\x01\x02\xbaH\x03\xc8\x01\x01R\vamountCents\x12E\n" +
 	"\x19estimated_call_cost_cents\x18\b \x01(\x03B\n" +
-	"\xe2A\x01\x02\xbaH\x03\xc8\x01\x01R\x16estimatedCallCostCents\"\xc5\x01\n" +
+	"\xe2A\x01\x02\xbaH\x03\xc8\x01\x01R\x16estimatedCallCostCents\x12*\n" +
+	"\x04siwx\x18\t \x01(\v2\x16.google.protobuf.ValueR\x04siwxJ\x04\b\x02\x10\x03R\ragent_address\"\xbf\x02\n" +
 	"\x15CheckX402GateResponse\x12'\n" +
 	"\x0fbalance_credits\x18\x01 \x01(\tR\x0ebalanceCredits\x12I\n" +
 	"\frequirements\x18\x02 \x03(\v2%.tanvo.x402.v1.X402PaymentRequirementR\frequirements\x128\n" +
-	"\x18external_subscription_id\x18\x03 \x01(\tR\x16externalSubscriptionId\"\xa0\x02\n" +
+	"\x18external_subscription_id\x18\x03 \x01(\tR\x16externalSubscriptionId\x12R\n" +
+	"\x17subscription_started_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x15subscriptionStartedAt\x12$\n" +
+	"\x0esign_in_chains\x18\x05 \x03(\tR\fsignInChains\"\xa0\x02\n" +
 	"\x16X402PaymentRequirement\x12\x16\n" +
 	"\x06scheme\x18\x01 \x01(\tR\x06scheme\x12\x18\n" +
 	"\anetwork\x18\x02 \x01(\tR\anetwork\x12\x14\n" +
@@ -3468,7 +3514,8 @@ var file_tanvo_x402_v1_x402_proto_goTypes = []any{
 	nil,                                      // 22: tanvo.x402.v1.X402Connection.PayoutAddressesEntry
 	(*timestamppb.Timestamp)(nil),            // 23: google.protobuf.Timestamp
 	(*fieldmaskpb.FieldMask)(nil),            // 24: google.protobuf.FieldMask
-	(*structpb.Struct)(nil),                  // 25: google.protobuf.Struct
+	(*structpb.Value)(nil),                   // 25: google.protobuf.Value
+	(*structpb.Struct)(nil),                  // 26: google.protobuf.Struct
 }
 var file_tanvo_x402_v1_x402_proto_depIdxs = []int32{
 	0,  // 0: tanvo.x402.v1.X402Connection.facilitator:type_name -> tanvo.x402.v1.X402Facilitator
@@ -3484,35 +3531,37 @@ var file_tanvo_x402_v1_x402_proto_depIdxs = []int32{
 	24, // 10: tanvo.x402.v1.UpdateX402ConnectionRequest.update_mask:type_name -> google.protobuf.FieldMask
 	3,  // 11: tanvo.x402.v1.UpdateX402ConnectionResponse.x402_connection:type_name -> tanvo.x402.v1.X402Connection
 	3,  // 12: tanvo.x402.v1.DeleteX402ConnectionResponse.x402_connection:type_name -> tanvo.x402.v1.X402Connection
-	16, // 13: tanvo.x402.v1.CheckX402GateResponse.requirements:type_name -> tanvo.x402.v1.X402PaymentRequirement
-	25, // 14: tanvo.x402.v1.X402PaymentRequirement.extra:type_name -> google.protobuf.Struct
-	17, // 15: tanvo.x402.v1.X402CreditPurchase.wallet:type_name -> tanvo.x402.v1.X402WalletShape
-	25, // 16: tanvo.x402.v1.X402CreditPurchase.payment:type_name -> google.protobuf.Struct
-	25, // 17: tanvo.x402.v1.X402CreditPurchase.payment_requirements:type_name -> google.protobuf.Struct
-	2,  // 18: tanvo.x402.v1.X402Settlement.status:type_name -> tanvo.x402.v1.X402SettlementStatus
-	23, // 19: tanvo.x402.v1.X402Settlement.subscription_started_at:type_name -> google.protobuf.Timestamp
-	23, // 20: tanvo.x402.v1.X402Settlement.reconcile_after:type_name -> google.protobuf.Timestamp
-	18, // 21: tanvo.x402.v1.CreateX402CreditPurchaseRequest.credit_purchase:type_name -> tanvo.x402.v1.X402CreditPurchase
-	19, // 22: tanvo.x402.v1.CreateX402CreditPurchaseResponse.x402_settlement:type_name -> tanvo.x402.v1.X402Settlement
-	14, // 23: tanvo.x402.v1.X402Service.CheckX402Gate:input_type -> tanvo.x402.v1.CheckX402GateRequest
-	20, // 24: tanvo.x402.v1.X402Service.CreateX402CreditPurchase:input_type -> tanvo.x402.v1.CreateX402CreditPurchaseRequest
-	4,  // 25: tanvo.x402.v1.X402Service.CreateX402Connection:input_type -> tanvo.x402.v1.CreateX402ConnectionRequest
-	6,  // 26: tanvo.x402.v1.X402Service.GetX402Connection:input_type -> tanvo.x402.v1.GetX402ConnectionRequest
-	8,  // 27: tanvo.x402.v1.X402Service.ListX402Connections:input_type -> tanvo.x402.v1.ListX402ConnectionsRequest
-	10, // 28: tanvo.x402.v1.X402Service.UpdateX402Connection:input_type -> tanvo.x402.v1.UpdateX402ConnectionRequest
-	12, // 29: tanvo.x402.v1.X402Service.DeleteX402Connection:input_type -> tanvo.x402.v1.DeleteX402ConnectionRequest
-	15, // 30: tanvo.x402.v1.X402Service.CheckX402Gate:output_type -> tanvo.x402.v1.CheckX402GateResponse
-	21, // 31: tanvo.x402.v1.X402Service.CreateX402CreditPurchase:output_type -> tanvo.x402.v1.CreateX402CreditPurchaseResponse
-	5,  // 32: tanvo.x402.v1.X402Service.CreateX402Connection:output_type -> tanvo.x402.v1.CreateX402ConnectionResponse
-	7,  // 33: tanvo.x402.v1.X402Service.GetX402Connection:output_type -> tanvo.x402.v1.GetX402ConnectionResponse
-	9,  // 34: tanvo.x402.v1.X402Service.ListX402Connections:output_type -> tanvo.x402.v1.ListX402ConnectionsResponse
-	11, // 35: tanvo.x402.v1.X402Service.UpdateX402Connection:output_type -> tanvo.x402.v1.UpdateX402ConnectionResponse
-	13, // 36: tanvo.x402.v1.X402Service.DeleteX402Connection:output_type -> tanvo.x402.v1.DeleteX402ConnectionResponse
-	30, // [30:37] is the sub-list for method output_type
-	23, // [23:30] is the sub-list for method input_type
-	23, // [23:23] is the sub-list for extension type_name
-	23, // [23:23] is the sub-list for extension extendee
-	0,  // [0:23] is the sub-list for field type_name
+	25, // 13: tanvo.x402.v1.CheckX402GateRequest.siwx:type_name -> google.protobuf.Value
+	16, // 14: tanvo.x402.v1.CheckX402GateResponse.requirements:type_name -> tanvo.x402.v1.X402PaymentRequirement
+	23, // 15: tanvo.x402.v1.CheckX402GateResponse.subscription_started_at:type_name -> google.protobuf.Timestamp
+	26, // 16: tanvo.x402.v1.X402PaymentRequirement.extra:type_name -> google.protobuf.Struct
+	17, // 17: tanvo.x402.v1.X402CreditPurchase.wallet:type_name -> tanvo.x402.v1.X402WalletShape
+	26, // 18: tanvo.x402.v1.X402CreditPurchase.payment:type_name -> google.protobuf.Struct
+	26, // 19: tanvo.x402.v1.X402CreditPurchase.payment_requirements:type_name -> google.protobuf.Struct
+	2,  // 20: tanvo.x402.v1.X402Settlement.status:type_name -> tanvo.x402.v1.X402SettlementStatus
+	23, // 21: tanvo.x402.v1.X402Settlement.subscription_started_at:type_name -> google.protobuf.Timestamp
+	23, // 22: tanvo.x402.v1.X402Settlement.reconcile_after:type_name -> google.protobuf.Timestamp
+	18, // 23: tanvo.x402.v1.CreateX402CreditPurchaseRequest.credit_purchase:type_name -> tanvo.x402.v1.X402CreditPurchase
+	19, // 24: tanvo.x402.v1.CreateX402CreditPurchaseResponse.x402_settlement:type_name -> tanvo.x402.v1.X402Settlement
+	14, // 25: tanvo.x402.v1.X402Service.CheckX402Gate:input_type -> tanvo.x402.v1.CheckX402GateRequest
+	20, // 26: tanvo.x402.v1.X402Service.CreateX402CreditPurchase:input_type -> tanvo.x402.v1.CreateX402CreditPurchaseRequest
+	4,  // 27: tanvo.x402.v1.X402Service.CreateX402Connection:input_type -> tanvo.x402.v1.CreateX402ConnectionRequest
+	6,  // 28: tanvo.x402.v1.X402Service.GetX402Connection:input_type -> tanvo.x402.v1.GetX402ConnectionRequest
+	8,  // 29: tanvo.x402.v1.X402Service.ListX402Connections:input_type -> tanvo.x402.v1.ListX402ConnectionsRequest
+	10, // 30: tanvo.x402.v1.X402Service.UpdateX402Connection:input_type -> tanvo.x402.v1.UpdateX402ConnectionRequest
+	12, // 31: tanvo.x402.v1.X402Service.DeleteX402Connection:input_type -> tanvo.x402.v1.DeleteX402ConnectionRequest
+	15, // 32: tanvo.x402.v1.X402Service.CheckX402Gate:output_type -> tanvo.x402.v1.CheckX402GateResponse
+	21, // 33: tanvo.x402.v1.X402Service.CreateX402CreditPurchase:output_type -> tanvo.x402.v1.CreateX402CreditPurchaseResponse
+	5,  // 34: tanvo.x402.v1.X402Service.CreateX402Connection:output_type -> tanvo.x402.v1.CreateX402ConnectionResponse
+	7,  // 35: tanvo.x402.v1.X402Service.GetX402Connection:output_type -> tanvo.x402.v1.GetX402ConnectionResponse
+	9,  // 36: tanvo.x402.v1.X402Service.ListX402Connections:output_type -> tanvo.x402.v1.ListX402ConnectionsResponse
+	11, // 37: tanvo.x402.v1.X402Service.UpdateX402Connection:output_type -> tanvo.x402.v1.UpdateX402ConnectionResponse
+	13, // 38: tanvo.x402.v1.X402Service.DeleteX402Connection:output_type -> tanvo.x402.v1.DeleteX402ConnectionResponse
+	32, // [32:39] is the sub-list for method output_type
+	25, // [25:32] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_tanvo_x402_v1_x402_proto_init() }

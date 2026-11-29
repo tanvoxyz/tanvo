@@ -102,3 +102,17 @@ SELECT * FROM x402_settlements
 WHERE organization_id = @organization_id AND kind = 'credit_purchase' AND status = 'settled'
   AND wallet_transaction_id IS NULL AND updated_at <= @before
 ORDER BY updated_at, id;
+
+-- name: RecordX402SignInNonce :execrows
+INSERT INTO x402_sign_in_nonces (organization_id, agent_address, nonce, created_at)
+VALUES (@organization_id, @agent_address, @nonce, @created_at)
+ON CONFLICT DO NOTHING;
+
+-- name: DeleteX402SignInNoncesCreatedBefore :execrows
+-- A batch of the cleanup (x402_sign_in_nonces_cleanup_job.rb).
+DELETE FROM x402_sign_in_nonces d
+WHERE d.organization_id = @organization_id::uuid AND (d.agent_address, d.nonce) IN (
+  SELECT n.agent_address, n.nonce FROM x402_sign_in_nonces n
+  WHERE n.organization_id = @organization_id::uuid AND n.created_at < @before::timestamptz
+  LIMIT @max_rows::int
+);

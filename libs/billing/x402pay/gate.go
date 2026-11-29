@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"time"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
@@ -28,15 +29,17 @@ const (
 	CodePlanNotUsageOnly              = "plan_not_usage_only"
 	CodeChargeNotTargeted             = "charge_not_targeted"
 	CodeChargeNotInvoiceable          = "charge_not_invoiceable"
+	CodeAllowedOriginsNotConfigured   = "allowed_origins_not_configured"
 )
+
+// CodeNonceAlreadyUsed is the refusal, on the siwx field, of a sign-in
+// proof whose nonce the agent already used.
+const CodeNonceAlreadyUsed = "nonce_already_used"
 
 const (
 	// degradedCallHeadroom is the number of estimated calls a wallet must
 	// cover to pass.
 	degradedCallHeadroom = 1_000
-	// maxAgentAddressLength is the longest address of any family: longer
-	// agent addresses are never decoded.
-	maxAgentAddressLength = 44
 	// routeCurrency is the currency of an x402 plan.
 	routeCurrency = "USD"
 )
@@ -45,8 +48,9 @@ const (
 type GateCheckInput struct {
 	// ConnectionCode is the connection's code.
 	ConnectionCode string
-	// AgentAddress is the agent's wallet address; nil for a stranger.
-	AgentAddress *string
+	// SignIn is the agent's Sign-In-with-X proof ([x402.VerifySignIn]),
+	// which proves its address; nil for a stranger.
+	SignIn any
 	// Resource is the resource called; informative.
 	Resource string
 	// PlanCode is the usage-only USD plan of the agent's subscription.
@@ -73,6 +77,13 @@ type GateCheckResult struct {
 	// ExternalSubscriptionID is the agent's active subscription; "" when
 	// none.
 	ExternalSubscriptionID string
+	// SubscriptionStartedAt is when the agent's active subscription
+	// started; nil when none.
+	SubscriptionStartedAt *time.Time
+	// SignInChains are the networks an agent may sign in on: those of the
+	// environment of the connection's first network and of the families
+	// of its networks; set with the requirements only.
+	SignInChains []x402.Network
 }
 
 // gate is what a gate check reads.
@@ -90,12 +101,16 @@ type gate struct {
 }
 
 // GateCheck checks whether an agent may call a resource of org: its
-// subscription to the plan is active and its wallet covers a thousand
-// calls of the estimated cost. Otherwise the result carries the
-// requirements of a top-up of the amount. A missing connection is
-// connection_not_found; a refusal is a validation failure of base (the
-// Code constants), of amount_cents (amount_above_maximum) or of an input
-// field; a facilitator failure is a *ThirdPartyError. It creates nothing.
+// subscription to the plan is active and its wallet covers the estimated
+// cost. Otherwise the result carries the requirements of a top-up of the
+// amount. The agent is identified by the address its sign-in proof
+// proves, once per nonce: a proof on a connection without allowed origins
+// is allowed_origins_not_configured, a refused proof is a validation
+// failure of siwx (the x402 CodeSignIn constants, or nonce_already_used).
+// A missing connection is connection_not_found; a refusal is a validation
+// failure of base (the Code constants), of amount_cents
+// (amount_above_maximum) or of an input field; a facilitator failure is a
+// *ThirdPartyError. It creates nothing but the record of the nonce.
 //
 // source: app/services/x402/gate_checks/check_service.rb
 func (s *Service) GateCheck(ctx context.Context, org core.OrganizationID, in GateCheckInput) (*GateCheckResult, error) {
@@ -109,7 +124,35 @@ func (s *Service) GateCheck(ctx context.Context, org core.OrganizationID, in Gat
 	if err != nil {
 		return nil, err
 	}
-	if g.customer == nil && !g.connection.AutoCreateCustomers {
+	if in.SignIn != nil {
+		if len(g.connection.AllowedOrigins) == 0 {
+			return nil, refusal(CodeAllowedOriginsNotConfigured)
+		}
+		si, err := x402.VerifySignIn(in.SignIn, g.connection.AllowedOrigins, g.connection.Networks, s.d.Now())
+		if se, ok := errors.AsType[*x402.SignInError](err); ok {
+			return nil, fieldError("siwx", se.Code)
+		}
+		if err != nil {
+			return nil, err
+		}
+		g.agent, g.family = si.Address, si.Family
+		err = s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
+			ok, err := r.X402SignInNonces.Record(ctx, &x402.SignInNonce{
+				OrganizationID: org, AgentAddress: x402.NormalizeAgentAddress(si.Address), Nonce: si.Nonce, CreatedAt: s.d.Now(),
+			})
+			if err != nil {
+				return fmt.Errorf("record x402 sign-in nonce: %w", err)
+			}
+			if !ok {
+				return fieldError("siwx", CodeNonceAlreadyUsed)
+			}
+			return s.readAgent(ctx, r, org, g)
+		})
+		if err != nil {
+			return nil, err
+		}
+	}
+	if g.agent != "" && g.customer == nil && !g.connection.AutoCreateCustomers {
 		return nil, refusal(CodeBuyerNotRecognized)
 	}
 	if g.wallet != nil && !g.wallet.X402Enabled {
@@ -123,7 +166,7 @@ func (s *Service) GateCheck(ctx context.Context, org core.OrganizationID, in Gat
 	}
 	res := &GateCheckResult{BalanceCredits: money.Zero}
 	if g.active != nil {
-		res.ExternalSubscriptionID = g.active.ExternalID
+		res.ExternalSubscriptionID, res.SubscriptionStartedAt = g.active.ExternalID, g.active.StartedAt
 	}
 	if g.wallet != nil {
 		res.BalanceCredits = g.wallet.CreditsBalance.Sub(g.wallet.CreditsOngoingUsageBalance)
@@ -144,11 +187,30 @@ func (s *Service) GateCheck(ctx context.Context, org core.OrganizationID, in Gat
 	if err != nil {
 		return nil, err
 	}
-	res.Requirements = reqs
+	res.Requirements, res.SignInChains = reqs, signInChains(g.connection)
 	return res, nil
 }
 
-// inputErrors checks the input fields and decodes the agent address.
+// signInChains returns the supported networks of the environment of the
+// connection's first network and of the families of its networks.
+func signInChains(c *x402.Connection) []x402.Network {
+	if len(c.Networks) == 0 {
+		return nil
+	}
+	env, _ := c.Networks[0].Environment()
+	families := c.Families()
+	var out []x402.Network
+	for _, n := range x402.Networks() {
+		e, _ := n.Environment()
+		f, _ := n.Family()
+		if e == env && slices.Contains(families, f) {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
+// inputErrors checks the input fields.
 func (g *gate) inputErrors() error {
 	var v core.Validator
 	v.Required("plan_code", g.in.PlanCode)
@@ -167,18 +229,15 @@ func (g *gate) inputErrors() error {
 	if n := g.in.EstimatedCallCostCents; n != nil {
 		v.Check(*n <= x402.MaxEstimatedCallCostCents, "estimated_call_cost_cents", core.CodeInvalid)
 	}
-	if a := g.in.AgentAddress; a != nil {
-		g.agent = *a
-		if g.agent != "" && len(g.agent) <= maxAgentAddressLength {
-			g.family = x402.FamilyOfAddress(g.agent)
-		}
-		v.Check(g.family != "" && x402.ValidAddress(g.agent, g.family), "agent_address", core.CodeInvalidFormat)
+	if g.in.SignIn != nil {
+		_, ok := g.in.SignIn.(map[string]any)
+		v.Check(ok, "siwx", x402.CodeSignInInvalid)
 	}
 	return v.Err()
 }
 
-// readGate reads the connection, the route, and the agent's customer,
-// wallet, subscriptions and pending credit purchase.
+// readGate reads the connection and checks its environment and the
+// route.
 func (s *Service) readGate(ctx context.Context, r port.Repos, org core.OrganizationID, g *gate) error {
 	c, err := r.X402Connections.GetByCode(ctx, org, g.in.ConnectionCode)
 	if errors.Is(err, core.ErrNotFound) {
@@ -195,12 +254,14 @@ func (s *Service) readGate(ctx context.Context, r port.Repos, org core.Organizat
 	if !c.EnvironmentEnabled(x402.EnvironmentOf(o.X402Mainnet)) {
 		return fieldError("connection_code", x402.CodeEnvironmentNotEnabled)
 	}
-	if _, err := routeCheck(ctx, r, org, g.in.PlanCode, g.in.BillableMetricCode); err != nil {
-		return err
-	}
-	if g.agent == "" {
-		return nil
-	}
+	_, err = routeCheck(ctx, r, org, g.in.PlanCode, g.in.BillableMetricCode)
+	return err
+}
+
+// readAgent reads the proven agent's customer, wallet, subscriptions and
+// pending credit purchase.
+func (s *Service) readAgent(ctx context.Context, r port.Repos, org core.OrganizationID, g *gate) error {
+	var err error
 	normalized := x402.NormalizeAddress(g.agent, g.family)
 	if g.pendingPayment, err = r.X402Settlements.PendingCreditPurchaseExists(ctx, org, normalized); err != nil {
 		return fmt.Errorf("x402 pending credit purchase: %w", err)

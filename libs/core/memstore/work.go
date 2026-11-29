@@ -223,6 +223,14 @@ func (r organizationRepo) WithWork(_ context.Context, w organization.Work, at ti
 			}
 			return false
 		})
+	case organization.WorkExpiredX402SignInNonces:
+		before := at.Add(-x402.SignInNonceRetention)
+		st.x402.nonces.find(func(n *x402.SignInNonce) bool {
+			if n.CreatedAt.Before(before) {
+				return add(n.OrganizationID)
+			}
+			return false
+		})
 	case organization.WorkExpiredRecordDeletions:
 		cutoff := export.RecordDeletionCutoff(at)
 		st.export.deletions.find(func(x *export.RecordDeletion) bool {

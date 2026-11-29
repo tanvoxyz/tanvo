@@ -14,6 +14,7 @@ import (
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/types/known/structpb"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/tanvoxyz/tanvo/libs/billing/x402pay"
 	"github.com/tanvoxyz/tanvo/libs/core"
@@ -49,7 +50,6 @@ func (s *X402) CheckX402Gate(ctx context.Context, req *x402v1.CheckX402GateReque
 	}
 	in := x402pay.GateCheckInput{
 		ConnectionCode:     req.GetConnectionCode(),
-		AgentAddress:       Opt(req.HasAgentAddress(), req.GetAgentAddress()),
 		Resource:           req.GetResource(),
 		PlanCode:           req.GetPlanCode(),
 		WalletCode:         req.GetWalletCode(),
@@ -57,6 +57,9 @@ func (s *X402) CheckX402Gate(ctx context.Context, req *x402v1.CheckX402GateReque
 		AmountCents:        Opt(req.HasAmountCents(), req.GetAmountCents()),
 
 		EstimatedCallCostCents: Opt(req.HasEstimatedCallCostCents(), req.GetEstimatedCallCostCents()),
+	}
+	if req.HasSiwx() {
+		in.SignIn = req.GetSiwx().AsInterface()
 	}
 	res, err := s.svc.GateCheck(ctx, p.OrganizationID, in)
 	if err != nil {
@@ -74,11 +77,20 @@ func (s *X402) CheckX402Gate(ctx context.Context, req *x402v1.CheckX402GateReque
 			AmountAtomic: new(r.AmountAtomic), MaxTimeoutSeconds: new(int32(r.MaxTimeoutSeconds)),
 		}.Build()
 	}
-	return x402v1.CheckX402GateResponse_builder{
+	chains := make([]string, len(res.SignInChains))
+	for i, n := range res.SignInChains {
+		chains[i] = string(n)
+	}
+	b := x402v1.CheckX402GateResponse_builder{
 		BalanceCredits:         new(Decimal(res.BalanceCredits)),
 		Requirements:           requirements,
 		ExternalSubscriptionId: Opt(res.ExternalSubscriptionID != "", res.ExternalSubscriptionID),
-	}.Build(), nil
+		SignInChains:           chains,
+	}
+	if res.SubscriptionStartedAt != nil {
+		b.SubscriptionStartedAt = timestamppb.New(*res.SubscriptionStartedAt)
+	}
+	return b.Build(), nil
 }
 
 // x402Error maps an x402 service error: a facilitator failure is

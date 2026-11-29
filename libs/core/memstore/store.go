@@ -315,8 +315,9 @@ func (tx *storeTx) bind() port.Repos {
 		Rates:             rateRepo{st.productCatalog},
 		PlanRateCards:     planRateCardRepo{st.productCatalog},
 
-		X402Connections: x402ConnectionRepo{st.x402},
-		X402Settlements: x402SettlementRepo{st.x402},
+		X402Connections:  x402ConnectionRepo{st.x402},
+		X402Settlements:  x402SettlementRepo{st.x402},
+		X402SignInNonces: x402SignInNonceRepo{st.x402},
 
 		StreamingDestinations:  streamingDestinationRepo{st.streaming},
 		StreamingDeliveryLocks: streamingLockRepo{st.streaming},

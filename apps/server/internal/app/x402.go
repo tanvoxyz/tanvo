@@ -50,8 +50,8 @@ func newX402Reconciliation(cfg config.Config, tx port.Transactor, clock core.Clo
 	}), nil
 }
 
-// x402Jobs registers the x402 settlement reconciliation and its clock
-// dispatch.
+// x402Jobs registers the x402 settlement reconciliation, the sign-in
+// nonce cleanup and their clock dispatches.
 type x402Jobs struct {
 	svc     *x402pay.Service
 	billing billingJobs
@@ -64,6 +64,8 @@ func x402Schedule() []clockDispatch {
 	return []clockDispatch{
 		// reconcile_x402_settlements_job.rb
 		{clock: jobs.KindReconcileX402Settlements, work: organization.WorkX402Reconciliation, kind: kernel.JobReconcileX402Settlements, args: instant},
+		// x402_sign_in_nonces_cleanup_job.rb
+		{clock: jobs.KindCleanX402SignInNonces, work: organization.WorkExpiredX402SignInNonces, kind: kernel.JobCleanX402SignInNonces, args: instant},
 	}
 }
 
@@ -100,6 +102,17 @@ func (x x402Jobs) run(ctx context.Context, j *jobs.Job[json.RawMessage]) error {
 				return jobs.Permanent(fmt.Errorf("%s: %w: no instant", j.Kind, core.ErrInvalidValue))
 			}
 			return x.svc.ReconcileSettlements(ctx, j.OrganizationID, a)
+		})
+	case kernel.JobCleanX402SignInNonces:
+		return runWith(j, func(a kernel.InstantArgs) error {
+			if a.At.IsZero() {
+				return jobs.Permanent(fmt.Errorf("%s: %w: no instant", j.Kind, core.ErrInvalidValue))
+			}
+			n, err := x.svc.CleanSignInNonces(ctx, j.OrganizationID, a)
+			if n > 0 {
+				x.log.InfoContext(ctx, "x402: sign-in nonces deleted", "organization_id", j.OrganizationID.String(), "count", n)
+			}
+			return err
 		})
 	case kernel.JobReconcileX402Settlement:
 		return runWith(j, func(a kernel.X402SettlementArgs) error { return x.svc.ReconcileSettlement(ctx, j.OrganizationID, a) })

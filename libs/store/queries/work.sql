@@ -150,3 +150,8 @@ SELECT organization_id FROM x402_settlements
 WHERE kind = 'credit_purchase' AND status = 'settled' AND wallet_transaction_id IS NULL
   AND updated_at <= @grant_before::timestamptz
 ORDER BY organization_id;
+
+-- name: ListOrganizationsWithExpiredX402SignInNonces :many
+SELECT DISTINCT organization_id FROM x402_sign_in_nonces
+WHERE created_at < @before::timestamptz
+ORDER BY organization_id;

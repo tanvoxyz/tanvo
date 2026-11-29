@@ -122,6 +122,26 @@ ALTER TABLE x402_settlements ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON x402_settlements
   USING (organization_id = NULLIF(NULLIF(current_setting('tanvo.organization_id', true), ''), '*')::uuid OR current_setting('tanvo.organization_id', true) = '*');
 
+-- The nonces of the Sign-In-with-X proofs agents used at gate checks: a
+-- nonce is accepted once per agent address (normalized) and organization,
+-- and kept a day (x402.SignInNonceRetention), long past the five minutes a
+-- proof is accepted for.
+CREATE TABLE x402_sign_in_nonces (
+  organization_id uuid NOT NULL,
+  agent_address text NOT NULL,
+  nonce text NOT NULL,
+  created_at timestamptz NOT NULL,
+  PRIMARY KEY (organization_id, agent_address, nonce),
+  CONSTRAINT x402_sign_in_nonces_organization_fkey FOREIGN KEY (organization_id) REFERENCES organizations (id)
+);
+
+-- The cleanup's scan and deletes.
+CREATE INDEX x402_sign_in_nonces_created_at_idx ON x402_sign_in_nonces (organization_id, created_at);
+
+ALTER TABLE x402_sign_in_nonces ENABLE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON x402_sign_in_nonces
+  USING (organization_id = NULLIF(NULLIF(current_setting('tanvo.organization_id', true), ''), '*')::uuid OR current_setting('tanvo.organization_id', true) = '*');
+
 -- The connection an invoice is paid through.
 ALTER TABLE invoices
   ADD CONSTRAINT invoices_x402_connection_fkey FOREIGN KEY (organization_id, x402_connection_id) REFERENCES x402_connections (organization_id, id);

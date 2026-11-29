@@ -457,6 +457,32 @@ func (q *Queries) ListOrganizationsWithExpiredWallets(ctx context.Context, until
 	return items, nil
 }
 
+const listOrganizationsWithExpiredX402SignInNonces = `-- name: ListOrganizationsWithExpiredX402SignInNonces :many
+SELECT DISTINCT organization_id FROM x402_sign_in_nonces
+WHERE created_at < $1::timestamptz
+ORDER BY organization_id
+`
+
+func (q *Queries) ListOrganizationsWithExpiredX402SignInNonces(ctx context.Context, before time.Time) ([]uuid.UUID, error) {
+	rows, err := q.db.Query(ctx, listOrganizationsWithExpiredX402SignInNonces, before)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []uuid.UUID{}
+	for rows.Next() {
+		var organization_id uuid.UUID
+		if err := rows.Scan(&organization_id); err != nil {
+			return nil, err
+		}
+		items = append(items, organization_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listOrganizationsWithExpiringOrderForms = `-- name: ListOrganizationsWithExpiringOrderForms :many
 SELECT DISTINCT organization_id FROM order_forms
 WHERE status = 'generated' AND expires_at <= $1::timestamptz

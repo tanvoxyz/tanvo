@@ -23,6 +23,9 @@ import (
 // x402Payout is the EVM payout address of the fixtures.
 const x402Payout = "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"
 
+// solanaPayout is a Solana address of the fixtures.
+const solanaPayout = "2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4"
+
 // x402FixtureConnection returns a Base Sepolia connection of org.
 //
 // source: spec/factories/x402/connections.rb
@@ -348,6 +351,71 @@ func testX402(t *testing.T, h Harness) {
 				orgs = slices.DeleteFunc(orgs, func(o core.OrganizationID) bool { return o != org && o != b.OrganizationID })
 				if !slices.Equal(orgs, tc.want) {
 					t.Errorf("WithWork(x402_reconciliation, %v) got = %v, want = %v", tc.at, orgs, tc.want)
+				}
+			}
+			return nil
+		})
+	})
+
+	// source: db/migrate/20261016163945_create_x402_sign_in_nonces.rb, app/jobs/clock/x402_sign_in_nonces_cleanup_job.rb
+	t.Run("sign-in nonces", func(t *testing.T) {
+		t.Parallel()
+		e := newEnv(t, h)
+		a, b := e.twoOrgs()
+		org := a.OrganizationID
+		nonce := func(o core.OrganizationID, address, n string, ago time.Duration) *x402.SignInNonce {
+			return &x402.SignInNonce{OrganizationID: o, AgentAddress: address, Nonce: n, CreatedAt: at(-ago)}
+		}
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			for _, tc := range []struct {
+				name string
+				n    *x402.SignInNonce
+				want bool
+			}{
+				{"a new nonce", nonce(org, x402Payout, "abcdefgh1", 2*x402.SignInNonceRetention), true},
+				{"the nonce again", nonce(org, x402Payout, "abcdefgh1", 0), false},
+				{"the nonce of another agent", nonce(org, solanaPayout, "abcdefgh1", 2*x402.SignInNonceRetention), true},
+				{"the nonce in another organization", nonce(b.OrganizationID, x402Payout, "abcdefgh1", 0), true},
+				{"another old nonce", nonce(org, x402Payout, "abcdefgh2", 2*x402.SignInNonceRetention), true},
+				{"a recent nonce", nonce(org, x402Payout, "abcdefgh3", time.Hour), true},
+			} {
+				got, err := r.X402SignInNonces.Record(ctx, tc.n)
+				noErr(t, "Record() "+tc.name, err)
+				if got != tc.want {
+					t.Errorf("Record() %s got = %v, want = %v", tc.name, got, tc.want)
+				}
+			}
+
+			orgs, err := r.Organizations.WithWork(ctx, organization.WorkExpiredX402SignInNonces, now)
+			noErr(t, "WithWork()", err)
+			orgs = slices.DeleteFunc(orgs, func(o core.OrganizationID) bool { return o != org && o != b.OrganizationID })
+			if !slices.Equal(orgs, []core.OrganizationID{org}) {
+				t.Errorf("WithWork(expired_x402_sign_in_nonces) got = %v, want = %v", orgs, []core.OrganizationID{org})
+			}
+
+			before := now.Add(-x402.SignInNonceRetention)
+			for _, tc := range []struct {
+				limit, want int
+			}{{2, 2}, {2, 1}, {2, 0}} {
+				got, err := r.X402SignInNonces.DeleteCreatedBefore(ctx, org, before, tc.limit)
+				noErr(t, "DeleteCreatedBefore()", err)
+				if got != tc.want {
+					t.Errorf("DeleteCreatedBefore(%d) got = %d, want = %d", tc.limit, got, tc.want)
+				}
+			}
+			for _, tc := range []struct {
+				name string
+				n    *x402.SignInNonce
+				want bool
+			}{
+				{"a deleted nonce", nonce(org, x402Payout, "abcdefgh1", 0), true},
+				{"a kept nonce", nonce(org, x402Payout, "abcdefgh3", 0), false},
+				{"the other organization's nonce", nonce(b.OrganizationID, x402Payout, "abcdefgh1", 0), false},
+			} {
+				got, err := r.X402SignInNonces.Record(ctx, tc.n)
+				noErr(t, "Record() "+tc.name, err)
+				if got != tc.want {
+					t.Errorf("Record() %s got = %v, want = %v", tc.name, got, tc.want)
 				}
 			}
 			return nil

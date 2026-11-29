@@ -124,6 +124,7 @@ const (
 	KindRetryFailedInvoices              = "clock.retry_failed_invoices"
 	KindRetryInboundWebhooks             = "clock.retry_inbound_webhooks"
 	KindReconcileX402Settlements         = "clock.reconcile_x402_settlements"
+	KindCleanX402SignInNonces            = "clock.clean_x402_sign_in_nonces"
 	KindCleanWebhooks                    = "clock.clean_webhooks"
 	KindCleanInboundWebhooks             = "clock.clean_inbound_webhooks"
 	KindCleanRecordDeletions             = "clock.clean_record_deletions"
@@ -154,7 +155,7 @@ const (
 	KindPurgeIdempotencyKeys = "clock.purge_idempotency_keys"
 )
 
-// Schedule returns lago-api's clock schedule (clock.rb at 25b8b7b09, with the v1.57.0 reconcile_x402_settlements) as
+// Schedule returns lago-api's clock schedule (clock.rb at 25b8b7b09, with the v1.57.0 reconcile_x402_settlements and clean_x402_sign_in_nonces) as
 // periodic jobs, in the order of clock.rb. Differences:
 //
 //   - Intervals ("every 5.minutes") are aligned on the clock instead of
@@ -207,6 +208,7 @@ func Schedule() []Periodic {
 		{KindCleanWebhooks, port.QueueWebhooks, DailyAt(1, 0), rb + "clean_webhooks", dir + "webhooks_cleanup_job.rb"},
 		{KindCleanInboundWebhooks, port.QueuePayments, DailyAt(1, 10), rb + "clean_inbound_webhooks", dir + "inbound_webhooks_cleanup_job.rb"},
 		{KindCleanRecordDeletions, port.QueueDefault, DailyAt(1, 20), rb + "clean_record_deletions", dir + "record_deletions_cleanup_job.rb"},
+		{KindCleanX402SignInNonces, port.QueuePayments, DailyAt(1, 30), rb + "clean_x402_sign_in_nonces", dir + "x402_sign_in_nonces_cleanup_job.rb"},
 		{KindValidateEvents, port.QueueBilling, HourlyAt(5), rb + "post_validate_events", dir + "events_validation_job.rb"},
 		{KindComputeDailyUsages, port.QueueBilling, HourlyAt(15), rb + "compute_daily_usage", dir + "compute_all_daily_usages_job.rb"},
 		{KindCancelAbandonedPayments, port.QueuePayments, HourlyAt(40), rb + "cancel_abandoned_payments", dir + "cancel_abandoned_payments_job.rb"},

@@ -140,6 +140,30 @@ func (q *Queries) CreateX402Settlement(ctx context.Context, arg CreateX402Settle
 	return err
 }
 
+const deleteX402SignInNoncesCreatedBefore = `-- name: DeleteX402SignInNoncesCreatedBefore :execrows
+DELETE FROM x402_sign_in_nonces d
+WHERE d.organization_id = $1::uuid AND (d.agent_address, d.nonce) IN (
+  SELECT n.agent_address, n.nonce FROM x402_sign_in_nonces n
+  WHERE n.organization_id = $1::uuid AND n.created_at < $2::timestamptz
+  LIMIT $3::int
+)
+`
+
+type DeleteX402SignInNoncesCreatedBeforeParams struct {
+	OrganizationID uuid.UUID
+	Before         time.Time
+	MaxRows        int32
+}
+
+// A batch of the cleanup (x402_sign_in_nonces_cleanup_job.rb).
+func (q *Queries) DeleteX402SignInNoncesCreatedBefore(ctx context.Context, arg DeleteX402SignInNoncesCreatedBeforeParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteX402SignInNoncesCreatedBefore, arg.OrganizationID, arg.Before, arg.MaxRows)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const getX402Connection = `-- name: GetX402Connection :one
 SELECT organization_id, id, code, name, facilitator, asset, networks, payout_addresses, auto_create_customers, allowed_origins, secrets, deleted_at, created_at, updated_at FROM x402_connections WHERE organization_id = $1 AND id = $2
 `
@@ -674,6 +698,32 @@ func (q *Queries) LockX402Settlement(ctx context.Context, arg LockX402Settlement
 		&i.UpdatedAt,
 	)
 	return i, err
+}
+
+const recordX402SignInNonce = `-- name: RecordX402SignInNonce :execrows
+INSERT INTO x402_sign_in_nonces (organization_id, agent_address, nonce, created_at)
+VALUES ($1, $2, $3, $4)
+ON CONFLICT DO NOTHING
+`
+
+type RecordX402SignInNonceParams struct {
+	OrganizationID uuid.UUID
+	AgentAddress   string
+	Nonce          string
+	CreatedAt      time.Time
+}
+
+func (q *Queries) RecordX402SignInNonce(ctx context.Context, arg RecordX402SignInNonceParams) (int64, error) {
+	result, err := q.db.Exec(ctx, recordX402SignInNonce,
+		arg.OrganizationID,
+		arg.AgentAddress,
+		arg.Nonce,
+		arg.CreatedAt,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const updateX402Connection = `-- name: UpdateX402Connection :execrows

@@ -244,6 +244,8 @@ type Repos struct {
 	X402Connections x402.ConnectionRepository
 	// X402Settlements stores x402 settlements.
 	X402Settlements x402.SettlementRepository
+	// X402SignInNonces stores the used Sign-In-with-X nonces.
+	X402SignInNonces x402.SignInNonceRepository
 
 	// StreamingDestinations stores streaming destinations (parity §1.40).
 	StreamingDestinations streaming.Repository

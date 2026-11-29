@@ -2590,3 +2590,10 @@ type X402Settlement struct {
 	CreatedAt           time.Time
 	UpdatedAt           time.Time
 }
+
+type X402SignInNonce struct {
+	OrganizationID uuid.UUID
+	AgentAddress   string
+	Nonce          string
+	CreatedAt      time.Time
+}

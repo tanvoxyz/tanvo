@@ -5,6 +5,7 @@ import (
 	"maps"
 	"math/big"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -13,11 +14,19 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/x402"
 )
 
-// x402Data holds x402 connections and settlements.
+// x402Data holds x402 connections, settlements and sign-in nonces.
 type x402Data struct {
 	connections *table[core.X402ConnectionID, x402.Connection]
 	settlements *table[core.X402SettlementID, x402.Settlement]
+	nonces      *table[signInNonceKey, x402.SignInNonce]
 }
+
+// signInNonceKey is the unique key of a sign-in nonce.
+type signInNonceKey struct{ org, address, nonce string }
+
+func (k signInNonceKey) String() string { return k.org + "/" + k.address + "/" + k.nonce }
+
+func (k signInNonceKey) Compare(o signInNonceKey) int { return strings.Compare(k.String(), o.String()) }
 
 func newX402Data() *x402Data {
 	return &x402Data{
@@ -40,11 +49,12 @@ func newX402Data() *x402Data {
 			s.Payload = cloneObject(s.Payload)
 			return s
 		}),
+		nonces: newTable[signInNonceKey, x402.SignInNonce](nil),
 	}
 }
 
 func (d *x402Data) snapshot() *x402Data {
-	return &x402Data{connections: d.connections.snapshot(), settlements: d.settlements.snapshot()}
+	return &x402Data{connections: d.connections.snapshot(), settlements: d.settlements.snapshot(), nonces: d.nonces.snapshot()}
 }
 
 // cloneObject deep-copies a JSON object.
@@ -308,4 +318,29 @@ func x402GrantRetry(s *x402.Settlement, before time.Time) bool {
 // time at or before now.
 func x402ReconcileDue(s *x402.Settlement, now time.Time) bool {
 	return s.Status == x402.SettlementStatusPending && s.ReconcileAfter != nil && !s.ReconcileAfter.After(now)
+}
+
+// x402SignInNonceRepo implements x402.SignInNonceRepository.
+type x402SignInNonceRepo struct{ d *x402Data }
+
+var _ x402.SignInNonceRepository = x402SignInNonceRepo{}
+
+func (r x402SignInNonceRepo) Record(_ context.Context, n *x402.SignInNonce) (bool, error) {
+	k := signInNonceKey{n.OrganizationID.String(), n.AgentAddress, n.Nonce}
+	if r.d.nonces.has(k) {
+		return false, nil
+	}
+	r.d.nonces.put(k, *n)
+	return true, nil
+}
+
+func (r x402SignInNonceRepo) DeleteCreatedBefore(_ context.Context, org core.OrganizationID, before time.Time, limit int) (int, error) {
+	expired := r.d.nonces.find(func(n *x402.SignInNonce) bool { return n.OrganizationID == org && n.CreatedAt.Before(before) })
+	n := 0
+	for _, x := range expired[:min(limit, len(expired))] {
+		if r.d.nonces.del(signInNonceKey{x.OrganizationID.String(), x.AgentAddress, x.Nonce}) {
+			n++
+		}
+	}
+	return n, nil
 }

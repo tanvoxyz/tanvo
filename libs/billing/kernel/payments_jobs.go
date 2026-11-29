@@ -74,6 +74,10 @@ const (
 	// JobReconcileX402Settlement reconciles one settlement (args
 	// [X402SettlementArgs]; lago X402::Settlements::ReconcileJob).
 	JobReconcileX402Settlement = "x402.reconcile_settlement"
+	// JobCleanX402SignInNonces deletes the sign-in nonces of an
+	// organization kept past their retention (args [InstantArgs]; lago
+	// Clock::X402SignInNoncesCleanupJob).
+	JobCleanX402SignInNonces = "x402.clean_sign_in_nonces"
 )
 
 // X402SettlementArgs are the args of [JobReconcileX402Settlement].
@@ -82,9 +86,10 @@ type X402SettlementArgs struct {
 	SettlementID core.X402SettlementID `json:"settlement_id"`
 }
 
-// X402JobKinds returns the kinds of the x402 settlement reconciliation.
+// X402JobKinds returns the kinds of the x402 settlement reconciliation
+// and of the sign-in nonce cleanup.
 func X402JobKinds() []string {
-	return []string{JobReconcileX402Settlements, JobReconcileX402Settlement}
+	return []string{JobReconcileX402Settlements, JobReconcileX402Settlement, JobCleanX402SignInNonces}
 }
 
 // X402PaymentArgs are the args of [JobCreateX402Payment].

@@ -40500,12 +40500,6 @@ components:
           type: string
           title: connection_code
           description: The connection's code.
-        agent_address:
-          type: string
-          title: agent_address
-          description: |-
-            The agent's wallet address, an EVM or Solana address; it identifies
-             the customer. Without it, the agent is a stranger.
         resource:
           type: string
           title: resource
@@ -40535,6 +40529,21 @@ components:
           description: |-
             The estimated cost of the call, in US cents; positive. The wallet
              passes when its balance covers a thousand calls.
+        siwx:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Value'
+          title: siwx
+          description: |-
+            The agent's Sign-In-with-X proof (CAIP-122, as the x402 sign-in-with-x
+             extension sends it): the signed message's fields (domain, address,
+             statement, uri, version, chainId, type, nonce, issuedAt,
+             expirationTime, notBefore, requestId, resources) and its signature,
+             EIP-191 on EVM or Ed25519 on Solana. It proves the agent's address,
+             which identifies the customer; its domain and uri must be on an
+             allowed origin of the connection, it is accepted for five minutes
+             after it is issued, and its nonce once per agent. Without it, the
+             agent is a stranger. A value that is not an object is refused with
+             value_is_invalid.
       title: CheckX402GateRequest
       required:
         - plan_code
@@ -40567,6 +40576,22 @@ components:
           description: |-
             The agent's active subscription, to send its events to; empty when
              there is none.
+        subscription_started_at:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: subscription_started_at
+          description: |-
+            When the agent's active subscription started; unset when there is
+             none.
+        sign_in_chains:
+          type: array
+          items:
+            type: string
+          title: sign_in_chains
+          description: |-
+            The networks an agent may sign in on, as CAIP-2 identifiers: those of
+             the environment of the connection and of the families of its
+             networks; set with the requirements only.
       title: CheckX402GateResponse
       additionalProperties: false
       description: CheckX402GateResponse is the response of X402Service.CheckX402Gate.

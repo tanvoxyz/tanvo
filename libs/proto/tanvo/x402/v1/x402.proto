@@ -333,11 +333,11 @@ message DeleteX402ConnectionResponse {
 
 // CheckX402GateRequest is the request of X402Service.CheckX402Gate.
 message CheckX402GateRequest {
+  reserved 2;
+  reserved agent_address;
+
   // The connection's code.
   string connection_code = 1;
-  // The agent's wallet address, an EVM or Solana address; it identifies
-  // the customer. Without it, the agent is a stranger.
-  string agent_address = 2;
   // The resource called; informative.
   string resource = 3 [(buf.validate.field).string.max_len = 2048];
   // The usage-only USD plan of the agent's subscription.
@@ -366,6 +366,17 @@ message CheckX402GateRequest {
     (google.api.field_behavior) = REQUIRED,
     (buf.validate.field).required = true
   ];
+  // The agent's Sign-In-with-X proof (CAIP-122, as the x402 sign-in-with-x
+  // extension sends it): the signed message's fields (domain, address,
+  // statement, uri, version, chainId, type, nonce, issuedAt,
+  // expirationTime, notBefore, requestId, resources) and its signature,
+  // EIP-191 on EVM or Ed25519 on Solana. It proves the agent's address,
+  // which identifies the customer; its domain and uri must be on an
+  // allowed origin of the connection, it is accepted for five minutes
+  // after it is issued, and its nonce once per agent. Without it, the
+  // agent is a stranger. A value that is not an object is refused with
+  // value_is_invalid.
+  google.protobuf.Value siwx = 9;
 }
 
 // CheckX402GateResponse is the response of X402Service.CheckX402Gate.
@@ -379,6 +390,13 @@ message CheckX402GateResponse {
   // The agent's active subscription, to send its events to; empty when
   // there is none.
   string external_subscription_id = 3;
+  // When the agent's active subscription started; unset when there is
+  // none.
+  google.protobuf.Timestamp subscription_started_at = 4;
+  // The networks an agent may sign in on, as CAIP-2 identifiers: those of
+  // the environment of the connection and of the families of its
+  // networks; set with the requirements only.
+  repeated string sign_in_chains = 5;
 }
 
 // X402PaymentRequirement is one way to pay a top-up: an exact transfer of

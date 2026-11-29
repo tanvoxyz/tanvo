@@ -398,7 +398,7 @@ OpenID Connect 登录在跳转到服务商与回调之间保存一个一次性�
 | `skip_invoice_custom_sections` | `bool` | |
 | `applied_dunning_campaign_id` | `ID?` | |
 | `exclude_from_dunning_campaign` | `bool` | |
-| `x402_agent_address` | `string?` | x402 代理的 EVM 地址（以 EIP-55 校验和形式存储）或 Solana 地址；在组织内未删除的客户中唯一；在准入检查中标识代理（§24，第 14 条） |
+| `x402_agent_address` | `string?` | x402 代理的 EVM 地址（以 EIP-55 校验和形式存储）或 Solana 地址；在组织内未删除的客户中唯一；在准入检查中标识以登录证明该地址的代理（§24，第 14 条） |
 | `dunning_campaign_attempts`、`last_dunning_campaign_attempt_at` | `map<币种, int>`、`Time?` | 按币种分别计数尝试次数 |
 | `sequential_id` | `int` | 创建时按组织分配；已删除的客户保留其编号 |
 | `slug` | `string` | `<组织 document_number_prefix>-<sequential_id %03d>` |

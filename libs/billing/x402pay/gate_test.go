@@ -35,20 +35,25 @@ type gateEnv struct {
 	connection *x402.Connection
 	plan       *catalog.Plan
 	metric     *catalog.BillableMetric
+	key        x402test.SignInKey
 	agent      string
 	in         x402pay.GateCheckInput
+	// siwx is the proof of each check: a fresh proof of key by default;
+	// nil for a stranger without one.
+	siwx func() any
 }
 
 func newGate(t *testing.T, connOpts ...func(*x402pay.ConnectionInput)) *gateEnv {
 	t.Helper()
 	e := newEnv(t, billingtest.Date(2026, time.March, 1))
-	g := &gateEnv{env: e, agent: evmPayer}
+	g := &gateEnv{env: e}
+	g.as(x402test.NewEVMKey())
 	g.connection = e.connection([]x402.Network{baseSepolia}, map[x402.Family]string{x402.FamilyEVM: otherPayTo}, connOpts...)
 	g.plan = e.h.Plan(period.Monthly, 0)
 	g.metric = e.h.Metric("calls", catalog.AggregationTypeCount, "")
 	e.h.Charge(g.plan, g.metric, catalog.ChargeModelStandard, `{"amount":"1"}`, targeted)
 	g.in = x402pay.GateCheckInput{
-		ConnectionCode: g.connection.Code, WalletCode: "agent_credits", AgentAddress: new(g.agent),
+		ConnectionCode: g.connection.Code, WalletCode: "agent_credits",
 		Resource: "POST /v1/generate", PlanCode: g.plan.Code, BillableMetricCode: g.metric.Code,
 		AmountCents: new(int64(1_000)), EstimatedCallCostCents: new(int64(1)),
 	}
@@ -56,6 +61,42 @@ func newGate(t *testing.T, connOpts ...func(*x402pay.ConnectionInput)) *gateEnv 
 }
 
 func targeted(c *catalog.Charge) { c.AcceptsTargetWallet = true }
+
+// as makes key the agent, signing a fresh proof for each check.
+func (g *gateEnv) as(key x402test.SignInKey) {
+	g.key, g.agent = key, key.Address()
+	g.signing(nil)
+}
+
+// signing signs the proof of each check with fields over the defaults.
+func (g *gateEnv) signing(fields map[string]any) {
+	g.siwx = func() any { return g.key.SignIn(g.h.Now(), fields) }
+}
+
+// pin sends proof at every check.
+func (g *gateEnv) pin(proof map[string]any) { g.siwx = func() any { return proof } }
+
+// stranger sends no proof.
+func (g *gateEnv) stranger() { g.siwx = func() any { return nil } }
+
+// nonceRecorded reports whether agent's nonce is recorded in the
+// harness organization, leaving the store as it was.
+func (g *gateEnv) nonceRecorded(agent, nonce string) bool {
+	errProbe := errors.New("probe")
+	recorded := false
+	err := g.h.Store.InTx(g.h.Ctx, func(ctx context.Context, r port.Repos) error {
+		ok, err := r.X402SignInNonces.Record(ctx, &x402.SignInNonce{OrganizationID: g.h.OrgID(), AgentAddress: agent, Nonce: nonce, CreatedAt: g.h.Now()})
+		if err != nil {
+			return err
+		}
+		recorded = !ok
+		return errProbe
+	})
+	if !errors.Is(err, errProbe) {
+		g.t.Fatalf("probe nonce: %v", err)
+	}
+	return recorded
+}
 
 // customer creates the agent's customer.
 func (g *gateEnv) customer() *customer.Customer {
@@ -104,7 +145,11 @@ func (g *gateEnv) terminatedSub(s *subscription.Subscription) {
 }
 
 func (g *gateEnv) check() (*x402pay.GateCheckResult, error) {
-	return g.svc.GateCheck(g.h.Ctx, g.h.OrgID(), g.in)
+	in := g.in
+	if p := g.siwx(); p != nil {
+		in.SignIn = p
+	}
+	return g.svc.GateCheck(g.h.Ctx, g.h.OrgID(), in)
 }
 
 // evmRequirement is the requirement of the default connection for a top-up
@@ -158,17 +203,21 @@ func TestGateCheckFundedAgent(t *testing.T) {
 		}
 	})
 	// source: spec/services/x402/gate_checks/check_service_spec.rb:52-66
-	for name, claimed := range map[string]string{
-		"lowercase":     strings.ToLower(evmPayer),
-		"uppercase hex": "0x" + strings.ToUpper(strings.TrimPrefix(evmPayer, "0x")),
+	for name, claimed := range map[string]func(string) string{
+		"lowercase":     strings.ToLower,
+		"uppercase hex": func(a string) string { return "0x" + strings.ToUpper(strings.TrimPrefix(a, "0x")) },
 	} {
-		t.Run("with the agent address claimed in "+name, func(t *testing.T) {
+		t.Run("with the agent's address in "+name, func(t *testing.T) {
 			g := newGate(t)
 			c := g.customer()
 			g.funded(c)
 			s := g.subscription(c)
-			g.in.AgentAddress = new(claimed)
+			proof := g.key.SignIn(g.h.Now(), map[string]any{"address": claimed(g.agent)})
+			g.pin(proof)
 			g.want(t, gateWant{external: s.ExternalID})
+			if !g.nonceRecorded(g.agent, proof["nonce"].(string)) {
+				t.Error("nonce under the EIP-55 address: got = not recorded, want = recorded")
+			}
 		})
 	}
 	// source: spec/services/x402/gate_checks/check_service_spec.rb:68-77
@@ -245,7 +294,7 @@ func TestGateCheckStranger(t *testing.T) {
 		g := newGate(t)
 		g.want(t, gateWant{requirements: []x402pay.Requirement{evmRequirement}, balance: "0"})
 		customers := billingtest.Read(g.h, func(ctx context.Context, r port.Repos) (int, error) {
-			_, err := r.Customers.GetByX402AgentAddress(ctx, g.h.OrgID(), evmPayer)
+			_, err := r.Customers.GetByX402AgentAddress(ctx, g.h.OrgID(), g.agent)
 			if errors.Is(err, core.ErrNotFound) {
 				return 0, nil
 			}
@@ -259,14 +308,17 @@ func TestGateCheckStranger(t *testing.T) {
 	t.Run("when the connection refuses strangers", func(t *testing.T) {
 		newGate(t, refuse).refused(t, "base: buyer_not_recognized")
 	})
-	// source: spec/services/x402/gate_checks/check_service_spec.rb:164-178
-	t.Run("without an agent address", func(t *testing.T) {
+	// source: spec/services/x402/gate_checks/check_service_spec.rb:296-319
+	t.Run("without siwx", func(t *testing.T) {
 		g := newGate(t)
-		g.in.AgentAddress = nil
-		g.want(t, gateWant{requirements: []x402pay.Requirement{evmRequirement}})
+		c := g.customer()
+		g.funded(c)
+		g.subscription(c)
+		g.stranger()
+		g.want(t, gateWant{requirements: []x402pay.Requirement{evmRequirement}, balance: "0"})
 		g = newGate(t, refuse)
-		g.in.AgentAddress = nil
-		g.refused(t, "base: buyer_not_recognized")
+		g.stranger()
+		g.want(t, gateWant{requirements: []x402pay.Requirement{evmRequirement}})
 	})
 	// source: spec/services/x402/gate_checks/check_service_spec.rb:180-193
 	t.Run("a known agent when the connection refuses strangers", func(t *testing.T) {
@@ -279,22 +331,18 @@ func TestGateCheckStranger(t *testing.T) {
 }
 
 func TestGateCheckInput(t *testing.T) {
-	// source: spec/services/x402/gate_checks/check_service_spec.rb:195-232
-	for shape, address := range map[string]string{
-		"truncated hex":             "0xf4a43B9cc729c9E4E139CB86808f48e3eD09Dc",
-		"hex without the 0x prefix": "f4a43B9cc729c9E4E139CB86808f48e3eD09Dcb2",
-		"a wrong EIP-55 checksum":   "0xF4a43B9cc729c9E4E139CB86808f48e3eD09Dcb2",
-		"a CAIP-10 account id":      "eip155:8453:0xf4a43B9cc729c9E4E139CB86808f48e3eD09Dcb2",
-		"an empty string":           "",
-		"longer than any address":   strings.Repeat("1", 45),
-		"a Solana signature":        x402.Base58Encode(make([]byte, 64)),
-	} {
-		t.Run("with an agent address given as "+shape, func(t *testing.T) {
-			g := newGate(t)
-			g.in.AgentAddress = new(address)
-			g.refused(t, "agent_address: invalid_format")
-		})
-	}
+	// source: spec/services/x402/gate_checks/check_service_spec.rb:321-339
+	t.Run("with an empty siwx", func(t *testing.T) {
+		g := newGate(t)
+		g.pin(map[string]any{})
+		g.refused(t, "siwx: value_is_invalid")
+	})
+	t.Run("with a siwx that is not an object", func(t *testing.T) {
+		g := newGate(t)
+		g.siwx = func() any { return "token" }
+		g.in.AmountCents = new(int64(0))
+		g.refused(t, "amount_cents: invalid_value, siwx: value_is_invalid")
+	})
 	// source: spec/services/x402/gate_checks/check_service_spec.rb:234-248
 	missing := map[string]func(*x402pay.GateCheckInput){
 		"plan_code":                 func(in *x402pay.GateCheckInput) { in.PlanCode = "" },
@@ -457,7 +505,7 @@ func TestGateCheckChallenge(t *testing.T) {
 	// source: spec/services/x402/gate_checks/check_service_spec.rb:427-444
 	t.Run("with a credit purchase pending for the agent", func(t *testing.T) {
 		g := newGate(t)
-		pendingPurchase(t, g.env, g.connection, strings.ToLower(evmPayer), x402.SettlementKindCreditPurchase)
+		pendingPurchase(t, g.env, g.connection, strings.ToLower(g.agent), x402.SettlementKindCreditPurchase)
 		g.refused(t, "base: credit_purchase_pending")
 
 		c := g.customer()
@@ -468,13 +516,13 @@ func TestGateCheckChallenge(t *testing.T) {
 	// source: spec/services/x402/gate_checks/check_service_spec.rb:446-452
 	t.Run("with a credit purchase pending for the agent in another organization", func(t *testing.T) {
 		g := newGate(t)
-		pendingPurchase(t, g.env, g.otherConnection(), evmPayer, x402.SettlementKindCreditPurchase)
+		pendingPurchase(t, g.env, g.otherConnection(), g.agent, x402.SettlementKindCreditPurchase)
 		g.want(t, gateWant{requirements: []x402pay.Requirement{evmRequirement}})
 	})
 	// source: spec/services/x402/gate_checks/check_service_spec.rb:454-460
 	t.Run("with an invoice payment pending from the agent", func(t *testing.T) {
 		g := newGate(t)
-		pendingPurchase(t, g.env, g.connection, evmPayer, x402.SettlementKindInvoicePayment)
+		pendingPurchase(t, g.env, g.connection, g.agent, x402.SettlementKindInvoicePayment)
 		g.want(t, gateWant{requirements: []x402pay.Requirement{evmRequirement}})
 	})
 	solana := func(in *x402pay.ConnectionInput) {
@@ -501,26 +549,34 @@ func TestGateCheckChallenge(t *testing.T) {
 	// source: spec/services/x402/gate_checks/check_service_spec.rb:499-516
 	t.Run("with a funded Solana agent", func(t *testing.T) {
 		g := newGate(t, solana)
-		g.agent = svmPayout
-		g.in.AgentAddress = new(g.agent)
+		g.as(x402test.NewSVMKey())
 		c := g.customer()
 		g.funded(c)
 		g.subscription(c)
-		g.want(t, gateWant{external: "x402_" + svmPayout + "_" + g.plan.Code})
+		proof := g.key.SignIn(g.h.Now(), nil)
+		g.pin(proof)
+		g.want(t, gateWant{external: "x402_" + g.agent + "_" + g.plan.Code})
 		if n := len(g.fac.calls); n != 0 {
 			t.Errorf("facilitator calls: got = %d, want = 0", n)
 		}
+		if !g.nonceRecorded(g.agent, proof["nonce"].(string)) {
+			t.Error("nonce under the base58 address: got = not recorded, want = recorded")
+		}
+		g.refused(t, "siwx: nonce_already_used")
 	})
 	// source: spec/services/x402/gate_checks/check_service_spec.rb:518-527
-	t.Run("without an agent address on a Solana-only connection", func(t *testing.T) {
+	t.Run("without siwx on a Solana-only connection", func(t *testing.T) {
 		g := newGate(t, solana)
-		g.in.AgentAddress = nil
+		g.stranger()
 		res, err := g.check()
 		if err != nil {
 			t.Fatalf("GateCheck: %v", err)
 		}
 		if len(res.Requirements) != 1 || res.Requirements[0].Network != devnet {
 			t.Errorf("requirements: got = %+v, want = one on %s", res.Requirements, devnet)
+		}
+		if diff := cmp.Diff([]x402.Network{devnet}, res.SignInChains); diff != "" {
+			t.Errorf("sign_in_chains (-want +got):\n%s", diff)
 		}
 	})
 	both := func(in *x402pay.ConnectionInput) {
@@ -540,6 +596,9 @@ func TestGateCheckChallenge(t *testing.T) {
 		}
 		if diff := cmp.Diff([]x402.Network{baseSepolia, devnet}, networks); diff != "" {
 			t.Errorf("networks (-want +got):\n%s", diff)
+		}
+		if diff := cmp.Diff([]x402.Network{baseSepolia, devnet}, res.SignInChains); diff != "" {
+			t.Errorf("sign_in_chains (-want +got):\n%s", diff)
 		}
 		g.fac.supported = []func() (x402.SupportedResult, error){func() (x402.SupportedResult, error) {
 			return x402.SupportedResult{}, &x402.FacilitatorError{Kind: x402.ErrFacilitatorUnavailable, Message: "supported: HTTP 503"}

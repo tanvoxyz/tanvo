@@ -104,6 +104,9 @@ const (
 	// granted for x402.GrantRetryDelay, at the instant (their
 	// reconciliation).
 	WorkX402Reconciliation Work = "x402_reconciliation"
+	// WorkExpiredX402SignInNonces: Sign-In-with-X nonces created
+	// x402.SignInNonceRetention before the instant (their cleanup).
+	WorkExpiredX402SignInNonces Work = "expired_x402_sign_in_nonces"
 )
 
 // ScanDayMargin is how far past the instant a scan of local dates looks:
@@ -124,7 +127,7 @@ func WorkValues() []Work {
 		WorkExpiringOrderForms, WorkDailyUsages, WorkDunningCustomers, WorkEventsToValidate,
 		WorkExpiredRecordDeletions, WorkStuckGeneratingInvoices, WorkExecutableOrders, WorkTaxRetriedInvoices,
 		WorkAwaitingBillingSegments, WorkInboundWebhooks, WorkExpiredInboundWebhooks, WorkAbandonedPayments,
-		WorkX402Reconciliation,
+		WorkX402Reconciliation, WorkExpiredX402SignInNonces,
 	}
 }
 

@@ -398,7 +398,7 @@ The billed party.
 | `skip_invoice_custom_sections` | `bool` | |
 | `applied_dunning_campaign_id` | `ID?` | |
 | `exclude_from_dunning_campaign` | `bool` | |
-| `x402_agent_address` | `string?` | an x402 agent's EVM address (stored EIP-55 checksummed) or Solana address; unique per organization among live customers; identifies the agent in a gate check (§24, item 14) |
+| `x402_agent_address` | `string?` | an x402 agent's EVM address (stored EIP-55 checksummed) or Solana address; unique per organization among live customers; identifies the agent whose sign-in proves it at a gate check (§24, item 14) |
 | `dunning_campaign_attempts`, `last_dunning_campaign_attempt_at` | `map<currency, int>`, `Time?` | Attempts are counted per currency |
 | `sequential_id` | `int` | assigned on create, per organization; deleted customers keep their number |
 | `slug` | `string` | `<organization document_number_prefix>-<sequential_id %03d>` |

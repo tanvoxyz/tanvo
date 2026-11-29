@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"math/big"
 	"strings"
 	"time"
@@ -23,6 +24,7 @@ import (
 func (t *txState) bindX402(r *port.Repos) {
 	r.X402Connections = x402ConnectionRepo{t}
 	r.X402Settlements = x402SettlementRepo{t}
+	r.X402SignInNonces = x402SignInNonceRepo{t}
 }
 
 // x402ConnectionRepo implements x402.ConnectionRepository.
@@ -489,4 +491,37 @@ func (r x402SettlementRepo) GetLiveByDigest(ctx context.Context, org core.Organi
 		return nil, getErr("x402 settlement of payment digest", digest, err)
 	}
 	return x402SettlementOf(row)
+}
+
+// x402SignInNonceRepo implements x402.SignInNonceRepository.
+type x402SignInNonceRepo struct{ t *txState }
+
+var _ x402.SignInNonceRepository = x402SignInNonceRepo{}
+
+func (r x402SignInNonceRepo) Record(ctx context.Context, n *x402.SignInNonce) (bool, error) {
+	q, err := r.t.queries(ctx, n.OrganizationID)
+	if err != nil {
+		return false, err
+	}
+	rows, err := q.RecordX402SignInNonce(ctx, db.RecordX402SignInNonceParams{
+		OrganizationID: n.OrganizationID.UUID(), AgentAddress: n.AgentAddress, Nonce: n.Nonce, CreatedAt: n.CreatedAt,
+	})
+	if err != nil {
+		return false, fmt.Errorf("record x402 sign-in nonce: %w", mapErr(err))
+	}
+	return rows == 1, nil
+}
+
+func (r x402SignInNonceRepo) DeleteCreatedBefore(ctx context.Context, org core.OrganizationID, before time.Time, limit int) (int, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return 0, err
+	}
+	rows, err := q.DeleteX402SignInNoncesCreatedBefore(ctx, db.DeleteX402SignInNoncesCreatedBeforeParams{
+		OrganizationID: org.UUID(), Before: before, MaxRows: int32(min(limit, math.MaxInt32)),
+	})
+	if err != nil {
+		return 0, fmt.Errorf("delete x402 sign-in nonces: %w", mapErr(err))
+	}
+	return int(rows), nil
 }

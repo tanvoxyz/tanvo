@@ -83,6 +83,8 @@ func (r organizationRepo) WithWork(ctx context.Context, w organization.Work, at 
 	case organization.WorkAbandonedPayments:
 		from, to := payment.AbandonedRange(at)
 		rows, err = q.ListOrganizationsWithAbandonedPayments(ctx, db.ListOrganizationsWithAbandonedPaymentsParams{FromAt: from, ToAt: to})
+	case organization.WorkExpiredX402SignInNonces:
+		rows, err = q.ListOrganizationsWithExpiredX402SignInNonces(ctx, at.Add(-x402.SignInNonceRetention))
 	case organization.WorkX402Reconciliation:
 		rows, err = q.ListOrganizationsWithX402Reconciliation(ctx, db.ListOrganizationsWithX402ReconciliationParams{Now: at, GrantBefore: at.Add(-x402.GrantRetryDelay)})
 	}
