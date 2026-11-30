@@ -102,6 +102,14 @@ type CachedAggregation struct {
 	ChargeFilterID core.ChargeFilterID
 	// ExternalSubscriptionID is the subscription's external ID.
 	ExternalSubscriptionID string
+	// SubscriptionID is the contract of a billing segment's state; zero
+	// for a charge's (then ChargeID is set).
+	SubscriptionID core.SubscriptionID
+	// ProductID is the product of a billing segment's state.
+	ProductID core.ProductID
+	// ProductFilterID is the rate card's product filter of a billing
+	// segment's state; zero when the card prices the whole product.
+	ProductFilterID core.ProductFilterID
 	// Aggregation is the state.
 	Aggregation metering.CachedAggregation
 }

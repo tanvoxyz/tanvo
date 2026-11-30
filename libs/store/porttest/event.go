@@ -26,6 +26,7 @@ func testEvent(t *testing.T, h Harness) {
 	t.Run("cached aggregations", func(t *testing.T) {
 		t.Parallel()
 		testCachedAggregations(t, h)
+		testContractCachedAggregations(t, h)
 	})
 	t.Run("append and get", func(t *testing.T) {
 		t.Parallel()
@@ -302,6 +303,70 @@ func testCachedAggregations(t *testing.T, h Harness) {
 		created, err = r.CachedAggregations.CreateIfAbsent(ctx, bucket)
 		noErr(t, "CreateIfAbsent() default bucket", err)
 		equal(t, "CreateIfAbsent() default bucket", created, true)
+		return nil
+	})
+}
+
+// testContractCachedAggregations checks the states of contract products:
+// each product and product filter (zero for the default card) has its
+// own, apart from the charge states and other contracts.
+//
+// source: spec/models/cached_aggregation_spec.rb
+func testContractCachedAggregations(t *testing.T, h Harness) {
+	e := newEnv(t, h)
+	a, _ := e.twoOrgs()
+	org := a.OrganizationID
+	contract, product := core.NewID[core.SubscriptionID](e.ids), core.NewID[core.ProductID](e.ids)
+	filter, charge := core.NewID[core.ProductFilterID](e.ids), core.NewID[core.ChargeID](e.ids)
+	card := event.CachedAggregationScope{ExternalSubscriptionID: "ct_1", SubscriptionID: contract, ProductID: product}
+	filtered := card
+	filtered.ProductFilterID = filter
+	mk := func(sc event.CachedAggregationScope, ts time.Time, tx, current string) *event.CachedAggregation {
+		return &event.CachedAggregation{
+			ID: core.NewID[core.CachedAggregationID](e.ids), OrganizationID: org, ExternalSubscriptionID: sc.ExternalSubscriptionID,
+			ChargeID: sc.ChargeID, SubscriptionID: sc.SubscriptionID, ProductID: sc.ProductID, ProductFilterID: sc.ProductFilterID,
+			Timestamp: ts, EventTransactionID: tx, CurrentAggregation: ptr(money.MustParse(current)),
+			MaxAggregation: ptr(money.MustParse(current)), CreatedAt: now,
+		}
+	}
+	first := mk(card, at(time.Hour), "tr_1", "3")
+	second := mk(card, at(2*time.Hour), "tr_2", "10")
+	inFilter := mk(filtered, at(3*time.Hour), "tr_3", "4")
+	otherContract := mk(event.CachedAggregationScope{
+		ExternalSubscriptionID: "ct_1", SubscriptionID: core.NewID[core.SubscriptionID](e.ids), ProductID: product,
+	}, at(3*time.Hour), "tr_4", "7")
+	chargeState := mk(event.CachedAggregationScope{ExternalSubscriptionID: "ct_1", ChargeID: charge}, at(3*time.Hour), "tr_5", "9")
+	e.tx(func(ctx context.Context, r port.Repos) error {
+		for _, x := range []*event.CachedAggregation{first, second, inFilter, otherContract, chargeState} {
+			noErr(t, "Create()", r.CachedAggregations.Create(ctx, x))
+		}
+		got, err := r.CachedAggregations.LatestInPeriod(ctx, org, card, now, at(4*time.Hour), nil, "")
+		noErr(t, "LatestInPeriod() default card", err)
+		equal(t, "LatestInPeriod() default card", got, second)
+		got, err = r.CachedAggregations.LatestInPeriod(ctx, org, card, now, at(4*time.Hour), nil, "tr_2")
+		noErr(t, "LatestInPeriod() excluding a transaction", err)
+		equal(t, "LatestInPeriod() excluding a transaction", got, first)
+		got, err = r.CachedAggregations.LatestInPeriod(ctx, org, filtered, now, at(4*time.Hour), nil, "")
+		noErr(t, "LatestInPeriod() filtered card", err)
+		equal(t, "LatestInPeriod() filtered card", got, inFilter)
+		_, err = r.CachedAggregations.LatestInPeriod(ctx, org, card, at(2*time.Hour+time.Second), at(4*time.Hour), nil, "")
+		wantErr(t, "LatestInPeriod() a filter's state is not the default card's", err, core.ErrNotFound)
+		// The charge scope of the same external ID ignores contract states.
+		got, err = r.CachedAggregations.LatestInPeriod(ctx, org, event.CachedAggregationScope{ExternalSubscriptionID: "ct_1", ChargeID: charge}, now, at(4*time.Hour), nil, "")
+		noErr(t, "LatestInPeriod() charge", err)
+		equal(t, "LatestInPeriod() charge", got, chargeState)
+		before, err := r.CachedAggregations.Before(ctx, org, card, at(4*time.Hour))
+		noErr(t, "Before()", err)
+		equal(t, "Before()", before, []*event.CachedAggregation{second, first})
+
+		again := mk(card, second.Timestamp, "", "1")
+		created, err := r.CachedAggregations.CreateIfAbsent(ctx, again)
+		noErr(t, "CreateIfAbsent() existing", err)
+		equal(t, "CreateIfAbsent() existing", created, false)
+		fresh := mk(filtered, second.Timestamp, "", "1")
+		created, err = r.CachedAggregations.CreateIfAbsent(ctx, fresh)
+		noErr(t, "CreateIfAbsent() new", err)
+		equal(t, "CreateIfAbsent() new", created, true)
 		return nil
 	})
 }

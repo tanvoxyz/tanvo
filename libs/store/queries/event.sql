@@ -68,10 +68,12 @@ ORDER BY kind, transaction_id;
 
 -- name: CreateCachedAggregation :execrows
 INSERT INTO cached_aggregations (
-  organization_id, id, external_subscription_id, charge_id, charge_filter_id, timestamp, event_transaction_id,
+  organization_id, id, external_subscription_id, charge_id, charge_filter_id, subscription_id, product_id, product_filter_id,
+  timestamp, event_transaction_id,
   grouped_by, current_aggregation, max_aggregation, max_aggregation_with_proration, presentation_breakdowns, created_at
 ) VALUES (
-  @organization_id, @id, @external_subscription_id, @charge_id, @charge_filter_id, @timestamp, @event_transaction_id,
+  @organization_id, @id, @external_subscription_id, @charge_id, @charge_filter_id, @subscription_id, @product_id, @product_filter_id,
+  @timestamp, @event_transaction_id,
   @grouped_by, @current_aggregation, @max_aggregation, @max_aggregation_with_proration, @presentation_breakdowns, @created_at
 )
 ON CONFLICT DO NOTHING;
@@ -82,7 +84,18 @@ ON CONFLICT DO NOTHING;
 SELECT EXISTS (
   SELECT 1 FROM cached_aggregations
   WHERE organization_id = @organization_id AND external_subscription_id = @external_subscription_id
-    AND charge_id = @charge_id AND charge_filter_id IS NOT DISTINCT FROM sqlc.narg(charge_filter_id)::uuid
+    AND charge_id = sqlc.arg(charge_id)::uuid AND charge_filter_id IS NOT DISTINCT FROM sqlc.narg(charge_filter_id)::uuid
+    AND timestamp = @timestamp AND grouped_by = @grouped_by
+);
+
+-- name: ContractCachedAggregationExists :one
+-- Reports whether a state of the contract product, product filter (NULL
+-- matching the product's default card), groups and timestamp exists.
+SELECT EXISTS (
+  SELECT 1 FROM cached_aggregations
+  WHERE organization_id = @organization_id AND external_subscription_id = @external_subscription_id
+    AND subscription_id = sqlc.arg(subscription_id)::uuid AND product_id = sqlc.arg(product_id)::uuid
+    AND product_filter_id IS NOT DISTINCT FROM sqlc.narg(product_filter_id)::uuid
     AND timestamp = @timestamp AND grouped_by = @grouped_by
 );
 
@@ -92,7 +105,7 @@ SELECT EXISTS (
 -- drops states without one (SQL inequality).
 SELECT * FROM cached_aggregations
 WHERE organization_id = @organization_id AND external_subscription_id = @external_subscription_id
-  AND charge_id = @charge_id
+  AND charge_id = sqlc.arg(charge_id)::uuid
   AND (charge_filter_id IS NOT DISTINCT FROM sqlc.narg(charge_filter_id)::uuid
     OR (sqlc.narg(charge_filter_id)::uuid IS NULL AND NOT @default_bucket::boolean))
   AND timestamp >= @from_datetime AND timestamp <= @to_datetime
@@ -106,8 +119,30 @@ LIMIT 1;
 -- bucket, else every filter of the charge.
 SELECT * FROM cached_aggregations
 WHERE organization_id = @organization_id AND external_subscription_id = @external_subscription_id
-  AND charge_id = @charge_id
+  AND charge_id = sqlc.arg(charge_id)::uuid
   AND (charge_filter_id IS NOT DISTINCT FROM sqlc.narg(charge_filter_id)::uuid
     OR (sqlc.narg(charge_filter_id)::uuid IS NULL AND NOT @default_bucket::boolean))
+  AND timestamp < @before
+ORDER BY timestamp DESC, created_at DESC, id DESC;
+
+-- name: LatestContractCachedAggregationInPeriod :one
+-- The states of one contract product and product filter (NULL selecting
+-- the product's default card); an excluded transaction also drops states
+-- without one (SQL inequality).
+SELECT * FROM cached_aggregations
+WHERE organization_id = @organization_id AND external_subscription_id = @external_subscription_id
+  AND subscription_id = sqlc.arg(subscription_id)::uuid AND product_id = sqlc.arg(product_id)::uuid
+  AND product_filter_id IS NOT DISTINCT FROM sqlc.narg(product_filter_id)::uuid
+  AND timestamp >= @from_datetime AND timestamp <= @to_datetime
+  AND grouped_by = @grouped_by
+  AND (@exclude_transaction_id::text = '' OR event_transaction_id <> @exclude_transaction_id::text)
+ORDER BY timestamp DESC, created_at DESC, id DESC
+LIMIT 1;
+
+-- name: ListContractCachedAggregationsBefore :many
+SELECT * FROM cached_aggregations
+WHERE organization_id = @organization_id AND external_subscription_id = @external_subscription_id
+  AND subscription_id = sqlc.arg(subscription_id)::uuid AND product_id = sqlc.arg(product_id)::uuid
+  AND product_filter_id IS NOT DISTINCT FROM sqlc.narg(product_filter_id)::uuid
   AND timestamp < @before
 ORDER BY timestamp DESC, created_at DESC, id DESC;

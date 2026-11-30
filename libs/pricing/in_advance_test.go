@@ -11,6 +11,7 @@ type testInAdvanceEvent struct {
 	Persisted               bool            `json:"persisted"`
 	Units                   money.Decimal   `json:"units"`
 	PreciseTotalAmountCents money.Decimal   `json:"precise_total_amount_cents"`
+	CountDelta              *int64          `json:"count_delta"`
 	Value                   money.Decimal   `json:"value"`
 	ValuesWithoutEvent      []money.Decimal `json:"values_without_event"`
 }

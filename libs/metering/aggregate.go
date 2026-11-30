@@ -97,6 +97,12 @@ type Request struct {
 	// MaxTimestamp, when set, caps the events read (the timestamp of the
 	// pay-in-advance event being billed).
 	MaxTimestamp time.Time `json:"max_timestamp,omitzero"`
+	// BillingSegment prices a contract's billing segment rather than a
+	// subscription's charge: a pay-in-advance event that leaves a sum at
+	// or below its billed maximum then adds no event to the count, so its
+	// per-event fixed fee is not charged (lago metered_item.billing_segment;
+	// subscription charges keep theirs).
+	BillingSegment bool `json:"billing_segment,omitempty"`
 	// TerminatedByUpgrade reports that the subscription ends with this
 	// period because it was upgraded: the last day is then not billed to
 	// the persisted units of prorated charges.
@@ -194,6 +200,13 @@ type Result struct {
 	// PayInAdvanceAggregation is the number of units the pay-in-advance
 	// event adds to bill.
 	PayInAdvanceAggregation *money.Decimal `json:"pay_in_advance_aggregation,omitempty"`
+	// PayInAdvanceCountDelta is the number of events the pay-in-advance
+	// event adds to the count it is priced with: the units it adds to a
+	// unique count (0 for a value already counted), 0 for an event of a
+	// [Request.BillingSegment] that leaves a sum at or below the billed
+	// maximum with a non-zero value, else 1. Nil means 1 (prorated
+	// aggregations).
+	PayInAdvanceCountDelta *int64 `json:"pay_in_advance_count_delta,omitempty"`
 	// CurrentAggregation, MaxAggregation, MaxAggregationWithProration and
 	// UnitsApplied are the state to cache after a pay-in-advance event.
 	CurrentAggregation          *money.Decimal `json:"current_aggregation,omitempty"`

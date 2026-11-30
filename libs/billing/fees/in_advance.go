@@ -85,6 +85,7 @@ func (s *Service) InAdvanceChargeFees(ctx context.Context, r port.Repos, env *ke
 		Units:                   deref(m.PayInAdvanceAggregation),
 		PreciseTotalAmountCents: deref(m.PayInAdvancePreciseTotalAmountCents),
 		Value:                   deref(m.PayInAdvanceAggregation),
+		CountDelta:              m.PayInAdvanceCountDelta,
 	}
 	if p, ok := bk.props.(pricing.PercentageProperties); ok && (p.PerTransactionMinAmount != nil || p.PerTransactionMaxAmount != nil) {
 		pe, err := metering.PerEvent(ctx, s.d.Events, req, metering.PerEventOptions{GroupValues: groups})

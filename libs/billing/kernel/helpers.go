@@ -99,6 +99,30 @@ func LockEvent(ctx context.Context, r port.Repos, org core.OrganizationID, s cor
 	return nil
 }
 
+// AdvanceStateLock is the lock serializing the in-advance billing of a
+// contract's product, in the product filter f (zero for the whole
+// product), from pricing an event to caching its aggregation state (lago
+// Contracts::AdvanceStateLockService, keyed
+// contract-<id>-product-<id>-filter-<id|default>-advance-state).
+//
+// source: app/services/contracts/advance_state_lock_service.rb
+func AdvanceStateLock(contract core.SubscriptionID, product core.ProductID, f core.ProductFilterID) port.LockKey {
+	filter := "default"
+	if !f.IsZero() {
+		filter = f.String()
+	}
+	return port.LockKey{Scope: "advance_state", ID: uuid.NewSHA1(contract.UUID(), []byte(product.String()+"/"+filter))}
+}
+
+// LockAdvanceState takes the [AdvanceStateLock] until the transaction
+// ends.
+func LockAdvanceState(ctx context.Context, r port.Repos, org core.OrganizationID, contract core.SubscriptionID, product core.ProductID, f core.ProductFilterID) error {
+	if err := r.Locks.Lock(ctx, org, AdvanceStateLock(contract, product, f)); err != nil {
+		return fmt.Errorf("lock advance state of product %s: %w", product, err)
+	}
+	return nil
+}
+
 // RoundCents rounds a minor-unit amount half up to a whole number of
 // minor units. Amounts beyond int64 saturate.
 func RoundCents(d money.Decimal) int64 {

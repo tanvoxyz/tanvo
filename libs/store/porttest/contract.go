@@ -9,6 +9,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/core/subscription"
+	"github.com/tanvoxyz/tanvo/libs/money"
 )
 
 func testContract(t *testing.T, h Harness) {
@@ -116,6 +117,106 @@ func testContract(t *testing.T, h Harness) {
 				got, err := r.ContractRateCards.ListBeforeContractEnd(ctx, p.org, c.sub.ID)
 				noErr(t, "ListBeforeContractEnd("+c.name+")", err)
 				equal(t, "ListBeforeContractEnd("+c.name+")", ids(got, cardID), c.want)
+			}
+			return nil
+		})
+	})
+
+	t.Run("segments ready for invoicing", func(t *testing.T) {
+		t.Parallel()
+		t.Log("source: app/models/billing_segment.rb:33-50")
+		t.Log("source: spec/models/billing_segment_spec.rb")
+		e := newEnv(t, h)
+		p, _ := subscriptionFixtures(e)
+		f := newProductCatalogFixture(t, e, p.org)
+		day := func(n int) time.Time { return time.Date(2025, time.March, 10+n, 0, 0, 0, 0, time.UTC) }
+		recurring := catalogFixtureMetric(e, p.org, "seats")
+		recurring.AggregationType, recurring.FieldName, recurring.Recurring = catalog.AggregationTypeSum, ptr("seats"), true
+		seats := &catalog.Product{
+			ID: core.NewID[core.ProductID](e.ids), OrganizationID: p.org, BillableMetricID: recurring.ID,
+			ProductType: catalog.ProductTypeMetered, Code: "seats", Name: "Seats", CreatedAt: now, UpdatedAt: now,
+		}
+		renewed := &catalog.RateCard{
+			ID: core.NewID[core.RateCardID](e.ids), OrganizationID: p.org, ProductID: seats.ID, Code: "seats_eur",
+			Name: "Seats EUR", Currency: money.MustCurrency("EUR"), BillingTiming: catalog.BillingTimingAdvance,
+			DisplayOnInvoice: true, CreatedAt: now, UpdatedAt: now,
+		}
+		hidden := *renewed
+		hidden.ID, hidden.Code, hidden.DisplayOnInvoice = core.NewID[core.RateCardID](e.ids), "seats_hidden", false
+		ct := p.newSub(e, "contract")
+		ct.Contract = true
+		type applied struct {
+			card *subscription.RateCard
+			rate *catalog.Rate
+		}
+		apply := func(rc *catalog.RateCard) applied {
+			d := core.DateOf(day(0), time.UTC)
+			return applied{
+				card: &subscription.RateCard{
+					ID: core.NewID[core.SubscriptionRateCardID](e.ids), OrganizationID: p.org, SubscriptionID: ct.ID,
+					RateCardID: rc.ID, EffectiveDate: d, BillingAnchorDate: d, CreatedAt: now, UpdatedAt: now,
+				},
+				rate: &catalog.Rate{
+					ID: core.NewID[core.RateCardRateID](e.ids), OrganizationID: p.org, RateCardID: rc.ID, Code: "v1",
+					EffectiveFrom: day(0), RateModel: catalog.ChargeModelStandard, Properties: catalog.MustProperties(`{"amount":"1"}`),
+					BillingIntervalCount: 1, BillingIntervalUnit: catalog.IntervalUnitMonth, CreatedAt: now, UpdatedAt: now,
+				},
+			}
+		}
+		arrears, advance, renewal, notShown := apply(f.card), apply(f.filtered), apply(renewed), apply(&hidden)
+		segment := func(a applied, billing int, st subscription.SegmentStatus) *subscription.BillingSegment {
+			return &subscription.BillingSegment{
+				ID: core.NewID[core.BillingSegmentID](e.ids), OrganizationID: p.org, SubscriptionID: ct.ID,
+				CustomerID: ct.CustomerID, RateCardID: a.card.ID, RateCardRateID: a.rate.ID,
+				CycleStartedAt: day(billing), StartedAt: day(billing), EndedAt: day(billing + 30), BillingAt: day(billing),
+				RateModel: catalog.ChargeModelStandard, RateProperties: catalog.MustProperties(`{"amount":"1"}`),
+				Currency: money.MustCurrency("EUR"), ProrationRatio: money.NewFromInt(1), Status: st,
+				CreatedAt: now, UpdatedAt: now,
+			}
+		}
+		// The periodic segment is ready whatever its billing time; the
+		// per-event ones only at the renewal of a recurring metric shown on
+		// invoices.
+		periodic := segment(arrears, 5, subscription.SegmentPending)
+		processing := segment(arrears, 40, subscription.SegmentProcessing)
+		perEvent := segment(advance, 0, subscription.SegmentPending)
+		renewing := segment(renewal, 1, subscription.SegmentPending)
+		later := segment(renewal, 40, subscription.SegmentPending)
+		hiddenSeg := segment(notShown, 1, subscription.SegmentPending)
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			noErr(t, "Metrics.Create", r.Metrics.Create(ctx, recurring))
+			noErr(t, "Products.Create", r.Products.Create(ctx, seats))
+			noErr(t, "RateCards.Create", r.RateCards.Create(ctx, renewed))
+			noErr(t, "RateCards.Create(hidden)", r.RateCards.Create(ctx, &hidden))
+			noErr(t, "Subscriptions.Create", r.Subscriptions.Create(ctx, ct))
+			for _, a := range []applied{arrears, advance, renewal, notShown} {
+				noErr(t, "Rates.Create", r.Rates.Create(ctx, a.rate))
+			}
+			return nil
+		})
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			for _, a := range []applied{arrears, advance, renewal, notShown} {
+				noErr(t, "ContractRateCards.Create", r.ContractRateCards.Create(ctx, a.card, nil))
+			}
+			return r.BillingSegments.InsertAll(ctx, []*subscription.BillingSegment{periodic, processing, perEvent, renewing, later, hiddenSeg})
+		})
+		segID := func(s *subscription.BillingSegment) core.BillingSegmentID { return s.ID }
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			for _, c := range []struct {
+				name string
+				at   time.Time
+				want []core.BillingSegmentID
+			}{
+				{"before the renewal", day(0), []core.BillingSegmentID{periodic.ID}},
+				{"at the renewal", day(1), []core.BillingSegmentID{renewing.ID, periodic.ID}},
+				{"past every renewal", day(41), []core.BillingSegmentID{renewing.ID, periodic.ID, later.ID}},
+			} {
+				got, err := r.BillingSegments.ListAwaitingInvoicing(ctx, p.org, ct.CustomerID, c.at)
+				noErr(t, "ListAwaitingInvoicing("+c.name+")", err)
+				equal(t, "ListAwaitingInvoicing("+c.name+")", ids(got, segID), c.want)
+				customers, err := r.BillingSegments.CustomersAwaitingInvoicing(ctx, p.org, c.at)
+				noErr(t, "CustomersAwaitingInvoicing("+c.name+")", err)
+				equal(t, "CustomersAwaitingInvoicing("+c.name+")", customers, []core.CustomerID{ct.CustomerID})
 			}
 			return nil
 		})

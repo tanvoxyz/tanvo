@@ -92,12 +92,21 @@ func (s *Service) inAdvanceContract(ctx context.Context, r port.Repos, ct *subsc
 		if cardBilled(billed, ps.Card.ID) {
 			continue
 		}
-		fs, err := s.fees.InAdvanceProductFees(ctx, r, ps, ev)
+		// The advance state is read, priced and cached as one step
+		// (app/services/fees/create_pay_in_advance_service.rb:211-220).
+		if err := kernel.LockAdvanceState(ctx, r, org, ct.ID, ps.Product.ID, ps.RateCard.ProductFilterID); err != nil {
+			return nil, err
+		}
+		res, err := s.fees.InAdvanceProductFees(ctx, r, ps, ev, fees.Options{Cache: kernel.AggregationCache(r, org)})
 		if err != nil {
 			return nil, err
 		}
+		fs := res.Fees
 		if len(fs) == 0 {
 			continue
+		}
+		if err := s.cacheAggregations(ctx, r, org, res, true); err != nil {
+			return nil, err
 		}
 		if ps.RateCard.DisplayOnInvoice {
 			if _, err := s.inAdvanceContractInvoice(ctx, r, ps, fs, a.Timestamp); err != nil {

@@ -51,8 +51,11 @@ func cachedAggregationParams(a *event.CachedAggregation) (db.CreateCachedAggrega
 		OrganizationID:         a.OrganizationID.UUID(),
 		ID:                     a.ID.UUID(),
 		ExternalSubscriptionID: a.ExternalSubscriptionID,
-		ChargeID:               a.ChargeID.UUID(),
+		ChargeID:               optUUID(a.ChargeID),
 		ChargeFilterID:         optUUID(a.ChargeFilterID),
+		SubscriptionID:         optUUID(a.SubscriptionID),
+		ProductID:              optUUID(a.ProductID),
+		ProductFilterID:        optUUID(a.ProductFilterID),
 		Timestamp:              utc(a.Timestamp),
 		EventTransactionID:     optString(a.EventTransactionID),
 		GroupedBy:              groups,
@@ -81,8 +84,11 @@ func cachedAggregationOf(r db.CachedAggregation) (*event.CachedAggregation, erro
 		ID:                          idOf[core.CachedAggregationID](r.ID),
 		OrganizationID:              idOf[core.OrganizationID](r.OrganizationID),
 		ExternalSubscriptionID:      r.ExternalSubscriptionID,
-		ChargeID:                    idOf[core.ChargeID](r.ChargeID),
+		ChargeID:                    optIDOf[core.ChargeID](r.ChargeID),
 		ChargeFilterID:              optIDOf[core.ChargeFilterID](r.ChargeFilterID),
+		SubscriptionID:              optIDOf[core.SubscriptionID](r.SubscriptionID),
+		ProductID:                   optIDOf[core.ProductID](r.ProductID),
+		ProductFilterID:             optIDOf[core.ProductFilterID](r.ProductFilterID),
 		Timestamp:                   utc(r.Timestamp),
 		EventTransactionID:          deref(r.EventTransactionID),
 		GroupedBy:                   groups,
@@ -122,10 +128,19 @@ func (r cachedAggregationRepo) CreateIfAbsent(ctx context.Context, a *event.Cach
 	if err != nil {
 		return false, err
 	}
-	exists, err := q.CachedAggregationExists(ctx, db.CachedAggregationExistsParams{
-		OrganizationID: p.OrganizationID, ExternalSubscriptionID: p.ExternalSubscriptionID, ChargeID: p.ChargeID,
-		ChargeFilterID: p.ChargeFilterID, Timestamp: p.Timestamp, GroupedBy: p.GroupedBy,
-	})
+	var exists bool
+	if a.Contract() {
+		exists, err = q.ContractCachedAggregationExists(ctx, db.ContractCachedAggregationExistsParams{
+			OrganizationID: p.OrganizationID, ExternalSubscriptionID: p.ExternalSubscriptionID,
+			SubscriptionID: a.SubscriptionID.UUID(), ProductID: a.ProductID.UUID(), ProductFilterID: p.ProductFilterID,
+			Timestamp: p.Timestamp, GroupedBy: p.GroupedBy,
+		})
+	} else {
+		exists, err = q.CachedAggregationExists(ctx, db.CachedAggregationExistsParams{
+			OrganizationID: p.OrganizationID, ExternalSubscriptionID: p.ExternalSubscriptionID, ChargeID: a.ChargeID.UUID(),
+			ChargeFilterID: p.ChargeFilterID, Timestamp: p.Timestamp, GroupedBy: p.GroupedBy,
+		})
+	}
 	if err != nil {
 		return false, fmt.Errorf("cached aggregation exists: %w", mapErr(err))
 	}
@@ -148,6 +163,23 @@ func (r cachedAggregationRepo) LatestInPeriod(ctx context.Context, org core.Orga
 	if err != nil {
 		return nil, fmt.Errorf("cached aggregation groups: %w", err)
 	}
+	if sc.Contract() {
+		row, err := q.LatestContractCachedAggregationInPeriod(ctx, db.LatestContractCachedAggregationInPeriodParams{
+			OrganizationID:         org.UUID(),
+			ExternalSubscriptionID: sc.ExternalSubscriptionID,
+			SubscriptionID:         sc.SubscriptionID.UUID(),
+			ProductID:              sc.ProductID.UUID(),
+			ProductFilterID:        optUUID(sc.ProductFilterID),
+			FromDatetime:           utc(from.Truncate(time.Second)),
+			ToDatetime:             utc(to.Truncate(time.Second)),
+			GroupedBy:              g,
+			ExcludeTransactionID:   exclude,
+		})
+		if err != nil {
+			return nil, getErr("cached_aggregation", sc.ProductID, err)
+		}
+		return cachedAggregationOf(row)
+	}
 	row, err := q.LatestCachedAggregationInPeriod(ctx, db.LatestCachedAggregationInPeriodParams{
 		OrganizationID:         org.UUID(),
 		ExternalSubscriptionID: sc.ExternalSubscriptionID,
@@ -169,6 +201,20 @@ func (r cachedAggregationRepo) Before(ctx context.Context, org core.Organization
 	q, err := r.t.queries(ctx, org)
 	if err != nil {
 		return nil, err
+	}
+	if sc.Contract() {
+		rows, err := q.ListContractCachedAggregationsBefore(ctx, db.ListContractCachedAggregationsBeforeParams{
+			OrganizationID:         org.UUID(),
+			ExternalSubscriptionID: sc.ExternalSubscriptionID,
+			SubscriptionID:         sc.SubscriptionID.UUID(),
+			ProductID:              sc.ProductID.UUID(),
+			ProductFilterID:        optUUID(sc.ProductFilterID),
+			Before:                 utc(t),
+		})
+		if err != nil {
+			return nil, fmt.Errorf("list cached aggregations: %w", mapErr(err))
+		}
+		return convAll(rows, cachedAggregationOf)
 	}
 	rows, err := q.ListCachedAggregationsBefore(ctx, db.ListCachedAggregationsBeforeParams{
 		OrganizationID:         org.UUID(),

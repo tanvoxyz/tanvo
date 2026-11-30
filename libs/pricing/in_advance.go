@@ -17,6 +17,11 @@ type InAdvanceEvent struct {
 	// PreciseTotalAmountCents is the event's amount in minor units, for the
 	// dynamic model.
 	PreciseTotalAmountCents money.Decimal
+	// CountDelta is the number of events the event adds to the
+	// aggregation's count: nil means 1, 0 prices it without its per-event
+	// fixed fee (a duplicate unique value, or a contract's usage under the
+	// billed maximum).
+	CountDelta *int64
 	// Value is the event's per-event value, appended to the aggregation's
 	// per-event values when the event is not persisted.
 	Value money.Decimal
@@ -59,12 +64,16 @@ func ApplyInAdvance(s PricingStructure, agg AggregationResult, ev InAdvanceEvent
 	// The derived aggregation keeps only the units, count, amounts and
 	// running total.
 	derived := AggregationResult{RunningTotal: agg.RunningTotal}
+	delta := int64(1)
+	if ev.CountDelta != nil {
+		delta = *ev.CountDelta
+	}
 	var with, without AggregationResult
 	if ev.Persisted {
 		with = agg
 		without = derived
 		without.Units = agg.Units.Sub(ev.Units)
-		without.Count = agg.Count - 1
+		without.Count = agg.Count - delta
 		if agg.PreciseTotalAmountCents != nil {
 			without.PreciseTotalAmountCents = ptr(agg.PreciseTotalAmountCents.Sub(ev.PreciseTotalAmountCents))
 		}
@@ -73,7 +82,7 @@ func ApplyInAdvance(s PricingStructure, agg AggregationResult, ev InAdvanceEvent
 		without = agg
 		with = derived
 		with.Units = agg.Units.Add(ev.Units)
-		with.Count = agg.Count + 1
+		with.Count = agg.Count + delta
 		if agg.PreciseTotalAmountCents != nil {
 			with.PreciseTotalAmountCents = ptr(agg.PreciseTotalAmountCents.Add(ev.PreciseTotalAmountCents))
 		}

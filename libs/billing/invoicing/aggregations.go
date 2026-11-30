@@ -23,6 +23,7 @@ func (s *Service) cacheAggregations(ctx context.Context, r port.Repos, org core.
 	}
 	for _, c := range res.Aggregations {
 		a := kernel.StoredCachedAggregation(s.d, org, c.ExternalSubscriptionID, c.ChargeID, c.ChargeFilterID, c.Aggregation)
+		a.SubscriptionID, a.ProductID, a.ProductFilterID = c.SubscriptionID, c.ProductID, c.ProductFilterID
 		var err error
 		if inAdvance {
 			err = r.CachedAggregations.Create(ctx, a)
@@ -30,6 +31,9 @@ func (s *Service) cacheAggregations(ctx context.Context, r port.Repos, org core.
 			_, err = r.CachedAggregations.CreateIfAbsent(ctx, a)
 		}
 		if err != nil {
+			if a.Contract() {
+				return fmt.Errorf("cache aggregation of product %s: %w", c.ProductID, err)
+			}
 			return fmt.Errorf("cache aggregation of charge %s: %w", c.ChargeID, err)
 		}
 	}

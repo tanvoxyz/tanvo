@@ -8,6 +8,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
+	"github.com/tanvoxyz/tanvo/libs/core/event"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/metering"
@@ -21,10 +22,14 @@ import (
 // whose best matching product filter is not the rate card's (the default
 // bucket when the card prices the whole product) bills nothing. The fee
 // is attached to no invoice and is invoiceable when the rate card shows
-// on invoices; the caller stores it.
+// on invoices; the caller stores it. The aggregation reads the states of
+// the segment's contract, product and product filter from opts.Cache (so
+// a sum bills only past its billed maximum, lago
+// cached_aggregation_identity), and the result carries the state to cache
+// for the next event.
 //
-// source: app/services/fees/create_pay_in_advance_service.rb:59-118, app/services/fees/charge_service/sources/billing_segment.rb:50-61, app/services/charges/pay_in_advance_aggregation_service.rb:14-72
-func (s *Service) InAdvanceProductFees(ctx context.Context, r port.Repos, ps ProductSegment, ev InAdvanceEvent) ([]*invoice.Fee, error) {
+// source: app/services/fees/create_pay_in_advance_service.rb:59-118, app/services/fees/charge_service/sources/billing_segment.rb:50-61, app/services/charges/pay_in_advance_aggregation_service.rb:14-72, app/models/billing_segment.rb (cached_aggregation_identity)
+func (s *Service) InAdvanceProductFees(ctx context.Context, r port.Repos, ps ProductSegment, ev InAdvanceEvent, opts Options) (*ChargeResult, error) {
 	sp, err := loadSegment(ctx, r, ps)
 	if err != nil {
 		return nil, err
@@ -47,11 +52,11 @@ func (s *Service) InAdvanceProductFees(ctx context.Context, r port.Repos, ps Pro
 	var selected *catalog.ProductFilter
 	if id := ps.RateCard.ProductFilterID; !id.IsZero() {
 		if match == nil || match.ID != id {
-			return nil, nil
+			return &ChargeResult{}, nil
 		}
 		selected = match
 	} else if match != nil {
-		return nil, nil
+		return &ChargeResult{}, nil
 	}
 	props, err := sp.properties()
 	if err != nil {
@@ -76,6 +81,14 @@ func (s *Service) InAdvanceProductFees(ctx context.Context, r port.Repos, ps Pro
 		Event:          &ev.Event,
 		EventEstimate:  ev.Estimate,
 		MaxTimestamp:   ts,
+		BillingSegment: true,
+	}
+	scope := event.CachedAggregationScope{
+		ExternalSubscriptionID: ps.Contract.ExternalID, SubscriptionID: ps.Contract.ID,
+		ProductID: ps.Product.ID, ProductFilterID: ps.RateCard.ProductFilterID,
+	}
+	if opts.Cache != nil {
+		req.Cache = opts.Cache(scope)
 	}
 	p, isPercentage := props.(pricing.PercentageProperties)
 	if isPercentage {
@@ -92,6 +105,7 @@ func (s *Service) InAdvanceProductFees(ctx context.Context, r port.Repos, ps Pro
 		Units:                   deref(agg.PayInAdvanceAggregation),
 		PreciseTotalAmountCents: deref(agg.PayInAdvancePreciseTotalAmountCents),
 		Value:                   deref(agg.PayInAdvanceAggregation),
+		CountDelta:              agg.PayInAdvanceCountDelta,
 	}
 	if isPercentage && (p.PerTransactionMinAmount != nil || p.PerTransactionMaxAmount != nil) {
 		pe, err := metering.PerEvent(ctx, s.d.Events, req, metering.PerEventOptions{GroupValues: groups})
@@ -133,7 +147,24 @@ func (s *Service) InAdvanceProductFees(ctx context.Context, r port.Repos, ps Pro
 	if f.AmountDetails == nil {
 		f.AmountDetails = []byte("{}")
 	}
-	return []*invoice.Fee{f}, nil
+	out := &ChargeResult{Fees: []*invoice.Fee{f}}
+	if agg.CurrentAggregation != nil || agg.MaxAggregation != nil || agg.MaxAggregationWithProration != nil {
+		out.Aggregations = append(out.Aggregations, CachedAggregation{
+			ExternalSubscriptionID: scope.ExternalSubscriptionID,
+			SubscriptionID:         scope.SubscriptionID,
+			ProductID:              scope.ProductID,
+			ProductFilterID:        scope.ProductFilterID,
+			Aggregation: metering.CachedAggregation{
+				Timestamp:                   ts,
+				TransactionID:               ev.Event.TransactionID,
+				Groups:                      groups,
+				CurrentAggregation:          cloneDecimal(agg.CurrentAggregation),
+				MaxAggregation:              cloneDecimal(agg.MaxAggregation),
+				MaxAggregationWithProration: cloneDecimal(agg.MaxAggregationWithProration),
+			},
+		})
+	}
+	return out, nil
 }
 
 // MatchProductFilter returns the product filter an event with properties

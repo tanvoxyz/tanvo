@@ -67,7 +67,7 @@ const cachedAggregationExists = `-- name: CachedAggregationExists :one
 SELECT EXISTS (
   SELECT 1 FROM cached_aggregations
   WHERE organization_id = $1 AND external_subscription_id = $2
-    AND charge_id = $3 AND charge_filter_id IS NOT DISTINCT FROM $4::uuid
+    AND charge_id = $3::uuid AND charge_filter_id IS NOT DISTINCT FROM $4::uuid
     AND timestamp = $5 AND grouped_by = $6
 )
 `
@@ -97,13 +97,52 @@ func (q *Queries) CachedAggregationExists(ctx context.Context, arg CachedAggrega
 	return exists, err
 }
 
+const contractCachedAggregationExists = `-- name: ContractCachedAggregationExists :one
+SELECT EXISTS (
+  SELECT 1 FROM cached_aggregations
+  WHERE organization_id = $1 AND external_subscription_id = $2
+    AND subscription_id = $3::uuid AND product_id = $4::uuid
+    AND product_filter_id IS NOT DISTINCT FROM $5::uuid
+    AND timestamp = $6 AND grouped_by = $7
+)
+`
+
+type ContractCachedAggregationExistsParams struct {
+	OrganizationID         uuid.UUID
+	ExternalSubscriptionID string
+	SubscriptionID         uuid.UUID
+	ProductID              uuid.UUID
+	ProductFilterID        *uuid.UUID
+	Timestamp              time.Time
+	GroupedBy              json.RawMessage
+}
+
+// Reports whether a state of the contract product, product filter (NULL
+// matching the product's default card), groups and timestamp exists.
+func (q *Queries) ContractCachedAggregationExists(ctx context.Context, arg ContractCachedAggregationExistsParams) (bool, error) {
+	row := q.db.QueryRow(ctx, contractCachedAggregationExists,
+		arg.OrganizationID,
+		arg.ExternalSubscriptionID,
+		arg.SubscriptionID,
+		arg.ProductID,
+		arg.ProductFilterID,
+		arg.Timestamp,
+		arg.GroupedBy,
+	)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}
+
 const createCachedAggregation = `-- name: CreateCachedAggregation :execrows
 INSERT INTO cached_aggregations (
-  organization_id, id, external_subscription_id, charge_id, charge_filter_id, timestamp, event_transaction_id,
+  organization_id, id, external_subscription_id, charge_id, charge_filter_id, subscription_id, product_id, product_filter_id,
+  timestamp, event_transaction_id,
   grouped_by, current_aggregation, max_aggregation, max_aggregation_with_proration, presentation_breakdowns, created_at
 ) VALUES (
-  $1, $2, $3, $4, $5, $6, $7,
-  $8, $9, $10, $11, $12, $13
+  $1, $2, $3, $4, $5, $6, $7, $8,
+  $9, $10,
+  $11, $12, $13, $14, $15, $16
 )
 ON CONFLICT DO NOTHING
 `
@@ -112,8 +151,11 @@ type CreateCachedAggregationParams struct {
 	OrganizationID              uuid.UUID
 	ID                          uuid.UUID
 	ExternalSubscriptionID      string
-	ChargeID                    uuid.UUID
+	ChargeID                    *uuid.UUID
 	ChargeFilterID              *uuid.UUID
+	SubscriptionID              *uuid.UUID
+	ProductID                   *uuid.UUID
+	ProductFilterID             *uuid.UUID
 	Timestamp                   time.Time
 	EventTransactionID          *string
 	GroupedBy                   json.RawMessage
@@ -131,6 +173,9 @@ func (q *Queries) CreateCachedAggregation(ctx context.Context, arg CreateCachedA
 		arg.ExternalSubscriptionID,
 		arg.ChargeID,
 		arg.ChargeFilterID,
+		arg.SubscriptionID,
+		arg.ProductID,
+		arg.ProductFilterID,
 		arg.Timestamp,
 		arg.EventTransactionID,
 		arg.GroupedBy,
@@ -209,9 +254,9 @@ func (q *Queries) GetFirstEvent(ctx context.Context, arg GetFirstEventParams) (E
 }
 
 const latestCachedAggregationInPeriod = `-- name: LatestCachedAggregationInPeriod :one
-SELECT organization_id, id, external_subscription_id, charge_id, charge_filter_id, timestamp, event_transaction_id, grouped_by, current_aggregation, max_aggregation, max_aggregation_with_proration, presentation_breakdowns, created_at FROM cached_aggregations
+SELECT organization_id, id, external_subscription_id, charge_id, charge_filter_id, subscription_id, product_id, product_filter_id, timestamp, event_transaction_id, grouped_by, current_aggregation, max_aggregation, max_aggregation_with_proration, presentation_breakdowns, created_at FROM cached_aggregations
 WHERE organization_id = $1 AND external_subscription_id = $2
-  AND charge_id = $3
+  AND charge_id = $3::uuid
   AND (charge_filter_id IS NOT DISTINCT FROM $4::uuid
     OR ($4::uuid IS NULL AND NOT $5::boolean))
   AND timestamp >= $6 AND timestamp <= $7
@@ -255,6 +300,70 @@ func (q *Queries) LatestCachedAggregationInPeriod(ctx context.Context, arg Lates
 		&i.ExternalSubscriptionID,
 		&i.ChargeID,
 		&i.ChargeFilterID,
+		&i.SubscriptionID,
+		&i.ProductID,
+		&i.ProductFilterID,
+		&i.Timestamp,
+		&i.EventTransactionID,
+		&i.GroupedBy,
+		&i.CurrentAggregation,
+		&i.MaxAggregation,
+		&i.MaxAggregationWithProration,
+		&i.PresentationBreakdowns,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const latestContractCachedAggregationInPeriod = `-- name: LatestContractCachedAggregationInPeriod :one
+SELECT organization_id, id, external_subscription_id, charge_id, charge_filter_id, subscription_id, product_id, product_filter_id, timestamp, event_transaction_id, grouped_by, current_aggregation, max_aggregation, max_aggregation_with_proration, presentation_breakdowns, created_at FROM cached_aggregations
+WHERE organization_id = $1 AND external_subscription_id = $2
+  AND subscription_id = $3::uuid AND product_id = $4::uuid
+  AND product_filter_id IS NOT DISTINCT FROM $5::uuid
+  AND timestamp >= $6 AND timestamp <= $7
+  AND grouped_by = $8
+  AND ($9::text = '' OR event_transaction_id <> $9::text)
+ORDER BY timestamp DESC, created_at DESC, id DESC
+LIMIT 1
+`
+
+type LatestContractCachedAggregationInPeriodParams struct {
+	OrganizationID         uuid.UUID
+	ExternalSubscriptionID string
+	SubscriptionID         uuid.UUID
+	ProductID              uuid.UUID
+	ProductFilterID        *uuid.UUID
+	FromDatetime           time.Time
+	ToDatetime             time.Time
+	GroupedBy              json.RawMessage
+	ExcludeTransactionID   string
+}
+
+// The states of one contract product and product filter (NULL selecting
+// the product's default card); an excluded transaction also drops states
+// without one (SQL inequality).
+func (q *Queries) LatestContractCachedAggregationInPeriod(ctx context.Context, arg LatestContractCachedAggregationInPeriodParams) (CachedAggregation, error) {
+	row := q.db.QueryRow(ctx, latestContractCachedAggregationInPeriod,
+		arg.OrganizationID,
+		arg.ExternalSubscriptionID,
+		arg.SubscriptionID,
+		arg.ProductID,
+		arg.ProductFilterID,
+		arg.FromDatetime,
+		arg.ToDatetime,
+		arg.GroupedBy,
+		arg.ExcludeTransactionID,
+	)
+	var i CachedAggregation
+	err := row.Scan(
+		&i.OrganizationID,
+		&i.ID,
+		&i.ExternalSubscriptionID,
+		&i.ChargeID,
+		&i.ChargeFilterID,
+		&i.SubscriptionID,
+		&i.ProductID,
+		&i.ProductFilterID,
 		&i.Timestamp,
 		&i.EventTransactionID,
 		&i.GroupedBy,
@@ -268,9 +377,9 @@ func (q *Queries) LatestCachedAggregationInPeriod(ctx context.Context, arg Lates
 }
 
 const listCachedAggregationsBefore = `-- name: ListCachedAggregationsBefore :many
-SELECT organization_id, id, external_subscription_id, charge_id, charge_filter_id, timestamp, event_transaction_id, grouped_by, current_aggregation, max_aggregation, max_aggregation_with_proration, presentation_breakdowns, created_at FROM cached_aggregations
+SELECT organization_id, id, external_subscription_id, charge_id, charge_filter_id, subscription_id, product_id, product_filter_id, timestamp, event_transaction_id, grouped_by, current_aggregation, max_aggregation, max_aggregation_with_proration, presentation_breakdowns, created_at FROM cached_aggregations
 WHERE organization_id = $1 AND external_subscription_id = $2
-  AND charge_id = $3
+  AND charge_id = $3::uuid
   AND (charge_filter_id IS NOT DISTINCT FROM $4::uuid
     OR ($4::uuid IS NULL AND NOT $5::boolean))
   AND timestamp < $6
@@ -310,6 +419,71 @@ func (q *Queries) ListCachedAggregationsBefore(ctx context.Context, arg ListCach
 			&i.ExternalSubscriptionID,
 			&i.ChargeID,
 			&i.ChargeFilterID,
+			&i.SubscriptionID,
+			&i.ProductID,
+			&i.ProductFilterID,
+			&i.Timestamp,
+			&i.EventTransactionID,
+			&i.GroupedBy,
+			&i.CurrentAggregation,
+			&i.MaxAggregation,
+			&i.MaxAggregationWithProration,
+			&i.PresentationBreakdowns,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listContractCachedAggregationsBefore = `-- name: ListContractCachedAggregationsBefore :many
+SELECT organization_id, id, external_subscription_id, charge_id, charge_filter_id, subscription_id, product_id, product_filter_id, timestamp, event_transaction_id, grouped_by, current_aggregation, max_aggregation, max_aggregation_with_proration, presentation_breakdowns, created_at FROM cached_aggregations
+WHERE organization_id = $1 AND external_subscription_id = $2
+  AND subscription_id = $3::uuid AND product_id = $4::uuid
+  AND product_filter_id IS NOT DISTINCT FROM $5::uuid
+  AND timestamp < $6
+ORDER BY timestamp DESC, created_at DESC, id DESC
+`
+
+type ListContractCachedAggregationsBeforeParams struct {
+	OrganizationID         uuid.UUID
+	ExternalSubscriptionID string
+	SubscriptionID         uuid.UUID
+	ProductID              uuid.UUID
+	ProductFilterID        *uuid.UUID
+	Before                 time.Time
+}
+
+func (q *Queries) ListContractCachedAggregationsBefore(ctx context.Context, arg ListContractCachedAggregationsBeforeParams) ([]CachedAggregation, error) {
+	rows, err := q.db.Query(ctx, listContractCachedAggregationsBefore,
+		arg.OrganizationID,
+		arg.ExternalSubscriptionID,
+		arg.SubscriptionID,
+		arg.ProductID,
+		arg.ProductFilterID,
+		arg.Before,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []CachedAggregation{}
+	for rows.Next() {
+		var i CachedAggregation
+		if err := rows.Scan(
+			&i.OrganizationID,
+			&i.ID,
+			&i.ExternalSubscriptionID,
+			&i.ChargeID,
+			&i.ChargeFilterID,
+			&i.SubscriptionID,
+			&i.ProductID,
+			&i.ProductFilterID,
 			&i.Timestamp,
 			&i.EventTransactionID,
 			&i.GroupedBy,

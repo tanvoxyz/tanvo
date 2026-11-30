@@ -10,7 +10,6 @@ import (
 
 	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
 	"github.com/tanvoxyz/tanvo/libs/core"
-	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/core/subscription"
@@ -101,15 +100,10 @@ func (s *Service) scheduleCard(ctx context.Context, r port.Repos, card *subscrip
 	if err != nil {
 		return nil, err
 	}
-	product, err := r.Products.Get(ctx, org, rc.ProductID)
-	if err != nil {
-		return nil, fmt.Errorf("load product %s: %w", rc.ProductID, err)
-	}
+	// Every segment starts pending: those of metered in-advance cards are
+	// left to the readiness rule of the segment run
+	// (create_service.rb:46, billing_segment.rb:33-50).
 	status := subscription.SegmentPending
-	if product.ProductType == catalog.ProductTypeMetered && rc.BillingTiming == catalog.BillingTimingAdvance {
-		// Priced per event, so never invoiced by the segment run.
-		status = subscription.SegmentProcessing
-	}
 	now := s.d.Now()
 	rows := make([]*subscription.BillingSegment, 0, len(missing))
 	for _, seg := range missing {
@@ -298,7 +292,7 @@ func (s *Service) scheduleJob(ctx context.Context, org core.OrganizationID, c co
 		return err
 	}
 	return s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
-		awaiting, err := r.BillingSegments.ListAwaitingInvoicing(ctx, org, c)
+		awaiting, err := r.BillingSegments.ListAwaitingInvoicing(ctx, org, c, s.d.Now())
 		if err != nil {
 			return fmt.Errorf("list segments awaiting invoicing of %s: %w", c, err)
 		}

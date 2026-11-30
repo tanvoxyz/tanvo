@@ -85,6 +85,9 @@ func (a *aggregator) proratedSum() (Result, error) {
 		return Result{}, err
 	}
 	r.PayInAdvanceAggregation = ptr(piaa)
+	// The prorated aggregations price an event as one event, whatever the
+	// base sum found (lago ProratedAggregations sets no count delta).
+	r.PayInAdvanceCountDelta = nil
 	r.Count = base.Count
 	if len(a.req.PresentationBy) > 0 {
 		rows, err := a.store.GroupedSum(a.ctx, a.currentQuery(), a.breakdownKeys())
@@ -344,6 +347,7 @@ func (a *aggregator) proratedUniqueCount() (Result, error) {
 		return Result{}, err
 	}
 	r.PayInAdvanceAggregation = ptr(piaa)
+	r.PayInAdvanceCountDelta = nil
 	r.Count = r.Aggregation
 	return r, nil
 }

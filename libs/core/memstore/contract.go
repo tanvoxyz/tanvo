@@ -449,10 +449,12 @@ func (r billingSegmentRepo) MaxCycleStartedAt(_ context.Context, org core.Organi
 	return out, nil
 }
 
-// awaiting reports whether x awaits invoicing: pending or processing, and
-// not of a metered in-advance rate card.
-func (r billingSegmentRepo) awaiting(x *subscription.BillingSegment) bool {
-	if x.Status != subscription.SegmentPending && x.Status != subscription.SegmentProcessing {
+// awaiting reports whether x awaits invoicing at at (lago
+// BillingSegment.ready_for_invoicing): pending, and not of a metered
+// in-advance rate card unless the card shows on invoices, its metric is
+// recurring and x is billed by at.
+func (r billingSegmentRepo) awaiting(x *subscription.BillingSegment, at time.Time) bool {
+	if x.Status != subscription.SegmentPending {
 		return false
 	}
 	card, ok := r.st.subscription.rateCards.get(x.RateCardID)
@@ -464,12 +466,19 @@ func (r billingSegmentRepo) awaiting(x *subscription.BillingSegment) bool {
 		return false
 	}
 	p, ok := r.st.productCatalog.products.get(rc.ProductID)
-	return ok && (p.ProductType != catalog.ProductTypeMetered || rc.BillingTiming != catalog.BillingTimingAdvance)
+	if !ok {
+		return false
+	}
+	if p.ProductType != catalog.ProductTypeMetered || rc.BillingTiming != catalog.BillingTimingAdvance {
+		return true
+	}
+	m, ok := r.st.catalog.metrics.get(p.BillableMetricID)
+	return ok && rc.DisplayOnInvoice && m.Recurring && !x.BillingAt.After(at)
 }
 
-func (r billingSegmentRepo) ListAwaitingInvoicing(_ context.Context, org core.OrganizationID, customer core.CustomerID) ([]*subscription.BillingSegment, error) {
+func (r billingSegmentRepo) ListAwaitingInvoicing(_ context.Context, org core.OrganizationID, customer core.CustomerID, at time.Time) ([]*subscription.BillingSegment, error) {
 	rows := r.segments().find(func(x *subscription.BillingSegment) bool {
-		return x.OrganizationID == org && x.CustomerID == customer && r.awaiting(x)
+		return x.OrganizationID == org && x.CustomerID == customer && r.awaiting(x, at)
 	})
 	slices.SortStableFunc(rows, func(a, b *subscription.BillingSegment) int {
 		return cmp.Or(a.BillingAt.Compare(b.BillingAt), cmp.Compare(a.ID.String(), b.ID.String()))
@@ -477,10 +486,10 @@ func (r billingSegmentRepo) ListAwaitingInvoicing(_ context.Context, org core.Or
 	return rows, nil
 }
 
-func (r billingSegmentRepo) CustomersAwaitingInvoicing(_ context.Context, org core.OrganizationID) ([]core.CustomerID, error) {
+func (r billingSegmentRepo) CustomersAwaitingInvoicing(_ context.Context, org core.OrganizationID, at time.Time) ([]core.CustomerID, error) {
 	var out []core.CustomerID
 	for _, x := range r.segments().find(func(x *subscription.BillingSegment) bool {
-		return x.OrganizationID == org && r.awaiting(x)
+		return x.OrganizationID == org && r.awaiting(x, at)
 	}) {
 		c, ok := r.st.customer.customers.get(x.CustomerID)
 		if ok && !c.Deleted() && !slices.Contains(out, x.CustomerID) {

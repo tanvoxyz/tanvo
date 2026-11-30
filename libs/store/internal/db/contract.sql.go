@@ -461,21 +461,26 @@ SELECT b.organization_id, b.id, b.subscription_id, b.customer_id, b.subscription
 JOIN subscription_rate_cards rc ON rc.organization_id = b.organization_id AND rc.id = b.subscription_rate_card_id
 JOIN rate_cards c ON c.organization_id = rc.organization_id AND c.id = rc.rate_card_id
 JOIN products pr ON pr.organization_id = c.organization_id AND pr.id = c.product_id
+LEFT JOIN billable_metrics bm ON bm.organization_id = pr.organization_id AND bm.id = pr.billable_metric_id
 WHERE b.organization_id = $1 AND b.customer_id = $2
-  AND b.status IN ('pending', 'processing')
-  AND (pr.product_type <> 'metered' OR c.billing_timing <> 'advance')
+  AND b.status = 'pending'
+  AND (NOT (pr.product_type = 'metered' AND c.billing_timing = 'advance')
+    OR (c.display_on_invoice AND bm.recurring AND b.billing_at <= $3::timestamptz))
 ORDER BY b.billing_at, b.id
 `
 
 type ListBillingSegmentsAwaitingInvoicingParams struct {
 	OrganizationID uuid.UUID
 	CustomerID     uuid.UUID
+	At             time.Time
 }
 
-// billing_segment.rb awaiting_invoicing: pending or processing, leaving
-// out the segments of metered in-advance rate cards.
+// billing_segment.rb ready_for_invoicing: pending, leaving out the
+// segments of metered in-advance rate cards (priced per event) except
+// those shown on invoices of a recurring metric, invoiced at renewal once
+// billed.
 func (q *Queries) ListBillingSegmentsAwaitingInvoicing(ctx context.Context, arg ListBillingSegmentsAwaitingInvoicingParams) ([]BillingSegment, error) {
-	rows, err := q.db.Query(ctx, listBillingSegmentsAwaitingInvoicing, arg.OrganizationID, arg.CustomerID)
+	rows, err := q.db.Query(ctx, listBillingSegmentsAwaitingInvoicing, arg.OrganizationID, arg.CustomerID, arg.At)
 	if err != nil {
 		return nil, err
 	}
@@ -914,14 +919,21 @@ JOIN customers cu ON cu.organization_id = b.organization_id AND cu.id = b.custom
 JOIN subscription_rate_cards rc ON rc.organization_id = b.organization_id AND rc.id = b.subscription_rate_card_id
 JOIN rate_cards c ON c.organization_id = rc.organization_id AND c.id = rc.rate_card_id
 JOIN products pr ON pr.organization_id = c.organization_id AND pr.id = c.product_id
+LEFT JOIN billable_metrics bm ON bm.organization_id = pr.organization_id AND bm.id = pr.billable_metric_id
 WHERE b.organization_id = $1 AND cu.deleted_at IS NULL
-  AND b.status IN ('pending', 'processing')
-  AND (pr.product_type <> 'metered' OR c.billing_timing <> 'advance')
+  AND b.status = 'pending'
+  AND (NOT (pr.product_type = 'metered' AND c.billing_timing = 'advance')
+    OR (c.display_on_invoice AND bm.recurring AND b.billing_at <= $2::timestamptz))
 ORDER BY b.customer_id
 `
 
-func (q *Queries) ListCustomersAwaitingSegmentInvoicing(ctx context.Context, organizationID uuid.UUID) ([]uuid.UUID, error) {
-	rows, err := q.db.Query(ctx, listCustomersAwaitingSegmentInvoicing, organizationID)
+type ListCustomersAwaitingSegmentInvoicingParams struct {
+	OrganizationID uuid.UUID
+	At             time.Time
+}
+
+func (q *Queries) ListCustomersAwaitingSegmentInvoicing(ctx context.Context, arg ListCustomersAwaitingSegmentInvoicingParams) ([]uuid.UUID, error) {
+	rows, err := q.db.Query(ctx, listCustomersAwaitingSegmentInvoicing, arg.OrganizationID, arg.At)
 	if err != nil {
 		return nil, err
 	}

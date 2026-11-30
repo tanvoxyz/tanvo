@@ -18,8 +18,7 @@ type SegmentStatus string
 const (
 	// SegmentPending: scheduled, not yet invoiced.
 	SegmentPending SegmentStatus = "pending"
-	// SegmentProcessing: being invoiced, or a metered in-advance segment
-	// priced per event.
+	// SegmentProcessing: being invoiced.
 	SegmentProcessing SegmentStatus = "processing"
 	// SegmentDone: invoiced.
 	SegmentDone SegmentStatus = "done"
@@ -137,13 +136,17 @@ type BillingSegmentRepository interface {
 	// MaxCycleStartedAt returns the latest cycle start among the card's
 	// segments, or nil when it has none.
 	MaxCycleStartedAt(ctx context.Context, org core.OrganizationID, card core.SubscriptionRateCardID) (*time.Time, error)
-	// ListAwaitingInvoicing returns the customer's pending or processing
-	// segments, leaving out those of metered in-advance rate cards (lago
-	// BillingSegment.awaiting_invoicing), by billing time then ID.
-	ListAwaitingInvoicing(ctx context.Context, org core.OrganizationID, customer core.CustomerID) ([]*BillingSegment, error)
+	// ListAwaitingInvoicing returns the customer's pending segments ready
+	// for invoicing at at, by billing time then ID (lago
+	// BillingSegment.ready_for_invoicing): those of metered in-advance
+	// rate cards, priced per event, are left out, except the segments of
+	// a card shown on invoices of a recurring metric billed by at, which
+	// invoice the usage carried over at renewal.
+	ListAwaitingInvoicing(ctx context.Context, org core.OrganizationID, customer core.CustomerID, at time.Time) ([]*BillingSegment, error)
 	// CustomersAwaitingInvoicing returns the customers, not deleted,
-	// having a segment awaiting invoicing, ordered by ID.
-	CustomersAwaitingInvoicing(ctx context.Context, org core.OrganizationID) ([]core.CustomerID, error)
+	// having a segment ready for invoicing at at (as
+	// ListAwaitingInvoicing), ordered by ID.
+	CustomersAwaitingInvoicing(ctx context.Context, org core.OrganizationID, at time.Time) ([]core.CustomerID, error)
 	// GeneratingInvoiceIDs returns the still-generating invoices of the
 	// customer's done segments, ordered by ID.
 	GeneratingInvoiceIDs(ctx context.Context, org core.OrganizationID, customer core.CustomerID) ([]core.InvoiceID, error)

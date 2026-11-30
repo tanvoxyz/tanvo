@@ -23,9 +23,9 @@ func (r cachedAggregationRepo) Create(_ context.Context, a *event.CachedAggregat
 }
 
 func (r cachedAggregationRepo) CreateIfAbsent(ctx context.Context, a *event.CachedAggregation) (bool, error) {
-	sc := event.CachedAggregationScope{ExternalSubscriptionID: a.ExternalSubscriptionID, ChargeID: a.ChargeID, ChargeFilterID: a.ChargeFilterID}
+	sc := a.Scope()
 	exists := len(r.d.cachedAggregations.find(func(x *event.CachedAggregation) bool {
-		return inScope(x, a.OrganizationID, sc) && x.ChargeFilterID == sc.ChargeFilterID &&
+		return inScope(x, a.OrganizationID, sc) &&
 			x.Timestamp.Equal(a.Timestamp) && event.EqualGroups(x.GroupedBy, a.GroupedBy)
 	})) > 0
 	if exists {
@@ -35,11 +35,17 @@ func (r cachedAggregationRepo) CreateIfAbsent(ctx context.Context, a *event.Cach
 }
 
 // inScope reports whether x belongs to the scope of a lookup
-// (event.CachedAggregationScope): a zero charge filter matches every
-// filter unless the scope is a default bucket.
+// (event.CachedAggregationScope): a contract scope matches its product
+// and product filter exactly; a charge scope's zero charge filter matches
+// every filter unless the scope is a default bucket.
 func inScope(x *event.CachedAggregation, org core.OrganizationID, sc event.CachedAggregationScope) bool {
-	return x.OrganizationID == org && x.ExternalSubscriptionID == sc.ExternalSubscriptionID &&
-		x.ChargeID == sc.ChargeID &&
+	if x.OrganizationID != org || x.ExternalSubscriptionID != sc.ExternalSubscriptionID {
+		return false
+	}
+	if sc.Contract() {
+		return x.SubscriptionID == sc.SubscriptionID && x.ProductID == sc.ProductID && x.ProductFilterID == sc.ProductFilterID
+	}
+	return !x.Contract() && x.ChargeID == sc.ChargeID &&
 		(x.ChargeFilterID == sc.ChargeFilterID || (sc.ChargeFilterID.IsZero() && !sc.DefaultBucket))
 }
 
@@ -64,6 +70,9 @@ func (r cachedAggregationRepo) LatestInPeriod(_ context.Context, org core.Organi
 			event.EqualGroups(x.GroupedBy, groups) && (exclude == "" || (x.EventTransactionID != "" && x.EventTransactionID != exclude))
 	})
 	if len(out) == 0 {
+		if sc.Contract() {
+			return nil, notFound("cached_aggregation", sc.ProductID)
+		}
 		return nil, notFound("cached_aggregation", sc.ChargeID)
 	}
 	return out[0], nil

@@ -296,8 +296,11 @@ type CachedAggregation struct {
 	OrganizationID              uuid.UUID
 	ID                          uuid.UUID
 	ExternalSubscriptionID      string
-	ChargeID                    uuid.UUID
+	ChargeID                    *uuid.UUID
 	ChargeFilterID              *uuid.UUID
+	SubscriptionID              *uuid.UUID
+	ProductID                   *uuid.UUID
+	ProductFilterID             *uuid.UUID
 	Timestamp                   time.Time
 	EventTransactionID          *string
 	GroupedBy                   json.RawMessage

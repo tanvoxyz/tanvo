@@ -277,15 +277,19 @@ ORDER BY cycle_started_at DESC
 LIMIT 1;
 
 -- name: ListBillingSegmentsAwaitingInvoicing :many
--- billing_segment.rb awaiting_invoicing: pending or processing, leaving
--- out the segments of metered in-advance rate cards.
+-- billing_segment.rb ready_for_invoicing: pending, leaving out the
+-- segments of metered in-advance rate cards (priced per event) except
+-- those shown on invoices of a recurring metric, invoiced at renewal once
+-- billed.
 SELECT b.* FROM billing_segments b
 JOIN subscription_rate_cards rc ON rc.organization_id = b.organization_id AND rc.id = b.subscription_rate_card_id
 JOIN rate_cards c ON c.organization_id = rc.organization_id AND c.id = rc.rate_card_id
 JOIN products pr ON pr.organization_id = c.organization_id AND pr.id = c.product_id
+LEFT JOIN billable_metrics bm ON bm.organization_id = pr.organization_id AND bm.id = pr.billable_metric_id
 WHERE b.organization_id = @organization_id AND b.customer_id = @customer_id
-  AND b.status IN ('pending', 'processing')
-  AND (pr.product_type <> 'metered' OR c.billing_timing <> 'advance')
+  AND b.status = 'pending'
+  AND (NOT (pr.product_type = 'metered' AND c.billing_timing = 'advance')
+    OR (c.display_on_invoice AND bm.recurring AND b.billing_at <= @at::timestamptz))
 ORDER BY b.billing_at, b.id;
 
 -- name: ListCustomersAwaitingSegmentInvoicing :many
@@ -294,9 +298,11 @@ JOIN customers cu ON cu.organization_id = b.organization_id AND cu.id = b.custom
 JOIN subscription_rate_cards rc ON rc.organization_id = b.organization_id AND rc.id = b.subscription_rate_card_id
 JOIN rate_cards c ON c.organization_id = rc.organization_id AND c.id = rc.rate_card_id
 JOIN products pr ON pr.organization_id = c.organization_id AND pr.id = c.product_id
+LEFT JOIN billable_metrics bm ON bm.organization_id = pr.organization_id AND bm.id = pr.billable_metric_id
 WHERE b.organization_id = @organization_id AND cu.deleted_at IS NULL
-  AND b.status IN ('pending', 'processing')
-  AND (pr.product_type <> 'metered' OR c.billing_timing <> 'advance')
+  AND b.status = 'pending'
+  AND (NOT (pr.product_type = 'metered' AND c.billing_timing = 'advance')
+    OR (c.display_on_invoice AND bm.recurring AND b.billing_at <= @at::timestamptz))
 ORDER BY b.customer_id;
 
 -- name: ListGeneratingInvoiceIDsOfBillingSegments :many

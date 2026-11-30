@@ -125,7 +125,7 @@ func (f *segmentFixture) segment(c *subscription.Subscription, card *catalog.Rat
 // process runs the customer's segment invoicing.
 func (f *segmentFixture) process() []*invoice.Invoice {
 	f.T.Helper()
-	invs, err := f.svc.ProcessSegments(f.Ctx, f.OrgID(), f.cust.ID)
+	invs, err := f.svc.ProcessSegments(f.Ctx, f.OrgID(), f.cust.ID, f.Now())
 	if err != nil {
 		f.T.Fatalf("ProcessSegments() error = %v", err)
 	}

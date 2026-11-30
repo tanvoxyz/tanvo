@@ -758,7 +758,8 @@
         }
       },
       "want": {
-        "pay_in_advance_aggregation": 10
+        "pay_in_advance_aggregation": 10,
+        "pay_in_advance_count_delta": 1
       }
     },
     {
@@ -852,7 +853,8 @@
         }
       },
       "want": {
-        "pay_in_advance_aggregation": 4
+        "pay_in_advance_aggregation": 4,
+        "pay_in_advance_count_delta": 1
       }
     },
     {
@@ -899,7 +901,106 @@
         }
       },
       "want": {
-        "pay_in_advance_aggregation": 0
+        "pay_in_advance_aggregation": 0,
+        "pay_in_advance_count_delta": 1
+      }
+    },
+    {
+      "name": "billing segment event under the billed maximum adds no event to the count",
+      "source": "app/services/billable_metrics/aggregations/sum_service.rb:257",
+      "events": [
+        {
+          "transaction_id": "latest",
+          "timestamp": "2026-09-28T00:00:00Z",
+          "properties": {
+            "total_count": -6
+          }
+        },
+        {
+          "transaction_id": "pia",
+          "timestamp": "2026-09-29T00:00:00Z",
+          "properties": {
+            "total_count": -2
+          }
+        }
+      ],
+      "cache": [
+        {
+          "timestamp": "2026-09-28T00:00:00Z",
+          "transaction_id": "latest",
+          "current_aggregation": "4",
+          "max_aggregation": "10",
+          "max_aggregation_with_proration": "0"
+        }
+      ],
+      "aggregate": {
+        "metric": {
+          "aggregation": "sum",
+          "field_name": "total_count"
+        },
+        "from": "2026-09-01T00:00:00Z",
+        "to": "2026-10-01T00:00:00Z",
+        "event": {
+          "transaction_id": "pia",
+          "timestamp": "2026-09-29T00:00:00Z",
+          "properties": {
+            "total_count": -2
+          }
+        },
+        "billing_segment": true
+      },
+      "want": {
+        "pay_in_advance_aggregation": 0,
+        "pay_in_advance_count_delta": 0
+      }
+    },
+    {
+      "name": "zero-valued billing segment event keeps its event-count contribution",
+      "source": "spec/services/billable_metrics/aggregations/sum_service_spec.rb:1050",
+      "events": [
+        {
+          "transaction_id": "latest",
+          "timestamp": "2026-09-28T00:00:00Z",
+          "properties": {
+            "total_count": -6
+          }
+        },
+        {
+          "transaction_id": "pia",
+          "timestamp": "2026-09-29T00:00:00Z",
+          "properties": {
+            "total_count": 0
+          }
+        }
+      ],
+      "cache": [
+        {
+          "timestamp": "2026-09-28T00:00:00Z",
+          "transaction_id": "latest",
+          "current_aggregation": "4",
+          "max_aggregation": "10",
+          "max_aggregation_with_proration": "0"
+        }
+      ],
+      "aggregate": {
+        "metric": {
+          "aggregation": "sum",
+          "field_name": "total_count"
+        },
+        "from": "2026-09-01T00:00:00Z",
+        "to": "2026-10-01T00:00:00Z",
+        "event": {
+          "transaction_id": "pia",
+          "timestamp": "2026-09-29T00:00:00Z",
+          "properties": {
+            "total_count": 0
+          }
+        },
+        "billing_segment": true
+      },
+      "want": {
+        "pay_in_advance_aggregation": 0,
+        "pay_in_advance_count_delta": 1
       }
     },
     {
@@ -930,7 +1031,8 @@
         }
       },
       "want": {
-        "pay_in_advance_aggregation": 12.4
+        "pay_in_advance_aggregation": 12.4,
+        "pay_in_advance_count_delta": 1
       }
     },
     {
@@ -961,7 +1063,8 @@
         }
       },
       "want": {
-        "pay_in_advance_aggregation": 0
+        "pay_in_advance_aggregation": 0,
+        "pay_in_advance_count_delta": 1
       }
     },
     {
@@ -986,7 +1089,8 @@
         }
       },
       "want": {
-        "pay_in_advance_aggregation": 0
+        "pay_in_advance_aggregation": 0,
+        "pay_in_advance_count_delta": 1
       }
     },
     {
@@ -1021,6 +1125,7 @@
       },
       "want": {
         "pay_in_advance_aggregation": 10,
+        "pay_in_advance_count_delta": 1,
         "precise_total_amount_cents": 1234.02,
         "pay_in_advance_precise_total_amount_cents": 1234.02
       }

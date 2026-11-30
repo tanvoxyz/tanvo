@@ -10,11 +10,14 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/money"
 )
 
-// CachedAggregation is the running aggregation state of a charge for one
-// external subscription (domain §10.3): saved after each pay-in-advance
-// event, so that the next event prices incrementally, and at the end of a
-// period for recurring time-weighted sums, so that the next period starts
-// from it.
+// CachedAggregation is the running aggregation state of a charge, or of a
+// contract's product, for one external subscription (domain §10.3): saved
+// after each pay-in-advance event, so that the next event prices
+// incrementally, and at the end of a period for recurring time-weighted
+// sums, so that the next period starts from it. A state belongs to a
+// charge (ChargeID) or to a contract's product (SubscriptionID and
+// ProductID, the state of its in-advance metered cards), never both
+// (lago charge_id, or contract_id with product_id).
 type CachedAggregation struct {
 	// ID identifies the state.
 	ID core.CachedAggregationID
@@ -22,11 +25,20 @@ type CachedAggregation struct {
 	OrganizationID core.OrganizationID
 	// ExternalSubscriptionID is the subscription's external ID.
 	ExternalSubscriptionID string
-	// ChargeID is the charge.
+	// ChargeID is the charge; zero for a contract product's state.
 	ChargeID core.ChargeID
 	// ChargeFilterID is the charge filter; zero for the charge's default
 	// bucket (or a charge without filters).
 	ChargeFilterID core.ChargeFilterID
+	// SubscriptionID is the contract of a contract product's state; zero
+	// for a charge's.
+	SubscriptionID core.SubscriptionID
+	// ProductID is the product of a contract product's state.
+	ProductID core.ProductID
+	// ProductFilterID is the product filter of the rate card the state
+	// prices; zero for the product's default card. The versions of one
+	// card share it.
+	ProductFilterID core.ProductFilterID
 	// Timestamp is the instant of the state.
 	Timestamp time.Time
 	// EventTransactionID is the transaction of the pay-in-advance event
@@ -60,11 +72,23 @@ type GroupedValue struct {
 	Value money.Decimal
 }
 
-// Validate checks the state.
+// Contract reports whether the state is a contract product's.
+func (a *CachedAggregation) Contract() bool { return !a.SubscriptionID.IsZero() }
+
+// Validate checks the state: a charge's needs its charge, a contract
+// product's its product, and a product state names no charge.
+//
+// source: app/models/cached_aggregation.rb:15-18
 func (a *CachedAggregation) Validate() error {
 	var v core.Validator
 	v.Required("external_subscription_id", a.ExternalSubscriptionID)
-	v.Check(!a.ChargeID.IsZero(), "charge_id", core.CodeRequired)
+	if a.Contract() {
+		v.Check(!a.ProductID.IsZero(), "product_id", core.CodeRequired)
+		v.Check(a.ChargeID.IsZero() && a.ChargeFilterID.IsZero(), "charge_id", core.CodeInvalid)
+	} else {
+		v.Check(!a.ChargeID.IsZero(), "charge_id", core.CodeRequired)
+		v.Check(a.ProductID.IsZero() && a.ProductFilterID.IsZero(), "product_id", core.CodeInvalid)
+	}
 	v.Check(!a.Timestamp.IsZero(), "timestamp", core.CodeRequired)
 	return v.Err()
 }
@@ -101,11 +125,20 @@ func CloneGroups(g map[string]*string) map[string]*string {
 	return out
 }
 
-// CachedAggregationScope selects the states of one charge (bucket) of one
-// external subscription.
+// CachedAggregationScope selects the states of one charge (bucket), or of
+// one contract product and product filter, of one external subscription
+// (lago MeteredItem#cached_aggregation_identity).
 type CachedAggregationScope struct {
 	// ExternalSubscriptionID is the subscription's external ID.
 	ExternalSubscriptionID string
+	// SubscriptionID, when set, selects the states of a contract's
+	// product: those of ProductID with exactly ProductFilterID (zero for
+	// the product's default card). The charge fields are then ignored.
+	SubscriptionID core.SubscriptionID
+	// ProductID is the product of a contract scope.
+	ProductID core.ProductID
+	// ProductFilterID is the product filter of a contract scope.
+	ProductFilterID core.ProductFilterID
 	// ChargeID is the charge.
 	ChargeID core.ChargeID
 	// ChargeFilterID is the charge filter; zero for the default bucket of
@@ -147,4 +180,23 @@ type CachedAggregationRepository interface {
 	// Before returns the states of the scope stamped before t, most recent
 	// first (by timestamp, then creation).
 	Before(ctx context.Context, org core.OrganizationID, sc CachedAggregationScope, t time.Time) ([]*CachedAggregation, error)
+}
+
+// Contract reports whether the scope selects a contract product's states.
+func (sc CachedAggregationScope) Contract() bool { return !sc.SubscriptionID.IsZero() }
+
+// Scope returns the scope of the state's own identity: its charge and
+// filter (the filter's states only, DefaultBucket for none), or its
+// contract product and product filter.
+func (a *CachedAggregation) Scope() CachedAggregationScope {
+	if a.Contract() {
+		return CachedAggregationScope{
+			ExternalSubscriptionID: a.ExternalSubscriptionID,
+			SubscriptionID:         a.SubscriptionID, ProductID: a.ProductID, ProductFilterID: a.ProductFilterID,
+		}
+	}
+	return CachedAggregationScope{
+		ExternalSubscriptionID: a.ExternalSubscriptionID,
+		ChargeID:               a.ChargeID, ChargeFilterID: a.ChargeFilterID, DefaultBucket: a.ChargeFilterID.IsZero(),
+	}
 }

@@ -38,6 +38,24 @@ type ProductSegment struct {
 	// group hold: a metered segment none of them reaches is priced
 	// without reading its events.
 	Events *SegmentEvents
+	// MaxTimestamp, when set, caps the events a metered segment reads
+	// (inclusive): the instant before the segment starts, for a recurring
+	// in-advance segment invoiced at renewal (see
+	// [RecurringAdvanceInvoiceable]).
+	MaxTimestamp time.Time
+}
+
+// RecurringAdvanceInvoiceable reports whether a segment of rate card rc
+// over product p of metric m is invoiced at renewal, priced on the usage
+// carried over from before it starts: billed in advance, metered, shown
+// on invoices, of a recurring metric (lago
+// BillingSegment#recurring_advance_invoiceable?). m is nil for a fixed
+// product.
+//
+// source: app/models/billing_segment.rb:67-73
+func RecurringAdvanceInvoiceable(rc *catalog.RateCard, p *catalog.Product, m *catalog.BillableMetric) bool {
+	return rc.BillingTiming == catalog.BillingTimingAdvance && p.ProductType == catalog.ProductTypeMetered &&
+		rc.DisplayOnInvoice && m != nil && m.Recurring
 }
 
 // productRate is the rate a segment is priced with: the phase's override,
@@ -320,6 +338,7 @@ func (s *Service) meteredProductFees(ctx context.Context, r port.Repos, sp *segm
 		GroupBy:        props.Groups().PricingGroupKeys,
 		Prorated:       sp.RateCard.Proration,
 		Dynamic:        seg.RateModel == catalog.ChargeModel(pricing.Dynamic),
+		MaxTimestamp:   sp.MaxTimestamp,
 	}
 	req.BypassAggregation = sp.Events.bypass(sp.ProductSegment, m, filters, metric, selected)
 	if p, ok := props.(pricing.PercentageProperties); ok {

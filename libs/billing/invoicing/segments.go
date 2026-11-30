@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"time"
 
 	"github.com/tanvoxyz/tanvo/libs/billing/fees"
 	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
@@ -49,16 +50,18 @@ type segmentGroup struct {
 // invoiced segments still generating, so that a retry finalizes what a
 // failed run built (lago BillingSegments::ProcessService). Each group is
 // invoiced in its own transaction under the customer's segment lock.
+// The segments are those ready for invoicing at at (see
+// [subscription.BillingSegmentRepository.ListAwaitingInvoicing]).
 //
-// source: app/services/billing_segments/process_service.rb:12-30
-func (s *Service) ProcessSegments(ctx context.Context, org core.OrganizationID, c core.CustomerID) ([]*invoice.Invoice, error) {
+// source: app/services/billing_segments/process_service.rb:7-37
+func (s *Service) ProcessSegments(ctx context.Context, org core.OrganizationID, c core.CustomerID, at time.Time) ([]*invoice.Invoice, error) {
 	var groups []segmentGroup
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
 		if err := r.Locks.Lock(ctx, org, segmentsLock(c)); err != nil {
 			return fmt.Errorf("lock segments of customer %s: %w", c, err)
 		}
 		var err error
-		groups, err = s.segmentGroups(ctx, r, org, c)
+		groups, err = s.segmentGroups(ctx, r, org, c, at)
 		return err
 	})
 	if err != nil {
@@ -72,9 +75,12 @@ func (s *Service) ProcessSegments(ctx context.Context, org core.OrganizationID, 
 				return fmt.Errorf("lock segments of customer %s: %w", c, err)
 			}
 			var err error
-			inv, err = s.invoiceSegments(ctx, r, org, c, g)
+			inv, err = s.invoiceSegments(ctx, r, org, c, g, at)
 			return err
 		})
+		if errors.Is(err, errEmptyRenewal) {
+			err = s.closeEmptyRenewal(ctx, org, c, g, at)
+		}
 		if err != nil {
 			return out, err
 		}
@@ -91,12 +97,44 @@ func (s *Service) ProcessSegments(ctx context.Context, org core.OrganizationID, 
 	return out, err
 }
 
+// errEmptyRenewal rolls back the finalized invoice of segments all
+// invoiced at renewal that bills no fee.
+var errEmptyRenewal = errors.New("renewal invoice without fees")
+
+// closeEmptyRenewal marks done, with no invoice, the segments of the group
+// still ready for invoicing at at whose renewal invoice billed no fee and
+// was rolled back (lago raise ActiveRecord::Rollback in build_invoice).
+//
+// source: app/services/billing_segments/process_service.rb:131-138
+func (s *Service) closeEmptyRenewal(ctx context.Context, org core.OrganizationID, c core.CustomerID, g segmentGroup, at time.Time) error {
+	return s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
+		if err := r.Locks.Lock(ctx, org, segmentsLock(c)); err != nil {
+			return fmt.Errorf("lock segments of customer %s: %w", c, err)
+		}
+		awaiting, err := r.BillingSegments.ListAwaitingInvoicing(ctx, org, c, at)
+		if err != nil {
+			return fmt.Errorf("list segments awaiting invoicing of %s: %w", c, err)
+		}
+		now := s.d.Now()
+		for _, seg := range awaiting {
+			if !slices.Contains(g.ids, seg.ID) {
+				continue
+			}
+			seg.Status, seg.InvoiceID, seg.UpdatedAt = subscription.SegmentDone, core.InvoiceID{}, now
+			if err := r.BillingSegments.Update(ctx, seg); err != nil {
+				return fmt.Errorf("mark segment %s done: %w", seg.ID, err)
+			}
+		}
+		return nil
+	})
+}
+
 // segmentGroups returns the customer's segments awaiting invoicing grouped
 // by invoice, groups in the order of their first segment.
 //
 // source: app/services/billing_segments/process_service.rb:36-65
-func (s *Service) segmentGroups(ctx context.Context, r port.Repos, org core.OrganizationID, c core.CustomerID) ([]segmentGroup, error) {
-	segs, err := r.BillingSegments.ListAwaitingInvoicing(ctx, org, c)
+func (s *Service) segmentGroups(ctx context.Context, r port.Repos, org core.OrganizationID, c core.CustomerID, at time.Time) ([]segmentGroup, error) {
+	segs, err := r.BillingSegments.ListAwaitingInvoicing(ctx, org, c, at)
 	if err != nil || len(segs) == 0 {
 		if err != nil {
 			err = fmt.Errorf("list segments awaiting invoicing of %s: %w", c, err)
@@ -161,6 +199,9 @@ func (s *Service) segmentGroups(ctx context.Context, r port.Repos, org core.Orga
 // billedSegment is a segment being invoiced with what its fees need.
 type billedSegment struct {
 	fees.ProductSegment
+	// renewal marks a recurring segment billed in advance, invoiced at
+	// renewal (see [fees.RecurringAdvanceInvoiceable]).
+	renewal bool
 }
 
 // invoiceSegments builds the invoice of the group's segments still
@@ -173,11 +214,12 @@ type billedSegment struct {
 // grace period, resolved against the invoice's billing entity, the
 // invoice is a draft, announced with invoice.drafted and
 // invoice.ready_to_finalize. It returns nil when no segment of the group
-// awaits invoicing any more.
+// awaits invoicing any more, and errEmptyRenewal when a finalized invoice
+// of segments all invoiced at renewal bills no fee.
 //
 // source: app/services/billing_segments/process_service.rb:103-144, :205-218
-func (s *Service) invoiceSegments(ctx context.Context, r port.Repos, org core.OrganizationID, c core.CustomerID, g segmentGroup) (*invoice.Invoice, error) {
-	awaiting, err := r.BillingSegments.ListAwaitingInvoicing(ctx, org, c)
+func (s *Service) invoiceSegments(ctx context.Context, r port.Repos, org core.OrganizationID, c core.CustomerID, g segmentGroup, at time.Time) (*invoice.Invoice, error) {
+	awaiting, err := r.BillingSegments.ListAwaitingInvoicing(ctx, org, c, at)
 	if err != nil {
 		return nil, fmt.Errorf("list segments awaiting invoicing of %s: %w", c, err)
 	}
@@ -208,6 +250,15 @@ func (s *Service) invoiceSegments(ctx context.Context, r port.Repos, org core.Or
 	drafted := inv.AppliedGracePeriodDays > 0
 	if _, err := s.computeSegments(ctx, r, cenv, inv, bss, contracts, !drafted); err != nil {
 		return nil, err
+	}
+	if !drafted && !slices.ContainsFunc(bss, func(bs billedSegment) bool { return !bs.renewal }) {
+		fs, err := r.Fees.ListByInvoice(ctx, org, inv.ID)
+		if err != nil {
+			return nil, fmt.Errorf("list fees of invoice %s: %w", inv.ID, err)
+		}
+		if len(fs) == 0 {
+			return nil, errEmptyRenewal
+		}
 	}
 	if drafted {
 		if err := inv.Transition(invoice.StatusDraft, s.d.Now()); err != nil {
@@ -349,6 +400,18 @@ func (s *Service) loadBilledSegment(ctx context.Context, r port.Repos, seg *subs
 	if bs.Product, err = r.Products.Get(ctx, org, bs.RateCard.ProductID); err != nil {
 		return bs, fmt.Errorf("load product %s: %w", bs.RateCard.ProductID, err)
 	}
+	if bs.RateCard.BillingTiming == catalog.BillingTimingAdvance && bs.Product.ProductType == catalog.ProductTypeMetered {
+		m, err := r.Metrics.Get(ctx, org, bs.Product.BillableMetricID)
+		if err != nil {
+			return bs, fmt.Errorf("load metric of product %s: %w", bs.Product.ID, err)
+		}
+		// A recurring segment billed in advance is invoiced at renewal on
+		// the usage carried over: the events before it starts
+		// (compute_invoice_service.rb:107-113).
+		if bs.renewal = fees.RecurringAdvanceInvoiceable(bs.RateCard, bs.Product, m); bs.renewal {
+			bs.MaxTimestamp = seg.StartedAt.Add(-time.Microsecond)
+		}
+	}
 	return bs, nil
 }
 
@@ -449,7 +512,7 @@ func (s *Service) finalizeContractInvoice(ctx context.Context, r port.Repos, cen
 // source: app/jobs/clock/process_billing_segments_job.rb:7-19
 func (s *Service) enqueueAwaitingCustomers(ctx context.Context, org core.OrganizationID) error {
 	return s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
-		ids, err := r.BillingSegments.CustomersAwaitingInvoicing(ctx, org)
+		ids, err := r.BillingSegments.CustomersAwaitingInvoicing(ctx, org, s.d.Now())
 		if err != nil {
 			return fmt.Errorf("list customers awaiting segment invoicing: %w", err)
 		}
@@ -474,7 +537,7 @@ func (s *Service) HandleSegmentJob(ctx context.Context, j port.Job) (bool, error
 		if err := json.Unmarshal(j.Args, &a); err != nil {
 			return true, fmt.Errorf("decode %s args: %w", j.Kind, err)
 		}
-		_, err := s.ProcessSegments(ctx, j.OrganizationID, a.CustomerID)
+		_, err := s.ProcessSegments(ctx, j.OrganizationID, a.CustomerID, s.d.Now())
 		return true, err
 	}
 	return false, nil

@@ -100,6 +100,9 @@ func (a *aggregator) sum(precomputed *Total, precomputedGrouped []GroupedAggrega
 			return Result{}, err
 		}
 	}
+	if a.req.Event != nil {
+		r.PayInAdvanceCountDelta = ptr(int64(1))
+	}
 	piaa, err := a.sumPayInAdvance(&r)
 	if err != nil {
 		return Result{}, err
@@ -257,6 +260,11 @@ func (a *aggregator) sumPayInAdvance(r *Result) (money.Decimal, error) {
 		return current.Sub(oldMax), nil
 	}
 	r.MaxAggregation, r.UnitsApplied = ptr(oldMax), ptr(v)
+	if a.req.BillingSegment && !v.IsZero() {
+		// A contract's event under the billed maximum bills nothing, its
+		// per-event fixed fee included (sum_service.rb:256-257).
+		r.PayInAdvanceCountDelta = ptr(int64(0))
+	}
 	return money.Zero, nil
 }
 
@@ -394,6 +402,11 @@ func (a *aggregator) uniqueCount() (Result, error) {
 		return Result{}, err
 	}
 	r.PayInAdvanceAggregation = ptr(piaa)
+	// A unique count prices the event by the value it adds: a duplicate
+	// adds no event, so no per-event fixed fee (unique_count_service.rb:25).
+	if n, ok := piaa.Int64(); ok {
+		r.PayInAdvanceCountDelta = ptr(n)
+	}
 	if len(a.req.PresentationBy) > 0 {
 		rows, err := a.store.GroupedUniqueCount(a.ctx, q, a.breakdownKeys())
 		if err != nil {

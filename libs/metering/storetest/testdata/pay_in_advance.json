@@ -335,6 +335,7 @@
         "aggregation": 0,
         "count": 0,
         "pay_in_advance_aggregation": 0,
+        "pay_in_advance_count_delta": 1,
         "running_total": []
       }
     },
@@ -364,7 +365,8 @@
       },
       "want": {
         "aggregation": 1,
-        "pay_in_advance_aggregation": 0
+        "pay_in_advance_aggregation": 0,
+        "pay_in_advance_count_delta": 0
       }
     }
   ]

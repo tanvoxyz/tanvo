@@ -587,24 +587,24 @@ func (r billingSegmentRepo) MaxCycleStartedAt(ctx context.Context, org core.Orga
 	return &t, nil
 }
 
-func (r billingSegmentRepo) ListAwaitingInvoicing(ctx context.Context, org core.OrganizationID, customer core.CustomerID) ([]*subscription.BillingSegment, error) {
+func (r billingSegmentRepo) ListAwaitingInvoicing(ctx context.Context, org core.OrganizationID, customer core.CustomerID, at time.Time) ([]*subscription.BillingSegment, error) {
 	q, err := r.t.queries(ctx, org)
 	if err != nil {
 		return nil, err
 	}
-	rows, err := q.ListBillingSegmentsAwaitingInvoicing(ctx, db.ListBillingSegmentsAwaitingInvoicingParams{OrganizationID: org.UUID(), CustomerID: customer.UUID()})
+	rows, err := q.ListBillingSegmentsAwaitingInvoicing(ctx, db.ListBillingSegmentsAwaitingInvoicingParams{OrganizationID: org.UUID(), CustomerID: customer.UUID(), At: at.UTC()})
 	if err != nil {
 		return nil, fmt.Errorf("list billing segments awaiting invoicing: %w", mapErr(err))
 	}
 	return convAll(rows, billingSegmentOf)
 }
 
-func (r billingSegmentRepo) CustomersAwaitingInvoicing(ctx context.Context, org core.OrganizationID) ([]core.CustomerID, error) {
+func (r billingSegmentRepo) CustomersAwaitingInvoicing(ctx context.Context, org core.OrganizationID, at time.Time) ([]core.CustomerID, error) {
 	q, err := r.t.queries(ctx, org)
 	if err != nil {
 		return nil, err
 	}
-	ids, err := q.ListCustomersAwaitingSegmentInvoicing(ctx, org.UUID())
+	ids, err := q.ListCustomersAwaitingSegmentInvoicing(ctx, db.ListCustomersAwaitingSegmentInvoicingParams{OrganizationID: org.UUID(), At: at.UTC()})
 	if err != nil {
 		return nil, fmt.Errorf("list customers awaiting segment invoicing: %w", mapErr(err))
 	}
