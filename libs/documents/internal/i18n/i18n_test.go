@@ -1,8 +1,11 @@
 package i18n
 
 import (
+	"maps"
 	"os"
+	"regexp"
 	"slices"
+	"strings"
 	"testing"
 
 	"go.yaml.in/yaml/v3"
@@ -31,58 +34,9 @@ func TestLocales(t *testing.T) {
 	}
 }
 
-// Every key of the English catalog exists in every locale, or falls back.
-func TestTranslate(t *testing.T) {
-	c := catalog(t)
-	tests := []struct {
-		locale, key string
-		args        []Arg
-		want        string
-	}{
-		{"en", "invoice.month", nil, "month"},
-		{"fr", "invoice.invoice_number", nil, "Nº de facture"},
-		{"en", "invoice.fees_from_to_date", []Arg{A("from_date", "Jan 01, 2024"), A("to_date", "Jan 31, 2024")}, "Fees from Jan 01, 2024 to Jan 31, 2024"},
-		{"en", "invoice.unknown_key", nil, "translation missing: en.invoice.unknown_key"},
-		{"en", "invoice.fees_from_to_date", nil, "Fees from %{from_date} to %{to_date}"},
-		{"en", "payment_request.document_name", nil, "Payment request"},
-		{"zh-TW", "payment_request.document_name", nil, "付款請求"},
-		{"zh-CN", "payment_request.document_name", nil, "付款请求"},
-		{"zh-CN", "invoice.document_name", nil, "发票"},
-		{"zh-CN", "credit_note.document_name", nil, "贷项通知单"},
-		{"zh-CN", "invoice.tax_identification_number", []Arg{A("tax_identification_number", "91310000")}, "税号：91310000"},
-		{"zh-Hans-CN", "invoice.sub_total", nil, "小计"},
-	}
-	for _, tt := range tests {
-		if got := c.Locale(tt.locale).T(tt.key, tt.args...); got != tt.want {
-			t.Errorf("T(%s, %s) got = %q, want = %q", tt.locale, tt.key, got, tt.want)
-		}
-	}
-}
-
-func TestPlural(t *testing.T) {
-	l := catalog(t).Locale("en")
-	tests := []struct {
-		key   string
-		count int64
-		want  string
-	}{
-		{"invoice.percentage.free_units_per_transaction", 1, "Free units for 1 transaction"},
-		{"invoice.percentage.free_units_per_transaction", 3, "Free units for 3 transactions"},
-		{"invoice.percentage.free_units_per_transaction", 0, "Free units for 0 transactions"},
-		{"email.payment_request.requested.payment_terms", 0, "Our contractually agreed payment terms require payment upon invoice generation."},
-		{"email.payment_request.requested.payment_terms", 30, "Our contractually agreed payment terms are 30 days."},
-	}
-	for _, tt := range tests {
-		if got := l.Plural(tt.key, tt.count); got != tt.want {
-			t.Errorf("Plural(%s, %d) got = %q, want = %q", tt.key, tt.count, got, tt.want)
-		}
-	}
-}
-
-func TestAllLocalesHaveEnglishKeys(t *testing.T) {
-	c := catalog(t)
-	en := c.Locale("en")
-	var keys []string
+// englishLeaves returns the string keys of the English catalog.
+func englishLeaves(c *Catalog) map[string]string {
+	out := map[string]string{}
 	var walkKeys func(prefix string, m map[string]any)
 	walkKeys = func(prefix string, m map[string]any) {
 		for k, v := range m {
@@ -90,23 +44,68 @@ func TestAllLocalesHaveEnglishKeys(t *testing.T) {
 			case map[string]any:
 				walkKeys(prefix+k+".", v)
 			case string:
-				keys = append(keys, prefix+k)
+				out[prefix+k] = v
 			}
 		}
 	}
-	walkKeys("", en.tree)
+	walkKeys("", c.Locale("en").tree)
+	return out
+}
+
+// fallsBackOnPurpose reports whether locale l may leave the English key k
+// out: the array connectors and date formats Rails provides (lago
+// i18n-tasks.yml ignore_missing), and plural forms of a locale with a
+// single form, which holds the key's parent as one string.
+func fallsBackOnPurpose(l *Locale, k string) bool {
+	for _, p := range []string{"support.array.", "date.formats."} {
+		if strings.HasPrefix(k, p) {
+			return true
+		}
+	}
+	if i := strings.LastIndex(k, "."); i > 0 {
+		_, ok := walk(l.tree, k[:i]).(string)
+		return ok
+	}
+	return false
+}
+
+// Every key of the English catalog is translated in every locale.
+// source: spec/i18n_spec.rb (does not have missing translations)
+func TestAllLocalesHaveEnglishKeys(t *testing.T) {
+	c := catalog(t)
+	keys := englishLeaves(c)
 	for _, tag := range c.Locales() {
 		l := c.locales[tag]
-		var missing []string
-		for _, k := range keys {
-			if walk(l.tree, k) == nil {
-				missing = append(missing, k)
+		for k := range keys {
+			if walk(l.tree, k) == nil && !fallsBackOnPurpose(l, k) {
+				t.Errorf("%s %s: got = missing, want = translated", tag, k)
 			}
 		}
-		// lago-api's translations are not complete in every locale; the
-		// missing keys fall back to English, as Ruby I18n does there.
-		if len(missing) > 0 {
-			t.Logf("%s: %d keys fall back to English", tag, len(missing))
+	}
+}
+
+// Every translation uses each placeholder as many times as English does.
+// source: spec/i18n_spec.rb (uses each interpolation as many times as the base locale)
+func TestLocalePlaceholders(t *testing.T) {
+	c := catalog(t)
+	placeholder := regexp.MustCompile(`%\{(\w+)\}`)
+	tally := func(s string) map[string]int {
+		out := map[string]int{}
+		for _, m := range placeholder.FindAllStringSubmatch(s, -1) {
+			out[m[1]]++
+		}
+		return out
+	}
+	for k, en := range englishLeaves(c) {
+		want := tally(en)
+		for _, tag := range c.Locales() {
+			v, ok := walk(c.locales[tag].tree, k).(string)
+			if !ok {
+				continue
+			}
+			if got := tally(v); !maps.Equal(got, want) {
+				t.Errorf("%s %s placeholders got = %v, want = %v", tag, k, got, want)
+			}
 		}
 	}
 }

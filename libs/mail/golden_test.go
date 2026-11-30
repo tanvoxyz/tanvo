@@ -89,7 +89,7 @@ func TestSweep(t *testing.T) {
 				}
 				wantLocale := "en"
 				switch k {
-				case KindInvoiceCreated, KindCreditNoteCreated, KindPaymentReceiptCreated, KindPaymentRequestRequested, KindAuthenticationMethodsUpdated:
+				case KindInvoiceCreated, KindCreditNoteCreated, KindPaymentReceiptCreated, KindPaymentRequestRequested:
 					wantLocale = l
 				}
 				if m.Locale != wantLocale {

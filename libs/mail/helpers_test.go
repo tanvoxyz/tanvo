@@ -117,11 +117,10 @@ func requestEmail(locale string) PaymentRequestEmail {
 	}
 }
 
-func authMethodsEmail(locale string) AuthenticationMethodsEmail {
+func authMethodsEmail() AuthenticationMethodsEmail {
 	return AuthenticationMethodsEmail{
 		OrganizationName:  "Hooli Inc",
 		OrganizationEmail: "contact@hooli.test",
-		Locale:            locale,
 		ActorEmail:        "admin0@hooli.test",
 		AdminEmails:       []string{"admin0@hooli.test", "admin1@hooli.test", "admin2@hooli.test"},
 		Additions:         []organization.AuthenticationMethod{organization.AuthenticationMethodOkta},
@@ -130,7 +129,7 @@ func authMethodsEmail(locale string) AuthenticationMethodsEmail {
 }
 
 // builders build one representative message of each kind in a locale
-// (system emails ignore it, except authentication_methods_updated).
+// (system emails ignore it).
 func builders() map[Kind]func(c *Composer, locale string) (*Message, error) {
 	return map[Kind]func(*Composer, string) (*Message, error){
 		KindInvoiceCreated: func(c *Composer, l string) (*Message, error) { return c.InvoiceCreated(invoiceEmail(l)) },
@@ -161,8 +160,8 @@ func builders() map[Kind]func(c *Composer, locale string) (*Message, error) {
 				FileURL: "https://files.tanvo.test/export.csv", Filename: "invoices.csv",
 			})
 		},
-		KindAuthenticationMethodsUpdated: func(c *Composer, l string) (*Message, error) {
-			return c.AuthenticationMethodsUpdated(authMethodsEmail(l))
+		KindAuthenticationMethodsUpdated: func(c *Composer, _ string) (*Message, error) {
+			return c.AuthenticationMethodsUpdated(authMethodsEmail())
 		},
 		KindFeatureToggled: func(c *Composer, _ string) (*Message, error) {
 			return c.FeatureToggled(FeatureToggledEmail{

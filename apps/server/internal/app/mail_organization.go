@@ -13,7 +13,7 @@ import (
 
 // authenticationMethodsUpdated builds the email of an
 // [auth.MailAuthenticationMethodsUpdated] job: the organization's contact
-// details, the default billing entity's document locale and the admins.
+// details and the admins.
 func (h mailJobs) authenticationMethodsUpdated(ctx context.Context, org core.OrganizationID, a auth.MailJob) (*mail.Message, error) {
 	admins, err := h.admins(ctx, org)
 	if err != nil {
@@ -25,7 +25,6 @@ func (h mailJobs) authenticationMethodsUpdated(ctx context.Context, org core.Org
 		ActorEmail:       a.Data["actor_email"],
 		Additions:        auth.SplitMethods(a.Data["additions"]),
 		Deletions:        auth.SplitMethods(a.Data["deletions"]),
-		Locale:           "en",
 	}
 	err = h.tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
 		o, err := r.Organizations.Get(ctx, org)
@@ -43,9 +42,6 @@ func (h mailJobs) authenticationMethodsUpdated(ctx context.Context, org core.Org
 				return fmt.Errorf("link logo: %w", err)
 			}
 			in.OrganizationLogoURL = u
-		}
-		if be, err := r.BillingEntities.GetDefault(ctx, org); err == nil && be.DocumentLocale != "" {
-			in.Locale = be.DocumentLocale
 		}
 		return nil
 	})

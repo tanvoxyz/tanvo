@@ -161,8 +161,6 @@ type AuthenticationMethodsEmail struct {
 	// FromEmailEnabled makes the organization email the reply-to
 	// ([organization.Organization.FromEmailEnabled]).
 	FromEmailEnabled bool
-	// Locale is the organization's document locale.
-	Locale string
 	// ActorEmail is the user who made the change.
 	ActorEmail string
 	// AdminEmails are the organization's admins, all in BCC.
@@ -178,7 +176,9 @@ type authMethodsView struct{ ActorEmail, Enabled, Disabled string }
 // AuthenticationMethodsUpdated builds
 // OrganizationMailer#authentication_methods_updated: from the instance
 // sender, reply-to the organization's from address, to every admin in
-// BCC; skipped without changes.
+// BCC; skipped without changes. Like every admin email it is in English,
+// whatever the organization's document locale (lago v1.57.0
+// organization_mailer.rb, I18n.with_locale(:en)).
 func (c *Composer) AuthenticationMethodsUpdated(in AuthenticationMethodsEmail) (*Message, error) {
 	const k = KindAuthenticationMethodsUpdated
 	if len(in.Additions) == 0 && len(in.Deletions) == 0 {
@@ -194,7 +194,7 @@ func (c *Composer) AuthenticationMethodsUpdated(in AuthenticationMethodsEmail) (
 	}
 	m.ReplyTo = []Address{rt}
 	v := authMethodsView{ActorEmail: in.ActorEmail, Enabled: methodSentence(in.Additions), Disabled: methodSentence(in.Deletions)}
-	l := c.Localizer(in.Locale)
+	l := c.Localizer(DefaultLocale)
 	if m.Subject, err = l.T("email.organization.authentication_methods_updated.subject"); err != nil {
 		return nil, err
 	}

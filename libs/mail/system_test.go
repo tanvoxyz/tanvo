@@ -146,7 +146,7 @@ func TestPasswordResetRequested(t *testing.T) {
 func TestAuthenticationMethodsUpdated(t *testing.T) {
 	// source: spec/mailers/organization_mailer_spec.rb:25
 	t.Run("changes", func(t *testing.T) {
-		in := authMethodsEmail("en")
+		in := authMethodsEmail()
 		in.OrganizationEmail = ""
 		m, err := newComposer(t).AuthenticationMethodsUpdated(in)
 		if err != nil {
@@ -172,7 +172,7 @@ func TestAuthenticationMethodsUpdated(t *testing.T) {
 	})
 
 	t.Run("organization sends from its own email", func(t *testing.T) {
-		in := authMethodsEmail("en")
+		in := authMethodsEmail()
 		in.FromEmailEnabled = true
 		m, err := newComposer(t).AuthenticationMethodsUpdated(in)
 		if err != nil {
@@ -188,7 +188,7 @@ func TestAuthenticationMethodsUpdated(t *testing.T) {
 
 	// source: spec/mailers/organization_mailer_spec.rb:37
 	t.Run("without changes", func(t *testing.T) {
-		in := authMethodsEmail("en")
+		in := authMethodsEmail()
 		in.Additions, in.Deletions = nil, nil
 		_, err := newComposer(t).AuthenticationMethodsUpdated(in)
 		wantSkip(t, err, ReasonNoChanges)
