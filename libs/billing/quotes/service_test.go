@@ -17,6 +17,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/core/quote"
 	"github.com/tanvoxyz/tanvo/libs/core/subscription"
+	"github.com/tanvoxyz/tanvo/libs/core/wallet"
 	"github.com/tanvoxyz/tanvo/libs/core/webhook"
 	"github.com/tanvoxyz/tanvo/libs/money"
 	"github.com/tanvoxyz/tanvo/libs/period"
@@ -658,6 +659,56 @@ func TestExecuteChargeOverrides(t *testing.T) {
 	})
 	if len(fixed) != 1 || fixed[0].Units.Cmp(money.MustParse("3")) != 0 || !fixed[0].Properties.Equal(catalog.MustProperties(`{"amount":"8"}`)) {
 		t.Errorf("got fixed charges = %+v, want = one of 3 units at 8", fixed)
+	}
+}
+
+func TestExecuteWalletRules(t *testing.T) {
+	t.Parallel()
+	t.Log("source: spec/services/orders/subscription_creation/execute_service_spec.rb")
+	// A wallet credit with a recurring rule, as the console's quote editor
+	// writes it (apps/web/src/routes/o/$org/quotes/-wallets.ts).
+	f := newFix(t)
+	p := f.h.Plan(period.Monthly, 100)
+	items := mustJSON(t, map[string]any{
+		"plans": []any{map[string]any{
+			"id": p.ID.String(), "type": "plan",
+			"payload": map[string]any{"code": p.Code, "startDate": f.h.Now().Format(time.DateOnly)},
+		}},
+		"walletCredits": []any{map[string]any{
+			"localId": "0f4a63e4-0a66-4c3e-8f0e-2f2f8c7c1d11", "type": "wallet_credit",
+			"payload": map[string]any{
+				"name": "Prepaid", "rateAmount": "1", "paidCredits": "100", "grantedCredits": "0", "currency": "USD",
+				"recurringTransactionRules": []any{map[string]any{
+					"trigger": "interval", "interval": "semiannual", "method": "fixed",
+					"paidCredits": "10", "transactionName": "Top-up",
+				}},
+			},
+		}},
+	})
+	q := f.quote(t, quote.OrderTypeSubscriptionCreation, items)
+	a, err := f.svc.ApproveVersion(f.h.Ctx, f.h.OrgID(), q.Quote.ID, q.Current.Version.ID, nil)
+	if err != nil {
+		t.Fatalf("ApproveVersion() error = %v", err)
+	}
+	sig, err := f.svc.SignOrderForm(f.h.Ctx, f.h.OrgID(), a.OrderForm.OrderForm.ID, quotes.SignInput{ExecutionMode: quote.ExecutionModeExecute})
+	if err != nil {
+		t.Fatalf("SignOrderForm() error = %v", err)
+	}
+	if _, err := f.svc.Execute(f.h.Ctx, f.h.OrgID(), sig.Order.Order.ID); err != nil {
+		t.Fatalf("Execute() error = %v", err)
+	}
+	ws := billingtest.Read(f.h, func(ctx context.Context, r port.Repos) (core.Page[*wallet.Wallet], error) {
+		return r.Wallets.List(ctx, f.h.OrgID(), wallet.Filter{CustomerID: f.cust.ID}, core.PageRequest{})
+	}).Items
+	if len(ws) != 1 {
+		t.Fatalf("got %d wallets, want = 1", len(ws))
+	}
+	rules := billingtest.Read(f.h, func(ctx context.Context, r port.Repos) ([]*wallet.RecurringTransactionRule, error) {
+		return r.RecurringTransactionRules.ListByWallet(ctx, f.h.OrgID(), ws[0].ID)
+	})
+	if len(rules) != 1 || rules[0].Trigger != wallet.RecurringTriggerInterval || rules[0].Interval != period.Semiannual ||
+		rules[0].Method != wallet.RecurringMethodFixed || rules[0].PaidCredits.Cmp(money.MustParse("10")) != 0 {
+		t.Errorf("got rules = %+v, want = one semiannual rule of 10 paid credits", rules)
 	}
 }
 

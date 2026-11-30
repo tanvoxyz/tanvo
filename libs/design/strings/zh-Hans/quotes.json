@@ -229,6 +229,8 @@
   "quotes.items.price": "价格",
   "quotes.items.trialPeriod": "试用期",
   "quotes.items.trialDays": "{count, plural, other {试用 # 天}}",
+  "quotes.items.walletRules": "自动充值",
+  "quotes.items.walletRulesHint": "执行报价时随钱包一起创建的规则。",
   "quotes.items.charges": "用量费用",
   "quotes.items.chargesHint": "议定方案费用的价格，在执行报价时生效。",
   "quotes.items.fixedCharges": "固定费用",

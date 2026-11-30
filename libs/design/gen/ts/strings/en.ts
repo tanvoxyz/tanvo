@@ -2391,6 +2391,8 @@ export const messages: Messages = {
   "quotes.items.price": "Price",
   "quotes.items.trialPeriod": "Trial period",
   "quotes.items.trialDays": "{count, plural, one {# day trial} other {# days trial}}",
+  "quotes.items.walletRules": "Recurring top-ups",
+  "quotes.items.walletRulesHint": "Rules created with the wallet when the quote is executed.",
   "quotes.items.charges": "Usage charges",
   "quotes.items.chargesHint": "Negotiated prices of the plan's charges, applied when the quote is executed.",
   "quotes.items.fixedCharges": "Fixed charges",

@@ -4,6 +4,7 @@
 import type { JsonObject } from "@bufbuild/protobuf";
 import { OrderType } from "@tanvo/proto/tanvo/quote/v1/quote_pb";
 import type { ChargeOverrideJson, ChargeSnapshot, FixedChargeOverrideJson, FixedChargeSnapshot } from "./-charges.ts";
+import type { WalletRuleJson } from "./-wallets.ts";
 
 /** A quoted plan: the subscription it creates or the plan an amendment moves to. */
 export type PlanItem = {
@@ -68,6 +69,8 @@ export type WalletItem = {
     rateAmount: string;
     currency?: string;
     expirationAt?: string;
+    /** The wallet's recurring top-up rules. */
+    recurringTransactionRules?: WalletRuleJson[];
   };
 };
 

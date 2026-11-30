@@ -22,6 +22,7 @@ import { Money } from "@tanvo/ui/money";
 import { Select } from "@tanvo/ui/select";
 import { type ReactNode, useDeferredValue, useState } from "react";
 import { FieldRow } from "~/components/page.tsx";
+import { type RuleEdit, RulesEditor, ruleValid } from "../customers/$customerId/-wallet.tsx";
 import { AddOnPicker } from "../invoices/-pickers.tsx";
 import {
   type ChargeEdit,
@@ -67,6 +68,7 @@ import {
   toCents,
   type WalletItem,
 } from "./-items.ts";
+import { ruleEditOf, ruleJson } from "./-wallets.ts";
 
 type Editing<T> = { index: number; item?: T } | null;
 
@@ -901,12 +903,18 @@ function WalletSheet({
     granted: p?.grantedCredits ?? "0",
     expiration: dayOfIso(p?.expirationAt),
   }));
+  const [keys] = useState(() => ({ n: 0 }));
+  const nextKey = () => ++keys.n;
+  const [rules, setRules] = useState<RuleEdit[]>(() =>
+    (p?.recurringTransactionRules ?? []).map((r) => ruleEditOf(r, nextKey())),
+  );
   const [tried, setTried] = useState(false);
   const set = (x: Partial<typeof v>) => setV((y) => ({ ...y, ...x }));
   const errors = {
     rate: !isDecimalText(v.rate) || Number(v.rate) <= 0 ? t("quotes.items.invalidNumber") : undefined,
     paid: !isDecimalText(v.paid) ? t("quotes.items.invalidNumber") : undefined,
     granted: !isDecimalText(v.granted) ? t("quotes.items.invalidNumber") : undefined,
+    rules: rules.every(ruleValid) ? undefined : "invalid",
   };
   const save = () => {
     setTried(true);
@@ -921,6 +929,7 @@ function WalletSheet({
         grantedCredits: v.granted.trim(),
         currency: currency || undefined,
         expirationAt: dayEnd(v.expiration),
+        recurringTransactionRules: rules.length ? rules.map(ruleJson) : undefined,
       },
     });
   };
@@ -957,6 +966,9 @@ function WalletSheet({
       <Field label={t("quotes.items.expiration")} optional>
         <Input type="date" value={v.expiration} onChange={(e) => set({ expiration: e.target.value })} />
       </Field>
+      <h4 className="mt-2 text-headline text-fg">{t("quotes.items.walletRules")}</h4>
+      <p className="-mt-3 text-caption text-fg-muted">{t("quotes.items.walletRulesHint")}</p>
+      <RulesEditor rules={rules} onChange={setRules} nextKey={nextKey} tried={tried} />
     </ItemSheet>
   );
 }

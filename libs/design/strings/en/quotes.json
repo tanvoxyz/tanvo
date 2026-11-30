@@ -229,6 +229,8 @@
   "quotes.items.price": {"message": "Price", "description": "Label of the price override."},
   "quotes.items.trialPeriod": {"message": "Trial period", "description": "Label of the trial period override."},
   "quotes.items.trialDays": {"message": "{count, plural, one {# day trial} other {# days trial}}", "description": "Trial period of a plan item."},
+  "quotes.items.walletRules": {"message": "Recurring top-ups", "description": "Heading of the recurring rules of a quoted wallet."},
+  "quotes.items.walletRulesHint": {"message": "Rules created with the wallet when the quote is executed.", "description": "Description of the recurring rules of a quoted wallet."},
   "quotes.items.charges": {"message": "Usage charges", "description": "Heading of the charge overrides of a plan item."},
   "quotes.items.chargesHint": {"message": "Negotiated prices of the plan's charges, applied when the quote is executed.", "description": "Description of the charge overrides of a plan item."},
   "quotes.items.fixedCharges": {"message": "Fixed charges", "description": "Heading of the fixed charge overrides of a plan item."},

@@ -2401,6 +2401,8 @@ export type MessageKey =
   | 'quotes.items.price'
   | 'quotes.items.trialPeriod'
   | 'quotes.items.trialDays'
+  | 'quotes.items.walletRules'
+  | 'quotes.items.walletRulesHint'
   | 'quotes.items.charges'
   | 'quotes.items.chargesHint'
   | 'quotes.items.fixedCharges'

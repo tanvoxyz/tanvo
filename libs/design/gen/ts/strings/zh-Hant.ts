@@ -2391,6 +2391,8 @@ export const messages: Messages = {
   "quotes.items.price": "價格",
   "quotes.items.trialPeriod": "試用期",
   "quotes.items.trialDays": "{count, plural, other {試用 # 天}}",
+  "quotes.items.walletRules": "自動儲值",
+  "quotes.items.walletRulesHint": "執行報價時隨錢包一併建立的規則。",
   "quotes.items.charges": "用量費用",
   "quotes.items.chargesHint": "議定方案費用的價格，在執行報價時生效。",
   "quotes.items.fixedCharges": "固定費用",
