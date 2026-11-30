@@ -203,17 +203,19 @@
       block(below: block-gap, width: 100%, fill: alert-fill, radius: 9pt, inset: 12pt, lines(b.lines, body3))
     } else if st == "body1" {
       block(below: block-gap, lines(b.lines, body1))
+    } else if st == "body" {
+      block(below: block-gap, lines(b.lines, s => s))
     } else {
       block(below: block-gap, lines(b.lines, body3))
     }
   } else if k == "sections" {
     for s in b.sections {
-      block(above: block-gap, below: 0pt, stroke: (bottom: 0.75pt + rule), inset: (bottom: block-gap), width: 100%, stack(
+      block(breakable: false, above: block-gap, below: 0pt, stroke: (bottom: 0.75pt + rule), inset: (bottom: block-gap), width: 100%, stack(
         spacing: 6pt,
         body1(s.title),
         lines(s.lines, body3),
       ))
     }
-    v(block-gap)
+    v(block-gap, weak: true)
   }
 }

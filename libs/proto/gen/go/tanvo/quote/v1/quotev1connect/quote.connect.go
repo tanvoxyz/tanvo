@@ -50,6 +50,9 @@ const (
 	// QuoteServiceGetQuoteVersionProcedure is the procedure name of the QuoteService's GetQuoteVersion
 	// RPC.
 	QuoteServiceGetQuoteVersionProcedure = "/tanvo.quote.v1.QuoteService/GetQuoteVersion"
+	// QuoteServiceDownloadQuoteVersionProcedure is the procedure name of the QuoteService's
+	// DownloadQuoteVersion RPC.
+	QuoteServiceDownloadQuoteVersionProcedure = "/tanvo.quote.v1.QuoteService/DownloadQuoteVersion"
 	// QuoteServiceUpdateQuoteVersionProcedure is the procedure name of the QuoteService's
 	// UpdateQuoteVersion RPC.
 	QuoteServiceUpdateQuoteVersionProcedure = "/tanvo.quote.v1.QuoteService/UpdateQuoteVersion"
@@ -65,6 +68,9 @@ const (
 	// OrderFormServiceGetOrderFormProcedure is the procedure name of the OrderFormService's
 	// GetOrderForm RPC.
 	OrderFormServiceGetOrderFormProcedure = "/tanvo.quote.v1.OrderFormService/GetOrderForm"
+	// OrderFormServiceDownloadOrderFormProcedure is the procedure name of the OrderFormService's
+	// DownloadOrderForm RPC.
+	OrderFormServiceDownloadOrderFormProcedure = "/tanvo.quote.v1.OrderFormService/DownloadOrderForm"
 	// OrderFormServiceListOrderFormsProcedure is the procedure name of the OrderFormService's
 	// ListOrderForms RPC.
 	OrderFormServiceListOrderFormsProcedure = "/tanvo.quote.v1.OrderFormService/ListOrderForms"
@@ -138,6 +144,14 @@ var (
 			IdempotencyLevel: connect.IdempotencyNoSideEffects,
 		}
 	})
+	quoteServiceDownloadQuoteVersionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_tanvo_quote_v1_quote_proto.Services().ByName("QuoteService").Methods().ByName("DownloadQuoteVersion"),
+			Procedure:        QuoteServiceDownloadQuoteVersionProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 	quoteServiceUpdateQuoteVersionSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -185,6 +199,9 @@ type QuoteServiceClient interface {
 	AddQuoteImage(context.Context, *v1.AddQuoteImageRequest) (*v1.AddQuoteImageResponse, error)
 	// Returns a quote version.
 	GetQuoteVersion(context.Context, *v1.GetQuoteVersionRequest) (*v1.GetQuoteVersionResponse, error)
+	// Renders a version as a PDF: its text with the mentions replaced and
+	// its billing items. A draft renders the mentions' current values.
+	DownloadQuoteVersion(context.Context, *v1.DownloadQuoteVersionRequest) (*v1.DownloadQuoteVersionResponse, error)
 	// Updates the content of a draft version.
 	UpdateQuoteVersion(context.Context, *v1.UpdateQuoteVersionRequest) (*v1.UpdateQuoteVersionResponse, error)
 	// Creates a new draft version from the latest one, superseding it.
@@ -219,6 +236,9 @@ type QuoteServiceHandler interface {
 	AddQuoteImage(context.Context, *v1.AddQuoteImageRequest) (*v1.AddQuoteImageResponse, error)
 	// Returns a quote version.
 	GetQuoteVersion(context.Context, *v1.GetQuoteVersionRequest) (*v1.GetQuoteVersionResponse, error)
+	// Renders a version as a PDF: its text with the mentions replaced and
+	// its billing items. A draft renders the mentions' current values.
+	DownloadQuoteVersion(context.Context, *v1.DownloadQuoteVersionRequest) (*v1.DownloadQuoteVersionResponse, error)
 	// Updates the content of a draft version.
 	UpdateQuoteVersion(context.Context, *v1.UpdateQuoteVersionRequest) (*v1.UpdateQuoteVersionResponse, error)
 	// Creates a new draft version from the latest one, superseding it.
@@ -242,6 +262,7 @@ func RegisterQuoteServiceHandler(server *connect.Server, svc QuoteServiceHandler
 		connect.Method{Spec: quoteServiceListQuoteVersionsSpec(), Handler: adapter.listQuoteVersions},
 		connect.Method{Spec: quoteServiceAddQuoteImageSpec(), Handler: adapter.addQuoteImage},
 		connect.Method{Spec: quoteServiceGetQuoteVersionSpec(), Handler: adapter.getQuoteVersion},
+		connect.Method{Spec: quoteServiceDownloadQuoteVersionSpec(), Handler: adapter.downloadQuoteVersion},
 		connect.Method{Spec: quoteServiceUpdateQuoteVersionSpec(), Handler: adapter.updateQuoteVersion},
 		connect.Method{Spec: quoteServiceCloneQuoteVersionSpec(), Handler: adapter.cloneQuoteVersion},
 		connect.Method{Spec: quoteServiceApproveQuoteVersionSpec(), Handler: adapter.approveQuoteVersion},
@@ -278,6 +299,10 @@ func (UnimplementedQuoteServiceHandler) AddQuoteImage(context.Context, *v1.AddQu
 
 func (UnimplementedQuoteServiceHandler) GetQuoteVersion(context.Context, *v1.GetQuoteVersionRequest) (*v1.GetQuoteVersionResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.quote.v1.QuoteService.GetQuoteVersion is not implemented")
+}
+
+func (UnimplementedQuoteServiceHandler) DownloadQuoteVersion(context.Context, *v1.DownloadQuoteVersionRequest) (*v1.DownloadQuoteVersionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.quote.v1.QuoteService.DownloadQuoteVersion is not implemented")
 }
 
 func (UnimplementedQuoteServiceHandler) UpdateQuoteVersion(context.Context, *v1.UpdateQuoteVersionRequest) (*v1.UpdateQuoteVersionResponse, error) {
@@ -351,6 +376,14 @@ func (c *quoteServiceClient) AddQuoteImage(ctx context.Context, req *v1.AddQuote
 func (c *quoteServiceClient) GetQuoteVersion(ctx context.Context, req *v1.GetQuoteVersionRequest) (*v1.GetQuoteVersionResponse, error) {
 	var res v1.GetQuoteVersionResponse
 	if err := c.client.CallUnary(ctx, quoteServiceGetQuoteVersionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *quoteServiceClient) DownloadQuoteVersion(ctx context.Context, req *v1.DownloadQuoteVersionRequest) (*v1.DownloadQuoteVersionResponse, error) {
+	var res v1.DownloadQuoteVersionResponse
+	if err := c.client.CallUnary(ctx, quoteServiceDownloadQuoteVersionSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -474,6 +507,18 @@ func (h quoteServiceHandler) getQuoteVersion(ctx context.Context, _ connect.Spec
 	return stream.Send(res)
 }
 
+func (h quoteServiceHandler) downloadQuoteVersion(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DownloadQuoteVersionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DownloadQuoteVersion(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
 func (h quoteServiceHandler) updateQuoteVersion(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
 	var req v1.UpdateQuoteVersionRequest
 	if err := stream.Receive(&req); err != nil {
@@ -531,6 +576,14 @@ var (
 			IdempotencyLevel: connect.IdempotencyNoSideEffects,
 		}
 	})
+	orderFormServiceDownloadOrderFormSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_tanvo_quote_v1_quote_proto.Services().ByName("OrderFormService").Methods().ByName("DownloadOrderForm"),
+			Procedure:        OrderFormServiceDownloadOrderFormProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 	orderFormServiceListOrderFormsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType:       connect.StreamTypeUnary,
@@ -559,6 +612,9 @@ var (
 type OrderFormServiceClient interface {
 	// Returns an order form.
 	GetOrderForm(context.Context, *v1.GetOrderFormRequest) (*v1.GetOrderFormResponse, error)
+	// Renders an order form as a PDF: its version's text and billing items,
+	// with the signature fields or the signing date.
+	DownloadOrderForm(context.Context, *v1.DownloadOrderFormRequest) (*v1.DownloadOrderFormResponse, error)
 	// Lists order forms, newest first.
 	ListOrderForms(context.Context, *v1.ListOrderFormsRequest) (*v1.ListOrderFormsResponse, error)
 	// Records the signature of an order form and creates its order.
@@ -577,6 +633,9 @@ func NewOrderFormServiceClient(client *connect.Client) OrderFormServiceClient {
 type OrderFormServiceHandler interface {
 	// Returns an order form.
 	GetOrderForm(context.Context, *v1.GetOrderFormRequest) (*v1.GetOrderFormResponse, error)
+	// Renders an order form as a PDF: its version's text and billing items,
+	// with the signature fields or the signing date.
+	DownloadOrderForm(context.Context, *v1.DownloadOrderFormRequest) (*v1.DownloadOrderFormResponse, error)
 	// Lists order forms, newest first.
 	ListOrderForms(context.Context, *v1.ListOrderFormsRequest) (*v1.ListOrderFormsResponse, error)
 	// Records the signature of an order form and creates its order.
@@ -591,6 +650,7 @@ func RegisterOrderFormServiceHandler(server *connect.Server, svc OrderFormServic
 	adapter := orderFormServiceHandler{svc: svc}
 	server.Register(
 		connect.Method{Spec: orderFormServiceGetOrderFormSpec(), Handler: adapter.getOrderForm},
+		connect.Method{Spec: orderFormServiceDownloadOrderFormSpec(), Handler: adapter.downloadOrderForm},
 		connect.Method{Spec: orderFormServiceListOrderFormsSpec(), Handler: adapter.listOrderForms},
 		connect.Method{Spec: orderFormServiceSignOrderFormSpec(), Handler: adapter.signOrderForm},
 		connect.Method{Spec: orderFormServiceVoidOrderFormSpec(), Handler: adapter.voidOrderForm},
@@ -602,6 +662,10 @@ type UnimplementedOrderFormServiceHandler struct{}
 
 func (UnimplementedOrderFormServiceHandler) GetOrderForm(context.Context, *v1.GetOrderFormRequest) (*v1.GetOrderFormResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.quote.v1.OrderFormService.GetOrderForm is not implemented")
+}
+
+func (UnimplementedOrderFormServiceHandler) DownloadOrderForm(context.Context, *v1.DownloadOrderFormRequest) (*v1.DownloadOrderFormResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.quote.v1.OrderFormService.DownloadOrderForm is not implemented")
 }
 
 func (UnimplementedOrderFormServiceHandler) ListOrderForms(context.Context, *v1.ListOrderFormsRequest) (*v1.ListOrderFormsResponse, error) {
@@ -623,6 +687,14 @@ type orderFormServiceClient struct {
 func (c *orderFormServiceClient) GetOrderForm(ctx context.Context, req *v1.GetOrderFormRequest) (*v1.GetOrderFormResponse, error) {
 	var res v1.GetOrderFormResponse
 	if err := c.client.CallUnary(ctx, orderFormServiceGetOrderFormSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *orderFormServiceClient) DownloadOrderForm(ctx context.Context, req *v1.DownloadOrderFormRequest) (*v1.DownloadOrderFormResponse, error) {
+	var res v1.DownloadOrderFormResponse
+	if err := c.client.CallUnary(ctx, orderFormServiceDownloadOrderFormSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -660,6 +732,18 @@ func (h orderFormServiceHandler) getOrderForm(ctx context.Context, _ connect.Spe
 		return err
 	}
 	res, err := h.svc.GetOrderForm(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h orderFormServiceHandler) downloadOrderForm(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DownloadOrderFormRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DownloadOrderForm(ctx, &req)
 	if err != nil {
 		return err
 	}

@@ -15,6 +15,7 @@ import (
 	"github.com/tanvoxyz/tanvo/apps/server/internal/rpc"
 	"github.com/tanvoxyz/tanvo/libs/billing/docgen"
 	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
+	"github.com/tanvoxyz/tanvo/libs/billing/quotes"
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/auditlog"
 	"github.com/tanvoxyz/tanvo/libs/core/creditnote"
@@ -351,6 +352,11 @@ func (w *docs) PaymentReceipt(ctx context.Context, org core.OrganizationID, id c
 	return w.gen.PaymentReceiptPDF(ctx, org, id)
 }
 
+// QuotePDF implements [rpc.DocumentFiles].
+func (w *docs) QuotePDF(ctx context.Context, org core.OrganizationID, d *quotes.Document) ([]byte, error) {
+	return w.gen.QuotePDF(ctx, org, d)
+}
+
 // ResendInvoice implements [rpc.DocumentFiles].
 func (w *docs) ResendInvoice(ctx context.Context, org core.OrganizationID, id core.InvoiceID, to rpc.Recipients) error {
 	t, err := w.gen.ResendInvoice(ctx, org, id)
@@ -451,6 +457,14 @@ func (t typstRenderer) PaymentReceiptPDF(ctx context.Context, d *docgen.PaymentR
 // PaymentReceiptXML implements [docgen.Renderer].
 func (t typstRenderer) PaymentReceiptXML(_ context.Context, d *docgen.PaymentReceipt) ([]byte, error) {
 	return t.r.PaymentReceiptXML(receiptModel(d), d.Locale, documents.UBL)
+}
+
+// QuotePDF implements [docgen.Renderer].
+func (t typstRenderer) QuotePDF(ctx context.Context, d *docgen.Quote) ([]byte, error) {
+	return t.r.QuotePDF(ctx, &documents.Quote{
+		Party: party(d.Party), Quote: d.Quote, Version: d.Version, OrderForm: d.OrderForm,
+		MentionVariables: d.MentionVariables, PlanNames: d.PlanNames,
+	}, d.Locale)
 }
 
 func party(p docgen.Party) documents.Party {

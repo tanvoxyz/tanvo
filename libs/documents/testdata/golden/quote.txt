@@ -1,0 +1,55 @@
+--- page 1
+Quote
+Quote Number
+QT-2025-0001
+Version
+2
+Issue Date
+Sep 02, 2025
+From
+ACME Corporation
+123 Business St
+Suite 100
+94105, San Francisco
+CA
+United States
+billing@acme.com
+Bill to
+Doe Corp - John Doe
+1234567890
+456 Customer Ave
+Apt 202
+New York, NY 10001
+United States
+john.doe@example.com
+Proposal for John Doe
+Dear John Doe, here is our offer.
+It starts on Oct 01, 2025.
+• Support by email
+• Uptime 99.9%
+Payment terms: Net 30
+Billing items
+Item
+Amount
+Premium
+Main
+Starts Oct 01, 2025
+Trial period: 14 days
+Minimum commitment: $500.00
+Negotiated prices: API calls, seats
+$900.00
+Coupon - Welcome
+10% off
+Applied for 3 billing periods
+Coupon - flat
+$25.00 off
+Applied once
+Prepaid
+Paid credits: 100
+Free credits: 20
+1 credit = $1.50
+Expires Sep 30, 2026
+Recurring top-up rules: 1
+$150.00
+QT-2025-0001
+Page 1 of 1

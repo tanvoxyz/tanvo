@@ -3885,6 +3885,234 @@ func (b0 GetQuoteVersionResponse_builder) Build() *GetQuoteVersionResponse {
 	return m0
 }
 
+// DownloadQuoteVersionRequest is the request of QuoteService.DownloadQuoteVersion.
+type DownloadQuoteVersionRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_QuoteId     *string                `protobuf:"bytes,1,opt,name=quote_id,json=quoteId"`
+	xxx_hidden_VersionId   *string                `protobuf:"bytes,2,opt,name=version_id,json=versionId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *DownloadQuoteVersionRequest) Reset() {
+	*x = DownloadQuoteVersionRequest{}
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DownloadQuoteVersionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DownloadQuoteVersionRequest) ProtoMessage() {}
+
+func (x *DownloadQuoteVersionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DownloadQuoteVersionRequest) GetQuoteId() string {
+	if x != nil {
+		if x.xxx_hidden_QuoteId != nil {
+			return *x.xxx_hidden_QuoteId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *DownloadQuoteVersionRequest) GetVersionId() string {
+	if x != nil {
+		if x.xxx_hidden_VersionId != nil {
+			return *x.xxx_hidden_VersionId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *DownloadQuoteVersionRequest) SetQuoteId(v string) {
+	x.xxx_hidden_QuoteId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *DownloadQuoteVersionRequest) SetVersionId(v string) {
+	x.xxx_hidden_VersionId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *DownloadQuoteVersionRequest) HasQuoteId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *DownloadQuoteVersionRequest) HasVersionId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *DownloadQuoteVersionRequest) ClearQuoteId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_QuoteId = nil
+}
+
+func (x *DownloadQuoteVersionRequest) ClearVersionId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_VersionId = nil
+}
+
+type DownloadQuoteVersionRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The quote's ID.
+	QuoteId *string
+	// The version's ID.
+	VersionId *string
+}
+
+func (b0 DownloadQuoteVersionRequest_builder) Build() *DownloadQuoteVersionRequest {
+	m0 := &DownloadQuoteVersionRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.QuoteId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_QuoteId = b.QuoteId
+	}
+	if b.VersionId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_VersionId = b.VersionId
+	}
+	return m0
+}
+
+// DownloadQuoteVersionResponse is the response of QuoteService.DownloadQuoteVersion.
+type DownloadQuoteVersionResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Pdf         []byte                 `protobuf:"bytes,1,opt,name=pdf"`
+	xxx_hidden_FileName    *string                `protobuf:"bytes,2,opt,name=file_name,json=fileName"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *DownloadQuoteVersionResponse) Reset() {
+	*x = DownloadQuoteVersionResponse{}
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DownloadQuoteVersionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DownloadQuoteVersionResponse) ProtoMessage() {}
+
+func (x *DownloadQuoteVersionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DownloadQuoteVersionResponse) GetPdf() []byte {
+	if x != nil {
+		return x.xxx_hidden_Pdf
+	}
+	return nil
+}
+
+func (x *DownloadQuoteVersionResponse) GetFileName() string {
+	if x != nil {
+		if x.xxx_hidden_FileName != nil {
+			return *x.xxx_hidden_FileName
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *DownloadQuoteVersionResponse) SetPdf(v []byte) {
+	if v == nil {
+		v = []byte{}
+	}
+	x.xxx_hidden_Pdf = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *DownloadQuoteVersionResponse) SetFileName(v string) {
+	x.xxx_hidden_FileName = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *DownloadQuoteVersionResponse) HasPdf() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *DownloadQuoteVersionResponse) HasFileName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *DownloadQuoteVersionResponse) ClearPdf() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Pdf = nil
+}
+
+func (x *DownloadQuoteVersionResponse) ClearFileName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_FileName = nil
+}
+
+type DownloadQuoteVersionResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The PDF (PDF/A-3b).
+	Pdf []byte
+	// The file name, the quote's number and the version.
+	FileName *string
+}
+
+func (b0 DownloadQuoteVersionResponse_builder) Build() *DownloadQuoteVersionResponse {
+	m0 := &DownloadQuoteVersionResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Pdf != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_Pdf = b.Pdf
+	}
+	if b.FileName != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_FileName = b.FileName
+	}
+	return m0
+}
+
 // UpdateQuoteVersionRequest is the request of QuoteService.UpdateQuoteVersion.
 type UpdateQuoteVersionRequest struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
@@ -3899,7 +4127,7 @@ type UpdateQuoteVersionRequest struct {
 
 func (x *UpdateQuoteVersionRequest) Reset() {
 	*x = UpdateQuoteVersionRequest{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[19]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3911,7 +4139,7 @@ func (x *UpdateQuoteVersionRequest) String() string {
 func (*UpdateQuoteVersionRequest) ProtoMessage() {}
 
 func (x *UpdateQuoteVersionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[19]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4027,7 +4255,7 @@ type UpdateQuoteVersionResponse struct {
 
 func (x *UpdateQuoteVersionResponse) Reset() {
 	*x = UpdateQuoteVersionResponse{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[20]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4039,7 +4267,7 @@ func (x *UpdateQuoteVersionResponse) String() string {
 func (*UpdateQuoteVersionResponse) ProtoMessage() {}
 
 func (x *UpdateQuoteVersionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[20]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4100,7 +4328,7 @@ type CloneQuoteVersionRequest struct {
 
 func (x *CloneQuoteVersionRequest) Reset() {
 	*x = CloneQuoteVersionRequest{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[21]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4112,7 +4340,7 @@ func (x *CloneQuoteVersionRequest) String() string {
 func (*CloneQuoteVersionRequest) ProtoMessage() {}
 
 func (x *CloneQuoteVersionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[21]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4211,7 +4439,7 @@ type CloneQuoteVersionResponse struct {
 
 func (x *CloneQuoteVersionResponse) Reset() {
 	*x = CloneQuoteVersionResponse{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[22]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4223,7 +4451,7 @@ func (x *CloneQuoteVersionResponse) String() string {
 func (*CloneQuoteVersionResponse) ProtoMessage() {}
 
 func (x *CloneQuoteVersionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[22]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4285,7 +4513,7 @@ type ApproveQuoteVersionRequest struct {
 
 func (x *ApproveQuoteVersionRequest) Reset() {
 	*x = ApproveQuoteVersionRequest{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[23]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4297,7 +4525,7 @@ func (x *ApproveQuoteVersionRequest) String() string {
 func (*ApproveQuoteVersionRequest) ProtoMessage() {}
 
 func (x *ApproveQuoteVersionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[23]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4422,7 +4650,7 @@ type ApproveQuoteVersionResponse struct {
 
 func (x *ApproveQuoteVersionResponse) Reset() {
 	*x = ApproveQuoteVersionResponse{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[24]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4434,7 +4662,7 @@ func (x *ApproveQuoteVersionResponse) String() string {
 func (*ApproveQuoteVersionResponse) ProtoMessage() {}
 
 func (x *ApproveQuoteVersionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[24]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4520,7 +4748,7 @@ type VoidQuoteVersionRequest struct {
 
 func (x *VoidQuoteVersionRequest) Reset() {
 	*x = VoidQuoteVersionRequest{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[25]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4532,7 +4760,7 @@ func (x *VoidQuoteVersionRequest) String() string {
 func (*VoidQuoteVersionRequest) ProtoMessage() {}
 
 func (x *VoidQuoteVersionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[25]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4631,7 +4859,7 @@ type VoidQuoteVersionResponse struct {
 
 func (x *VoidQuoteVersionResponse) Reset() {
 	*x = VoidQuoteVersionResponse{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[26]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4643,7 +4871,7 @@ func (x *VoidQuoteVersionResponse) String() string {
 func (*VoidQuoteVersionResponse) ProtoMessage() {}
 
 func (x *VoidQuoteVersionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[26]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4703,7 +4931,7 @@ type GetOrderFormRequest struct {
 
 func (x *GetOrderFormRequest) Reset() {
 	*x = GetOrderFormRequest{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[27]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4715,7 +4943,7 @@ func (x *GetOrderFormRequest) String() string {
 func (*GetOrderFormRequest) ProtoMessage() {}
 
 func (x *GetOrderFormRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[27]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4781,7 +5009,7 @@ type GetOrderFormResponse struct {
 
 func (x *GetOrderFormResponse) Reset() {
 	*x = GetOrderFormResponse{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[28]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4793,7 +5021,7 @@ func (x *GetOrderFormResponse) String() string {
 func (*GetOrderFormResponse) ProtoMessage() {}
 
 func (x *GetOrderFormResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[28]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4841,6 +5069,200 @@ func (b0 GetOrderFormResponse_builder) Build() *GetOrderFormResponse {
 	return m0
 }
 
+// DownloadOrderFormRequest is the request of OrderFormService.DownloadOrderForm.
+type DownloadOrderFormRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_OrderFormId *string                `protobuf:"bytes,1,opt,name=order_form_id,json=orderFormId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *DownloadOrderFormRequest) Reset() {
+	*x = DownloadOrderFormRequest{}
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DownloadOrderFormRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DownloadOrderFormRequest) ProtoMessage() {}
+
+func (x *DownloadOrderFormRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DownloadOrderFormRequest) GetOrderFormId() string {
+	if x != nil {
+		if x.xxx_hidden_OrderFormId != nil {
+			return *x.xxx_hidden_OrderFormId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *DownloadOrderFormRequest) SetOrderFormId(v string) {
+	x.xxx_hidden_OrderFormId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *DownloadOrderFormRequest) HasOrderFormId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *DownloadOrderFormRequest) ClearOrderFormId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_OrderFormId = nil
+}
+
+type DownloadOrderFormRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The order form's ID.
+	OrderFormId *string
+}
+
+func (b0 DownloadOrderFormRequest_builder) Build() *DownloadOrderFormRequest {
+	m0 := &DownloadOrderFormRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.OrderFormId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_OrderFormId = b.OrderFormId
+	}
+	return m0
+}
+
+// DownloadOrderFormResponse is the response of OrderFormService.DownloadOrderForm.
+type DownloadOrderFormResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Pdf         []byte                 `protobuf:"bytes,1,opt,name=pdf"`
+	xxx_hidden_FileName    *string                `protobuf:"bytes,2,opt,name=file_name,json=fileName"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *DownloadOrderFormResponse) Reset() {
+	*x = DownloadOrderFormResponse{}
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DownloadOrderFormResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DownloadOrderFormResponse) ProtoMessage() {}
+
+func (x *DownloadOrderFormResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DownloadOrderFormResponse) GetPdf() []byte {
+	if x != nil {
+		return x.xxx_hidden_Pdf
+	}
+	return nil
+}
+
+func (x *DownloadOrderFormResponse) GetFileName() string {
+	if x != nil {
+		if x.xxx_hidden_FileName != nil {
+			return *x.xxx_hidden_FileName
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *DownloadOrderFormResponse) SetPdf(v []byte) {
+	if v == nil {
+		v = []byte{}
+	}
+	x.xxx_hidden_Pdf = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *DownloadOrderFormResponse) SetFileName(v string) {
+	x.xxx_hidden_FileName = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *DownloadOrderFormResponse) HasPdf() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *DownloadOrderFormResponse) HasFileName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *DownloadOrderFormResponse) ClearPdf() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Pdf = nil
+}
+
+func (x *DownloadOrderFormResponse) ClearFileName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_FileName = nil
+}
+
+type DownloadOrderFormResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The PDF (PDF/A-3b).
+	Pdf []byte
+	// The file name, the order form's number.
+	FileName *string
+}
+
+func (b0 DownloadOrderFormResponse_builder) Build() *DownloadOrderFormResponse {
+	m0 := &DownloadOrderFormResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Pdf != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_Pdf = b.Pdf
+	}
+	if b.FileName != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_FileName = b.FileName
+	}
+	return m0
+}
+
 // ListOrderFormsRequest is the request of OrderFormService.ListOrderForms.
 type ListOrderFormsRequest struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
@@ -4856,7 +5278,7 @@ type ListOrderFormsRequest struct {
 
 func (x *ListOrderFormsRequest) Reset() {
 	*x = ListOrderFormsRequest{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[29]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4868,7 +5290,7 @@ func (x *ListOrderFormsRequest) String() string {
 func (*ListOrderFormsRequest) ProtoMessage() {}
 
 func (x *ListOrderFormsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[29]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5035,7 +5457,7 @@ type ListOrderFormsResponse struct {
 
 func (x *ListOrderFormsResponse) Reset() {
 	*x = ListOrderFormsResponse{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[30]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5047,7 +5469,7 @@ func (x *ListOrderFormsResponse) String() string {
 func (*ListOrderFormsResponse) ProtoMessage() {}
 
 func (x *ListOrderFormsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[30]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5134,7 +5556,7 @@ type SignOrderFormRequest struct {
 
 func (x *SignOrderFormRequest) Reset() {
 	*x = SignOrderFormRequest{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[31]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5146,7 +5568,7 @@ func (x *SignOrderFormRequest) String() string {
 func (*SignOrderFormRequest) ProtoMessage() {}
 
 func (x *SignOrderFormRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[31]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5305,7 +5727,7 @@ type SignOrderFormResponse struct {
 
 func (x *SignOrderFormResponse) Reset() {
 	*x = SignOrderFormResponse{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[32]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5317,7 +5739,7 @@ func (x *SignOrderFormResponse) String() string {
 func (*SignOrderFormResponse) ProtoMessage() {}
 
 func (x *SignOrderFormResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[32]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5402,7 +5824,7 @@ type VoidOrderFormRequest struct {
 
 func (x *VoidOrderFormRequest) Reset() {
 	*x = VoidOrderFormRequest{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[33]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5414,7 +5836,7 @@ func (x *VoidOrderFormRequest) String() string {
 func (*VoidOrderFormRequest) ProtoMessage() {}
 
 func (x *VoidOrderFormRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[33]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5480,7 +5902,7 @@ type VoidOrderFormResponse struct {
 
 func (x *VoidOrderFormResponse) Reset() {
 	*x = VoidOrderFormResponse{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[34]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5492,7 +5914,7 @@ func (x *VoidOrderFormResponse) String() string {
 func (*VoidOrderFormResponse) ProtoMessage() {}
 
 func (x *VoidOrderFormResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[34]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5552,7 +5974,7 @@ type GetOrderRequest struct {
 
 func (x *GetOrderRequest) Reset() {
 	*x = GetOrderRequest{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[35]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5564,7 +5986,7 @@ func (x *GetOrderRequest) String() string {
 func (*GetOrderRequest) ProtoMessage() {}
 
 func (x *GetOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[35]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5630,7 +6052,7 @@ type GetOrderResponse struct {
 
 func (x *GetOrderResponse) Reset() {
 	*x = GetOrderResponse{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[36]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5642,7 +6064,7 @@ func (x *GetOrderResponse) String() string {
 func (*GetOrderResponse) ProtoMessage() {}
 
 func (x *GetOrderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[36]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5705,7 +6127,7 @@ type ListOrdersRequest struct {
 
 func (x *ListOrdersRequest) Reset() {
 	*x = ListOrdersRequest{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[37]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5717,7 +6139,7 @@ func (x *ListOrdersRequest) String() string {
 func (*ListOrdersRequest) ProtoMessage() {}
 
 func (x *ListOrdersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[37]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5885,7 +6307,7 @@ type ListOrdersResponse struct {
 
 func (x *ListOrdersResponse) Reset() {
 	*x = ListOrdersResponse{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[38]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5897,7 +6319,7 @@ func (x *ListOrdersResponse) String() string {
 func (*ListOrdersResponse) ProtoMessage() {}
 
 func (x *ListOrdersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[38]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5980,7 +6402,7 @@ type UpdateOrderRequest struct {
 
 func (x *UpdateOrderRequest) Reset() {
 	*x = UpdateOrderRequest{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[39]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5992,7 +6414,7 @@ func (x *UpdateOrderRequest) String() string {
 func (*UpdateOrderRequest) ProtoMessage() {}
 
 func (x *UpdateOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[39]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6075,7 +6497,7 @@ type UpdateOrderResponse struct {
 
 func (x *UpdateOrderResponse) Reset() {
 	*x = UpdateOrderResponse{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[40]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6087,7 +6509,7 @@ func (x *UpdateOrderResponse) String() string {
 func (*UpdateOrderResponse) ProtoMessage() {}
 
 func (x *UpdateOrderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[40]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6148,7 +6570,7 @@ type ExecuteOrderRequest struct {
 
 func (x *ExecuteOrderRequest) Reset() {
 	*x = ExecuteOrderRequest{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[41]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6160,7 +6582,7 @@ func (x *ExecuteOrderRequest) String() string {
 func (*ExecuteOrderRequest) ProtoMessage() {}
 
 func (x *ExecuteOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[41]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6258,7 +6680,7 @@ type ExecuteOrderResponse struct {
 
 func (x *ExecuteOrderResponse) Reset() {
 	*x = ExecuteOrderResponse{}
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[42]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6270,7 +6692,7 @@ func (x *ExecuteOrderResponse) String() string {
 func (*ExecuteOrderResponse) ProtoMessage() {}
 
 func (x *ExecuteOrderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[42]
+	mi := &file_tanvo_quote_v1_quote_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6477,7 +6899,14 @@ const file_tanvo_quote_v1_quote_proto_rawDesc = "" +
 	"\n" +
 	"version_id\x18\x02 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\tversionId\"Q\n" +
 	"\x17GetQuoteVersionResponse\x126\n" +
-	"\aversion\x18\x01 \x01(\v2\x1c.tanvo.quote.v1.QuoteVersionR\aversion\"\x89\x02\n" +
+	"\aversion\x18\x01 \x01(\v2\x1c.tanvo.quote.v1.QuoteVersionR\aversion\"y\n" +
+	"\x1bDownloadQuoteVersionRequest\x12*\n" +
+	"\bquote_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\aquoteId\x12.\n" +
+	"\n" +
+	"version_id\x18\x02 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\tversionId\"M\n" +
+	"\x1cDownloadQuoteVersionResponse\x12\x10\n" +
+	"\x03pdf\x18\x01 \x01(\fR\x03pdf\x12\x1b\n" +
+	"\tfile_name\x18\x02 \x01(\tR\bfileName\"\x89\x02\n" +
 	"\x19UpdateQuoteVersionRequest\x12*\n" +
 	"\bquote_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\aquoteId\x12B\n" +
 	"\aversion\x18\x02 \x01(\v2\x1c.tanvo.quote.v1.QuoteVersionB\n" +
@@ -6514,7 +6943,12 @@ const file_tanvo_quote_v1_quote_proto_rawDesc = "" +
 	"\rorder_form_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\vorderFormId\"P\n" +
 	"\x14GetOrderFormResponse\x128\n" +
 	"\n" +
-	"order_form\x18\x01 \x01(\v2\x19.tanvo.quote.v1.OrderFormR\torderForm\"\xad\x01\n" +
+	"order_form\x18\x01 \x01(\v2\x19.tanvo.quote.v1.OrderFormR\torderForm\"O\n" +
+	"\x18DownloadOrderFormRequest\x123\n" +
+	"\rorder_form_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\vorderFormId\"J\n" +
+	"\x19DownloadOrderFormResponse\x12\x10\n" +
+	"\x03pdf\x18\x01 \x01(\fR\x03pdf\x12\x1b\n" +
+	"\tfile_name\x18\x02 \x01(\tR\bfileName\"\xad\x01\n" +
 	"\x15ListOrderFormsRequest\x12'\n" +
 	"\tpage_size\x18\x01 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xe8\a(\x00R\bpageSize\x12'\n" +
@@ -6604,7 +7038,7 @@ const file_tanvo_quote_v1_quote_proto_rawDesc = "" +
 	"\rExecutionMode\x12\x1e\n" +
 	"\x1aEXECUTION_MODE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16EXECUTION_MODE_EXECUTE\x10\x01\x12\x1d\n" +
-	"\x19EXECUTION_MODE_ORDER_ONLY\x10\x022\xda\x0e\n" +
+	"\x19EXECUTION_MODE_ORDER_ONLY\x10\x022\xaa\x10\n" +
 	"\fQuoteService\x12\x8b\x01\n" +
 	"\vCreateQuote\x12\".tanvo.quote.v1.CreateQuoteRequest\x1a#.tanvo.quote.v1.CreateQuoteResponse\"3\xca\xf3\x18\x16\n" +
 	"\rquotes:create*\x05quote\x82\xd3\xe4\x93\x02\x13:\x05quote\"\n" +
@@ -6622,7 +7056,9 @@ const file_tanvo_quote_v1_quote_proto_rawDesc = "" +
 	"\rAddQuoteImage\x12$.tanvo.quote.v1.AddQuoteImageRequest\x1a%.tanvo.quote.v1.AddQuoteImageResponse\"A\xca\xf3\x18\x16\n" +
 	"\rquotes:update*\x05quote\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/quotes/{quote_id}/images\x12\xb2\x01\n" +
 	"\x0fGetQuoteVersion\x12&.tanvo.quote.v1.GetQuoteVersionRequest\x1a'.tanvo.quote.v1.GetQuoteVersionResponse\"N\xca\xf3\x18\x14\n" +
-	"\vquotes:read*\x05quote\x82\xd3\xe4\x93\x02-\x12+/v1/quotes/{quote_id}/versions/{version_id}\x90\x02\x01\x12\xc3\x01\n" +
+	"\vquotes:read*\x05quote\x82\xd3\xe4\x93\x02-\x12+/v1/quotes/{quote_id}/versions/{version_id}\x90\x02\x01\x12\xcd\x01\n" +
+	"\x14DownloadQuoteVersion\x12+.tanvo.quote.v1.DownloadQuoteVersionRequest\x1a,.tanvo.quote.v1.DownloadQuoteVersionResponse\"Z\xca\xf3\x18\x14\n" +
+	"\vquotes:read*\x05quote\x82\xd3\xe4\x93\x029:\x01*\"4/v1/quotes/{quote_id}/versions/{version_id}:download\x90\x02\x01\x12\xc3\x01\n" +
 	"\x12UpdateQuoteVersion\x12).tanvo.quote.v1.UpdateQuoteVersionRequest\x1a*.tanvo.quote.v1.UpdateQuoteVersionResponse\"V\xca\xf3\x18\x16\n" +
 	"\rquotes:update*\x05quote\x82\xd3\xe4\x93\x026:\aversion2+/v1/quotes/{quote_id}/versions/{version.id}\x12\xbf\x01\n" +
 	"\x11CloneQuoteVersion\x12(.tanvo.quote.v1.CloneQuoteVersionRequest\x1a).tanvo.quote.v1.CloneQuoteVersionResponse\"U\xca\xf3\x18\x15\n" +
@@ -6630,11 +7066,14 @@ const file_tanvo_quote_v1_quote_proto_rawDesc = "" +
 	"\x13ApproveQuoteVersion\x12*.tanvo.quote.v1.ApproveQuoteVersionRequest\x1a+.tanvo.quote.v1.ApproveQuoteVersionResponse\"Y\xca\xf3\x18\x17\n" +
 	"\x0equotes:approve*\x05quote\x82\xd3\xe4\x93\x028:\x01*\"3/v1/quotes/{quote_id}/versions/{version_id}:approve\x12\xba\x01\n" +
 	"\x10VoidQuoteVersion\x12'.tanvo.quote.v1.VoidQuoteVersionRequest\x1a(.tanvo.quote.v1.VoidQuoteVersionResponse\"S\xca\xf3\x18\x14\n" +
-	"\vquotes:void*\x05quote\x82\xd3\xe4\x93\x025:\x01*\"0/v1/quotes/{quote_id}/versions/{version_id}:void2\xc0\x05\n" +
+	"\vquotes:void*\x05quote\x82\xd3\xe4\x93\x025:\x01*\"0/v1/quotes/{quote_id}/versions/{version_id}:void2\x85\a\n" +
 	"\x10OrderFormService\x12\xa7\x01\n" +
 	"\fGetOrderForm\x12#.tanvo.quote.v1.GetOrderFormRequest\x1a$.tanvo.quote.v1.GetOrderFormResponse\"L\xca\xf3\x18\x1e\n" +
 	"\x10order_forms:read*\n" +
-	"order_form\x82\xd3\xe4\x93\x02!\x12\x1f/v1/order_forms/{order_form_id}\x90\x02\x01\x12\x9d\x01\n" +
+	"order_form\x82\xd3\xe4\x93\x02!\x12\x1f/v1/order_forms/{order_form_id}\x90\x02\x01\x12\xc2\x01\n" +
+	"\x11DownloadOrderForm\x12(.tanvo.quote.v1.DownloadOrderFormRequest\x1a).tanvo.quote.v1.DownloadOrderFormResponse\"X\xca\xf3\x18\x1e\n" +
+	"\x10order_forms:read*\n" +
+	"order_form\x82\xd3\xe4\x93\x02-:\x01*\"(/v1/order_forms/{order_form_id}:download\x90\x02\x01\x12\x9d\x01\n" +
 	"\x0eListOrderForms\x12%.tanvo.quote.v1.ListOrderFormsRequest\x1a&.tanvo.quote.v1.ListOrderFormsResponse\"<\xca\xf3\x18\x1e\n" +
 	"\x10order_forms:read*\n" +
 	"order_form\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/order_forms\x90\x02\x01\x12\xaf\x01\n" +
@@ -6659,124 +7098,128 @@ const file_tanvo_quote_v1_quote_proto_rawDesc = "" +
 	"QuoteProtoP\x01ZBgithub.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/quote/v1;quotev1\xa2\x02\x03TQX\xaa\x02\x0eTanvo.Quote.V1\xca\x02\x0eTanvo\\Quote\\V1\xe2\x02\x1aTanvo\\Quote\\V1\\GPBMetadata\xea\x02\x10Tanvo::Quote::V1b\beditionsp\xe8\a"
 
 var file_tanvo_quote_v1_quote_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_tanvo_quote_v1_quote_proto_msgTypes = make([]protoimpl.MessageInfo, 44)
+var file_tanvo_quote_v1_quote_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
 var file_tanvo_quote_v1_quote_proto_goTypes = []any{
-	(OrderType)(0),                      // 0: tanvo.quote.v1.OrderType
-	(QuoteVersionStatus)(0),             // 1: tanvo.quote.v1.QuoteVersionStatus
-	(QuoteVersionVoidReason)(0),         // 2: tanvo.quote.v1.QuoteVersionVoidReason
-	(OrderFormStatus)(0),                // 3: tanvo.quote.v1.OrderFormStatus
-	(OrderFormVoidReason)(0),            // 4: tanvo.quote.v1.OrderFormVoidReason
-	(OrderStatus)(0),                    // 5: tanvo.quote.v1.OrderStatus
-	(ExecutionMode)(0),                  // 6: tanvo.quote.v1.ExecutionMode
-	(*QuoteVersion)(nil),                // 7: tanvo.quote.v1.QuoteVersion
-	(*Quote)(nil),                       // 8: tanvo.quote.v1.Quote
-	(*OrderForm)(nil),                   // 9: tanvo.quote.v1.OrderForm
-	(*Order)(nil),                       // 10: tanvo.quote.v1.Order
-	(*OrderExecutionRecord)(nil),        // 11: tanvo.quote.v1.OrderExecutionRecord
-	(*CreateQuoteRequest)(nil),          // 12: tanvo.quote.v1.CreateQuoteRequest
-	(*CreateQuoteResponse)(nil),         // 13: tanvo.quote.v1.CreateQuoteResponse
-	(*GetQuoteRequest)(nil),             // 14: tanvo.quote.v1.GetQuoteRequest
-	(*GetQuoteResponse)(nil),            // 15: tanvo.quote.v1.GetQuoteResponse
-	(*ListQuotesRequest)(nil),           // 16: tanvo.quote.v1.ListQuotesRequest
-	(*ListQuotesResponse)(nil),          // 17: tanvo.quote.v1.ListQuotesResponse
-	(*UpdateQuoteRequest)(nil),          // 18: tanvo.quote.v1.UpdateQuoteRequest
-	(*UpdateQuoteResponse)(nil),         // 19: tanvo.quote.v1.UpdateQuoteResponse
-	(*ListQuoteVersionsRequest)(nil),    // 20: tanvo.quote.v1.ListQuoteVersionsRequest
-	(*ListQuoteVersionsResponse)(nil),   // 21: tanvo.quote.v1.ListQuoteVersionsResponse
-	(*AddQuoteImageRequest)(nil),        // 22: tanvo.quote.v1.AddQuoteImageRequest
-	(*AddQuoteImageResponse)(nil),       // 23: tanvo.quote.v1.AddQuoteImageResponse
-	(*GetQuoteVersionRequest)(nil),      // 24: tanvo.quote.v1.GetQuoteVersionRequest
-	(*GetQuoteVersionResponse)(nil),     // 25: tanvo.quote.v1.GetQuoteVersionResponse
-	(*UpdateQuoteVersionRequest)(nil),   // 26: tanvo.quote.v1.UpdateQuoteVersionRequest
-	(*UpdateQuoteVersionResponse)(nil),  // 27: tanvo.quote.v1.UpdateQuoteVersionResponse
-	(*CloneQuoteVersionRequest)(nil),    // 28: tanvo.quote.v1.CloneQuoteVersionRequest
-	(*CloneQuoteVersionResponse)(nil),   // 29: tanvo.quote.v1.CloneQuoteVersionResponse
-	(*ApproveQuoteVersionRequest)(nil),  // 30: tanvo.quote.v1.ApproveQuoteVersionRequest
-	(*ApproveQuoteVersionResponse)(nil), // 31: tanvo.quote.v1.ApproveQuoteVersionResponse
-	(*VoidQuoteVersionRequest)(nil),     // 32: tanvo.quote.v1.VoidQuoteVersionRequest
-	(*VoidQuoteVersionResponse)(nil),    // 33: tanvo.quote.v1.VoidQuoteVersionResponse
-	(*GetOrderFormRequest)(nil),         // 34: tanvo.quote.v1.GetOrderFormRequest
-	(*GetOrderFormResponse)(nil),        // 35: tanvo.quote.v1.GetOrderFormResponse
-	(*ListOrderFormsRequest)(nil),       // 36: tanvo.quote.v1.ListOrderFormsRequest
-	(*ListOrderFormsResponse)(nil),      // 37: tanvo.quote.v1.ListOrderFormsResponse
-	(*SignOrderFormRequest)(nil),        // 38: tanvo.quote.v1.SignOrderFormRequest
-	(*SignOrderFormResponse)(nil),       // 39: tanvo.quote.v1.SignOrderFormResponse
-	(*VoidOrderFormRequest)(nil),        // 40: tanvo.quote.v1.VoidOrderFormRequest
-	(*VoidOrderFormResponse)(nil),       // 41: tanvo.quote.v1.VoidOrderFormResponse
-	(*GetOrderRequest)(nil),             // 42: tanvo.quote.v1.GetOrderRequest
-	(*GetOrderResponse)(nil),            // 43: tanvo.quote.v1.GetOrderResponse
-	(*ListOrdersRequest)(nil),           // 44: tanvo.quote.v1.ListOrdersRequest
-	(*ListOrdersResponse)(nil),          // 45: tanvo.quote.v1.ListOrdersResponse
-	(*UpdateOrderRequest)(nil),          // 46: tanvo.quote.v1.UpdateOrderRequest
-	(*UpdateOrderResponse)(nil),         // 47: tanvo.quote.v1.UpdateOrderResponse
-	(*ExecuteOrderRequest)(nil),         // 48: tanvo.quote.v1.ExecuteOrderRequest
-	(*ExecuteOrderResponse)(nil),        // 49: tanvo.quote.v1.ExecuteOrderResponse
-	nil,                                 // 50: tanvo.quote.v1.Quote.ImagesEntry
-	(*structpb.Struct)(nil),             // 51: google.protobuf.Struct
-	(*timestamppb.Timestamp)(nil),       // 52: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),       // 53: google.protobuf.FieldMask
+	(OrderType)(0),                       // 0: tanvo.quote.v1.OrderType
+	(QuoteVersionStatus)(0),              // 1: tanvo.quote.v1.QuoteVersionStatus
+	(QuoteVersionVoidReason)(0),          // 2: tanvo.quote.v1.QuoteVersionVoidReason
+	(OrderFormStatus)(0),                 // 3: tanvo.quote.v1.OrderFormStatus
+	(OrderFormVoidReason)(0),             // 4: tanvo.quote.v1.OrderFormVoidReason
+	(OrderStatus)(0),                     // 5: tanvo.quote.v1.OrderStatus
+	(ExecutionMode)(0),                   // 6: tanvo.quote.v1.ExecutionMode
+	(*QuoteVersion)(nil),                 // 7: tanvo.quote.v1.QuoteVersion
+	(*Quote)(nil),                        // 8: tanvo.quote.v1.Quote
+	(*OrderForm)(nil),                    // 9: tanvo.quote.v1.OrderForm
+	(*Order)(nil),                        // 10: tanvo.quote.v1.Order
+	(*OrderExecutionRecord)(nil),         // 11: tanvo.quote.v1.OrderExecutionRecord
+	(*CreateQuoteRequest)(nil),           // 12: tanvo.quote.v1.CreateQuoteRequest
+	(*CreateQuoteResponse)(nil),          // 13: tanvo.quote.v1.CreateQuoteResponse
+	(*GetQuoteRequest)(nil),              // 14: tanvo.quote.v1.GetQuoteRequest
+	(*GetQuoteResponse)(nil),             // 15: tanvo.quote.v1.GetQuoteResponse
+	(*ListQuotesRequest)(nil),            // 16: tanvo.quote.v1.ListQuotesRequest
+	(*ListQuotesResponse)(nil),           // 17: tanvo.quote.v1.ListQuotesResponse
+	(*UpdateQuoteRequest)(nil),           // 18: tanvo.quote.v1.UpdateQuoteRequest
+	(*UpdateQuoteResponse)(nil),          // 19: tanvo.quote.v1.UpdateQuoteResponse
+	(*ListQuoteVersionsRequest)(nil),     // 20: tanvo.quote.v1.ListQuoteVersionsRequest
+	(*ListQuoteVersionsResponse)(nil),    // 21: tanvo.quote.v1.ListQuoteVersionsResponse
+	(*AddQuoteImageRequest)(nil),         // 22: tanvo.quote.v1.AddQuoteImageRequest
+	(*AddQuoteImageResponse)(nil),        // 23: tanvo.quote.v1.AddQuoteImageResponse
+	(*GetQuoteVersionRequest)(nil),       // 24: tanvo.quote.v1.GetQuoteVersionRequest
+	(*GetQuoteVersionResponse)(nil),      // 25: tanvo.quote.v1.GetQuoteVersionResponse
+	(*DownloadQuoteVersionRequest)(nil),  // 26: tanvo.quote.v1.DownloadQuoteVersionRequest
+	(*DownloadQuoteVersionResponse)(nil), // 27: tanvo.quote.v1.DownloadQuoteVersionResponse
+	(*UpdateQuoteVersionRequest)(nil),    // 28: tanvo.quote.v1.UpdateQuoteVersionRequest
+	(*UpdateQuoteVersionResponse)(nil),   // 29: tanvo.quote.v1.UpdateQuoteVersionResponse
+	(*CloneQuoteVersionRequest)(nil),     // 30: tanvo.quote.v1.CloneQuoteVersionRequest
+	(*CloneQuoteVersionResponse)(nil),    // 31: tanvo.quote.v1.CloneQuoteVersionResponse
+	(*ApproveQuoteVersionRequest)(nil),   // 32: tanvo.quote.v1.ApproveQuoteVersionRequest
+	(*ApproveQuoteVersionResponse)(nil),  // 33: tanvo.quote.v1.ApproveQuoteVersionResponse
+	(*VoidQuoteVersionRequest)(nil),      // 34: tanvo.quote.v1.VoidQuoteVersionRequest
+	(*VoidQuoteVersionResponse)(nil),     // 35: tanvo.quote.v1.VoidQuoteVersionResponse
+	(*GetOrderFormRequest)(nil),          // 36: tanvo.quote.v1.GetOrderFormRequest
+	(*GetOrderFormResponse)(nil),         // 37: tanvo.quote.v1.GetOrderFormResponse
+	(*DownloadOrderFormRequest)(nil),     // 38: tanvo.quote.v1.DownloadOrderFormRequest
+	(*DownloadOrderFormResponse)(nil),    // 39: tanvo.quote.v1.DownloadOrderFormResponse
+	(*ListOrderFormsRequest)(nil),        // 40: tanvo.quote.v1.ListOrderFormsRequest
+	(*ListOrderFormsResponse)(nil),       // 41: tanvo.quote.v1.ListOrderFormsResponse
+	(*SignOrderFormRequest)(nil),         // 42: tanvo.quote.v1.SignOrderFormRequest
+	(*SignOrderFormResponse)(nil),        // 43: tanvo.quote.v1.SignOrderFormResponse
+	(*VoidOrderFormRequest)(nil),         // 44: tanvo.quote.v1.VoidOrderFormRequest
+	(*VoidOrderFormResponse)(nil),        // 45: tanvo.quote.v1.VoidOrderFormResponse
+	(*GetOrderRequest)(nil),              // 46: tanvo.quote.v1.GetOrderRequest
+	(*GetOrderResponse)(nil),             // 47: tanvo.quote.v1.GetOrderResponse
+	(*ListOrdersRequest)(nil),            // 48: tanvo.quote.v1.ListOrdersRequest
+	(*ListOrdersResponse)(nil),           // 49: tanvo.quote.v1.ListOrdersResponse
+	(*UpdateOrderRequest)(nil),           // 50: tanvo.quote.v1.UpdateOrderRequest
+	(*UpdateOrderResponse)(nil),          // 51: tanvo.quote.v1.UpdateOrderResponse
+	(*ExecuteOrderRequest)(nil),          // 52: tanvo.quote.v1.ExecuteOrderRequest
+	(*ExecuteOrderResponse)(nil),         // 53: tanvo.quote.v1.ExecuteOrderResponse
+	nil,                                  // 54: tanvo.quote.v1.Quote.ImagesEntry
+	(*structpb.Struct)(nil),              // 55: google.protobuf.Struct
+	(*timestamppb.Timestamp)(nil),        // 56: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),        // 57: google.protobuf.FieldMask
 }
 var file_tanvo_quote_v1_quote_proto_depIdxs = []int32{
 	1,  // 0: tanvo.quote.v1.QuoteVersion.status:type_name -> tanvo.quote.v1.QuoteVersionStatus
 	2,  // 1: tanvo.quote.v1.QuoteVersion.void_reason:type_name -> tanvo.quote.v1.QuoteVersionVoidReason
-	51, // 2: tanvo.quote.v1.QuoteVersion.billing_items:type_name -> google.protobuf.Struct
-	51, // 3: tanvo.quote.v1.QuoteVersion.mention_variables:type_name -> google.protobuf.Struct
-	52, // 4: tanvo.quote.v1.QuoteVersion.approved_at:type_name -> google.protobuf.Timestamp
-	52, // 5: tanvo.quote.v1.QuoteVersion.voided_at:type_name -> google.protobuf.Timestamp
-	52, // 6: tanvo.quote.v1.QuoteVersion.created_at:type_name -> google.protobuf.Timestamp
-	52, // 7: tanvo.quote.v1.QuoteVersion.updated_at:type_name -> google.protobuf.Timestamp
+	55, // 2: tanvo.quote.v1.QuoteVersion.billing_items:type_name -> google.protobuf.Struct
+	55, // 3: tanvo.quote.v1.QuoteVersion.mention_variables:type_name -> google.protobuf.Struct
+	56, // 4: tanvo.quote.v1.QuoteVersion.approved_at:type_name -> google.protobuf.Timestamp
+	56, // 5: tanvo.quote.v1.QuoteVersion.voided_at:type_name -> google.protobuf.Timestamp
+	56, // 6: tanvo.quote.v1.QuoteVersion.created_at:type_name -> google.protobuf.Timestamp
+	56, // 7: tanvo.quote.v1.QuoteVersion.updated_at:type_name -> google.protobuf.Timestamp
 	0,  // 8: tanvo.quote.v1.Quote.order_type:type_name -> tanvo.quote.v1.OrderType
 	7,  // 9: tanvo.quote.v1.Quote.current_version:type_name -> tanvo.quote.v1.QuoteVersion
-	52, // 10: tanvo.quote.v1.Quote.created_at:type_name -> google.protobuf.Timestamp
-	52, // 11: tanvo.quote.v1.Quote.updated_at:type_name -> google.protobuf.Timestamp
-	50, // 12: tanvo.quote.v1.Quote.images:type_name -> tanvo.quote.v1.Quote.ImagesEntry
+	56, // 10: tanvo.quote.v1.Quote.created_at:type_name -> google.protobuf.Timestamp
+	56, // 11: tanvo.quote.v1.Quote.updated_at:type_name -> google.protobuf.Timestamp
+	54, // 12: tanvo.quote.v1.Quote.images:type_name -> tanvo.quote.v1.Quote.ImagesEntry
 	3,  // 13: tanvo.quote.v1.OrderForm.status:type_name -> tanvo.quote.v1.OrderFormStatus
 	4,  // 14: tanvo.quote.v1.OrderForm.void_reason:type_name -> tanvo.quote.v1.OrderFormVoidReason
-	52, // 15: tanvo.quote.v1.OrderForm.expires_at:type_name -> google.protobuf.Timestamp
-	52, // 16: tanvo.quote.v1.OrderForm.signed_at:type_name -> google.protobuf.Timestamp
-	52, // 17: tanvo.quote.v1.OrderForm.voided_at:type_name -> google.protobuf.Timestamp
-	51, // 18: tanvo.quote.v1.OrderForm.billing_snapshot:type_name -> google.protobuf.Struct
-	52, // 19: tanvo.quote.v1.OrderForm.created_at:type_name -> google.protobuf.Timestamp
-	52, // 20: tanvo.quote.v1.OrderForm.updated_at:type_name -> google.protobuf.Timestamp
+	56, // 15: tanvo.quote.v1.OrderForm.expires_at:type_name -> google.protobuf.Timestamp
+	56, // 16: tanvo.quote.v1.OrderForm.signed_at:type_name -> google.protobuf.Timestamp
+	56, // 17: tanvo.quote.v1.OrderForm.voided_at:type_name -> google.protobuf.Timestamp
+	55, // 18: tanvo.quote.v1.OrderForm.billing_snapshot:type_name -> google.protobuf.Struct
+	56, // 19: tanvo.quote.v1.OrderForm.created_at:type_name -> google.protobuf.Timestamp
+	56, // 20: tanvo.quote.v1.OrderForm.updated_at:type_name -> google.protobuf.Timestamp
 	5,  // 21: tanvo.quote.v1.Order.status:type_name -> tanvo.quote.v1.OrderStatus
 	0,  // 22: tanvo.quote.v1.Order.order_type:type_name -> tanvo.quote.v1.OrderType
 	6,  // 23: tanvo.quote.v1.Order.execution_mode:type_name -> tanvo.quote.v1.ExecutionMode
-	52, // 24: tanvo.quote.v1.Order.execute_at:type_name -> google.protobuf.Timestamp
-	52, // 25: tanvo.quote.v1.Order.executed_at:type_name -> google.protobuf.Timestamp
+	56, // 24: tanvo.quote.v1.Order.execute_at:type_name -> google.protobuf.Timestamp
+	56, // 25: tanvo.quote.v1.Order.executed_at:type_name -> google.protobuf.Timestamp
 	11, // 26: tanvo.quote.v1.Order.execution_record:type_name -> tanvo.quote.v1.OrderExecutionRecord
-	51, // 27: tanvo.quote.v1.Order.billing_snapshot:type_name -> google.protobuf.Struct
-	52, // 28: tanvo.quote.v1.Order.created_at:type_name -> google.protobuf.Timestamp
-	52, // 29: tanvo.quote.v1.Order.updated_at:type_name -> google.protobuf.Timestamp
-	52, // 30: tanvo.quote.v1.OrderExecutionRecord.executed_at:type_name -> google.protobuf.Timestamp
+	55, // 27: tanvo.quote.v1.Order.billing_snapshot:type_name -> google.protobuf.Struct
+	56, // 28: tanvo.quote.v1.Order.created_at:type_name -> google.protobuf.Timestamp
+	56, // 29: tanvo.quote.v1.Order.updated_at:type_name -> google.protobuf.Timestamp
+	56, // 30: tanvo.quote.v1.OrderExecutionRecord.executed_at:type_name -> google.protobuf.Timestamp
 	6,  // 31: tanvo.quote.v1.OrderExecutionRecord.execution_mode:type_name -> tanvo.quote.v1.ExecutionMode
 	8,  // 32: tanvo.quote.v1.CreateQuoteRequest.quote:type_name -> tanvo.quote.v1.Quote
 	8,  // 33: tanvo.quote.v1.CreateQuoteResponse.quote:type_name -> tanvo.quote.v1.Quote
 	8,  // 34: tanvo.quote.v1.GetQuoteResponse.quote:type_name -> tanvo.quote.v1.Quote
 	8,  // 35: tanvo.quote.v1.ListQuotesResponse.quotes:type_name -> tanvo.quote.v1.Quote
 	8,  // 36: tanvo.quote.v1.UpdateQuoteRequest.quote:type_name -> tanvo.quote.v1.Quote
-	53, // 37: tanvo.quote.v1.UpdateQuoteRequest.update_mask:type_name -> google.protobuf.FieldMask
+	57, // 37: tanvo.quote.v1.UpdateQuoteRequest.update_mask:type_name -> google.protobuf.FieldMask
 	8,  // 38: tanvo.quote.v1.UpdateQuoteResponse.quote:type_name -> tanvo.quote.v1.Quote
 	7,  // 39: tanvo.quote.v1.ListQuoteVersionsResponse.versions:type_name -> tanvo.quote.v1.QuoteVersion
 	7,  // 40: tanvo.quote.v1.GetQuoteVersionResponse.version:type_name -> tanvo.quote.v1.QuoteVersion
 	7,  // 41: tanvo.quote.v1.UpdateQuoteVersionRequest.version:type_name -> tanvo.quote.v1.QuoteVersion
-	53, // 42: tanvo.quote.v1.UpdateQuoteVersionRequest.update_mask:type_name -> google.protobuf.FieldMask
+	57, // 42: tanvo.quote.v1.UpdateQuoteVersionRequest.update_mask:type_name -> google.protobuf.FieldMask
 	7,  // 43: tanvo.quote.v1.UpdateQuoteVersionResponse.version:type_name -> tanvo.quote.v1.QuoteVersion
 	7,  // 44: tanvo.quote.v1.CloneQuoteVersionResponse.version:type_name -> tanvo.quote.v1.QuoteVersion
-	52, // 45: tanvo.quote.v1.ApproveQuoteVersionRequest.expires_at:type_name -> google.protobuf.Timestamp
+	56, // 45: tanvo.quote.v1.ApproveQuoteVersionRequest.expires_at:type_name -> google.protobuf.Timestamp
 	7,  // 46: tanvo.quote.v1.ApproveQuoteVersionResponse.version:type_name -> tanvo.quote.v1.QuoteVersion
 	9,  // 47: tanvo.quote.v1.ApproveQuoteVersionResponse.order_form:type_name -> tanvo.quote.v1.OrderForm
 	7,  // 48: tanvo.quote.v1.VoidQuoteVersionResponse.version:type_name -> tanvo.quote.v1.QuoteVersion
 	9,  // 49: tanvo.quote.v1.GetOrderFormResponse.order_form:type_name -> tanvo.quote.v1.OrderForm
 	9,  // 50: tanvo.quote.v1.ListOrderFormsResponse.order_forms:type_name -> tanvo.quote.v1.OrderForm
 	6,  // 51: tanvo.quote.v1.SignOrderFormRequest.execution_mode:type_name -> tanvo.quote.v1.ExecutionMode
-	52, // 52: tanvo.quote.v1.SignOrderFormRequest.execute_at:type_name -> google.protobuf.Timestamp
+	56, // 52: tanvo.quote.v1.SignOrderFormRequest.execute_at:type_name -> google.protobuf.Timestamp
 	9,  // 53: tanvo.quote.v1.SignOrderFormResponse.order_form:type_name -> tanvo.quote.v1.OrderForm
 	10, // 54: tanvo.quote.v1.SignOrderFormResponse.order:type_name -> tanvo.quote.v1.Order
 	9,  // 55: tanvo.quote.v1.VoidOrderFormResponse.order_form:type_name -> tanvo.quote.v1.OrderForm
 	10, // 56: tanvo.quote.v1.GetOrderResponse.order:type_name -> tanvo.quote.v1.Order
 	10, // 57: tanvo.quote.v1.ListOrdersResponse.orders:type_name -> tanvo.quote.v1.Order
 	10, // 58: tanvo.quote.v1.UpdateOrderRequest.order:type_name -> tanvo.quote.v1.Order
-	53, // 59: tanvo.quote.v1.UpdateOrderRequest.update_mask:type_name -> google.protobuf.FieldMask
+	57, // 59: tanvo.quote.v1.UpdateOrderRequest.update_mask:type_name -> google.protobuf.FieldMask
 	10, // 60: tanvo.quote.v1.UpdateOrderResponse.order:type_name -> tanvo.quote.v1.Order
 	6,  // 61: tanvo.quote.v1.ExecuteOrderRequest.execution_mode:type_name -> tanvo.quote.v1.ExecutionMode
 	10, // 62: tanvo.quote.v1.ExecuteOrderResponse.order:type_name -> tanvo.quote.v1.Order
@@ -6787,39 +7230,43 @@ var file_tanvo_quote_v1_quote_proto_depIdxs = []int32{
 	20, // 67: tanvo.quote.v1.QuoteService.ListQuoteVersions:input_type -> tanvo.quote.v1.ListQuoteVersionsRequest
 	22, // 68: tanvo.quote.v1.QuoteService.AddQuoteImage:input_type -> tanvo.quote.v1.AddQuoteImageRequest
 	24, // 69: tanvo.quote.v1.QuoteService.GetQuoteVersion:input_type -> tanvo.quote.v1.GetQuoteVersionRequest
-	26, // 70: tanvo.quote.v1.QuoteService.UpdateQuoteVersion:input_type -> tanvo.quote.v1.UpdateQuoteVersionRequest
-	28, // 71: tanvo.quote.v1.QuoteService.CloneQuoteVersion:input_type -> tanvo.quote.v1.CloneQuoteVersionRequest
-	30, // 72: tanvo.quote.v1.QuoteService.ApproveQuoteVersion:input_type -> tanvo.quote.v1.ApproveQuoteVersionRequest
-	32, // 73: tanvo.quote.v1.QuoteService.VoidQuoteVersion:input_type -> tanvo.quote.v1.VoidQuoteVersionRequest
-	34, // 74: tanvo.quote.v1.OrderFormService.GetOrderForm:input_type -> tanvo.quote.v1.GetOrderFormRequest
-	36, // 75: tanvo.quote.v1.OrderFormService.ListOrderForms:input_type -> tanvo.quote.v1.ListOrderFormsRequest
-	38, // 76: tanvo.quote.v1.OrderFormService.SignOrderForm:input_type -> tanvo.quote.v1.SignOrderFormRequest
-	40, // 77: tanvo.quote.v1.OrderFormService.VoidOrderForm:input_type -> tanvo.quote.v1.VoidOrderFormRequest
-	42, // 78: tanvo.quote.v1.OrderService.GetOrder:input_type -> tanvo.quote.v1.GetOrderRequest
-	44, // 79: tanvo.quote.v1.OrderService.ListOrders:input_type -> tanvo.quote.v1.ListOrdersRequest
-	46, // 80: tanvo.quote.v1.OrderService.UpdateOrder:input_type -> tanvo.quote.v1.UpdateOrderRequest
-	48, // 81: tanvo.quote.v1.OrderService.ExecuteOrder:input_type -> tanvo.quote.v1.ExecuteOrderRequest
-	13, // 82: tanvo.quote.v1.QuoteService.CreateQuote:output_type -> tanvo.quote.v1.CreateQuoteResponse
-	15, // 83: tanvo.quote.v1.QuoteService.GetQuote:output_type -> tanvo.quote.v1.GetQuoteResponse
-	17, // 84: tanvo.quote.v1.QuoteService.ListQuotes:output_type -> tanvo.quote.v1.ListQuotesResponse
-	19, // 85: tanvo.quote.v1.QuoteService.UpdateQuote:output_type -> tanvo.quote.v1.UpdateQuoteResponse
-	21, // 86: tanvo.quote.v1.QuoteService.ListQuoteVersions:output_type -> tanvo.quote.v1.ListQuoteVersionsResponse
-	23, // 87: tanvo.quote.v1.QuoteService.AddQuoteImage:output_type -> tanvo.quote.v1.AddQuoteImageResponse
-	25, // 88: tanvo.quote.v1.QuoteService.GetQuoteVersion:output_type -> tanvo.quote.v1.GetQuoteVersionResponse
-	27, // 89: tanvo.quote.v1.QuoteService.UpdateQuoteVersion:output_type -> tanvo.quote.v1.UpdateQuoteVersionResponse
-	29, // 90: tanvo.quote.v1.QuoteService.CloneQuoteVersion:output_type -> tanvo.quote.v1.CloneQuoteVersionResponse
-	31, // 91: tanvo.quote.v1.QuoteService.ApproveQuoteVersion:output_type -> tanvo.quote.v1.ApproveQuoteVersionResponse
-	33, // 92: tanvo.quote.v1.QuoteService.VoidQuoteVersion:output_type -> tanvo.quote.v1.VoidQuoteVersionResponse
-	35, // 93: tanvo.quote.v1.OrderFormService.GetOrderForm:output_type -> tanvo.quote.v1.GetOrderFormResponse
-	37, // 94: tanvo.quote.v1.OrderFormService.ListOrderForms:output_type -> tanvo.quote.v1.ListOrderFormsResponse
-	39, // 95: tanvo.quote.v1.OrderFormService.SignOrderForm:output_type -> tanvo.quote.v1.SignOrderFormResponse
-	41, // 96: tanvo.quote.v1.OrderFormService.VoidOrderForm:output_type -> tanvo.quote.v1.VoidOrderFormResponse
-	43, // 97: tanvo.quote.v1.OrderService.GetOrder:output_type -> tanvo.quote.v1.GetOrderResponse
-	45, // 98: tanvo.quote.v1.OrderService.ListOrders:output_type -> tanvo.quote.v1.ListOrdersResponse
-	47, // 99: tanvo.quote.v1.OrderService.UpdateOrder:output_type -> tanvo.quote.v1.UpdateOrderResponse
-	49, // 100: tanvo.quote.v1.OrderService.ExecuteOrder:output_type -> tanvo.quote.v1.ExecuteOrderResponse
-	82, // [82:101] is the sub-list for method output_type
-	63, // [63:82] is the sub-list for method input_type
+	26, // 70: tanvo.quote.v1.QuoteService.DownloadQuoteVersion:input_type -> tanvo.quote.v1.DownloadQuoteVersionRequest
+	28, // 71: tanvo.quote.v1.QuoteService.UpdateQuoteVersion:input_type -> tanvo.quote.v1.UpdateQuoteVersionRequest
+	30, // 72: tanvo.quote.v1.QuoteService.CloneQuoteVersion:input_type -> tanvo.quote.v1.CloneQuoteVersionRequest
+	32, // 73: tanvo.quote.v1.QuoteService.ApproveQuoteVersion:input_type -> tanvo.quote.v1.ApproveQuoteVersionRequest
+	34, // 74: tanvo.quote.v1.QuoteService.VoidQuoteVersion:input_type -> tanvo.quote.v1.VoidQuoteVersionRequest
+	36, // 75: tanvo.quote.v1.OrderFormService.GetOrderForm:input_type -> tanvo.quote.v1.GetOrderFormRequest
+	38, // 76: tanvo.quote.v1.OrderFormService.DownloadOrderForm:input_type -> tanvo.quote.v1.DownloadOrderFormRequest
+	40, // 77: tanvo.quote.v1.OrderFormService.ListOrderForms:input_type -> tanvo.quote.v1.ListOrderFormsRequest
+	42, // 78: tanvo.quote.v1.OrderFormService.SignOrderForm:input_type -> tanvo.quote.v1.SignOrderFormRequest
+	44, // 79: tanvo.quote.v1.OrderFormService.VoidOrderForm:input_type -> tanvo.quote.v1.VoidOrderFormRequest
+	46, // 80: tanvo.quote.v1.OrderService.GetOrder:input_type -> tanvo.quote.v1.GetOrderRequest
+	48, // 81: tanvo.quote.v1.OrderService.ListOrders:input_type -> tanvo.quote.v1.ListOrdersRequest
+	50, // 82: tanvo.quote.v1.OrderService.UpdateOrder:input_type -> tanvo.quote.v1.UpdateOrderRequest
+	52, // 83: tanvo.quote.v1.OrderService.ExecuteOrder:input_type -> tanvo.quote.v1.ExecuteOrderRequest
+	13, // 84: tanvo.quote.v1.QuoteService.CreateQuote:output_type -> tanvo.quote.v1.CreateQuoteResponse
+	15, // 85: tanvo.quote.v1.QuoteService.GetQuote:output_type -> tanvo.quote.v1.GetQuoteResponse
+	17, // 86: tanvo.quote.v1.QuoteService.ListQuotes:output_type -> tanvo.quote.v1.ListQuotesResponse
+	19, // 87: tanvo.quote.v1.QuoteService.UpdateQuote:output_type -> tanvo.quote.v1.UpdateQuoteResponse
+	21, // 88: tanvo.quote.v1.QuoteService.ListQuoteVersions:output_type -> tanvo.quote.v1.ListQuoteVersionsResponse
+	23, // 89: tanvo.quote.v1.QuoteService.AddQuoteImage:output_type -> tanvo.quote.v1.AddQuoteImageResponse
+	25, // 90: tanvo.quote.v1.QuoteService.GetQuoteVersion:output_type -> tanvo.quote.v1.GetQuoteVersionResponse
+	27, // 91: tanvo.quote.v1.QuoteService.DownloadQuoteVersion:output_type -> tanvo.quote.v1.DownloadQuoteVersionResponse
+	29, // 92: tanvo.quote.v1.QuoteService.UpdateQuoteVersion:output_type -> tanvo.quote.v1.UpdateQuoteVersionResponse
+	31, // 93: tanvo.quote.v1.QuoteService.CloneQuoteVersion:output_type -> tanvo.quote.v1.CloneQuoteVersionResponse
+	33, // 94: tanvo.quote.v1.QuoteService.ApproveQuoteVersion:output_type -> tanvo.quote.v1.ApproveQuoteVersionResponse
+	35, // 95: tanvo.quote.v1.QuoteService.VoidQuoteVersion:output_type -> tanvo.quote.v1.VoidQuoteVersionResponse
+	37, // 96: tanvo.quote.v1.OrderFormService.GetOrderForm:output_type -> tanvo.quote.v1.GetOrderFormResponse
+	39, // 97: tanvo.quote.v1.OrderFormService.DownloadOrderForm:output_type -> tanvo.quote.v1.DownloadOrderFormResponse
+	41, // 98: tanvo.quote.v1.OrderFormService.ListOrderForms:output_type -> tanvo.quote.v1.ListOrderFormsResponse
+	43, // 99: tanvo.quote.v1.OrderFormService.SignOrderForm:output_type -> tanvo.quote.v1.SignOrderFormResponse
+	45, // 100: tanvo.quote.v1.OrderFormService.VoidOrderForm:output_type -> tanvo.quote.v1.VoidOrderFormResponse
+	47, // 101: tanvo.quote.v1.OrderService.GetOrder:output_type -> tanvo.quote.v1.GetOrderResponse
+	49, // 102: tanvo.quote.v1.OrderService.ListOrders:output_type -> tanvo.quote.v1.ListOrdersResponse
+	51, // 103: tanvo.quote.v1.OrderService.UpdateOrder:output_type -> tanvo.quote.v1.UpdateOrderResponse
+	53, // 104: tanvo.quote.v1.OrderService.ExecuteOrder:output_type -> tanvo.quote.v1.ExecuteOrderResponse
+	84, // [84:105] is the sub-list for method output_type
+	63, // [63:84] is the sub-list for method input_type
 	63, // [63:63] is the sub-list for extension type_name
 	63, // [63:63] is the sub-list for extension extendee
 	0,  // [0:63] is the sub-list for field type_name
@@ -6836,7 +7283,7 @@ func file_tanvo_quote_v1_quote_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tanvo_quote_v1_quote_proto_rawDesc), len(file_tanvo_quote_v1_quote_proto_rawDesc)),
 			NumEnums:      7,
-			NumMessages:   44,
+			NumMessages:   48,
 			NumExtensions: 0,
 			NumServices:   3,
 		},

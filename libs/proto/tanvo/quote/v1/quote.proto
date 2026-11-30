@@ -96,6 +96,20 @@ service QuoteService {
     };
   }
 
+  // Renders a version as a PDF: its text with the mentions replaced and
+  // its billing items. A draft renders the mentions' current values.
+  rpc DownloadQuoteVersion(DownloadQuoteVersionRequest) returns (DownloadQuoteVersionResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {
+      post: "/v1/quotes/{quote_id}/versions/{version_id}:download"
+      body: "*"
+    };
+    option (tanvo.common.v1.access) = {
+      permission: "quotes:read"
+      api_resource: "quote"
+    };
+  }
+
   // Updates the content of a draft version.
   rpc UpdateQuoteVersion(UpdateQuoteVersionRequest) returns (UpdateQuoteVersionResponse) {
     option (google.api.http) = {
@@ -153,6 +167,20 @@ service OrderFormService {
   rpc GetOrderForm(GetOrderFormRequest) returns (GetOrderFormResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
     option (google.api.http) = {get: "/v1/order_forms/{order_form_id}"};
+    option (tanvo.common.v1.access) = {
+      permission: "order_forms:read"
+      api_resource: "order_form"
+    };
+  }
+
+  // Renders an order form as a PDF: its version's text and billing items,
+  // with the signature fields or the signing date.
+  rpc DownloadOrderForm(DownloadOrderFormRequest) returns (DownloadOrderFormResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {
+      post: "/v1/order_forms/{order_form_id}:download"
+      body: "*"
+    };
     option (tanvo.common.v1.access) = {
       permission: "order_forms:read"
       api_resource: "order_form"
@@ -687,6 +715,30 @@ message GetQuoteVersionResponse {
   QuoteVersion version = 1;
 }
 
+// DownloadQuoteVersionRequest is the request of QuoteService.DownloadQuoteVersion.
+message DownloadQuoteVersionRequest {
+  // The quote's ID.
+  string quote_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  // The version's ID.
+  string version_id = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+// DownloadQuoteVersionResponse is the response of QuoteService.DownloadQuoteVersion.
+message DownloadQuoteVersionResponse {
+  // The PDF (PDF/A-3b).
+  bytes pdf = 1;
+  // The file name, the quote's number and the version.
+  string file_name = 2;
+}
+
 // UpdateQuoteVersionRequest is the request of QuoteService.UpdateQuoteVersion.
 message UpdateQuoteVersionRequest {
   option (buf.validate.message).cel = {
@@ -800,6 +852,24 @@ message GetOrderFormRequest {
 message GetOrderFormResponse {
   // The order form.
   OrderForm order_form = 1;
+}
+
+// DownloadOrderFormRequest is the request of OrderFormService.DownloadOrderForm.
+message DownloadOrderFormRequest {
+  // The order form's ID.
+  string order_form_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+// DownloadOrderFormResponse is the response of OrderFormService.DownloadOrderForm.
+message DownloadOrderFormResponse {
+  // The PDF (PDF/A-3b).
+  bytes pdf = 1;
+  // The file name, the order form's number.
+  string file_name = 2;
 }
 
 // ListOrderFormsRequest is the request of OrderFormService.ListOrderForms.

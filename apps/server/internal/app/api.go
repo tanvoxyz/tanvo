@@ -435,8 +435,8 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 		if err != nil {
 			return nil, fmt.Errorf("api: quotes: %w", err)
 		}
-		quotev1connect.RegisterQuoteServiceHandler(server, rpc.NewQuotes(quoteSvc, mentions))
-		quotev1connect.RegisterOrderFormServiceHandler(server, rpc.NewOrderForms(quoteSvc))
+		quotev1connect.RegisterQuoteServiceHandler(server, rpc.NewQuotes(quoteSvc, mentions).WithFiles(o.Files))
+		quotev1connect.RegisterOrderFormServiceHandler(server, rpc.NewOrderForms(quoteSvc).WithFiles(o.Files))
 		quotev1connect.RegisterOrderServiceHandler(server, rpc.NewOrders(quoteSvc))
 	}
 	taxv1connect.RegisterTaxServiceHandler(server, rpc.NewTaxes(taxSvc))

@@ -3,6 +3,7 @@ package rpc
 import (
 	"context"
 
+	"github.com/tanvoxyz/tanvo/libs/billing/quotes"
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/payment"
 	commonv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/common/v1"
@@ -18,7 +19,8 @@ type Recipients struct {
 	Bcc []string
 }
 
-// DocumentFiles links the stored documents, renders a receipt on demand and
+// DocumentFiles links the stored documents, renders a receipt, a quote or
+// an order form on demand and
 // emails documents again; apps/server implements it over the document
 // generator, the blob store and the mailer.
 type DocumentFiles interface {
@@ -28,6 +30,8 @@ type DocumentFiles interface {
 	// PaymentReceipt renders the PDF of the receipt id when it is missing
 	// and returns the receipt.
 	PaymentReceipt(ctx context.Context, org core.OrganizationID, id core.PaymentReceiptID) (*payment.Receipt, error)
+	// QuotePDF renders the PDF of a quote version or an order form.
+	QuotePDF(ctx context.Context, org core.OrganizationID, d *quotes.Document) ([]byte, error)
 	// ResendInvoice emails the invoice id again.
 	ResendInvoice(ctx context.Context, org core.OrganizationID, id core.InvoiceID, to Recipients) error
 	// ResendCreditNote emails the credit note id again.

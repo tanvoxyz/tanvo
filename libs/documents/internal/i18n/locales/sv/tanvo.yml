@@ -1,4 +1,32 @@
-# Tanvo additions (lago-api has no payment request PDF).
+# Tanvo additions (lago-api has no payment request, quote or order form PDF).
 sv:
   payment_request:
     document_name: Betalningsbegäran
+  quote:
+    document_name: "Offert"
+    order_form_name: "Beställningsformulär"
+    order_form_number: "Beställningsformulärsnummer"
+    quote_number: "Offertnummer"
+    version: "Version"
+    expires_at: "Giltig till"
+    billing_items: "Faktureringsposter"
+    starts_on: "Börjar %{date}"
+    trial_period: "Provperiod: %{duration}"
+    minimum_commitment: "Minimiåtagande: %{amount}"
+    negotiated_prices: "Förhandlade priser: %{charges}"
+    coupon: "Kupong - %{name}"
+    percentage_off: "%{rate} rabatt"
+    amount_off: "%{amount} rabatt"
+    frequency_once: "Tillämpas en gång"
+    frequency_recurring: "Tillämpas under %{count} faktureringsperioder"
+    frequency_forever: "Tillämpas på varje faktura"
+    paid_credits: "Betalda krediter: %{credits}"
+    granted_credits: "Gratis krediter: %{credits}"
+    credit_rate: "1 kredit = %{amount}"
+    expires_on: "Upphör %{date}"
+    recurring_top_ups: "Regler för återkommande påfyllning: %{count}"
+    units_at: "%{units} × %{price}"
+    signature: "Underskrift"
+    signatory: "Namn och titel"
+    signature_date: "Datum"
+    signed_on: "Undertecknad %{date}"

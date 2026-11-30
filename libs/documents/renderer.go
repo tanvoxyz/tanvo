@@ -45,9 +45,9 @@ type Options struct {
 	Logger *slog.Logger
 }
 
-// Renderer renders invoices, credit notes, payment receipts and payment
-// requests as PDF/A-3b with Typst, and e-invoices as XML. It implements
-// [port.DocumentRenderer]. A Renderer is safe for concurrent use.
+// Renderer renders invoices, credit notes, payment receipts, payment
+// requests, quotes and order forms as PDF/A-3b with Typst, and e-invoices
+// as XML. It implements [port.DocumentRenderer]. A Renderer is safe for concurrent use.
 type Renderer struct {
 	cat    *i18n.Catalog
 	engine *typst.Engine
@@ -77,7 +77,8 @@ func (r *Renderer) Locales() []string { return r.cat.Locales() }
 
 // Render renders a document of kind k from data, which is *[Invoice] for
 // invoice and einvoice, *[CreditNote] for credit_note, *[PaymentReceipt]
-// for payment_receipt and *[PaymentRequest] for payment_request. An empty
+// for payment_receipt, *[PaymentRequest] for payment_request and *[Quote]
+// for quote and order_form (an order form needs its OrderForm). An empty
 // locale selects the customer's applicable document locale; an unknown one
 // falls back to English. The einvoice kind returns the invoice's CII XML.
 func (r *Renderer) Render(ctx context.Context, k port.DocumentKind, locale string, data any) (port.Document, error) {
@@ -113,6 +114,12 @@ func (r *Renderer) Render(ctx context.Context, k port.DocumentKind, locale strin
 			return port.Document{}, fmt.Errorf("%w: %s data %T", ErrUnsupported, k, data)
 		}
 		body, err = r.PaymentRequestPDF(ctx, d, locale)
+	case port.DocumentQuote, port.DocumentOrderForm:
+		d, ok := data.(*Quote)
+		if !ok || (k == port.DocumentOrderForm) != (d.OrderForm != nil) {
+			return port.Document{}, fmt.Errorf("%w: %s data %T", ErrUnsupported, k, data)
+		}
+		body, err = r.QuotePDF(ctx, d, locale)
 	case port.DocumentEInvoice:
 		d, ok := data.(*Invoice)
 		if !ok {

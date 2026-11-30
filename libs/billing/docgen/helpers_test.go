@@ -92,6 +92,7 @@ type renderer struct {
 	invoice    *docgen.Invoice
 	creditNote *docgen.CreditNote
 	receipt    *docgen.PaymentReceipt
+	quote      *docgen.Quote
 }
 
 var _ docgen.Renderer = (*renderer)(nil)
@@ -154,6 +155,11 @@ func (r *renderer) PaymentReceiptXML(_ context.Context, d *docgen.PaymentReceipt
 	r.receipt = d
 	r.count("receipt.xml")
 	return []byte("<Receipt/>"), nil
+}
+
+func (r *renderer) QuotePDF(_ context.Context, d *docgen.Quote) ([]byte, error) {
+	r.quote = d
+	return r.pdf("quote.pdf")
 }
 
 // errAttach is a failure to embed the e-invoice in a PDF.

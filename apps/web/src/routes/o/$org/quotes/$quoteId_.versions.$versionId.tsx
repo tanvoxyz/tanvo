@@ -18,7 +18,7 @@ import { ItemsView } from "./-billing.tsx";
 import { Markdown } from "./-content.tsx";
 import { useVersionActions } from "./-dialogs.tsx";
 import { itemsOf } from "./-items.ts";
-import { orderTypeKey, SubscriptionRef, VersionStatusBadge, versionVoidReasonKey } from "./-lib.tsx";
+import { orderTypeKey, SubscriptionRef, useVersionPdf, VersionStatusBadge, versionVoidReasonKey } from "./-lib.tsx";
 
 export const Route = createFileRoute("/o/$org/quotes/$quoteId_/versions/$versionId")({
   loader: ({ context, params }) =>
@@ -40,6 +40,7 @@ function VersionPreview() {
   const version = useSuspenseQuery(QuoteService.method.getQuoteVersion, { quoteId, versionId }).data.version!;
   const latest = quote.currentVersion?.id === version.id;
   const actions = useVersionActions(quote, version, { latest, withEdit: false });
+  const pdf = useVersionPdf(quoteId, versionId);
   const draft = version.status === QuoteVersionStatus.DRAFT;
   const params = { org: org.id, quoteId };
   const currency = version.currency;
@@ -69,6 +70,9 @@ function VersionPreview() {
         description={<CustomerName id={quote.customerId} />}
         actions={
           <>
+            <Button icon="download" loading={pdf.pending} onClick={pdf.run}>
+              {t("quotes.downloadPdf")}
+            </Button>
             {draft && org.can("quotes:update") && (
               <ButtonLink
                 to="/o/$org/quotes/$quoteId/versions/$versionId/edit"

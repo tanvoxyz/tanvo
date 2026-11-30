@@ -1,4 +1,32 @@
-# Tanvo additions (lago-api has no payment request PDF).
+# Tanvo additions (lago-api has no payment request, quote or order form PDF).
 it:
   payment_request:
     document_name: Richiesta di pagamento
+  quote:
+    document_name: "Preventivo"
+    order_form_name: "Modulo d'ordine"
+    order_form_number: "Numero del modulo d'ordine"
+    quote_number: "Numero del preventivo"
+    version: "Versione"
+    expires_at: "Valido fino al"
+    billing_items: "Voci di fatturazione"
+    starts_on: "Inizia il %{date}"
+    trial_period: "Periodo di prova: %{duration}"
+    minimum_commitment: "Impegno minimo: %{amount}"
+    negotiated_prices: "Prezzi negoziati: %{charges}"
+    coupon: "Coupon - %{name}"
+    percentage_off: "%{rate} di sconto"
+    amount_off: "%{amount} di sconto"
+    frequency_once: "Applicato una volta"
+    frequency_recurring: "Applicato per %{count} periodi di fatturazione"
+    frequency_forever: "Applicato a ogni fattura"
+    paid_credits: "Crediti pagati: %{credits}"
+    granted_credits: "Crediti gratuiti: %{credits}"
+    credit_rate: "1 credito = %{amount}"
+    expires_on: "Scade il %{date}"
+    recurring_top_ups: "Regole di ricarica ricorrente: %{count}"
+    units_at: "%{units} × %{price}"
+    signature: "Firma"
+    signatory: "Nome e qualifica"
+    signature_date: "Data"
+    signed_on: "Firmato il %{date}"

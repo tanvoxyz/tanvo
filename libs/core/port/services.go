@@ -25,6 +25,8 @@ const (
 	DocumentCreditNote DocumentKind = "credit_note"
 	// DocumentPaymentReceipt is a payment receipt PDF.
 	DocumentPaymentReceipt DocumentKind = "payment_receipt"
+	// DocumentQuote is a quote version PDF.
+	DocumentQuote DocumentKind = "quote"
 	// DocumentOrderForm is an order form PDF.
 	DocumentOrderForm DocumentKind = "order_form"
 	// DocumentEInvoice is an e-invoice XML (Factur-X / ZUGFeRD).

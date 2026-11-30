@@ -72,7 +72,7 @@ type block struct {
 	// Break starts the block on a new page.
 	Break bool `json:"break,omitempty"`
 	// Style is a table's style ("resume", "breakdown", "presentation") or a
-	// text's style ("body1", "body3", "alert").
+	// text's style ("body", "body1", "body3", "alert").
 	Style string `json:"style,omitempty"`
 	// Columns are a table's column widths (fractions) and alignments.
 	Columns []column `json:"columns,omitempty"`

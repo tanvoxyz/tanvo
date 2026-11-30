@@ -2273,6 +2273,7 @@ export type MessageKey =
   | 'quotes.signedPdf'
   | 'quotes.signedDocumentType'
   | 'quotes.signedDocumentTooLarge'
+  | 'quotes.downloadPdf'
   | 'quotes.downloadSigned'
   | 'quotes.chooseFile'
   | 'quotes.replaceFile'

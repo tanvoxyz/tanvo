@@ -1,15 +1,20 @@
 package rpc_test
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"net/url"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
+	"github.com/tanvoxyz/tanvo/apps/server/internal/app"
+	"github.com/tanvoxyz/tanvo/apps/server/internal/rpc"
 	"github.com/tanvoxyz/tanvo/apps/server/internal/rpctest"
+	"github.com/tanvoxyz/tanvo/libs/billing/quotes"
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
 )
@@ -84,9 +89,9 @@ func (f *quoteFixture) createQuote(t *testing.T) restQuote {
 	}](t, f.do(t, http.MethodPost, "/v1/quotes", body, http.StatusOK)).Quote
 }
 
-func newQuoteFixture(t *testing.T) *quoteFixture {
+func newQuoteFixture(t *testing.T, opts ...rpctest.Option) *quoteFixture {
 	t.Helper()
-	s := rpctest.New(t)
+	s := rpctest.New(t, opts...)
 	f := &quoteFixture{s: s, cust: s.Fixtures.Customer()}
 	f.quote = f.createQuote(t)
 	out := decode[struct {
@@ -391,4 +396,86 @@ func TestQuoteMentionVariables(t *testing.T) {
 			}
 		})
 	}
+}
+
+// quoteFiles renders fake quote PDFs and records what it was given.
+type quoteFiles struct {
+	rpc.DocumentFiles
+
+	mu   sync.Mutex
+	docs []*quotes.Document
+}
+
+func (f *quoteFiles) QuotePDF(_ context.Context, _ core.OrganizationID, d *quotes.Document) ([]byte, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.docs = append(f.docs, d)
+	return []byte("%PDF-1.7 " + d.Quote.Number), nil
+}
+
+func (f *quoteFiles) last() *quotes.Document {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.docs[len(f.docs)-1]
+}
+
+// Tanvo addition: lago-api renders no quote or order form PDF.
+func TestQuoteDownloads(t *testing.T) {
+	t.Parallel()
+	files := &quoteFiles{}
+	f := newQuoteFixture(t, func(o *app.APIOptions) { o.Files = files })
+	type download struct {
+		PDF      []byte `json:"pdf"`
+		FileName string `json:"file_name"`
+	}
+	tests := []struct {
+		name, path   string
+		wantName     string
+		wantForm     bool
+		wantMentions bool
+	}{
+		{"quote version", f.versionPath() + ":download", f.quote.Number + "-v1.pdf", false, true},
+		{"order form", "/v1/order_forms/" + f.form.ID + ":download", "", true, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := decode[download](t, f.do(t, http.MethodPost, tt.path, `{}`, http.StatusOK))
+			if string(got.PDF) != "%PDF-1.7 "+f.quote.Number {
+				t.Errorf("pdf got = %q, want = the rendered PDF", got.PDF)
+			}
+			d := files.last()
+			if tt.wantName == "" {
+				tt.wantName = d.OrderForm.Number + ".pdf"
+			}
+			if got.FileName != tt.wantName {
+				t.Errorf("file name got = %q, want = %q", got.FileName, tt.wantName)
+			}
+			if (d.OrderForm != nil) != tt.wantForm || d.Version.ID.String() != f.quote.CurrentVersion.ID {
+				t.Errorf("document got = form %v version %s, want = form %v version %s", d.OrderForm != nil, d.Version.ID, tt.wantForm, f.quote.CurrentVersion.ID)
+			}
+			if len(d.MentionVariables) == 0 || !strings.Contains(string(d.MentionVariables), f.quote.Number) {
+				t.Errorf("mention variables got = %s, want = the frozen variables", d.MentionVariables)
+			}
+		})
+	}
+	t.Run("draft version", func(t *testing.T) {
+		draft := f.createQuote(t)
+		f.do(t, http.MethodPost, "/v1/quotes/"+draft.ID+"/versions/"+draft.CurrentVersion.ID+":download", `{}`, http.StatusOK)
+		if d := files.last(); !strings.Contains(string(d.MentionVariables), draft.Number) {
+			t.Errorf("mention variables got = %s, want = computed for the draft", d.MentionVariables)
+		}
+	})
+	t.Run("not found", func(t *testing.T) {
+		other := core.NewID[core.QuoteVersionID](core.UUIDv7Generator{}).String()
+		f.do(t, http.MethodPost, "/v1/quotes/"+f.quote.ID+"/versions/"+other+":download", `{}`, http.StatusNotFound)
+		form := core.NewID[core.OrderFormID](core.UUIDv7Generator{}).String()
+		f.do(t, http.MethodPost, "/v1/order_forms/"+form+":download", `{}`, http.StatusNotFound)
+	})
+	t.Run("no renderer", func(t *testing.T) {
+		g := newQuoteFixture(t)
+		out := g.do(t, http.MethodPost, g.versionPath()+":download", `{}`, http.StatusBadRequest)
+		if !strings.Contains(string(out), "pdf_unavailable") {
+			t.Errorf("got = %s, want = pdf_unavailable", out)
+		}
+	})
 }

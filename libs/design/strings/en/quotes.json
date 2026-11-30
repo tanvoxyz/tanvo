@@ -101,6 +101,7 @@
   "quotes.signedPdf": {"message": "Signed PDF", "description": "Label of the signed PDF field."},
   "quotes.signedDocumentType": {"message": "The document must be a PDF.", "description": "Error of a signed document of another type."},
   "quotes.signedDocumentTooLarge": {"message": "The document must be smaller than 24 MB.", "description": "Error of a signed document too large."},
+  "quotes.downloadPdf": {"message": "Download PDF", "description": "Action rendering the quote version or order form as a PDF."},
   "quotes.downloadSigned": {"message": "Download signed document", "description": "Link downloading the signed PDF."},
   "quotes.chooseFile": {"message": "Choose file", "description": "Button choosing a file."},
   "quotes.replaceFile": {"message": "Replace file", "description": "Button replacing the chosen file."},

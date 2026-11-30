@@ -21,7 +21,14 @@ import { dateOf } from "~/lib/proto.ts";
 import { CustomerName, openUrl } from "../../invoices/-lib.tsx";
 import { ItemsView } from "../-billing.tsx";
 import { itemsOf } from "../-items.ts";
-import { OrderFormStatusBadge, OrderTable, orderFormVoidReasonKey, orderTypeKey, QuoteRef } from "../-lib.tsx";
+import {
+  OrderFormStatusBadge,
+  OrderTable,
+  orderFormVoidReasonKey,
+  orderTypeKey,
+  QuoteRef,
+  useOrderFormPdf,
+} from "../-lib.tsx";
 
 export const Route = createFileRoute("/o/$org/quotes/order-forms/$orderFormId")({
   loader: ({ context, params }) =>
@@ -45,6 +52,7 @@ function OrderFormDetail() {
   const [voiding, setVoiding] = useState(false);
   const voidForm = useMutation(OrderFormService.method.voidOrderForm);
   const generated = form.status === OrderFormStatus.GENERATED;
+  const pdf = useOrderFormPdf(orderFormId);
   const items: MenuEntry[] = [
     {
       label: t("quotes.viewQuote"),
@@ -56,6 +64,7 @@ function OrderFormDetail() {
         />
       ),
     },
+    { label: t("quotes.downloadPdf"), icon: "download", onClick: pdf.run },
     ...(form.signedDocumentUrl
       ? [
           {

@@ -2263,6 +2263,7 @@ export const messages: Messages = {
   "quotes.signedPdf": "已签署的 PDF",
   "quotes.signedDocumentType": "文件必须是 PDF。",
   "quotes.signedDocumentTooLarge": "文件必须小于 24 MB。",
+  "quotes.downloadPdf": "下载 PDF",
   "quotes.downloadSigned": "下载已签署文件",
   "quotes.chooseFile": "选择文件",
   "quotes.replaceFile": "替换文件",

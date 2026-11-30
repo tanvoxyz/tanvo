@@ -249,6 +249,8 @@ func TestRenderKinds(t *testing.T) {
 			})
 		}},
 		{"payment_request", port.DocumentPaymentRequest, func(t *testing.T) any { return testPaymentRequest(t) }},
+		{"quote", port.DocumentQuote, func(t *testing.T) any { return testQuote(t, false) }},
+		{"order_form", port.DocumentOrderForm, func(t *testing.T) any { return testQuote(t, true) }},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			doc, err := r.Render(ctx, c.kind, "en", c.data(t))

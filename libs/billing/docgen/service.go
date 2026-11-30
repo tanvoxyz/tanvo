@@ -29,6 +29,11 @@ const (
 // credit note (lago not_allowed_failure!(code: "is_draft")).
 const CodeIsDraft = "is_draft"
 
+// CodePDFUnavailable is the rule code of a PDF rendered on request when
+// PDFs are not rendered: generation is disabled ([Options.DisablePDF]) or
+// no blob store, hence no renderer, is configured.
+const CodePDFUnavailable = "pdf_unavailable"
+
 // ErrNoBlobStore reports a document that cannot be stored: no blob store
 // is configured.
 var ErrNoBlobStore = errors.New("docgen: no blob store configured")
@@ -52,6 +57,8 @@ type Renderer interface {
 	PaymentReceiptPDF(ctx context.Context, d *PaymentReceipt) ([]byte, error)
 	// PaymentReceiptXML renders the UBL XML of a payment receipt.
 	PaymentReceiptXML(ctx context.Context, d *PaymentReceipt) ([]byte, error)
+	// QuotePDF renders the PDF of a quote version or an order form.
+	QuotePDF(ctx context.Context, d *Quote) ([]byte, error)
 }
 
 // Options configure the service.

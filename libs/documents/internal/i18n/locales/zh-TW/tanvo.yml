@@ -1,4 +1,32 @@
-# Tanvo additions (lago-api has no payment request PDF).
+# Tanvo additions (lago-api has no payment request, quote or order form PDF).
 zh-TW:
   payment_request:
     document_name: 付款請求
+  quote:
+    document_name: "報價單"
+    order_form_name: "訂單表"
+    order_form_number: "訂單表編號"
+    quote_number: "報價單編號"
+    version: "版本"
+    expires_at: "有效期至"
+    billing_items: "計費項目"
+    starts_on: "%{date} 開始"
+    trial_period: "試用期：%{duration}"
+    minimum_commitment: "最低承諾：%{amount}"
+    negotiated_prices: "議定價格：%{charges}"
+    coupon: "優惠券 - %{name}"
+    percentage_off: "折抵 %{rate}"
+    amount_off: "折抵 %{amount}"
+    frequency_once: "僅套用一次"
+    frequency_recurring: "套用 %{count} 個計費週期"
+    frequency_forever: "每張發票皆套用"
+    paid_credits: "付費點數：%{credits}"
+    granted_credits: "贈送點數：%{credits}"
+    credit_rate: "1 點數 = %{amount}"
+    expires_on: "%{date} 到期"
+    recurring_top_ups: "定期儲值規則：%{count}"
+    units_at: "%{units} × %{price}"
+    signature: "簽名"
+    signatory: "姓名及職稱"
+    signature_date: "日期"
+    signed_on: "簽署於 %{date}"

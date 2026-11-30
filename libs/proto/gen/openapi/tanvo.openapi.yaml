@@ -9260,6 +9260,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.quote.v1.GetOrderFormResponse'
+  /v1/order_forms/{order_form_id}:download:
+    post:
+      tags:
+        - OrderFormService
+      summary: DownloadOrderForm
+      description: |-
+        Renders an order form as a PDF: its version's text and billing items,
+         with the signature fields or the signing date.
+      operationId: tanvo.quote.v1.OrderFormService.DownloadOrderForm
+      parameters:
+        - name: order_form_id
+          in: path
+          description: The order form's ID.
+          required: true
+          schema:
+            type: string
+            title: order_form_id
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.quote.v1.DownloadOrderFormResponse'
   /v1/order_forms/{order_form_id}:sign:
     post:
       tags:
@@ -12997,6 +13022,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.quote.v1.CloneQuoteVersionResponse'
+  /v1/quotes/{quote_id}/versions/{version_id}:download:
+    post:
+      tags:
+        - QuoteService
+      summary: DownloadQuoteVersion
+      description: |-
+        Renders a version as a PDF: its text with the mentions replaced and
+         its billing items. A draft renders the mentions' current values.
+      operationId: tanvo.quote.v1.QuoteService.DownloadQuoteVersion
+      parameters:
+        - name: quote_id
+          in: path
+          description: The quote's ID.
+          required: true
+          schema:
+            type: string
+            title: quote_id
+            format: uuid
+        - name: version_id
+          in: path
+          description: The version's ID.
+          required: true
+          schema:
+            type: string
+            title: version_id
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.quote.v1.DownloadQuoteVersionResponse'
   /v1/quotes/{quote_id}/versions/{version_id}:void:
     post:
       tags:
@@ -37438,6 +37496,68 @@ components:
       title: CreateQuoteResponse
       additionalProperties: false
       description: CreateQuoteResponse is the response of QuoteService.CreateQuote.
+    tanvo.quote.v1.DownloadOrderFormRequest:
+      type: object
+      properties:
+        order_form_id:
+          type: string
+          title: order_form_id
+          format: uuid
+          description: The order form's ID.
+      title: DownloadOrderFormRequest
+      required:
+        - order_form_id
+      additionalProperties: false
+      description: DownloadOrderFormRequest is the request of OrderFormService.DownloadOrderForm.
+    tanvo.quote.v1.DownloadOrderFormResponse:
+      type: object
+      properties:
+        pdf:
+          type: string
+          title: pdf
+          format: byte
+          description: The PDF (PDF/A-3b).
+        file_name:
+          type: string
+          title: file_name
+          description: The file name, the order form's number.
+      title: DownloadOrderFormResponse
+      additionalProperties: false
+      description: DownloadOrderFormResponse is the response of OrderFormService.DownloadOrderForm.
+    tanvo.quote.v1.DownloadQuoteVersionRequest:
+      type: object
+      properties:
+        quote_id:
+          type: string
+          title: quote_id
+          format: uuid
+          description: The quote's ID.
+        version_id:
+          type: string
+          title: version_id
+          format: uuid
+          description: The version's ID.
+      title: DownloadQuoteVersionRequest
+      required:
+        - quote_id
+        - version_id
+      additionalProperties: false
+      description: DownloadQuoteVersionRequest is the request of QuoteService.DownloadQuoteVersion.
+    tanvo.quote.v1.DownloadQuoteVersionResponse:
+      type: object
+      properties:
+        pdf:
+          type: string
+          title: pdf
+          format: byte
+          description: The PDF (PDF/A-3b).
+        file_name:
+          type: string
+          title: file_name
+          description: The file name, the quote's number and the version.
+      title: DownloadQuoteVersionResponse
+      additionalProperties: false
+      description: DownloadQuoteVersionResponse is the response of QuoteService.DownloadQuoteVersion.
     tanvo.quote.v1.ExecuteOrderRequest:
       type: object
       properties:

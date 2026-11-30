@@ -9,6 +9,7 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/types/known/structpb"
 
+	"github.com/tanvoxyz/tanvo/libs/billing/docgen"
 	"github.com/tanvoxyz/tanvo/libs/billing/quotes"
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/quote"
@@ -25,6 +26,7 @@ type Quotes struct {
 
 	svc      *quotes.Service
 	mentions MentionLocalizer
+	docs     DocumentFiles
 }
 
 var _ quotev1connect.QuoteServiceHandler = (*Quotes)(nil)
@@ -276,6 +278,32 @@ func (s *Quotes) GetQuoteVersion(ctx context.Context, req *quotev1.GetQuoteVersi
 		return nil, err
 	}
 	return quotev1.GetQuoteVersionResponse_builder{Version: out}.Build(), nil
+}
+
+// WithFiles returns s rendering the versions' PDFs with docs.
+func (s *Quotes) WithFiles(docs DocumentFiles) *Quotes {
+	c := *s
+	c.docs = docs
+	return &c
+}
+
+// DownloadQuoteVersion implements QuoteService.DownloadQuoteVersion, a
+// Tanvo addition: lago-api renders no quote.
+func (s *Quotes) DownloadQuoteVersion(ctx context.Context, req *quotev1.DownloadQuoteVersionRequest) (*quotev1.DownloadQuoteVersionResponse, error) {
+	org, q, id, err := versionRefs(ctx, req.GetQuoteId(), req.GetVersionId())
+	if err != nil {
+		return nil, err
+	}
+	d, err := s.svc.VersionDocument(ctx, org, q, id)
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	pdf, err := renderQuote(ctx, s.docs, org, d)
+	if err != nil {
+		return nil, err
+	}
+	name := fmt.Sprintf("%s-v%d.pdf", d.Quote.Number, d.Version.Version)
+	return quotev1.DownloadQuoteVersionResponse_builder{Pdf: pdf, FileName: &name}.Build(), nil
 }
 
 // UpdateQuoteVersion implements QuoteService.UpdateQuoteVersion (lago
@@ -701,13 +729,55 @@ func filterID[I core.Identifier[I]](field, v string) (I, error) {
 type OrderForms struct {
 	quotev1connect.UnimplementedOrderFormServiceHandler
 
-	svc *quotes.Service
+	svc  *quotes.Service
+	docs DocumentFiles
 }
 
 var _ quotev1connect.OrderFormServiceHandler = (*OrderForms)(nil)
 
 // NewOrderForms returns the service over svc.
 func NewOrderForms(svc *quotes.Service) *OrderForms { return &OrderForms{svc: svc} }
+
+// WithFiles returns s rendering the order forms' PDFs with docs.
+func (s *OrderForms) WithFiles(docs DocumentFiles) *OrderForms {
+	c := *s
+	c.docs = docs
+	return &c
+}
+
+// DownloadOrderForm implements OrderFormService.DownloadOrderForm, a Tanvo
+// addition: lago-api renders no order form.
+func (s *OrderForms) DownloadOrderForm(ctx context.Context, req *quotev1.DownloadOrderFormRequest) (*quotev1.DownloadOrderFormResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	id, err := ParseID[core.OrderFormID]("order_form_id", req.GetOrderFormId())
+	if err != nil {
+		return nil, err
+	}
+	d, err := s.svc.OrderFormDocument(ctx, p.OrganizationID, id)
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	pdf, err := renderQuote(ctx, s.docs, p.OrganizationID, d)
+	if err != nil {
+		return nil, err
+	}
+	return quotev1.DownloadOrderFormResponse_builder{Pdf: pdf, FileName: new(d.OrderForm.Number + ".pdf")}.Build(), nil
+}
+
+// renderQuote renders d with docs; without docs, PDFs are unavailable.
+func renderQuote(ctx context.Context, docs DocumentFiles, org core.OrganizationID, d *quotes.Document) ([]byte, error) {
+	if docs == nil {
+		return nil, Error(ctx, core.NewRuleError(docgen.CodePDFUnavailable, "PDFs are not rendered by this installation"))
+	}
+	pdf, err := docs.QuotePDF(ctx, org, d)
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	return pdf, nil
+}
 
 // GetOrderForm implements OrderFormService.GetOrderForm.
 func (s *OrderForms) GetOrderForm(ctx context.Context, req *quotev1.GetOrderFormRequest) (*quotev1.GetOrderFormResponse, error) {

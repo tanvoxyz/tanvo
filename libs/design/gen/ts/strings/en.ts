@@ -2263,6 +2263,7 @@ export const messages: Messages = {
   "quotes.signedPdf": "Signed PDF",
   "quotes.signedDocumentType": "The document must be a PDF.",
   "quotes.signedDocumentTooLarge": "The document must be smaller than 24 MB.",
+  "quotes.downloadPdf": "Download PDF",
   "quotes.downloadSigned": "Download signed document",
   "quotes.chooseFile": "Choose file",
   "quotes.replaceFile": "Replace file",

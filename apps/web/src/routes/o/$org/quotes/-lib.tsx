@@ -1,7 +1,7 @@
 // Helpers of the quote pages: statuses, the tables of quotes, order forms
 // and orders, shared with the customer tabs, and the names of the objects
-// a row points to.
-import { useQuery } from "@connectrpc/connect-query";
+// a row points to, and the downloads of the quotes' and order forms' PDFs.
+import { useMutation, useQuery } from "@connectrpc/connect-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { MemberService } from "@tanvo/proto/tanvo/access/v1/member_pb";
 import {
@@ -472,4 +472,38 @@ export function SubscriptionRef({ id }: { id: string }) {
       {s ? subscriptionName(s) : id.slice(0, 8)}
     </Link>
   );
+}
+
+/** Saves a rendered PDF under its file name. */
+export function savePdf(pdf: Uint8Array, fileName: string) {
+  const url = URL.createObjectURL(new Blob([pdf as Uint8Array<ArrayBuffer>], { type: "application/pdf" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+/** Renders and saves the PDF of a quote version. */
+export function useVersionPdf(quoteId: string, versionId: string) {
+  const m = useMutation(QuoteService.method.downloadQuoteVersion);
+  return {
+    pending: m.isPending,
+    run: async () => {
+      const res = await m.mutateAsync({ quoteId, versionId });
+      savePdf(res.pdf, res.fileName);
+    },
+  };
+}
+
+/** Renders and saves the PDF of an order form. */
+export function useOrderFormPdf(orderFormId: string) {
+  const m = useMutation(OrderFormService.method.downloadOrderForm);
+  return {
+    pending: m.isPending,
+    run: async () => {
+      const res = await m.mutateAsync({ orderFormId });
+      savePdf(res.pdf, res.fileName);
+    },
+  };
 }
