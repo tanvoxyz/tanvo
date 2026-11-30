@@ -507,6 +507,7 @@ export type MessageKey =
   | 'contracts.cycleCountHint'
   | 'contracts.overridePrices'
   | 'contracts.overridePricesHint'
+  | 'contracts.anyPlan'
   | 'contracts.rateOverrides'
   | 'contracts.anyRateOverrides'
   | 'contracts.withRateOverrides'

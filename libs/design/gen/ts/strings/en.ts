@@ -497,6 +497,7 @@ export const messages: Messages = {
   "contracts.cycleCountHint": "Empty only for the last phase.",
   "contracts.overridePrices": "Override prices",
   "contracts.overridePricesHint": "Otherwise the phase bills at the rate card's prices.",
+  "contracts.anyPlan": "Any plan",
   "contracts.rateOverrides": "Rate overrides",
   "contracts.anyRateOverrides": "Any rate overrides",
   "contracts.withRateOverrides": "With rate overrides",

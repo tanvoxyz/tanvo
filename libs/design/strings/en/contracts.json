@@ -100,6 +100,7 @@
   "contracts.cycleCountHint": {"message": "Empty only for the last phase.", "description": "Hint of the number of periods."},
   "contracts.overridePrices": {"message": "Override prices", "description": "Switch overriding a phase's prices."},
   "contracts.overridePricesHint": {"message": "Otherwise the phase bills at the rate card's prices.", "description": "Hint of the price override switch."},
+  "contracts.anyPlan": {"message": "Any plan", "description": "Placeholder of the contracts' plan filter, when no plan is chosen."},
   "contracts.rateOverrides": {"message": "Rate overrides", "description": "Label of the rate overrides filter."},
   "contracts.anyRateOverrides": {"message": "Any rate overrides", "description": "Filter option matching every contract."},
   "contracts.withRateOverrides": {"message": "With rate overrides", "description": "Filter option matching contracts with overridden prices."},

@@ -497,6 +497,7 @@ export const messages: Messages = {
   "contracts.cycleCountHint": "仅最后一个阶段可留空。",
   "contracts.overridePrices": "覆盖价格",
   "contracts.overridePricesHint": "否则该阶段按费率卡价格计费。",
+  "contracts.anyPlan": "任意方案",
   "contracts.rateOverrides": "费率覆盖",
   "contracts.anyRateOverrides": "任意费率覆盖",
   "contracts.withRateOverrides": "有费率覆盖",

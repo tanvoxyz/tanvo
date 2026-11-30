@@ -1060,7 +1060,7 @@ Lago 前端（`front/src/pages/`）的管理控制台与客户门户，在 `apps
 | 贷记单：列表、创建、详情 | `CreditNotesPage.tsx`、`pages/createCreditNote/`、`pages/creditNoteDetails/` | apps/web | 已完成 | |
 | 产品目录：计费指标、套餐（收费项、固定收费、覆盖套餐、费率卡、承诺、阈值）、产品与费率卡、附加项、优惠券、功能 | `BillableMetric*.tsx`、`Plan*.tsx`、`CreatePlan.tsx`、`pages/catalog/`、`AddOn*.tsx`、`Coupon*.tsx`、`pages/features/` | apps/web | 已完成 | 表达式在浏览器中由与服务器相同的 WASM 模块校验（libs/expression）。以计价单位定价的费率卡显示每个费率的换算率，表单对固定产品隐藏已付费用合并选项，服务器也拒绝该设置（v1.57.0，`RateCardRateDetailsOverview.tsx`、`RateCardDrawerContent.tsx`）。缺口：计价单位不能删除；附加项没有活动日志 |
 | 报价、版本、订单表（签署）与订单（执行） | `pages/quotes/` | apps/web | 已完成 | 偏差：版本需显式保存，批准版本后进入其订单表；费率卡在侧边面板中打开。缺口：报价与订单表没有 PDF；`ListQuotes` 不支持搜索；订单表与订单不带报价编号，因此其页面另行获取；编辑器不能编辑收费覆盖与钱包规则 |
-| 合同及其费率卡 | `pages/contracts/` | apps/web | 已完成 | 缺口：合同不能按套餐过滤 |
+| 合同及其费率卡 | `pages/contracts/` | apps/web | 已完成 | 列表通过 `ListContracts` 的 `plan_code` 过滤按套餐筛选 |
 | 分析：收入、MRR、用量（按指标）、预付额度、发票、收入确认 | `AnalyticsV2.tsx`、`pages/analytics/`、`pages/dashboards/` | apps/web | 已完成 | 图表的数据经控制台服务器来自 Data API，服务器以成员的会话换取服务令牌（web §5）；没有分析服务时，页面退回核心 `AnalyticsService` 的报表，过滤条件较少，并予以说明。偏差：每个数字都与上一周期比较；逾期数字是最近一个月的余额；收入确认单独成为一个标签页。缺口：没有按客户的用量，也没有 `grouped_by` 分组 |
 | 实时用量（v1.56.0） | `pages/realtimeUsage/` | apps/web | 已完成 | 实时用量报表（§1.44）之上的分析标签页：时间窗口内摄入的事件及最近一次摄入时间，以及桶所服务的每个指标按周期的用量，按其最大的五个维度和其余部分堆叠；指标页面可选择保留的维度，并按周期列出每个维度。窗口为最近 6、12 或 24 小时，或至多 31 天的自定义范围，可按客户和订阅过滤；页面可见时每 1、5 或 10 秒刷新（默认 1 秒），也可关闭刷新；事件存储不保留桶的服务器会显示报表不可用。偏差：窗口和过滤条件是搜索参数，因此视图可以分享；max 和 latest 指标会说明其总量读取整个窗口。测试：`-realtime.test.ts` |
 | 开发者：API 密钥、Webhook（端点、投递、重试）、事件、API 日志与活动日志 | `pages/developers/` | apps/web | 已完成 | 另有 MCP 令牌，每个只显示一次（[§1.49](#149-平台服务)）。Webhook 端点的签名密钥可以轮换，旧密钥在过渡期内与新密钥一起签名（[领域模型 §18.1](domain.zh-CN.md#181-webhook-端点)） |

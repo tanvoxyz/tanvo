@@ -7,17 +7,19 @@ import { Segmented } from "@tanvo/ui/tabs";
 import { ButtonLink } from "~/components/link.tsx";
 import { SearchField } from "~/components/search.tsx";
 import { useOrg } from "~/lib/org.tsx";
+import { PlanCodePicker } from "../analytics/-filters.tsx";
 import { FilteredEmpty } from "../invoices/-lib.tsx";
 import { FilterSelect } from "../plans/-kit.tsx";
 import { ContractTable, type ContractView, contractView, contractViews } from "./-lib.tsx";
 
-type ContractsSearch = { q?: string; view?: ContractView; overrides?: "yes" | "no" };
+type ContractsSearch = { q?: string; view?: ContractView; overrides?: "yes" | "no"; plan?: string };
 
 export const Route = createFileRoute("/o/$org/contracts/")({
   validateSearch: (s: Record<string, unknown>): ContractsSearch => ({
     q: typeof s.q === "string" && s.q ? s.q : undefined,
     view: contractView(s.view),
     overrides: s.overrides === "yes" || s.overrides === "no" ? s.overrides : undefined,
+    plan: typeof s.plan === "string" && s.plan ? s.plan : undefined,
   }),
   component: Contracts,
 });
@@ -26,8 +28,12 @@ function Contracts() {
   const t = useT();
   const org = useOrg();
   const navigate = useNavigate({ from: Route.fullPath });
-  const { q, view = "active", overrides } = Route.useSearch();
-  const filter = [contractViews[view], overrides && `has_rate_overrides = ${overrides === "yes" ? "true" : "false"}`]
+  const { q, view = "active", overrides, plan } = Route.useSearch();
+  const filter = [
+    contractViews[view],
+    overrides && `has_rate_overrides = ${overrides === "yes" ? "true" : "false"}`,
+    plan && `plan_code = ${JSON.stringify(plan)}`,
+  ]
     .filter(Boolean)
     .join(" AND ");
   const create = org.can("contracts:create") && (
@@ -40,6 +46,14 @@ function Contracts() {
       <PageHeader title={t("contracts.title")} description={t("contracts.description")} actions={create} />
       <Toolbar>
         <SearchField placeholder={t("contracts.searchPlaceholder")} />
+        <div className="w-full sm:w-56">
+          <PlanCodePicker
+            value={plan}
+            onChange={(v) => navigate({ search: (s: ContractsSearch) => ({ ...s, plan: v }), replace: true })}
+            label={t("contracts.plan")}
+            placeholder={t("contracts.anyPlan")}
+          />
+        </div>
         <FilterSelect
           name="overrides"
           label={t("contracts.rateOverrides")}
@@ -72,7 +86,7 @@ function Contracts() {
         filter={filter}
         search={q}
         empty={
-          q || overrides || view !== "active" ? (
+          q || overrides || plan || view !== "active" ? (
             <FilteredEmpty />
           ) : (
             <EmptyState

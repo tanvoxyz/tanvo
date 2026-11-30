@@ -249,7 +249,7 @@ function MoreFilters({ dims, count }: { dims: readonly Dimension[]; count: numbe
         )}
         {has("plan") && (
           <Field label={t("analytics.plan")}>
-            <PlanPicker value={s.plan} onChange={(v) => set({ plan: v })} />
+            <PlanCodePicker value={s.plan} onChange={(v) => set({ plan: v })} />
           </Field>
         )}
         {has("subscription") && (
@@ -335,7 +335,17 @@ function CustomerPicker({ value, onChange }: { value?: string; onChange: (v: str
 }
 
 /** A plan, by code, searched on the server. */
-function PlanPicker({ value, onChange }: { value?: string; onChange: (v: string | undefined) => void }) {
+export function PlanCodePicker({
+  value,
+  onChange,
+  label,
+  placeholder,
+}: {
+  value?: string;
+  onChange: (v: string | undefined) => void;
+  label?: string;
+  placeholder?: string;
+}) {
   const t = useT();
   const [search, setSearch] = useState("");
   const q = useQuery(PlanService.method.listPlans, { pageSize: 20, search: search || undefined });
@@ -349,7 +359,8 @@ function PlanPicker({ value, onChange }: { value?: string; onChange: (v: string 
       onValueChange={(i) => onChange(i?.value)}
       onInputValueChange={setSearch}
       loading={q.isFetching}
-      placeholder={t("analytics.anyPlan")}
+      aria-label={label}
+      placeholder={placeholder ?? t("analytics.anyPlan")}
     />
   );
 }
