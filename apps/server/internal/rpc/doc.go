@@ -4,8 +4,8 @@
 //
 // # Interceptors
 //
-// [Telemetry], [Recover], [Auth], [Validate] and [Idempotency] run in this
-// order on every RPC. [Auth] reads the bearer credential (an API key, or a
+// [Telemetry], [Recover], [Auth], [APILogs], [Validate], [Idempotency] and
+// [ReadOnly] run in this order on every RPC. [Auth] reads the bearer credential (an API key, or a
 // session with the [OrganizationHeader] of the organization it acts in, or
 // a portal token) and enforces the tanvo.common.v1.access option of the
 // procedure; the handlers read the result with [Principal].

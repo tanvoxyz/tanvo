@@ -165,6 +165,17 @@ type Config struct {
 	// DatabaseURL point at a pooler in transaction mode (PgBouncer).
 	// Empty, DatabaseURL serves everything.
 	DatabaseDirectURL string `koanf:"database_direct_url"`
+	// DatabaseReplicaURL, when set, is a read replica of the primary of
+	// DatabaseURL: the read-only RPCs run their transactions there while
+	// its replay lag is within DatabaseReplicaMaxLag. Empty, the primary
+	// serves every read.
+	DatabaseReplicaURL string `koanf:"database_replica_url"`
+	// DatabaseReplicaMaxConns bounds the replica's pool; 0 keeps pgx's
+	// default.
+	DatabaseReplicaMaxConns int32 `koanf:"database_replica_max_conns"`
+	// DatabaseReplicaMaxLag is the replay lag beyond which the primary
+	// serves the reads of the replica.
+	DatabaseReplicaMaxLag time.Duration `koanf:"database_replica_max_lag"`
 	// DatabaseRowLevelSecurity makes transactions set the tenant for the
 	// row-level security policies (a role that does not own the tables).
 	DatabaseRowLevelSecurity bool `koanf:"database_row_level_security"`
@@ -538,6 +549,7 @@ func Defaults() Config {
 		AnrokDraftTaxesCacheTTL:          24 * time.Hour,
 		AnalyticsCacheTTL:                4 * time.Hour,
 		UsageCacheEntries:                100_000,
+		DatabaseReplicaMaxLag:            time.Second,
 		CachePrefix:                      "tanvo:",
 		APIKeyCacheTTL:                   time.Hour,
 		UsageBucketsMaxRowsPerBucket:     10_000,
@@ -741,6 +753,17 @@ func (c Config) Validate() error {
 		if u, err := url.Parse(c.DatabaseDirectURL); err != nil || (u.Scheme != "postgres" && u.Scheme != "postgresql") {
 			bad("database_direct_url", "want a postgres:// URL")
 		}
+	}
+	if c.DatabaseReplicaURL != "" {
+		if u, err := url.Parse(c.DatabaseReplicaURL); err != nil || (u.Scheme != "postgres" && u.Scheme != "postgresql") {
+			bad("database_replica_url", "want a postgres:// URL")
+		}
+	}
+	if c.DatabaseReplicaMaxConns < 0 {
+		bad("database_replica_max_conns", "must not be negative")
+	}
+	if c.DatabaseReplicaMaxLag < 0 {
+		bad("database_replica_max_lag", "must not be negative")
 	}
 	if c.ClickHouseReadMaxExecutionTime < 0 {
 		bad("clickhouse_read_max_execution_time", "must not be negative")

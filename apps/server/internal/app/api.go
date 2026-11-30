@@ -397,7 +397,8 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 		rpc.Auth(authenticators(keys, sessions, authz, portal, serviceTokens, o.Tx)),
 		rpc.APILogs(a.apiLogs, o.Clock, core.UUIDv7Generator{}),
 		rpc.Validate(validator),
-		rpc.Idempotency(o.Tx, o.Clock))
+		rpc.Idempotency(o.Tx, o.Clock),
+		rpc.ReadOnly())
 	if o.Ingest != nil {
 		events := rpc.NewEvents(o.Ingest, ips)
 		if o.EventReader != nil {

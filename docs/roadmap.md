@@ -69,7 +69,7 @@ Decisions of October 2026. An item is done only where measurements or a concrete
 | 7 | **Not needed.** Lago expires whole wallets, and its consumption order is ported |
 | 8 | **Done:** consumer metrics (records by outcome, lag, retry age), isolation of rejected events and dead letter replay. **Already the case:** declared topics, partition key equal to the deduplication key. **Not adopted:** a dead-letter topic per consumer group (the dead letter records its source topic). **Deferred:** lanes for backfills and noisy tenants, per-topic configurations |
 | 9 | **Done:** an event deletion API that refuses events an invoice other than a draft bills, is audited and advances the ingestion watermark, and an event trace with the reason an event is not billable, both in the console's event panel ([Parity §5](parity.md#5-tanvo-additions)) |
-| 10 | **Deferred** until a deployment needs read replicas |
+| 10 | **Done:** with `TANVO_DATABASE_REPLICA_URL`, the RPCs without side effects read on the replica while its lag is within a bound; one that writes runs again on the primary. Jobs and messages stay on the primary, which is where their reads after a write go ([Architecture §13.2](architecture.md#132-self-hosted)) |
 | 11 | **Done:** migration lint (Atlas analyzers and PostgreSQL lock checks) and the migration and query code checks in CI, a lock timeout for migrations, files without a transaction for concurrent indexes ([Development §4.1](development.md)). **Already the case:** test databases cloned from a template. **Deferred:** disabling failing webhook endpoints, which lago never does |
 | 12 | **Not adopted.** Customer tax exemption is already at parity; tax-inclusive prices and windowed aggregations would add API and amounts lago does not have |
 

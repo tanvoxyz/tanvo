@@ -164,7 +164,10 @@ type Option func(*app.APIOptions)
 func New(t testing.TB, opts ...Option) *Server {
 	t.Helper()
 	db := pgtest.New(t, template)
-	st, err := store.Open(t.Context(), db.AppDSN, store.WithRowLevelSecurity())
+	// The read-only RPCs read on a second pool, standing in for a read
+	// replica, so that they run as read-only transactions.
+	st, err := store.Open(t.Context(), db.AppDSN, store.WithRowLevelSecurity(),
+		store.WithReplica(replicaPool(t, db.AppDSN), time.Minute))
 	if err != nil {
 		t.Fatalf("rpctest: open store: %v", err)
 	}
@@ -314,4 +317,22 @@ func (c credentialTransport) RoundTrip(r *http.Request) (*http.Response, error) 
 		r.Header.Set(rpc.OrganizationHeader, c.c.Organization)
 	}
 	return c.next.RoundTrip(r)
+}
+
+// replicaPool opens the pool standing in for a read replica, on dsn,
+// closed when t ends.
+func replicaPool(t testing.TB, dsn string) *pgxpool.Pool {
+	t.Helper()
+	cfg, err := pgxpool.ParseConfig(dsn)
+	if err != nil {
+		t.Fatalf("rpctest: parse dsn: %v", err)
+	}
+	cfg.ConnConfig.RuntimeParams["application_name"] = "replica"
+	store.ConfigurePool(cfg)
+	pool, err := pgxpool.NewWithConfig(t.Context(), cfg)
+	if err != nil {
+		t.Fatalf("rpctest: open replica pool: %v", err)
+	}
+	t.Cleanup(pool.Close)
+	return pool
 }

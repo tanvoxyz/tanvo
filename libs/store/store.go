@@ -27,6 +27,9 @@ type Store struct {
 	onCatalog func(context.Context, []CatalogChange)
 	// logs, when set, is the archive the audit logs are moved to.
 	logs auditlog.Archive
+	// replica, when set, serves the transactions of read-only contexts
+	// ([WithReplica]).
+	replica *replica
 }
 
 var _ port.Transactor = (*Store)(nil)
@@ -121,12 +124,29 @@ type txKey struct{}
 
 // InTx implements [port.Transactor]: fn runs in a READ COMMITTED
 // transaction committed when it returns nil and rolled back otherwise or on
-// panic. A nested call joins the transaction carried by ctx.
-func (s *Store) InTx(ctx context.Context, fn func(ctx context.Context, r port.Repos) error) (err error) {
+// panic. A nested call joins the transaction carried by ctx. In a context
+// marked [port.ReadOnly], the transaction runs read-only on the replica of
+// [WithReplica] when it is usable, and a write there fails with
+// [port.ErrReadOnly].
+func (s *Store) InTx(ctx context.Context, fn func(ctx context.Context, r port.Repos) error) error {
 	if t, ok := ctx.Value(txKey{}).(*txState); ok && t.store == s {
 		return fn(ctx, t.repos)
 	}
-	pgxTx, err := s.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.ReadCommitted})
+	pool, onReplica := s.readPool(ctx)
+	opts := pgx.TxOptions{IsoLevel: pgx.ReadCommitted}
+	if onReplica {
+		opts.AccessMode = pgx.ReadOnly
+	}
+	err := s.inTx(ctx, pool, opts, fn)
+	if onReplica && readOnlyViolation(err) {
+		port.NoteReadOnlyWrite(ctx)
+		return fmt.Errorf("%w: %w", port.ErrReadOnly, err)
+	}
+	return err
+}
+
+func (s *Store) inTx(ctx context.Context, pool *pgxpool.Pool, opts pgx.TxOptions, fn func(ctx context.Context, r port.Repos) error) error {
+	pgxTx, err := pool.BeginTx(ctx, opts)
 	if err != nil {
 		return fmt.Errorf("store: begin: %w", err)
 	}

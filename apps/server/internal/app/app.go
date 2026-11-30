@@ -63,7 +63,10 @@ type App struct {
 	pool *pgxpool.Pool
 	// direct is the pool of TANVO_DATABASE_DIRECT_URL, nil when unset:
 	// the connections that keep session state ([App.sessionPool]).
-	direct    *pgxpool.Pool
+	direct *pgxpool.Pool
+	// replica is the pool of TANVO_DATABASE_REPLICA_URL, nil when unset:
+	// the read replica of the read-only RPCs.
+	replica   *pgxpool.Pool
 	ch        driver.Conn
 	store     *store.Store
 	jobs      *jobs.Client
@@ -105,6 +108,11 @@ func New(ctx context.Context, o Options) (_ *App, err error) {
 	if a.direct, err = openDirectPool(ctx, cfg, directMaxConns, tp, mp); err != nil {
 		return nil, err
 	}
+	if cfg.DatabaseReplicaURL != "" {
+		if a.replica, err = openPool(ctx, cfg.DatabaseReplicaURL, poolOptions{MaxConns: cfg.DatabaseReplicaMaxConns, Name: "replica", Setting: "TANVO_DATABASE_REPLICA_URL"}, tp, mp); err != nil {
+			return nil, err
+		}
+	}
 	if cfg.ClickHouseURL != "" {
 		if a.ch, err = openClickHouse(ctx, cfg.ClickHouseURL); err != nil {
 			return nil, err
@@ -136,6 +144,9 @@ func New(ctx context.Context, o Options) (_ *App, err error) {
 	}
 	if cfg.DatabaseRowLevelSecurity {
 		sopts = append(sopts, store.WithRowLevelSecurity())
+	}
+	if a.replica != nil {
+		sopts = append(sopts, store.WithReplica(a.replica, cfg.DatabaseReplicaMaxLag))
 	}
 	a.logs = logArchive(a.ch)
 	sopts = append(sopts, logArchiveOptions(a.logs)...)
@@ -416,6 +427,9 @@ func (a *App) close() {
 	a.caches.close()
 	if a.pool != nil {
 		a.pool.Close()
+	}
+	if a.replica != nil {
+		a.replica.Close()
 	}
 	if a.direct != nil {
 		a.direct.Close()

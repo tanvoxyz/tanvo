@@ -43,6 +43,9 @@ func TestLoadTypes(t *testing.T) {
 		"TANVO_MIGRATE_ON_START=false",
 		"TANVO_DATABASE_MAX_CONNS=12",
 		"TANVO_DATABASE_DIRECT_URL=postgresql://tanvo@db-primary:5432/tanvo",
+		"TANVO_DATABASE_REPLICA_URL=postgresql://tanvo@db-replica:5432/tanvo",
+		"TANVO_DATABASE_REPLICA_MAX_CONNS=20",
+		"TANVO_DATABASE_REPLICA_MAX_LAG=500ms",
 		"TANVO_WORKER_QUEUES=billing, webhooks",
 		"TANVO_KAFKA_BROKERS=a:9092,b:9092",
 		"TANVO_LOG_LEVEL=DEBUG",
@@ -83,6 +86,9 @@ func TestLoadTypes(t *testing.T) {
 	}
 	if cfg.DatabaseDirectURL != "postgresql://tanvo@db-primary:5432/tanvo" {
 		t.Errorf("DatabaseDirectURL got = %q, want = postgresql://tanvo@db-primary:5432/tanvo", cfg.DatabaseDirectURL)
+	}
+	if cfg.DatabaseReplicaURL != "postgresql://tanvo@db-replica:5432/tanvo" || cfg.DatabaseReplicaMaxConns != 20 || cfg.DatabaseReplicaMaxLag != 500*time.Millisecond {
+		t.Errorf("replica got = %q, %d, %v, want = postgresql://tanvo@db-replica:5432/tanvo, 20, 500ms", cfg.DatabaseReplicaURL, cfg.DatabaseReplicaMaxConns, cfg.DatabaseReplicaMaxLag)
 	}
 	if !slices.Equal(cfg.SubscriptionTerminationAlertDays, []int{1}) {
 		t.Errorf("SubscriptionTerminationAlertDays got = %v, want = [1]", cfg.SubscriptionTerminationAlertDays)
