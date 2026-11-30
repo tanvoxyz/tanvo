@@ -233,6 +233,33 @@ func (a *Alert) ResetForPeriod(now time.Time) {
 	}
 }
 
+// RolledOver reports whether the current-usage alert a was last evaluated
+// before the usage period starting at from, so the usage it compares
+// against belongs to an earlier period; false for other alerts, a zero
+// from or an alert never evaluated.
+//
+// source: app/services/usage_monitoring/process_alert_service.rb:62-68
+func (a *Alert) RolledOver(from time.Time) bool {
+	return a.Type.IsCurrentUsage() && !from.IsZero() && a.LastProcessedAt != nil && a.LastProcessedAt.Before(from)
+}
+
+// ProcessedAt returns the time an evaluation at now of a's usage measured
+// over a period ending (exclusive) at to is dated: for a current-usage
+// alert, the last instant of that period at the latest, so usage measured
+// before a renewal and processed after it still belongs to the old period;
+// now otherwise, or when to is zero.
+//
+// source: app/services/usage_monitoring/process_alert_service.rb:70-77
+func (a *Alert) ProcessedAt(now, to time.Time) time.Time {
+	if !a.Type.IsCurrentUsage() || to.IsZero() {
+		return now
+	}
+	if last := to.Add(-time.Nanosecond); last.Before(now) {
+		return last
+	}
+	return now
+}
+
 // CrossedThreshold is one threshold reported by a triggered alert.
 type CrossedThreshold struct {
 	// Code is the threshold's code.

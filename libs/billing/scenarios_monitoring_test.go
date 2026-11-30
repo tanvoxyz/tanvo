@@ -6,6 +6,7 @@ package billing_test
 
 import (
 	"context"
+	"fmt"
 	"slices"
 	"testing"
 	"time"
@@ -31,13 +32,18 @@ type monScenario struct {
 	ops, api *catalog.BillableMetric
 }
 
-func newMonScenario(t *testing.T, at time.Time) *monScenario {
+// newMonScenario builds the setup at at; the metrics whose codes are in
+// recurring are recurring.
+func newMonScenario(t *testing.T, at time.Time, recurring ...string) *monScenario {
 	t.Helper()
 	s := newScenario(t, at)
 	c := s.Customer()
 	p := s.Plan(period.Monthly, 4900)
-	ops := s.Metric("ops", catalog.AggregationTypeSum, "ops_count")
-	api := s.Metric("api", catalog.AggregationTypeSum, "api_count")
+	metric := func(code, field string) *catalog.BillableMetric {
+		return s.Metric(code, catalog.AggregationTypeSum, field, func(m *catalog.BillableMetric) { m.Recurring = slices.Contains(recurring, code) })
+	}
+	ops := metric("ops", "ops_count")
+	api := metric("api", "api_count")
 	s.Charge(p, ops, catalog.ChargeModelStandard, `{"amount":"5"}`)
 	s.Charge(p, api, catalog.ChargeModelStandard, `{"amount":"100"}`)
 	return &monScenario{scenario: s, sub: s.Subscription(c, p), ops: ops, api: api}
@@ -324,6 +330,59 @@ func TestMonitoringScenarioSubscriptionAlerts(t *testing.T) {
 			t.Errorf("alert.triggered webhooks: got = %d, want = 0", got)
 		}
 	})
+}
+
+// A current-usage alert last evaluated in an earlier period starts again
+// from zero when its usage restarts each period, so it fires again for
+// what the new period crossed; a usage that carries over (a recurring
+// metric, or a plan whose charges are all recurring) keeps its baseline.
+//
+// source: spec/services/usage_monitoring/process_alert_service_spec.rb:253-436
+func TestMonitoringAlertsRearmAtRenewal(t *testing.T) {
+	t.Parallel()
+	amount := []alert.Threshold{th(1500, "warn"), th(3000, "alert")}
+	units := []alert.Threshold{th(3, "warn"), th(6, "alert")}
+	tests := []struct {
+		name      string
+		recurring []string
+		typ       alert.Type
+		metric    func(*monScenario) *catalog.BillableMetric
+		ths       []alert.Threshold
+		want      [][]string
+		previous  int64
+	}{
+		{"plan amount restarts", nil, alert.TypeCurrentUsageAmount, nil, amount, [][]string{{"warn:1500:once", "alert:3000:once"}, {"warn:1500:once"}}, 0},
+		{"plan mixing recurring and other charges restarts", []string{"ops"}, alert.TypeCurrentUsageAmount, nil, amount, [][]string{{"warn:1500:once", "alert:3000:once"}, {"warn:1500:once", "alert:3000:once"}}, 0},
+		{"plan of recurring charges keeps its baseline", []string{"ops", "api"}, alert.TypeCurrentUsageAmount, nil, amount, [][]string{{"warn:1500:once", "alert:3000:once"}}, 0},
+		{"metric units restart", nil, alert.TypeBillableMetricCurrentUsageUnits, func(s *monScenario) *catalog.BillableMetric { return s.ops }, units, [][]string{{"warn:3:once", "alert:6:once"}, {"warn:3:once"}}, 0},
+		{"recurring metric units keep their baseline", []string{"ops"}, alert.TypeBillableMetricCurrentUsageUnits, func(s *monScenario) *catalog.BillableMetric { return s.ops }, units, [][]string{{"warn:3:once", "alert:6:once"}}, 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			s := newMonScenario(t, time.Date(2024, 3, 5, 10, 0, 0, 0, time.UTC), tt.recurring...)
+			var m *catalog.BillableMetric
+			if tt.metric != nil {
+				m = tt.metric(s)
+			}
+			a := s.alert(tt.typ, "roll", m, tt.ths...)
+			s.event(s.ops.Code, "ops_count", "7")
+			s.usageUpdate()
+			s.travelTo(time.Date(2024, 4, 10, 10, 0, 0, 0, time.UTC))
+			s.event(s.ops.Code, "ops_count", "4")
+			s.usageUpdate()
+			ts := s.triggered(a)
+			if len(ts) != len(tt.want) {
+				t.Fatalf("triggered alerts: got = %d, want = %d", len(ts), len(tt.want))
+			}
+			for i, w := range tt.want {
+				monStrings(t, fmt.Sprintf("crossed_thresholds %d", i), crossed(ts[i]), w)
+			}
+			if len(ts) == 2 {
+				monDecimal(t, "previous_value after the renewal", ts[1].PreviousValue, tt.previous)
+			}
+		})
+	}
 }
 
 func TestMonitoringActivityOfInactiveSubscription(t *testing.T) {

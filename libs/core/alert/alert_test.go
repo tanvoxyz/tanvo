@@ -217,3 +217,43 @@ func TestTypePredicates(t *testing.T) {
 		}
 	}
 }
+
+// A current-usage alert last evaluated before the period start rolled
+// over; an evaluation is dated at the end of the period it measured at
+// the latest.
+//
+// source: spec/services/usage_monitoring/process_alert_service_spec.rb:253-476
+func TestRolledOverAndProcessedAt(t *testing.T) {
+	start := time.Date(2025, 3, 1, 0, 0, 0, 0, time.UTC)
+	end := start.AddDate(0, 1, 0)
+	before, inside := start.Add(-24*time.Hour), start.Add(time.Hour)
+	tests := []struct {
+		name      string
+		typ       Type
+		last      *time.Time
+		from      time.Time
+		rolled    bool
+		now, to   time.Time
+		processed time.Time
+	}{
+		{"current usage from a previous period", TypeCurrentUsageAmount, &before, start, true, inside, end, inside},
+		{"billable metric amount from a previous period", TypeBillableMetricCurrentUsageAmount, &before, start, true, inside, end, inside},
+		{"billable metric units from a previous period", TypeBillableMetricCurrentUsageUnits, &before, start, true, inside, end, inside},
+		{"same period", TypeCurrentUsageAmount, &inside, start, false, inside, end, inside},
+		{"never evaluated", TypeCurrentUsageAmount, nil, start, false, inside, end, inside},
+		{"lifetime usage", TypeLifetimeUsageAmount, &before, start, false, end.Add(time.Hour), end, end.Add(time.Hour)},
+		{"processed after the renewal", TypeCurrentUsageAmount, &inside, start, false, end.Add(time.Minute), end, end.Add(-time.Nanosecond)},
+		{"no window", TypeCurrentUsageAmount, &before, time.Time{}, false, end.Add(time.Minute), time.Time{}, end.Add(time.Minute)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			a := &Alert{Type: tt.typ, LastProcessedAt: tt.last}
+			if got := a.RolledOver(tt.from); got != tt.rolled {
+				t.Errorf("RolledOver(): got = %v, want = %v", got, tt.rolled)
+			}
+			if got := a.ProcessedAt(tt.now, tt.to); !got.Equal(tt.processed) {
+				t.Errorf("ProcessedAt(): got = %s, want = %s", got, tt.processed)
+			}
+		})
+	}
+}

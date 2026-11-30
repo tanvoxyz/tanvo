@@ -205,7 +205,10 @@ func (e *Engine) ProcessSubscriptionActivity(ctx context.Context, org core.Organ
 		errs = append(errs, err)
 	}
 	for _, a := range alerts {
-		var value func(ctx context.Context, r port.Repos, a *alert.Alert) (money.Decimal, bool, error)
+		var (
+			value func(ctx context.Context, r port.Repos, a *alert.Alert) (money.Decimal, bool, error)
+			win   usageWindow
+		)
 		switch {
 		case a.Type == alert.TypeBillableMetricLifetimeUsageUnits:
 			err := e.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
@@ -231,13 +234,14 @@ func (e *Engine) ProcessSubscriptionActivity(ctx context.Context, org core.Organ
 				continue
 			}
 			u := current
+			win = usageWindow{From: u.From, To: u.To, Plan: sub.PlanID}
 			value = func(ctx context.Context, r port.Repos, a *alert.Alert) (money.Decimal, bool, error) {
 				return currentUsageValue(ctx, r, a, u)
 			}
 		default:
 			continue
 		}
-		if err := e.evaluateAlert(ctx, org, a.ID, sub.ID, core.BillableMetricID{}, value); err != nil {
+		if err := e.evaluateAlert(ctx, org, a.ID, sub.ID, core.BillableMetricID{}, win, value); err != nil {
 			errs = append(errs, err)
 		}
 	}
@@ -304,7 +308,7 @@ func (e *Engine) ProcessLifetimeUsageAlert(ctx context.Context, org core.Organiz
 	if err != nil {
 		return fmt.Errorf("full usage of subscription %s: %w", sub, err)
 	}
-	return e.evaluateAlert(ctx, org, id, sub, metric, func(ctx context.Context, r port.Repos, a *alert.Alert) (money.Decimal, bool, error) {
+	return e.evaluateAlert(ctx, org, id, sub, metric, usageWindow{}, func(ctx context.Context, r port.Repos, a *alert.Alert) (money.Decimal, bool, error) {
 		return currentUsageValue(ctx, r, a, u)
 	})
 }
@@ -337,7 +341,7 @@ func (e *Engine) ProcessWalletAlerts(ctx context.Context, org core.OrganizationI
 		if !a.Type.IsWalletType() {
 			continue
 		}
-		err := e.evaluateAlert(ctx, org, a.ID, core.SubscriptionID{}, core.BillableMetricID{}, func(_ context.Context, _ port.Repos, a *alert.Alert) (money.Decimal, bool, error) {
+		err := e.evaluateAlert(ctx, org, a.ID, core.SubscriptionID{}, core.BillableMetricID{}, usageWindow{}, func(_ context.Context, _ port.Repos, a *alert.Alert) (money.Decimal, bool, error) {
 			v, ok := walletValue(a, w)
 			return v, ok, nil
 		})
@@ -406,10 +410,13 @@ func currentUsageValue(ctx context.Context, r port.Repos, a *alert.Alert, u *usa
 // from the alert as stored under the lock. Crossed thresholds are recorded
 // as a triggered alert of subscription sub (zero for a wallet alert) and
 // alert.triggered is emitted; the value becomes the alert's previous value.
+// win is the usage period a current-usage value measured (zero for the
+// others): an alert last evaluated before it re-arms when its usage
+// restarts each period, and the evaluation is dated within it.
 // A deleted alert is skipped, and so is one whose metric is no longer
 // metric when metric is set (lago stale_metric?,
 // app/services/usage_monitoring/process_alert_service.rb:21,41-43).
-func (e *Engine) evaluateAlert(ctx context.Context, org core.OrganizationID, id core.AlertID, sub core.SubscriptionID, metric core.BillableMetricID,
+func (e *Engine) evaluateAlert(ctx context.Context, org core.OrganizationID, id core.AlertID, sub core.SubscriptionID, metric core.BillableMetricID, win usageWindow,
 	value func(ctx context.Context, r port.Repos, a *alert.Alert) (money.Decimal, bool, error),
 ) error {
 	return e.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
@@ -432,6 +439,19 @@ func (e *Engine) evaluateAlert(ctx context.Context, org core.OrganizationID, id 
 			return err
 		}
 		if ok {
+			// A current-usage alert last evaluated in an earlier period
+			// starts again from zero when its usage restarts each period,
+			// so the boundary reads as usage climbing from nothing
+			// (process_alert_service.rb:46-48).
+			if a.RolledOver(win.From) {
+				resets, err := windowResetsEachPeriod(ctx, r, a, win.Plan)
+				if err != nil {
+					return err
+				}
+				if resets {
+					a.ResetForPeriod(now)
+				}
+			}
 			if t := a.Evaluate(core.NewID[core.TriggeredAlertID](e.d.IDs), sub, current, now); t != nil {
 				if err := r.TriggeredAlerts.Create(ctx, t); err != nil {
 					return fmt.Errorf("record triggered alert of %s: %w", id, err)
@@ -440,15 +460,61 @@ func (e *Engine) evaluateAlert(ctx context.Context, org core.OrganizationID, id 
 					return err
 				}
 			}
-		} else {
-			a.LastProcessedAt = &now
-			a.UpdatedAt = now
 		}
+		processed := a.ProcessedAt(now, win.To)
+		a.LastProcessedAt = &processed
+		a.UpdatedAt = now
 		if err := r.Alerts.Update(ctx, a); err != nil {
 			return fmt.Errorf("update alert %s: %w", id, err)
 		}
 		return nil
 	})
+}
+
+// usageWindow is the usage period a current-usage alert value measured:
+// From and an exclusive To, with the plan it was measured on.
+type usageWindow struct {
+	From, To time.Time
+	Plan     core.PlanID
+}
+
+// windowResetsEachPeriod reports whether the usage alert a watches on the
+// plan restarts each billing period: for a billable metric alert, unless
+// the metric is recurring; for the plan's current usage amount, unless
+// every charge meters a recurring metric, since one non-recurring charge
+// restarts the amount.
+//
+// source: app/models/usage_monitoring/current_usage_amount_alert.rb:9-14,
+// billable_metric_current_usage_amount_alert.rb:11-13,
+// billable_metric_current_usage_units_alert.rb:11-13
+func windowResetsEachPeriod(ctx context.Context, r port.Repos, a *alert.Alert, plan core.PlanID) (bool, error) {
+	if a.Type.UsesBillableMetric() {
+		m, err := r.Metrics.Get(ctx, a.OrganizationID, a.BillableMetricID)
+		if err != nil {
+			return false, fmt.Errorf("load billable metric %s: %w", a.BillableMetricID, err)
+		}
+		return !m.Recurring, nil
+	}
+	charges, err := r.Charges.ListByPlan(ctx, a.OrganizationID, plan)
+	if err != nil {
+		return false, fmt.Errorf("list charges of plan %s: %w", plan, err)
+	}
+	recurring, other := false, false
+	for _, c := range charges {
+		m, err := r.Metrics.Get(ctx, a.OrganizationID, c.BillableMetricID)
+		if errors.Is(err, core.ErrNotFound) {
+			continue
+		}
+		if err != nil {
+			return false, fmt.Errorf("load billable metric %s: %w", c.BillableMetricID, err)
+		}
+		if m.Recurring {
+			recurring = true
+		} else {
+			other = true
+		}
+	}
+	return !recurring || other, nil
 }
 
 // RefreshLifetimeUsages enqueues the refresh of every lifetime usage of
