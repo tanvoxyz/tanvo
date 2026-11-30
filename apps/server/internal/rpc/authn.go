@@ -250,8 +250,15 @@ func (a Authenticators) authorize(p auth.Principal, rule *commonv1.Access, md pr
 		if p.ServiceToken && (rule.GetAuthenticated() || rule.GetPermission() == "") {
 			return newError(connect.CodePermissionDenied, ReasonForbidden, "MCP tokens cannot call this procedure")
 		}
-		if p.ReadOnly && idempotencyLevel(md) != descriptorpb.MethodOptions_NO_SIDE_EFFECTS {
+		write := idempotencyLevel(md) != descriptorpb.MethodOptions_NO_SIDE_EFFECTS
+		if p.ReadOnly && write {
 			return newError(connect.CodePermissionDenied, ReasonReadOnlyToken, "the MCP token is read-only")
+		}
+		// An agent never manages access (API keys, roles, members, invites,
+		// SSO), whatever its token allows: a prompt injection must not be
+		// able to grant itself a lasting foothold.
+		if p.ServiceToken && write && md.ParentFile().Package() == "tanvo.access.v1" {
+			return newError(connect.CodePermissionDenied, ReasonForbidden, "MCP tokens cannot manage access")
 		}
 		if rule.GetAuthenticated() {
 			return nil

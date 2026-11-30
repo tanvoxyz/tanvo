@@ -113,6 +113,7 @@ func TestMcpTokenAuthentication(t *testing.T) {
 		{name: "read-only token writes", cred: read, method: http.MethodPost, path: "/v1/customers", body: `{"external_id":"cus_1"}`, status: http.StatusForbidden},
 		{name: "token allowed to write", cred: write, method: http.MethodPost, path: "/v1/customers", body: `{"external_id":"cus_2"}`, status: http.StatusOK},
 		{name: "token ignores the organization header", cred: rpctest.Credential{Token: read.Token, Organization: "not-an-id"}, method: http.MethodGet, path: "/v1/plans", status: http.StatusOK},
+		{name: "token managing access", cred: write, method: http.MethodPost, path: "/v1/api_keys", body: `{"name":"agent"}`, status: http.StatusForbidden},
 		{name: "token issuing a token", cred: write, method: http.MethodPost, path: "/v1/mcp_tokens", body: `{}`, status: http.StatusForbidden},
 		{name: "tampered token", cred: rpctest.Credential{Token: read.Token + "x"}, method: http.MethodGet, path: "/v1/plans", status: http.StatusUnauthorized},
 	} {
