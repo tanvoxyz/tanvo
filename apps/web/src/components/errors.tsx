@@ -28,7 +28,18 @@ export function ErrorPage({ error, reset }: { error: unknown; reset?: () => void
   const t = useT();
   if (isCode(error, Code.NotFound)) return <NotFound />;
   if (isCode(error, Code.PermissionDenied)) {
-    return <EmptyState icon="lock" title={t("common.forbidden")} description={t("common.forbiddenHint")} />;
+    return (
+      <EmptyState
+        icon="lock"
+        title={t("common.forbidden")}
+        description={t("common.forbiddenHint")}
+        actions={
+          <Link to="/" className={buttonClass("secondary")}>
+            {t("common.goHome")}
+          </Link>
+        }
+      />
+    );
   }
   return (
     <EmptyState
