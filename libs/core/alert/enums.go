@@ -129,3 +129,175 @@ func (v *Direction) UnmarshalText(b []byte) error {
 	*v = p
 	return nil
 }
+
+// NotifyOn is a notification of an alert threshold (domain §19.3).
+type NotifyOn string
+
+// NotifyOn values.
+const (
+	// NotifyOnTriggered is "triggered": alert.triggered when the threshold is crossed.
+	NotifyOnTriggered NotifyOn = "triggered"
+	// NotifyOnResolved is "resolved": alert.resolved when the value comes back to the safe side of the threshold.
+	NotifyOnResolved NotifyOn = "resolved"
+)
+
+// NotifyOnValues returns every NotifyOn, in declaration order.
+func NotifyOnValues() []NotifyOn {
+	return []NotifyOn{NotifyOnTriggered, NotifyOnResolved}
+}
+
+// Valid reports whether v is one of the declared NotifyOn values.
+func (v NotifyOn) Valid() bool {
+	switch v {
+	case NotifyOnTriggered, NotifyOnResolved:
+		return true
+	default:
+		return false
+	}
+}
+
+// String returns the stored form of v.
+func (v NotifyOn) String() string { return string(v) }
+
+// ParseNotifyOn parses the stored form s, failing with [core.ErrInvalidValue]
+// for anything but a declared value.
+func ParseNotifyOn(s string) (NotifyOn, error) {
+	if v := NotifyOn(s); v.Valid() {
+		return v, nil
+	}
+	return "", core.InvalidEnum("alert.NotifyOn", s)
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (v NotifyOn) MarshalText() ([]byte, error) { return []byte(v), nil }
+
+// UnmarshalText implements encoding.TextUnmarshaler. An empty text decodes
+// to the zero value (an unset optional enumeration).
+func (v *NotifyOn) UnmarshalText(b []byte) error {
+	if len(b) == 0 {
+		*v = ""
+		return nil
+	}
+	p, err := ParseNotifyOn(string(b))
+	if err != nil {
+		return err
+	}
+	*v = p
+	return nil
+}
+
+// Kind is the kind of a triggered alert record (domain §19.3).
+type Kind string
+
+// Kind values.
+const (
+	// KindTriggered is "triggered": thresholds were crossed and alert.triggered was sent.
+	KindTriggered Kind = "triggered"
+	// KindResolved is "resolved": opted-in thresholds left alarm and alert.resolved was sent.
+	KindResolved Kind = "resolved"
+	// KindSeeded is "seeded": opted-in thresholds were already in alarm when they were set, recorded without a webhook.
+	KindSeeded Kind = "seeded"
+)
+
+// KindValues returns every Kind, in declaration order.
+func KindValues() []Kind {
+	return []Kind{KindTriggered, KindResolved, KindSeeded}
+}
+
+// Valid reports whether v is one of the declared Kind values.
+func (v Kind) Valid() bool {
+	switch v {
+	case KindTriggered, KindResolved, KindSeeded:
+		return true
+	default:
+		return false
+	}
+}
+
+// String returns the stored form of v.
+func (v Kind) String() string { return string(v) }
+
+// ParseKind parses the stored form s, failing with [core.ErrInvalidValue]
+// for anything but a declared value.
+func ParseKind(s string) (Kind, error) {
+	if v := Kind(s); v.Valid() {
+		return v, nil
+	}
+	return "", core.InvalidEnum("alert.Kind", s)
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (v Kind) MarshalText() ([]byte, error) { return []byte(v), nil }
+
+// UnmarshalText implements encoding.TextUnmarshaler. An empty text decodes
+// to the zero value (an unset optional enumeration).
+func (v *Kind) UnmarshalText(b []byte) error {
+	if len(b) == 0 {
+		*v = ""
+		return nil
+	}
+	p, err := ParseKind(string(b))
+	if err != nil {
+		return err
+	}
+	*v = p
+	return nil
+}
+
+// ResolutionReason is why a resolved record closed its alarm (domain §19.3).
+type ResolutionReason string
+
+// ResolutionReason values.
+const (
+	// ResolutionReasonRecovered is "recovered": the value came back to the safe side.
+	ResolutionReasonRecovered ResolutionReason = "recovered"
+	// ResolutionReasonThresholdUpdated is "threshold_updated": an edit moved the threshold out of alarm.
+	ResolutionReasonThresholdUpdated ResolutionReason = "threshold_updated"
+	// ResolutionReasonThresholdRemoved is "threshold_removed": an edit removed the threshold.
+	ResolutionReasonThresholdRemoved ResolutionReason = "threshold_removed"
+)
+
+// ResolutionReasonValues returns every ResolutionReason, in declaration order.
+func ResolutionReasonValues() []ResolutionReason {
+	return []ResolutionReason{ResolutionReasonRecovered, ResolutionReasonThresholdUpdated, ResolutionReasonThresholdRemoved}
+}
+
+// Valid reports whether v is one of the declared ResolutionReason values.
+func (v ResolutionReason) Valid() bool {
+	switch v {
+	case ResolutionReasonRecovered, ResolutionReasonThresholdUpdated, ResolutionReasonThresholdRemoved:
+		return true
+	default:
+		return false
+	}
+}
+
+// String returns the stored form of v.
+func (v ResolutionReason) String() string { return string(v) }
+
+// ParseResolutionReason parses the stored form s, failing with
+// [core.ErrInvalidValue] for anything but a declared value.
+func ParseResolutionReason(s string) (ResolutionReason, error) {
+	if v := ResolutionReason(s); v.Valid() {
+		return v, nil
+	}
+	return "", core.InvalidEnum("alert.ResolutionReason", s)
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (v ResolutionReason) MarshalText() ([]byte, error) { return []byte(v), nil }
+
+// UnmarshalText implements encoding.TextUnmarshaler. An empty text decodes
+// to the zero value (an unset optional enumeration).
+func (v *ResolutionReason) UnmarshalText(b []byte) error {
+	if len(b) == 0 {
+		*v = ""
+		return nil
+	}
+	p, err := ParseResolutionReason(string(b))
+	if err != nil {
+		return err
+	}
+	*v = p
+	return nil
+}

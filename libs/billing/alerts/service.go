@@ -136,7 +136,9 @@ func (t target) view(a *alert.Alert) *View {
 // billable metric (core.NotFound("billable_metric")), an alert of the same
 // type (base alert_already_exists) and the code (value_already_exist). A
 // wallet alert, which is decreasing, starts from the wallet's current
-// value, read under the customer's prepaid_credits lock.
+// value, read under the customer's prepaid_credits lock. Opted-in
+// thresholds already in alarm there are recorded as seeded (domain
+// §19.3).
 //
 // source: app/services/usage_monitoring/create_alert_service.rb:16-118
 func (s *Service) Create(ctx context.Context, org core.OrganizationID, owner Owner, in CreateInput) (*View, error) {
@@ -268,7 +270,104 @@ func (s *Service) create(ctx context.Context, r port.Repos, org core.Organizatio
 	if err := r.Alerts.Create(ctx, a); err != nil {
 		return nil, codeConflict(err)
 	}
+	var sub core.SubscriptionID
+	if t.sub != nil {
+		sub = t.sub.ID
+	}
+	if err := s.seed(ctx, r, a, sub); err != nil {
+		return nil, err
+	}
 	return a, nil
+}
+
+// seed records the opted-in thresholds of a already in alarm at its
+// previous value that no record announced, so that their recovery is
+// announced (domain §19.3). sub is the watched subscription, zero for a
+// wallet alert.
+//
+// source: app/services/usage_monitoring/concerns/create_or_update_concern.rb:44-63
+func (s *Service) seed(ctx context.Context, r port.Repos, a *alert.Alert, sub core.SubscriptionID) error {
+	if len(a.ThresholdsInAlarm(a.PreviousValue)) == 0 {
+		return nil
+	}
+	recorded, err := r.TriggeredAlerts.AlarmCodes(ctx, a.OrganizationID, a.ID)
+	if err != nil {
+		return err
+	}
+	if t := a.Seed(core.NewID[core.TriggeredAlertID](s.d.IDs), sub, recorded, s.d.Now()); t != nil {
+		return kernel.RecordAlert(ctx, s.d, r, t)
+	}
+	return nil
+}
+
+// closeEdited records and announces the alarms an edit of the thresholds
+// of a closed; before are the opted-in thresholds in alarm before it.
+//
+// source: app/services/usage_monitoring/concerns/create_or_update_concern.rb:65-104
+func (s *Service) closeEdited(ctx context.Context, r port.Repos, a *alert.Alert, sub core.SubscriptionID, before []alert.Threshold) error {
+	if len(before) == 0 {
+		return nil
+	}
+	recorded, err := r.TriggeredAlerts.AlarmCodes(ctx, a.OrganizationID, a.ID)
+	if err != nil {
+		return err
+	}
+	ids := func() core.TriggeredAlertID { return core.NewID[core.TriggeredAlertID](s.d.IDs) }
+	for _, t := range a.CloseEdited(ids, sub, before, recorded, s.d.Now()) {
+		if err := kernel.RecordAlert(ctx, s.d, r, t); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// keepNotifyOn returns the thresholds in replacing old, where a one-time
+// threshold sent without notifications keeps those of the old threshold
+// with its code, unless the code is sent twice: thresholds are replaced
+// wholesale, and an edit that leaves the notifications out would
+// otherwise silently stop alert.resolved.
+//
+// source: app/services/usage_monitoring/update_alert_service.rb:90-113
+func keepNotifyOn(old, in []alert.Threshold) []alert.Threshold {
+	previous := map[string][]alert.NotifyOn{}
+	for _, t := range old {
+		if t.Code != nil {
+			previous[*t.Code] = t.NotifyOn
+		}
+	}
+	count := map[string]int{}
+	for _, t := range in {
+		if t.Code != nil {
+			count[*t.Code]++
+		}
+	}
+	out := slices.Clone(in)
+	for i, t := range out {
+		if len(t.NotifyOn) > 0 || t.Recurring || t.Code == nil || count[*t.Code] > 1 {
+			continue
+		}
+		out[i].NotifyOn = slices.Clone(previous[*t.Code])
+	}
+	return out
+}
+
+// alertable returns the subscription the alert a watches, for its records:
+// zero with ok for a wallet alert, the active subscription with its
+// external ID, or not ok when there is none.
+//
+// source: app/services/usage_monitoring/update_alert_service.rb:123-133
+func alertable(ctx context.Context, r port.Repos, a *alert.Alert) (core.SubscriptionID, bool, error) {
+	if !a.WalletID.IsZero() {
+		return core.SubscriptionID{}, true, nil
+	}
+	sub, err := r.Subscriptions.GetByExternalID(ctx, a.OrganizationID, a.SubscriptionExternalID)
+	if errors.Is(err, core.ErrNotFound) {
+		return core.SubscriptionID{}, false, nil
+	}
+	if err != nil {
+		return core.SubscriptionID{}, false, fmt.Errorf("load subscription %q: %w", a.SubscriptionExternalID, err)
+	}
+	return sub.ID, sub.Status == subscription.StatusActive, nil
 }
 
 // Get returns the alert ref of the owner.
@@ -319,7 +418,10 @@ func (s *Service) List(ctx context.Context, org core.OrganizationID, owner Owner
 // thresholds replace the alert's when the list is not empty. A metric that
 // does not exist is core.NotFound("billable_metric"); a code another
 // alert of the owner uses is code value_already_exist. The type and the
-// direction never change.
+// direction never change. New thresholds keep the notifications of the
+// old ones with their codes when sent without any; opted-in thresholds
+// they put in alarm are seeded, and the announced alarms they close are
+// resolved with alert.resolved (domain §19.3).
 //
 // source: app/services/usage_monitoring/update_alert_service.rb:15-77
 func (s *Service) Update(ctx context.Context, org core.OrganizationID, owner Owner, ref Ref, in UpdateInput) (*View, error) {
@@ -342,8 +444,10 @@ func (s *Service) Update(ctx context.Context, org core.OrganizationID, owner Own
 		if in.Thresholds.Set && len(in.Thresholds.Value) > alert.MaxThresholds {
 			return fieldError("thresholds", alert.CodeTooManyThresholds)
 		}
-		if in.Thresholds.Set && len(in.Thresholds.Value) > 0 {
-			a.Thresholds = s.thresholds(in.Thresholds.Value)
+		replaced := in.Thresholds.Set && len(in.Thresholds.Value) > 0
+		before := a.ThresholdsInAlarm(a.PreviousValue)
+		if replaced {
+			a.Thresholds = s.thresholds(keepNotifyOn(a.Thresholds, in.Thresholds.Value))
 		}
 		in.Name.Apply(&a.Name)
 		in.Code.Apply(&a.Code)
@@ -368,6 +472,20 @@ func (s *Service) Update(ctx context.Context, org core.OrganizationID, owner Own
 		a.UpdatedAt = s.d.Now()
 		if err := r.Alerts.Update(ctx, a); err != nil {
 			return codeConflict(err)
+		}
+		if replaced {
+			sub, ok, err := alertable(ctx, r, a)
+			if err != nil {
+				return err
+			}
+			if ok {
+				if err := s.seed(ctx, r, a, sub); err != nil {
+					return err
+				}
+				if err := s.closeEdited(ctx, r, a, sub, before); err != nil {
+					return err
+				}
+			}
 		}
 		if err := s.schedule(ctx, r, org, a, nil); err != nil {
 			return err

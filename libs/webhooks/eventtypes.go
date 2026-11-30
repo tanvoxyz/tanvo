@@ -18,6 +18,7 @@ type EventTypeInfo struct {
 // source: config/webhook_event_types.yml, app/graphql/resolvers/event_types_resolver.rb:13-22
 func EventTypes() []EventTypeInfo {
 	return []EventTypeInfo{
+		{Type: "alert.resolved", Category: "Alerts", Description: "One or more thresholds defined in the alert are no longer crossed"},
 		{Type: "alert.triggered", Category: "Alerts", Description: "One or more thresholds defined in the alert were crossed"},
 		{Type: "billable_metric.created", Category: "Billable Metrics", Description: "A new billable metric has been created"},
 		{Type: "billable_metric.updated", Category: "Billable Metrics", Description: "A billable metric has been updated"},

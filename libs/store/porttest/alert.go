@@ -37,10 +37,13 @@ func alertFixture(e *env, org core.OrganizationID, subscriptionExternalID, code 
 	return &alert.Alert{
 		ID: core.NewID[core.AlertID](e.ids), OrganizationID: org, Code: code, Type: typ,
 		SubscriptionExternalID: subscriptionExternalID, Direction: alert.DirectionIncreasing,
-		Thresholds: []alert.Threshold{{ID: core.NewID[core.AlertThresholdID](e.ids), Value: money.MustParse("100")}},
+		Thresholds: []alert.Threshold{{ID: core.NewID[core.AlertThresholdID](e.ids), Value: money.MustParse("100"), NotifyOn: triggeredOnly()}},
 		CreatedAt:  now, UpdatedAt: now,
 	}
 }
+
+// triggeredOnly is the default notifications of a threshold, as read back.
+func triggeredOnly() []alert.NotifyOn { return []alert.NotifyOn{alert.NotifyOnTriggered} }
 
 // alertFixtureWalletAlert returns an unstored wallet alert.
 func alertFixtureWalletAlert(e *env, w *wallet.Wallet, code string, typ alert.Type) *alert.Alert {
@@ -64,9 +67,9 @@ func testAlert(t *testing.T, h Harness) {
 			full.Name = ptr("Usage alert")
 			full.BillableMetricID = metric.ID
 			full.Thresholds = []alert.Threshold{
-				{ID: core.NewID[core.AlertThresholdID](e.ids), Code: ptr("warn"), Value: money.MustParse("1000.5")},
-				{ID: core.NewID[core.AlertThresholdID](e.ids), Value: money.MustParse("10")},
-				{ID: core.NewID[core.AlertThresholdID](e.ids), Code: ptr("again"), Value: money.MustParse("250"), Recurring: true},
+				{ID: core.NewID[core.AlertThresholdID](e.ids), Code: ptr("warn"), Value: money.MustParse("1000.5"), NotifyOn: []alert.NotifyOn{alert.NotifyOnTriggered, alert.NotifyOnResolved}},
+				{ID: core.NewID[core.AlertThresholdID](e.ids), Value: money.MustParse("10"), NotifyOn: triggeredOnly()},
+				{ID: core.NewID[core.AlertThresholdID](e.ids), Code: ptr("again"), Value: money.MustParse("250"), Recurring: true, NotifyOn: triggeredOnly()},
 			}
 			full.PreviousValue = money.MustParse("12.25")
 			full.LastProcessedAt = ptr(at(-time.Hour))
@@ -84,7 +87,7 @@ func testAlert(t *testing.T, h Harness) {
 			full.BillableMetricID = core.BillableMetricID{}
 			full.Type = alert.TypeCurrentUsageAmount
 			full.PreviousValue = money.Decimal{}
-			full.Thresholds = []alert.Threshold{{ID: core.NewID[core.AlertThresholdID](e.ids), Value: money.MustParse("5")}}
+			full.Thresholds = []alert.Threshold{{ID: core.NewID[core.AlertThresholdID](e.ids), Value: money.MustParse("5"), NotifyOn: triggeredOnly()}}
 			full.UpdatedAt = at(time.Minute)
 			noErr(t, "Update()", r.Alerts.Update(ctx, full))
 			got, err = r.Alerts.Get(ctx, org, full.ID)
@@ -285,7 +288,7 @@ func testAlert(t *testing.T, h Harness) {
 				noErr(t, "Alerts.Create()", r.Alerts.Create(ctx, a))
 			}
 			t1 := &alert.TriggeredAlert{
-				ID: core.NewID[core.TriggeredAlertID](e.ids), OrganizationID: org, AlertID: sa.ID, SubscriptionID: s.ID,
+				ID: core.NewID[core.TriggeredAlertID](e.ids), OrganizationID: org, AlertID: sa.ID, SubscriptionID: s.ID, Kind: alert.KindTriggered,
 				CurrentValue: money.MustParse("1500.75"), PreviousValue: money.MustParse("90"),
 				CrossedThresholds: []alert.CrossedThreshold{
 					{Code: ptr("warn"), Value: money.MustParse("100")},
@@ -295,15 +298,17 @@ func testAlert(t *testing.T, h Harness) {
 				TriggeredAt: at(-time.Minute), CreatedAt: now, UpdatedAt: now,
 			}
 			t2 := &alert.TriggeredAlert{
-				ID: core.NewID[core.TriggeredAlertID](e.ids), OrganizationID: org, AlertID: wa.ID, WalletID: w.ID,
-				CurrentValue: money.MustParse("5"), PreviousValue: money.MustParse("20"),
+				ID: core.NewID[core.TriggeredAlertID](e.ids), OrganizationID: org, AlertID: wa.ID, WalletID: w.ID, Kind: alert.KindSeeded,
+				CrossedThresholds: []alert.CrossedThreshold{{Code: ptr("low"), Value: money.MustParse("10")}},
+				CurrentValue:      money.MustParse("5"), PreviousValue: money.MustParse("20"),
 				TriggeredAt: now, CreatedAt: now, UpdatedAt: now,
 			}
 			t3 := &alert.TriggeredAlert{
-				ID: core.NewID[core.TriggeredAlertID](e.ids), OrganizationID: org, AlertID: sa.ID, SubscriptionID: s.ID,
+				ID: core.NewID[core.TriggeredAlertID](e.ids), OrganizationID: org, AlertID: sa.ID, SubscriptionID: s.ID, Kind: alert.KindResolved,
 				CurrentValue: money.MustParse("2000"), PreviousValue: money.MustParse("1500.75"),
-				CrossedThresholds: []alert.CrossedThreshold{{Value: money.MustParse("2000")}},
-				TriggeredAt:       at(time.Minute), CreatedAt: at(time.Minute), UpdatedAt: at(time.Minute),
+				CrossedThresholds: []alert.CrossedThreshold{{Code: ptr("gone"), Value: money.MustParse("2000")}},
+				InAlarmThresholds: []string{"warn", "1000"}, ResolutionReason: alert.ResolutionReasonThresholdRemoved,
+				TriggeredAt: at(time.Minute), CreatedAt: at(time.Minute), UpdatedAt: at(time.Minute),
 			}
 			for _, x := range []*alert.TriggeredAlert{t1, t2, t3} {
 				noErr(t, "Create()", r.TriggeredAlerts.Create(ctx, x))
@@ -315,6 +320,18 @@ func testAlert(t *testing.T, h Harness) {
 			got, err = r.TriggeredAlerts.Get(ctx, org, t2.ID)
 			noErr(t, "Get() wallet record", err)
 			equal(t, "Get() wallet record", got, t2)
+			got, err = r.TriggeredAlerts.Get(ctx, org, t3.ID)
+			noErr(t, "Get() resolved record", err)
+			equal(t, "Get() resolved record", got, t3)
+			codes, err := r.TriggeredAlerts.AlarmCodes(ctx, org, sa.ID)
+			noErr(t, "AlarmCodes()", err)
+			equal(t, "AlarmCodes() of triggered records", codes, []string{"again", "warn"})
+			codes, err = r.TriggeredAlerts.AlarmCodes(ctx, org, wa.ID)
+			noErr(t, "AlarmCodes() of a seeded record", err)
+			equal(t, "AlarmCodes() of a seeded record", codes, []string{"low"})
+			codes, err = r.TriggeredAlerts.AlarmCodes(ctx, other.org, sa.ID)
+			noErr(t, "AlarmCodes() from another organization", err)
+			equal(t, "AlarmCodes() from another organization", len(codes), 0)
 			_, err = r.TriggeredAlerts.Get(ctx, other.org, t1.ID)
 			wantErr(t, "Get() from another organization", err, core.ErrNotFound)
 			_, err = r.TriggeredAlerts.Get(ctx, org, core.NewID[core.TriggeredAlertID](e.ids))

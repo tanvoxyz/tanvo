@@ -1380,7 +1380,7 @@ Anrok 和 Avalara 为发票和贷项通知单计税。计税待完成时，发�
 
 | 分组 | 事件类型 |
 | :--- | :--- |
-| 告警 | `alert.triggered` |
+| 告警 | `alert.triggered`、`alert.resolved` |
 | 计费指标 | `billable_metric.created`、`billable_metric.updated`、`billable_metric.deleted` |
 | 套餐 | `plan.created`、`plan.updated`、`plan.deleted`、`plan_rate_card.created`、`plan_rate_card.updated`、`plan_rate_card.deleted` |
 | 产品目录 | `product_category.created`、`product_category.updated`、`product_category.deleted`、`product.created`、`product.updated`、`product.deleted`、`product_filter.created`、`product_filter.updated`、`product_filter.deleted`、`rate_card.created`、`rate_card.updated`、`rate_card.deleted`、`rate_card_rate.created`、`rate_card_rate.updated`、`rate_card_rate.deleted` |
@@ -1415,7 +1415,7 @@ Anrok 和 Avalara 为发票和贷项通知单计税。计税待完成时，发�
 | `subscription_external_id` 或 `wallet_id` | | 按类型 |
 | `billable_metric_id` | `ID?` | `billable_metric_*` 类型必填 |
 | `direction` | `AlertDirection` | 用量类型为 `increasing`；钱包类型允许 `decreasing` |
-| `thresholds` | `[]{code?, value Decimal, recurring bool}` | 1–20 个；至多一个周期性阈值；取值唯一 |
+| `thresholds` | `[]{code?, value Decimal, recurring bool, notify_on []NotifyOn}` | 1–20 个；至多一个周期性阈值；取值唯一；`notify_on` 见 §19.3 |
 | `previous_value` | `Decimal` | 上次评估的值 |
 | `last_processed_at` | `Time?` | |
 | `deleted_at` | `Time?` | 软删除：删除告警会删除其阈值并软删除告警；已触发的告警保留 |
@@ -1424,6 +1424,17 @@ Anrok 和 Avalara 为发票和贷项通知单计税。计税待完成时，发�
 
 ### 19.2 评估
 每次用量或钱包刷新时，把当前值与 `previous_value` 比较；沿告警方向越过的每个阈值（以及超过最后一个非周期性阈值后周期性步长的每个倍数）都记录到一条 `TriggeredAlert` {alert, current_value, previous_value, crossed_thresholds, triggered_at}，并发出 `alert.triggered`。用量告警在每个周期开始时重置（当前用量），或从不重置（生命周期用量）。评估在读取基线和阈值期间持有告警的行锁；编辑告警在重写阈值期间持有同一把锁。
+
+### 19.3 恢复（v1.57.0）
+阈值的 `notify_on` 是 `triggered` 与 `resolved` 的集合，默认为 `[triggered]`。非空列表必须包含 `triggered`；`resolved` 只允许用于带代码的非周期性阈值，且告警内选择 `resolved` 的阈值代码唯一（`triggered_is_mandatory`、`recurring_not_supported`、代码上的 `value_is_mandatory`、`duplicate_threshold_codes`）。更新时，省略 `notify_on` 的阈值沿用此前同代码阈值的列表。
+
+`TriggeredAlert` 有一个 `kind`：`triggered`（越过阈值，发出 `alert.triggered`）、`resolved`（发出 `alert.resolved`）或 `seeded`（不发 webhook）。已解决记录带有 `crossed_thresholds`（已恢复的阈值线）、`in_alarm_thresholds`（仍处于告警中的阈值线的标签：代码，无代码时为取值）、`fully_resolved`（没有阈值线仍处于告警中）和 `resolution_reason`：`recovered`、`threshold_updated` 或 `threshold_removed`。告警的告警代码是其已触发记录与种子记录所记录的代码。
+
+- **恢复**：未越过任何阈值的评估，对每条选择了 `resolved`、代码属于告警代码、在上一个值处处于告警中而在当前值处不再处于告警中的阈值线，记录一条 `recovered` 解决记录。基线因新周期而重置的评估不记录。
+- **种子**：创建告警以及更新其阈值时，对当前值处已处于告警中、选择了 `resolved` 且代码尚不是告警代码的阈值线记录一条 `seeded` 记录，以便宣告其恢复。
+- **编辑时关闭**：替换阈值的更新，对编辑前处于告警中且选择了 `resolved` 的阈值线，取值变化的记录一条 `threshold_updated` 解决记录，被删除的记录一条 `threshold_removed` 解决记录，均使用旧值；仍存在但不再选择 `resolved` 的阈值线直接关闭，不记录。
+
+与 Lago 的差异：API 中空的 `notify_on` 列表与省略无法区分，按默认值处理（Lago 以 `triggered_is_mandatory` 拒绝）；无代码阈值线的标签是 Tanvo 的十进制字符串（`20`，Lago 为 `20.0`）；校验错误位于带下标的字段（`thresholds[0].notify_on`，Lago 为 `thresholds:notify_on`）；`alert.resolved` 的载荷是已触发告警的表示，与 `alert.triggered` 相同。与 `alert.triggered` 一样，`alert.resolved` 是高优先级 webhook。
 
 ---
 
@@ -1773,7 +1784,7 @@ Tanvo 统一两套目录，并把合同建模为订阅（§24，第 2–3 条）
 10. **试用期长度**为整天数。
 11. **事件去重**：键为（组织，`external_subscription_id`，`transaction_id`）；先被接受的事件为准，重复发送不论代码与时间戳都会被确认为重复并丢弃。此条取代 §10 中“时间戳相同则替换”的规则。*2026-10-23 变更*：键原为（组织，`transaction_id`）；现在与 Lago 一样包含外部订阅，使在多个订阅间复用事务 ID 的客户端不会丢失事件，并使一个键的所有副本到达同一摄取分区，这是按订阅分区时无需在写入者之间解析副本即可去重的前提。
 12. **付款条款**是以天计的整数净付款期限（≥ 0），与 Lago v1.55.0 一致：计费主体上的 `net_payment_term_days`（默认 0）和客户上的 `net_payment_term_days`（`null` 继承计费主体的值）。发票快照适用的期限，到期日为开票日期加上该天数。Lago 的 `payment_term` 和 `payment_term_source` 列（1d56e730e）在 v1.55.0 中没有读取方，不予建模；将使用它们的结构化付款条款尚未发布，不予实现。
-13. **告警**：没有已解决或种子状态。v1.55.0 中已触发告警的 `kind`（`triggered`、`resolved`、`seeded`）、`in_alarm_thresholds` 和 `fully_resolved` 列存在，但没有任何代码写入已解决或种子告警，也不发送 `alert.resolved` webhook。
+13. **告警**：恢复遵循 v1.57.0（§19.3）。*2026-11-29 变更*：此前没有已解决或种子状态，因为 v1.55.0 中没有任何代码写入它们。
 14. **x402 支付**覆盖 v1.57.0 可达的部分：连接及其 API、准入检查（路由检查、带预留的余额检查、以 X 登录、付款要求）、额度购买、发票支付链接，以及待定结算的链上对账，网络和 USDC 资产为其支持的范围。结算的支付摘要和交易哈希在所有组织间唯一，这是租户范围唯一性的一个刻意例外（另一个是发票的 `x402_payment_token`，§11.1）：共用收款地址的两个组织不能为同一笔转账都入账（Lago 18a741762）。
 15. **流式目的地**是与 webhook 端点并列的一种事件目的地，由运维方配置：v1.55.0 没有创建它们的 API。*2026-10-24 变更*：此前提供 CRUD API（Kafka、Kinesis、S3），超出基线。
 16. **分层**：API 只暴露相邻分层。

@@ -2,6 +2,7 @@ package rpc_test
 
 import (
 	"net/http"
+	"slices"
 	"testing"
 
 	"connectrpc.com/connect/v2"
@@ -97,6 +98,47 @@ func TestCreateAlert(t *testing.T) {
 	if a.GetDirection() != alertv1.AlertDirection_ALERT_DIRECTION_INCREASING || len(a.GetThresholds()) != 3 {
 		t.Errorf("got direction = %v, thresholds = %v, want = increasing, 3", a.GetDirection(), a.GetThresholds())
 	}
+}
+
+func TestCreateAlertNotifyOn(t *testing.T) {
+	t.Parallel()
+	triggered, resolved := alertv1.AlertNotifyOn_ALERT_NOTIFY_ON_TRIGGERED, alertv1.AlertNotifyOn_ALERT_NOTIFY_ON_RESOLVED
+	tests := []struct {
+		name, source string
+		in, want     []alertv1.AlertNotifyOn
+	}{
+		{"opted in", "spec/requests/api/v1/subscriptions/alerts_controller_spec.rb:109", []alertv1.AlertNotifyOn{triggered, resolved}, []alertv1.AlertNotifyOn{triggered, resolved}},
+		{"repeated in another order", "spec/requests/api/v1/subscriptions/alerts_controller_spec.rb:126", []alertv1.AlertNotifyOn{resolved, triggered, resolved}, []alertv1.AlertNotifyOn{triggered, resolved}},
+		{"default", "spec/serializers/v1/usage_monitoring/alert_serializer_spec.rb:23", nil, []alertv1.AlertNotifyOn{triggered}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			f := newAlertFixture(t)
+			th := alertThreshold("notice", "1000", false)
+			th.SetNotifyOn(tt.in)
+			got, err := f.create(t, alertv1.Alert_builder{
+				Code: new("n"), AlertType: new(alertv1.AlertType_ALERT_TYPE_CURRENT_USAGE_AMOUNT), Thresholds: []*alertv1.AlertThreshold{th},
+			}.Build())
+			if err != nil {
+				t.Fatalf("CreateAlert: %v", err)
+			}
+			if n := got.GetThresholds()[0].GetNotifyOn(); !slices.Equal(n, tt.want) {
+				t.Errorf("notify_on got = %v, want = %v (%s)", n, tt.want, tt.source)
+			}
+		})
+	}
+	t.Run("triggered left out", func(t *testing.T) {
+		t.Parallel()
+		// source: spec/services/usage_monitoring/create_alert_service_spec.rb:183
+		f := newAlertFixture(t)
+		th := alertThreshold("notice", "1000", false)
+		th.SetNotifyOn([]alertv1.AlertNotifyOn{resolved})
+		_, err := f.create(t, alertv1.Alert_builder{
+			Code: new("n"), AlertType: new(alertv1.AlertType_ALERT_TYPE_CURRENT_USAGE_AMOUNT), Thresholds: []*alertv1.AlertThreshold{th},
+		}.Build())
+		alertWantViolation(t, err, "alert.thresholds[0].notify_on", "triggered_is_mandatory")
+	})
 }
 
 func TestCreateAlertErrors(t *testing.T) {

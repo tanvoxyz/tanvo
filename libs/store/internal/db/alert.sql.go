@@ -68,10 +68,12 @@ func (q *Queries) CreateAlert(ctx context.Context, arg CreateAlertParams) (int64
 const createTriggeredAlert = `-- name: CreateTriggeredAlert :execrows
 INSERT INTO triggered_alerts (
   organization_id, id, alert_id, subscription_id, wallet_id, current_value, previous_value,
-  crossed_thresholds, triggered_at, created_at, updated_at
+  crossed_thresholds, kind, in_alarm_thresholds, fully_resolved, resolution_reason,
+  triggered_at, created_at, updated_at
 ) VALUES (
   $1, $2, $3, $4, $5, $6, $7,
-  $8, $9, $10, $11
+  $8, $9, $10, $11, $12,
+  $13, $14, $15
 )
 ON CONFLICT DO NOTHING
 `
@@ -85,6 +87,10 @@ type CreateTriggeredAlertParams struct {
 	CurrentValue      money.Decimal
 	PreviousValue     money.Decimal
 	CrossedThresholds json.RawMessage
+	Kind              string
+	InAlarmThresholds json.RawMessage
+	FullyResolved     *bool
+	ResolutionReason  *string
 	TriggeredAt       time.Time
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
@@ -100,6 +106,10 @@ func (q *Queries) CreateTriggeredAlert(ctx context.Context, arg CreateTriggeredA
 		arg.CurrentValue,
 		arg.PreviousValue,
 		arg.CrossedThresholds,
+		arg.Kind,
+		arg.InAlarmThresholds,
+		arg.FullyResolved,
+		arg.ResolutionReason,
 		arg.TriggeredAt,
 		arg.CreatedAt,
 		arg.UpdatedAt,
@@ -265,7 +275,7 @@ func (q *Queries) GetAlertByWalletCode(ctx context.Context, arg GetAlertByWallet
 }
 
 const getTriggeredAlert = `-- name: GetTriggeredAlert :one
-SELECT organization_id, id, alert_id, subscription_id, wallet_id, current_value, previous_value, crossed_thresholds, triggered_at, created_at, updated_at FROM triggered_alerts WHERE organization_id = $1 AND id = $2
+SELECT organization_id, id, alert_id, subscription_id, wallet_id, current_value, previous_value, crossed_thresholds, kind, in_alarm_thresholds, fully_resolved, resolution_reason, triggered_at, created_at, updated_at FROM triggered_alerts WHERE organization_id = $1 AND id = $2
 `
 
 type GetTriggeredAlertParams struct {
@@ -285,6 +295,10 @@ func (q *Queries) GetTriggeredAlert(ctx context.Context, arg GetTriggeredAlertPa
 		&i.CurrentValue,
 		&i.PreviousValue,
 		&i.CrossedThresholds,
+		&i.Kind,
+		&i.InAlarmThresholds,
+		&i.FullyResolved,
+		&i.ResolutionReason,
 		&i.TriggeredAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -293,12 +307,13 @@ func (q *Queries) GetTriggeredAlert(ctx context.Context, arg GetTriggeredAlertPa
 }
 
 const insertAlertThresholds = `-- name: InsertAlertThresholds :exec
-INSERT INTO alert_thresholds (organization_id, alert_id, position, id, code, value, recurring)
-SELECT $1, $2, i.ord, i.id, NULLIF(c.code, ''), v.value::numeric, r.recurring
+INSERT INTO alert_thresholds (organization_id, alert_id, position, id, code, value, recurring, notify_on)
+SELECT $1, $2, i.ord, i.id, NULLIF(c.code, ''), v.value::numeric, r.recurring, string_to_array(n.notify_on, ',')
 FROM unnest($3::uuid[]) WITH ORDINALITY AS i(id, ord)
 JOIN unnest($4::text[]) WITH ORDINALITY AS c(code, ord) ON c.ord = i.ord
 JOIN unnest($5::text[]) WITH ORDINALITY AS v(value, ord) ON v.ord = i.ord
 JOIN unnest($6::boolean[]) WITH ORDINALITY AS r(recurring, ord) ON r.ord = i.ord
+JOIN unnest($7::text[]) WITH ORDINALITY AS n(notify_on, ord) ON n.ord = i.ord
 `
 
 type InsertAlertThresholdsParams struct {
@@ -308,10 +323,12 @@ type InsertAlertThresholdsParams struct {
 	Codes           []string
 	ThresholdValues []string
 	Recurrings      []bool
+	NotifyOns       []string
 }
 
 // The thresholds in their order; codes are ” for none (a code is never
 // empty).
+// notify_on is one comma-separated list per threshold.
 func (q *Queries) InsertAlertThresholds(ctx context.Context, arg InsertAlertThresholdsParams) error {
 	_, err := q.db.Exec(ctx, insertAlertThresholds,
 		arg.OrganizationID,
@@ -320,12 +337,50 @@ func (q *Queries) InsertAlertThresholds(ctx context.Context, arg InsertAlertThre
 		arg.Codes,
 		arg.ThresholdValues,
 		arg.Recurrings,
+		arg.NotifyOns,
 	)
 	return err
 }
 
+const listAlertAlarmCodes = `-- name: ListAlertAlarmCodes :many
+SELECT DISTINCT t.code::text AS code
+FROM triggered_alerts AS ta,
+  jsonb_array_elements(ta.crossed_thresholds) AS c(th),
+  LATERAL (SELECT c.th->>'code' AS code) AS t
+WHERE ta.organization_id = $1 AND ta.alert_id = $2
+  AND ta.kind IN ('triggered', 'seeded') AND COALESCE(t.code, '') <> ''
+ORDER BY 1
+`
+
+type ListAlertAlarmCodesParams struct {
+	OrganizationID uuid.UUID
+	AlertID        uuid.UUID
+}
+
+// The codes of the thresholds an alert's triggered and seeded records
+// announced (lago recorded_alarm_codes).
+func (q *Queries) ListAlertAlarmCodes(ctx context.Context, arg ListAlertAlarmCodesParams) ([]string, error) {
+	rows, err := q.db.Query(ctx, listAlertAlarmCodes, arg.OrganizationID, arg.AlertID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var code string
+		if err := rows.Scan(&code); err != nil {
+			return nil, err
+		}
+		items = append(items, code)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listAlertThresholds = `-- name: ListAlertThresholds :many
-SELECT organization_id, id, alert_id, position, code, value, recurring FROM alert_thresholds
+SELECT organization_id, id, alert_id, position, code, value, recurring, notify_on FROM alert_thresholds
 WHERE organization_id = $1 AND alert_id = ANY($2::uuid[])
 ORDER BY alert_id, position
 `
@@ -352,6 +407,7 @@ func (q *Queries) ListAlertThresholds(ctx context.Context, arg ListAlertThreshol
 			&i.Code,
 			&i.Value,
 			&i.Recurring,
+			&i.NotifyOn,
 		); err != nil {
 			return nil, err
 		}
@@ -570,7 +626,7 @@ func (q *Queries) ListAlertsByWallet(ctx context.Context, arg ListAlertsByWallet
 }
 
 const listTriggeredAlerts = `-- name: ListTriggeredAlerts :many
-SELECT organization_id, id, alert_id, subscription_id, wallet_id, current_value, previous_value, crossed_thresholds, triggered_at, created_at, updated_at FROM triggered_alerts
+SELECT organization_id, id, alert_id, subscription_id, wallet_id, current_value, previous_value, crossed_thresholds, kind, in_alarm_thresholds, fully_resolved, resolution_reason, triggered_at, created_at, updated_at FROM triggered_alerts
 WHERE organization_id = $1
   AND ($2::uuid IS NULL OR alert_id = $2)
   AND ($3::uuid IS NULL OR subscription_id = $3)
@@ -614,6 +670,10 @@ func (q *Queries) ListTriggeredAlerts(ctx context.Context, arg ListTriggeredAler
 			&i.CurrentValue,
 			&i.PreviousValue,
 			&i.CrossedThresholds,
+			&i.Kind,
+			&i.InAlarmThresholds,
+			&i.FullyResolved,
+			&i.ResolutionReason,
 			&i.TriggeredAt,
 			&i.CreatedAt,
 			&i.UpdatedAt,

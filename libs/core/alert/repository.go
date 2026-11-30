@@ -75,4 +75,8 @@ type TriggeredAlertRepository interface {
 	Get(ctx context.Context, org core.OrganizationID, id core.TriggeredAlertID) (*TriggeredAlert, error)
 	// List returns the records in creation order.
 	List(ctx context.Context, org core.OrganizationID, f TriggeredFilter, page core.PageRequest) (core.Page[*TriggeredAlert], error)
+	// AlarmCodes returns, sorted, the non-empty threshold codes of the
+	// triggered and seeded records of the alert id: the alarms announced,
+	// whose recovery can be announced (lago recorded_alarm_codes).
+	AlarmCodes(ctx context.Context, org core.OrganizationID, id core.AlertID) ([]string, error)
 }

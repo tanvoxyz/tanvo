@@ -155,12 +155,61 @@ func (x AlertDirection) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
+// AlertNotifyOn is a notification of an alert threshold.
+type AlertNotifyOn int32
+
+const (
+	// Not set.
+	AlertNotifyOn_ALERT_NOTIFY_ON_UNSPECIFIED AlertNotifyOn = 0
+	// alert.triggered when the threshold is crossed.
+	AlertNotifyOn_ALERT_NOTIFY_ON_TRIGGERED AlertNotifyOn = 1
+	// alert.resolved when the value comes back to the safe side.
+	AlertNotifyOn_ALERT_NOTIFY_ON_RESOLVED AlertNotifyOn = 2
+)
+
+// Enum value maps for AlertNotifyOn.
+var (
+	AlertNotifyOn_name = map[int32]string{
+		0: "ALERT_NOTIFY_ON_UNSPECIFIED",
+		1: "ALERT_NOTIFY_ON_TRIGGERED",
+		2: "ALERT_NOTIFY_ON_RESOLVED",
+	}
+	AlertNotifyOn_value = map[string]int32{
+		"ALERT_NOTIFY_ON_UNSPECIFIED": 0,
+		"ALERT_NOTIFY_ON_TRIGGERED":   1,
+		"ALERT_NOTIFY_ON_RESOLVED":    2,
+	}
+)
+
+func (x AlertNotifyOn) Enum() *AlertNotifyOn {
+	p := new(AlertNotifyOn)
+	*p = x
+	return p
+}
+
+func (x AlertNotifyOn) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AlertNotifyOn) Descriptor() protoreflect.EnumDescriptor {
+	return file_tanvo_alert_v1_alert_proto_enumTypes[2].Descriptor()
+}
+
+func (AlertNotifyOn) Type() protoreflect.EnumType {
+	return &file_tanvo_alert_v1_alert_proto_enumTypes[2]
+}
+
+func (x AlertNotifyOn) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
 // AlertThreshold is a value that triggers an alert.
 type AlertThreshold struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Code        *string                `protobuf:"bytes,1,opt,name=code"`
 	xxx_hidden_Value       *string                `protobuf:"bytes,2,opt,name=value"`
 	xxx_hidden_Recurring   bool                   `protobuf:"varint,3,opt,name=recurring"`
+	xxx_hidden_NotifyOn    []AlertNotifyOn        `protobuf:"varint,4,rep,packed,name=notify_on,json=notifyOn,enum=tanvo.alert.v1.AlertNotifyOn"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -219,19 +268,30 @@ func (x *AlertThreshold) GetRecurring() bool {
 	return false
 }
 
+func (x *AlertThreshold) GetNotifyOn() []AlertNotifyOn {
+	if x != nil {
+		return x.xxx_hidden_NotifyOn
+	}
+	return nil
+}
+
 func (x *AlertThreshold) SetCode(v string) {
 	x.xxx_hidden_Code = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
 }
 
 func (x *AlertThreshold) SetValue(v string) {
 	x.xxx_hidden_Value = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
 }
 
 func (x *AlertThreshold) SetRecurring(v bool) {
 	x.xxx_hidden_Recurring = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *AlertThreshold) SetNotifyOn(v []AlertNotifyOn) {
+	x.xxx_hidden_NotifyOn = v
 }
 
 func (x *AlertThreshold) HasCode() bool {
@@ -279,6 +339,12 @@ type AlertThreshold_builder struct {
 	Value *string
 	// Repeats every value past the last threshold; at most one per alert.
 	Recurring *bool
+	// The notifications of the threshold, always with TRIGGERED; RESOLVED
+	// also sends alert.resolved when the value comes back to the safe side,
+	// for a one-time threshold with a code no other threshold has. Empty
+	// means TRIGGERED on create, and the notifications of the previous
+	// threshold with the same code on update.
+	NotifyOn []AlertNotifyOn
 }
 
 func (b0 AlertThreshold_builder) Build() *AlertThreshold {
@@ -286,17 +352,18 @@ func (b0 AlertThreshold_builder) Build() *AlertThreshold {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Code != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
 		x.xxx_hidden_Code = b.Code
 	}
 	if b.Value != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
 		x.xxx_hidden_Value = b.Value
 	}
 	if b.Recurring != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
 		x.xxx_hidden_Recurring = *b.Recurring
 	}
+	x.xxx_hidden_NotifyOn = b.NotifyOn
 	return m0
 }
 
@@ -2935,12 +3002,13 @@ var File_tanvo_alert_v1_alert_proto protoreflect.FileDescriptor
 
 const file_tanvo_alert_v1_alert_proto_rawDesc = "" +
 	"\n" +
-	"\x1atanvo/alert/v1/alert.proto\x12\x0etanvo.alert.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dtanvo/common/v1/options.proto\"u\n" +
+	"\x1atanvo/alert/v1/alert.proto\x12\x0etanvo.alert.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dtanvo/common/v1/options.proto\"\xb1\x01\n" +
 	"\x0eAlertThreshold\x12\x1c\n" +
 	"\x04code\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\x04code\x12'\n" +
 	"\x05value\x18\x02 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05Ȥ\xca\x06\x01R\x05value\x12\x1c\n" +
-	"\trecurring\x18\x03 \x01(\bR\trecurring\"\xab\a\n" +
+	"\trecurring\x18\x03 \x01(\bR\trecurring\x12:\n" +
+	"\tnotify_on\x18\x04 \x03(\x0e2\x1d.tanvo.alert.v1.AlertNotifyOnR\bnotifyOn\"\xab\a\n" +
 	"\x05Alert\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x12\"\n" +
 	"\x04code\x18\x02 \x01(\tB\x0e\xe2A\x01\x02\xbaH\ar\x05\xe8\xa4\xca\x06\x01R\x04code\x12\x1c\n" +
@@ -3070,7 +3138,11 @@ const file_tanvo_alert_v1_alert_proto_rawDesc = "" +
 	"\x0eAlertDirection\x12\x1f\n" +
 	"\x1bALERT_DIRECTION_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aALERT_DIRECTION_INCREASING\x10\x01\x12\x1e\n" +
-	"\x1aALERT_DIRECTION_DECREASING\x10\x022\xca\x0e\n" +
+	"\x1aALERT_DIRECTION_DECREASING\x10\x02*m\n" +
+	"\rAlertNotifyOn\x12\x1f\n" +
+	"\x1bALERT_NOTIFY_ON_UNSPECIFIED\x10\x00\x12\x1d\n" +
+	"\x19ALERT_NOTIFY_ON_TRIGGERED\x10\x01\x12\x1c\n" +
+	"\x18ALERT_NOTIFY_ON_RESOLVED\x10\x022\xca\x0e\n" +
 	"\fAlertService\x12\xdc\x01\n" +
 	"\vCreateAlert\x12\".tanvo.alert.v1.CreateAlertRequest\x1a#.tanvo.alert.v1.CreateAlertResponse\"\x83\x01\xca\xf3\x18\x1d\n" +
 	"\x14subscriptions:update*\x05alert\x82\xd3\xe4\x93\x02\\:\x05alertZ':\x05alert\"\x1e/v1/wallets/{wallet_id}/alerts\"*/v1/subscriptions/{subscription_id}/alerts\x12\x80\x02\n" +
@@ -3092,74 +3164,76 @@ const file_tanvo_alert_v1_alert_proto_rawDesc = "" +
 	"\x12com.tanvo.alert.v1B\n" +
 	"AlertProtoP\x01ZBgithub.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/alert/v1;alertv1\xa2\x02\x03TAX\xaa\x02\x0eTanvo.Alert.V1\xca\x02\x0eTanvo\\Alert\\V1\xe2\x02\x1aTanvo\\Alert\\V1\\GPBMetadata\xea\x02\x10Tanvo::Alert::V1b\beditionsp\xe8\a"
 
-var file_tanvo_alert_v1_alert_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_tanvo_alert_v1_alert_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
 var file_tanvo_alert_v1_alert_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_tanvo_alert_v1_alert_proto_goTypes = []any{
 	(AlertType)(0),                      // 0: tanvo.alert.v1.AlertType
 	(AlertDirection)(0),                 // 1: tanvo.alert.v1.AlertDirection
-	(*AlertThreshold)(nil),              // 2: tanvo.alert.v1.AlertThreshold
-	(*Alert)(nil),                       // 3: tanvo.alert.v1.Alert
-	(*TriggeredAlert)(nil),              // 4: tanvo.alert.v1.TriggeredAlert
-	(*CreateAlertRequest)(nil),          // 5: tanvo.alert.v1.CreateAlertRequest
-	(*CreateAlertResponse)(nil),         // 6: tanvo.alert.v1.CreateAlertResponse
-	(*BatchCreateAlertsRequest)(nil),    // 7: tanvo.alert.v1.BatchCreateAlertsRequest
-	(*BatchCreateAlertsResponse)(nil),   // 8: tanvo.alert.v1.BatchCreateAlertsResponse
-	(*GetAlertRequest)(nil),             // 9: tanvo.alert.v1.GetAlertRequest
-	(*GetAlertResponse)(nil),            // 10: tanvo.alert.v1.GetAlertResponse
-	(*ListAlertsRequest)(nil),           // 11: tanvo.alert.v1.ListAlertsRequest
-	(*ListAlertsResponse)(nil),          // 12: tanvo.alert.v1.ListAlertsResponse
-	(*UpdateAlertRequest)(nil),          // 13: tanvo.alert.v1.UpdateAlertRequest
-	(*UpdateAlertResponse)(nil),         // 14: tanvo.alert.v1.UpdateAlertResponse
-	(*DeleteAlertRequest)(nil),          // 15: tanvo.alert.v1.DeleteAlertRequest
-	(*DeleteAlertResponse)(nil),         // 16: tanvo.alert.v1.DeleteAlertResponse
-	(*DeleteAlertsRequest)(nil),         // 17: tanvo.alert.v1.DeleteAlertsRequest
-	(*DeleteAlertsResponse)(nil),        // 18: tanvo.alert.v1.DeleteAlertsResponse
-	(*ListTriggeredAlertsRequest)(nil),  // 19: tanvo.alert.v1.ListTriggeredAlertsRequest
-	(*ListTriggeredAlertsResponse)(nil), // 20: tanvo.alert.v1.ListTriggeredAlertsResponse
-	(*timestamppb.Timestamp)(nil),       // 21: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),       // 22: google.protobuf.FieldMask
+	(AlertNotifyOn)(0),                  // 2: tanvo.alert.v1.AlertNotifyOn
+	(*AlertThreshold)(nil),              // 3: tanvo.alert.v1.AlertThreshold
+	(*Alert)(nil),                       // 4: tanvo.alert.v1.Alert
+	(*TriggeredAlert)(nil),              // 5: tanvo.alert.v1.TriggeredAlert
+	(*CreateAlertRequest)(nil),          // 6: tanvo.alert.v1.CreateAlertRequest
+	(*CreateAlertResponse)(nil),         // 7: tanvo.alert.v1.CreateAlertResponse
+	(*BatchCreateAlertsRequest)(nil),    // 8: tanvo.alert.v1.BatchCreateAlertsRequest
+	(*BatchCreateAlertsResponse)(nil),   // 9: tanvo.alert.v1.BatchCreateAlertsResponse
+	(*GetAlertRequest)(nil),             // 10: tanvo.alert.v1.GetAlertRequest
+	(*GetAlertResponse)(nil),            // 11: tanvo.alert.v1.GetAlertResponse
+	(*ListAlertsRequest)(nil),           // 12: tanvo.alert.v1.ListAlertsRequest
+	(*ListAlertsResponse)(nil),          // 13: tanvo.alert.v1.ListAlertsResponse
+	(*UpdateAlertRequest)(nil),          // 14: tanvo.alert.v1.UpdateAlertRequest
+	(*UpdateAlertResponse)(nil),         // 15: tanvo.alert.v1.UpdateAlertResponse
+	(*DeleteAlertRequest)(nil),          // 16: tanvo.alert.v1.DeleteAlertRequest
+	(*DeleteAlertResponse)(nil),         // 17: tanvo.alert.v1.DeleteAlertResponse
+	(*DeleteAlertsRequest)(nil),         // 18: tanvo.alert.v1.DeleteAlertsRequest
+	(*DeleteAlertsResponse)(nil),        // 19: tanvo.alert.v1.DeleteAlertsResponse
+	(*ListTriggeredAlertsRequest)(nil),  // 20: tanvo.alert.v1.ListTriggeredAlertsRequest
+	(*ListTriggeredAlertsResponse)(nil), // 21: tanvo.alert.v1.ListTriggeredAlertsResponse
+	(*timestamppb.Timestamp)(nil),       // 22: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),       // 23: google.protobuf.FieldMask
 }
 var file_tanvo_alert_v1_alert_proto_depIdxs = []int32{
-	0,  // 0: tanvo.alert.v1.Alert.alert_type:type_name -> tanvo.alert.v1.AlertType
-	1,  // 1: tanvo.alert.v1.Alert.direction:type_name -> tanvo.alert.v1.AlertDirection
-	2,  // 2: tanvo.alert.v1.Alert.thresholds:type_name -> tanvo.alert.v1.AlertThreshold
-	21, // 3: tanvo.alert.v1.Alert.last_processed_at:type_name -> google.protobuf.Timestamp
-	21, // 4: tanvo.alert.v1.Alert.created_at:type_name -> google.protobuf.Timestamp
-	21, // 5: tanvo.alert.v1.Alert.updated_at:type_name -> google.protobuf.Timestamp
-	0,  // 6: tanvo.alert.v1.TriggeredAlert.alert_type:type_name -> tanvo.alert.v1.AlertType
-	2,  // 7: tanvo.alert.v1.TriggeredAlert.crossed_thresholds:type_name -> tanvo.alert.v1.AlertThreshold
-	21, // 8: tanvo.alert.v1.TriggeredAlert.triggered_at:type_name -> google.protobuf.Timestamp
-	3,  // 9: tanvo.alert.v1.CreateAlertRequest.alert:type_name -> tanvo.alert.v1.Alert
-	3,  // 10: tanvo.alert.v1.CreateAlertResponse.alert:type_name -> tanvo.alert.v1.Alert
-	3,  // 11: tanvo.alert.v1.BatchCreateAlertsRequest.alerts:type_name -> tanvo.alert.v1.Alert
-	3,  // 12: tanvo.alert.v1.BatchCreateAlertsResponse.alerts:type_name -> tanvo.alert.v1.Alert
-	3,  // 13: tanvo.alert.v1.GetAlertResponse.alert:type_name -> tanvo.alert.v1.Alert
-	3,  // 14: tanvo.alert.v1.ListAlertsResponse.alerts:type_name -> tanvo.alert.v1.Alert
-	3,  // 15: tanvo.alert.v1.UpdateAlertRequest.alert:type_name -> tanvo.alert.v1.Alert
-	22, // 16: tanvo.alert.v1.UpdateAlertRequest.update_mask:type_name -> google.protobuf.FieldMask
-	3,  // 17: tanvo.alert.v1.UpdateAlertResponse.alert:type_name -> tanvo.alert.v1.Alert
-	4,  // 18: tanvo.alert.v1.ListTriggeredAlertsResponse.triggered_alerts:type_name -> tanvo.alert.v1.TriggeredAlert
-	5,  // 19: tanvo.alert.v1.AlertService.CreateAlert:input_type -> tanvo.alert.v1.CreateAlertRequest
-	7,  // 20: tanvo.alert.v1.AlertService.BatchCreateAlerts:input_type -> tanvo.alert.v1.BatchCreateAlertsRequest
-	9,  // 21: tanvo.alert.v1.AlertService.GetAlert:input_type -> tanvo.alert.v1.GetAlertRequest
-	11, // 22: tanvo.alert.v1.AlertService.ListAlerts:input_type -> tanvo.alert.v1.ListAlertsRequest
-	13, // 23: tanvo.alert.v1.AlertService.UpdateAlert:input_type -> tanvo.alert.v1.UpdateAlertRequest
-	15, // 24: tanvo.alert.v1.AlertService.DeleteAlert:input_type -> tanvo.alert.v1.DeleteAlertRequest
-	17, // 25: tanvo.alert.v1.AlertService.DeleteAlerts:input_type -> tanvo.alert.v1.DeleteAlertsRequest
-	19, // 26: tanvo.alert.v1.AlertService.ListTriggeredAlerts:input_type -> tanvo.alert.v1.ListTriggeredAlertsRequest
-	6,  // 27: tanvo.alert.v1.AlertService.CreateAlert:output_type -> tanvo.alert.v1.CreateAlertResponse
-	8,  // 28: tanvo.alert.v1.AlertService.BatchCreateAlerts:output_type -> tanvo.alert.v1.BatchCreateAlertsResponse
-	10, // 29: tanvo.alert.v1.AlertService.GetAlert:output_type -> tanvo.alert.v1.GetAlertResponse
-	12, // 30: tanvo.alert.v1.AlertService.ListAlerts:output_type -> tanvo.alert.v1.ListAlertsResponse
-	14, // 31: tanvo.alert.v1.AlertService.UpdateAlert:output_type -> tanvo.alert.v1.UpdateAlertResponse
-	16, // 32: tanvo.alert.v1.AlertService.DeleteAlert:output_type -> tanvo.alert.v1.DeleteAlertResponse
-	18, // 33: tanvo.alert.v1.AlertService.DeleteAlerts:output_type -> tanvo.alert.v1.DeleteAlertsResponse
-	20, // 34: tanvo.alert.v1.AlertService.ListTriggeredAlerts:output_type -> tanvo.alert.v1.ListTriggeredAlertsResponse
-	27, // [27:35] is the sub-list for method output_type
-	19, // [19:27] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	2,  // 0: tanvo.alert.v1.AlertThreshold.notify_on:type_name -> tanvo.alert.v1.AlertNotifyOn
+	0,  // 1: tanvo.alert.v1.Alert.alert_type:type_name -> tanvo.alert.v1.AlertType
+	1,  // 2: tanvo.alert.v1.Alert.direction:type_name -> tanvo.alert.v1.AlertDirection
+	3,  // 3: tanvo.alert.v1.Alert.thresholds:type_name -> tanvo.alert.v1.AlertThreshold
+	22, // 4: tanvo.alert.v1.Alert.last_processed_at:type_name -> google.protobuf.Timestamp
+	22, // 5: tanvo.alert.v1.Alert.created_at:type_name -> google.protobuf.Timestamp
+	22, // 6: tanvo.alert.v1.Alert.updated_at:type_name -> google.protobuf.Timestamp
+	0,  // 7: tanvo.alert.v1.TriggeredAlert.alert_type:type_name -> tanvo.alert.v1.AlertType
+	3,  // 8: tanvo.alert.v1.TriggeredAlert.crossed_thresholds:type_name -> tanvo.alert.v1.AlertThreshold
+	22, // 9: tanvo.alert.v1.TriggeredAlert.triggered_at:type_name -> google.protobuf.Timestamp
+	4,  // 10: tanvo.alert.v1.CreateAlertRequest.alert:type_name -> tanvo.alert.v1.Alert
+	4,  // 11: tanvo.alert.v1.CreateAlertResponse.alert:type_name -> tanvo.alert.v1.Alert
+	4,  // 12: tanvo.alert.v1.BatchCreateAlertsRequest.alerts:type_name -> tanvo.alert.v1.Alert
+	4,  // 13: tanvo.alert.v1.BatchCreateAlertsResponse.alerts:type_name -> tanvo.alert.v1.Alert
+	4,  // 14: tanvo.alert.v1.GetAlertResponse.alert:type_name -> tanvo.alert.v1.Alert
+	4,  // 15: tanvo.alert.v1.ListAlertsResponse.alerts:type_name -> tanvo.alert.v1.Alert
+	4,  // 16: tanvo.alert.v1.UpdateAlertRequest.alert:type_name -> tanvo.alert.v1.Alert
+	23, // 17: tanvo.alert.v1.UpdateAlertRequest.update_mask:type_name -> google.protobuf.FieldMask
+	4,  // 18: tanvo.alert.v1.UpdateAlertResponse.alert:type_name -> tanvo.alert.v1.Alert
+	5,  // 19: tanvo.alert.v1.ListTriggeredAlertsResponse.triggered_alerts:type_name -> tanvo.alert.v1.TriggeredAlert
+	6,  // 20: tanvo.alert.v1.AlertService.CreateAlert:input_type -> tanvo.alert.v1.CreateAlertRequest
+	8,  // 21: tanvo.alert.v1.AlertService.BatchCreateAlerts:input_type -> tanvo.alert.v1.BatchCreateAlertsRequest
+	10, // 22: tanvo.alert.v1.AlertService.GetAlert:input_type -> tanvo.alert.v1.GetAlertRequest
+	12, // 23: tanvo.alert.v1.AlertService.ListAlerts:input_type -> tanvo.alert.v1.ListAlertsRequest
+	14, // 24: tanvo.alert.v1.AlertService.UpdateAlert:input_type -> tanvo.alert.v1.UpdateAlertRequest
+	16, // 25: tanvo.alert.v1.AlertService.DeleteAlert:input_type -> tanvo.alert.v1.DeleteAlertRequest
+	18, // 26: tanvo.alert.v1.AlertService.DeleteAlerts:input_type -> tanvo.alert.v1.DeleteAlertsRequest
+	20, // 27: tanvo.alert.v1.AlertService.ListTriggeredAlerts:input_type -> tanvo.alert.v1.ListTriggeredAlertsRequest
+	7,  // 28: tanvo.alert.v1.AlertService.CreateAlert:output_type -> tanvo.alert.v1.CreateAlertResponse
+	9,  // 29: tanvo.alert.v1.AlertService.BatchCreateAlerts:output_type -> tanvo.alert.v1.BatchCreateAlertsResponse
+	11, // 30: tanvo.alert.v1.AlertService.GetAlert:output_type -> tanvo.alert.v1.GetAlertResponse
+	13, // 31: tanvo.alert.v1.AlertService.ListAlerts:output_type -> tanvo.alert.v1.ListAlertsResponse
+	15, // 32: tanvo.alert.v1.AlertService.UpdateAlert:output_type -> tanvo.alert.v1.UpdateAlertResponse
+	17, // 33: tanvo.alert.v1.AlertService.DeleteAlert:output_type -> tanvo.alert.v1.DeleteAlertResponse
+	19, // 34: tanvo.alert.v1.AlertService.DeleteAlerts:output_type -> tanvo.alert.v1.DeleteAlertsResponse
+	21, // 35: tanvo.alert.v1.AlertService.ListTriggeredAlerts:output_type -> tanvo.alert.v1.ListTriggeredAlertsResponse
+	28, // [28:36] is the sub-list for method output_type
+	20, // [20:28] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_tanvo_alert_v1_alert_proto_init() }
@@ -3172,7 +3246,7 @@ func file_tanvo_alert_v1_alert_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tanvo_alert_v1_alert_proto_rawDesc), len(file_tanvo_alert_v1_alert_proto_rawDesc)),
-			NumEnums:      2,
+			NumEnums:      3,
 			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   1,

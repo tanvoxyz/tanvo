@@ -56,6 +56,9 @@ CREATE TABLE alert_thresholds (
   code text,
   value numeric NOT NULL,
   recurring boolean NOT NULL,
+  -- The notifications of the threshold: 'triggered', and 'resolved' when
+  -- its recovery is announced too (domain §19.3).
+  notify_on text[] NOT NULL DEFAULT '{triggered}',
   PRIMARY KEY (organization_id, alert_id, position),
   CONSTRAINT alert_thresholds_alert_fkey FOREIGN KEY (organization_id, alert_id) REFERENCES alerts (organization_id, id) ON DELETE CASCADE
 );
@@ -76,6 +79,12 @@ CREATE TABLE triggered_alerts (
   current_value numeric NOT NULL,
   previous_value numeric NOT NULL,
   crossed_thresholds jsonb NOT NULL,
+  -- triggered, resolved or seeded (domain §19.3); resolved rows also carry
+  -- the labels still in alarm, whether none is, and why the alarm closed.
+  kind text NOT NULL DEFAULT 'triggered',
+  in_alarm_thresholds jsonb,
+  fully_resolved boolean,
+  resolution_reason text,
   triggered_at timestamptz NOT NULL,
   created_at timestamptz NOT NULL,
   updated_at timestamptz NOT NULL,

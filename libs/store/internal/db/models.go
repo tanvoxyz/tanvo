@@ -97,6 +97,7 @@ type AlertThreshold struct {
 	Code           *string
 	Value          money.Decimal
 	Recurring      bool
+	NotifyOn       []string
 }
 
 type ApiKey struct {
@@ -689,6 +690,7 @@ type ExportsAlertThreshold struct {
 	Code           *string
 	Value          money.Decimal
 	Recurring      bool
+	NotifyOn       []string
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
 }
@@ -2364,6 +2366,10 @@ type TriggeredAlert struct {
 	CurrentValue      money.Decimal
 	PreviousValue     money.Decimal
 	CrossedThresholds json.RawMessage
+	Kind              string
+	InAlarmThresholds json.RawMessage
+	FullyResolved     *bool
+	ResolutionReason  *string
 	TriggeredAt       time.Time
 	CreatedAt         time.Time
 	UpdatedAt         time.Time

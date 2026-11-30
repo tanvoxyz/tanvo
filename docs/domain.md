@@ -1380,7 +1380,7 @@ At most 10 endpoints per organization.
 
 | Group | Event types |
 | :--- | :--- |
-| Alerts | `alert.triggered` |
+| Alerts | `alert.triggered`, `alert.resolved` |
 | Billable metrics | `billable_metric.created`, `billable_metric.updated`, `billable_metric.deleted` |
 | Plans | `plan.created`, `plan.updated`, `plan.deleted`, `plan_rate_card.created`, `plan_rate_card.updated`, `plan_rate_card.deleted` |
 | Product catalog | `product_category.created`, `product_category.updated`, `product_category.deleted`, `product.created`, `product.updated`, `product.deleted`, `product_filter.created`, `product_filter.updated`, `product_filter.deleted`, `rate_card.created`, `rate_card.updated`, `rate_card.deleted`, `rate_card_rate.created`, `rate_card_rate.updated`, `rate_card_rate.deleted` |
@@ -1415,7 +1415,7 @@ Payloads use the same resource representation as the API. The product catalog an
 | `subscription_external_id` or `wallet_id` | | by type |
 | `billable_metric_id` | `ID?` | required for `billable_metric_*` types |
 | `direction` | `AlertDirection` | `increasing` for usage; `decreasing` allowed for wallet types |
-| `thresholds` | `[]{code?, value Decimal, recurring bool}` | 1–20; at most one recurring; values unique |
+| `thresholds` | `[]{code?, value Decimal, recurring bool, notify_on []NotifyOn}` | 1–20; at most one recurring; values unique; `notify_on` per §19.3 |
 | `previous_value` | `Decimal` | last evaluated value |
 | `last_processed_at` | `Time?` | |
 | `deleted_at` | `Time?` | soft delete: deleting an alert deletes its thresholds and discards it; triggered alerts are kept |
@@ -1424,6 +1424,17 @@ Alert types: `current_usage_amount`, `billable_metric_current_usage_amount`, `bi
 
 ### 19.2 Evaluation
 On each usage or wallet refresh, the current value is compared with `previous_value`; every threshold crossed in the alert's direction (and every multiple of the recurring step beyond the last non-recurring threshold) is recorded in a `TriggeredAlert` {alert, current_value, previous_value, crossed_thresholds, triggered_at} and `alert.triggered` is emitted. Usage alerts reset at the start of each period (current usage) or never (lifetime). Evaluation holds a row lock on the alert while it reads the baseline and the thresholds; editing an alert holds the same lock while it rewrites the thresholds.
+
+### 19.3 Recoveries (v1.57.0)
+A threshold's `notify_on` is a set of `triggered` and `resolved`; it defaults to `[triggered]`. `triggered` is mandatory in a non-empty list; `resolved` is allowed only on a non-recurring threshold with a code, and the codes of the thresholds opted into `resolved` are unique within the alert (`triggered_is_mandatory`, `recurring_not_supported`, `value_is_mandatory` on the code, `duplicate_threshold_codes`). On update, a threshold that leaves `notify_on` out keeps the list of the previous threshold with the same code.
+
+A `TriggeredAlert` has a `kind`: `triggered` (thresholds crossed, `alert.triggered`), `resolved` (`alert.resolved`) or `seeded` (no webhook). A resolved record carries `crossed_thresholds` (the lines that recovered), `in_alarm_thresholds` (the labels of the lines still in alarm: the code, or the value when there is none), `fully_resolved` (no line left in alarm) and a `resolution_reason`: `recovered`, `threshold_updated` or `threshold_removed`. The alarm codes of an alert are the codes recorded by its triggered and seeded records.
+
+- **Recovery**: an evaluation that crosses no threshold records a `recovered` resolution for every opted-in line whose code is an alarm code and that was in alarm at the previous value but no longer is at the current one. An evaluation whose baseline was reset for a new period records none.
+- **Seeding**: creating an alert, and updating its thresholds, records a `seeded` record for the opted-in lines already in alarm at the current value whose code is not yet an alarm code, so that their recovery is announced.
+- **Closing on edit**: an update that replaces the thresholds records, for the opted-in lines in alarm before the edit, a `threshold_updated` resolution for a line whose value changed and a `threshold_removed` resolution for a line that is gone, with the old values; a line still present but no longer opted in is closed without a record.
+
+Deviations from Lago: an empty `notify_on` list cannot be told from an omitted one in the API and means the default (Lago rejects it with `triggered_is_mandatory`); the label of a line without a code is Tanvo's decimal string (`20`, Lago `20.0`); validation errors are under the indexed field (`thresholds[0].notify_on`, Lago `thresholds:notify_on`); the `alert.resolved` payload is the triggered alert's representation, as for `alert.triggered`. Like `alert.triggered`, `alert.resolved` is a high-priority webhook.
 
 ---
 
@@ -1773,7 +1784,7 @@ The questions raised while writing this model, and how Tanvo settles them. A lat
 10. **Trial lengths** are whole days.
 11. **Event deduplication**: the key is (organization, `external_subscription_id`, `transaction_id`); the first accepted event wins, a re-send is acknowledged as a duplicate and dropped whatever its code and timestamp. §10's replace-on-same-timestamp rule is superseded by this. *Changed on 2026-10-23*: the key was (organization, `transaction_id`); it now includes the external subscription, as Lago's does, so that clients reusing transaction IDs across subscriptions keep their events, and so that every copy of a key reaches the same ingest partition, which the per-subscription partitioning needs to deduplicate without resolving copies across writers.
 12. **Payment terms** are an integer net payment term in days (≥ 0), as in Lago v1.55.0: `net_payment_term_days` on the billing entity (default 0) and on the customer (`null` inherits the billing entity's). The invoice snapshots the applicable term, and its due date is the issuing date plus that many days. Lago's `payment_term` and `payment_term_source` columns (1d56e730e) are not read by v1.55.0 and are not modelled; the structured payment terms that will use them are unreleased and not implemented.
-13. **Alerts**: no resolved or seeded states. In v1.55.0 the triggered alert's `kind` (`triggered`, `resolved`, `seeded`), `in_alarm_thresholds` and `fully_resolved` columns exist, but nothing writes a resolved or seeded alert and no `alert.resolved` webhook is sent.
+13. **Alerts**: recoveries follow v1.57.0 (§19.3). *Changed on 2026-11-29*: there were no resolved or seeded states, as nothing in v1.55.0 wrote them.
 14. **x402 payments** cover what v1.57.0 reaches: the connections and their API, the gate check (route check, balance check with reservations, sign-in with X, payment requirements), credit purchases, invoice payment links, and the reconciliation of pending settlements on chain, on the networks and USDC assets it supports. The settlement's payment digest and transaction hash are unique across all organizations, a deliberate exception to tenant-scoped uniqueness (the other is the invoice's `x402_payment_token`, §11.1): two organizations sharing a payout address must not both be credited for one transfer (Lago 18a741762).
 15. **Streaming destinations** are a kind of event destination beside webhook endpoints, configured by the operator: v1.55.0 has no API to create them. *Changed on 2026-10-24*: they had a CRUD API (Kafka, Kinesis, S3), beyond the baseline.
 16. **Tiers**: the API exposes adjacent tiers only.

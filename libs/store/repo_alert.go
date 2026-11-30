@@ -1,8 +1,10 @@
 package store
 
 import (
+	"cmp"
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -80,8 +82,17 @@ func (r alertRepo) withThresholds(ctx context.Context, q *db.Queries, org core.O
 	}
 	by := make(map[uuid.UUID][]alert.Threshold, len(rows))
 	for _, t := range trows {
+		notify := make([]alert.NotifyOn, 0, len(t.NotifyOn))
+		for _, n := range t.NotifyOn {
+			v, err := alert.ParseNotifyOn(n)
+			if err != nil {
+				return nil, fmt.Errorf("alert threshold %s: %w", t.ID, err)
+			}
+			notify = append(notify, v)
+		}
 		by[t.AlertID] = append(by[t.AlertID], alert.Threshold{
 			ID: idOf[core.AlertThresholdID](t.ID), Code: t.Code, Value: t.Value, Recurring: t.Recurring,
+			NotifyOn: alert.NormalizeNotifyOn(notify),
 		})
 	}
 	out := make([]*alert.Alert, len(rows))
@@ -122,12 +133,19 @@ func (r alertRepo) writeThresholds(ctx context.Context, q *db.Queries, a *alert.
 		Codes:           make([]string, len(a.Thresholds)),
 		ThresholdValues: make([]string, len(a.Thresholds)),
 		Recurrings:      make([]bool, len(a.Thresholds)),
+		NotifyOns:       make([]string, len(a.Thresholds)),
 	}
 	for i, t := range a.Thresholds {
 		p.Ids[i] = t.ID.UUID()
 		p.Codes[i] = deref(t.Code)
 		p.ThresholdValues[i] = t.Value.String()
 		p.Recurrings[i] = t.Recurring
+		ns := alert.NormalizeNotifyOn(t.NotifyOn)
+		names := make([]string, len(ns))
+		for j, n := range ns {
+			names[j] = n.String()
+		}
+		p.NotifyOns[i] = strings.Join(names, ",")
 	}
 	return q.InsertAlertThresholds(ctx, p)
 }
@@ -322,7 +340,27 @@ func triggeredAlertOf(r db.TriggeredAlert) (*alert.TriggeredAlert, error) {
 	for i, c := range crossed {
 		ths[i] = alert.CrossedThreshold(c)
 	}
+	kind, err := alert.ParseKind(r.Kind)
+	if err != nil {
+		return nil, fmt.Errorf("triggered alert %s: %w", r.ID, err)
+	}
+	var inAlarm []string
+	if len(r.InAlarmThresholds) > 0 {
+		if err := decodeJSON(r.InAlarmThresholds, &inAlarm); err != nil {
+			return nil, fmt.Errorf("triggered alert %s: in alarm thresholds: %w", r.ID, err)
+		}
+	}
+	var reason alert.ResolutionReason
+	if r.ResolutionReason != nil {
+		if reason, err = alert.ParseResolutionReason(*r.ResolutionReason); err != nil {
+			return nil, fmt.Errorf("triggered alert %s: %w", r.ID, err)
+		}
+	}
 	return &alert.TriggeredAlert{
+		Kind:              kind,
+		InAlarmThresholds: inAlarm,
+		FullyResolved:     deref(r.FullyResolved),
+		ResolutionReason:  reason,
 		ID:                idOf[core.TriggeredAlertID](r.ID),
 		OrganizationID:    idOf[core.OrganizationID](r.OrganizationID),
 		AlertID:           idOf[core.AlertID](r.AlertID),
@@ -350,7 +388,9 @@ func (r triggeredAlertRepo) Create(ctx context.Context, t *alert.TriggeredAlert)
 	if err != nil {
 		return fmt.Errorf("create triggered_alert %s: %w", t.ID, err)
 	}
+	kind := cmp.Or(t.Kind, alert.KindTriggered)
 	p := db.CreateTriggeredAlertParams{
+		Kind:              kind.String(),
 		OrganizationID:    t.OrganizationID.UUID(),
 		ID:                t.ID.UUID(),
 		AlertID:           t.AlertID.UUID(),
@@ -363,8 +403,33 @@ func (r triggeredAlertRepo) Create(ctx context.Context, t *alert.TriggeredAlert)
 		CreatedAt:         utc(t.CreatedAt),
 		UpdatedAt:         utc(t.UpdatedAt),
 	}
+	if kind == alert.KindResolved {
+		labels := t.InAlarmThresholds
+		if labels == nil {
+			labels = []string{}
+		}
+		if p.InAlarmThresholds, err = encodeJSON(labels); err != nil {
+			return fmt.Errorf("create triggered_alert %s: %w", t.ID, err)
+		}
+		p.FullyResolved = &t.FullyResolved
+		if t.ResolutionReason != "" {
+			p.ResolutionReason = new(t.ResolutionReason.String())
+		}
+	}
 	n, err := q.CreateTriggeredAlert(ctx, p)
 	return insertErr("triggered_alert", n, err)
+}
+
+func (r triggeredAlertRepo) AlarmCodes(ctx context.Context, org core.OrganizationID, id core.AlertID) ([]string, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return nil, err
+	}
+	codes, err := q.ListAlertAlarmCodes(ctx, db.ListAlertAlarmCodesParams{OrganizationID: org.UUID(), AlertID: id.UUID()})
+	if err != nil {
+		return nil, fmt.Errorf("list alarm codes of alert %s: %w", id, mapErr(err))
+	}
+	return codes, nil
 }
 
 func (r triggeredAlertRepo) Get(ctx context.Context, org core.OrganizationID, id core.TriggeredAlertID) (*alert.TriggeredAlert, error) {

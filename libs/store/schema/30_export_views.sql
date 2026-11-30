@@ -861,6 +861,7 @@ SELECT
   th.code,
   th.value,
   th.recurring,
+  th.notify_on,
   a.created_at,
   a.updated_at
 FROM alert_thresholds AS th
@@ -879,7 +880,8 @@ SELECT
   ta.triggered_at,
   ta.created_at,
   ta.updated_at
-FROM triggered_alerts AS ta;
+FROM triggered_alerts AS ta
+WHERE ta.kind = 'triggered';
 
 -- The deletion records (parity §1.49) of the rows of the tracked tables:
 -- table_name is the table, record_id the deleted row.

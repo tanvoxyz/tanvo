@@ -14,7 +14,6 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/core/subscription"
 	"github.com/tanvoxyz/tanvo/libs/core/wallet"
-	"github.com/tanvoxyz/tanvo/libs/core/webhook"
 	"github.com/tanvoxyz/tanvo/libs/money"
 )
 
@@ -443,6 +442,10 @@ func (e *Engine) evaluateAlert(ctx context.Context, org core.OrganizationID, id 
 			// starts again from zero when its usage restarts each period,
 			// so the boundary reads as usage climbing from nothing
 			// (process_alert_service.rb:46-48).
+			// The reset discards the evidence a recovery would be
+			// measured against, so it replaces the resolution
+			// (process_alert_service.rb:45-58).
+			rebaselined := false
 			if a.RolledOver(win.From) {
 				resets, err := windowResetsEachPeriod(ctx, r, a, win.Plan)
 				if err != nil {
@@ -450,13 +453,15 @@ func (e *Engine) evaluateAlert(ctx context.Context, org core.OrganizationID, id 
 				}
 				if resets {
 					a.ResetForPeriod(now)
+					rebaselined = true
 				}
 			}
-			if t := a.Evaluate(core.NewID[core.TriggeredAlertID](e.d.IDs), sub, current, now); t != nil {
-				if err := r.TriggeredAlerts.Create(ctx, t); err != nil {
-					return fmt.Errorf("record triggered alert of %s: %w", id, err)
-				}
-				if err := kernel.Emit(ctx, e.d, org, webhook.EventTypeAlertTriggered, "triggered_alert", t.ID.UUID(), t); err != nil {
+			recorded, err := r.TriggeredAlerts.AlarmCodes(ctx, org, id)
+			if err != nil {
+				return err
+			}
+			if t := a.Evaluate(core.NewID[core.TriggeredAlertID](e.d.IDs), sub, current, now, rebaselined, recorded); t != nil {
+				if err := kernel.RecordAlert(ctx, e.d, r, t); err != nil {
 					return err
 				}
 			}

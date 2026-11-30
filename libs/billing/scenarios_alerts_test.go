@@ -441,3 +441,93 @@ func TestProcessLifetimeUsageAlertMetricChanged(t *testing.T) {
 		})
 	}
 }
+
+// A wallet balance back on the safe side of an opted-in line whose alarm
+// was recorded is announced with alert.resolved; without a recorded alarm,
+// a code or an opt-in it stays silent.
+//
+// source: spec/services/usage_monitoring/process_alert_service_spec.rb:156-285
+func TestProcessAlertRecovery(t *testing.T) {
+	resolved := []alert.NotifyOn{alert.NotifyOnTriggered, alert.NotifyOnResolved}
+	tests := []struct {
+		name, source string
+		ths          []alert.Threshold
+		record       *alert.Kind
+		recordCode   *string
+		want         string
+		inAlarm      []string
+		fully        bool
+	}{
+		{
+			name: "a seeded alarm pairs with the recovery", source: "spec/services/usage_monitoring/process_alert_service_spec.rb:272",
+			ths: []alert.Threshold{{Code: new("low"), Value: money.NewFromInt(1000), NotifyOn: resolved}}, record: new(alert.KindSeeded), recordCode: new("low"),
+			want: "low", inAlarm: []string{}, fully: true,
+		},
+		{
+			name: "a lower line still crossed", source: "spec/services/usage_monitoring/process_alert_service_spec.rb:184",
+			ths: []alert.Threshold{{Code: new("low"), Value: money.NewFromInt(1000), NotifyOn: resolved}, {Code: new("warn"), Value: money.NewFromInt(9000)}}, record: new(alert.KindTriggered), recordCode: new("low"),
+			want: "low", inAlarm: []string{"warn"},
+		},
+		{
+			name: "a line still crossed without a code", source: "spec/services/usage_monitoring/process_alert_service_spec.rb:194",
+			ths: []alert.Threshold{{Code: new("low"), Value: money.NewFromInt(1000), NotifyOn: resolved}, {Value: money.NewFromInt(9000)}}, record: new(alert.KindTriggered), recordCode: new("low"),
+			want: "low", inAlarm: []string{"9000"},
+		},
+		{
+			name: "no alarm recorded", source: "spec/services/usage_monitoring/process_alert_service_spec.rb:237",
+			ths: []alert.Threshold{{Code: new("low"), Value: money.NewFromInt(1000), NotifyOn: resolved}},
+		},
+		{
+			name: "a recorded alarm without a code", source: "spec/services/usage_monitoring/process_alert_service_spec.rb:229",
+			ths: []alert.Threshold{{Code: new("low"), Value: money.NewFromInt(1000), NotifyOn: resolved}}, record: new(alert.KindTriggered), recordCode: new(""),
+		},
+		{
+			name: "the line is not opted in", source: "spec/services/usage_monitoring/process_alert_service_spec.rb:251",
+			ths: []alert.Threshold{{Code: new("low"), Value: money.NewFromInt(1000)}}, record: new(alert.KindTriggered), recordCode: new("low"),
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// From a previous value of 0 every line is in alarm; the
+			// balance of 5000 cents clears 1000 and leaves 9000 in alarm.
+			s := newScenario(t, time.Date(2025, 3, 1, 10, 0, 0, 0, time.UTC))
+			w := s.Wallet(s.Customer(), "50")
+			a := s.storeAlert(func(a *alert.Alert) {
+				a.Type, a.WalletID, a.Direction, a.Thresholds = alert.TypeWalletBalanceAmount, w.ID, alert.DirectionDecreasing, tt.ths
+			})
+			if tt.record != nil {
+				rec := &alert.TriggeredAlert{
+					ID: core.NewID[core.TriggeredAlertID](s.IDs), OrganizationID: s.OrgID(), AlertID: a.ID, WalletID: w.ID, Kind: *tt.record,
+					CrossedThresholds: []alert.CrossedThreshold{{Code: tt.recordCode, Value: money.NewFromInt(1000)}},
+					TriggeredAt:       s.Now(), CreatedAt: s.Now(), UpdatedAt: s.Now(),
+				}
+				s.tx(func(ctx context.Context, r port.Repos) error { return r.TriggeredAlerts.Create(ctx, rec) })
+			}
+			s.must(s.E.ProcessWalletAlerts(s.Ctx, s.OrgID(), w.ID))
+			var got []*alert.TriggeredAlert
+			for _, x := range s.alertTriggered(a) {
+				if x.Kind == alert.KindResolved {
+					got = append(got, x)
+				}
+			}
+			webhooks := monCount(s.Webhooks(), webhook.EventTypeAlertResolved)
+			if tt.want == "" {
+				if len(got) != 0 || webhooks != 0 {
+					t.Fatalf("resolutions, webhooks got = %d, %d, want = 0, 0 (%s)", len(got), webhooks, tt.source)
+				}
+				return
+			}
+			if len(got) != 1 || webhooks != 1 {
+				t.Fatalf("resolutions, webhooks got = %d, %d, want = 1, 1 (%s)", len(got), webhooks, tt.source)
+			}
+			r := got[0]
+			if r.ResolutionReason != alert.ResolutionReasonRecovered || len(r.CrossedThresholds) != 1 || *r.CrossedThresholds[0].Code != tt.want ||
+				!slices.Equal(r.InAlarmThresholds, tt.inAlarm) || r.FullyResolved != tt.fully || r.WalletID != w.ID || !r.SubscriptionID.IsZero() {
+				t.Errorf("resolution got = %+v, want = recovered %s, in alarm %v, fully %v (%s)", r, tt.want, tt.inAlarm, tt.fully, tt.source)
+			}
+			if !r.CurrentValue.Equal(money.NewFromInt(5000)) || !r.PreviousValue.IsZero() {
+				t.Errorf("values got = %v from %v, want = 5000 from 0 (%s)", r.CurrentValue, r.PreviousValue, tt.source)
+			}
+		})
+	}
+}

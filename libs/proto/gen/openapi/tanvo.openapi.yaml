@@ -19111,6 +19111,14 @@ components:
         - ALERT_DIRECTION_INCREASING
         - ALERT_DIRECTION_DECREASING
       description: AlertDirection is which crossing of a threshold triggers an alert.
+    tanvo.alert.v1.AlertNotifyOn:
+      type: string
+      title: AlertNotifyOn
+      enum:
+        - ALERT_NOTIFY_ON_UNSPECIFIED
+        - ALERT_NOTIFY_ON_TRIGGERED
+        - ALERT_NOTIFY_ON_RESOLVED
+      description: AlertNotifyOn is a notification of an alert threshold.
     tanvo.alert.v1.AlertThreshold:
       type: object
       properties:
@@ -19129,6 +19137,17 @@ components:
           type: boolean
           title: recurring
           description: Repeats every value past the last threshold; at most one per alert.
+        notify_on:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.alert.v1.AlertNotifyOn'
+          title: notify_on
+          description: |-
+            The notifications of the threshold, always with TRIGGERED; RESOLVED
+             also sends alert.resolved when the value comes back to the safe side,
+             for a one-time threshold with a code no other threshold has. Empty
+             means TRIGGERED on create, and the notifications of the previous
+             threshold with the same code on update.
       title: AlertThreshold
       required:
         - value

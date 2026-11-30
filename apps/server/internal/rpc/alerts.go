@@ -42,6 +42,10 @@ var (
 		alert.DirectionIncreasing: alertv1.AlertDirection_ALERT_DIRECTION_INCREASING,
 		alert.DirectionDecreasing: alertv1.AlertDirection_ALERT_DIRECTION_DECREASING,
 	})
+	alertNotifyOn = NewEnum(map[alert.NotifyOn]alertv1.AlertNotifyOn{
+		alert.NotifyOnTriggered: alertv1.AlertNotifyOn_ALERT_NOTIFY_ON_TRIGGERED,
+		alert.NotifyOnResolved:  alertv1.AlertNotifyOn_ALERT_NOTIFY_ON_RESOLVED,
+	})
 )
 
 // alertUpdateFields are the update_mask paths of UpdateAlert; the type and
@@ -330,6 +334,9 @@ func alertThresholds(prefix string, in []*alertv1.AlertThreshold) ([]alert.Thres
 			return nil, err
 		}
 		out[i] = alert.Threshold{Code: Opt(t.HasCode() && t.GetCode() != "", t.GetCode()), Value: v, Recurring: t.GetRecurring()}
+		for _, n := range t.GetNotifyOn() {
+			out[i].NotifyOn = append(out[i].NotifyOn, alertNotifyOn.Core(n))
+		}
 	}
 	return out, nil
 }
@@ -377,8 +384,12 @@ func alertProto(v *alerts.View) *alertv1.Alert {
 		b.BillableMetricId = new(a.BillableMetricID.String())
 	}
 	for _, t := range a.Thresholds {
+		var notify []alertv1.AlertNotifyOn
+		for _, n := range alert.NormalizeNotifyOn(t.NotifyOn) {
+			notify = append(notify, alertNotifyOn.Proto(n))
+		}
 		b.Thresholds = append(b.Thresholds, alertv1.AlertThreshold_builder{
-			Code: t.Code, Value: new(Decimal(t.Value)), Recurring: new(t.Recurring),
+			Code: t.Code, Value: new(Decimal(t.Value)), Recurring: new(t.Recurring), NotifyOn: notify,
 		}.Build())
 	}
 	return b.Build()

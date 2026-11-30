@@ -184,10 +184,10 @@ func TestEvaluate(t *testing.T) {
 		Thresholds: thresholdsOf(t, []string{"10", "30"}),
 	}
 	id := core.MustParseID[core.TriggeredAlertID]("0190a0a0-0000-7000-8000-000000000004")
-	if got := a.Evaluate(id, core.SubscriptionID{}, money.NewFromInt(5), testNow); got != nil {
+	if got := a.Evaluate(id, core.SubscriptionID{}, money.NewFromInt(5), testNow, false, nil); got != nil {
 		t.Errorf("Evaluate(5) = %v, want = nil", got)
 	}
-	got := a.Evaluate(id, core.SubscriptionID{}, money.NewFromInt(35), testNow)
+	got := a.Evaluate(id, core.SubscriptionID{}, money.NewFromInt(35), testNow, false, nil)
 	if got == nil || len(got.CrossedThresholds) != 2 || !got.PreviousValue.Equal(money.NewFromInt(5)) {
 		t.Fatalf("Evaluate(35) = %+v, want = 2 thresholds from 5", got)
 	}

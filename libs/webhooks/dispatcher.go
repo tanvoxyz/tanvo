@@ -83,9 +83,10 @@ func (m *Emitter) Emit(ctx context.Context, e webhook.Event) error {
 // highPriority are the event types whose fan-out and first attempt run on
 // [port.QueueWebhooksHighPriority].
 //
-// source: app/jobs/send_webhook_job.rb:124-128
+// source: app/jobs/send_webhook_job.rb:131-136
 var highPriority = []webhook.EventType{
 	webhook.EventTypeAlertTriggered,
+	webhook.EventTypeAlertResolved,
 	webhook.EventTypeSubscriptionUsageThresholdReached,
 	webhook.EventTypeWalletDepletedOngoingBalance,
 }

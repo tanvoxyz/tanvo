@@ -37,6 +37,6 @@ skipped:
   - {source: "spec/models/usage_monitoring/alert_spec.rb:67", reason: "STI class lookup; Tanvo has one Alert type with a Type enum"}
   - {source: "spec/models/usage_monitoring/alert_spec.rb:82", reason: "STI names"}
   - {source: "spec/models/usage_monitoring/alert_spec.rb:193", reason: "find_value reads usage, a libs/billing concern"}
-  - {source: "spec/models/usage_monitoring/alert_threshold_spec.rb:14", reason: "notify_on and resolution are dropped (domain §24 item 13)"}
-  - {source: "spec/models/usage_monitoring/triggered_alert_spec.rb:8", reason: "resolved and seeded kinds are dropped (domain §24 item 13)"}
-  - {source: "spec/models/usage_monitoring/triggered_alert_spec.rb:33", reason: "resolution columns are dropped (domain §24 item 13)"}
+  - {source: "spec/models/usage_monitoring/alert_threshold_spec.rb:14", reason: "notify_on and resolution are ported in recovery_test.go (TestNormalizeNotifyOn, TestEvaluateResolution)"}
+  - {source: "spec/models/usage_monitoring/triggered_alert_spec.rb:8", reason: "kinds are a hand-written enum; resolved and seeded records are ported in recovery_test.go (TestEvaluateResolution, TestSeed)"}
+  - {source: "spec/models/usage_monitoring/triggered_alert_spec.rb:33", reason: "resolution columns are ported in recovery_test.go (TestEvaluateResolution, TestCloseEdited)"}

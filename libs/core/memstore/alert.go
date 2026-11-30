@@ -1,6 +1,7 @@
 package memstore
 
 import (
+	"cmp"
 	"context"
 	"slices"
 	"time"
@@ -21,10 +22,15 @@ func newAlertData() *alertData {
 	return &alertData{
 		alerts: newTable[core.AlertID](func(a alert.Alert) alert.Alert {
 			a.Thresholds = slices.Clone(a.Thresholds)
+			for i := range a.Thresholds {
+				a.Thresholds[i].NotifyOn = alert.NormalizeNotifyOn(a.Thresholds[i].NotifyOn)
+			}
 			return a
 		}),
 		triggered: newTable[core.TriggeredAlertID](func(t alert.TriggeredAlert) alert.TriggeredAlert {
 			t.CrossedThresholds = slices.Clone(t.CrossedThresholds)
+			t.InAlarmThresholds = slices.Clone(t.InAlarmThresholds)
+			t.Kind = cmp.Or(t.Kind, alert.KindTriggered)
 			return t
 		}),
 	}
@@ -194,6 +200,21 @@ func (r triggeredAlertRepo) List(_ context.Context, org core.OrganizationID, f a
 			(f.WalletID.IsZero() || x.WalletID == f.WalletID)
 	})
 	return paginate(rows, func(x *alert.TriggeredAlert) core.TriggeredAlertID { return x.ID }, page)
+}
+
+func (r triggeredAlertRepo) AlarmCodes(_ context.Context, org core.OrganizationID, id core.AlertID) ([]string, error) {
+	var out []string
+	for _, t := range r.d.triggered.find(func(x *alert.TriggeredAlert) bool {
+		return x.OrganizationID == org && x.AlertID == id && x.Kind != alert.KindResolved
+	}) {
+		for _, c := range t.CrossedThresholds {
+			if c.Code != nil && *c.Code != "" && !slices.Contains(out, *c.Code) {
+				out = append(out, *c.Code)
+			}
+		}
+	}
+	slices.Sort(out)
+	return out, nil
 }
 
 var (

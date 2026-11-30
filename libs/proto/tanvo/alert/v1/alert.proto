@@ -176,6 +176,22 @@ message AlertThreshold {
   ];
   // Repeats every value past the last threshold; at most one per alert.
   bool recurring = 3;
+  // The notifications of the threshold, always with TRIGGERED; RESOLVED
+  // also sends alert.resolved when the value comes back to the safe side,
+  // for a one-time threshold with a code no other threshold has. Empty
+  // means TRIGGERED on create, and the notifications of the previous
+  // threshold with the same code on update.
+  repeated AlertNotifyOn notify_on = 4;
+}
+
+// AlertNotifyOn is a notification of an alert threshold.
+enum AlertNotifyOn {
+  // Not set.
+  ALERT_NOTIFY_ON_UNSPECIFIED = 0;
+  // alert.triggered when the threshold is crossed.
+  ALERT_NOTIFY_ON_TRIGGERED = 1;
+  // alert.resolved when the value comes back to the safe side.
+  ALERT_NOTIFY_ON_RESOLVED = 2;
 }
 
 // Alert watches a value of a subscription or a wallet.
