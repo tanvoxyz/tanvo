@@ -205,6 +205,27 @@ func EnqueueCancelPayment(ctx context.Context, r port.Repos, org core.Organizati
 	return Enqueue(ctx, r, org, JobCancelPayment, PaymentArgs{PaymentID: id}, "payment:"+id.String()+":cancel", time.Time{})
 }
 
+// CancelOpenPayment enqueues, in the transaction of r, the cancellation at
+// its provider of the first pending or processing payment of invoice id,
+// if any, once the invoice no longer collects through it: it was voided,
+// settled another way, or its gated subscription's activation ended. An
+// open provider payment would otherwise keep collecting, as a Stripe bank
+// transfer intent catches the customer's next wire (lago cc3024232).
+//
+// source: app/services/invoices/void_service.rb:80-88, app/services/invoices/update_service.rb:98-109, app/services/subscriptions/activation_rules/cancel_service.rb:81-88
+func CancelOpenPayment(ctx context.Context, r port.Repos, org core.OrganizationID, id core.InvoiceID) error {
+	ps, err := r.Payments.ListByPayable(ctx, org, payment.InvoicePayable(id))
+	if err != nil {
+		return fmt.Errorf("list payments of invoice %s: %w", id, err)
+	}
+	for _, p := range ps {
+		if p.Status == payment.StatePending || p.Status == payment.StateProcessing {
+			return EnqueueCancelPayment(ctx, r, org, p.ID)
+		}
+	}
+	return nil
+}
+
 // EnqueueCancelAuthorization enqueues, in the transaction of r, the
 // release of the pre-authorization args (lago
 // payment_providers/stripe/payments/authorize_service.rb:37-42).

@@ -55,7 +55,7 @@ type statusUpdate struct {
 // customer's dunning attempts in the currency when a dunning campaign
 // requested the invoice. Then the gated subscription's payment rule is
 // resolved, the fees take the status, a newly settled invoice expires its
-// checkout link, and a changed status of a visible invoice is logged and,
+// checkout link and cancels its open provider payment, and a changed status of a visible invoice is logged and,
 // with notify, announced by invoice.payment_status_updated. It reports
 // whether a credit invoice's wallet purchase must be settled after the
 // commit (Invoices::PrepaidCreditJob).
@@ -90,7 +90,7 @@ func (s *Service) setInvoicePayment(ctx context.Context, r port.Repos, inv *invo
 		return false, err
 	}
 	if inv.PaymentStatus == core.PaymentStatusSucceeded && old != core.PaymentStatusSucceeded {
-		if err := s.expireCheckout(ctx, r, inv, now); err != nil {
+		if err := s.closeCollection(ctx, r, inv, now); err != nil {
 			return false, err
 		}
 	}

@@ -16,6 +16,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/organization"
+	"github.com/tanvoxyz/tanvo/libs/core/payment"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/core/subscription"
 	"github.com/tanvoxyz/tanvo/libs/core/webhook"
@@ -296,4 +297,35 @@ func (f *fixture) appliedCoupon(id core.AppliedCouponID) *coupon.AppliedCoupon {
 	return billingtest.Read(f.Harness, func(ctx context.Context, r port.Repos) (*coupon.AppliedCoupon, error) {
 		return r.AppliedCoupons.Get(ctx, f.OrgID(), id)
 	})
+}
+
+// Voiding an invoice cancels its provider payment still waiting for funds,
+// which would otherwise catch the customer's next transfer.
+func TestVoidCancelsOpenPayment(t *testing.T) {
+	tests := []struct {
+		name  string
+		state payment.State
+		want  int
+	}{
+		// source: spec/services/invoices/void_service_spec.rb:100
+		{name: "payment awaiting funds", state: payment.StatePending, want: 1},
+		// source: tanvo
+		{name: "processing payment", state: payment.StateProcessing, want: 1},
+		// source: spec/services/invoices/void_service_spec.rb:110
+		{name: "no open payment", state: payment.StateFailed},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newFixture(t, billingDay)
+			inv := f.billOne(f.subscribe())
+			f.StoredPayment(payment.InvoicePayable(inv.ID), inv.CustomerID, inv.TotalAmount, tt.state, core.NewID[core.IntegrationID](f.IDs))
+			f.Store.TakeJobs()
+			if _, err := f.svc.Void(f.Ctx, f.OrgID(), inv.ID, invoicing.VoidInput{}); err != nil {
+				t.Fatal(err)
+			}
+			if got := f.enqueued(kernel.JobCancelPayment); got != tt.want {
+				t.Errorf("cancel jobs got = %d, want = %d (jobs %v)", got, tt.want, f.JobKinds())
+			}
+		})
+	}
 }

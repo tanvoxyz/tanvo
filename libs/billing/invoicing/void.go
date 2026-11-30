@@ -88,6 +88,11 @@ func (s *Service) void(ctx context.Context, r port.Repos, inv *invoice.Invoice, 
 	if err := s.flagInvoiceUsage(ctx, r, inv); err != nil {
 		return err
 	}
+	// An open provider payment would keep collecting after the void
+	// (void_service.rb:36).
+	if err := kernel.CancelOpenPayment(ctx, r, org, inv.ID); err != nil {
+		return err
+	}
 	if _, err := s.deduct.Restore(ctx, r, inv, deduct.RestoreOptions{Void: true, IssuesCreditNote: in.GenerateCreditNote}); err != nil {
 		return err
 	}

@@ -196,7 +196,8 @@ func (s *Service) recordPaid(ctx context.Context, r port.Repos, inv *invoice.Inv
 // effects (lago Invoices::UpdateService with payment_status): the overdue
 // flag is cleared, resetting the customer's dunning attempts in the
 // invoice's currency when a dunning campaign requested it; the fees take
-// the payment status; an active checkout link expires; and a changed
+// the payment status; an active checkout link expires and an open provider payment is
+// canceled; and a changed
 // status of a visible invoice is announced by the
 // invoice.payment_status_updated webhook.
 func (s *Service) markPaid(ctx context.Context, r port.Repos, inv *invoice.Invoice, now time.Time) error {
@@ -231,7 +232,7 @@ func (s *Service) markPaid(ctx context.Context, r port.Repos, inv *invoice.Invoi
 		}
 	}
 	if old != core.PaymentStatusSucceeded {
-		if err := s.expireCheckout(ctx, r, inv, now); err != nil {
+		if err := s.closeCollection(ctx, r, inv, now); err != nil {
 			return err
 		}
 	}
@@ -290,6 +291,20 @@ func (s *Service) resetCustomerDunning(ctx context.Context, r port.Repos, org co
 		return wrap(err, "update customer %s", c.ID)
 	}
 	return nil
+}
+
+// closeCollection stops what still collects an invoice that was just
+// settled: its active checkout link expires and its open provider payment
+// is canceled, so that neither collects a second time (lago
+// Invoices::UpdateService#expire_open_checkout_urls and
+// #cancel_open_provider_payment, update_service.rb:79-109). An invoice
+// settled by its own provider payment has none open: that payment already
+// succeeded.
+func (s *Service) closeCollection(ctx context.Context, r port.Repos, inv *invoice.Invoice, now time.Time) error {
+	if err := s.expireCheckout(ctx, r, inv, now); err != nil {
+		return err
+	}
+	return kernel.CancelOpenPayment(ctx, r, inv.OrganizationID, inv.ID)
 }
 
 // expireCheckout expires the invoice's active checkout link, moving its

@@ -42,7 +42,8 @@ type InvoiceUpdate struct {
 // resets the customer's dunning attempts in the currency when a dunning
 // campaign requested the invoice. After the change the fees take the
 // invoice's payment status (lago Invoices::UpdateFeesPaymentStatusJob), a
-// succeeded payment expires an active checkout link, a changed status is
+// succeeded payment expires an active checkout link and cancels an open
+// provider payment, a changed status is
 // announced by invoice.payment_status_updated, and a credit invoice whose
 // payment succeeded or failed settles its wallet purchase (lago
 // Invoices::PrepaidCreditJob).
@@ -134,7 +135,7 @@ func (s *Service) updateInvoice(ctx context.Context, r port.Repos, org core.Orga
 		}
 	}
 	if inv.PaymentStatus == core.PaymentStatusSucceeded && old != core.PaymentStatusSucceeded {
-		if err := s.expireCheckout(ctx, r, inv, now); err != nil {
+		if err := s.closeCollection(ctx, r, inv, now); err != nil {
 			return nil, err
 		}
 	}
