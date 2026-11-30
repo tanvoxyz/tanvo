@@ -34,6 +34,7 @@ export const Route = createFileRoute("/o/$org/settings/organization")({
 });
 
 const fields = {
+  name: "name",
   slug: "slug",
   email: "email",
   address: "address",
@@ -91,6 +92,7 @@ function OrganizationSettings() {
   const [logo, setLogo] = useState<File | null>(null);
   const initial = useMemo(
     () => ({
+      name: o.name,
       slug: o.slug,
       email: o.email,
       address: addressValues(o.address),
@@ -112,6 +114,7 @@ function OrganizationSettings() {
         await update.mutateAsync({
           organization: {
             id: o.id,
+            name: v.name.trim(),
             slug: str(v.slug),
             email: str(v.email),
             address: addressOf(v.address),
@@ -149,9 +152,11 @@ function OrganizationSettings() {
           }
         >
           <FormSection title={t("settings.sectionIdentity")} description={t("settings.sectionIdentityHint")}>
-            <Field label={t("common.name")} description={t("settings.nameHint")}>
-              <span className="text-body text-fg">{o.name}</span>
-            </Field>
+            <form.AppField name="name" validators={{ onBlur: z.string().trim().min(1, t("common.required")) }}>
+              {(f) => (
+                <f.TextField label={t("common.name")} description={t("settings.nameHint")} disabled={!canUpdate} />
+              )}
+            </form.AppField>
             <Field label={t("settings.logo")}>
               <LogoPicker name={o.name} src={o.logoUrl} file={logo} onChange={setLogo} disabled={!canUpdate} />
             </Field>

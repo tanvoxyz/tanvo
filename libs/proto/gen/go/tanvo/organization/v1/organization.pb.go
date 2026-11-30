@@ -621,7 +621,8 @@ type Organization_builder struct {
 
 	// The organization's ID.
 	Id *string
-	// The display name, set at sign-up.
+	// The display name, set at sign-up; trimmed, and required on update.
+	// lago-api cannot rename an organization; Tanvo addition.
 	Name *string
 	// The URL slug, lowercase and unique, derived from the name at sign-up;
 	// used in customer portal URLs.
@@ -1163,10 +1164,11 @@ var File_tanvo_organization_v1_organization_proto protoreflect.FileDescriptor
 
 const file_tanvo_organization_v1_organization_proto_rawDesc = "" +
 	"\n" +
-	"(tanvo/organization/v1/organization.proto\x12\x15tanvo.organization.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dtanvo/common/v1/options.proto\x1a\x1btanvo/common/v1/types.proto\"\xbe\a\n" +
+	"(tanvo/organization/v1/organization.proto\x12\x15tanvo.organization.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dtanvo/common/v1/options.proto\x1a\x1btanvo/common/v1/types.proto\"\xc4\a\n" +
 	"\fOrganization\x12\x14\n" +
-	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x12\x18\n" +
-	"\x04name\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12\x1d\n" +
+	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x12\x1e\n" +
+	"\x04name\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xff\x01R\x04name\x12\x1d\n" +
 	"\x04slug\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18?R\x04slug\x12 \n" +
 	"\x05email\x18\x04 \x01(\tB\n" +
 	"\xbaH\ar\x05\x18\xff\x01`\x01R\x05email\x122\n" +

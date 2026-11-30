@@ -2454,7 +2454,7 @@ export const messages: Messages = {
   "settings.attribution": "用量歸屬",
   "settings.sectionIdentity": "身分",
   "settings.sectionIdentityHint": "組織在控制台與單據上的呈現方式。",
-  "settings.nameHint": "名稱於建立組織時設定。",
+  "settings.nameHint": "顯示於控制台中，並向你邀請的成員顯示。",
   "settings.logo": "標誌",
   "settings.uploadLogo": "上傳",
   "settings.logoTooLarge": "圖片超過 800 KB。",

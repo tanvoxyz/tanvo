@@ -108,6 +108,16 @@ func TestOrganizationSettingsUpdate(t *testing.T) {
 				}
 			},
 		},
+		{
+			name: "renames the organization", source: "Tanvo addition: lago-api cannot rename an organization",
+			update: OrganizationUpdate{Name: core.Some("  Hooli Europe ")},
+			check: func(t *testing.T, o *organization.Organization) {
+				if o.Name != "Hooli Europe" {
+					t.Errorf("name got = %q, want = Hooli Europe", o.Name)
+				}
+			},
+		},
+		{name: "blank name", source: "Tanvo addition", update: OrganizationUpdate{Name: core.Some("  ")}, field: "name", code: core.CodeRequired},
 		{name: "document number prefix too long", source: "spec/services/organizations/update_service_spec.rb:113", update: OrganizationUpdate{DocumentNumberPrefix: core.Some("aaaaaaaaaaaaaaa")}, field: "document_number_prefix", code: core.CodeTooLong},
 		{name: "invalid slug", source: "spec/services/organizations/update_service_spec.rb:147", update: OrganizationUpdate{Slug: core.Some("INVALID SLUG!")}, field: "slug"},
 		{name: "slug taken", source: "spec/services/organizations/update_service_spec.rb:159", update: OrganizationUpdate{Slug: core.Some("taken-slug")}, field: "slug", code: core.CodeAlreadyExists},

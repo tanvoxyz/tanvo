@@ -2454,7 +2454,7 @@ export const messages: Messages = {
   "settings.attribution": "Usage attribution",
   "settings.sectionIdentity": "Identity",
   "settings.sectionIdentityHint": "How your organization appears in the console and on documents.",
-  "settings.nameHint": "The name is set when the organization is created.",
+  "settings.nameHint": "Shown in the console and to the members you invite.",
   "settings.logo": "Logo",
   "settings.uploadLogo": "Upload",
   "settings.logoTooLarge": "The image is larger than 800 KB.",

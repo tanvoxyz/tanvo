@@ -117,8 +117,12 @@ message Organization {
 
   // The organization's ID.
   string id = 1 [(google.api.field_behavior) = IDENTIFIER];
-  // The display name, set at sign-up.
-  string name = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The display name, set at sign-up; trimmed, and required on update.
+  // lago-api cannot rename an organization; Tanvo addition.
+  string name = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 255
+  }];
   // The URL slug, lowercase and unique, derived from the name at sign-up;
   // used in customer portal URLs.
   string slug = 3 [(buf.validate.field).string = {

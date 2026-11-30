@@ -11,7 +11,7 @@
   "settings.attribution": {"message": "Usage attribution", "description": "Settings section of usage attribution types."},
   "settings.sectionIdentity": {"message": "Identity", "description": "Form section."},
   "settings.sectionIdentityHint": {"message": "How your organization appears in the console and on documents.", "description": "Form section description."},
-  "settings.nameHint": {"message": "The name is set when the organization is created.", "description": "Hint below the read-only organization name."},
+  "settings.nameHint": {"message": "Shown in the console and to the members you invite.", "description": "Hint below the organization name field."},
   "settings.logo": {"message": "Logo", "description": "Field label."},
   "settings.uploadLogo": {"message": "Upload", "description": "Button choosing a logo image."},
   "settings.logoTooLarge": {"message": "The image is larger than 800 KB.", "description": "Error of the logo picker."},

@@ -42,6 +42,9 @@ var organizationLogoTypes = []string{"image/png", "image/jpeg"}
 // app/services/organizations/update_service.rb:16-49); unset fields are
 // kept. Billing settings are changed on billing entities.
 type OrganizationUpdate struct {
+	// Name is trimmed; lago-api cannot rename an organization (Tanvo
+	// addition).
+	Name core.Optional[string]
 	// Slug is trimmed and lower-cased.
 	Slug core.Optional[string]
 	// Email is the contact address; "" clears it.
@@ -135,6 +138,9 @@ func (s *OrganizationSettings) Update(ctx context.Context, org core.Organization
 		}
 		if err != nil {
 			return fmt.Errorf("get organization: %w", err)
+		}
+		if u.Name.Set {
+			o.Name = strings.TrimSpace(u.Name.Value)
 		}
 		if u.Slug.Set {
 			slug := strings.ToLower(strings.TrimSpace(u.Slug.Value))

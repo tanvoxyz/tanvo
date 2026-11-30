@@ -75,7 +75,7 @@ var organizationAddressFields = []string{
 
 // organizationUpdateFields are the update_mask paths of UpdateOrganization;
 // "address" stands for every address field.
-var organizationUpdateFields = append([]string{"slug", "email", "address", "logo", "authentication_methods", "document_number_prefix", "from_email_enabled", "x402_mainnet", "customer_portal_locked_fields"}, organizationAddressFields...)
+var organizationUpdateFields = append([]string{"name", "slug", "email", "address", "logo", "authentication_methods", "document_number_prefix", "from_email_enabled", "x402_mainnet", "customer_portal_locked_fields"}, organizationAddressFields...)
 
 // GetOrganization implements OrganizationService.GetOrganization.
 func (s *Organizations) GetOrganization(ctx context.Context, _ *organizationv1.GetOrganizationRequest) (*organizationv1.GetOrganizationResponse, error) {
@@ -108,6 +108,8 @@ func (s *Organizations) UpdateOrganization(ctx context.Context, req *organizatio
 	b := req.GetOrganization()
 	paths, err := UpdatePaths(req.GetUpdateMask(), organizationUpdateFields, func(path string) bool {
 		switch path {
+		case "name":
+			return b.HasName()
 		case "slug":
 			return b.HasSlug()
 		case "email":
@@ -136,6 +138,8 @@ func (s *Organizations) UpdateOrganization(ctx context.Context, req *organizatio
 	var addressPaths []string
 	for _, path := range paths {
 		switch path {
+		case "name":
+			u.Name = core.Some(b.GetName())
 		case "slug":
 			u.Slug = core.Some(b.GetSlug())
 		case "email":

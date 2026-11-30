@@ -35599,8 +35599,11 @@ components:
         name:
           type: string
           title: name
-          description: The display name, set at sign-up.
-          readOnly: true
+          maxLength: 255
+          minLength: 1
+          description: |-
+            The display name, set at sign-up; trimmed, and required on update.
+             lago-api cannot rename an organization; Tanvo addition.
         slug:
           type: string
           title: slug

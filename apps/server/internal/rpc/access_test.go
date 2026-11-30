@@ -379,6 +379,16 @@ func TestOrganization(t *testing.T) {
 		}
 	}
 
+	// Renaming the organization is a Tanvo addition; a blank name is refused.
+	status, body = s.REST(t, s.APIKey, http.MethodPatch, "/v1/organization", map[string]any{"name": " Hooli Europe "})
+	if status != http.StatusOK || !strings.Contains(string(body), `"name":"Hooli Europe"`) {
+		t.Errorf("rename: got status = %d (%s), want = 200 and the trimmed name", status, body)
+	}
+	status, _ = s.REST(t, s.APIKey, http.MethodPatch, "/v1/organization?update_mask=name", map[string]any{"name": ""})
+	if status != http.StatusBadRequest {
+		t.Errorf("blank name got status = %d, want = 400", status)
+	}
+
 	t.Log("source: spec/services/organizations/update_service_spec.rb:177")
 	status, _ = s.REST(t, s.APIKey, http.MethodPatch, "/v1/organization", map[string]any{"slug": "admin"})
 	if status != http.StatusBadRequest {
