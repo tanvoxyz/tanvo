@@ -169,6 +169,20 @@ CREATE TABLE IF NOT EXISTS __schema__.usage_bucket_blocks (
     PRIMARY KEY (organization_id, code, definition_id)
 );
 
+-- The events Store.Delete deleted (a Tanvo addition): where each was and
+-- when it was deleted, so that the ingestion watermark of the selections
+-- holding it advances (LastIngestedAt) and the usage computed before the
+-- deletion is not reused.
+CREATE TABLE IF NOT EXISTS __schema__.event_deletions (
+    organization_id text NOT NULL,
+    subscription_id text NOT NULL,
+    code text NOT NULL,
+    "timestamp" timestamptz NOT NULL,
+    deleted_at timestamptz NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS event_deletions_scope ON __schema__.event_deletions (organization_id, subscription_id, code, "timestamp");
+
 -- The 15-minute usage buckets: per external subscription, code,
 -- definition, UTC bucket and combination of dimension values, the totals
 -- of the events. Maintained in the transaction of every write.

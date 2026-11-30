@@ -191,9 +191,37 @@ func (q *Queries) CreateCachedAggregation(ctx context.Context, arg CreateCachedA
 	return result.RowsAffected(), nil
 }
 
+const deleteEvent = `-- name: DeleteEvent :execrows
+UPDATE events SET deleted_at = $1, updated_at = $1
+WHERE organization_id = $2 AND external_subscription_id = $3 AND transaction_id = $4
+  AND deleted_at IS NULL
+`
+
+type DeleteEventParams struct {
+	DeletedAt              *time.Time
+	OrganizationID         uuid.UUID
+	ExternalSubscriptionID string
+	TransactionID          string
+}
+
+// Marks the event deleted; its deduplication key stays taken.
+func (q *Queries) DeleteEvent(ctx context.Context, arg DeleteEventParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteEvent,
+		arg.DeletedAt,
+		arg.OrganizationID,
+		arg.ExternalSubscriptionID,
+		arg.TransactionID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const getEvent = `-- name: GetEvent :one
-SELECT organization_id, id, transaction_id, code, external_subscription_id, timestamp, properties, precise_total_amount, ingested_at, created_at, updated_at, metadata FROM events
+SELECT organization_id, id, transaction_id, code, external_subscription_id, timestamp, properties, precise_total_amount, ingested_at, created_at, updated_at, metadata, deleted_at FROM events
 WHERE organization_id = $1 AND external_subscription_id = $2 AND transaction_id = $3
+  AND deleted_at IS NULL
 `
 
 type GetEventParams struct {
@@ -218,12 +246,13 @@ func (q *Queries) GetEvent(ctx context.Context, arg GetEventParams) (Event, erro
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.Metadata,
+		&i.DeletedAt,
 	)
 	return i, err
 }
 
 const getFirstEvent = `-- name: GetFirstEvent :one
-SELECT organization_id, id, transaction_id, code, external_subscription_id, timestamp, properties, precise_total_amount, ingested_at, created_at, updated_at, metadata FROM events WHERE organization_id = $1 AND transaction_id = $2
+SELECT organization_id, id, transaction_id, code, external_subscription_id, timestamp, properties, precise_total_amount, ingested_at, created_at, updated_at, metadata, deleted_at FROM events WHERE organization_id = $1 AND transaction_id = $2 AND deleted_at IS NULL
 ORDER BY ingested_at, id LIMIT 1
 `
 
@@ -249,6 +278,7 @@ func (q *Queries) GetFirstEvent(ctx context.Context, arg GetFirstEventParams) (E
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.Metadata,
+		&i.DeletedAt,
 	)
 	return i, err
 }
@@ -545,7 +575,7 @@ WITH matched AS (
   SELECT e.transaction_id, e.properties, m.id AS metric_id, m.aggregation_type, m.field_name, m.deleted_at
   FROM events e
   LEFT JOIN billable_metrics m ON m.organization_id = e.organization_id AND m.code = e.code
-  WHERE e.organization_id = $1
+  WHERE e.organization_id = $1 AND e.deleted_at IS NULL
     AND e.created_at >= $2::timestamptz AND e.created_at < $3::timestamptz
 )
 SELECT 'invalid_code'::text AS kind, transaction_id FROM matched WHERE metric_id IS NULL
@@ -599,8 +629,8 @@ func (q *Queries) ListEventValidationErrors(ctx context.Context, arg ListEventVa
 }
 
 const listEvents = `-- name: ListEvents :many
-SELECT organization_id, id, transaction_id, code, external_subscription_id, timestamp, properties, precise_total_amount, ingested_at, created_at, updated_at, metadata FROM events
-WHERE organization_id = $1
+SELECT organization_id, id, transaction_id, code, external_subscription_id, timestamp, properties, precise_total_amount, ingested_at, created_at, updated_at, metadata, deleted_at FROM events
+WHERE organization_id = $1 AND deleted_at IS NULL
   AND ($2::text IS NULL OR code = $2)
   AND ($3::text IS NULL OR external_subscription_id = $3)
   AND ($4::timestamptz IS NULL OR timestamp >= $4)
@@ -656,6 +686,7 @@ func (q *Queries) ListEvents(ctx context.Context, arg ListEventsParams) ([]Event
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.Metadata,
+			&i.DeletedAt,
 		); err != nil {
 			return nil, err
 		}

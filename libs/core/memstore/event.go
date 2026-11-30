@@ -12,13 +12,16 @@ import (
 
 // eventData holds the tables of package event.
 type eventData struct {
-	events             *table[core.EventID, event.Event]
+	events *table[core.EventID, event.Event]
+	// deleted holds when the deleted events were deleted.
+	deleted            *table[core.EventID, time.Time]
 	cachedAggregations *table[core.CachedAggregationID, event.CachedAggregation]
 }
 
 func newEventData() *eventData {
 	return &eventData{
-		events: newTable[core.EventID](func(e event.Event) event.Event { return *e.Clone() }),
+		events:  newTable[core.EventID](func(e event.Event) event.Event { return *e.Clone() }),
+		deleted: newTable[core.EventID](func(t time.Time) time.Time { return t }),
 		cachedAggregations: newTable[core.CachedAggregationID](func(a event.CachedAggregation) event.CachedAggregation {
 			a.GroupedBy = event.CloneGroups(a.GroupedBy)
 			a.CurrentAggregation = invoiceClonePtr(a.CurrentAggregation)
@@ -34,7 +37,7 @@ func newEventData() *eventData {
 }
 
 func (d *eventData) snapshot() *eventData {
-	return &eventData{events: d.events.snapshot(), cachedAggregations: d.cachedAggregations.snapshot()}
+	return &eventData{events: d.events.snapshot(), deleted: d.deleted.snapshot(), cachedAggregations: d.cachedAggregations.snapshot()}
 }
 
 // eventLogRepo implements event.Log.
@@ -47,12 +50,14 @@ type eventLogRepo struct {
 var _ event.Log = eventLogRepo{}
 
 // find returns the event of the deduplication key or, with sub empty, the
-// earliest ingested event with the transaction ID.
-func (r eventLogRepo) find(org core.OrganizationID, sub, transactionID string) (*event.Event, bool) {
+// earliest ingested event with the transaction ID; deleted events are
+// found only with withDeleted.
+func (r eventLogRepo) find(org core.OrganizationID, sub, transactionID string, withDeleted bool) (*event.Event, bool) {
 	var out *event.Event
 	// In ID order: the earliest ingested first, then the earliest created.
 	for _, x := range r.d.events.find(func(x *event.Event) bool {
-		return x.OrganizationID == org && x.TransactionID == transactionID && (sub == "" || x.ExternalSubscriptionID == sub)
+		return x.OrganizationID == org && x.TransactionID == transactionID && (sub == "" || x.ExternalSubscriptionID == sub) &&
+			(withDeleted || !r.d.deleted.has(x.ID))
 	}) {
 		if out == nil || x.IngestedAt.Before(out.IngestedAt) {
 			out = x
@@ -71,7 +76,7 @@ func (r eventLogRepo) Append(_ context.Context, org core.OrganizationID, events 
 			return nil, nil, notFound("event of organization", org)
 		}
 		k := eventKey{e.ExternalSubscriptionID, e.TransactionID}
-		if _, ok := r.find(org, e.ExternalSubscriptionID, e.TransactionID); ok || batch[k] {
+		if _, ok := r.find(org, e.ExternalSubscriptionID, e.TransactionID, true); ok || batch[k] {
 			duplicates = append(duplicates, e)
 			continue
 		}
@@ -88,11 +93,20 @@ func (r eventLogRepo) Append(_ context.Context, org core.OrganizationID, events 
 }
 
 func (r eventLogRepo) Get(_ context.Context, org core.OrganizationID, externalSubscriptionID, transactionID string) (*event.Event, error) {
-	e, ok := r.find(org, externalSubscriptionID, transactionID)
+	e, ok := r.find(org, externalSubscriptionID, transactionID, false)
 	if !ok {
 		return nil, notFound("event", stringer(transactionID))
 	}
 	return e, nil
+}
+
+func (r eventLogRepo) Delete(_ context.Context, org core.OrganizationID, externalSubscriptionID, transactionID string, at time.Time) error {
+	e, ok := r.find(org, externalSubscriptionID, transactionID, false)
+	if !ok || e.ExternalSubscriptionID != externalSubscriptionID {
+		return notFound("event", stringer(transactionID))
+	}
+	r.d.deleted.put(e.ID, at.UTC())
+	return nil
 }
 
 func (r eventLogRepo) List(_ context.Context, org core.OrganizationID, f event.ListFilter, page core.PageRequest) (core.Page[*event.Event], error) {
@@ -106,7 +120,7 @@ func (r eventLogRepo) List(_ context.Context, org core.OrganizationID, f event.L
 		}
 	}
 	rows := r.d.events.find(func(x *event.Event) bool {
-		return x.OrganizationID == org &&
+		return x.OrganizationID == org && !r.d.deleted.has(x.ID) &&
 			(f.Code == "" || x.Code == f.Code) &&
 			(f.ExternalSubscriptionID == "" || x.ExternalSubscriptionID == f.ExternalSubscriptionID) &&
 			(f.TimestampFrom == nil || !x.Timestamp.Before(*f.TimestampFrom)) &&

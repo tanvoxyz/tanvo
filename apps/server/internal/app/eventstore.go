@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -12,6 +13,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
+	"github.com/tanvoxyz/tanvo/libs/eventstore"
 	"github.com/tanvoxyz/tanvo/libs/eventstore/clickhouse"
 	"github.com/tanvoxyz/tanvo/libs/eventstore/postgres"
 	"github.com/tanvoxyz/tanvo/libs/ingest"
@@ -84,6 +86,20 @@ func (s *EventStores) For(org core.OrganizationID) metering.Store {
 		return s.ch
 	}
 	return s.pg
+}
+
+// RemoveEvent implements billing.EventRemover: it deletes the event from
+// the store holding org's events ([eventstore.Deleter]).
+func (s *EventStores) RemoveEvent(ctx context.Context, org core.OrganizationID, externalSubscriptionID, transactionID string) error {
+	keys := []eventstore.Key{{OrganizationID: org.String(), SubscriptionID: externalSubscriptionID, TransactionID: transactionID}}
+	var d eventstore.Deleter = s.pg
+	if s.modeOf(org) == ingest.ModeKafka {
+		if s.ch == nil {
+			return errors.New("event stores: no ClickHouse store for kafka mode")
+		}
+		d = s.ch
+	}
+	return d.Delete(ctx, keys)
 }
 
 // ClickHouse returns the ClickHouse store, nil when not configured.

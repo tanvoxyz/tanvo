@@ -8,8 +8,8 @@
 // Package tanvo.event.v1 is the API of usage events: ingestion, retrieval and
 // fee estimates.
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import { file_buf_validate_validate } from "../../../buf/validate/validate_pb.js";
 import { file_google_api_annotations } from "../../../google/api/annotations_pb.js";
 import { file_google_api_field_behavior } from "../../../google/api/field_behavior_pb.js";
@@ -25,7 +25,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file tanvo/event/v1/event.proto.
  */
 export const file_tanvo_event_v1_event: GenFile = /*@__PURE__*/
-  fileDesc("Chp0YW52by9ldmVudC92MS9ldmVudC5wcm90bxIOdGFudm8uZXZlbnQudjEinQQKBUV2ZW50EhAKAmlkGAEgASgJQgTiQQEDEiYKDnRyYW5zYWN0aW9uX2lkGAIgASgJQg7iQQEIukgHcgXopMoGARIwChhleHRlcm5hbF9zdWJzY3JpcHRpb25faWQYAyABKAlCDuJBAQK6SAdyBeikygYBEhwKBGNvZGUYBCABKAlCDuJBAQK6SAdyBeikygYBEi0KCXRpbWVzdGFtcBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKwoKcHJvcGVydGllcxgGIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSKAoUcHJlY2lzZV90b3RhbF9hbW91bnQYByABKAlCCrpIB3IFyKTKBgESIAoSdGFyZ2V0X3dhbGxldF9jb2RlGAggASgJQgTiQQEDEhgKCnVzZXJfYWdlbnQYCiABKAlCBOJBAQMSGAoKaXBfYWRkcmVzcxgLIAEoCUIE4kEBAxIsChRleHRlcm5hbF9jb250cmFjdF9pZBgOIAEoCUIO4kEBBLpIB3IF6KTKBgESNAoKY3JlYXRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQM6POpBOQoPdGFudm8ueHl6L0V2ZW50EhdldmVudHMve3RyYW5zYWN0aW9uX2lkfSoGZXZlbnRzMgVldmVudEoECAwQDVIGZXJyb3JzIvkDCg1FbnJpY2hlZEV2ZW50EhYKDnRyYW5zYWN0aW9uX2lkGAEgASgJEiAKGGV4dGVybmFsX3N1YnNjcmlwdGlvbl9pZBgPIAEoCRIMCgRjb2RlGAIgASgJEi0KCXRpbWVzdGFtcBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLZW5yaWNoZWRfYXQYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg0KBXZhbHVlGAogASgJEhUKDWRlY2ltYWxfdmFsdWUYECABKAkSHAoUcHJlY2lzZV90b3RhbF9hbW91bnQYCyABKAkSQQoKcHJvcGVydGllcxgRIAMoCzItLnRhbnZvLmV2ZW50LnYxLkVucmljaGVkRXZlbnQuUHJvcGVydGllc0VudHJ5GjEKD1Byb3BlcnRpZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBSgQIBBAKSgQIDBANSgQIDhAPUg9zdWJzY3JpcHRpb25faWRSB3BsYW5faWRSCWNoYXJnZV9pZFIQY2hhcmdlX2ZpbHRlcl9pZFISYmlsbGFibGVfbWV0cmljX2lkUgpncm91cGVkX2J5UglvcGVyYXRpb25SEnRhcmdldF93YWxsZXRfY29kZSLGAQoLRXZlbnRSZXN1bHQSFgoOdHJhbnNhY3Rpb25faWQYASABKAkSJAoFZXZlbnQYAiABKAsyFS50YW52by5ldmVudC52MS5FdmVudBIRCglkdXBsaWNhdGUYAyABKAgSNwoGZXJyb3JzGAQgAygLMicudGFudm8uZXZlbnQudjEuRXZlbnRSZXN1bHQuRXJyb3JzRW50cnkaLQoLRXJyb3JzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASL0AgoMRXN0aW1hdGVkRmVlEhEKCWNoYXJnZV9pZBgBIAEoCRIYChBjaGFyZ2VfZmlsdGVyX2lkGAIgASgJEhwKFGJpbGxhYmxlX21ldHJpY19jb2RlGAMgASgJEhYKDnRyYW5zYWN0aW9uX2lkGAQgASgJEiYKBmFtb3VudBgFIAEoCzIWLnRhbnZvLmNvbW1vbi52MS5Nb25leRIsCgx0YXhlc19hbW91bnQYBiABKAsyFi50YW52by5jb21tb24udjEuTW9uZXkSDQoFdW5pdHMYByABKAkSEwoLdW5pdF9hbW91bnQYCCABKAkSFAoMZXZlbnRzX2NvdW50GAkgASgDEj8KCmdyb3VwZWRfYnkYCiADKAsyKy50YW52by5ldmVudC52MS5Fc3RpbWF0ZWRGZWUuR3JvdXBlZEJ5RW50cnkaMAoOR3JvdXBlZEJ5RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASLJAgoSSW5nZXN0RXZlbnRSZXF1ZXN0EjAKBWV2ZW50GAEgASgLMhUudGFudm8uZXZlbnQudjEuRXZlbnRCCuJBAQK6SAPIAQE6gAK6SPwBGvkBCg5ldmVudC5yZXF1aXJlZBJYdHJhbnNhY3Rpb25faWQsIGV4dGVybmFsX3N1YnNjcmlwdGlvbl9pZCAob3IgZXh0ZXJuYWxfY29udHJhY3RfaWQpIGFuZCBjb2RlIGFyZSByZXF1aXJlZBqMAWhhcyh0aGlzLmV2ZW50LnRyYW5zYWN0aW9uX2lkKSAmJiAoaGFzKHRoaXMuZXZlbnQuZXh0ZXJuYWxfc3Vic2NyaXB0aW9uX2lkKSB8fCBoYXModGhpcy5ldmVudC5leHRlcm5hbF9jb250cmFjdF9pZCkpICYmIGhhcyh0aGlzLmV2ZW50LmNvZGUpIk4KE0luZ2VzdEV2ZW50UmVzcG9uc2USJAoFZXZlbnQYASABKAsyFS50YW52by5ldmVudC52MS5FdmVudBIRCglkdXBsaWNhdGUYAiABKAgixAIKE0luZ2VzdEV2ZW50c1JlcXVlc3QSNQoGZXZlbnRzGAEgAygLMhUudGFudm8uZXZlbnQudjEuRXZlbnRCDuJBAQK6SAeSAQQIARBkOvUBukjxARruAQoPZXZlbnRzLnJlcXVpcmVkEl1ldmVyeSBldmVudCBuZWVkcyB0cmFuc2FjdGlvbl9pZCwgZXh0ZXJuYWxfc3Vic2NyaXB0aW9uX2lkIChvciBleHRlcm5hbF9jb250cmFjdF9pZCkgYW5kIGNvZGUafHRoaXMuZXZlbnRzLmFsbChlLCBoYXMoZS50cmFuc2FjdGlvbl9pZCkgJiYgKGhhcyhlLmV4dGVybmFsX3N1YnNjcmlwdGlvbl9pZCkgfHwgaGFzKGUuZXh0ZXJuYWxfY29udHJhY3RfaWQpKSAmJiBoYXMoZS5jb2RlKSkiRAoUSW5nZXN0RXZlbnRzUmVzcG9uc2USLAoHcmVzdWx0cxgBIAMoCzIbLnRhbnZvLmV2ZW50LnYxLkV2ZW50UmVzdWx0Il4KD0dldEV2ZW50UmVxdWVzdBIpCg50cmFuc2FjdGlvbl9pZBgBIAEoCUIR4kEBArpICsgBAXIF6KTKBgESIAoYZXh0ZXJuYWxfc3Vic2NyaXB0aW9uX2lkGAIgASgJIjgKEEdldEV2ZW50UmVzcG9uc2USJAoFZXZlbnQYASABKAsyFS50YW52by5ldmVudC52MS5FdmVudCKNAQoRTGlzdEV2ZW50c1JlcXVlc3QSHQoJcGFnZV9zaXplGAEgASgFQgq6SAcaBRjoBygAEhwKCnBhZ2VfdG9rZW4YAiABKAlCCLpIBXIDGIAIEhgKBmZpbHRlchgDIAEoCUIIukgFcgMYgBASIQoZdGltZXN0YW1wX2Zyb21fc3RhcnRlZF9hdBgEIAEoCCJUChJMaXN0RXZlbnRzUmVzcG9uc2USJQoGZXZlbnRzGAEgAygLMhUudGFudm8uZXZlbnQudjEuRXZlbnQSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIpUBChlMaXN0RW5yaWNoZWRFdmVudHNSZXF1ZXN0Eh0KCXBhZ2Vfc2l6ZRgBIAEoBUIKukgHGgUY6AcoABIcCgpwYWdlX3Rva2VuGAIgASgJQgi6SAVyAxiACBIYCgZmaWx0ZXIYAyABKAlCCLpIBXIDGIAQEiEKGXRpbWVzdGFtcF9mcm9tX3N0YXJ0ZWRfYXQYBCABKAgibQoaTGlzdEVucmljaGVkRXZlbnRzUmVzcG9uc2USNgoPZW5yaWNoZWRfZXZlbnRzGAEgAygLMh0udGFudm8uZXZlbnQudjEuRW5yaWNoZWRFdmVudBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAki0wEKE0VzdGltYXRlRmVlc1JlcXVlc3QSMAoFZXZlbnQYASABKAsyFS50YW52by5ldmVudC52MS5FdmVudEIK4kEBArpIA8gBATqJAbpIhQEaggEKDmV2ZW50LnJlcXVpcmVkEi5leHRlcm5hbF9zdWJzY3JpcHRpb25faWQgYW5kIGNvZGUgYXJlIHJlcXVpcmVkGkBoYXModGhpcy5ldmVudC5leHRlcm5hbF9zdWJzY3JpcHRpb25faWQpICYmIGhhcyh0aGlzLmV2ZW50LmNvZGUpIkIKFEVzdGltYXRlRmVlc1Jlc3BvbnNlEioKBGZlZXMYASADKAsyHC50YW52by5ldmVudC52MS5Fc3RpbWF0ZWRGZWUi5wEKGkVzdGltYXRlSW5zdGFudEZlZXNSZXF1ZXN0EjUKBmV2ZW50cxgBIAMoCzIVLnRhbnZvLmV2ZW50LnYxLkV2ZW50Qg7iQQECukgHkgEECAEQZDqRAbpIjQEaigEKD2V2ZW50cy5yZXF1aXJlZBIzZXZlcnkgZXZlbnQgbmVlZHMgZXh0ZXJuYWxfc3Vic2NyaXB0aW9uX2lkIGFuZCBjb2RlGkJ0aGlzLmV2ZW50cy5hbGwoZSwgaGFzKGUuZXh0ZXJuYWxfc3Vic2NyaXB0aW9uX2lkKSAmJiBoYXMoZS5jb2RlKSkiSQobRXN0aW1hdGVJbnN0YW50RmVlc1Jlc3BvbnNlEioKBGZlZXMYASADKAsyHC50YW52by5ldmVudC52MS5Fc3RpbWF0ZWRGZWUyvwgKDEV2ZW50U2VydmljZRKOAQoLSW5nZXN0RXZlbnQSIi50YW52by5ldmVudC52MS5Jbmdlc3RFdmVudFJlcXVlc3QaIy50YW52by5ldmVudC52MS5Jbmdlc3RFdmVudFJlc3BvbnNlIjaQAgLK8xgWCg1ldmVudHM6Y3JlYXRlKgVldmVudILT5JMCEzoFZXZlbnQiCi92MS9ldmVudHMSkwEKDEluZ2VzdEV2ZW50cxIjLnRhbnZvLmV2ZW50LnYxLkluZ2VzdEV2ZW50c1JlcXVlc3QaJC50YW52by5ldmVudC52MS5Jbmdlc3RFdmVudHNSZXNwb25zZSI4kAICyvMYFgoNZXZlbnRzOmNyZWF0ZSoFZXZlbnSC0+STAhU6ASoiEC92MS9ldmVudHM6YmF0Y2gSjQEKCEdldEV2ZW50Eh8udGFudm8uZXZlbnQudjEuR2V0RXZlbnRSZXF1ZXN0GiAudGFudm8uZXZlbnQudjEuR2V0RXZlbnRSZXNwb25zZSI+kAIByvMYFAoLZXZlbnRzOnJlYWQqBWV2ZW50gtPkkwIdEhsvdjEvZXZlbnRzL3t0cmFuc2FjdGlvbl9pZH0SggEKCkxpc3RFdmVudHMSIS50YW52by5ldmVudC52MS5MaXN0RXZlbnRzUmVxdWVzdBoiLnRhbnZvLmV2ZW50LnYxLkxpc3RFdmVudHNSZXNwb25zZSItkAIByvMYFAoLZXZlbnRzOnJlYWQqBWV2ZW50gtPkkwIMEgovdjEvZXZlbnRzEqMBChJMaXN0RW5yaWNoZWRFdmVudHMSKS50YW52by5ldmVudC52MS5MaXN0RW5yaWNoZWRFdmVudHNSZXF1ZXN0GioudGFudm8uZXZlbnQudjEuTGlzdEVucmljaGVkRXZlbnRzUmVzcG9uc2UiNpACAcrzGBQKC2V2ZW50czpyZWFkKgVldmVudILT5JMCFRITL3YxL2VucmljaGVkX2V2ZW50cxKWAQoMRXN0aW1hdGVGZWVzEiMudGFudm8uZXZlbnQudjEuRXN0aW1hdGVGZWVzUmVxdWVzdBokLnRhbnZvLmV2ZW50LnYxLkVzdGltYXRlRmVlc1Jlc3BvbnNlIjvK8xgUCgtldmVudHM6cmVhZCoFZXZlbnSC0+STAh06ASoiGC92MS9ldmVudHM6ZXN0aW1hdGVfZmVlcxKzAQoTRXN0aW1hdGVJbnN0YW50RmVlcxIqLnRhbnZvLmV2ZW50LnYxLkVzdGltYXRlSW5zdGFudEZlZXNSZXF1ZXN0GisudGFudm8uZXZlbnQudjEuRXN0aW1hdGVJbnN0YW50RmVlc1Jlc3BvbnNlIkPK8xgUCgtldmVudHM6cmVhZCoFZXZlbnSC0+STAiU6ASoiIC92MS9ldmVudHM6ZXN0aW1hdGVfaW5zdGFudF9mZWVzQr4BChJjb20udGFudm8uZXZlbnQudjFCCkV2ZW50UHJvdG9QAVpCZ2l0aHViLmNvbS90YW52b3h5ei90YW52by9saWJzL3Byb3RvL2dlbi9nby90YW52by9ldmVudC92MTtldmVudHYxogIDVEVYqgIOVGFudm8uRXZlbnQuVjHKAg5UYW52b1xFdmVudFxWMeICGlRhbnZvXEV2ZW50XFYxXEdQQk1ldGFkYXRh6gIQVGFudm86OkV2ZW50OjpWMWIIZWRpdGlvbnNw6Ac", [file_buf_validate_validate, file_google_api_annotations, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_struct, file_google_protobuf_timestamp, file_tanvo_common_v1_options, file_tanvo_common_v1_types]);
+  fileDesc("Chp0YW52by9ldmVudC92MS9ldmVudC5wcm90bxIOdGFudm8uZXZlbnQudjEinQQKBUV2ZW50EhAKAmlkGAEgASgJQgTiQQEDEiYKDnRyYW5zYWN0aW9uX2lkGAIgASgJQg7iQQEIukgHcgXopMoGARIwChhleHRlcm5hbF9zdWJzY3JpcHRpb25faWQYAyABKAlCDuJBAQK6SAdyBeikygYBEhwKBGNvZGUYBCABKAlCDuJBAQK6SAdyBeikygYBEi0KCXRpbWVzdGFtcBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKwoKcHJvcGVydGllcxgGIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSKAoUcHJlY2lzZV90b3RhbF9hbW91bnQYByABKAlCCrpIB3IFyKTKBgESIAoSdGFyZ2V0X3dhbGxldF9jb2RlGAggASgJQgTiQQEDEhgKCnVzZXJfYWdlbnQYCiABKAlCBOJBAQMSGAoKaXBfYWRkcmVzcxgLIAEoCUIE4kEBAxIsChRleHRlcm5hbF9jb250cmFjdF9pZBgOIAEoCUIO4kEBBLpIB3IF6KTKBgESNAoKY3JlYXRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQM6POpBOQoPdGFudm8ueHl6L0V2ZW50EhdldmVudHMve3RyYW5zYWN0aW9uX2lkfSoGZXZlbnRzMgVldmVudEoECAwQDVIGZXJyb3JzIvkDCg1FbnJpY2hlZEV2ZW50EhYKDnRyYW5zYWN0aW9uX2lkGAEgASgJEiAKGGV4dGVybmFsX3N1YnNjcmlwdGlvbl9pZBgPIAEoCRIMCgRjb2RlGAIgASgJEi0KCXRpbWVzdGFtcBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLZW5yaWNoZWRfYXQYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg0KBXZhbHVlGAogASgJEhUKDWRlY2ltYWxfdmFsdWUYECABKAkSHAoUcHJlY2lzZV90b3RhbF9hbW91bnQYCyABKAkSQQoKcHJvcGVydGllcxgRIAMoCzItLnRhbnZvLmV2ZW50LnYxLkVucmljaGVkRXZlbnQuUHJvcGVydGllc0VudHJ5GjEKD1Byb3BlcnRpZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBSgQIBBAKSgQIDBANSgQIDhAPUg9zdWJzY3JpcHRpb25faWRSB3BsYW5faWRSCWNoYXJnZV9pZFIQY2hhcmdlX2ZpbHRlcl9pZFISYmlsbGFibGVfbWV0cmljX2lkUgpncm91cGVkX2J5UglvcGVyYXRpb25SEnRhcmdldF93YWxsZXRfY29kZSLGAQoLRXZlbnRSZXN1bHQSFgoOdHJhbnNhY3Rpb25faWQYASABKAkSJAoFZXZlbnQYAiABKAsyFS50YW52by5ldmVudC52MS5FdmVudBIRCglkdXBsaWNhdGUYAyABKAgSNwoGZXJyb3JzGAQgAygLMicudGFudm8uZXZlbnQudjEuRXZlbnRSZXN1bHQuRXJyb3JzRW50cnkaLQoLRXJyb3JzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASL0AgoMRXN0aW1hdGVkRmVlEhEKCWNoYXJnZV9pZBgBIAEoCRIYChBjaGFyZ2VfZmlsdGVyX2lkGAIgASgJEhwKFGJpbGxhYmxlX21ldHJpY19jb2RlGAMgASgJEhYKDnRyYW5zYWN0aW9uX2lkGAQgASgJEiYKBmFtb3VudBgFIAEoCzIWLnRhbnZvLmNvbW1vbi52MS5Nb25leRIsCgx0YXhlc19hbW91bnQYBiABKAsyFi50YW52by5jb21tb24udjEuTW9uZXkSDQoFdW5pdHMYByABKAkSEwoLdW5pdF9hbW91bnQYCCABKAkSFAoMZXZlbnRzX2NvdW50GAkgASgDEj8KCmdyb3VwZWRfYnkYCiADKAsyKy50YW52by5ldmVudC52MS5Fc3RpbWF0ZWRGZWUuR3JvdXBlZEJ5RW50cnkaMAoOR3JvdXBlZEJ5RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASLJAgoSSW5nZXN0RXZlbnRSZXF1ZXN0EjAKBWV2ZW50GAEgASgLMhUudGFudm8uZXZlbnQudjEuRXZlbnRCCuJBAQK6SAPIAQE6gAK6SPwBGvkBCg5ldmVudC5yZXF1aXJlZBJYdHJhbnNhY3Rpb25faWQsIGV4dGVybmFsX3N1YnNjcmlwdGlvbl9pZCAob3IgZXh0ZXJuYWxfY29udHJhY3RfaWQpIGFuZCBjb2RlIGFyZSByZXF1aXJlZBqMAWhhcyh0aGlzLmV2ZW50LnRyYW5zYWN0aW9uX2lkKSAmJiAoaGFzKHRoaXMuZXZlbnQuZXh0ZXJuYWxfc3Vic2NyaXB0aW9uX2lkKSB8fCBoYXModGhpcy5ldmVudC5leHRlcm5hbF9jb250cmFjdF9pZCkpICYmIGhhcyh0aGlzLmV2ZW50LmNvZGUpIk4KE0luZ2VzdEV2ZW50UmVzcG9uc2USJAoFZXZlbnQYASABKAsyFS50YW52by5ldmVudC52MS5FdmVudBIRCglkdXBsaWNhdGUYAiABKAgixAIKE0luZ2VzdEV2ZW50c1JlcXVlc3QSNQoGZXZlbnRzGAEgAygLMhUudGFudm8uZXZlbnQudjEuRXZlbnRCDuJBAQK6SAeSAQQIARBkOvUBukjxARruAQoPZXZlbnRzLnJlcXVpcmVkEl1ldmVyeSBldmVudCBuZWVkcyB0cmFuc2FjdGlvbl9pZCwgZXh0ZXJuYWxfc3Vic2NyaXB0aW9uX2lkIChvciBleHRlcm5hbF9jb250cmFjdF9pZCkgYW5kIGNvZGUafHRoaXMuZXZlbnRzLmFsbChlLCBoYXMoZS50cmFuc2FjdGlvbl9pZCkgJiYgKGhhcyhlLmV4dGVybmFsX3N1YnNjcmlwdGlvbl9pZCkgfHwgaGFzKGUuZXh0ZXJuYWxfY29udHJhY3RfaWQpKSAmJiBoYXMoZS5jb2RlKSkiRAoUSW5nZXN0RXZlbnRzUmVzcG9uc2USLAoHcmVzdWx0cxgBIAMoCzIbLnRhbnZvLmV2ZW50LnYxLkV2ZW50UmVzdWx0Il4KD0dldEV2ZW50UmVxdWVzdBIpCg50cmFuc2FjdGlvbl9pZBgBIAEoCUIR4kEBArpICsgBAXIF6KTKBgESIAoYZXh0ZXJuYWxfc3Vic2NyaXB0aW9uX2lkGAIgASgJIjgKEEdldEV2ZW50UmVzcG9uc2USJAoFZXZlbnQYASABKAsyFS50YW52by5ldmVudC52MS5FdmVudCJtChJEZWxldGVFdmVudFJlcXVlc3QSKQoOdHJhbnNhY3Rpb25faWQYASABKAlCEeJBAQK6SArIAQFyBeikygYBEiwKGGV4dGVybmFsX3N1YnNjcmlwdGlvbl9pZBgCIAEoCUIK4kEBArpIA8gBASI7ChNEZWxldGVFdmVudFJlc3BvbnNlEiQKBWV2ZW50GAEgASgLMhUudGFudm8uZXZlbnQudjEuRXZlbnQiYAoRVHJhY2VFdmVudFJlcXVlc3QSKQoOdHJhbnNhY3Rpb25faWQYASABKAlCEeJBAQK6SArIAQFyBeikygYBEiAKGGV4dGVybmFsX3N1YnNjcmlwdGlvbl9pZBgCIAEoCSJlChJUcmFjZUV2ZW50UmVzcG9uc2USJAoFZXZlbnQYASABKAsyFS50YW52by5ldmVudC52MS5FdmVudBIpCgV0cmFjZRgCIAEoCzIaLnRhbnZvLmV2ZW50LnYxLkV2ZW50VHJhY2UiigIKCkV2ZW50VHJhY2USMwoHYmlsbGluZxgBIAEoDjIcLnRhbnZvLmV2ZW50LnYxLkV2ZW50QmlsbGluZ0IE4kEBAxI8CgZyZWFzb24YAiABKA4yJi50YW52by5ldmVudC52MS5FdmVudE5vdEJpbGxhYmxlUmVhc29uQgTiQQEDEiAKEmJpbGxhYmxlX21ldHJpY19pZBgDIAEoCUIE4kEBAxIdCg9zdWJzY3JpcHRpb25faWQYBCABKAlCBOJBAQMSGAoKY2hhcmdlX2lkcxgFIAMoCUIE4kEBAxIYCgppbnZvaWNlX2lkGAYgASgJQgTiQQEDEhQKBmZlZV9pZBgHIAEoCUIE4kEBAyKNAQoRTGlzdEV2ZW50c1JlcXVlc3QSHQoJcGFnZV9zaXplGAEgASgFQgq6SAcaBRjoBygAEhwKCnBhZ2VfdG9rZW4YAiABKAlCCLpIBXIDGIAIEhgKBmZpbHRlchgDIAEoCUIIukgFcgMYgBASIQoZdGltZXN0YW1wX2Zyb21fc3RhcnRlZF9hdBgEIAEoCCJUChJMaXN0RXZlbnRzUmVzcG9uc2USJQoGZXZlbnRzGAEgAygLMhUudGFudm8uZXZlbnQudjEuRXZlbnQSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIpUBChlMaXN0RW5yaWNoZWRFdmVudHNSZXF1ZXN0Eh0KCXBhZ2Vfc2l6ZRgBIAEoBUIKukgHGgUY6AcoABIcCgpwYWdlX3Rva2VuGAIgASgJQgi6SAVyAxiACBIYCgZmaWx0ZXIYAyABKAlCCLpIBXIDGIAQEiEKGXRpbWVzdGFtcF9mcm9tX3N0YXJ0ZWRfYXQYBCABKAgibQoaTGlzdEVucmljaGVkRXZlbnRzUmVzcG9uc2USNgoPZW5yaWNoZWRfZXZlbnRzGAEgAygLMh0udGFudm8uZXZlbnQudjEuRW5yaWNoZWRFdmVudBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAki0wEKE0VzdGltYXRlRmVlc1JlcXVlc3QSMAoFZXZlbnQYASABKAsyFS50YW52by5ldmVudC52MS5FdmVudEIK4kEBArpIA8gBATqJAbpIhQEaggEKDmV2ZW50LnJlcXVpcmVkEi5leHRlcm5hbF9zdWJzY3JpcHRpb25faWQgYW5kIGNvZGUgYXJlIHJlcXVpcmVkGkBoYXModGhpcy5ldmVudC5leHRlcm5hbF9zdWJzY3JpcHRpb25faWQpICYmIGhhcyh0aGlzLmV2ZW50LmNvZGUpIkIKFEVzdGltYXRlRmVlc1Jlc3BvbnNlEioKBGZlZXMYASADKAsyHC50YW52by5ldmVudC52MS5Fc3RpbWF0ZWRGZWUi5wEKGkVzdGltYXRlSW5zdGFudEZlZXNSZXF1ZXN0EjUKBmV2ZW50cxgBIAMoCzIVLnRhbnZvLmV2ZW50LnYxLkV2ZW50Qg7iQQECukgHkgEECAEQZDqRAbpIjQEaigEKD2V2ZW50cy5yZXF1aXJlZBIzZXZlcnkgZXZlbnQgbmVlZHMgZXh0ZXJuYWxfc3Vic2NyaXB0aW9uX2lkIGFuZCBjb2RlGkJ0aGlzLmV2ZW50cy5hbGwoZSwgaGFzKGUuZXh0ZXJuYWxfc3Vic2NyaXB0aW9uX2lkKSAmJiBoYXMoZS5jb2RlKSkiSQobRXN0aW1hdGVJbnN0YW50RmVlc1Jlc3BvbnNlEioKBGZlZXMYASADKAsyHC50YW52by5ldmVudC52MS5Fc3RpbWF0ZWRGZWUqmwEKDEV2ZW50QmlsbGluZxIdChlFVkVOVF9CSUxMSU5HX1VOU1BFQ0lGSUVEEAASGAoURVZFTlRfQklMTElOR19CSUxMRUQQARIXChNFVkVOVF9CSUxMSU5HX0RSQUZUEAISGQoVRVZFTlRfQklMTElOR19QRU5ESU5HEAMSHgoaRVZFTlRfQklMTElOR19OT1RfQklMTEFCTEUQBCq2AgoWRXZlbnROb3RCaWxsYWJsZVJlYXNvbhIpCiVFVkVOVF9OT1RfQklMTEFCTEVfUkVBU09OX1VOU1BFQ0lGSUVEEAASLgoqRVZFTlRfTk9UX0JJTExBQkxFX1JFQVNPTl9NRVRSSUNfTk9UX0ZPVU5EEAESLgoqRVZFTlRfTk9UX0JJTExBQkxFX1JFQVNPTl9NSVNTSU5HX1BST1BFUlRZEAISNAowRVZFTlRfTk9UX0JJTExBQkxFX1JFQVNPTl9TVUJTQ1JJUFRJT05fTk9UX0ZPVU5EEAMSMgouRVZFTlRfTk9UX0JJTExBQkxFX1JFQVNPTl9PVVRTSURFX1NVQlNDUklQVElPThAEEicKI0VWRU5UX05PVF9CSUxMQUJMRV9SRUFTT05fTk9fQ0hBUkdFEAUy9goKDEV2ZW50U2VydmljZRKOAQoLSW5nZXN0RXZlbnQSIi50YW52by5ldmVudC52MS5Jbmdlc3RFdmVudFJlcXVlc3QaIy50YW52by5ldmVudC52MS5Jbmdlc3RFdmVudFJlc3BvbnNlIjaQAgLK8xgWCg1ldmVudHM6Y3JlYXRlKgVldmVudILT5JMCEzoFZXZlbnQiCi92MS9ldmVudHMSkwEKDEluZ2VzdEV2ZW50cxIjLnRhbnZvLmV2ZW50LnYxLkluZ2VzdEV2ZW50c1JlcXVlc3QaJC50YW52by5ldmVudC52MS5Jbmdlc3RFdmVudHNSZXNwb25zZSI4kAICyvMYFgoNZXZlbnRzOmNyZWF0ZSoFZXZlbnSC0+STAhU6ASoiEC92MS9ldmVudHM6YmF0Y2gSjQEKCEdldEV2ZW50Eh8udGFudm8uZXZlbnQudjEuR2V0RXZlbnRSZXF1ZXN0GiAudGFudm8uZXZlbnQudjEuR2V0RXZlbnRSZXNwb25zZSI+kAIByvMYFAoLZXZlbnRzOnJlYWQqBWV2ZW50gtPkkwIdEhsvdjEvZXZlbnRzL3t0cmFuc2FjdGlvbl9pZH0SggEKCkxpc3RFdmVudHMSIS50YW52by5ldmVudC52MS5MaXN0RXZlbnRzUmVxdWVzdBoiLnRhbnZvLmV2ZW50LnYxLkxpc3RFdmVudHNSZXNwb25zZSItkAIByvMYFAoLZXZlbnRzOnJlYWQqBWV2ZW50gtPkkwIMEgovdjEvZXZlbnRzEqMBChJMaXN0RW5yaWNoZWRFdmVudHMSKS50YW52by5ldmVudC52MS5MaXN0RW5yaWNoZWRFdmVudHNSZXF1ZXN0GioudGFudm8uZXZlbnQudjEuTGlzdEVucmljaGVkRXZlbnRzUmVzcG9uc2UiNpACAcrzGBQKC2V2ZW50czpyZWFkKgVldmVudILT5JMCFRITL3YxL2VucmljaGVkX2V2ZW50cxKYAQoLRGVsZXRlRXZlbnQSIi50YW52by5ldmVudC52MS5EZWxldGVFdmVudFJlcXVlc3QaIy50YW52by5ldmVudC52MS5EZWxldGVFdmVudFJlc3BvbnNlIkCQAgLK8xgWCg1ldmVudHM6ZGVsZXRlKgVldmVudILT5JMCHSobL3YxL2V2ZW50cy97dHJhbnNhY3Rpb25faWR9EpkBCgpUcmFjZUV2ZW50EiEudGFudm8uZXZlbnQudjEuVHJhY2VFdmVudFJlcXVlc3QaIi50YW52by5ldmVudC52MS5UcmFjZUV2ZW50UmVzcG9uc2UiRJACAcrzGBQKC2V2ZW50czpyZWFkKgVldmVudILT5JMCIxIhL3YxL2V2ZW50cy97dHJhbnNhY3Rpb25faWR9OnRyYWNlEpYBCgxFc3RpbWF0ZUZlZXMSIy50YW52by5ldmVudC52MS5Fc3RpbWF0ZUZlZXNSZXF1ZXN0GiQudGFudm8uZXZlbnQudjEuRXN0aW1hdGVGZWVzUmVzcG9uc2UiO8rzGBQKC2V2ZW50czpyZWFkKgVldmVudILT5JMCHToBKiIYL3YxL2V2ZW50czplc3RpbWF0ZV9mZWVzErMBChNFc3RpbWF0ZUluc3RhbnRGZWVzEioudGFudm8uZXZlbnQudjEuRXN0aW1hdGVJbnN0YW50RmVlc1JlcXVlc3QaKy50YW52by5ldmVudC52MS5Fc3RpbWF0ZUluc3RhbnRGZWVzUmVzcG9uc2UiQ8rzGBQKC2V2ZW50czpyZWFkKgVldmVudILT5JMCJToBKiIgL3YxL2V2ZW50czplc3RpbWF0ZV9pbnN0YW50X2ZlZXNCvgEKEmNvbS50YW52by5ldmVudC52MUIKRXZlbnRQcm90b1ABWkJnaXRodWIuY29tL3RhbnZveHl6L3RhbnZvL2xpYnMvcHJvdG8vZ2VuL2dvL3RhbnZvL2V2ZW50L3YxO2V2ZW50djGiAgNURViqAg5UYW52by5FdmVudC5WMcoCDlRhbnZvXEV2ZW50XFYx4gIaVGFudm9cRXZlbnRcVjFcR1BCTWV0YWRhdGHqAhBUYW52bzo6RXZlbnQ6OlYxYghlZGl0aW9uc3DoBw", [file_buf_validate_validate, file_google_api_annotations, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_struct, file_google_protobuf_timestamp, file_tanvo_common_v1_options, file_tanvo_common_v1_types]);
 
 /**
  * Event is a usage event.
@@ -479,6 +479,175 @@ export const GetEventResponseSchema: GenMessage<GetEventResponse> = /*@__PURE__*
   messageDesc(file_tanvo_event_v1_event, 9);
 
 /**
+ * DeleteEventRequest is the request of EventService.DeleteEvent.
+ *
+ * @generated from message tanvo.event.v1.DeleteEventRequest
+ */
+export type DeleteEventRequest = Message<"tanvo.event.v1.DeleteEventRequest"> & {
+  /**
+   * The event's transaction ID.
+   *
+   * @generated from field: string transaction_id = 1;
+   */
+  transactionId: string;
+
+  /**
+   * The subscription the event belongs to.
+   *
+   * @generated from field: string external_subscription_id = 2;
+   */
+  externalSubscriptionId: string;
+};
+
+/**
+ * Describes the message tanvo.event.v1.DeleteEventRequest.
+ * Use `create(DeleteEventRequestSchema)` to create a new message.
+ */
+export const DeleteEventRequestSchema: GenMessage<DeleteEventRequest> = /*@__PURE__*/
+  messageDesc(file_tanvo_event_v1_event, 10);
+
+/**
+ * DeleteEventResponse is the response of EventService.DeleteEvent.
+ *
+ * @generated from message tanvo.event.v1.DeleteEventResponse
+ */
+export type DeleteEventResponse = Message<"tanvo.event.v1.DeleteEventResponse"> & {
+  /**
+   * The deleted event.
+   *
+   * @generated from field: tanvo.event.v1.Event event = 1;
+   */
+  event?: Event | undefined;
+};
+
+/**
+ * Describes the message tanvo.event.v1.DeleteEventResponse.
+ * Use `create(DeleteEventResponseSchema)` to create a new message.
+ */
+export const DeleteEventResponseSchema: GenMessage<DeleteEventResponse> = /*@__PURE__*/
+  messageDesc(file_tanvo_event_v1_event, 11);
+
+/**
+ * TraceEventRequest is the request of EventService.TraceEvent.
+ *
+ * @generated from message tanvo.event.v1.TraceEventRequest
+ */
+export type TraceEventRequest = Message<"tanvo.event.v1.TraceEventRequest"> & {
+  /**
+   * The event's transaction ID.
+   *
+   * @generated from field: string transaction_id = 1;
+   */
+  transactionId: string;
+
+  /**
+   * The subscription the event belongs to; when empty, the event first
+   * ingested with the transaction ID, whatever its subscription.
+   *
+   * @generated from field: string external_subscription_id = 2;
+   */
+  externalSubscriptionId: string;
+};
+
+/**
+ * Describes the message tanvo.event.v1.TraceEventRequest.
+ * Use `create(TraceEventRequestSchema)` to create a new message.
+ */
+export const TraceEventRequestSchema: GenMessage<TraceEventRequest> = /*@__PURE__*/
+  messageDesc(file_tanvo_event_v1_event, 12);
+
+/**
+ * TraceEventResponse is the response of EventService.TraceEvent.
+ *
+ * @generated from message tanvo.event.v1.TraceEventResponse
+ */
+export type TraceEventResponse = Message<"tanvo.event.v1.TraceEventResponse"> & {
+  /**
+   * The event.
+   *
+   * @generated from field: tanvo.event.v1.Event event = 1;
+   */
+  event?: Event | undefined;
+
+  /**
+   * How it is billed.
+   *
+   * @generated from field: tanvo.event.v1.EventTrace trace = 2;
+   */
+  trace?: EventTrace | undefined;
+};
+
+/**
+ * Describes the message tanvo.event.v1.TraceEventResponse.
+ * Use `create(TraceEventResponseSchema)` to create a new message.
+ */
+export const TraceEventResponseSchema: GenMessage<TraceEventResponse> = /*@__PURE__*/
+  messageDesc(file_tanvo_event_v1_event, 13);
+
+/**
+ * EventTrace explains why an event is or is not billed.
+ *
+ * @generated from message tanvo.event.v1.EventTrace
+ */
+export type EventTrace = Message<"tanvo.event.v1.EventTrace"> & {
+  /**
+   * How the event is billed.
+   *
+   * @generated from field: tanvo.event.v1.EventBilling billing = 1;
+   */
+  billing: EventBilling;
+
+  /**
+   * Why it is not billable; unset otherwise.
+   *
+   * @generated from field: tanvo.event.v1.EventNotBillableReason reason = 2;
+   */
+  reason: EventNotBillableReason;
+
+  /**
+   * The billable metric of the event's code; empty when none.
+   *
+   * @generated from field: string billable_metric_id = 3;
+   */
+  billableMetricId: string;
+
+  /**
+   * The subscription active at the event's timestamp; empty when none.
+   *
+   * @generated from field: string subscription_id = 4;
+   */
+  subscriptionId: string;
+
+  /**
+   * The charges of the subscription's plan on the metric.
+   *
+   * @generated from field: repeated string charge_ids = 5;
+   */
+  chargeIds: string[];
+
+  /**
+   * The invoice that bills the event; empty when none.
+   *
+   * @generated from field: string invoice_id = 6;
+   */
+  invoiceId: string;
+
+  /**
+   * The fee that bills the event; empty when none.
+   *
+   * @generated from field: string fee_id = 7;
+   */
+  feeId: string;
+};
+
+/**
+ * Describes the message tanvo.event.v1.EventTrace.
+ * Use `create(EventTraceSchema)` to create a new message.
+ */
+export const EventTraceSchema: GenMessage<EventTrace> = /*@__PURE__*/
+  messageDesc(file_tanvo_event_v1_event, 14);
+
+/**
  * ListEventsRequest is the request of EventService.ListEvents.
  *
  * @generated from message tanvo.event.v1.ListEventsRequest
@@ -521,7 +690,7 @@ export type ListEventsRequest = Message<"tanvo.event.v1.ListEventsRequest"> & {
  * Use `create(ListEventsRequestSchema)` to create a new message.
  */
 export const ListEventsRequestSchema: GenMessage<ListEventsRequest> = /*@__PURE__*/
-  messageDesc(file_tanvo_event_v1_event, 10);
+  messageDesc(file_tanvo_event_v1_event, 15);
 
 /**
  * ListEventsResponse is the response of EventService.ListEvents.
@@ -549,7 +718,7 @@ export type ListEventsResponse = Message<"tanvo.event.v1.ListEventsResponse"> & 
  * Use `create(ListEventsResponseSchema)` to create a new message.
  */
 export const ListEventsResponseSchema: GenMessage<ListEventsResponse> = /*@__PURE__*/
-  messageDesc(file_tanvo_event_v1_event, 11);
+  messageDesc(file_tanvo_event_v1_event, 16);
 
 /**
  * ListEnrichedEventsRequest is the request of EventService.ListEnrichedEvents.
@@ -594,7 +763,7 @@ export type ListEnrichedEventsRequest = Message<"tanvo.event.v1.ListEnrichedEven
  * Use `create(ListEnrichedEventsRequestSchema)` to create a new message.
  */
 export const ListEnrichedEventsRequestSchema: GenMessage<ListEnrichedEventsRequest> = /*@__PURE__*/
-  messageDesc(file_tanvo_event_v1_event, 12);
+  messageDesc(file_tanvo_event_v1_event, 17);
 
 /**
  * ListEnrichedEventsResponse is the response of EventService.ListEnrichedEvents.
@@ -622,7 +791,7 @@ export type ListEnrichedEventsResponse = Message<"tanvo.event.v1.ListEnrichedEve
  * Use `create(ListEnrichedEventsResponseSchema)` to create a new message.
  */
 export const ListEnrichedEventsResponseSchema: GenMessage<ListEnrichedEventsResponse> = /*@__PURE__*/
-  messageDesc(file_tanvo_event_v1_event, 13);
+  messageDesc(file_tanvo_event_v1_event, 18);
 
 /**
  * EstimateFeesRequest is the request of EventService.EstimateFees.
@@ -643,7 +812,7 @@ export type EstimateFeesRequest = Message<"tanvo.event.v1.EstimateFeesRequest"> 
  * Use `create(EstimateFeesRequestSchema)` to create a new message.
  */
 export const EstimateFeesRequestSchema: GenMessage<EstimateFeesRequest> = /*@__PURE__*/
-  messageDesc(file_tanvo_event_v1_event, 14);
+  messageDesc(file_tanvo_event_v1_event, 19);
 
 /**
  * EstimateFeesResponse is the response of EventService.EstimateFees.
@@ -664,7 +833,7 @@ export type EstimateFeesResponse = Message<"tanvo.event.v1.EstimateFeesResponse"
  * Use `create(EstimateFeesResponseSchema)` to create a new message.
  */
 export const EstimateFeesResponseSchema: GenMessage<EstimateFeesResponse> = /*@__PURE__*/
-  messageDesc(file_tanvo_event_v1_event, 15);
+  messageDesc(file_tanvo_event_v1_event, 20);
 
 /**
  * EstimateInstantFeesRequest is the request of EventService.EstimateInstantFees.
@@ -685,7 +854,7 @@ export type EstimateInstantFeesRequest = Message<"tanvo.event.v1.EstimateInstant
  * Use `create(EstimateInstantFeesRequestSchema)` to create a new message.
  */
 export const EstimateInstantFeesRequestSchema: GenMessage<EstimateInstantFeesRequest> = /*@__PURE__*/
-  messageDesc(file_tanvo_event_v1_event, 16);
+  messageDesc(file_tanvo_event_v1_event, 21);
 
 /**
  * EstimateInstantFeesResponse is the response of EventService.EstimateInstantFees.
@@ -706,7 +875,111 @@ export type EstimateInstantFeesResponse = Message<"tanvo.event.v1.EstimateInstan
  * Use `create(EstimateInstantFeesResponseSchema)` to create a new message.
  */
 export const EstimateInstantFeesResponseSchema: GenMessage<EstimateInstantFeesResponse> = /*@__PURE__*/
-  messageDesc(file_tanvo_event_v1_event, 17);
+  messageDesc(file_tanvo_event_v1_event, 22);
+
+/**
+ * EventBilling is how an event is billed.
+ *
+ * @generated from enum tanvo.event.v1.EventBilling
+ */
+export enum EventBilling {
+  /**
+   * Not set.
+   *
+   * @generated from enum value: EVENT_BILLING_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * An invoice other than a draft bills the event.
+   *
+   * @generated from enum value: EVENT_BILLING_BILLED = 1;
+   */
+  BILLED = 1,
+
+  /**
+   * A draft invoice bills the event.
+   *
+   * @generated from enum value: EVENT_BILLING_DRAFT = 2;
+   */
+  DRAFT = 2,
+
+  /**
+   * A charge prices the event, in a period no invoice bills yet.
+   *
+   * @generated from enum value: EVENT_BILLING_PENDING = 3;
+   */
+  PENDING = 3,
+
+  /**
+   * Nothing prices the event (see the reason).
+   *
+   * @generated from enum value: EVENT_BILLING_NOT_BILLABLE = 4;
+   */
+  NOT_BILLABLE = 4,
+}
+
+/**
+ * Describes the enum tanvo.event.v1.EventBilling.
+ */
+export const EventBillingSchema: GenEnum<EventBilling> = /*@__PURE__*/
+  enumDesc(file_tanvo_event_v1_event, 0);
+
+/**
+ * EventNotBillableReason is why nothing prices an event.
+ *
+ * @generated from enum tanvo.event.v1.EventNotBillableReason
+ */
+export enum EventNotBillableReason {
+  /**
+   * Not set: the event is billable.
+   *
+   * @generated from enum value: EVENT_NOT_BILLABLE_REASON_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * No billable metric has the event's code.
+   *
+   * @generated from enum value: EVENT_NOT_BILLABLE_REASON_METRIC_NOT_FOUND = 1;
+   */
+  METRIC_NOT_FOUND = 1,
+
+  /**
+   * The event lacks the property the metric aggregates.
+   *
+   * @generated from enum value: EVENT_NOT_BILLABLE_REASON_MISSING_PROPERTY = 2;
+   */
+  MISSING_PROPERTY = 2,
+
+  /**
+   * No subscription has the event's external subscription ID.
+   *
+   * @generated from enum value: EVENT_NOT_BILLABLE_REASON_SUBSCRIPTION_NOT_FOUND = 3;
+   */
+  SUBSCRIPTION_NOT_FOUND = 3,
+
+  /**
+   * No subscription with the external ID was active at the event's
+   * timestamp.
+   *
+   * @generated from enum value: EVENT_NOT_BILLABLE_REASON_OUTSIDE_SUBSCRIPTION = 4;
+   */
+  OUTSIDE_SUBSCRIPTION = 4,
+
+  /**
+   * The subscription's plan has no charge on the metric.
+   *
+   * @generated from enum value: EVENT_NOT_BILLABLE_REASON_NO_CHARGE = 5;
+   */
+  NO_CHARGE = 5,
+}
+
+/**
+ * Describes the enum tanvo.event.v1.EventNotBillableReason.
+ */
+export const EventNotBillableReasonSchema: GenEnum<EventNotBillableReason> = /*@__PURE__*/
+  enumDesc(file_tanvo_event_v1_event, 1);
 
 /**
  * EventService ingests and reads usage events. Events are deduplicated per
@@ -771,6 +1044,32 @@ export const EventService: GenService<{
     methodKind: "unary";
     input: typeof ListEnrichedEventsRequestSchema;
     output: typeof ListEnrichedEventsResponseSchema;
+  },
+  /**
+   * Deletes an event outside the billed periods: an event an invoice other
+   * than a draft bills (in advance, or in a billed charges period) is
+   * refused with reason `event_invoiced`. The usage and the raw readers no
+   * longer count it; its transaction ID stays taken, so that a resent
+   * event is a duplicate. Logs `event.deleted`.
+   *
+   * @generated from rpc tanvo.event.v1.EventService.DeleteEvent
+   */
+  deleteEvent: {
+    methodKind: "unary";
+    input: typeof DeleteEventRequestSchema;
+    output: typeof DeleteEventResponseSchema;
+  },
+  /**
+   * Explains why an event is or is not billed: its metric, its
+   * subscription at its timestamp, the charges on the metric and the fee
+   * that bills it.
+   *
+   * @generated from rpc tanvo.event.v1.EventService.TraceEvent
+   */
+  traceEvent: {
+    methodKind: "unary";
+    input: typeof TraceEventRequestSchema;
+    output: typeof TraceEventResponseSchema;
   },
   /**
    * Estimates the fees an event would create on in-advance charges, without

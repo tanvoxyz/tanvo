@@ -35,6 +35,10 @@ ALTER TABLE events_raw ADD COLUMN IF NOT EXISTS user_agent String DEFAULT '' AFT
 ;
 ALTER TABLE events_raw ADD COLUMN IF NOT EXISTS ip_address String DEFAULT '' AFTER user_agent
 ;
+-- Store.Delete's tombstone of a key (a Tanvo addition): a replaced copy
+-- marked deleted, which the raw readers skip; the key stays known.
+ALTER TABLE events_raw ADD COLUMN IF NOT EXISTS deleted UInt8 DEFAULT 0 AFTER ip_address
+;
 -- The events the queries read: one row per (organization, code,
 -- subscription, timestamp, transaction ID), the sorting key. The version is
 -- the ingestion sequence, so that the latest copy (a re-enrichment or a
@@ -176,6 +180,20 @@ CREATE TABLE IF NOT EXISTS usage_buckets_15m (
 ENGINE = ReplacingMergeTree(version, is_deleted)
 PARTITION BY toYYYYMM(bucket)
 ORDER BY (organization_id, code, subscription_id, definition_id, bucket, dimensions_key)
+;
+-- The events Store.Delete deleted (a Tanvo addition): where each was and
+-- when it was deleted, so that the ingestion watermark of the selections
+-- holding it advances (LastIngestedAt) and the usage computed before the
+-- deletion is not reused.
+CREATE TABLE IF NOT EXISTS event_deletions (
+    organization_id String,
+    subscription_id String,
+    code String,
+    timestamp DateTime64(6, 'UTC'),
+    deleted_at DateTime64(6, 'UTC')
+)
+ENGINE = MergeTree
+ORDER BY (organization_id, subscription_id, code, timestamp)
 ;
 -- The runs of Store.RepairRecentBuckets: each completed run's start, in
 -- the clock of the ingestion sequences (nanoseconds), so that the next

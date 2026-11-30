@@ -150,6 +150,12 @@ func (s *Server) Portal(t testing.TB, customer core.CustomerID) Credential {
 	return Credential{Token: tok}
 }
 
+// rawLogOnly is the event remover of the tests' engine: their events live
+// in the raw event log only, which the engine deletes from itself.
+type rawLogOnly struct{}
+
+func (rawLogOnly) RemoveEvent(context.Context, core.OrganizationID, string, string) error { return nil }
+
 // Option changes the server of [New].
 type Option func(*app.APIOptions)
 
@@ -165,7 +171,7 @@ func New(t testing.TB, opts ...Option) *Server {
 	t.Cleanup(st.Pool().Close)
 
 	h := billingtest.NewOn(t, Now, st, &webhooks.Emitter{Tx: st})
-	engine, err := billing.New(*h.Deps)
+	engine, err := billing.New(*h.Deps, billing.WithEventRemover(rawLogOnly{}))
 	if err != nil {
 		t.Fatalf("rpctest: billing engine: %v", err)
 	}

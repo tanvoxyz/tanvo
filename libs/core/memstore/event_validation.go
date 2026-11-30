@@ -12,7 +12,7 @@ import (
 func (r eventLogRepo) ValidationErrors(_ context.Context, org core.OrganizationID, from, to time.Time) (event.ValidationErrors, error) {
 	var out event.ValidationErrors
 	evs := r.d.events.find(func(x *event.Event) bool {
-		return x.OrganizationID == org && !x.CreatedAt.Before(from) && x.CreatedAt.Before(to)
+		return x.OrganizationID == org && !r.d.deleted.has(x.ID) && !x.CreatedAt.Before(from) && x.CreatedAt.Before(to)
 	})
 	for _, e := range evs {
 		// Every metric with the code, discarded ones included, as the view

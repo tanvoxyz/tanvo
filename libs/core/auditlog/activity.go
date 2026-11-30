@@ -117,6 +117,9 @@ const (
 	ActivityAddOnCreated ActivityType = "add_on.created"
 	ActivityAddOnUpdated ActivityType = "add_on.updated"
 	ActivityAddOnDeleted ActivityType = "add_on.deleted"
+	// ActivityEventDeleted is a Tanvo addition, as is the event
+	// deletion API.
+	ActivityEventDeleted ActivityType = "event.deleted"
 )
 
 // ActivityTypes returns every [ActivityType], in declaration order.
@@ -154,6 +157,7 @@ func ActivityTypes() []ActivityType {
 		ActivityOrderFormExpired, ActivityOrderFormVoided,
 		ActivityOrderCreated, ActivityOrderExecuted,
 		ActivityAddOnCreated, ActivityAddOnUpdated, ActivityAddOnDeleted,
+		ActivityEventDeleted,
 	}
 }
 
@@ -199,6 +203,8 @@ const (
 	ResourceOrder            ResourceType = "order"
 	// ResourceAddOn is a Tanvo addition, as are the add-on activity types.
 	ResourceAddOn ResourceType = "add_on"
+	// ResourceEvent is a Tanvo addition, as is the event deletion API.
+	ResourceEvent ResourceType = "event"
 )
 
 // ResourceTypes returns every [ResourceType], in declaration order.
@@ -209,7 +215,7 @@ func ResourceTypes() []ResourceType {
 		ResourcePaymentReceipt, ResourcePaymentRequest, ResourceFeature, ResourceProduct, ResourceProductCategory,
 		ResourceProductFilter, ResourceRateCard, ResourceQuote, ResourceOrderForm, ResourceOrder,
 		ResourceRateCardRate, ResourcePlanRateCard, ResourceContractRateCard, ResourceContract,
-		ResourceAddOn,
+		ResourceAddOn, ResourceEvent,
 	}
 }
 

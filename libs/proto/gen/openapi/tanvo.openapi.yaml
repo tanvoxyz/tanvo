@@ -6735,6 +6735,76 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.event.v1.GetEventResponse'
+    delete:
+      tags:
+        - EventService
+      summary: DeleteEvent
+      description: |-
+        Deletes an event outside the billed periods: an event an invoice other
+         than a draft bills (in advance, or in a billed charges period) is
+         refused with reason `event_invoiced`. The usage and the raw readers no
+         longer count it; its transaction ID stays taken, so that a resent
+         event is a duplicate. Logs `event.deleted`.
+      operationId: tanvo.event.v1.EventService.DeleteEvent
+      parameters:
+        - name: transaction_id
+          in: path
+          description: |
+            The event's transaction ID.
+            string.code = true
+          required: true
+          schema:
+            type: string
+            title: transaction_id
+        - name: external_subscription_id
+          in: query
+          description: The subscription the event belongs to.
+          required: true
+          schema:
+            type: string
+            title: external_subscription_id
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.event.v1.DeleteEventResponse'
+  /v1/events/{transaction_id}:trace:
+    get:
+      tags:
+        - EventService
+      summary: TraceEvent
+      description: |-
+        Explains why an event is or is not billed: its metric, its
+         subscription at its timestamp, the charges on the metric and the fee
+         that bills it.
+      operationId: tanvo.event.v1.EventService.TraceEvent
+      parameters:
+        - name: transaction_id
+          in: path
+          description: |
+            The event's transaction ID.
+            string.code = true
+          required: true
+          schema:
+            type: string
+            title: transaction_id
+        - name: external_subscription_id
+          in: query
+          description: |-
+            The subscription the event belongs to; when empty, the event first
+             ingested with the transaction ID, whatever its subscription.
+          schema:
+            type: string
+            title: external_subscription_id
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.event.v1.TraceEventResponse'
   /v1/events:batch:
     post:
       tags:
@@ -30419,6 +30489,36 @@ components:
       title: UpdateDunningCampaignResponse
       additionalProperties: false
       description: UpdateDunningCampaignResponse is the response of DunningCampaignService.UpdateDunningCampaign.
+    tanvo.event.v1.DeleteEventRequest:
+      type: object
+      properties:
+        transaction_id:
+          type: string
+          title: transaction_id
+          description: |
+            The event's transaction ID.
+            string.code = true
+        external_subscription_id:
+          type: string
+          title: external_subscription_id
+          description: The subscription the event belongs to.
+      title: DeleteEventRequest
+      required:
+        - transaction_id
+        - external_subscription_id
+      additionalProperties: false
+      description: DeleteEventRequest is the request of EventService.DeleteEvent.
+    tanvo.event.v1.DeleteEventResponse:
+      type: object
+      properties:
+        event:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.event.v1.Event'
+          title: event
+          description: The deleted event.
+      title: DeleteEventResponse
+      additionalProperties: false
+      description: DeleteEventResponse is the response of EventService.DeleteEvent.
     tanvo.event.v1.EnrichedEvent:
       type: object
       properties:
@@ -30665,6 +30765,27 @@ components:
         - code
       additionalProperties: false
       description: Event is a usage event.
+    tanvo.event.v1.EventBilling:
+      type: string
+      title: EventBilling
+      enum:
+        - EVENT_BILLING_UNSPECIFIED
+        - EVENT_BILLING_BILLED
+        - EVENT_BILLING_DRAFT
+        - EVENT_BILLING_PENDING
+        - EVENT_BILLING_NOT_BILLABLE
+      description: EventBilling is how an event is billed.
+    tanvo.event.v1.EventNotBillableReason:
+      type: string
+      title: EventNotBillableReason
+      enum:
+        - EVENT_NOT_BILLABLE_REASON_UNSPECIFIED
+        - EVENT_NOT_BILLABLE_REASON_METRIC_NOT_FOUND
+        - EVENT_NOT_BILLABLE_REASON_MISSING_PROPERTY
+        - EVENT_NOT_BILLABLE_REASON_SUBSCRIPTION_NOT_FOUND
+        - EVENT_NOT_BILLABLE_REASON_OUTSIDE_SUBSCRIPTION
+        - EVENT_NOT_BILLABLE_REASON_NO_CHARGE
+      description: EventNotBillableReason is why nothing prices an event.
     tanvo.event.v1.EventResult:
       type: object
       properties:
@@ -30691,6 +30812,52 @@ components:
       title: EventResult
       additionalProperties: false
       description: EventResult is the outcome of ingesting one event of a batch.
+    tanvo.event.v1.EventTrace:
+      type: object
+      properties:
+        billing:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.event.v1.EventBilling'
+          title: billing
+          description: How the event is billed.
+          readOnly: true
+        reason:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.event.v1.EventNotBillableReason'
+          title: reason
+          description: Why it is not billable; unset otherwise.
+          readOnly: true
+        billable_metric_id:
+          type: string
+          title: billable_metric_id
+          description: The billable metric of the event's code; empty when none.
+          readOnly: true
+        subscription_id:
+          type: string
+          title: subscription_id
+          description: The subscription active at the event's timestamp; empty when none.
+          readOnly: true
+        charge_ids:
+          type: array
+          items:
+            type: string
+            readOnly: true
+          title: charge_ids
+          description: The charges of the subscription's plan on the metric.
+          readOnly: true
+        invoice_id:
+          type: string
+          title: invoice_id
+          description: The invoice that bills the event; empty when none.
+          readOnly: true
+        fee_id:
+          type: string
+          title: fee_id
+          description: The fee that bills the event; empty when none.
+          readOnly: true
+      title: EventTrace
+      additionalProperties: false
+      description: EventTrace explains why an event is or is not billed.
     tanvo.event.v1.GetEventRequest:
       type: object
       properties:
@@ -30878,6 +31045,42 @@ components:
       title: ListEventsResponse
       additionalProperties: false
       description: ListEventsResponse is the response of EventService.ListEvents.
+    tanvo.event.v1.TraceEventRequest:
+      type: object
+      properties:
+        transaction_id:
+          type: string
+          title: transaction_id
+          description: |
+            The event's transaction ID.
+            string.code = true
+        external_subscription_id:
+          type: string
+          title: external_subscription_id
+          description: |-
+            The subscription the event belongs to; when empty, the event first
+             ingested with the transaction ID, whatever its subscription.
+      title: TraceEventRequest
+      required:
+        - transaction_id
+      additionalProperties: false
+      description: TraceEventRequest is the request of EventService.TraceEvent.
+    tanvo.event.v1.TraceEventResponse:
+      type: object
+      properties:
+        event:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.event.v1.Event'
+          title: event
+          description: The event.
+        trace:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.event.v1.EventTrace'
+          title: trace
+          description: How it is billed.
+      title: TraceEventResponse
+      additionalProperties: false
+      description: TraceEventResponse is the response of EventService.TraceEvent.
     tanvo.export.v1.DataExport:
       type: object
       properties:

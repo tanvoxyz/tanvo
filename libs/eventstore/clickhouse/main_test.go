@@ -136,7 +136,7 @@ func database(t testing.TB) driver.Conn {
 
 func truncate(t testing.TB) {
 	t.Helper()
-	tables := []string{"events_enriched", "events_raw", "usage_buckets_15m", "usage_bucket_definitions", "usage_bucket_blocks", "usage_bucket_reads", "bucket_repairs", "events_dead_letter", "events_dead_letter_replays", "security_logs", "api_logs", "activity_logs"}
+	tables := []string{"events_enriched", "events_raw", "usage_buckets_15m", "usage_bucket_definitions", "usage_bucket_blocks", "usage_bucket_reads", "bucket_repairs", "event_deletions", "events_dead_letter", "events_dead_letter_replays", "security_logs", "api_logs", "activity_logs"}
 	if testDB.replicas != nil {
 		// Each truncation in a Replicated database waits for both replicas:
 		// truncate the tables that hold rows on either.

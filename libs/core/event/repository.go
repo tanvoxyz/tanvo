@@ -29,6 +29,12 @@ type Log interface {
 	// timestamp descending, then by ID descending (the event API's list,
 	// lago EventsQuery).
 	List(ctx context.Context, org core.OrganizationID, f ListFilter, page core.PageRequest) (core.Page[*Event], error)
+	// Delete marks the event of the external subscription with that
+	// transaction ID deleted at the instant, or fails with
+	// core.ErrNotFound: Get, List and ValidationErrors no longer return
+	// it, and its deduplication key stays taken, so that a re-sent copy is
+	// a duplicate. Tanvo addition.
+	Delete(ctx context.Context, org core.OrganizationID, externalSubscriptionID, transactionID string, at time.Time) error
 	// ValidationErrors returns the post-validation errors of the events of
 	// org created in [from, to) (domain §10.2, [ValidationErrors]).
 	ValidationErrors(ctx context.Context, org core.OrganizationID, from, to time.Time) (ValidationErrors, error)

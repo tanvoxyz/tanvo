@@ -8,7 +8,9 @@
 -- external ID and code, which may not exist (post-validation errors, §10.2).
 -- properties is a JSON object of strings; metadata
 -- describes the API request (user_agent, ip_address), as lago-api's
--- events.metadata.
+-- events.metadata. deleted_at marks an event deleted through the event
+-- deletion API (Tanvo addition): it is no longer read, and its
+-- deduplication key stays taken.
 CREATE TABLE events (
   organization_id uuid NOT NULL,
   id uuid NOT NULL,
@@ -22,6 +24,7 @@ CREATE TABLE events (
   created_at timestamptz NOT NULL,
   updated_at timestamptz NOT NULL,
   metadata jsonb NOT NULL DEFAULT '{}',
+  deleted_at timestamptz,
   PRIMARY KEY (organization_id, id),
   CONSTRAINT events_metadata_check CHECK (jsonb_typeof(metadata) = 'object'),
   CONSTRAINT events_organization_fkey FOREIGN KEY (organization_id) REFERENCES organizations (id),

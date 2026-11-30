@@ -63,6 +63,8 @@ func catalog() []grant {
 		{"dunning_campaigns:read", true, true},
 		{"dunning_campaigns:update", true, false},
 		{"events:create", false, false},
+		// events:delete is a Tanvo addition, as is the event deletion API.
+		{"events:delete", false, false},
 		{"events:read", false, false},
 		{"features:create", false, false},
 		{"features:delete", false, false},

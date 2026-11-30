@@ -93,7 +93,7 @@ func database(t testing.TB) *pgxpool.Pool {
 
 func truncate(t testing.TB) {
 	t.Helper()
-	if _, err := testDB.pool.Exec(context.Background(), "TRUNCATE eventstore.events, eventstore.event_transactions, eventstore.usage_buckets, eventstore.usage_bucket_definitions, eventstore.usage_bucket_blocks"); err != nil {
+	if _, err := testDB.pool.Exec(context.Background(), "TRUNCATE eventstore.events, eventstore.event_transactions, eventstore.usage_buckets, eventstore.usage_bucket_definitions, eventstore.usage_bucket_blocks, eventstore.event_deletions"); err != nil {
 		t.Fatal(err)
 	}
 }

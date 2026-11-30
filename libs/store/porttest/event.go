@@ -93,6 +93,38 @@ func testEvent(t *testing.T, h Harness) {
 		})
 	})
 
+	// Tanvo addition: the event deletion API.
+	t.Run("delete", func(t *testing.T) {
+		t.Parallel()
+		e := newEnv(t, h)
+		a, b := e.twoOrgs()
+		org, other := a.OrganizationID, b.OrganizationID
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			gone, kept := eventFixture(e, org, "tr_1", "1"), eventFixture(e, org, "tr_2", "2")
+			_, _, err := r.Events.Append(ctx, org, []*event.Event{gone, kept})
+			noErr(t, "Append()", err)
+			err = r.Events.Delete(ctx, other, "sub_1", "tr_1", now)
+			wantErr(t, "Delete() from another organization", err, core.ErrNotFound)
+			err = r.Events.Delete(ctx, org, "sub_2", "tr_1", now)
+			wantErr(t, "Delete() of another subscription", err, core.ErrNotFound)
+			noErr(t, "Delete()", r.Events.Delete(ctx, org, "sub_1", "tr_1", now))
+			wantErr(t, "Delete() again", r.Events.Delete(ctx, org, "sub_1", "tr_1", now), core.ErrNotFound)
+			_, err = r.Events.Get(ctx, org, "sub_1", "tr_1")
+			wantErr(t, "Get() deleted", err, core.ErrNotFound)
+			_, err = r.Events.Get(ctx, org, "", "tr_1")
+			wantErr(t, "Get() deleted by transaction ID", err, core.ErrNotFound)
+			p, err := r.Events.List(ctx, org, event.ListFilter{}, core.PageRequest{})
+			noErr(t, "List()", err)
+			equal(t, "List()", ids(p.Items, eventTxID), []string{"tr_2"})
+			// The deduplication key stays taken.
+			accepted, dupes, err := r.Events.Append(ctx, org, []*event.Event{eventFixture(e, org, "tr_1", "3")})
+			noErr(t, "Append() re-sent", err)
+			equal(t, "Append() re-sent", len(accepted), 0)
+			equal(t, "Append() re-sent duplicates", len(dupes), 1)
+			return nil
+		})
+	})
+
 	t.Run("taken id", func(t *testing.T) {
 		t.Parallel()
 		e := newEnv(t, h)

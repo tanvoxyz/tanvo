@@ -31,6 +31,123 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// EventBilling is how an event is billed.
+type EventBilling int32
+
+const (
+	// Not set.
+	EventBilling_EVENT_BILLING_UNSPECIFIED EventBilling = 0
+	// An invoice other than a draft bills the event.
+	EventBilling_EVENT_BILLING_BILLED EventBilling = 1
+	// A draft invoice bills the event.
+	EventBilling_EVENT_BILLING_DRAFT EventBilling = 2
+	// A charge prices the event, in a period no invoice bills yet.
+	EventBilling_EVENT_BILLING_PENDING EventBilling = 3
+	// Nothing prices the event (see the reason).
+	EventBilling_EVENT_BILLING_NOT_BILLABLE EventBilling = 4
+)
+
+// Enum value maps for EventBilling.
+var (
+	EventBilling_name = map[int32]string{
+		0: "EVENT_BILLING_UNSPECIFIED",
+		1: "EVENT_BILLING_BILLED",
+		2: "EVENT_BILLING_DRAFT",
+		3: "EVENT_BILLING_PENDING",
+		4: "EVENT_BILLING_NOT_BILLABLE",
+	}
+	EventBilling_value = map[string]int32{
+		"EVENT_BILLING_UNSPECIFIED":  0,
+		"EVENT_BILLING_BILLED":       1,
+		"EVENT_BILLING_DRAFT":        2,
+		"EVENT_BILLING_PENDING":      3,
+		"EVENT_BILLING_NOT_BILLABLE": 4,
+	}
+)
+
+func (x EventBilling) Enum() *EventBilling {
+	p := new(EventBilling)
+	*p = x
+	return p
+}
+
+func (x EventBilling) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (EventBilling) Descriptor() protoreflect.EnumDescriptor {
+	return file_tanvo_event_v1_event_proto_enumTypes[0].Descriptor()
+}
+
+func (EventBilling) Type() protoreflect.EnumType {
+	return &file_tanvo_event_v1_event_proto_enumTypes[0]
+}
+
+func (x EventBilling) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// EventNotBillableReason is why nothing prices an event.
+type EventNotBillableReason int32
+
+const (
+	// Not set: the event is billable.
+	EventNotBillableReason_EVENT_NOT_BILLABLE_REASON_UNSPECIFIED EventNotBillableReason = 0
+	// No billable metric has the event's code.
+	EventNotBillableReason_EVENT_NOT_BILLABLE_REASON_METRIC_NOT_FOUND EventNotBillableReason = 1
+	// The event lacks the property the metric aggregates.
+	EventNotBillableReason_EVENT_NOT_BILLABLE_REASON_MISSING_PROPERTY EventNotBillableReason = 2
+	// No subscription has the event's external subscription ID.
+	EventNotBillableReason_EVENT_NOT_BILLABLE_REASON_SUBSCRIPTION_NOT_FOUND EventNotBillableReason = 3
+	// No subscription with the external ID was active at the event's
+	// timestamp.
+	EventNotBillableReason_EVENT_NOT_BILLABLE_REASON_OUTSIDE_SUBSCRIPTION EventNotBillableReason = 4
+	// The subscription's plan has no charge on the metric.
+	EventNotBillableReason_EVENT_NOT_BILLABLE_REASON_NO_CHARGE EventNotBillableReason = 5
+)
+
+// Enum value maps for EventNotBillableReason.
+var (
+	EventNotBillableReason_name = map[int32]string{
+		0: "EVENT_NOT_BILLABLE_REASON_UNSPECIFIED",
+		1: "EVENT_NOT_BILLABLE_REASON_METRIC_NOT_FOUND",
+		2: "EVENT_NOT_BILLABLE_REASON_MISSING_PROPERTY",
+		3: "EVENT_NOT_BILLABLE_REASON_SUBSCRIPTION_NOT_FOUND",
+		4: "EVENT_NOT_BILLABLE_REASON_OUTSIDE_SUBSCRIPTION",
+		5: "EVENT_NOT_BILLABLE_REASON_NO_CHARGE",
+	}
+	EventNotBillableReason_value = map[string]int32{
+		"EVENT_NOT_BILLABLE_REASON_UNSPECIFIED":            0,
+		"EVENT_NOT_BILLABLE_REASON_METRIC_NOT_FOUND":       1,
+		"EVENT_NOT_BILLABLE_REASON_MISSING_PROPERTY":       2,
+		"EVENT_NOT_BILLABLE_REASON_SUBSCRIPTION_NOT_FOUND": 3,
+		"EVENT_NOT_BILLABLE_REASON_OUTSIDE_SUBSCRIPTION":   4,
+		"EVENT_NOT_BILLABLE_REASON_NO_CHARGE":              5,
+	}
+)
+
+func (x EventNotBillableReason) Enum() *EventNotBillableReason {
+	p := new(EventNotBillableReason)
+	*p = x
+	return p
+}
+
+func (x EventNotBillableReason) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (EventNotBillableReason) Descriptor() protoreflect.EnumDescriptor {
+	return file_tanvo_event_v1_event_proto_enumTypes[1].Descriptor()
+}
+
+func (EventNotBillableReason) Type() protoreflect.EnumType {
+	return &file_tanvo_event_v1_event_proto_enumTypes[1]
+}
+
+func (x EventNotBillableReason) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
 // Event is a usage event.
 type Event struct {
 	state                             protoimpl.MessageState `protogen:"opaque.v1"`
@@ -1767,6 +1884,664 @@ func (b0 GetEventResponse_builder) Build() *GetEventResponse {
 	return m0
 }
 
+// DeleteEventRequest is the request of EventService.DeleteEvent.
+type DeleteEventRequest struct {
+	state                             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_TransactionId          *string                `protobuf:"bytes,1,opt,name=transaction_id,json=transactionId"`
+	xxx_hidden_ExternalSubscriptionId *string                `protobuf:"bytes,2,opt,name=external_subscription_id,json=externalSubscriptionId"`
+	XXX_raceDetectHookData            protoimpl.RaceDetectHookData
+	XXX_presence                      [1]uint32
+	unknownFields                     protoimpl.UnknownFields
+	sizeCache                         protoimpl.SizeCache
+}
+
+func (x *DeleteEventRequest) Reset() {
+	*x = DeleteEventRequest{}
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteEventRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteEventRequest) ProtoMessage() {}
+
+func (x *DeleteEventRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DeleteEventRequest) GetTransactionId() string {
+	if x != nil {
+		if x.xxx_hidden_TransactionId != nil {
+			return *x.xxx_hidden_TransactionId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *DeleteEventRequest) GetExternalSubscriptionId() string {
+	if x != nil {
+		if x.xxx_hidden_ExternalSubscriptionId != nil {
+			return *x.xxx_hidden_ExternalSubscriptionId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *DeleteEventRequest) SetTransactionId(v string) {
+	x.xxx_hidden_TransactionId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *DeleteEventRequest) SetExternalSubscriptionId(v string) {
+	x.xxx_hidden_ExternalSubscriptionId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *DeleteEventRequest) HasTransactionId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *DeleteEventRequest) HasExternalSubscriptionId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *DeleteEventRequest) ClearTransactionId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_TransactionId = nil
+}
+
+func (x *DeleteEventRequest) ClearExternalSubscriptionId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_ExternalSubscriptionId = nil
+}
+
+type DeleteEventRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The event's transaction ID.
+	TransactionId *string
+	// The subscription the event belongs to.
+	ExternalSubscriptionId *string
+}
+
+func (b0 DeleteEventRequest_builder) Build() *DeleteEventRequest {
+	m0 := &DeleteEventRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.TransactionId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_TransactionId = b.TransactionId
+	}
+	if b.ExternalSubscriptionId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_ExternalSubscriptionId = b.ExternalSubscriptionId
+	}
+	return m0
+}
+
+// DeleteEventResponse is the response of EventService.DeleteEvent.
+type DeleteEventResponse struct {
+	state            protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Event *Event                 `protobuf:"bytes,1,opt,name=event"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *DeleteEventResponse) Reset() {
+	*x = DeleteEventResponse{}
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteEventResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteEventResponse) ProtoMessage() {}
+
+func (x *DeleteEventResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DeleteEventResponse) GetEvent() *Event {
+	if x != nil {
+		return x.xxx_hidden_Event
+	}
+	return nil
+}
+
+func (x *DeleteEventResponse) SetEvent(v *Event) {
+	x.xxx_hidden_Event = v
+}
+
+func (x *DeleteEventResponse) HasEvent() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Event != nil
+}
+
+func (x *DeleteEventResponse) ClearEvent() {
+	x.xxx_hidden_Event = nil
+}
+
+type DeleteEventResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The deleted event.
+	Event *Event
+}
+
+func (b0 DeleteEventResponse_builder) Build() *DeleteEventResponse {
+	m0 := &DeleteEventResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Event = b.Event
+	return m0
+}
+
+// TraceEventRequest is the request of EventService.TraceEvent.
+type TraceEventRequest struct {
+	state                             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_TransactionId          *string                `protobuf:"bytes,1,opt,name=transaction_id,json=transactionId"`
+	xxx_hidden_ExternalSubscriptionId *string                `protobuf:"bytes,2,opt,name=external_subscription_id,json=externalSubscriptionId"`
+	XXX_raceDetectHookData            protoimpl.RaceDetectHookData
+	XXX_presence                      [1]uint32
+	unknownFields                     protoimpl.UnknownFields
+	sizeCache                         protoimpl.SizeCache
+}
+
+func (x *TraceEventRequest) Reset() {
+	*x = TraceEventRequest{}
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TraceEventRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TraceEventRequest) ProtoMessage() {}
+
+func (x *TraceEventRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *TraceEventRequest) GetTransactionId() string {
+	if x != nil {
+		if x.xxx_hidden_TransactionId != nil {
+			return *x.xxx_hidden_TransactionId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *TraceEventRequest) GetExternalSubscriptionId() string {
+	if x != nil {
+		if x.xxx_hidden_ExternalSubscriptionId != nil {
+			return *x.xxx_hidden_ExternalSubscriptionId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *TraceEventRequest) SetTransactionId(v string) {
+	x.xxx_hidden_TransactionId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *TraceEventRequest) SetExternalSubscriptionId(v string) {
+	x.xxx_hidden_ExternalSubscriptionId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *TraceEventRequest) HasTransactionId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *TraceEventRequest) HasExternalSubscriptionId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *TraceEventRequest) ClearTransactionId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_TransactionId = nil
+}
+
+func (x *TraceEventRequest) ClearExternalSubscriptionId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_ExternalSubscriptionId = nil
+}
+
+type TraceEventRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The event's transaction ID.
+	TransactionId *string
+	// The subscription the event belongs to; when empty, the event first
+	// ingested with the transaction ID, whatever its subscription.
+	ExternalSubscriptionId *string
+}
+
+func (b0 TraceEventRequest_builder) Build() *TraceEventRequest {
+	m0 := &TraceEventRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.TransactionId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_TransactionId = b.TransactionId
+	}
+	if b.ExternalSubscriptionId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_ExternalSubscriptionId = b.ExternalSubscriptionId
+	}
+	return m0
+}
+
+// TraceEventResponse is the response of EventService.TraceEvent.
+type TraceEventResponse struct {
+	state            protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Event *Event                 `protobuf:"bytes,1,opt,name=event"`
+	xxx_hidden_Trace *EventTrace            `protobuf:"bytes,2,opt,name=trace"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *TraceEventResponse) Reset() {
+	*x = TraceEventResponse{}
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TraceEventResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TraceEventResponse) ProtoMessage() {}
+
+func (x *TraceEventResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *TraceEventResponse) GetEvent() *Event {
+	if x != nil {
+		return x.xxx_hidden_Event
+	}
+	return nil
+}
+
+func (x *TraceEventResponse) GetTrace() *EventTrace {
+	if x != nil {
+		return x.xxx_hidden_Trace
+	}
+	return nil
+}
+
+func (x *TraceEventResponse) SetEvent(v *Event) {
+	x.xxx_hidden_Event = v
+}
+
+func (x *TraceEventResponse) SetTrace(v *EventTrace) {
+	x.xxx_hidden_Trace = v
+}
+
+func (x *TraceEventResponse) HasEvent() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Event != nil
+}
+
+func (x *TraceEventResponse) HasTrace() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Trace != nil
+}
+
+func (x *TraceEventResponse) ClearEvent() {
+	x.xxx_hidden_Event = nil
+}
+
+func (x *TraceEventResponse) ClearTrace() {
+	x.xxx_hidden_Trace = nil
+}
+
+type TraceEventResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The event.
+	Event *Event
+	// How it is billed.
+	Trace *EventTrace
+}
+
+func (b0 TraceEventResponse_builder) Build() *TraceEventResponse {
+	m0 := &TraceEventResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Event = b.Event
+	x.xxx_hidden_Trace = b.Trace
+	return m0
+}
+
+// EventTrace explains why an event is or is not billed.
+type EventTrace struct {
+	state                       protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Billing          EventBilling           `protobuf:"varint,1,opt,name=billing,enum=tanvo.event.v1.EventBilling"`
+	xxx_hidden_Reason           EventNotBillableReason `protobuf:"varint,2,opt,name=reason,enum=tanvo.event.v1.EventNotBillableReason"`
+	xxx_hidden_BillableMetricId *string                `protobuf:"bytes,3,opt,name=billable_metric_id,json=billableMetricId"`
+	xxx_hidden_SubscriptionId   *string                `protobuf:"bytes,4,opt,name=subscription_id,json=subscriptionId"`
+	xxx_hidden_ChargeIds        []string               `protobuf:"bytes,5,rep,name=charge_ids,json=chargeIds"`
+	xxx_hidden_InvoiceId        *string                `protobuf:"bytes,6,opt,name=invoice_id,json=invoiceId"`
+	xxx_hidden_FeeId            *string                `protobuf:"bytes,7,opt,name=fee_id,json=feeId"`
+	XXX_raceDetectHookData      protoimpl.RaceDetectHookData
+	XXX_presence                [1]uint32
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
+}
+
+func (x *EventTrace) Reset() {
+	*x = EventTrace{}
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EventTrace) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EventTrace) ProtoMessage() {}
+
+func (x *EventTrace) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *EventTrace) GetBilling() EventBilling {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 0) {
+			return x.xxx_hidden_Billing
+		}
+	}
+	return EventBilling_EVENT_BILLING_UNSPECIFIED
+}
+
+func (x *EventTrace) GetReason() EventNotBillableReason {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 1) {
+			return x.xxx_hidden_Reason
+		}
+	}
+	return EventNotBillableReason_EVENT_NOT_BILLABLE_REASON_UNSPECIFIED
+}
+
+func (x *EventTrace) GetBillableMetricId() string {
+	if x != nil {
+		if x.xxx_hidden_BillableMetricId != nil {
+			return *x.xxx_hidden_BillableMetricId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *EventTrace) GetSubscriptionId() string {
+	if x != nil {
+		if x.xxx_hidden_SubscriptionId != nil {
+			return *x.xxx_hidden_SubscriptionId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *EventTrace) GetChargeIds() []string {
+	if x != nil {
+		return x.xxx_hidden_ChargeIds
+	}
+	return nil
+}
+
+func (x *EventTrace) GetInvoiceId() string {
+	if x != nil {
+		if x.xxx_hidden_InvoiceId != nil {
+			return *x.xxx_hidden_InvoiceId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *EventTrace) GetFeeId() string {
+	if x != nil {
+		if x.xxx_hidden_FeeId != nil {
+			return *x.xxx_hidden_FeeId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *EventTrace) SetBilling(v EventBilling) {
+	x.xxx_hidden_Billing = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 7)
+}
+
+func (x *EventTrace) SetReason(v EventNotBillableReason) {
+	x.xxx_hidden_Reason = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 7)
+}
+
+func (x *EventTrace) SetBillableMetricId(v string) {
+	x.xxx_hidden_BillableMetricId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 7)
+}
+
+func (x *EventTrace) SetSubscriptionId(v string) {
+	x.xxx_hidden_SubscriptionId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 7)
+}
+
+func (x *EventTrace) SetChargeIds(v []string) {
+	x.xxx_hidden_ChargeIds = v
+}
+
+func (x *EventTrace) SetInvoiceId(v string) {
+	x.xxx_hidden_InvoiceId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 7)
+}
+
+func (x *EventTrace) SetFeeId(v string) {
+	x.xxx_hidden_FeeId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 7)
+}
+
+func (x *EventTrace) HasBilling() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *EventTrace) HasReason() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *EventTrace) HasBillableMetricId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *EventTrace) HasSubscriptionId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *EventTrace) HasInvoiceId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *EventTrace) HasFeeId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *EventTrace) ClearBilling() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Billing = EventBilling_EVENT_BILLING_UNSPECIFIED
+}
+
+func (x *EventTrace) ClearReason() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Reason = EventNotBillableReason_EVENT_NOT_BILLABLE_REASON_UNSPECIFIED
+}
+
+func (x *EventTrace) ClearBillableMetricId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_BillableMetricId = nil
+}
+
+func (x *EventTrace) ClearSubscriptionId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_SubscriptionId = nil
+}
+
+func (x *EventTrace) ClearInvoiceId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_InvoiceId = nil
+}
+
+func (x *EventTrace) ClearFeeId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_FeeId = nil
+}
+
+type EventTrace_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// How the event is billed.
+	Billing *EventBilling
+	// Why it is not billable; unset otherwise.
+	Reason *EventNotBillableReason
+	// The billable metric of the event's code; empty when none.
+	BillableMetricId *string
+	// The subscription active at the event's timestamp; empty when none.
+	SubscriptionId *string
+	// The charges of the subscription's plan on the metric.
+	ChargeIds []string
+	// The invoice that bills the event; empty when none.
+	InvoiceId *string
+	// The fee that bills the event; empty when none.
+	FeeId *string
+}
+
+func (b0 EventTrace_builder) Build() *EventTrace {
+	m0 := &EventTrace{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Billing != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 7)
+		x.xxx_hidden_Billing = *b.Billing
+	}
+	if b.Reason != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 7)
+		x.xxx_hidden_Reason = *b.Reason
+	}
+	if b.BillableMetricId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 7)
+		x.xxx_hidden_BillableMetricId = b.BillableMetricId
+	}
+	if b.SubscriptionId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 7)
+		x.xxx_hidden_SubscriptionId = b.SubscriptionId
+	}
+	x.xxx_hidden_ChargeIds = b.ChargeIds
+	if b.InvoiceId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 7)
+		x.xxx_hidden_InvoiceId = b.InvoiceId
+	}
+	if b.FeeId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 7)
+		x.xxx_hidden_FeeId = b.FeeId
+	}
+	return m0
+}
+
 // ListEventsRequest is the request of EventService.ListEvents.
 type ListEventsRequest struct {
 	state                             protoimpl.MessageState `protogen:"opaque.v1"`
@@ -1782,7 +2557,7 @@ type ListEventsRequest struct {
 
 func (x *ListEventsRequest) Reset() {
 	*x = ListEventsRequest{}
-	mi := &file_tanvo_event_v1_event_proto_msgTypes[10]
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1794,7 +2569,7 @@ func (x *ListEventsRequest) String() string {
 func (*ListEventsRequest) ProtoMessage() {}
 
 func (x *ListEventsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_event_v1_event_proto_msgTypes[10]
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1959,7 +2734,7 @@ type ListEventsResponse struct {
 
 func (x *ListEventsResponse) Reset() {
 	*x = ListEventsResponse{}
-	mi := &file_tanvo_event_v1_event_proto_msgTypes[11]
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1971,7 +2746,7 @@ func (x *ListEventsResponse) String() string {
 func (*ListEventsResponse) ProtoMessage() {}
 
 func (x *ListEventsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_event_v1_event_proto_msgTypes[11]
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2058,7 +2833,7 @@ type ListEnrichedEventsRequest struct {
 
 func (x *ListEnrichedEventsRequest) Reset() {
 	*x = ListEnrichedEventsRequest{}
-	mi := &file_tanvo_event_v1_event_proto_msgTypes[12]
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2070,7 +2845,7 @@ func (x *ListEnrichedEventsRequest) String() string {
 func (*ListEnrichedEventsRequest) ProtoMessage() {}
 
 func (x *ListEnrichedEventsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_event_v1_event_proto_msgTypes[12]
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2235,7 +3010,7 @@ type ListEnrichedEventsResponse struct {
 
 func (x *ListEnrichedEventsResponse) Reset() {
 	*x = ListEnrichedEventsResponse{}
-	mi := &file_tanvo_event_v1_event_proto_msgTypes[13]
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2247,7 +3022,7 @@ func (x *ListEnrichedEventsResponse) String() string {
 func (*ListEnrichedEventsResponse) ProtoMessage() {}
 
 func (x *ListEnrichedEventsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_event_v1_event_proto_msgTypes[13]
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2329,7 +3104,7 @@ type EstimateFeesRequest struct {
 
 func (x *EstimateFeesRequest) Reset() {
 	*x = EstimateFeesRequest{}
-	mi := &file_tanvo_event_v1_event_proto_msgTypes[14]
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2341,7 +3116,7 @@ func (x *EstimateFeesRequest) String() string {
 func (*EstimateFeesRequest) ProtoMessage() {}
 
 func (x *EstimateFeesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_event_v1_event_proto_msgTypes[14]
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2399,7 +3174,7 @@ type EstimateFeesResponse struct {
 
 func (x *EstimateFeesResponse) Reset() {
 	*x = EstimateFeesResponse{}
-	mi := &file_tanvo_event_v1_event_proto_msgTypes[15]
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2411,7 +3186,7 @@ func (x *EstimateFeesResponse) String() string {
 func (*EstimateFeesResponse) ProtoMessage() {}
 
 func (x *EstimateFeesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_event_v1_event_proto_msgTypes[15]
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2460,7 +3235,7 @@ type EstimateInstantFeesRequest struct {
 
 func (x *EstimateInstantFeesRequest) Reset() {
 	*x = EstimateInstantFeesRequest{}
-	mi := &file_tanvo_event_v1_event_proto_msgTypes[16]
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2472,7 +3247,7 @@ func (x *EstimateInstantFeesRequest) String() string {
 func (*EstimateInstantFeesRequest) ProtoMessage() {}
 
 func (x *EstimateInstantFeesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_event_v1_event_proto_msgTypes[16]
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2521,7 +3296,7 @@ type EstimateInstantFeesResponse struct {
 
 func (x *EstimateInstantFeesResponse) Reset() {
 	*x = EstimateInstantFeesResponse{}
-	mi := &file_tanvo_event_v1_event_proto_msgTypes[17]
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2533,7 +3308,7 @@ func (x *EstimateInstantFeesResponse) String() string {
 func (*EstimateInstantFeesResponse) ProtoMessage() {}
 
 func (x *EstimateInstantFeesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_event_v1_event_proto_msgTypes[17]
+	mi := &file_tanvo_event_v1_event_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2659,7 +3434,32 @@ const file_tanvo_event_v1_event_proto_rawDesc = "" +
 	"\xc8\x01\x01r\x05\xe8\xa4\xca\x06\x01R\rtransactionId\x128\n" +
 	"\x18external_subscription_id\x18\x02 \x01(\tR\x16externalSubscriptionId\"?\n" +
 	"\x10GetEventResponse\x12+\n" +
-	"\x05event\x18\x01 \x01(\v2\x15.tanvo.event.v1.EventR\x05event\"\xc2\x01\n" +
+	"\x05event\x18\x01 \x01(\v2\x15.tanvo.event.v1.EventR\x05event\"\x94\x01\n" +
+	"\x12DeleteEventRequest\x128\n" +
+	"\x0etransaction_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
+	"\xc8\x01\x01r\x05\xe8\xa4\xca\x06\x01R\rtransactionId\x12D\n" +
+	"\x18external_subscription_id\x18\x02 \x01(\tB\n" +
+	"\xe2A\x01\x02\xbaH\x03\xc8\x01\x01R\x16externalSubscriptionId\"B\n" +
+	"\x13DeleteEventResponse\x12+\n" +
+	"\x05event\x18\x01 \x01(\v2\x15.tanvo.event.v1.EventR\x05event\"\x87\x01\n" +
+	"\x11TraceEventRequest\x128\n" +
+	"\x0etransaction_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
+	"\xc8\x01\x01r\x05\xe8\xa4\xca\x06\x01R\rtransactionId\x128\n" +
+	"\x18external_subscription_id\x18\x02 \x01(\tR\x16externalSubscriptionId\"s\n" +
+	"\x12TraceEventResponse\x12+\n" +
+	"\x05event\x18\x01 \x01(\v2\x15.tanvo.event.v1.EventR\x05event\x120\n" +
+	"\x05trace\x18\x02 \x01(\v2\x1a.tanvo.event.v1.EventTraceR\x05trace\"\xda\x02\n" +
+	"\n" +
+	"EventTrace\x12<\n" +
+	"\abilling\x18\x01 \x01(\x0e2\x1c.tanvo.event.v1.EventBillingB\x04\xe2A\x01\x03R\abilling\x12D\n" +
+	"\x06reason\x18\x02 \x01(\x0e2&.tanvo.event.v1.EventNotBillableReasonB\x04\xe2A\x01\x03R\x06reason\x122\n" +
+	"\x12billable_metric_id\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x10billableMetricId\x12-\n" +
+	"\x0fsubscription_id\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x0esubscriptionId\x12#\n" +
+	"\n" +
+	"charge_ids\x18\x05 \x03(\tB\x04\xe2A\x01\x03R\tchargeIds\x12#\n" +
+	"\n" +
+	"invoice_id\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\tinvoiceId\x12\x1b\n" +
+	"\x06fee_id\x18\a \x01(\tB\x04\xe2A\x01\x03R\x05feeId\"\xc2\x01\n" +
 	"\x11ListEventsRequest\x12'\n" +
 	"\tpage_size\x18\x01 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xe8\a(\x00R\bpageSize\x12'\n" +
@@ -2690,7 +3490,21 @@ const file_tanvo_event_v1_event_proto_rawDesc = "" +
 	"\x06events\x18\x01 \x03(\v2\x15.tanvo.event.v1.EventB\x0e\xe2A\x01\x02\xbaH\a\x92\x01\x04\b\x01\x10dR\x06events:\x91\x01\xbaH\x8d\x01\x1a\x8a\x01\n" +
 	"\x0fevents.required\x123every event needs external_subscription_id and code\x1aBthis.events.all(e, has(e.external_subscription_id) && has(e.code))\"O\n" +
 	"\x1bEstimateInstantFeesResponse\x120\n" +
-	"\x04fees\x18\x01 \x03(\v2\x1c.tanvo.event.v1.EstimatedFeeR\x04fees2\xbf\b\n" +
+	"\x04fees\x18\x01 \x03(\v2\x1c.tanvo.event.v1.EstimatedFeeR\x04fees*\x9b\x01\n" +
+	"\fEventBilling\x12\x1d\n" +
+	"\x19EVENT_BILLING_UNSPECIFIED\x10\x00\x12\x18\n" +
+	"\x14EVENT_BILLING_BILLED\x10\x01\x12\x17\n" +
+	"\x13EVENT_BILLING_DRAFT\x10\x02\x12\x19\n" +
+	"\x15EVENT_BILLING_PENDING\x10\x03\x12\x1e\n" +
+	"\x1aEVENT_BILLING_NOT_BILLABLE\x10\x04*\xb6\x02\n" +
+	"\x16EventNotBillableReason\x12)\n" +
+	"%EVENT_NOT_BILLABLE_REASON_UNSPECIFIED\x10\x00\x12.\n" +
+	"*EVENT_NOT_BILLABLE_REASON_METRIC_NOT_FOUND\x10\x01\x12.\n" +
+	"*EVENT_NOT_BILLABLE_REASON_MISSING_PROPERTY\x10\x02\x124\n" +
+	"0EVENT_NOT_BILLABLE_REASON_SUBSCRIPTION_NOT_FOUND\x10\x03\x122\n" +
+	".EVENT_NOT_BILLABLE_REASON_OUTSIDE_SUBSCRIPTION\x10\x04\x12'\n" +
+	"#EVENT_NOT_BILLABLE_REASON_NO_CHARGE\x10\x052\xf6\n" +
+	"\n" +
 	"\fEventService\x12\x8e\x01\n" +
 	"\vIngestEvent\x12\".tanvo.event.v1.IngestEventRequest\x1a#.tanvo.event.v1.IngestEventResponse\"6\xca\xf3\x18\x16\n" +
 	"\revents:create*\x05event\x82\xd3\xe4\x93\x02\x13:\x05event\"\n" +
@@ -2704,7 +3518,12 @@ const file_tanvo_event_v1_event_proto_rawDesc = "" +
 	"\vevents:read*\x05event\x82\xd3\xe4\x93\x02\f\x12\n" +
 	"/v1/events\x90\x02\x01\x12\xa3\x01\n" +
 	"\x12ListEnrichedEvents\x12).tanvo.event.v1.ListEnrichedEventsRequest\x1a*.tanvo.event.v1.ListEnrichedEventsResponse\"6\xca\xf3\x18\x14\n" +
-	"\vevents:read*\x05event\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/enriched_events\x90\x02\x01\x12\x96\x01\n" +
+	"\vevents:read*\x05event\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/enriched_events\x90\x02\x01\x12\x98\x01\n" +
+	"\vDeleteEvent\x12\".tanvo.event.v1.DeleteEventRequest\x1a#.tanvo.event.v1.DeleteEventResponse\"@\xca\xf3\x18\x16\n" +
+	"\revents:delete*\x05event\x82\xd3\xe4\x93\x02\x1d*\x1b/v1/events/{transaction_id}\x90\x02\x02\x12\x99\x01\n" +
+	"\n" +
+	"TraceEvent\x12!.tanvo.event.v1.TraceEventRequest\x1a\".tanvo.event.v1.TraceEventResponse\"D\xca\xf3\x18\x14\n" +
+	"\vevents:read*\x05event\x82\xd3\xe4\x93\x02#\x12!/v1/events/{transaction_id}:trace\x90\x02\x01\x12\x96\x01\n" +
 	"\fEstimateFees\x12#.tanvo.event.v1.EstimateFeesRequest\x1a$.tanvo.event.v1.EstimateFeesResponse\";\xca\xf3\x18\x14\n" +
 	"\vevents:read*\x05event\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v1/events:estimate_fees\x12\xb3\x01\n" +
 	"\x13EstimateInstantFees\x12*.tanvo.event.v1.EstimateInstantFeesRequest\x1a+.tanvo.event.v1.EstimateInstantFeesResponse\"C\xca\xf3\x18\x14\n" +
@@ -2712,75 +3531,92 @@ const file_tanvo_event_v1_event_proto_rawDesc = "" +
 	"\x12com.tanvo.event.v1B\n" +
 	"EventProtoP\x01ZBgithub.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/event/v1;eventv1\xa2\x02\x03TEX\xaa\x02\x0eTanvo.Event.V1\xca\x02\x0eTanvo\\Event\\V1\xe2\x02\x1aTanvo\\Event\\V1\\GPBMetadata\xea\x02\x10Tanvo::Event::V1b\beditionsp\xe8\a"
 
-var file_tanvo_event_v1_event_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_tanvo_event_v1_event_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_tanvo_event_v1_event_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_tanvo_event_v1_event_proto_goTypes = []any{
-	(*Event)(nil),                       // 0: tanvo.event.v1.Event
-	(*EnrichedEvent)(nil),               // 1: tanvo.event.v1.EnrichedEvent
-	(*EventResult)(nil),                 // 2: tanvo.event.v1.EventResult
-	(*EstimatedFee)(nil),                // 3: tanvo.event.v1.EstimatedFee
-	(*IngestEventRequest)(nil),          // 4: tanvo.event.v1.IngestEventRequest
-	(*IngestEventResponse)(nil),         // 5: tanvo.event.v1.IngestEventResponse
-	(*IngestEventsRequest)(nil),         // 6: tanvo.event.v1.IngestEventsRequest
-	(*IngestEventsResponse)(nil),        // 7: tanvo.event.v1.IngestEventsResponse
-	(*GetEventRequest)(nil),             // 8: tanvo.event.v1.GetEventRequest
-	(*GetEventResponse)(nil),            // 9: tanvo.event.v1.GetEventResponse
-	(*ListEventsRequest)(nil),           // 10: tanvo.event.v1.ListEventsRequest
-	(*ListEventsResponse)(nil),          // 11: tanvo.event.v1.ListEventsResponse
-	(*ListEnrichedEventsRequest)(nil),   // 12: tanvo.event.v1.ListEnrichedEventsRequest
-	(*ListEnrichedEventsResponse)(nil),  // 13: tanvo.event.v1.ListEnrichedEventsResponse
-	(*EstimateFeesRequest)(nil),         // 14: tanvo.event.v1.EstimateFeesRequest
-	(*EstimateFeesResponse)(nil),        // 15: tanvo.event.v1.EstimateFeesResponse
-	(*EstimateInstantFeesRequest)(nil),  // 16: tanvo.event.v1.EstimateInstantFeesRequest
-	(*EstimateInstantFeesResponse)(nil), // 17: tanvo.event.v1.EstimateInstantFeesResponse
-	nil,                                 // 18: tanvo.event.v1.EnrichedEvent.PropertiesEntry
-	nil,                                 // 19: tanvo.event.v1.EventResult.ErrorsEntry
-	nil,                                 // 20: tanvo.event.v1.EstimatedFee.GroupedByEntry
-	(*timestamppb.Timestamp)(nil),       // 21: google.protobuf.Timestamp
-	(*structpb.Struct)(nil),             // 22: google.protobuf.Struct
-	(*v1.Money)(nil),                    // 23: tanvo.common.v1.Money
+	(EventBilling)(0),                   // 0: tanvo.event.v1.EventBilling
+	(EventNotBillableReason)(0),         // 1: tanvo.event.v1.EventNotBillableReason
+	(*Event)(nil),                       // 2: tanvo.event.v1.Event
+	(*EnrichedEvent)(nil),               // 3: tanvo.event.v1.EnrichedEvent
+	(*EventResult)(nil),                 // 4: tanvo.event.v1.EventResult
+	(*EstimatedFee)(nil),                // 5: tanvo.event.v1.EstimatedFee
+	(*IngestEventRequest)(nil),          // 6: tanvo.event.v1.IngestEventRequest
+	(*IngestEventResponse)(nil),         // 7: tanvo.event.v1.IngestEventResponse
+	(*IngestEventsRequest)(nil),         // 8: tanvo.event.v1.IngestEventsRequest
+	(*IngestEventsResponse)(nil),        // 9: tanvo.event.v1.IngestEventsResponse
+	(*GetEventRequest)(nil),             // 10: tanvo.event.v1.GetEventRequest
+	(*GetEventResponse)(nil),            // 11: tanvo.event.v1.GetEventResponse
+	(*DeleteEventRequest)(nil),          // 12: tanvo.event.v1.DeleteEventRequest
+	(*DeleteEventResponse)(nil),         // 13: tanvo.event.v1.DeleteEventResponse
+	(*TraceEventRequest)(nil),           // 14: tanvo.event.v1.TraceEventRequest
+	(*TraceEventResponse)(nil),          // 15: tanvo.event.v1.TraceEventResponse
+	(*EventTrace)(nil),                  // 16: tanvo.event.v1.EventTrace
+	(*ListEventsRequest)(nil),           // 17: tanvo.event.v1.ListEventsRequest
+	(*ListEventsResponse)(nil),          // 18: tanvo.event.v1.ListEventsResponse
+	(*ListEnrichedEventsRequest)(nil),   // 19: tanvo.event.v1.ListEnrichedEventsRequest
+	(*ListEnrichedEventsResponse)(nil),  // 20: tanvo.event.v1.ListEnrichedEventsResponse
+	(*EstimateFeesRequest)(nil),         // 21: tanvo.event.v1.EstimateFeesRequest
+	(*EstimateFeesResponse)(nil),        // 22: tanvo.event.v1.EstimateFeesResponse
+	(*EstimateInstantFeesRequest)(nil),  // 23: tanvo.event.v1.EstimateInstantFeesRequest
+	(*EstimateInstantFeesResponse)(nil), // 24: tanvo.event.v1.EstimateInstantFeesResponse
+	nil,                                 // 25: tanvo.event.v1.EnrichedEvent.PropertiesEntry
+	nil,                                 // 26: tanvo.event.v1.EventResult.ErrorsEntry
+	nil,                                 // 27: tanvo.event.v1.EstimatedFee.GroupedByEntry
+	(*timestamppb.Timestamp)(nil),       // 28: google.protobuf.Timestamp
+	(*structpb.Struct)(nil),             // 29: google.protobuf.Struct
+	(*v1.Money)(nil),                    // 30: tanvo.common.v1.Money
 }
 var file_tanvo_event_v1_event_proto_depIdxs = []int32{
-	21, // 0: tanvo.event.v1.Event.timestamp:type_name -> google.protobuf.Timestamp
-	22, // 1: tanvo.event.v1.Event.properties:type_name -> google.protobuf.Struct
-	21, // 2: tanvo.event.v1.Event.created_at:type_name -> google.protobuf.Timestamp
-	21, // 3: tanvo.event.v1.EnrichedEvent.timestamp:type_name -> google.protobuf.Timestamp
-	21, // 4: tanvo.event.v1.EnrichedEvent.enriched_at:type_name -> google.protobuf.Timestamp
-	18, // 5: tanvo.event.v1.EnrichedEvent.properties:type_name -> tanvo.event.v1.EnrichedEvent.PropertiesEntry
-	0,  // 6: tanvo.event.v1.EventResult.event:type_name -> tanvo.event.v1.Event
-	19, // 7: tanvo.event.v1.EventResult.errors:type_name -> tanvo.event.v1.EventResult.ErrorsEntry
-	23, // 8: tanvo.event.v1.EstimatedFee.amount:type_name -> tanvo.common.v1.Money
-	23, // 9: tanvo.event.v1.EstimatedFee.taxes_amount:type_name -> tanvo.common.v1.Money
-	20, // 10: tanvo.event.v1.EstimatedFee.grouped_by:type_name -> tanvo.event.v1.EstimatedFee.GroupedByEntry
-	0,  // 11: tanvo.event.v1.IngestEventRequest.event:type_name -> tanvo.event.v1.Event
-	0,  // 12: tanvo.event.v1.IngestEventResponse.event:type_name -> tanvo.event.v1.Event
-	0,  // 13: tanvo.event.v1.IngestEventsRequest.events:type_name -> tanvo.event.v1.Event
-	2,  // 14: tanvo.event.v1.IngestEventsResponse.results:type_name -> tanvo.event.v1.EventResult
-	0,  // 15: tanvo.event.v1.GetEventResponse.event:type_name -> tanvo.event.v1.Event
-	0,  // 16: tanvo.event.v1.ListEventsResponse.events:type_name -> tanvo.event.v1.Event
-	1,  // 17: tanvo.event.v1.ListEnrichedEventsResponse.enriched_events:type_name -> tanvo.event.v1.EnrichedEvent
-	0,  // 18: tanvo.event.v1.EstimateFeesRequest.event:type_name -> tanvo.event.v1.Event
-	3,  // 19: tanvo.event.v1.EstimateFeesResponse.fees:type_name -> tanvo.event.v1.EstimatedFee
-	0,  // 20: tanvo.event.v1.EstimateInstantFeesRequest.events:type_name -> tanvo.event.v1.Event
-	3,  // 21: tanvo.event.v1.EstimateInstantFeesResponse.fees:type_name -> tanvo.event.v1.EstimatedFee
-	4,  // 22: tanvo.event.v1.EventService.IngestEvent:input_type -> tanvo.event.v1.IngestEventRequest
-	6,  // 23: tanvo.event.v1.EventService.IngestEvents:input_type -> tanvo.event.v1.IngestEventsRequest
-	8,  // 24: tanvo.event.v1.EventService.GetEvent:input_type -> tanvo.event.v1.GetEventRequest
-	10, // 25: tanvo.event.v1.EventService.ListEvents:input_type -> tanvo.event.v1.ListEventsRequest
-	12, // 26: tanvo.event.v1.EventService.ListEnrichedEvents:input_type -> tanvo.event.v1.ListEnrichedEventsRequest
-	14, // 27: tanvo.event.v1.EventService.EstimateFees:input_type -> tanvo.event.v1.EstimateFeesRequest
-	16, // 28: tanvo.event.v1.EventService.EstimateInstantFees:input_type -> tanvo.event.v1.EstimateInstantFeesRequest
-	5,  // 29: tanvo.event.v1.EventService.IngestEvent:output_type -> tanvo.event.v1.IngestEventResponse
-	7,  // 30: tanvo.event.v1.EventService.IngestEvents:output_type -> tanvo.event.v1.IngestEventsResponse
-	9,  // 31: tanvo.event.v1.EventService.GetEvent:output_type -> tanvo.event.v1.GetEventResponse
-	11, // 32: tanvo.event.v1.EventService.ListEvents:output_type -> tanvo.event.v1.ListEventsResponse
-	13, // 33: tanvo.event.v1.EventService.ListEnrichedEvents:output_type -> tanvo.event.v1.ListEnrichedEventsResponse
-	15, // 34: tanvo.event.v1.EventService.EstimateFees:output_type -> tanvo.event.v1.EstimateFeesResponse
-	17, // 35: tanvo.event.v1.EventService.EstimateInstantFees:output_type -> tanvo.event.v1.EstimateInstantFeesResponse
-	29, // [29:36] is the sub-list for method output_type
-	22, // [22:29] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	28, // 0: tanvo.event.v1.Event.timestamp:type_name -> google.protobuf.Timestamp
+	29, // 1: tanvo.event.v1.Event.properties:type_name -> google.protobuf.Struct
+	28, // 2: tanvo.event.v1.Event.created_at:type_name -> google.protobuf.Timestamp
+	28, // 3: tanvo.event.v1.EnrichedEvent.timestamp:type_name -> google.protobuf.Timestamp
+	28, // 4: tanvo.event.v1.EnrichedEvent.enriched_at:type_name -> google.protobuf.Timestamp
+	25, // 5: tanvo.event.v1.EnrichedEvent.properties:type_name -> tanvo.event.v1.EnrichedEvent.PropertiesEntry
+	2,  // 6: tanvo.event.v1.EventResult.event:type_name -> tanvo.event.v1.Event
+	26, // 7: tanvo.event.v1.EventResult.errors:type_name -> tanvo.event.v1.EventResult.ErrorsEntry
+	30, // 8: tanvo.event.v1.EstimatedFee.amount:type_name -> tanvo.common.v1.Money
+	30, // 9: tanvo.event.v1.EstimatedFee.taxes_amount:type_name -> tanvo.common.v1.Money
+	27, // 10: tanvo.event.v1.EstimatedFee.grouped_by:type_name -> tanvo.event.v1.EstimatedFee.GroupedByEntry
+	2,  // 11: tanvo.event.v1.IngestEventRequest.event:type_name -> tanvo.event.v1.Event
+	2,  // 12: tanvo.event.v1.IngestEventResponse.event:type_name -> tanvo.event.v1.Event
+	2,  // 13: tanvo.event.v1.IngestEventsRequest.events:type_name -> tanvo.event.v1.Event
+	4,  // 14: tanvo.event.v1.IngestEventsResponse.results:type_name -> tanvo.event.v1.EventResult
+	2,  // 15: tanvo.event.v1.GetEventResponse.event:type_name -> tanvo.event.v1.Event
+	2,  // 16: tanvo.event.v1.DeleteEventResponse.event:type_name -> tanvo.event.v1.Event
+	2,  // 17: tanvo.event.v1.TraceEventResponse.event:type_name -> tanvo.event.v1.Event
+	16, // 18: tanvo.event.v1.TraceEventResponse.trace:type_name -> tanvo.event.v1.EventTrace
+	0,  // 19: tanvo.event.v1.EventTrace.billing:type_name -> tanvo.event.v1.EventBilling
+	1,  // 20: tanvo.event.v1.EventTrace.reason:type_name -> tanvo.event.v1.EventNotBillableReason
+	2,  // 21: tanvo.event.v1.ListEventsResponse.events:type_name -> tanvo.event.v1.Event
+	3,  // 22: tanvo.event.v1.ListEnrichedEventsResponse.enriched_events:type_name -> tanvo.event.v1.EnrichedEvent
+	2,  // 23: tanvo.event.v1.EstimateFeesRequest.event:type_name -> tanvo.event.v1.Event
+	5,  // 24: tanvo.event.v1.EstimateFeesResponse.fees:type_name -> tanvo.event.v1.EstimatedFee
+	2,  // 25: tanvo.event.v1.EstimateInstantFeesRequest.events:type_name -> tanvo.event.v1.Event
+	5,  // 26: tanvo.event.v1.EstimateInstantFeesResponse.fees:type_name -> tanvo.event.v1.EstimatedFee
+	6,  // 27: tanvo.event.v1.EventService.IngestEvent:input_type -> tanvo.event.v1.IngestEventRequest
+	8,  // 28: tanvo.event.v1.EventService.IngestEvents:input_type -> tanvo.event.v1.IngestEventsRequest
+	10, // 29: tanvo.event.v1.EventService.GetEvent:input_type -> tanvo.event.v1.GetEventRequest
+	17, // 30: tanvo.event.v1.EventService.ListEvents:input_type -> tanvo.event.v1.ListEventsRequest
+	19, // 31: tanvo.event.v1.EventService.ListEnrichedEvents:input_type -> tanvo.event.v1.ListEnrichedEventsRequest
+	12, // 32: tanvo.event.v1.EventService.DeleteEvent:input_type -> tanvo.event.v1.DeleteEventRequest
+	14, // 33: tanvo.event.v1.EventService.TraceEvent:input_type -> tanvo.event.v1.TraceEventRequest
+	21, // 34: tanvo.event.v1.EventService.EstimateFees:input_type -> tanvo.event.v1.EstimateFeesRequest
+	23, // 35: tanvo.event.v1.EventService.EstimateInstantFees:input_type -> tanvo.event.v1.EstimateInstantFeesRequest
+	7,  // 36: tanvo.event.v1.EventService.IngestEvent:output_type -> tanvo.event.v1.IngestEventResponse
+	9,  // 37: tanvo.event.v1.EventService.IngestEvents:output_type -> tanvo.event.v1.IngestEventsResponse
+	11, // 38: tanvo.event.v1.EventService.GetEvent:output_type -> tanvo.event.v1.GetEventResponse
+	18, // 39: tanvo.event.v1.EventService.ListEvents:output_type -> tanvo.event.v1.ListEventsResponse
+	20, // 40: tanvo.event.v1.EventService.ListEnrichedEvents:output_type -> tanvo.event.v1.ListEnrichedEventsResponse
+	13, // 41: tanvo.event.v1.EventService.DeleteEvent:output_type -> tanvo.event.v1.DeleteEventResponse
+	15, // 42: tanvo.event.v1.EventService.TraceEvent:output_type -> tanvo.event.v1.TraceEventResponse
+	22, // 43: tanvo.event.v1.EventService.EstimateFees:output_type -> tanvo.event.v1.EstimateFeesResponse
+	24, // 44: tanvo.event.v1.EventService.EstimateInstantFees:output_type -> tanvo.event.v1.EstimateInstantFeesResponse
+	36, // [36:45] is the sub-list for method output_type
+	27, // [27:36] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_tanvo_event_v1_event_proto_init() }
@@ -2793,13 +3629,14 @@ func file_tanvo_event_v1_event_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tanvo_event_v1_event_proto_rawDesc), len(file_tanvo_event_v1_event_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   21,
+			NumEnums:      2,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_tanvo_event_v1_event_proto_goTypes,
 		DependencyIndexes: file_tanvo_event_v1_event_proto_depIdxs,
+		EnumInfos:         file_tanvo_event_v1_event_proto_enumTypes,
 		MessageInfos:      file_tanvo_event_v1_event_proto_msgTypes,
 	}.Build()
 	File_tanvo_event_v1_event_proto = out.File

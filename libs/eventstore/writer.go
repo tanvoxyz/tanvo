@@ -34,6 +34,22 @@ type Replacer interface {
 	Replace(ctx context.Context, events []metering.Event) error
 }
 
+// Key is the deduplication key of a stored event.
+type Key struct {
+	OrganizationID, SubscriptionID, TransactionID string
+}
+
+// Deleter deletes stored events (the event deletion API, a Tanvo
+// addition).
+type Deleter interface {
+	// Delete deletes the events of the keys: the queries and the usage
+	// buckets no longer count them, and the raw readers no longer return
+	// them. The keys stay known, so that a later [Writer.Write] of one is
+	// a duplicate; [Replacer.Replace] stores it again. Unknown keys are
+	// ignored.
+	Delete(ctx context.Context, keys []Key) error
+}
+
 // ErrMissingOrganization is returned for a query or an event without an
 // organization ID: every read and write is scoped to one organization.
 var ErrMissingOrganization = errors.New("eventstore: missing organization ID")

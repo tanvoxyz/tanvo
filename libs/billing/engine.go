@@ -78,6 +78,7 @@ type Engine struct {
 	d                    *kernel.Deps
 	terminationAlertDays []int
 	bucketLimits         UsageBucketLimits
+	remover              EventRemover
 }
 
 // New returns an engine over d configured by opts.

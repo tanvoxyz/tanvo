@@ -18,18 +18,25 @@ WHERE organization_id = @organization_id AND transaction_id = ANY(@transaction_i
 
 -- name: GetEvent :one
 SELECT * FROM events
-WHERE organization_id = @organization_id AND external_subscription_id = @external_subscription_id AND transaction_id = @transaction_id;
+WHERE organization_id = @organization_id AND external_subscription_id = @external_subscription_id AND transaction_id = @transaction_id
+  AND deleted_at IS NULL;
 
 -- name: GetFirstEvent :one
 -- The earliest ingested event with that transaction ID, of any subscription.
-SELECT * FROM events WHERE organization_id = @organization_id AND transaction_id = @transaction_id
+SELECT * FROM events WHERE organization_id = @organization_id AND transaction_id = @transaction_id AND deleted_at IS NULL
 ORDER BY ingested_at, id LIMIT 1;
+
+-- name: DeleteEvent :execrows
+-- Marks the event deleted; its deduplication key stays taken.
+UPDATE events SET deleted_at = @deleted_at, updated_at = @deleted_at
+WHERE organization_id = @organization_id AND external_subscription_id = @external_subscription_id AND transaction_id = @transaction_id
+  AND deleted_at IS NULL;
 
 -- name: ListEvents :many
 -- Newest first: by timestamp descending, then id descending
 -- (events_query.rb:22); the cursor is (@after_at, @after).
 SELECT * FROM events
-WHERE organization_id = @organization_id
+WHERE organization_id = @organization_id AND deleted_at IS NULL
   AND (sqlc.narg(code)::text IS NULL OR code = sqlc.narg(code))
   AND (sqlc.narg(external_subscription_id)::text IS NULL OR external_subscription_id = sqlc.narg(external_subscription_id))
   AND (sqlc.narg(timestamp_from)::timestamptz IS NULL OR timestamp >= sqlc.narg(timestamp_from))
@@ -49,7 +56,7 @@ WITH matched AS (
   SELECT e.transaction_id, e.properties, m.id AS metric_id, m.aggregation_type, m.field_name, m.deleted_at
   FROM events e
   LEFT JOIN billable_metrics m ON m.organization_id = e.organization_id AND m.code = e.code
-  WHERE e.organization_id = @organization_id
+  WHERE e.organization_id = @organization_id AND e.deleted_at IS NULL
     AND e.created_at >= @from_at::timestamptz AND e.created_at < @to_at::timestamptz
 )
 SELECT 'invalid_code'::text AS kind, transaction_id FROM matched WHERE metric_id IS NULL

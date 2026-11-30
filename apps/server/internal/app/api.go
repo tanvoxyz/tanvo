@@ -404,7 +404,7 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 			events.WithReader(o.EventReader)
 		}
 		if o.Billing != nil {
-			events.WithEstimator(o.Billing.Estimates)
+			events.WithEstimator(o.Billing.Estimates).WithBilling(o.Billing)
 		}
 		eventv1connect.RegisterEventServiceHandler(server, events)
 	}

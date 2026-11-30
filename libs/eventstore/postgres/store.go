@@ -226,6 +226,18 @@ ON CONFLICT (organization_id, subscription_id, code, "timestamp", transaction_id
 	sequence = excluded.sequence,
 	written_at = clock_timestamp()`
 
+// deleteSQL deletes the events of the copies ($1 to $5: organization,
+// subscription, code, timestamp, transaction ID); the ledger keeps their
+// keys.
+const deleteSQL = `DELETE FROM __schema__.events e
+USING unnest($1::text[], $2::text[], $3::text[], $4::timestamptz[], $5::text[]) AS m(o, s, c, ts, t)
+WHERE e.organization_id = m.o AND e.subscription_id = m.s AND e.code = m.c AND e."timestamp" = m.ts AND e.transaction_id = m.t`
+
+// recordDeletionsSQL records the deletions of the copies ($1 to $4:
+// organization, subscription, code, timestamp) for [Store.LastIngestedAt].
+const recordDeletionsSQL = `INSERT INTO __schema__.event_deletions (organization_id, subscription_id, code, "timestamp", deleted_at)
+SELECT o, s, c, ts, clock_timestamp() FROM unnest($1::text[], $2::text[], $3::text[], $4::timestamptz[]) AS m(o, s, c, ts)`
+
 // currentSQL returns where the ledger has the events of the deduplication
 // keys ($1 to $3: organization, subscription, transaction ID).
 const currentSQL = `SELECT l.organization_id, l.subscription_id, l.transaction_id, l.code, l."timestamp"
@@ -436,4 +448,77 @@ func (s *Store) Replace(ctx context.Context, events []metering.Event) error {
 		return fmt.Errorf("eventstore: postgres: replace: %w", err)
 	}
 	return nil
+}
+
+// Delete implements [eventstore.Deleter]: the events of the keys are
+// deleted where the ledger has them and their deletions recorded, and the
+// buckets they were in are aggregated again; the ledger keeps the keys.
+func (s *Store) Delete(ctx context.Context, keys []eventstore.Key) error {
+	if len(keys) == 0 {
+		return nil
+	}
+	rows := make([]ingest.Row, len(keys))
+	for i, k := range keys {
+		if k.OrganizationID == "" {
+			return fmt.Errorf("eventstore: postgres: delete: %w", eventstore.ErrMissingOrganization)
+		}
+		rows[i].Event = metering.Event{OrganizationID: k.OrganizationID, SubscriptionID: k.SubscriptionID, TransactionID: k.TransactionID}
+	}
+	cols, err := toColumns(rows)
+	if err != nil {
+		return err
+	}
+	del := func(tx pgx.Tx) error {
+		at, err := current(ctx, tx, cols, false)
+		if err != nil || len(at) == 0 {
+			return err
+		}
+		gone := make([]ingest.Row, 0, len(at))
+		for k, c := range at {
+			gone = append(gone, ingest.Row{Event: metering.Event{
+				OrganizationID: k.OrganizationID, SubscriptionID: k.SubscriptionID, TransactionID: k.TransactionID,
+				Code: c.code, Timestamp: c.ts,
+			}})
+		}
+		touched, err := toColumns(gone)
+		if err != nil {
+			return err
+		}
+		buckets, err := lockBuckets(ctx, tx, touched)
+		if err != nil {
+			return err
+		}
+		locked, err := current(ctx, tx, cols, true)
+		if err != nil {
+			return err
+		}
+		if !maps.Equal(at, locked) {
+			return errLedgerMoved
+		}
+		if _, err := tx.Exec(ctx, deleteSQL, touched.org, touched.sub, touched.code, touched.ts, touched.tx); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, recordDeletionsSQL, touched.org, touched.sub, touched.code, touched.ts); err != nil {
+			return err
+		}
+		if !buckets {
+			return nil
+		}
+		if _, err := tx.Exec(ctx, deleteTouchedSQL, touched.lockArgs()...); err != nil {
+			return fmt.Errorf("delete buckets: %w", err)
+		}
+		if _, err := tx.Exec(ctx, recomputeTouchedSQL, touched.lockArgs()...); err != nil {
+			return fmt.Errorf("recompute buckets: %w", err)
+		}
+		return nil
+	}
+	for attempt := 0; ; attempt++ {
+		err := s.inTx(ctx, del)
+		if !errors.Is(err, errLedgerMoved) || attempt == maxReplaceAttempts-1 {
+			if err != nil {
+				return fmt.Errorf("eventstore: postgres: delete: %w", err)
+			}
+			return nil
+		}
+	}
 }

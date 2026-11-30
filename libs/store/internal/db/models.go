@@ -681,6 +681,7 @@ type Event struct {
 	CreatedAt              time.Time
 	UpdatedAt              time.Time
 	Metadata               json.RawMessage
+	DeletedAt              *time.Time
 }
 
 type ExportsAlertThreshold struct {

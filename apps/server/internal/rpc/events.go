@@ -33,7 +33,8 @@ type Ingester interface {
 }
 
 // Events serves tanvo.event.v1.EventService: the ingestion RPCs, the
-// reads with an [EventReader] and the estimates with a [FeeEstimator].
+// reads with an [EventReader], the estimates with a [FeeEstimator], and
+// the traces and deletions with an [EventBilling].
 type Events struct {
 	eventv1connect.UnimplementedEventServiceHandler
 
@@ -41,6 +42,7 @@ type Events struct {
 	ips       *clientip.Resolver
 	reader    EventReader
 	estimator FeeEstimator
+	billing   EventBilling
 }
 
 var _ eventv1connect.EventServiceHandler = (*Events)(nil)

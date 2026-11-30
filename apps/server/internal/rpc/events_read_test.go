@@ -14,6 +14,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/event"
+	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/organization"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/core/subscription"
@@ -316,4 +317,74 @@ func TestEstimateInstantFees(t *testing.T) {
 			t.Errorf("status got = %d (%s), want = 404", status, raw)
 		}
 	})
+}
+
+// The event trace and the event deletion API are a Tanvo addition.
+func TestTraceAndDeleteEvent(t *testing.T) {
+	t.Parallel()
+	s := rpctest.New(t, withEvents(t))
+	h := s.Fixtures
+	march := time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC)
+	m := h.Metric("calls", catalog.AggregationTypeCount, "")
+	p := h.Plan(period.Monthly, 0)
+	c := h.Charge(p, m, catalog.ChargeModelStandard, `{"amount": "1"}`)
+	sub := h.Subscription(h.Customer(), p, billingtest.SubscribedAt(march))
+	h.UpdateSubscription(sub, func(s *subscription.Subscription) { s.StartedAt = &march })
+	seedEvent(t, s, "pending", "calls", sub.ExternalID, march.AddDate(0, 0, 3))
+	seedEvent(t, s, "billed", "calls", sub.ExternalID, march.AddDate(0, 0, 4))
+	seedEvent(t, s, "unknown_code", "nope", sub.ExternalID, march.AddDate(0, 0, 3))
+	inv := h.StoredInvoice(h.Customer(), func(inv *invoice.Invoice) { inv.Status = invoice.StatusFinalized })
+	h.StoredFee(inv, 100, billingtest.ChargeFee(sub, c.ID), func(f *invoice.Fee) {
+		f.Properties.ChargesFrom, f.Properties.ChargesTo = march.AddDate(0, 0, 4), march.AddDate(0, 1, 0)
+	})
+
+	type trace struct {
+		Billing   string   `json:"billing"`
+		Reason    string   `json:"reason"`
+		ChargeIDs []string `json:"charge_ids"`
+		InvoiceID string   `json:"invoice_id"`
+	}
+	for _, tt := range []struct {
+		name, path string
+		want       trace
+	}{
+		{"pending", "/v1/events/pending:trace", trace{Billing: "EVENT_BILLING_PENDING", ChargeIDs: []string{c.ID.String()}}},
+		{"billed", "/v1/events/billed:trace?external_subscription_id=" + sub.ExternalID, trace{Billing: "EVENT_BILLING_BILLED", ChargeIDs: []string{c.ID.String()}, InvoiceID: inv.ID.String()}},
+		{"not billable", "/v1/events/unknown_code:trace", trace{Billing: "EVENT_BILLING_NOT_BILLABLE", Reason: "EVENT_NOT_BILLABLE_REASON_METRIC_NOT_FOUND", ChargeIDs: []string{}}},
+	} {
+		status, body := s.REST(t, s.APIKey, http.MethodGet, tt.path, nil)
+		if status != http.StatusOK {
+			t.Fatalf("%s: status got = %d (%s), want = 200", tt.name, status, body)
+		}
+		got := decode[struct{ Trace trace }](t, body).Trace
+		if got.ChargeIDs == nil {
+			got.ChargeIDs = []string{}
+		}
+		if got.Billing != tt.want.Billing || got.Reason != tt.want.Reason || got.InvoiceID != tt.want.InvoiceID || !slices.Equal(got.ChargeIDs, tt.want.ChargeIDs) {
+			t.Errorf("%s: trace got = %+v, want = %+v", tt.name, got, tt.want)
+		}
+	}
+
+	for _, tt := range []struct {
+		name, path string
+		status     int
+		reason     string
+	}{
+		{"no subscription", "/v1/events/pending", http.StatusBadRequest, ""},
+		{"unknown", "/v1/events/nope?external_subscription_id=" + sub.ExternalID, http.StatusNotFound, ""},
+		{"invoiced", "/v1/events/billed?external_subscription_id=" + sub.ExternalID, http.StatusBadRequest, "event_invoiced"},
+		{"deleted", "/v1/events/pending?external_subscription_id=" + sub.ExternalID, http.StatusOK, ""},
+		{"deleted again", "/v1/events/pending?external_subscription_id=" + sub.ExternalID, http.StatusNotFound, ""},
+	} {
+		status, body := s.REST(t, s.APIKey, http.MethodDelete, tt.path, nil)
+		if status != tt.status {
+			t.Errorf("%s: status got = %d (%s), want = %d", tt.name, status, body, tt.status)
+		}
+		if tt.reason != "" && couponReason(t, body) != tt.reason {
+			t.Errorf("%s: reason got = %q, want = %q", tt.name, couponReason(t, body), tt.reason)
+		}
+	}
+	if status, _ := s.REST(t, s.APIKey, http.MethodGet, "/v1/events/pending", nil); status != http.StatusNotFound {
+		t.Errorf("GetEvent(deleted) status got = %d, want = 404", status)
+	}
 }

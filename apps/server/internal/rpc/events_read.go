@@ -10,6 +10,7 @@ import (
 	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/tanvoxyz/tanvo/libs/billing"
 	"github.com/tanvoxyz/tanvo/libs/billing/estimates"
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/event"
@@ -52,6 +53,116 @@ type FeeEstimator interface {
 	Instant(ctx context.Context, org core.OrganizationID, events []estimates.Event) ([]estimates.InstantFee, error)
 }
 
+// EventBilling traces and deletes events (libs/billing Engine).
+type EventBilling interface {
+	// TraceEvent explains why the event is or is not billed.
+	TraceEvent(ctx context.Context, ev *event.Event) (*billing.EventTrace, error)
+	// DeleteEvent deletes the event, unless an invoice bills it.
+	DeleteEvent(ctx context.Context, ev *event.Event) error
+}
+
+// WithBilling serves TraceEvent and DeleteEvent with b; they also need a
+// reader ([Events.WithReader]).
+func (s *Events) WithBilling(b EventBilling) *Events {
+	s.billing = b
+	return s
+}
+
+// getEvent returns the event of the request's keys, a not-found error
+// naming the event when there is none.
+func (s *Events) getEvent(ctx context.Context, org core.OrganizationID, sub, tx string) (*event.Event, error) {
+	e, err := s.reader.Get(ctx, org, sub, tx)
+	if errors.Is(err, core.ErrNotFound) {
+		err = core.NotFound("event")
+	}
+	return e, err
+}
+
+// DeleteEvent implements EventService.DeleteEvent. lago-api deletes no
+// events; Tanvo addition.
+func (s *Events) DeleteEvent(ctx context.Context, req *eventv1.DeleteEventRequest) (*eventv1.DeleteEventResponse, error) {
+	if s.reader == nil || s.billing == nil {
+		return s.UnimplementedEventServiceHandler.DeleteEvent(ctx, req)
+	}
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	e, err := s.getEvent(ctx, p.OrganizationID, req.GetExternalSubscriptionId(), req.GetTransactionId())
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	if err := s.billing.DeleteEvent(ctx, e); err != nil {
+		return nil, Error(ctx, err)
+	}
+	return eventv1.DeleteEventResponse_builder{Event: toProto(e)}.Build(), nil
+}
+
+// TraceEvent implements EventService.TraceEvent. lago-api explains no
+// event's billing; Tanvo addition.
+func (s *Events) TraceEvent(ctx context.Context, req *eventv1.TraceEventRequest) (*eventv1.TraceEventResponse, error) {
+	if s.reader == nil || s.billing == nil {
+		return s.UnimplementedEventServiceHandler.TraceEvent(ctx, req)
+	}
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	e, err := s.getEvent(ctx, p.OrganizationID, req.GetExternalSubscriptionId(), req.GetTransactionId())
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	t, err := s.billing.TraceEvent(ctx, e)
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	return eventv1.TraceEventResponse_builder{Event: toProto(e), Trace: toTraceProto(t)}.Build(), nil
+}
+
+// eventBillings maps the billings of an event to the API's.
+var eventBillings = NewEnum(map[billing.EventBilling]eventv1.EventBilling{
+	billing.EventBilled:      eventv1.EventBilling_EVENT_BILLING_BILLED,
+	billing.EventOnDraft:     eventv1.EventBilling_EVENT_BILLING_DRAFT,
+	billing.EventPending:     eventv1.EventBilling_EVENT_BILLING_PENDING,
+	billing.EventNotBillable: eventv1.EventBilling_EVENT_BILLING_NOT_BILLABLE,
+})
+
+// notBillableReasons maps the reasons an event is not billable to the
+// API's.
+var notBillableReasons = NewEnum(map[string]eventv1.EventNotBillableReason{
+	billing.ReasonMetricNotFound:       eventv1.EventNotBillableReason_EVENT_NOT_BILLABLE_REASON_METRIC_NOT_FOUND,
+	billing.ReasonMissingProperty:      eventv1.EventNotBillableReason_EVENT_NOT_BILLABLE_REASON_MISSING_PROPERTY,
+	billing.ReasonSubscriptionNotFound: eventv1.EventNotBillableReason_EVENT_NOT_BILLABLE_REASON_SUBSCRIPTION_NOT_FOUND,
+	billing.ReasonOutsideSubscription:  eventv1.EventNotBillableReason_EVENT_NOT_BILLABLE_REASON_OUTSIDE_SUBSCRIPTION,
+	billing.ReasonNoCharge:             eventv1.EventNotBillableReason_EVENT_NOT_BILLABLE_REASON_NO_CHARGE,
+})
+
+func toTraceProto(t *billing.EventTrace) *eventv1.EventTrace {
+	m := &eventv1.EventTrace{}
+	m.SetBilling(eventBillings.Proto(t.Billing))
+	if t.Reason != "" {
+		m.SetReason(notBillableReasons.Proto(t.Reason))
+	}
+	if !t.MetricID.IsZero() {
+		m.SetBillableMetricId(t.MetricID.String())
+	}
+	if !t.SubscriptionID.IsZero() {
+		m.SetSubscriptionId(t.SubscriptionID.String())
+	}
+	ids := make([]string, len(t.ChargeIDs))
+	for i, id := range t.ChargeIDs {
+		ids[i] = id.String()
+	}
+	m.SetChargeIds(ids)
+	if !t.InvoiceID.IsZero() {
+		m.SetInvoiceId(t.InvoiceID.String())
+	}
+	if !t.FeeID.IsZero() {
+		m.SetFeeId(t.FeeID.String())
+	}
+	return m
+}
+
 // WithReader serves GetEvent and ListEvents with r.
 func (s *Events) WithReader(r EventReader) *Events {
 	s.reader = r
@@ -74,10 +185,7 @@ func (s *Events) GetEvent(ctx context.Context, req *eventv1.GetEventRequest) (*e
 	if err != nil {
 		return nil, err
 	}
-	e, err := s.reader.Get(ctx, p.OrganizationID, req.GetExternalSubscriptionId(), req.GetTransactionId())
-	if errors.Is(err, core.ErrNotFound) {
-		err = core.NotFound("event")
-	}
+	e, err := s.getEvent(ctx, p.OrganizationID, req.GetExternalSubscriptionId(), req.GetTransactionId())
 	if err != nil {
 		return nil, Error(ctx, err)
 	}

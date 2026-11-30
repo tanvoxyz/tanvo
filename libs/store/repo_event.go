@@ -172,6 +172,18 @@ func (r eventLogRepo) Get(ctx context.Context, org core.OrganizationID, external
 	return eventOf(row)
 }
 
+func (r eventLogRepo) Delete(ctx context.Context, org core.OrganizationID, externalSubscriptionID, transactionID string, at time.Time) error {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return err
+	}
+	at = utc(at)
+	n, err := q.DeleteEvent(ctx, db.DeleteEventParams{
+		DeletedAt: &at, OrganizationID: org.UUID(), ExternalSubscriptionID: externalSubscriptionID, TransactionID: transactionID,
+	})
+	return updateErr("event", transactionID, n, err)
+}
+
 func (r eventLogRepo) List(ctx context.Context, org core.OrganizationID, f event.ListFilter, page core.PageRequest) (core.Page[*event.Event], error) {
 	q, err := r.t.queries(ctx, org)
 	if err != nil {

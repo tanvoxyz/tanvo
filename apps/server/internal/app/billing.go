@@ -52,7 +52,7 @@ func newBilling(cfg config.Config, tx port.Transactor, stores *EventStores, cloc
 	}
 	deps.UsageCache = kernel.NewUsageCache(usageCache)
 	e, err := billing.New(deps, billing.WithTerminationAlertDays(cfg.SubscriptionTerminationAlertDays...),
-		billing.WithVIES(&tax.VIESClient{}), billing.WithUsageBucketLimits(usageBucketLimits(cfg)))
+		billing.WithVIES(&tax.VIESClient{}), billing.WithUsageBucketLimits(usageBucketLimits(cfg)), billing.WithEventRemover(stores))
 	if err != nil {
 		return nil, fmt.Errorf("billing: %w", err)
 	}

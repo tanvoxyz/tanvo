@@ -40,6 +40,10 @@ const (
 	// EventServiceListEnrichedEventsProcedure is the procedure name of the EventService's
 	// ListEnrichedEvents RPC.
 	EventServiceListEnrichedEventsProcedure = "/tanvo.event.v1.EventService/ListEnrichedEvents"
+	// EventServiceDeleteEventProcedure is the procedure name of the EventService's DeleteEvent RPC.
+	EventServiceDeleteEventProcedure = "/tanvo.event.v1.EventService/DeleteEvent"
+	// EventServiceTraceEventProcedure is the procedure name of the EventService's TraceEvent RPC.
+	EventServiceTraceEventProcedure = "/tanvo.event.v1.EventService/TraceEvent"
 	// EventServiceEstimateFeesProcedure is the procedure name of the EventService's EstimateFees RPC.
 	EventServiceEstimateFeesProcedure = "/tanvo.event.v1.EventService/EstimateFees"
 	// EventServiceEstimateInstantFeesProcedure is the procedure name of the EventService's
@@ -88,6 +92,22 @@ var (
 			IdempotencyLevel: connect.IdempotencyNoSideEffects,
 		}
 	})
+	eventServiceDeleteEventSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_tanvo_event_v1_event_proto.Services().ByName("EventService").Methods().ByName("DeleteEvent"),
+			Procedure:        EventServiceDeleteEventProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	eventServiceTraceEventSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_tanvo_event_v1_event_proto.Services().ByName("EventService").Methods().ByName("TraceEvent"),
+			Procedure:        EventServiceTraceEventProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 	eventServiceEstimateFeesSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -122,6 +142,16 @@ type EventServiceClient interface {
 	// Kafka store enriched events, others get PermissionDenied with reason
 	// `endpoint_not_available`.
 	ListEnrichedEvents(context.Context, *v1.ListEnrichedEventsRequest) (*v1.ListEnrichedEventsResponse, error)
+	// Deletes an event outside the billed periods: an event an invoice other
+	// than a draft bills (in advance, or in a billed charges period) is
+	// refused with reason `event_invoiced`. The usage and the raw readers no
+	// longer count it; its transaction ID stays taken, so that a resent
+	// event is a duplicate. Logs `event.deleted`.
+	DeleteEvent(context.Context, *v1.DeleteEventRequest) (*v1.DeleteEventResponse, error)
+	// Explains why an event is or is not billed: its metric, its
+	// subscription at its timestamp, the charges on the metric and the fee
+	// that bills it.
+	TraceEvent(context.Context, *v1.TraceEventRequest) (*v1.TraceEventResponse, error)
 	// Estimates the fees an event would create on in-advance charges, without
 	// storing it.
 	EstimateFees(context.Context, *v1.EstimateFeesRequest) (*v1.EstimateFeesResponse, error)
@@ -154,6 +184,16 @@ type EventServiceHandler interface {
 	// Kafka store enriched events, others get PermissionDenied with reason
 	// `endpoint_not_available`.
 	ListEnrichedEvents(context.Context, *v1.ListEnrichedEventsRequest) (*v1.ListEnrichedEventsResponse, error)
+	// Deletes an event outside the billed periods: an event an invoice other
+	// than a draft bills (in advance, or in a billed charges period) is
+	// refused with reason `event_invoiced`. The usage and the raw readers no
+	// longer count it; its transaction ID stays taken, so that a resent
+	// event is a duplicate. Logs `event.deleted`.
+	DeleteEvent(context.Context, *v1.DeleteEventRequest) (*v1.DeleteEventResponse, error)
+	// Explains why an event is or is not billed: its metric, its
+	// subscription at its timestamp, the charges on the metric and the fee
+	// that bills it.
+	TraceEvent(context.Context, *v1.TraceEventRequest) (*v1.TraceEventResponse, error)
 	// Estimates the fees an event would create on in-advance charges, without
 	// storing it.
 	EstimateFees(context.Context, *v1.EstimateFeesRequest) (*v1.EstimateFeesResponse, error)
@@ -172,6 +212,8 @@ func RegisterEventServiceHandler(server *connect.Server, svc EventServiceHandler
 		connect.Method{Spec: eventServiceGetEventSpec(), Handler: adapter.getEvent},
 		connect.Method{Spec: eventServiceListEventsSpec(), Handler: adapter.listEvents},
 		connect.Method{Spec: eventServiceListEnrichedEventsSpec(), Handler: adapter.listEnrichedEvents},
+		connect.Method{Spec: eventServiceDeleteEventSpec(), Handler: adapter.deleteEvent},
+		connect.Method{Spec: eventServiceTraceEventSpec(), Handler: adapter.traceEvent},
 		connect.Method{Spec: eventServiceEstimateFeesSpec(), Handler: adapter.estimateFees},
 		connect.Method{Spec: eventServiceEstimateInstantFeesSpec(), Handler: adapter.estimateInstantFees},
 	)
@@ -198,6 +240,14 @@ func (UnimplementedEventServiceHandler) ListEvents(context.Context, *v1.ListEven
 
 func (UnimplementedEventServiceHandler) ListEnrichedEvents(context.Context, *v1.ListEnrichedEventsRequest) (*v1.ListEnrichedEventsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.event.v1.EventService.ListEnrichedEvents is not implemented")
+}
+
+func (UnimplementedEventServiceHandler) DeleteEvent(context.Context, *v1.DeleteEventRequest) (*v1.DeleteEventResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.event.v1.EventService.DeleteEvent is not implemented")
+}
+
+func (UnimplementedEventServiceHandler) TraceEvent(context.Context, *v1.TraceEventRequest) (*v1.TraceEventResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.event.v1.EventService.TraceEvent is not implemented")
 }
 
 func (UnimplementedEventServiceHandler) EstimateFees(context.Context, *v1.EstimateFeesRequest) (*v1.EstimateFeesResponse, error) {
@@ -247,6 +297,22 @@ func (c *eventServiceClient) ListEvents(ctx context.Context, req *v1.ListEventsR
 func (c *eventServiceClient) ListEnrichedEvents(ctx context.Context, req *v1.ListEnrichedEventsRequest) (*v1.ListEnrichedEventsResponse, error) {
 	var res v1.ListEnrichedEventsResponse
 	if err := c.client.CallUnary(ctx, eventServiceListEnrichedEventsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *eventServiceClient) DeleteEvent(ctx context.Context, req *v1.DeleteEventRequest) (*v1.DeleteEventResponse, error) {
+	var res v1.DeleteEventResponse
+	if err := c.client.CallUnary(ctx, eventServiceDeleteEventSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *eventServiceClient) TraceEvent(ctx context.Context, req *v1.TraceEventRequest) (*v1.TraceEventResponse, error) {
+	var res v1.TraceEventResponse
+	if err := c.client.CallUnary(ctx, eventServiceTraceEventSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -324,6 +390,30 @@ func (h eventServiceHandler) listEnrichedEvents(ctx context.Context, _ connect.S
 		return err
 	}
 	res, err := h.svc.ListEnrichedEvents(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h eventServiceHandler) deleteEvent(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteEventRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteEvent(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h eventServiceHandler) traceEvent(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.TraceEventRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.TraceEvent(ctx, &req)
 	if err != nil {
 		return err
 	}

@@ -13,7 +13,7 @@ var _ metering.RawReader = (*Store)(nil)
 
 // rawCurrent selects the current copy of each deduplication key of the
 // ledger rows matching where: the copy with the highest version, which
-// FINAL would keep. The tuples keep NULL amounts, which argMax skips.
+// FINAL would keep, unless it is a deletion's tombstone. The tuples keep NULL amounts, which argMax skips.
 func rawCurrent(where string) string {
 	return `SELECT subscription_id AS sub, transaction_id AS tx,
 		argMax(code, version) AS c, argMax(timestamp, version) AS ts,
@@ -21,7 +21,7 @@ func rawCurrent(where string) string {
 		argMax(tuple(precise_total_amount_cents), version).1 AS amount,
 		argMax(ingested_at, version) AS ing, min(sequence) AS first,
 		argMax(user_agent, version) AS ua, argMax(ip_address, version) AS ip
-		FROM events_raw WHERE ` + where + ` GROUP BY sub, tx`
+		FROM events_raw WHERE ` + where + ` GROUP BY sub, tx HAVING argMax(deleted, version) = 0`
 }
 
 const rawColumns = `sub, tx, c, ts, props, if(isNull(amount), NULL, toString(amount)), ing, ua, ip`

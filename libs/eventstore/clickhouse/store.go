@@ -343,3 +343,72 @@ func (s *Store) tombstone(ctx context.Context, copies []row) error {
 	}
 	return b.Send()
 }
+
+// Delete implements [eventstore.Deleter]: the current copy of each known
+// key is tombstoned in events_enriched, the ledger gets a replaced copy
+// marked deleted, the deletion is recorded for [Store.LastIngestedAt], and
+// the buckets the copies were in are recomputed.
+func (s *Store) Delete(ctx context.Context, keys []eventstore.Key) error {
+	ctx = writing(ctx)
+	rows := make([]ingest.Row, len(keys))
+	for i, k := range keys {
+		if k.OrganizationID == "" {
+			return wrap("delete", eventstore.ErrMissingOrganization)
+		}
+		rows[i].Event = metering.Event{OrganizationID: k.OrganizationID, SubscriptionID: k.SubscriptionID, TransactionID: k.TransactionID}
+	}
+	if len(rows) == 0 {
+		return nil
+	}
+	known, err := s.known(ctx, rows)
+	if err != nil {
+		return wrap("delete", err)
+	}
+	var gone []row
+	for _, r := range rows {
+		c, ok := known[ingest.TransactionKeyOf(r.Event)]
+		if !ok {
+			continue
+		}
+		s.observe(c.highest)
+		delete(known, ingest.TransactionKeyOf(r.Event))
+		gone = append(gone, c.row)
+	}
+	if len(gone) == 0 {
+		return nil
+	}
+	if err := s.tombstone(consistent(ctx), gone); err != nil {
+		return wrap("delete", err)
+	}
+	first, now := s.sequences(len(gone)), s.now()
+	b, err := s.conn.PrepareBatch(consistent(ctx), `INSERT INTO events_raw (organization_id, subscription_id, transaction_id, code, timestamp, properties, ingested_at, sequence, replaced, deleted)`)
+	if err != nil {
+		return wrap("delete", err)
+	}
+	for i, r := range gone {
+		if err := b.Append(r.OrganizationID, r.SubscriptionID, r.TransactionID, r.Code, r.Timestamp, map[string]string{}, now, first+uint64(i), uint8(1), uint8(1)); err != nil {
+			_ = b.Abort()
+			return wrap("delete", err)
+		}
+	}
+	if err := b.Send(); err != nil {
+		return wrap("delete", err)
+	}
+	b, err = s.conn.PrepareBatch(consistent(ctx), `INSERT INTO event_deletions (organization_id, subscription_id, code, timestamp, deleted_at)`)
+	if err != nil {
+		return wrap("delete", err)
+	}
+	for _, r := range gone {
+		if err := b.Append(r.OrganizationID, r.SubscriptionID, r.Code, r.Timestamp, now); err != nil {
+			_ = b.Abort()
+			return wrap("delete", err)
+		}
+	}
+	if err := b.Send(); err != nil {
+		return wrap("delete", err)
+	}
+	if err := s.maintain(ctx, nil, gone, nil); err != nil {
+		return wrap("delete", err)
+	}
+	return nil
+}

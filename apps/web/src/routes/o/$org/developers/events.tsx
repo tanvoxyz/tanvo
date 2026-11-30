@@ -16,6 +16,7 @@ import { dateOf } from "~/lib/proto.ts";
 import { filterOf, quote } from "../settings/-lib.ts";
 import { type Period, PeriodFilter, periodFilter, periodOf, TextFilter, useNow } from "./-filters.tsx";
 import { JsonView } from "./-json.tsx";
+import { EventTrace } from "./-trace.tsx";
 
 type Search = { code?: string; subscription?: string; period?: Period };
 
@@ -151,6 +152,11 @@ function Events() {
                 },
                 !!shown.userAgent && { label: t("developers.userAgent"), value: shown.userAgent },
               ]}
+            />
+            <EventTrace
+              key={`${shown.externalSubscriptionId}/${shown.transactionId}`}
+              event={shown}
+              onDeleted={() => setShown(null)}
             />
             <JsonView title={t("developers.properties")} value={shown.properties} />
             <JsonView title={t("developers.payload")} value={toJson(EventSchema, shown, { useProtoFieldName: true })} />
