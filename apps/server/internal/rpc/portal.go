@@ -20,6 +20,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
+	"github.com/tanvoxyz/tanvo/libs/core/organization"
 	"github.com/tanvoxyz/tanvo/libs/core/subscription"
 	"github.com/tanvoxyz/tanvo/libs/core/wallet"
 	analyticsv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/analytics/v1"
@@ -85,7 +86,8 @@ var (
 // CustomerPortalService.GetPortalOrganization (lago
 // CustomerPortal::OrganizationResolver). The currency, time zone and
 // document settings are the default billing entity's, which hold them in
-// Tanvo.
+// Tanvo; the logo is the customer's billing entity's, else the
+// organization's.
 func (s *Portal) GetPortalOrganization(ctx context.Context, _ *portalv1.GetPortalOrganizationRequest) (*portalv1.GetPortalOrganizationResponse, error) {
 	p, err := portalPrincipal(ctx)
 	if err != nil {
@@ -95,7 +97,7 @@ func (s *Portal) GetPortalOrganization(ctx context.Context, _ *portalv1.GetPorta
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
-	logo, err := s.d.Organizations.LogoURL(ctx, o)
+	logo, err := s.portalLogo(ctx, p, o)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -560,6 +562,27 @@ func (s *Portal) wallet(ctx context.Context, p auth.Principal, id core.WalletID)
 		return nil, core.NotFound(wallets.ResourceWallet)
 	}
 	return w, nil
+}
+
+// portalLogo returns the logo URL of the billing entity of the caller's
+// customer, falling back to the organization's logo o; empty without
+// either.
+//
+// source: app/graphql/types/customer_portal/organizations/object.rb:19-21
+func (s *Portal) portalLogo(ctx context.Context, p auth.Principal, o *organization.Organization) (string, error) {
+	c, err := s.d.Customers.Get(ctx, p.OrganizationID, p.CustomerID)
+	if err != nil {
+		return "", err
+	}
+	be, err := s.d.BillingEntities.Get(ctx, c.OrganizationID, c.BillingEntityID)
+	if err != nil {
+		return "", err
+	}
+	logo, err := s.d.BillingEntities.LogoURL(ctx, be)
+	if err != nil || logo != "" {
+		return logo, err
+	}
+	return s.d.Organizations.LogoURL(ctx, o)
 }
 
 // customer converts c with its billing entity's document locale.

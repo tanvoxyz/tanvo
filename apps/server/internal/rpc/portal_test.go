@@ -1,6 +1,7 @@
 package rpc_test
 
 import (
+	"context"
 	"slices"
 	"testing"
 	"time"
@@ -8,6 +9,7 @@ import (
 	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
+	"github.com/tanvoxyz/tanvo/apps/server/internal/app"
 	"github.com/tanvoxyz/tanvo/apps/server/internal/rpc"
 	"github.com/tanvoxyz/tanvo/apps/server/internal/rpctest"
 	"github.com/tanvoxyz/tanvo/libs/billing/billingtest"
@@ -16,6 +18,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/organization"
+	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/core/subscription"
 
 	"github.com/tanvoxyz/tanvo/libs/core/wallet"
@@ -576,4 +579,51 @@ func TestPortalAnalytics(t *testing.T) {
 			t.Errorf("got = %v, want = 40.00 EUR over %v", p, overdue)
 		}
 	})
+}
+
+// urlBlobs is a blob store that only answers URLs, for logos set by
+// reference.
+type urlBlobs struct{ port.BlobStore }
+
+// URL returns a fixed URL naming ref.
+func (urlBlobs) URL(_ context.Context, _ core.OrganizationID, ref core.BlobRef) (string, error) {
+	return "https://blobs.tanvo.test/" + string(ref), nil
+}
+
+func TestPortalOrganizationLogo(t *testing.T) {
+	t.Parallel()
+	t.Log("source: spec/graphql/resolvers/customer_portal/organization_resolver_spec.rb (logoUrl)")
+	tests := []struct {
+		name        string
+		org, entity core.BlobRef
+		want        string
+	}{
+		{"billing entity logo first", "org.png", "entity.png", "https://blobs.tanvo.test/entity.png"},
+		{"organization logo without one", "org.png", "", "https://blobs.tanvo.test/org.png"},
+		{"no logo", "", "", ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			s := rpctest.New(t, func(o *app.APIOptions) { o.Blobs = urlBlobs{} })
+			cust := s.Fixtures.Customer()
+			s.Fixtures.UpdateBillingEntity(func(be *organization.BillingEntity) { be.Logo = tt.entity })
+			s.Fixtures.Do(func(ctx context.Context, r port.Repos) error {
+				o, err := r.Organizations.Get(ctx, s.Org.ID)
+				if err != nil {
+					return err
+				}
+				o.Logo = tt.org
+				return r.Organizations.Update(ctx, o)
+			})
+			c := portalv1connect.NewCustomerPortalServiceClient(s.Connect(s.Portal(t, cust.ID)))
+			res, err := c.GetPortalOrganization(t.Context(), portalv1.GetPortalOrganizationRequest_builder{}.Build())
+			if err != nil {
+				t.Fatalf("GetPortalOrganization() error got = %v, want = nil", err)
+			}
+			if got := res.GetOrganization().GetLogoUrl(); got != tt.want {
+				t.Errorf("logo_url: got = %q, want = %q", got, tt.want)
+			}
+		})
+	}
 }
