@@ -136,6 +136,25 @@ func (q *Queries) DeleteUsageAttributionValues(ctx context.Context, arg DeleteUs
 	return result.RowsAffected(), nil
 }
 
+const detachUsageAttributionValueChildren = `-- name: DetachUsageAttributionValueChildren :exec
+UPDATE usage_attribution_values AS child SET parent_id = NULL, updated_at = $1
+FROM usage_attribution_values AS parent
+WHERE child.organization_id = $2 AND parent.organization_id = child.organization_id
+  AND parent.id = child.parent_id AND parent.usage_attribution_type_id = $3
+`
+
+type DetachUsageAttributionValueChildrenParams struct {
+	UpdatedAt              time.Time
+	OrganizationID         uuid.UUID
+	UsageAttributionTypeID uuid.UUID
+}
+
+// Deleted values included (app/services/usage_attribution_types/destroy_service.rb:16-21).
+func (q *Queries) DetachUsageAttributionValueChildren(ctx context.Context, arg DetachUsageAttributionValueChildrenParams) error {
+	_, err := q.db.Exec(ctx, detachUsageAttributionValueChildren, arg.UpdatedAt, arg.OrganizationID, arg.UsageAttributionTypeID)
+	return err
+}
+
 const getUsageAttributionType = `-- name: GetUsageAttributionType :one
 SELECT organization_id, id, code, name, description, attribution_keys, role, parent_id, created_at, updated_at, deleted_at FROM usage_attribution_types
 WHERE organization_id = $1 AND id = $2 AND deleted_at IS NULL
@@ -205,6 +224,42 @@ type GetUsageAttributionValueParams struct {
 
 func (q *Queries) GetUsageAttributionValue(ctx context.Context, arg GetUsageAttributionValueParams) (UsageAttributionValue, error) {
 	row := q.db.QueryRow(ctx, getUsageAttributionValue, arg.OrganizationID, arg.ID)
+	var i UsageAttributionValue
+	err := row.Scan(
+		&i.OrganizationID,
+		&i.ID,
+		&i.UsageAttributionTypeID,
+		&i.CustomerID,
+		&i.ParentID,
+		&i.Value,
+		&i.LastSeenAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+	)
+	return i, err
+}
+
+const getUsageAttributionValueByValue = `-- name: GetUsageAttributionValueByValue :one
+SELECT organization_id, id, usage_attribution_type_id, customer_id, parent_id, value, last_seen_at, created_at, updated_at, deleted_at FROM usage_attribution_values
+WHERE organization_id = $1 AND customer_id = $2
+  AND usage_attribution_type_id = $3 AND value = $4
+`
+
+type GetUsageAttributionValueByValueParams struct {
+	OrganizationID         uuid.UUID
+	CustomerID             uuid.UUID
+	UsageAttributionTypeID uuid.UUID
+	Value                  string
+}
+
+func (q *Queries) GetUsageAttributionValueByValue(ctx context.Context, arg GetUsageAttributionValueByValueParams) (UsageAttributionValue, error) {
+	row := q.db.QueryRow(ctx, getUsageAttributionValueByValue,
+		arg.OrganizationID,
+		arg.CustomerID,
+		arg.UsageAttributionTypeID,
+		arg.Value,
+	)
 	var i UsageAttributionValue
 	err := row.Scan(
 		&i.OrganizationID,
@@ -332,6 +387,55 @@ func (q *Queries) ListUsageAttributionTypesByIDs(ctx context.Context, arg ListUs
 		return nil, err
 	}
 	return items, nil
+}
+
+const trackUsageAttributionValue = `-- name: TrackUsageAttributionValue :one
+INSERT INTO usage_attribution_values (
+  organization_id, id, usage_attribution_type_id, customer_id, parent_id, value, last_seen_at, created_at, updated_at
+) VALUES (
+  $1, $2, $3, $4, $5, $6, $7, $8, $9
+)
+ON CONFLICT (organization_id, customer_id, usage_attribution_type_id, value) DO UPDATE SET
+  last_seen_at = GREATEST(usage_attribution_values.last_seen_at, EXCLUDED.last_seen_at),
+  parent_id = CASE
+    WHEN EXCLUDED.last_seen_at >= usage_attribution_values.last_seen_at
+      THEN COALESCE(EXCLUDED.parent_id, usage_attribution_values.parent_id)
+    ELSE usage_attribution_values.parent_id
+  END,
+  deleted_at = NULL,
+  updated_at = EXCLUDED.updated_at
+RETURNING id
+`
+
+type TrackUsageAttributionValueParams struct {
+	OrganizationID         uuid.UUID
+	ID                     uuid.UUID
+	UsageAttributionTypeID uuid.UUID
+	CustomerID             uuid.UUID
+	ParentID               *uuid.UUID
+	Value                  string
+	LastSeenAt             *time.Time
+	CreatedAt              time.Time
+	UpdatedAt              time.Time
+}
+
+// On conflict every expression reads the stored row as it was before the
+// update (app/services/usage_attribution_values/track_service.rb:27-36).
+func (q *Queries) TrackUsageAttributionValue(ctx context.Context, arg TrackUsageAttributionValueParams) (uuid.UUID, error) {
+	row := q.db.QueryRow(ctx, trackUsageAttributionValue,
+		arg.OrganizationID,
+		arg.ID,
+		arg.UsageAttributionTypeID,
+		arg.CustomerID,
+		arg.ParentID,
+		arg.Value,
+		arg.LastSeenAt,
+		arg.CreatedAt,
+		arg.UpdatedAt,
+	)
+	var id uuid.UUID
+	err := row.Scan(&id)
+	return id, err
 }
 
 const updateUsageAttributionType = `-- name: UpdateUsageAttributionType :execrows

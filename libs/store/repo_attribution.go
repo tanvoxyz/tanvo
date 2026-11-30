@@ -251,3 +251,47 @@ func (r attributionValueRepo) DeleteForType(ctx context.Context, org core.Organi
 	}
 	return int(n), nil
 }
+
+func (r attributionValueRepo) GetByValue(ctx context.Context, org core.OrganizationID, customerID core.CustomerID, typeID core.UsageAttributionTypeID, value string) (*attribution.Value, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return nil, err
+	}
+	row, err := q.GetUsageAttributionValueByValue(ctx, db.GetUsageAttributionValueByValueParams{
+		OrganizationID: org.UUID(), CustomerID: customerID.UUID(), UsageAttributionTypeID: typeID.UUID(), Value: value,
+	})
+	if err != nil {
+		return nil, getErr("usage_attribution_value", value, err)
+	}
+	return attributionValueOf(row), nil
+}
+
+func (r attributionValueRepo) Track(ctx context.Context, v *attribution.Value) (core.UsageAttributionValueID, error) {
+	q, err := r.t.queries(ctx, v.OrganizationID)
+	if err != nil {
+		return core.UsageAttributionValueID{}, err
+	}
+	id, err := q.TrackUsageAttributionValue(ctx, db.TrackUsageAttributionValueParams{
+		OrganizationID: v.OrganizationID.UUID(), ID: v.ID.UUID(), UsageAttributionTypeID: v.TypeID.UUID(),
+		CustomerID: v.CustomerID.UUID(), ParentID: optUUID(v.ParentID), Value: v.Value, LastSeenAt: optUTC(v.LastSeenAt),
+		CreatedAt: utc(v.CreatedAt), UpdatedAt: utc(v.UpdatedAt),
+	})
+	if err != nil {
+		return core.UsageAttributionValueID{}, fmt.Errorf("track usage attribution value %q: %w", v.Value, mapErr(err))
+	}
+	return idOf[core.UsageAttributionValueID](id), nil
+}
+
+func (r attributionValueRepo) DetachChildren(ctx context.Context, org core.OrganizationID, typeID core.UsageAttributionTypeID, at time.Time) error {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return err
+	}
+	err = q.DetachUsageAttributionValueChildren(ctx, db.DetachUsageAttributionValueChildrenParams{
+		OrganizationID: org.UUID(), UsageAttributionTypeID: typeID.UUID(), UpdatedAt: at.UTC(),
+	})
+	if err != nil {
+		return fmt.Errorf("detach children of usage attribution values of %s: %w", typeID, mapErr(err))
+	}
+	return nil
+}

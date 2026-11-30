@@ -223,7 +223,9 @@ func (s *Service) Update(ctx context.Context, org core.OrganizationID, id core.U
 }
 
 // Delete deletes the type id and its values; its children stay, naming
-// the deleted parent. It returns the deleted type.
+// the deleted parent. The values whose parent is one of its values become
+// roots, since tracking keeps a stored parent. It returns the deleted
+// type.
 //
 // source: app/services/usage_attribution_types/destroy_service.rb:12-23
 func (s *Service) Delete(ctx context.Context, org core.OrganizationID, id core.UsageAttributionTypeID) (*Entry, error) {
@@ -234,6 +236,9 @@ func (s *Service) Delete(ctx context.Context, org core.OrganizationID, id core.U
 			return notFound(err, Resource)
 		}
 		now := s.d.Now()
+		if err := r.UsageAttributionValues.DetachChildren(ctx, org, id, now); err != nil {
+			return err
+		}
 		if _, err := r.UsageAttributionValues.DeleteForType(ctx, org, id, now); err != nil {
 			return fmt.Errorf("delete values: %w", err)
 		}

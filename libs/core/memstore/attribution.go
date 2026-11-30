@@ -2,6 +2,7 @@ package memstore
 
 import (
 	"context"
+	"fmt"
 	"slices"
 	"time"
 
@@ -195,6 +196,52 @@ func (r attributionValueRepo) DeleteForType(_ context.Context, org core.Organiza
 		r.d.values.put(v.ID, *v)
 	}
 	return len(rows), nil
+}
+
+func (r attributionValueRepo) GetByValue(_ context.Context, org core.OrganizationID, customerID core.CustomerID, typeID core.UsageAttributionTypeID, value string) (*attribution.Value, error) {
+	v, ok := r.d.values.first(func(v *attribution.Value) bool {
+		return v.OrganizationID == org && v.CustomerID == customerID && v.TypeID == typeID && v.Value == value
+	})
+	if !ok {
+		return nil, fmt.Errorf("usage_attribution_value %q: %w", value, core.ErrNotFound)
+	}
+	return v, nil
+}
+
+func (r attributionValueRepo) Track(_ context.Context, v *attribution.Value) (core.UsageAttributionValueID, error) {
+	stored, ok := r.d.values.first(func(x *attribution.Value) bool {
+		return x.OrganizationID == v.OrganizationID && x.CustomerID == v.CustomerID && x.TypeID == v.TypeID && x.Value == v.Value
+	})
+	if !ok {
+		n := *v
+		n.DeletedAt = nil
+		r.d.values.put(n.ID, n)
+		return n.ID, nil
+	}
+	// As PostgreSQL: GREATEST skips NULLs and a comparison with NULL is
+	// not true.
+	newer := v.LastSeenAt != nil && stored.LastSeenAt != nil && !v.LastSeenAt.Before(*stored.LastSeenAt)
+	if newer && !v.ParentID.IsZero() {
+		stored.ParentID = v.ParentID
+	}
+	if v.LastSeenAt != nil && (stored.LastSeenAt == nil || v.LastSeenAt.After(*stored.LastSeenAt)) {
+		stored.LastSeenAt = new(v.LastSeenAt.UTC())
+	}
+	stored.DeletedAt, stored.UpdatedAt = nil, v.UpdatedAt
+	r.d.values.put(stored.ID, *stored)
+	return stored.ID, nil
+}
+
+func (r attributionValueRepo) DetachChildren(_ context.Context, org core.OrganizationID, typeID core.UsageAttributionTypeID, at time.Time) error {
+	parents := map[core.UsageAttributionValueID]bool{}
+	for _, v := range r.d.values.find(func(v *attribution.Value) bool { return v.OrganizationID == org && v.TypeID == typeID }) {
+		parents[v.ID] = true
+	}
+	for _, v := range r.d.values.find(func(v *attribution.Value) bool { return v.OrganizationID == org && parents[v.ParentID] }) {
+		v.ParentID, v.UpdatedAt = core.UsageAttributionValueID{}, at.UTC()
+		r.d.values.put(v.ID, *v)
+	}
+	return nil
 }
 
 var (

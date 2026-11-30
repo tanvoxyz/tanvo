@@ -60,4 +60,17 @@ type ValueRepository interface {
 	// DeleteForType marks the kept values of the type deleted at at and
 	// returns how many.
 	DeleteForType(ctx context.Context, org core.OrganizationID, typeID core.UsageAttributionTypeID, at time.Time) (int, error)
+	// GetByValue returns the value of the customer and type, deleted or
+	// not, or core.ErrNotFound.
+	GetByValue(ctx context.Context, org core.OrganizationID, customerID core.CustomerID, typeID core.UsageAttributionTypeID, value string) (*Value, error)
+	// Track records v as seen at *v.LastSeenAt and returns the ID of the
+	// stored value. It inserts v, or updates the value already recorded
+	// for the customer and type, deleted or not, in one statement: its
+	// last seen time never goes back, it takes v's parent when v is not
+	// older and has one, and it is restored; its ID, value and creation
+	// time stay. v.ID is used only on insertion.
+	Track(ctx context.Context, v *Value) (core.UsageAttributionValueID, error)
+	// DetachChildren clears at at the parent of the values, deleted or
+	// not, whose parent is a value of the type, deleted or not.
+	DetachChildren(ctx context.Context, org core.OrganizationID, typeID core.UsageAttributionTypeID, at time.Time) error
 }

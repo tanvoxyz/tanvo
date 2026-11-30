@@ -196,4 +196,84 @@ func testAttribution(t *testing.T, h Harness) {
 			return nil
 		})
 	})
+
+	// source: spec/services/usage_attribution_values/track_service_spec.rb,
+	// spec/services/usage_attribution_types/destroy_service_spec.rb:34-51
+	t.Run("value tracking", func(t *testing.T) {
+		t.Parallel()
+		e := newEnv(t, h)
+		a, _ := e.twoOrgs()
+		org := a.OrganizationID
+		cust := walletFixtureCustomer(e, a, "cust-1")
+		team := attributionType(e, org, "team", attribution.RoleHierarchical, core.UsageAttributionTypeID{}, 0, "team_id")
+		user := attributionType(e, org, "user", attribution.RoleHierarchical, team.ID, 1, "user_id")
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			noErr(t, "Create(team)", r.UsageAttributionTypes.Create(ctx, team))
+			noErr(t, "Create(user)", r.UsageAttributionTypes.Create(ctx, user))
+			return nil
+		})
+		value := func(typ *attribution.Type, v string, parent core.UsageAttributionValueID, seen time.Time) *attribution.Value {
+			return &attribution.Value{
+				ID: core.NewID[core.UsageAttributionValueID](e.ids), OrganizationID: org, TypeID: typ.ID, CustomerID: cust,
+				ParentID: parent, Value: v, LastSeenAt: ptr(seen), CreatedAt: seen, UpdatedAt: seen,
+			}
+		}
+		var eng, data core.UsageAttributionValueID
+		get := func(ctx context.Context, r port.Repos, typ *attribution.Type, v string) *attribution.Value {
+			got, err := r.UsageAttributionValues.GetByValue(ctx, org, cust, typ.ID, v)
+			noErr(t, "GetByValue("+v+")", err)
+			return got
+		}
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			var err error
+			eng, err = r.UsageAttributionValues.Track(ctx, value(team, "eng", core.UsageAttributionValueID{}, now))
+			noErr(t, "Track(eng)", err)
+			data, err = r.UsageAttributionValues.Track(ctx, value(team, "data", core.UsageAttributionValueID{}, now))
+			noErr(t, "Track(data)", err)
+			first := value(user, "alice", eng, now)
+			id, err := r.UsageAttributionValues.Track(ctx, first)
+			noErr(t, "Track(alice)", err)
+			equal(t, "Track(alice) id", id, first.ID)
+			// Again, under data an hour later: the same value moves.
+			id, err = r.UsageAttributionValues.Track(ctx, value(user, "alice", data, at(time.Hour)))
+			noErr(t, "Track(alice, newer)", err)
+			equal(t, "Track(alice, newer) id", id, first.ID)
+			got := get(ctx, r, user, "alice")
+			equal(t, "newer parent", got.ParentID, data)
+			equal(t, "newer last seen", got.LastSeenAt, ptr(at(time.Hour)))
+			equal(t, "created at kept", got.CreatedAt, now)
+			// An older event changes neither.
+			_, err = r.UsageAttributionValues.Track(ctx, value(user, "alice", eng, at(30*time.Minute)))
+			noErr(t, "Track(alice, older)", err)
+			got = get(ctx, r, user, "alice")
+			equal(t, "older parent", got.ParentID, data)
+			equal(t, "older last seen", got.LastSeenAt, ptr(at(time.Hour)))
+			// A newer event without a parent keeps it.
+			_, err = r.UsageAttributionValues.Track(ctx, value(user, "alice", core.UsageAttributionValueID{}, at(2*time.Hour)))
+			noErr(t, "Track(alice, no parent)", err)
+			got = get(ctx, r, user, "alice")
+			equal(t, "no parent parent", got.ParentID, data)
+			equal(t, "no parent last seen", got.LastSeenAt, ptr(at(2*time.Hour)))
+			_, err = r.UsageAttributionValues.GetByValue(ctx, org, cust, user.ID, "bob")
+			wantErr(t, "GetByValue(unknown)", err, core.ErrNotFound)
+			return nil
+		})
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			// A deleted value is restored.
+			_, err := r.UsageAttributionValues.DeleteForType(ctx, org, user.ID, at(3*time.Hour))
+			noErr(t, "DeleteForType(user)", err)
+			_, err = r.UsageAttributionValues.Track(ctx, value(user, "alice", data, at(4*time.Hour)))
+			noErr(t, "Track(alice, deleted)", err)
+			got := get(ctx, r, user, "alice")
+			equal(t, "restored", got.DeletedAt, (*time.Time)(nil))
+			equal(t, "restored updated at", got.UpdatedAt, at(4*time.Hour))
+			// Detaching the children of the team values makes alice a root.
+			noErr(t, "DetachChildren(team)", r.UsageAttributionValues.DetachChildren(ctx, org, team.ID, at(5*time.Hour)))
+			got = get(ctx, r, user, "alice")
+			equal(t, "detached parent", got.ParentID, core.UsageAttributionValueID{})
+			equal(t, "detached updated at", got.UpdatedAt, at(5*time.Hour))
+			equal(t, "team values untouched", get(ctx, r, team, "eng").ParentID, core.UsageAttributionValueID{})
+			return nil
+		})
+	})
 }
