@@ -110,6 +110,7 @@
   "products.rates.every.year": {"message": "{count, plural, one {Yearly} other {Every # years}}", "description": "Interval."},
   "products.rates.minAmountHint": {"message": "Per billing interval; a true-up fee fills the difference.", "description": "Help."},
   "products.rates.conversionRateHint": {"message": "The card's currency amount one pricing unit is worth.", "description": "Help."},
+  "products.rates.conversionRateSummary": {"message": "1 {unit} = {rate} {currency}", "description": "Conversion rate of a rate priced in a pricing unit, in the rate list. {unit}: pricing unit short name; {rate}: decimal; {currency}: currency code."},
   "products.rates.status.pending": {"message": "Pending", "description": "Status."},
   "products.rates.status.active": {"message": "In effect", "description": "Status."},
   "products.rates.status.terminated": {"message": "Superseded", "description": "Status."}

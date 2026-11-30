@@ -2064,6 +2064,7 @@ export const messages: Messages = {
   "products.rates.every.year": "{count, plural, one {Yearly} other {Every # years}}",
   "products.rates.minAmountHint": "Per billing interval; a true-up fee fills the difference.",
   "products.rates.conversionRateHint": "The card's currency amount one pricing unit is worth.",
+  "products.rates.conversionRateSummary": "1 {unit} = {rate} {currency}",
   "products.rates.status.pending": "Pending",
   "products.rates.status.active": "In effect",
   "products.rates.status.terminated": "Superseded",

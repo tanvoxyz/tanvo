@@ -110,6 +110,7 @@
   "products.rates.every.year": "{count, plural, other {每 # 年}}",
   "products.rates.minAmountHint": "每个计费周期，不足部分以补差费收取。",
   "products.rates.conversionRateHint": "1 个计价单位等于多少费率卡币种金额。",
+  "products.rates.conversionRateSummary": "1 {unit} = {rate} {currency}",
   "products.rates.status.pending": "待生效",
   "products.rates.status.active": "生效中",
   "products.rates.status.terminated": "已被替代"

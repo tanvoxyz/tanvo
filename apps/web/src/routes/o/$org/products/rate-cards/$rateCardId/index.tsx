@@ -113,6 +113,9 @@ function RateCardOverview() {
                         <span className="text-caption text-fg-muted">
                           {t(`plans.model.${chargeModelKey(r.rateModel)}`)} · {interval(r)}
                           {r.minAmount && ` · ${t("plans.charges.minAmountSummary", { amount: r.minAmount })}`}
+                          {c.pricingUnitId &&
+                            r.pricingUnitConversionRate &&
+                            ` · ${t("products.rates.conversionRateSummary", { unit: unit?.shortName || unit?.code || "", rate: r.pricingUnitConversionRate, currency: c.currency })}`}
                         </span>
                         {r.code && <span className="font-mono text-caption text-fg-subtle">{r.code}</span>}
                       </div>

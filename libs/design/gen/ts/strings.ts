@@ -2074,6 +2074,7 @@ export type MessageKey =
   | 'products.rates.every.year'
   | 'products.rates.minAmountHint'
   | 'products.rates.conversionRateHint'
+  | 'products.rates.conversionRateSummary'
   | 'products.rates.status.pending'
   | 'products.rates.status.active'
   | 'products.rates.status.terminated'

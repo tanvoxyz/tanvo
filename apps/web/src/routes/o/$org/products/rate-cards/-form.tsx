@@ -78,7 +78,7 @@ export function rateCardOf(v: RateCardValues, opts: { id?: string; fixed: boolea
     billingTiming: advance ? BillingTiming.ADVANCE : BillingTiming.ARREARS,
     proration: v.proration,
     displayOnInvoice: v.displayOnInvoice,
-    regroupPaidFees: advance && v.regroup ? RegroupPaidFees.INVOICE : RegroupPaidFees.UNSPECIFIED,
+    regroupPaidFees: advance && v.regroup && !opts.fixed ? RegroupPaidFees.INVOICE : RegroupPaidFees.UNSPECIFIED,
     pricingUnitId: v.pricingUnitId === NONE ? undefined : v.pricingUnitId,
     taxIds: v.taxIds,
     rates: opts.withRate ? [rateOf(v.rate, contextOf(v, opts.fixed))] : [],
@@ -270,7 +270,7 @@ export const RateCardFields = withForm({
               </Field>
             )}
           </form.Field>
-          {values.timing === "advance" && (
+          {values.timing === "advance" && !fixed && (
             <form.AppField name="regroup">
               {(f) => (
                 <f.SwitchField
