@@ -224,3 +224,25 @@ func TestSchema(t *testing.T) {
 		t.Errorf("got schema = %s, want = %s", got, want)
 	}
 }
+
+func TestDataAPI(t *testing.T) {
+	files, err := descriptor.Files()
+	if err != nil {
+		t.Fatalf("descriptor.Files() = %v", err)
+	}
+	c, err := NewDataAPI(files)
+	if err != nil {
+		t.Fatalf("NewDataAPI() = %v, want = nil", err)
+	}
+	if got := c.Domains(); !slices.Equal(got, []string{"dataapi"}) {
+		t.Errorf("Domains() got = %v, want = [dataapi]", got)
+	}
+	mrr, ok := c.Tool("get_mrr")
+	if !ok {
+		t.Fatalf("Tool(get_mrr) = absent, want = present")
+	}
+	if !mrr.ReadOnly || mrr.Permission != "data_api:read" || !strings.HasPrefix(mrr.Procedure, "/tanvo.dataapi.v1.DataApiService/") {
+		t.Errorf("get_mrr got = read-only %t, permission %q, procedure %q, want = read-only data_api:read of DataApiService",
+			mrr.ReadOnly, mrr.Permission, mrr.Procedure)
+	}
+}

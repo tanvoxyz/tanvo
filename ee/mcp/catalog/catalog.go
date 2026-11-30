@@ -68,19 +68,37 @@ type Catalog struct {
 	byName map[string]*Tool
 }
 
-// New builds the catalog of the services in files.
+// dataAPI is the package of the Data API.
+const dataAPI = "tanvo.dataapi.v1"
+
+// New builds the catalog of the core's services in files.
 func New(files *protoregistry.Files) (*Catalog, error) {
+	return build(files, func(pkg protoreflect.FullName) bool {
+		return strings.HasPrefix(string(pkg), "tanvo.")
+	}, excluded)
+}
+
+// NewDataAPI builds the catalog of the Data API in files: the reports
+// tanvo-analytics serves, called with a Data API token. Their domain is
+// "dataapi".
+func NewDataAPI(files *protoregistry.Files) (*Catalog, error) {
+	return build(files, func(pkg protoreflect.FullName) bool { return pkg == dataAPI }, nil)
+}
+
+// build builds the catalog of the packages keep selects, but for the
+// procedures with a prefix in exclude.
+func build(files *protoregistry.Files, keep func(protoreflect.FullName) bool, exclude []string) (*Catalog, error) {
 	c := &Catalog{byName: map[string]*Tool{}}
 	var err error
 	files.RangeFiles(func(fd protoreflect.FileDescriptor) bool {
-		if !strings.HasPrefix(string(fd.Package()), "tanvo.") {
+		if !keep(fd.Package()) {
 			return true
 		}
 		svcs := fd.Services()
 		for i := range svcs.Len() {
 			methods := svcs.Get(i).Methods()
 			for j := range methods.Len() {
-				t, ok := tool(methods.Get(j))
+				t, ok := tool(methods.Get(j), exclude)
 				if !ok {
 					continue
 				}
@@ -148,13 +166,13 @@ func procedure(md protoreflect.MethodDescriptor) string {
 }
 
 // tool returns the tool of md, if md is a public unary RPC a member may
-// call with a permission.
-func tool(md protoreflect.MethodDescriptor) (*Tool, bool) {
+// call with a permission and its procedure has no prefix in exclude.
+func tool(md protoreflect.MethodDescriptor, exclude []string) (*Tool, bool) {
 	if md.IsStreamingClient() || md.IsStreamingServer() {
 		return nil, false
 	}
 	proc := procedure(md)
-	for _, p := range excluded {
+	for _, p := range exclude {
 		if strings.HasPrefix(proc, p) {
 			return nil, false
 		}
