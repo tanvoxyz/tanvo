@@ -289,9 +289,9 @@ func (s *Invites) Lookup(ctx context.Context, token string) (*access.Invite, err
 	return inv, err
 }
 
-// Accept accepts the invite of token with a password: it creates the user
-// (or reuses the one with the invite's email), the membership with the
-// invite's roles, and opens a session.
+// Accept accepts the invite of token with a password: it creates the user,
+// or signs in the one with the invite's email when password is theirs,
+// then creates the membership with the invite's roles and opens a session.
 func (s *Invites) Accept(ctx context.Context, token, password string, meta SessionMeta) (*SignedIn, error) {
 	var out *SignedIn
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
@@ -313,10 +313,11 @@ func (s *Invites) finish(ctx context.Context, out *SignedIn, method organization
 }
 
 // accept applies an invite inside r's transaction (lago
-// UsersService#register_from_invite). With the password method a new user
-// gets password, and an existing user without active memberships has it
-// replaced; a user with active memberships keeps theirs (lago fix
-// 8caa0c26d). SSO methods never set a password.
+// Invites::AcceptService). With the password method a new user gets
+// password, and an existing user must give theirs (lago
+// AuthenticateUserService): the password of an invite never replaces an
+// account's. SSO methods never set a password; the identity provider has
+// checked the email.
 func (s *Invites) accept(ctx context.Context, r port.Repos, inv *access.Invite, method organization.AuthenticationMethod, password string) (*SignedIn, error) {
 	org, err := r.Organizations.Get(ctx, inv.OrganizationID)
 	if err != nil {
@@ -345,30 +346,73 @@ func (s *Invites) accept(ctx context.Context, r port.Repos, inv *access.Invite, 
 		}
 	case err != nil:
 		return nil, fmt.Errorf("get user: %w", err)
-	default:
-		ms, err := r.Memberships.ListActiveByUser(ctx, user.ID)
-		if err != nil {
-			return nil, fmt.Errorf("list memberships: %w", err)
-		}
-		if withPassword && len(ms) == 0 {
-			if err := s.users.setPassword(user, password); err != nil {
-				return nil, err
-			}
+	case withPassword:
+		if err := s.authenticate(ctx, r, user, password); err != nil {
+			return nil, err
 		}
 	}
 	user.SignedIn(now)
 	if err := r.Users.Update(ctx, user); err != nil {
 		return nil, fmt.Errorf("update user: %w", err)
 	}
-	// lago register_from_invite resolves every invite role with first!
-	// (app/services/users_service.rb:108-109): a role deleted since the
-	// invite fails the acceptance.
+	m, err := s.join(ctx, r, inv, user.ID, now)
+	if err != nil {
+		return nil, err
+	}
+	return &SignedIn{User: user, Organization: org, Membership: m, newUser: created}, nil
+}
+
+// authenticate checks the password of an existing user accepting an
+// invite: a user with active memberships needs one of their organizations
+// to allow passwords, and the password must be the account's. A user
+// without active memberships can only come back through an invite, so
+// they are not held to the method.
+//
+// source: app/services/invites/authenticate_user_service.rb:13-25
+func (s *Invites) authenticate(ctx context.Context, r port.Repos, user *access.User, password string) error {
+	ms, err := r.Memberships.ListActiveByUser(ctx, user.ID)
+	if err != nil {
+		return fmt.Errorf("list memberships: %w", err)
+	}
+	if len(ms) > 0 {
+		if err := checkLoginMethod(ctx, r, user.ID, organization.AuthenticationMethodEmailPassword); err != nil {
+			return err
+		}
+	}
+	if strings.ContainsRune(password, 0) || !user.HasPassword() {
+		return rule(CodeIncorrectLoginOrPassword)
+	}
+	ok, rehash, err := s.users.hasher.Verify(user.PasswordHash, password)
+	if err != nil {
+		return fmt.Errorf("verify password: %w", err)
+	}
+	if !ok {
+		return rule(CodeIncorrectLoginOrPassword)
+	}
+	if rehash {
+		return s.users.setPassword(user, password)
+	}
+	return nil
+}
+
+// join creates the membership of user with the invite's roles and marks
+// the invite accepted (lago Memberships::CreateFromInviteService). An
+// active member of the organization fails with email_already_used.
+func (s *Invites) join(ctx context.Context, r port.Repos, inv *access.Invite, user core.UserID, now time.Time) (*access.Membership, error) {
+	if _, err := r.Memberships.GetActiveByUser(ctx, inv.OrganizationID, user); err == nil {
+		return nil, fieldError("email", CodeEmailAlreadyUsed)
+	} else if !errors.Is(err, core.ErrNotFound) {
+		return nil, fmt.Errorf("get membership: %w", err)
+	}
+	// lago resolves every invite role with first!
+	// (app/services/memberships/create_from_invite_service.rb:19-20): a
+	// role deleted since the invite fails the acceptance.
 	if ok, err := validRoles(ctx, r, inv.OrganizationID, inv.RoleIDs); err != nil {
 		return nil, err
 	} else if !ok {
 		return nil, notFound("role")
 	}
-	m := access.NewMembership(core.NewID[core.MembershipID](s.d.IDs), inv.OrganizationID, user.ID, inv.RoleIDs, now)
+	m := access.NewMembership(core.NewID[core.MembershipID](s.d.IDs), inv.OrganizationID, user, inv.RoleIDs, now)
 	if err := r.Memberships.Create(ctx, m); err != nil {
 		if errors.Is(err, core.ErrConflict) {
 			return nil, fieldError("email", CodeEmailAlreadyUsed)
@@ -381,5 +425,49 @@ func (s *Invites) accept(ctx context.Context, r port.Repos, inv *access.Invite, 
 	if err := r.Invites.Update(ctx, inv); err != nil {
 		return nil, fmt.Errorf("accept invite: %w", err)
 	}
-	return &SignedIn{User: user, Organization: org, Membership: m, newUser: created}, nil
+	return m, nil
+}
+
+// Join adds a signed-in user to the organization of the invite of token,
+// with the invite's roles (lago Invites::JoinService). The invite must be
+// for the user's email (invite_email_mismatch), the organization must
+// allow the session's method (login_method_not_authorized), and the user
+// must not already be an active member (email_already_used).
+//
+// source: app/services/invites/join_service.rb:17-44
+func (s *Invites) Join(ctx context.Context, token string, user core.UserID, method organization.AuthenticationMethod) (*SignedIn, error) {
+	var out *SignedIn
+	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
+		inv, err := pendingInvite(ctx, r, token)
+		if err != nil {
+			return err
+		}
+		u, err := r.Users.Get(ctx, user)
+		if errors.Is(err, core.ErrNotFound) {
+			return notFound("user")
+		}
+		if err != nil {
+			return fmt.Errorf("get user: %w", err)
+		}
+		if !strings.EqualFold(inv.Email, u.Email) {
+			return fieldError("email", CodeInviteEmailMismatch)
+		}
+		org, err := r.Organizations.Get(ctx, inv.OrganizationID)
+		if err != nil {
+			return fmt.Errorf("get organization: %w", err)
+		}
+		if !org.AllowsAuthentication(method) {
+			return fieldError(string(method), CodeLoginMethodNotAuthorized)
+		}
+		m, err := s.join(ctx, r, inv, u.ID, s.d.now())
+		if err != nil {
+			return err
+		}
+		out = &SignedIn{User: u, Organization: org, Membership: m}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }

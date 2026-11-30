@@ -21,6 +21,7 @@ function onUnauthenticated(err: unknown) {
     typeof window !== "undefined" &&
     isCode(err, Code.Unauthenticated) &&
     !location.pathname.startsWith("/sign-in") &&
+    !location.pathname.startsWith("/invitation/") &&
     !location.pathname.startsWith("/customer-portal/")
   ) {
     location.assign(`/sign-in?redirect=${encodeURIComponent(location.pathname + location.search)}`);

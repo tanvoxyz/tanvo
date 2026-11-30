@@ -3212,6 +3212,156 @@ func (b0 SignOutResponse_builder) Build() *SignOutResponse {
 	return m0
 }
 
+// JoinOrganizationRequest is the request of AuthService.JoinOrganization.
+type JoinOrganizationRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Token       *string                `protobuf:"bytes,1,opt,name=token"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *JoinOrganizationRequest) Reset() {
+	*x = JoinOrganizationRequest{}
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *JoinOrganizationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*JoinOrganizationRequest) ProtoMessage() {}
+
+func (x *JoinOrganizationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *JoinOrganizationRequest) GetToken() string {
+	if x != nil {
+		if x.xxx_hidden_Token != nil {
+			return *x.xxx_hidden_Token
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *JoinOrganizationRequest) SetToken(v string) {
+	x.xxx_hidden_Token = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *JoinOrganizationRequest) HasToken() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *JoinOrganizationRequest) ClearToken() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Token = nil
+}
+
+type JoinOrganizationRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The invite token from the invite link.
+	Token *string
+}
+
+func (b0 JoinOrganizationRequest_builder) Build() *JoinOrganizationRequest {
+	m0 := &JoinOrganizationRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Token != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_Token = b.Token
+	}
+	return m0
+}
+
+// JoinOrganizationResponse is the response of AuthService.JoinOrganization.
+type JoinOrganizationResponse struct {
+	state                   protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Organization *OrganizationAccess    `protobuf:"bytes,1,opt,name=organization"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *JoinOrganizationResponse) Reset() {
+	*x = JoinOrganizationResponse{}
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *JoinOrganizationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*JoinOrganizationResponse) ProtoMessage() {}
+
+func (x *JoinOrganizationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *JoinOrganizationResponse) GetOrganization() *OrganizationAccess {
+	if x != nil {
+		return x.xxx_hidden_Organization
+	}
+	return nil
+}
+
+func (x *JoinOrganizationResponse) SetOrganization(v *OrganizationAccess) {
+	x.xxx_hidden_Organization = v
+}
+
+func (x *JoinOrganizationResponse) HasOrganization() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Organization != nil
+}
+
+func (x *JoinOrganizationResponse) ClearOrganization() {
+	x.xxx_hidden_Organization = nil
+}
+
+type JoinOrganizationResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The joined organization.
+	Organization *OrganizationAccess
+}
+
+func (b0 JoinOrganizationResponse_builder) Build() *JoinOrganizationResponse {
+	m0 := &JoinOrganizationResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Organization = b.Organization
+	return m0
+}
+
 // CreateSsoConnectionRequest is the request of SsoConnectionService.CreateSsoConnection.
 type CreateSsoConnectionRequest struct {
 	state                    protoimpl.MessageState `protogen:"opaque.v1"`
@@ -3222,7 +3372,7 @@ type CreateSsoConnectionRequest struct {
 
 func (x *CreateSsoConnectionRequest) Reset() {
 	*x = CreateSsoConnectionRequest{}
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[23]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3234,7 +3384,7 @@ func (x *CreateSsoConnectionRequest) String() string {
 func (*CreateSsoConnectionRequest) ProtoMessage() {}
 
 func (x *CreateSsoConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[23]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3292,7 +3442,7 @@ type CreateSsoConnectionResponse struct {
 
 func (x *CreateSsoConnectionResponse) Reset() {
 	*x = CreateSsoConnectionResponse{}
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[24]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3304,7 +3454,7 @@ func (x *CreateSsoConnectionResponse) String() string {
 func (*CreateSsoConnectionResponse) ProtoMessage() {}
 
 func (x *CreateSsoConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[24]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3364,7 +3514,7 @@ type GetSsoConnectionRequest struct {
 
 func (x *GetSsoConnectionRequest) Reset() {
 	*x = GetSsoConnectionRequest{}
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[25]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3376,7 +3526,7 @@ func (x *GetSsoConnectionRequest) String() string {
 func (*GetSsoConnectionRequest) ProtoMessage() {}
 
 func (x *GetSsoConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[25]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3442,7 +3592,7 @@ type GetSsoConnectionResponse struct {
 
 func (x *GetSsoConnectionResponse) Reset() {
 	*x = GetSsoConnectionResponse{}
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[26]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3454,7 +3604,7 @@ func (x *GetSsoConnectionResponse) String() string {
 func (*GetSsoConnectionResponse) ProtoMessage() {}
 
 func (x *GetSsoConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[26]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3515,7 +3665,7 @@ type ListSsoConnectionsRequest struct {
 
 func (x *ListSsoConnectionsRequest) Reset() {
 	*x = ListSsoConnectionsRequest{}
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[27]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3527,7 +3677,7 @@ func (x *ListSsoConnectionsRequest) String() string {
 func (*ListSsoConnectionsRequest) ProtoMessage() {}
 
 func (x *ListSsoConnectionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[27]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3626,7 +3776,7 @@ type ListSsoConnectionsResponse struct {
 
 func (x *ListSsoConnectionsResponse) Reset() {
 	*x = ListSsoConnectionsResponse{}
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[28]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3638,7 +3788,7 @@ func (x *ListSsoConnectionsResponse) String() string {
 func (*ListSsoConnectionsResponse) ProtoMessage() {}
 
 func (x *ListSsoConnectionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[28]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3721,7 +3871,7 @@ type UpdateSsoConnectionRequest struct {
 
 func (x *UpdateSsoConnectionRequest) Reset() {
 	*x = UpdateSsoConnectionRequest{}
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[29]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3733,7 +3883,7 @@ func (x *UpdateSsoConnectionRequest) String() string {
 func (*UpdateSsoConnectionRequest) ProtoMessage() {}
 
 func (x *UpdateSsoConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[29]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3816,7 +3966,7 @@ type UpdateSsoConnectionResponse struct {
 
 func (x *UpdateSsoConnectionResponse) Reset() {
 	*x = UpdateSsoConnectionResponse{}
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[30]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3828,7 +3978,7 @@ func (x *UpdateSsoConnectionResponse) String() string {
 func (*UpdateSsoConnectionResponse) ProtoMessage() {}
 
 func (x *UpdateSsoConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[30]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3888,7 +4038,7 @@ type DeleteSsoConnectionRequest struct {
 
 func (x *DeleteSsoConnectionRequest) Reset() {
 	*x = DeleteSsoConnectionRequest{}
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[31]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3900,7 +4050,7 @@ func (x *DeleteSsoConnectionRequest) String() string {
 func (*DeleteSsoConnectionRequest) ProtoMessage() {}
 
 func (x *DeleteSsoConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[31]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3965,7 +4115,7 @@ type DeleteSsoConnectionResponse struct {
 
 func (x *DeleteSsoConnectionResponse) Reset() {
 	*x = DeleteSsoConnectionResponse{}
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[32]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3977,7 +4127,7 @@ func (x *DeleteSsoConnectionResponse) String() string {
 func (*DeleteSsoConnectionResponse) ProtoMessage() {}
 
 func (x *DeleteSsoConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_access_v1_auth_proto_msgTypes[32]
+	mi := &file_tanvo_access_v1_auth_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4110,7 +4260,11 @@ const file_tanvo_access_v1_auth_proto_rawDesc = "" +
 	"\x04user\x18\x01 \x01(\v2\x15.tanvo.access.v1.UserR\x04user\x12I\n" +
 	"\rorganizations\x18\x02 \x03(\v2#.tanvo.access.v1.OrganizationAccessR\rorganizations\"\x10\n" +
 	"\x0eSignOutRequest\"\x11\n" +
-	"\x0fSignOutResponse\"\xa6\x03\n" +
+	"\x0fSignOutResponse\"@\n" +
+	"\x17JoinOrganizationRequest\x12%\n" +
+	"\x05token\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\x18\xff\x01R\x05token\"c\n" +
+	"\x18JoinOrganizationResponse\x12G\n" +
+	"\forganization\x18\x01 \x01(\v2#.tanvo.access.v1.OrganizationAccessR\forganization\"\xa6\x03\n" +
 	"\x1aCreateSsoConnectionRequest\x12Q\n" +
 	"\x0esso_connection\x18\x01 \x01(\v2\x1e.tanvo.access.v1.SsoConnectionB\n" +
 	"\xe2A\x01\x02\xbaH\x03\xc8\x01\x01R\rssoConnection:\xb4\x02\xbaH\xb0\x02\x1a\xad\x02\n" +
@@ -4158,7 +4312,7 @@ const file_tanvo_access_v1_auth_proto_rawDesc = "" +
 	"\x17OIDC_INTENT_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13OIDC_INTENT_SIGN_IN\x10\x01\x12\x17\n" +
 	"\x13OIDC_INTENT_SIGN_UP\x10\x02\x12\x1d\n" +
-	"\x19OIDC_INTENT_ACCEPT_INVITE\x10\x032\x94\v\n" +
+	"\x19OIDC_INTENT_ACCEPT_INVITE\x10\x032\xab\f\n" +
 	"\vAuthService\x12l\n" +
 	"\x06SignUp\x12\x1e.tanvo.access.v1.SignUpRequest\x1a\x1f.tanvo.access.v1.SignUpResponse\"!\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/auth:sign_up\x12\x9e\x01\n" +
 	"\x12SignInWithPassword\x12*.tanvo.access.v1.SignInWithPasswordRequest\x1a+.tanvo.access.v1.SignInWithPasswordResponse\"/\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/v1/auth:sign_in_with_password\x12\x92\x01\n" +
@@ -4168,7 +4322,8 @@ const file_tanvo_access_v1_auth_proto_rawDesc = "" +
 	"\fAcceptInvite\x12$.tanvo.access.v1.AcceptInviteRequest\x1a%.tanvo.access.v1.AcceptInviteResponse\"'\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v1/auth:accept_invite\x12\xa5\x01\n" +
 	"\x14RequestPasswordReset\x12,.tanvo.access.v1.RequestPasswordResetRequest\x1a-.tanvo.access.v1.RequestPasswordResetResponse\"0\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/auth:request_password_reset\x12\x88\x01\n" +
 	"\rResetPassword\x12%.tanvo.access.v1.ResetPasswordRequest\x1a&.tanvo.access.v1.ResetPasswordResponse\"(\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/auth:reset_password\x12\x89\x01\n" +
-	"\x0eGetCurrentUser\x12&.tanvo.access.v1.GetCurrentUserRequest\x1a'.tanvo.access.v1.GetCurrentUserResponse\"&\xca\xf3\x18\x02 \x01\x82\xd3\xe4\x93\x02\x17\x12\x15/v1/auth/current_user\x90\x02\x01\x12p\n" +
+	"\x0eGetCurrentUser\x12&.tanvo.access.v1.GetCurrentUserRequest\x1a'.tanvo.access.v1.GetCurrentUserResponse\"&\xca\xf3\x18\x02 \x01\x82\xd3\xe4\x93\x02\x17\x12\x15/v1/auth/current_user\x90\x02\x01\x12\x94\x01\n" +
+	"\x10JoinOrganization\x12(.tanvo.access.v1.JoinOrganizationRequest\x1a).tanvo.access.v1.JoinOrganizationResponse\"+\xca\xf3\x18\x02 \x01\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/auth:join_organization\x12p\n" +
 	"\aSignOut\x12\x1f.tanvo.access.v1.SignOutRequest\x1a .tanvo.access.v1.SignOutResponse\"\"\xca\xf3\x18\x02 \x01\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/auth:sign_out2\xe7\a\n" +
 	"\x14SsoConnectionService\x12\xc0\x01\n" +
 	"\x13CreateSsoConnection\x12+.tanvo.access.v1.CreateSsoConnectionRequest\x1a,.tanvo.access.v1.CreateSsoConnectionResponse\"N\xca\xf3\x18\x1f\n" +
@@ -4184,7 +4339,7 @@ const file_tanvo_access_v1_auth_proto_rawDesc = "" +
 	"\x13com.tanvo.access.v1B\tAuthProtoP\x01ZDgithub.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/access/v1;accessv1\xa2\x02\x03TAX\xaa\x02\x0fTanvo.Access.V1\xca\x02\x0fTanvo\\Access\\V1\xe2\x02\x1bTanvo\\Access\\V1\\GPBMetadata\xea\x02\x11Tanvo::Access::V1b\beditionsp\xe8\a"
 
 var file_tanvo_access_v1_auth_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_tanvo_access_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
+var file_tanvo_access_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
 var file_tanvo_access_v1_auth_proto_goTypes = []any{
 	(SsoProvider)(0),                     // 0: tanvo.access.v1.SsoProvider
 	(TokenEndpointAuthMethod)(0),         // 1: tanvo.access.v1.TokenEndpointAuthMethod
@@ -4213,88 +4368,93 @@ var file_tanvo_access_v1_auth_proto_goTypes = []any{
 	(*GetCurrentUserResponse)(nil),       // 24: tanvo.access.v1.GetCurrentUserResponse
 	(*SignOutRequest)(nil),               // 25: tanvo.access.v1.SignOutRequest
 	(*SignOutResponse)(nil),              // 26: tanvo.access.v1.SignOutResponse
-	(*CreateSsoConnectionRequest)(nil),   // 27: tanvo.access.v1.CreateSsoConnectionRequest
-	(*CreateSsoConnectionResponse)(nil),  // 28: tanvo.access.v1.CreateSsoConnectionResponse
-	(*GetSsoConnectionRequest)(nil),      // 29: tanvo.access.v1.GetSsoConnectionRequest
-	(*GetSsoConnectionResponse)(nil),     // 30: tanvo.access.v1.GetSsoConnectionResponse
-	(*ListSsoConnectionsRequest)(nil),    // 31: tanvo.access.v1.ListSsoConnectionsRequest
-	(*ListSsoConnectionsResponse)(nil),   // 32: tanvo.access.v1.ListSsoConnectionsResponse
-	(*UpdateSsoConnectionRequest)(nil),   // 33: tanvo.access.v1.UpdateSsoConnectionRequest
-	(*UpdateSsoConnectionResponse)(nil),  // 34: tanvo.access.v1.UpdateSsoConnectionResponse
-	(*DeleteSsoConnectionRequest)(nil),   // 35: tanvo.access.v1.DeleteSsoConnectionRequest
-	(*DeleteSsoConnectionResponse)(nil),  // 36: tanvo.access.v1.DeleteSsoConnectionResponse
-	nil,                                  // 37: tanvo.access.v1.SsoConnection.AuthorizationParamsEntry
-	(*timestamppb.Timestamp)(nil),        // 38: google.protobuf.Timestamp
-	(*User)(nil),                         // 39: tanvo.access.v1.User
-	(*fieldmaskpb.FieldMask)(nil),        // 40: google.protobuf.FieldMask
+	(*JoinOrganizationRequest)(nil),      // 27: tanvo.access.v1.JoinOrganizationRequest
+	(*JoinOrganizationResponse)(nil),     // 28: tanvo.access.v1.JoinOrganizationResponse
+	(*CreateSsoConnectionRequest)(nil),   // 29: tanvo.access.v1.CreateSsoConnectionRequest
+	(*CreateSsoConnectionResponse)(nil),  // 30: tanvo.access.v1.CreateSsoConnectionResponse
+	(*GetSsoConnectionRequest)(nil),      // 31: tanvo.access.v1.GetSsoConnectionRequest
+	(*GetSsoConnectionResponse)(nil),     // 32: tanvo.access.v1.GetSsoConnectionResponse
+	(*ListSsoConnectionsRequest)(nil),    // 33: tanvo.access.v1.ListSsoConnectionsRequest
+	(*ListSsoConnectionsResponse)(nil),   // 34: tanvo.access.v1.ListSsoConnectionsResponse
+	(*UpdateSsoConnectionRequest)(nil),   // 35: tanvo.access.v1.UpdateSsoConnectionRequest
+	(*UpdateSsoConnectionResponse)(nil),  // 36: tanvo.access.v1.UpdateSsoConnectionResponse
+	(*DeleteSsoConnectionRequest)(nil),   // 37: tanvo.access.v1.DeleteSsoConnectionRequest
+	(*DeleteSsoConnectionResponse)(nil),  // 38: tanvo.access.v1.DeleteSsoConnectionResponse
+	nil,                                  // 39: tanvo.access.v1.SsoConnection.AuthorizationParamsEntry
+	(*timestamppb.Timestamp)(nil),        // 40: google.protobuf.Timestamp
+	(*User)(nil),                         // 41: tanvo.access.v1.User
+	(*fieldmaskpb.FieldMask)(nil),        // 42: google.protobuf.FieldMask
 }
 var file_tanvo_access_v1_auth_proto_depIdxs = []int32{
-	38, // 0: tanvo.access.v1.Session.expires_at:type_name -> google.protobuf.Timestamp
+	40, // 0: tanvo.access.v1.Session.expires_at:type_name -> google.protobuf.Timestamp
 	0,  // 1: tanvo.access.v1.SsoConnection.provider:type_name -> tanvo.access.v1.SsoProvider
-	38, // 2: tanvo.access.v1.SsoConnection.created_at:type_name -> google.protobuf.Timestamp
-	38, // 3: tanvo.access.v1.SsoConnection.updated_at:type_name -> google.protobuf.Timestamp
+	40, // 2: tanvo.access.v1.SsoConnection.created_at:type_name -> google.protobuf.Timestamp
+	40, // 3: tanvo.access.v1.SsoConnection.updated_at:type_name -> google.protobuf.Timestamp
 	1,  // 4: tanvo.access.v1.SsoConnection.token_endpoint_auth_method:type_name -> tanvo.access.v1.TokenEndpointAuthMethod
-	37, // 5: tanvo.access.v1.SsoConnection.authorization_params:type_name -> tanvo.access.v1.SsoConnection.AuthorizationParamsEntry
+	39, // 5: tanvo.access.v1.SsoConnection.authorization_params:type_name -> tanvo.access.v1.SsoConnection.AuthorizationParamsEntry
 	4,  // 6: tanvo.access.v1.SignUpResponse.session:type_name -> tanvo.access.v1.Session
-	39, // 7: tanvo.access.v1.SignUpResponse.user:type_name -> tanvo.access.v1.User
+	41, // 7: tanvo.access.v1.SignUpResponse.user:type_name -> tanvo.access.v1.User
 	5,  // 8: tanvo.access.v1.SignUpResponse.organization:type_name -> tanvo.access.v1.OrganizationAccess
 	4,  // 9: tanvo.access.v1.SignInWithPasswordResponse.session:type_name -> tanvo.access.v1.Session
-	39, // 10: tanvo.access.v1.SignInWithPasswordResponse.user:type_name -> tanvo.access.v1.User
+	41, // 10: tanvo.access.v1.SignInWithPasswordResponse.user:type_name -> tanvo.access.v1.User
 	5,  // 11: tanvo.access.v1.SignInWithPasswordResponse.organizations:type_name -> tanvo.access.v1.OrganizationAccess
 	2,  // 12: tanvo.access.v1.StartOidcSignInRequest.provider:type_name -> tanvo.access.v1.OidcProvider
 	3,  // 13: tanvo.access.v1.StartOidcSignInRequest.intent:type_name -> tanvo.access.v1.OidcIntent
 	4,  // 14: tanvo.access.v1.CompleteOidcSignInResponse.session:type_name -> tanvo.access.v1.Session
-	39, // 15: tanvo.access.v1.CompleteOidcSignInResponse.user:type_name -> tanvo.access.v1.User
+	41, // 15: tanvo.access.v1.CompleteOidcSignInResponse.user:type_name -> tanvo.access.v1.User
 	5,  // 16: tanvo.access.v1.CompleteOidcSignInResponse.organizations:type_name -> tanvo.access.v1.OrganizationAccess
 	4,  // 17: tanvo.access.v1.AcceptInviteResponse.session:type_name -> tanvo.access.v1.Session
-	39, // 18: tanvo.access.v1.AcceptInviteResponse.user:type_name -> tanvo.access.v1.User
+	41, // 18: tanvo.access.v1.AcceptInviteResponse.user:type_name -> tanvo.access.v1.User
 	5,  // 19: tanvo.access.v1.AcceptInviteResponse.organization:type_name -> tanvo.access.v1.OrganizationAccess
 	4,  // 20: tanvo.access.v1.ResetPasswordResponse.session:type_name -> tanvo.access.v1.Session
-	39, // 21: tanvo.access.v1.ResetPasswordResponse.user:type_name -> tanvo.access.v1.User
-	39, // 22: tanvo.access.v1.GetCurrentUserResponse.user:type_name -> tanvo.access.v1.User
+	41, // 21: tanvo.access.v1.ResetPasswordResponse.user:type_name -> tanvo.access.v1.User
+	41, // 22: tanvo.access.v1.GetCurrentUserResponse.user:type_name -> tanvo.access.v1.User
 	5,  // 23: tanvo.access.v1.GetCurrentUserResponse.organizations:type_name -> tanvo.access.v1.OrganizationAccess
-	6,  // 24: tanvo.access.v1.CreateSsoConnectionRequest.sso_connection:type_name -> tanvo.access.v1.SsoConnection
-	6,  // 25: tanvo.access.v1.CreateSsoConnectionResponse.sso_connection:type_name -> tanvo.access.v1.SsoConnection
-	6,  // 26: tanvo.access.v1.GetSsoConnectionResponse.sso_connection:type_name -> tanvo.access.v1.SsoConnection
-	6,  // 27: tanvo.access.v1.ListSsoConnectionsResponse.sso_connections:type_name -> tanvo.access.v1.SsoConnection
-	6,  // 28: tanvo.access.v1.UpdateSsoConnectionRequest.sso_connection:type_name -> tanvo.access.v1.SsoConnection
-	40, // 29: tanvo.access.v1.UpdateSsoConnectionRequest.update_mask:type_name -> google.protobuf.FieldMask
-	6,  // 30: tanvo.access.v1.UpdateSsoConnectionResponse.sso_connection:type_name -> tanvo.access.v1.SsoConnection
-	7,  // 31: tanvo.access.v1.AuthService.SignUp:input_type -> tanvo.access.v1.SignUpRequest
-	9,  // 32: tanvo.access.v1.AuthService.SignInWithPassword:input_type -> tanvo.access.v1.SignInWithPasswordRequest
-	11, // 33: tanvo.access.v1.AuthService.StartOidcSignIn:input_type -> tanvo.access.v1.StartOidcSignInRequest
-	13, // 34: tanvo.access.v1.AuthService.CompleteOidcSignIn:input_type -> tanvo.access.v1.CompleteOidcSignInRequest
-	15, // 35: tanvo.access.v1.AuthService.LookupInvite:input_type -> tanvo.access.v1.LookupInviteRequest
-	17, // 36: tanvo.access.v1.AuthService.AcceptInvite:input_type -> tanvo.access.v1.AcceptInviteRequest
-	19, // 37: tanvo.access.v1.AuthService.RequestPasswordReset:input_type -> tanvo.access.v1.RequestPasswordResetRequest
-	21, // 38: tanvo.access.v1.AuthService.ResetPassword:input_type -> tanvo.access.v1.ResetPasswordRequest
-	23, // 39: tanvo.access.v1.AuthService.GetCurrentUser:input_type -> tanvo.access.v1.GetCurrentUserRequest
-	25, // 40: tanvo.access.v1.AuthService.SignOut:input_type -> tanvo.access.v1.SignOutRequest
-	27, // 41: tanvo.access.v1.SsoConnectionService.CreateSsoConnection:input_type -> tanvo.access.v1.CreateSsoConnectionRequest
-	29, // 42: tanvo.access.v1.SsoConnectionService.GetSsoConnection:input_type -> tanvo.access.v1.GetSsoConnectionRequest
-	31, // 43: tanvo.access.v1.SsoConnectionService.ListSsoConnections:input_type -> tanvo.access.v1.ListSsoConnectionsRequest
-	33, // 44: tanvo.access.v1.SsoConnectionService.UpdateSsoConnection:input_type -> tanvo.access.v1.UpdateSsoConnectionRequest
-	35, // 45: tanvo.access.v1.SsoConnectionService.DeleteSsoConnection:input_type -> tanvo.access.v1.DeleteSsoConnectionRequest
-	8,  // 46: tanvo.access.v1.AuthService.SignUp:output_type -> tanvo.access.v1.SignUpResponse
-	10, // 47: tanvo.access.v1.AuthService.SignInWithPassword:output_type -> tanvo.access.v1.SignInWithPasswordResponse
-	12, // 48: tanvo.access.v1.AuthService.StartOidcSignIn:output_type -> tanvo.access.v1.StartOidcSignInResponse
-	14, // 49: tanvo.access.v1.AuthService.CompleteOidcSignIn:output_type -> tanvo.access.v1.CompleteOidcSignInResponse
-	16, // 50: tanvo.access.v1.AuthService.LookupInvite:output_type -> tanvo.access.v1.LookupInviteResponse
-	18, // 51: tanvo.access.v1.AuthService.AcceptInvite:output_type -> tanvo.access.v1.AcceptInviteResponse
-	20, // 52: tanvo.access.v1.AuthService.RequestPasswordReset:output_type -> tanvo.access.v1.RequestPasswordResetResponse
-	22, // 53: tanvo.access.v1.AuthService.ResetPassword:output_type -> tanvo.access.v1.ResetPasswordResponse
-	24, // 54: tanvo.access.v1.AuthService.GetCurrentUser:output_type -> tanvo.access.v1.GetCurrentUserResponse
-	26, // 55: tanvo.access.v1.AuthService.SignOut:output_type -> tanvo.access.v1.SignOutResponse
-	28, // 56: tanvo.access.v1.SsoConnectionService.CreateSsoConnection:output_type -> tanvo.access.v1.CreateSsoConnectionResponse
-	30, // 57: tanvo.access.v1.SsoConnectionService.GetSsoConnection:output_type -> tanvo.access.v1.GetSsoConnectionResponse
-	32, // 58: tanvo.access.v1.SsoConnectionService.ListSsoConnections:output_type -> tanvo.access.v1.ListSsoConnectionsResponse
-	34, // 59: tanvo.access.v1.SsoConnectionService.UpdateSsoConnection:output_type -> tanvo.access.v1.UpdateSsoConnectionResponse
-	36, // 60: tanvo.access.v1.SsoConnectionService.DeleteSsoConnection:output_type -> tanvo.access.v1.DeleteSsoConnectionResponse
-	46, // [46:61] is the sub-list for method output_type
-	31, // [31:46] is the sub-list for method input_type
-	31, // [31:31] is the sub-list for extension type_name
-	31, // [31:31] is the sub-list for extension extendee
-	0,  // [0:31] is the sub-list for field type_name
+	5,  // 24: tanvo.access.v1.JoinOrganizationResponse.organization:type_name -> tanvo.access.v1.OrganizationAccess
+	6,  // 25: tanvo.access.v1.CreateSsoConnectionRequest.sso_connection:type_name -> tanvo.access.v1.SsoConnection
+	6,  // 26: tanvo.access.v1.CreateSsoConnectionResponse.sso_connection:type_name -> tanvo.access.v1.SsoConnection
+	6,  // 27: tanvo.access.v1.GetSsoConnectionResponse.sso_connection:type_name -> tanvo.access.v1.SsoConnection
+	6,  // 28: tanvo.access.v1.ListSsoConnectionsResponse.sso_connections:type_name -> tanvo.access.v1.SsoConnection
+	6,  // 29: tanvo.access.v1.UpdateSsoConnectionRequest.sso_connection:type_name -> tanvo.access.v1.SsoConnection
+	42, // 30: tanvo.access.v1.UpdateSsoConnectionRequest.update_mask:type_name -> google.protobuf.FieldMask
+	6,  // 31: tanvo.access.v1.UpdateSsoConnectionResponse.sso_connection:type_name -> tanvo.access.v1.SsoConnection
+	7,  // 32: tanvo.access.v1.AuthService.SignUp:input_type -> tanvo.access.v1.SignUpRequest
+	9,  // 33: tanvo.access.v1.AuthService.SignInWithPassword:input_type -> tanvo.access.v1.SignInWithPasswordRequest
+	11, // 34: tanvo.access.v1.AuthService.StartOidcSignIn:input_type -> tanvo.access.v1.StartOidcSignInRequest
+	13, // 35: tanvo.access.v1.AuthService.CompleteOidcSignIn:input_type -> tanvo.access.v1.CompleteOidcSignInRequest
+	15, // 36: tanvo.access.v1.AuthService.LookupInvite:input_type -> tanvo.access.v1.LookupInviteRequest
+	17, // 37: tanvo.access.v1.AuthService.AcceptInvite:input_type -> tanvo.access.v1.AcceptInviteRequest
+	19, // 38: tanvo.access.v1.AuthService.RequestPasswordReset:input_type -> tanvo.access.v1.RequestPasswordResetRequest
+	21, // 39: tanvo.access.v1.AuthService.ResetPassword:input_type -> tanvo.access.v1.ResetPasswordRequest
+	23, // 40: tanvo.access.v1.AuthService.GetCurrentUser:input_type -> tanvo.access.v1.GetCurrentUserRequest
+	27, // 41: tanvo.access.v1.AuthService.JoinOrganization:input_type -> tanvo.access.v1.JoinOrganizationRequest
+	25, // 42: tanvo.access.v1.AuthService.SignOut:input_type -> tanvo.access.v1.SignOutRequest
+	29, // 43: tanvo.access.v1.SsoConnectionService.CreateSsoConnection:input_type -> tanvo.access.v1.CreateSsoConnectionRequest
+	31, // 44: tanvo.access.v1.SsoConnectionService.GetSsoConnection:input_type -> tanvo.access.v1.GetSsoConnectionRequest
+	33, // 45: tanvo.access.v1.SsoConnectionService.ListSsoConnections:input_type -> tanvo.access.v1.ListSsoConnectionsRequest
+	35, // 46: tanvo.access.v1.SsoConnectionService.UpdateSsoConnection:input_type -> tanvo.access.v1.UpdateSsoConnectionRequest
+	37, // 47: tanvo.access.v1.SsoConnectionService.DeleteSsoConnection:input_type -> tanvo.access.v1.DeleteSsoConnectionRequest
+	8,  // 48: tanvo.access.v1.AuthService.SignUp:output_type -> tanvo.access.v1.SignUpResponse
+	10, // 49: tanvo.access.v1.AuthService.SignInWithPassword:output_type -> tanvo.access.v1.SignInWithPasswordResponse
+	12, // 50: tanvo.access.v1.AuthService.StartOidcSignIn:output_type -> tanvo.access.v1.StartOidcSignInResponse
+	14, // 51: tanvo.access.v1.AuthService.CompleteOidcSignIn:output_type -> tanvo.access.v1.CompleteOidcSignInResponse
+	16, // 52: tanvo.access.v1.AuthService.LookupInvite:output_type -> tanvo.access.v1.LookupInviteResponse
+	18, // 53: tanvo.access.v1.AuthService.AcceptInvite:output_type -> tanvo.access.v1.AcceptInviteResponse
+	20, // 54: tanvo.access.v1.AuthService.RequestPasswordReset:output_type -> tanvo.access.v1.RequestPasswordResetResponse
+	22, // 55: tanvo.access.v1.AuthService.ResetPassword:output_type -> tanvo.access.v1.ResetPasswordResponse
+	24, // 56: tanvo.access.v1.AuthService.GetCurrentUser:output_type -> tanvo.access.v1.GetCurrentUserResponse
+	28, // 57: tanvo.access.v1.AuthService.JoinOrganization:output_type -> tanvo.access.v1.JoinOrganizationResponse
+	26, // 58: tanvo.access.v1.AuthService.SignOut:output_type -> tanvo.access.v1.SignOutResponse
+	30, // 59: tanvo.access.v1.SsoConnectionService.CreateSsoConnection:output_type -> tanvo.access.v1.CreateSsoConnectionResponse
+	32, // 60: tanvo.access.v1.SsoConnectionService.GetSsoConnection:output_type -> tanvo.access.v1.GetSsoConnectionResponse
+	34, // 61: tanvo.access.v1.SsoConnectionService.ListSsoConnections:output_type -> tanvo.access.v1.ListSsoConnectionsResponse
+	36, // 62: tanvo.access.v1.SsoConnectionService.UpdateSsoConnection:output_type -> tanvo.access.v1.UpdateSsoConnectionResponse
+	38, // 63: tanvo.access.v1.SsoConnectionService.DeleteSsoConnection:output_type -> tanvo.access.v1.DeleteSsoConnectionResponse
+	48, // [48:64] is the sub-list for method output_type
+	32, // [32:48] is the sub-list for method input_type
+	32, // [32:32] is the sub-list for extension type_name
+	32, // [32:32] is the sub-list for extension extendee
+	0,  // [0:32] is the sub-list for field type_name
 }
 
 func init() { file_tanvo_access_v1_auth_proto_init() }
@@ -4309,7 +4469,7 @@ func file_tanvo_access_v1_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tanvo_access_v1_auth_proto_rawDesc), len(file_tanvo_access_v1_auth_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   34,
+			NumMessages:   36,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

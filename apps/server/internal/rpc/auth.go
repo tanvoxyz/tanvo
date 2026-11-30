@@ -250,6 +250,25 @@ func (s *AuthService) GetCurrentUser(ctx context.Context, _ *accessv1.GetCurrent
 	return accessv1.GetCurrentUserResponse_builder{User: user(u), Organizations: orgs}.Build(), nil
 }
 
+// JoinOrganization implements AuthService.JoinOrganization (lago
+// JoinOrganization): the session's user joins the organization of an
+// invite with its sign-in method.
+func (s *AuthService) JoinOrganization(ctx context.Context, req *accessv1.JoinOrganizationRequest) (*accessv1.JoinOrganizationResponse, error) {
+	sess, err := userSession(ctx)
+	if err != nil {
+		return nil, err
+	}
+	in, err := s.d.Invites.Join(ctx, req.GetToken(), sess.UserID, sess.Method)
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	org, err := s.joined(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return accessv1.JoinOrganizationResponse_builder{Organization: org}.Build(), nil
+}
+
 // SignOut implements AuthService.SignOut: it revokes the request's
 // session.
 func (s *AuthService) SignOut(ctx context.Context, _ *accessv1.SignOutRequest) (*accessv1.SignOutResponse, error) {

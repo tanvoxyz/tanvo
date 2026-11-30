@@ -51,6 +51,9 @@ const (
 	AuthServiceResetPasswordProcedure = "/tanvo.access.v1.AuthService/ResetPassword"
 	// AuthServiceGetCurrentUserProcedure is the procedure name of the AuthService's GetCurrentUser RPC.
 	AuthServiceGetCurrentUserProcedure = "/tanvo.access.v1.AuthService/GetCurrentUser"
+	// AuthServiceJoinOrganizationProcedure is the procedure name of the AuthService's JoinOrganization
+	// RPC.
+	AuthServiceJoinOrganizationProcedure = "/tanvo.access.v1.AuthService/JoinOrganization"
 	// AuthServiceSignOutProcedure is the procedure name of the AuthService's SignOut RPC.
 	AuthServiceSignOutProcedure = "/tanvo.access.v1.AuthService/SignOut"
 	// SsoConnectionServiceCreateSsoConnectionProcedure is the procedure name of the
@@ -136,6 +139,13 @@ var (
 			IdempotencyLevel: connect.IdempotencyNoSideEffects,
 		}
 	})
+	authServiceJoinOrganizationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_tanvo_access_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("JoinOrganization"),
+			Procedure:  AuthServiceJoinOrganizationProcedure,
+		}
+	})
 	authServiceSignOutSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -171,6 +181,10 @@ type AuthServiceClient interface {
 	ResetPassword(context.Context, *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error)
 	// Returns the signed-in user and their organizations.
 	GetCurrentUser(context.Context, *v1.GetCurrentUserRequest) (*v1.GetCurrentUserResponse, error)
+	// Joins the organization of an invite as the signed-in user, with the
+	// invite's roles. The invite must be for the user's email, and the
+	// organization must allow the session's sign-in method.
+	JoinOrganization(context.Context, *v1.JoinOrganizationRequest) (*v1.JoinOrganizationResponse, error)
 	// Ends the current session.
 	SignOut(context.Context, *v1.SignOutRequest) (*v1.SignOutResponse, error)
 }
@@ -207,6 +221,10 @@ type AuthServiceHandler interface {
 	ResetPassword(context.Context, *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error)
 	// Returns the signed-in user and their organizations.
 	GetCurrentUser(context.Context, *v1.GetCurrentUserRequest) (*v1.GetCurrentUserResponse, error)
+	// Joins the organization of an invite as the signed-in user, with the
+	// invite's roles. The invite must be for the user's email, and the
+	// organization must allow the session's sign-in method.
+	JoinOrganization(context.Context, *v1.JoinOrganizationRequest) (*v1.JoinOrganizationResponse, error)
 	// Ends the current session.
 	SignOut(context.Context, *v1.SignOutRequest) (*v1.SignOutResponse, error)
 }
@@ -225,6 +243,7 @@ func RegisterAuthServiceHandler(server *connect.Server, svc AuthServiceHandler) 
 		connect.Method{Spec: authServiceRequestPasswordResetSpec(), Handler: adapter.requestPasswordReset},
 		connect.Method{Spec: authServiceResetPasswordSpec(), Handler: adapter.resetPassword},
 		connect.Method{Spec: authServiceGetCurrentUserSpec(), Handler: adapter.getCurrentUser},
+		connect.Method{Spec: authServiceJoinOrganizationSpec(), Handler: adapter.joinOrganization},
 		connect.Method{Spec: authServiceSignOutSpec(), Handler: adapter.signOut},
 	)
 }
@@ -266,6 +285,10 @@ func (UnimplementedAuthServiceHandler) ResetPassword(context.Context, *v1.ResetP
 
 func (UnimplementedAuthServiceHandler) GetCurrentUser(context.Context, *v1.GetCurrentUserRequest) (*v1.GetCurrentUserResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.access.v1.AuthService.GetCurrentUser is not implemented")
+}
+
+func (UnimplementedAuthServiceHandler) JoinOrganization(context.Context, *v1.JoinOrganizationRequest) (*v1.JoinOrganizationResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.access.v1.AuthService.JoinOrganization is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) SignOut(context.Context, *v1.SignOutRequest) (*v1.SignOutResponse, error) {
@@ -343,6 +366,14 @@ func (c *authServiceClient) ResetPassword(ctx context.Context, req *v1.ResetPass
 func (c *authServiceClient) GetCurrentUser(ctx context.Context, req *v1.GetCurrentUserRequest) (*v1.GetCurrentUserResponse, error) {
 	var res v1.GetCurrentUserResponse
 	if err := c.client.CallUnary(ctx, authServiceGetCurrentUserSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) JoinOrganization(ctx context.Context, req *v1.JoinOrganizationRequest) (*v1.JoinOrganizationResponse, error) {
+	var res v1.JoinOrganizationResponse
+	if err := c.client.CallUnary(ctx, authServiceJoinOrganizationSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -460,6 +491,18 @@ func (h authServiceHandler) getCurrentUser(ctx context.Context, _ connect.Spec, 
 		return err
 	}
 	res, err := h.svc.GetCurrentUser(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) joinOrganization(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.JoinOrganizationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.JoinOrganization(ctx, &req)
 	if err != nil {
 		return err
 	}

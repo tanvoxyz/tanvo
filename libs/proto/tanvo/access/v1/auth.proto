@@ -103,6 +103,17 @@ service AuthService {
     option (tanvo.common.v1.access) = {authenticated: true};
   }
 
+  // Joins the organization of an invite as the signed-in user, with the
+  // invite's roles. The invite must be for the user's email, and the
+  // organization must allow the session's sign-in method.
+  rpc JoinOrganization(JoinOrganizationRequest) returns (JoinOrganizationResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth:join_organization"
+      body: "*"
+    };
+    option (tanvo.common.v1.access) = {authenticated: true};
+  }
+
   // Ends the current session.
   rpc SignOut(SignOutRequest) returns (SignOutResponse) {
     option (google.api.http) = {
@@ -570,6 +581,22 @@ message SignOutRequest {}
 
 // SignOutResponse is the response of AuthService.SignOut.
 message SignOutResponse {}
+
+// JoinOrganizationRequest is the request of AuthService.JoinOrganization.
+message JoinOrganizationRequest {
+  // The invite token from the invite link.
+  string token = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.max_len = 255
+  ];
+}
+
+// JoinOrganizationResponse is the response of AuthService.JoinOrganization.
+message JoinOrganizationResponse {
+  // The joined organization.
+  OrganizationAccess organization = 1;
+}
 
 // CreateSsoConnectionRequest is the request of SsoConnectionService.CreateSsoConnection.
 message CreateSsoConnectionRequest {

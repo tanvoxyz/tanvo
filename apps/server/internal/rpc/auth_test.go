@@ -2,6 +2,7 @@ package rpc_test
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"connectrpc.com/connect/v2"
@@ -208,5 +209,88 @@ func TestRequestPasswordResetThrottled(t *testing.T) {
 	want := []connect.Code{0, 0, 0, connect.CodeResourceExhausted}
 	if !slices.Equal(got, want) {
 		t.Errorf("codes got = %v, want = %v", got, want)
+	}
+}
+
+// inviteToken invites email to s.Org as finance and returns the token of
+// its link.
+func inviteToken(t *testing.T, s *rpctest.Server, email string) string {
+	t.Helper()
+	created, err := accessv1connect.NewMemberServiceClient(s.Connect(s.Session)).CreateInvite(t.Context(),
+		accessv1.CreateInviteRequest_builder{Invite: accessv1.Invite_builder{
+			Email: new(email), RoleIds: []string{"code:finance"},
+		}.Build()}.Build())
+	if err != nil {
+		t.Fatalf("CreateInvite: %v", err)
+	}
+	u := created.GetInvite().GetAcceptUrl()
+	return u[strings.LastIndex(u, "/")+1:]
+}
+
+func TestJoinOrganization(t *testing.T) {
+	t.Parallel()
+	s := rpctest.New(t)
+	ctx := t.Context()
+	anon := authClient(s, rpctest.Anonymous)
+	signUpUser(t, anon)
+	in, err := anon.SignInWithPassword(ctx, accessv1.SignInWithPasswordRequest_builder{
+		Email: new("foo@bar.com"), Password: new("ILoveLago!"),
+	}.Build())
+	if err != nil {
+		t.Fatal(err)
+	}
+	user := authClient(s, rpctest.Credential{Token: in.GetSession().GetToken()})
+
+	t.Log("source: spec/graphql/mutations/invites/join_organization_spec.rb:46")
+	other := inviteToken(t, s, "other@bar.com")
+	_, err = user.JoinOrganization(ctx, accessv1.JoinOrganizationRequest_builder{Token: new(other)}.Build())
+	if rpc.ErrorReason(err) != "invite_email_mismatch" && !slices.ContainsFunc(rpc.ErrorViolations(err), func(v rpc.FieldViolation) bool { return v.Reason == "invite_email_mismatch" }) {
+		t.Errorf("other email got = %v, want = invite_email_mismatch", err)
+	}
+
+	t.Log("source: spec/graphql/mutations/invites/join_organization_spec.rb:30")
+	token := inviteToken(t, s, "foo@bar.com")
+	joined, err := user.JoinOrganization(ctx, accessv1.JoinOrganizationRequest_builder{Token: new(token)}.Build())
+	if err != nil {
+		t.Fatalf("JoinOrganization: %v", err)
+	}
+	if got := joined.GetOrganization().GetOrganizationId(); got != s.Org.ID.String() {
+		t.Errorf("organization got = %s, want = %s", got, s.Org.ID)
+	}
+	me, err := user.GetCurrentUser(ctx, accessv1.GetCurrentUserRequest_builder{}.Build())
+	if err != nil || len(me.GetOrganizations()) != 2 {
+		t.Errorf("organizations got = %d (%v), want = 2", len(me.GetOrganizations()), err)
+	}
+
+	t.Log("source: spec/graphql/mutations/invites/join_organization_spec.rb:56")
+	if _, err := user.JoinOrganization(ctx, accessv1.JoinOrganizationRequest_builder{Token: new(token)}.Build()); connect.CodeOf(err) != connect.CodeNotFound {
+		t.Errorf("accepted invite got = %v, want = NotFound", err)
+	}
+	if _, err := anon.JoinOrganization(ctx, accessv1.JoinOrganizationRequest_builder{Token: new(other)}.Build()); connect.CodeOf(err) != connect.CodeUnauthenticated {
+		t.Errorf("anonymous got = %v, want = Unauthenticated", err)
+	}
+}
+
+func TestAcceptInviteExistingUser(t *testing.T) {
+	t.Parallel()
+	s := rpctest.New(t)
+	ctx := t.Context()
+	anon := authClient(s, rpctest.Anonymous)
+	signUpUser(t, anon)
+	token := inviteToken(t, s, "foo@bar.com")
+
+	t.Log("source: spec/graphql/mutations/invites/accept_spec.rb:95")
+	_, err := anon.AcceptInvite(ctx, accessv1.AcceptInviteRequest_builder{Token: new(token), Password: new("SomeoneElse1!")}.Build())
+	if rpc.ErrorReason(err) != "incorrect_login_or_password" {
+		t.Errorf("other password got = %v (reason %q), want = incorrect_login_or_password", err, rpc.ErrorReason(err))
+	}
+
+	t.Log("source: spec/graphql/mutations/invites/accept_spec.rb:78")
+	out, err := anon.AcceptInvite(ctx, accessv1.AcceptInviteRequest_builder{Token: new(token), Password: new("ILoveLago!")}.Build())
+	if err != nil {
+		t.Fatalf("AcceptInvite: %v", err)
+	}
+	if got := out.GetOrganization().GetOrganizationId(); got != s.Org.ID.String() || out.GetSession().GetToken() == "" {
+		t.Errorf("got organization %s, want = %s with a session", got, s.Org.ID)
 	}
 }

@@ -284,38 +284,66 @@ func TestInvitesAccept(t *testing.T) {
 			t.Errorf("events = %v, want only user.invited", got)
 		}
 	})
-	tests := []struct {
-		name        string
-		active      bool // existing user with another active membership
-		wantNewPass bool
+	// An existing user must give their own password; the invite's never
+	// replaces it.
+	pwOnly := []organization.AuthenticationMethod{organization.AuthenticationMethodEmailPassword}
+	oktaOnly := []organization.AuthenticationMethod{organization.AuthenticationMethodOkta}
+	existing := []struct {
+		name   string
+		source string
+		pass   string
+		// orgs are the organizations of the user's memberships, by their
+		// methods (nil for the default ones), revoked when revoked is set.
+		orgs    [][]organization.AuthenticationMethod
+		revoked bool
+		member  bool // already an active member of the inviting organization
+		code    string
 	}{
-		// source: spec/services/users_service_spec.rb:118
-		{name: "existing user without active memberships takes the password", wantNewPass: true},
-		// source: spec/services/users_service_spec.rb:131
-		{name: "existing user with active memberships keeps the password", active: true},
+		{name: "wrong password", source: "spec/services/invites/accept_service_spec.rb:121", pass: "wrong", code: CodeIncorrectLoginOrPassword},
+		{name: "wrong password of a member elsewhere", source: "spec/services/invites/accept_service_spec.rb:139", pass: "wrong", orgs: [][]organization.AuthenticationMethod{nil}, code: CodeIncorrectLoginOrPassword},
+		{name: "own password", source: "spec/services/invites/accept_service_spec.rb:157", pass: "old_password", orgs: [][]organization.AuthenticationMethod{nil}},
+		{name: "own password, every membership revoked", source: "spec/services/invites/accept_service_spec.rb:185", pass: "old_password", orgs: [][]organization.AuthenticationMethod{nil}, revoked: true},
+		{name: "organizations without passwords", source: "spec/services/invites/accept_service_spec.rb:205", pass: "old_password", orgs: [][]organization.AuthenticationMethod{oktaOnly}, code: CodeLoginMethodNotAuthorized},
+		{name: "another organization allows passwords", source: "spec/services/invites/accept_service_spec.rb:225", pass: "old_password", orgs: [][]organization.AuthenticationMethod{oktaOnly, pwOnly}},
+		{name: "organizations without passwords, revoked", source: "spec/services/invites/accept_service_spec.rb:236", pass: "old_password", orgs: [][]organization.AuthenticationMethod{oktaOnly}, revoked: true},
+		{name: "already a member", source: "spec/services/invites/accept_service_spec.rb:248", pass: "old_password", member: true, code: CodeEmailAlreadyUsed},
 	}
-	for _, tt := range tests {
+	for _, tt := range existing {
 		t.Run(tt.name, func(t *testing.T) {
-			// source: spec/services/users_service_spec.rb:108
+			t.Log("source: " + tt.source)
 			e := newEnv(t)
 			u := e.user("old@hooli.com", "old_password")
-			if tt.active {
-				e.member(u, e.org(), permission.BuiltInRoleAdmin)
+			for _, methods := range tt.orgs {
+				m := e.member(u, e.org(methods...), permission.BuiltInRoleAdmin)
+				if tt.revoked {
+					e.revoke(m)
+				}
 			}
 			o := e.org()
 			ci := newInvite(t, e, o, "old@hooli.com", permission.BuiltInRoleFinance)
-			out, err := e.invites.Accept(e.ctx, ci.Token, "new_password", SessionMeta{})
-			if err != nil {
-				t.Fatal(err)
+			if tt.member {
+				e.member(u, o, permission.BuiltInRoleManager)
 			}
-			if out.User.ID != u.ID {
-				t.Errorf("user = %s, want the existing user %s", out.User.ID, u.ID)
+			before := e.countMemberships(o)
+			out, err := e.invites.Accept(e.ctx, ci.Token, tt.pass, SessionMeta{})
+			if code(err) != tt.code {
+				t.Fatalf("code got = %q, want = %q (%v)", code(err), tt.code, err)
 			}
 			got, _ := e.getUser("old@hooli.com")
-			okNew, _, _ := e.hasher.Verify(got.PasswordHash, "new_password")
-			okOld, _, _ := e.hasher.Verify(got.PasswordHash, "old_password")
-			if okNew != tt.wantNewPass || okOld == tt.wantNewPass {
-				t.Errorf("new password = %v, old password = %v, want new = %v", okNew, okOld, tt.wantNewPass)
+			if ok, _, _ := e.hasher.Verify(got.PasswordHash, "old_password"); !ok {
+				t.Errorf("own password got = replaced, want = kept")
+			}
+			if tt.code != "" {
+				if n := e.countMemberships(o); n != before {
+					t.Errorf("memberships got = %d, want = %d", n, before)
+				}
+				if _, err := e.invites.Lookup(e.ctx, ci.Token); err != nil {
+					t.Errorf("invite got = %v, want = still pending", err)
+				}
+				return
+			}
+			if out.User.ID != u.ID || out.Membership.UserID != u.ID || out.Token == "" {
+				t.Errorf("got user %s membership of %s, want = the existing user %s with a session", out.User.ID, out.Membership.UserID, u.ID)
 			}
 		})
 	}
@@ -326,7 +354,7 @@ func TestInvitesAccept(t *testing.T) {
 		u := e.user("back@hooli.com", "pw")
 		e.revoke(e.member(u, o, permission.BuiltInRoleFinance))
 		ci := newInvite(t, e, o, "back@hooli.com", permission.BuiltInRoleManager)
-		out, err := e.invites.Accept(e.ctx, ci.Token, "pw2", SessionMeta{})
+		out, err := e.invites.Accept(e.ctx, ci.Token, "pw", SessionMeta{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -449,4 +477,80 @@ func TestInvitesMultipleRoles(t *testing.T) {
 	if _, err := e.invites.Accept(e.ctx, ci.Token, "pw", SessionMeta{}); code(err) != "role_not_found" {
 		t.Errorf("Accept() with a discarded role got = %v, want = role_not_found", err)
 	}
+}
+
+func TestInvitesJoin(t *testing.T) {
+	pw := organization.AuthenticationMethodEmailPassword
+	tests := []struct {
+		name    string
+		source  string
+		email   string // the signed-in user's email
+		methods []organization.AuthenticationMethod
+		prep    func(t *testing.T, e *env, u *access.User, ci *CreatedInvite)
+		token   string // replaces the invite token when set
+		field   string
+		code    string
+	}{
+		{name: "joins", source: "spec/services/invites/join_service_spec.rb:15", email: "x@hooli.com"},
+		{name: "another email", source: "spec/services/invites/join_service_spec.rb:56", email: "y@hooli.com", field: "email", code: CodeInviteEmailMismatch},
+		{name: "unknown invite", source: "spec/services/invites/join_service_spec.rb:72", email: "x@hooli.com", token: "nope", code: "invite_not_found"},
+		{name: "revoked invite", source: "spec/services/invites/join_service_spec.rb:95", email: "x@hooli.com", prep: func(t *testing.T, e *env, _ *access.User, ci *CreatedInvite) {
+			if _, err := e.invites.Revoke(e.ctx, ci.Invite.OrganizationID, ci.Invite.ID); err != nil {
+				t.Fatal(err)
+			}
+		}, code: "invite_not_found"},
+		{name: "accepted invite", source: "spec/services/invites/join_service_spec.rb:106", email: "x@hooli.com", prep: func(t *testing.T, e *env, u *access.User, ci *CreatedInvite) {
+			if _, err := e.invites.Join(e.ctx, ci.Token, u.ID, pw); err != nil {
+				t.Fatal(err)
+			}
+		}, code: "invite_not_found"},
+		{name: "active member", source: "spec/services/invites/join_service_spec.rb:117", email: "x@hooli.com", prep: func(_ *testing.T, e *env, u *access.User, ci *CreatedInvite) {
+			e.member(u, &organization.Organization{ID: ci.Invite.OrganizationID}, permission.BuiltInRoleManager)
+		}, field: "email", code: CodeEmailAlreadyUsed},
+		{name: "revoked member", source: "spec/services/invites/join_service_spec.rb:129", email: "x@hooli.com", prep: func(_ *testing.T, e *env, u *access.User, ci *CreatedInvite) {
+			e.revoke(e.member(u, &organization.Organization{ID: ci.Invite.OrganizationID}, permission.BuiltInRoleManager))
+		}},
+		{name: "method not allowed", source: "spec/services/invites/join_service_spec.rb:141", email: "x@hooli.com", methods: []organization.AuthenticationMethod{organization.AuthenticationMethodOkta}, field: "email_password", code: CodeLoginMethodNotAuthorized},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Log("source: " + tt.source)
+			e := newEnv(t)
+			u := e.user(tt.email, "pw")
+			o := e.org(tt.methods...)
+			ci := newInvite(t, e, o, "x@hooli.com", permission.BuiltInRoleFinance)
+			if tt.prep != nil {
+				tt.prep(t, e, u, ci)
+			}
+			tok := ci.Token
+			if tt.token != "" {
+				tok = tt.token
+			}
+			out, err := e.invites.Join(e.ctx, tok, u.ID, pw)
+			if code(err) != tt.code || fieldOf(err) != tt.field {
+				t.Fatalf("got = %s on %q, want = %s on %q", code(err), fieldOf(err), tt.code, tt.field)
+			}
+			if tt.code != "" {
+				return
+			}
+			if out.Membership.UserID != u.ID || out.Organization.ID != o.ID || !slices.Equal(out.Membership.RoleIDs, roleIDs(permission.BuiltInRoleFinance)) {
+				t.Errorf("got = %+v, want a finance membership of the user", out.Membership)
+			}
+			if _, err := e.invites.Lookup(e.ctx, ci.Token); code(err) != "invite_not_found" {
+				t.Errorf("invite got = %v, want = accepted", err)
+			}
+			got, _ := e.getUser(tt.email)
+			if ok, _, _ := e.hasher.Verify(got.PasswordHash, "pw"); !ok {
+				t.Errorf("password got = changed, want = kept")
+			}
+		})
+	}
+	t.Run("unknown user", func(t *testing.T) {
+		t.Log("source: spec/services/invites/join_service_spec.rb:84")
+		e := newEnv(t)
+		ci := newInvite(t, e, e.org(), "x@hooli.com", permission.BuiltInRoleFinance)
+		if _, err := e.invites.Join(e.ctx, ci.Token, core.NewID[core.UserID](e.deps.IDs), pw); code(err) != "user_not_found" {
+			t.Errorf("got = %v, want = user_not_found", err)
+		}
+	})
 }

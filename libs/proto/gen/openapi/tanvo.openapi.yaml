@@ -1520,6 +1520,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.access.v1.CompleteOidcSignInResponse'
+  /v1/auth:join_organization:
+    post:
+      tags:
+        - AuthService
+      summary: JoinOrganization
+      description: |-
+        Joins the organization of an invite as the signed-in user, with the
+         invite's roles. The invite must be for the user's email, and the
+         organization must allow the session's sign-in method.
+      operationId: tanvo.access.v1.AuthService.JoinOrganization
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/tanvo.access.v1.JoinOrganizationRequest'
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.access.v1.JoinOrganizationResponse'
   /v1/auth:lookup_invite:
     post:
       tags:
@@ -17820,6 +17843,30 @@ components:
         - INVITE_STATUS_ACCEPTED
         - INVITE_STATUS_REVOKED
       description: InviteStatus is the state of an invite.
+    tanvo.access.v1.JoinOrganizationRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          title: token
+          maxLength: 255
+          description: The invite token from the invite link.
+      title: JoinOrganizationRequest
+      required:
+        - token
+      additionalProperties: false
+      description: JoinOrganizationRequest is the request of AuthService.JoinOrganization.
+    tanvo.access.v1.JoinOrganizationResponse:
+      type: object
+      properties:
+        organization:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.access.v1.OrganizationAccess'
+          title: organization
+          description: The joined organization.
+      title: JoinOrganizationResponse
+      additionalProperties: false
+      description: JoinOrganizationResponse is the response of AuthService.JoinOrganization.
     tanvo.access.v1.ListApiKeysRequest:
       type: object
       properties:
