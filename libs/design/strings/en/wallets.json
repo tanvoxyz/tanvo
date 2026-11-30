@@ -101,6 +101,7 @@
   "wallets.source.manual": {"message": "Manual", "description": "Transaction source."},
   "wallets.source.interval": {"message": "Scheduled", "description": "Transaction source."},
   "wallets.source.threshold": {"message": "Threshold", "description": "Transaction source."},
+  "wallets.source.x402": {"message": "x402 payment", "description": "Transaction source: credits bought through an x402 agent payment."},
   "wallets.topUp": {"message": "Top up", "description": "Button and page title."},
   "wallets.toppedUp": {"message": "Credits added", "description": "Toast."},
   "wallets.creditsVoided": {"message": "Credits voided", "description": "Toast."},

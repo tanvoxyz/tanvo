@@ -3005,6 +3005,7 @@ export const messages: Messages = {
   "wallets.source.manual": "手動",
   "wallets.source.interval": "週期儲值",
   "wallets.source.threshold": "門檻儲值",
+  "wallets.source.x402": "x402 支付",
   "wallets.topUp": "儲值",
   "wallets.toppedUp": "點數已加入",
   "wallets.creditsVoided": "點數已作廢",

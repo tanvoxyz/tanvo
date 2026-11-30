@@ -3015,6 +3015,7 @@ export type MessageKey =
   | 'wallets.source.manual'
   | 'wallets.source.interval'
   | 'wallets.source.threshold'
+  | 'wallets.source.x402'
   | 'wallets.topUp'
   | 'wallets.toppedUp'
   | 'wallets.creditsVoided'

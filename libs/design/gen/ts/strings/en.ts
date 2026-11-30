@@ -3005,6 +3005,7 @@ export const messages: Messages = {
   "wallets.source.manual": "Manual",
   "wallets.source.interval": "Scheduled",
   "wallets.source.threshold": "Threshold",
+  "wallets.source.x402": "x402 payment",
   "wallets.topUp": "Top up",
   "wallets.toppedUp": "Credits added",
   "wallets.creditsVoided": "Credits voided",
