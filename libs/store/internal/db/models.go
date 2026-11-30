@@ -2217,16 +2217,18 @@ type SecurityLog struct {
 }
 
 type Session struct {
-	ID         uuid.UUID
-	UserID     uuid.UUID
-	TokenHash  []byte
-	Method     string
-	UserAgent  string
-	Ip         string
-	CreatedAt  time.Time
-	LastSeenAt time.Time
-	ExpiresAt  time.Time
-	RevokedAt  *time.Time
+	ID                uuid.UUID
+	UserID            uuid.UUID
+	TokenHash         []byte
+	Method            string
+	UserAgent         string
+	Ip                string
+	CreatedAt         time.Time
+	LastSeenAt        time.Time
+	ExpiresAt         time.Time
+	RevokedAt         *time.Time
+	SsoOrganizationID *uuid.UUID
+	SsoIssuer         string
 }
 
 type StreamingDeliveryLock struct {

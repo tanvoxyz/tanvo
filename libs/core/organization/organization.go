@@ -115,6 +115,19 @@ func DefaultOrganizationDocumentNumberPrefix(name string, id core.OrganizationID
 	return strings.ToUpper(string(r[:min(3, len(r))])) + "-" + strings.ToUpper(s[len(s)-4:])
 }
 
+// SingleSignOn reports whether m signs in through an organization's single
+// sign-on connection (Okta, Entra ID, generic OIDC), whose identity
+// provider that organization chose (lago SSO_INTEGRATION_TYPES). Google
+// is the installation's, not an organization's.
+func (m AuthenticationMethod) SingleSignOn() bool {
+	switch m {
+	case AuthenticationMethodOkta, AuthenticationMethodEntraID, AuthenticationMethodOIDC:
+		return true
+	default:
+		return false
+	}
+}
+
 // AllowsAuthentication reports whether members may sign in with m.
 func (o *Organization) AllowsAuthentication(m AuthenticationMethod) bool {
 	return slices.Contains(o.AuthenticationMethods, m)

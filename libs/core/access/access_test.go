@@ -10,6 +10,7 @@ import (
 
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/internal/spectest"
+	"github.com/tanvoxyz/tanvo/libs/core/organization"
 	"github.com/tanvoxyz/tanvo/libs/core/permission"
 )
 
@@ -542,5 +543,29 @@ func TestCanGrant(t *testing.T) {
 	}
 	if got := CanGrantPermissions([]*Role{admin}, []permission.Permission{"developers:keys:manage"}); !got {
 		t.Errorf("CanGrantPermissions(admin, developers:keys:manage) got = false, want = true")
+	}
+}
+
+func TestSessionValid(t *testing.T) {
+	now := time.Date(2026, 5, 4, 10, 0, 0, 0, time.UTC)
+	tests := []struct {
+		name   string
+		source string
+		method organization.AuthenticationMethod
+		sso    SSOClaims
+		want   bool
+	}{
+		{name: "sso session with its claims", source: "spec/services/utils/auth_token_spec.rb:114", method: organization.AuthenticationMethodOkta, sso: SSOClaims{OrganizationID: testOrg}, want: true},
+		{name: "sso session issued before the claims", source: "spec/services/utils/auth_token_spec.rb:120", method: organization.AuthenticationMethodOkta},
+		{name: "not single sign-on", source: "spec/services/utils/auth_token_spec.rb:126", method: organization.AuthenticationMethodEmailPassword, want: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Log("source: " + tt.source)
+			s := &Session{Method: tt.method, SSO: tt.sso, CreatedAt: now, LastSeenAt: now, ExpiresAt: now.Add(time.Hour)}
+			if got := s.Valid(now, time.Hour); got != tt.want {
+				t.Errorf("Valid() got = %v, want = %v", got, tt.want)
+			}
+		})
 	}
 }

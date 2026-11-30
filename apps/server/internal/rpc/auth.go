@@ -106,7 +106,7 @@ func (s *AuthService) SignInWithPassword(ctx context.Context, req *accessv1.Sign
 	}
 	s.d.Throttle.Reset(ctx, auth.RuleLoginPerEmailAndIP, email, meta.IP)
 	s.d.Throttle.Reset(ctx, auth.RuleLoginPerEmail, email)
-	orgs, err := s.organizations(ctx, in.User.ID, organization.AuthenticationMethodEmailPassword)
+	orgs, err := s.organizations(ctx, in.User.ID, in.Session)
 	if err != nil {
 		return nil, err
 	}
@@ -160,7 +160,7 @@ func (s *AuthService) CompleteOidcSignIn(ctx context.Context, req *accessv1.Comp
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
-	orgs, err := s.organizations(ctx, in.User.ID, in.Session.Method)
+	orgs, err := s.organizations(ctx, in.User.ID, in.Session)
 	if err != nil {
 		return nil, err
 	}
@@ -243,7 +243,7 @@ func (s *AuthService) GetCurrentUser(ctx context.Context, _ *accessv1.GetCurrent
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
-	orgs, err := s.organizations(ctx, u.ID, "")
+	orgs, err := s.organizations(ctx, u.ID, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -258,7 +258,7 @@ func (s *AuthService) JoinOrganization(ctx context.Context, req *accessv1.JoinOr
 	if err != nil {
 		return nil, err
 	}
-	in, err := s.d.Invites.Join(ctx, req.GetToken(), sess.UserID, sess.Method)
+	in, err := s.d.Invites.Join(ctx, req.GetToken(), sess.UserID, sess.Method, sess.SSO)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -310,10 +310,10 @@ func (s *AuthService) meta(ctx context.Context) auth.SessionMeta {
 	return auth.SessionMeta{UserAgent: ua, IP: s.d.IPs.Resolve(info.PeerAddr, h), Browser: d.Browser, OS: d.OS, DeviceType: d.DeviceType}
 }
 
-// organizations lists the organizations of user allowing method ("" for
-// all).
-func (s *AuthService) organizations(ctx context.Context, id core.UserID, method organization.AuthenticationMethod) ([]*accessv1.OrganizationAccess, error) {
-	orgs, err := s.d.Users.Organizations(ctx, id, method)
+// organizations lists the organizations of user that accept sess (nil
+// for all).
+func (s *AuthService) organizations(ctx context.Context, id core.UserID, sess *auth.Session) ([]*accessv1.OrganizationAccess, error) {
+	orgs, err := s.d.Users.Organizations(ctx, id, sess)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -329,7 +329,7 @@ func (s *AuthService) joined(ctx context.Context, in *auth.SignedIn) (*accessv1.
 	if in.Organization == nil {
 		return nil, nil
 	}
-	orgs, err := s.d.Users.Organizations(ctx, in.User.ID, "")
+	orgs, err := s.d.Users.Organizations(ctx, in.User.ID, nil)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}

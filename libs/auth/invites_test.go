@@ -508,7 +508,7 @@ func TestInvitesJoin(t *testing.T) {
 			}
 		}, code: "invite_not_found"},
 		{name: "accepted invite", source: "spec/services/invites/join_service_spec.rb:106", email: "x@hooli.com", prep: func(t *testing.T, e *env, u *access.User, ci *CreatedInvite) {
-			if _, err := e.invites.Join(e.ctx, ci.Token, u.ID, pw); err != nil {
+			if _, err := e.invites.Join(e.ctx, ci.Token, u.ID, pw, access.SSOClaims{}); err != nil {
 				t.Fatal(err)
 			}
 		}, code: "invite_not_found"},
@@ -534,7 +534,7 @@ func TestInvitesJoin(t *testing.T) {
 			if tt.token != "" {
 				tok = tt.token
 			}
-			out, err := e.invites.Join(e.ctx, tok, u.ID, pw)
+			out, err := e.invites.Join(e.ctx, tok, u.ID, pw, access.SSOClaims{})
 			if code(err) != tt.code || fieldOf(err) != tt.field {
 				t.Fatalf("got = %s on %q, want = %s on %q", code(err), fieldOf(err), tt.code, tt.field)
 			}
@@ -557,7 +557,7 @@ func TestInvitesJoin(t *testing.T) {
 		t.Log("source: spec/services/invites/join_service_spec.rb:84")
 		e := newEnv(t)
 		ci := newInvite(t, e, e.org(), "x@hooli.com", permission.BuiltInRoleFinance)
-		if _, err := e.invites.Join(e.ctx, ci.Token, core.NewID[core.UserID](e.deps.IDs), pw); code(err) != "user_not_found" {
+		if _, err := e.invites.Join(e.ctx, ci.Token, core.NewID[core.UserID](e.deps.IDs), pw, access.SSOClaims{}); code(err) != "user_not_found" {
 			t.Errorf("got = %v, want = user_not_found", err)
 		}
 	})

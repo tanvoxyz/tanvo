@@ -193,6 +193,7 @@ ee/* ──▶ proto / ee/*  (never any other in-repo module)
   * *ID 令牌*：签名限于 RS、ES、PS 系列或 EdDSA（从不接受 `none`，从不接受 HMAC）；校验 `iss`、`aud`、多受众时的 `azp`、`exp`、`nbf` 与 `iat`（容差 30 秒），nonce 以常数时间比较。令牌端点认证方式取连接的配置，否则取发现文档中 `client_secret_basic` 与 `client_secret_post` 里最先出现的一个。
   * *身份*：邮箱与姓名取自可配置的声明（默认 `email`、`name`）；通用连接要求 `email_verified` 为真，除非设置了 `allow_unverified_email`，而预设保留原有行为（仅在为假时拒绝）。缺少邮箱或所需的 `email_verified` 时获取 userinfo，其 `sub` 必须一致。
   * *配置*：创建或更新通用连接时获取一次发现文档，失败时在 `issuer_url`（`https_required`、`issuer_unreachable`、`issuer_mismatch`、`discovery_incomplete`）或 `token_endpoint_auth_method`（`unsupported_by_provider`）上返回字段错误。附加授权参数不得覆盖协议参数（`state`、`nonce`、`redirect_uri` 等）。
+  * *会话绑定*：通过组织的 Okta、Entra ID 或通用连接登录的会话会记录该组织与连接的 issuer（Okta 主机、Entra ID 主机与租户，或 issuer URL；多租户的 Entra ID 租户没有 issuer）。其他组织只有在拥有同一方式、同一 issuer 的连接时才接受该会话，因此一个组织的身份提供方无法打开另一个组织的数据。已存在的用户只有在其某个组织会接受该会话时，才能通过连接登录；其他组织需通过邀请加入。对于各组织共用一个身份提供方的部署，`TANVO_SSO_CROSS_ORGANIZATION_SESSIONS` 取消这两项检查（[领域 §5.7](domain.zh-CN.md#57-会话与登录状态)）。
 * **设备**：每次登录都会在 `user_devices` 中记录客户端（指纹为 user agent 的 SHA-256）；apps/server 把 user agent 解析为浏览器、操作系统和设备类型。新设备会写入安全日志（[领域 §5.8](domain.zh-CN.md#58-用户设备)）。
 * **邮件**：libs/auth 发出的是携带数据而非链接的 `mail.send` 任务：密码重置携带其令牌，由 libs/mail 根据应用 URL 构建链接。
 * **客户门户**：限定于一个客户的短期签名令牌（HMAC-SHA256，12 小时，密钥由 `TANVO_SECRET_KEY` 派生），作为 `portal` RPC 的 bearer 凭据发送；仅当其客户存在且未被删除时令牌才被接受。

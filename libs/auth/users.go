@@ -148,12 +148,13 @@ func (u *Users) Login(ctx context.Context, email, password string, meta SessionM
 	if err != nil {
 		return nil, err
 	}
-	return u.open(ctx, &SignedIn{User: user}, organization.AuthenticationMethodEmailPassword, meta)
+	return u.open(ctx, &SignedIn{User: user}, organization.AuthenticationMethodEmailPassword, access.SSOClaims{}, meta)
 }
 
-// open issues the session of s.User and records its device.
-func (u *Users) open(ctx context.Context, s *SignedIn, method organization.AuthenticationMethod, meta SessionMeta) (*SignedIn, error) {
-	tok, sess, err := u.sessions.Issue(ctx, s.User.ID, method, meta)
+// open issues the session of s.User, bound by sso, and records its
+// device.
+func (u *Users) open(ctx context.Context, s *SignedIn, method organization.AuthenticationMethod, sso access.SSOClaims, meta SessionMeta) (*SignedIn, error) {
+	tok, sess, err := u.sessions.Issue(ctx, s.User.ID, method, sso, meta)
 	if err != nil {
 		return nil, err
 	}
@@ -176,7 +177,7 @@ func (u *Users) Register(ctx context.Context, email, password, orgName string, m
 	if err != nil {
 		return nil, err
 	}
-	return u.open(ctx, s, organization.AuthenticationMethodEmailPassword, meta)
+	return u.open(ctx, s, organization.AuthenticationMethodEmailPassword, access.SSOClaims{}, meta)
 }
 
 // register creates the user (passwordHash nil for SSO-only users), the

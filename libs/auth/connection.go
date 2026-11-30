@@ -97,6 +97,10 @@ type Connection struct {
 	// AuthParams are extra authorization request parameters.
 	AuthParams map[string]string
 	// CreatedAt orders connections claiming the same domain.
+	// SSOIssuer is the identity provider tenant of an organization's
+	// connection, which binds its sessions; "" when it serves several
+	// tenants.
+	SSOIssuer string
 	CreatedAt time.Time
 }
 
@@ -282,6 +286,7 @@ func ConnectionFromIntegration(i *integration.Integration, clientSecret, redirec
 	c := &Connection{
 		ID: i.ID.String(), OrganizationID: i.OrganizationID, ClientID: s.ClientID, ClientSecret: clientSecret,
 		RedirectURL: redirectURL, Domains: s.Domains(), DefaultRoleID: s.DefaultRoleID, CreatedAt: i.CreatedAt,
+		SSOIssuer: ssoIssuer(i.Provider, s),
 	}
 	switch i.Provider {
 	case integration.ProviderOkta:

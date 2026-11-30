@@ -117,11 +117,25 @@ func TestAuthorizerCheck(t *testing.T) {
 	})
 }
 
+// managerOf returns a new organization where u is a manager.
+func managerOf(e *env, u *access.User) *organization.Organization {
+	o := e.org()
+	e.member(u, o, permission.BuiltInRoleManager)
+	return o
+}
+
+// otherOrgClaims returns single sign-on claims of another organization.
+func otherOrgClaims(e *env, _ *organization.Organization) access.SSOClaims {
+	return access.SSOClaims{OrganizationID: e.org().ID, Issuer: "raviga.okta.com"}
+}
+
 func TestAuthorizerUserPrincipal(t *testing.T) {
 	tests := []struct {
 		name   string
 		method organization.AuthenticationMethod
 		setup  func(e *env, u *access.User) *organization.Organization
+		claims func(e *env, o *organization.Organization) access.SSOClaims
+		cross  bool
 		want   error
 		code   string
 	}{
@@ -142,13 +156,26 @@ func TestAuthorizerUserPrincipal(t *testing.T) {
 			e.member(u, o, permission.BuiltInRoleManager)
 			return o
 		}, code: CodeLoginMethodNotAuthorized},
+		// source: spec/models/concerns/organizations/authentication_methods_spec.rb:104-125
+		{name: "sso session of the organization", method: organization.AuthenticationMethodOkta, setup: managerOf, claims: func(_ *env, o *organization.Organization) access.SSOClaims {
+			return access.SSOClaims{OrganizationID: o.ID, Issuer: "hooli.okta.com"}
+		}},
+		{name: "sso session of another organization", method: organization.AuthenticationMethodOkta, setup: managerOf, claims: otherOrgClaims, code: CodeLoginMethodNotAuthorized},
+		{name: "sso session crossing organizations", method: organization.AuthenticationMethodOkta, setup: managerOf, claims: otherOrgClaims, cross: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			e := newEnv(t)
+			if tt.cross {
+				e.authz = NewAuthorizer(e.store, WithCrossOrganizationSSO(true))
+			}
 			u := e.user("gavin@hooli.com", "pw")
 			o := tt.setup(e, u)
-			_, sess, err := e.sessions.Issue(e.ctx, u.ID, tt.method, SessionMeta{})
+			var claims access.SSOClaims
+			if tt.claims != nil {
+				claims = tt.claims(e, o)
+			}
+			_, sess, err := e.sessions.Issue(e.ctx, u.ID, tt.method, claims, SessionMeta{})
 			if err != nil {
 				t.Fatal(err)
 			}

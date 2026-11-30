@@ -339,9 +339,9 @@ func (s *OIDC) Complete(ctx context.Context, req CallbackRequest) (*SignedIn, er
 		if err != nil {
 			return nil, err
 		}
-		return s.users.open(ctx, out, st.Method, req.Meta)
+		return s.users.open(ctx, out, st.Method, c.sessionSSO(), req.Meta)
 	case IntentAcceptInvite:
-		return s.acceptInvite(ctx, st, id, req.Meta)
+		return s.acceptInvite(ctx, c, st, id, req.Meta)
 	default:
 		return s.login(ctx, c, st.Method, id, req.Meta)
 	}
@@ -493,8 +493,13 @@ func (s *OIDC) identity(ctx context.Context, c *Connection, st *OIDCState, code 
 	return Identity{Subject: idt.Subject, Email: email, Name: cl.str(cmp.Or(c.NameClaim, integration.DefaultNameClaim))}, nil
 }
 
-func (s *OIDC) acceptInvite(ctx context.Context, st *OIDCState, id Identity, meta SessionMeta) (*SignedIn, error) {
+// acceptInvite accepts the invite of the flow with the identity c
+// authenticated. A single sign-on connection's organization must allow
+// its method, and the invite's organization must accept its sessions
+// (lago Okta and EntraId AcceptInviteService).
+func (s *OIDC) acceptInvite(ctx context.Context, c *Connection, st *OIDCState, id Identity, meta SessionMeta) (*SignedIn, error) {
 	var out *SignedIn
+	sso := c.sessionSSO()
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
 		inv, err := pendingInviteByHash(ctx, r, st.InviteTokenHash)
 		if err != nil {
@@ -503,33 +508,55 @@ func (s *OIDC) acceptInvite(ctx context.Context, st *OIDCState, id Identity, met
 		if inv.Email != id.Email {
 			return rule(CodeInviteEmailMismatch)
 		}
-		out, err = s.invites.accept(ctx, r, inv, st.Method, "")
+		if !sso.OrganizationID.IsZero() {
+			if err := connectionAllowsMethod(ctx, r, c, s.d.CrossOrganizationSSO); err != nil {
+				return err
+			}
+		}
+		out, err = s.invites.accept(ctx, r, inv, st.Method, sso, "")
 		return err
 	})
 	if err != nil {
 		return nil, err
 	}
-	return s.invites.finish(ctx, out, st.Method, meta)
+	return s.invites.finish(ctx, out, st.Method, sso, meta)
 }
 
 // login signs the identity in. The installation's Google connection only
-// signs in existing members (lago user_does_not_exist); an organization
-// connection links the identity to the user with the same email, creating
-// an SSO-only user and a membership with the connection's default role
-// when missing (lago find_or_create). A revoked membership is not revived.
-// Either way one of the user's organizations must allow the method.
+// signs in existing members (lago user_does_not_exist), one of whose
+// organizations must allow Google. An organization's connection needs its
+// organization to allow its method, and signs in a new user or an
+// existing one it vouches for (lago Okta and EntraId LoginService,
+// SsoIntegrationChecks): it creates an SSO-only user and a membership with
+// the connection's default role when missing (lago find_or_create). A
+// revoked membership is not revived.
 func (s *OIDC) login(ctx context.Context, c *Connection, method organization.AuthenticationMethod, id Identity, meta SessionMeta) (*SignedIn, error) {
 	var (
 		user *access.User
 		ms   []*access.Membership
 	)
+	sso := c.sessionSSO()
+	cross := s.d.CrossOrganizationSSO
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
 		now := s.d.now()
+		if !sso.OrganizationID.IsZero() {
+			if err := connectionAllowsMethod(ctx, r, c, cross); err != nil {
+				return err
+			}
+		}
 		var err error
 		user, err = r.Users.GetByEmail(ctx, id.Email)
 		switch {
 		case errors.Is(err, core.ErrNotFound) && c.OrganizationID.IsZero():
 			return rule(CodeUserDoesNotExist)
+		case err == nil && !sso.OrganizationID.IsZero():
+			trusted, err := trustedByConnection(ctx, r, c, user.ID, cross)
+			if err != nil {
+				return err
+			}
+			if !trusted {
+				return fieldError(string(method), CodeLoginMethodNotAuthorized)
+			}
 		case errors.Is(err, core.ErrNotFound):
 			user = access.NewUser(core.NewID[core.UserID](s.d.IDs), id.Email, nil, now)
 			if id.Name != "" {
@@ -555,8 +582,10 @@ func (s *OIDC) login(ctx context.Context, c *Connection, method organization.Aut
 		if len(ms) == 0 {
 			return rule(CodeUserDoesNotExist)
 		}
-		if err := checkLoginMethod(ctx, r, user.ID, method); err != nil {
-			return err
+		if sso.OrganizationID.IsZero() {
+			if err := checkLoginMethod(ctx, r, user.ID, method); err != nil {
+				return err
+			}
 		}
 		user.SignedIn(now)
 		return r.Users.Update(ctx, user)
@@ -564,7 +593,7 @@ func (s *OIDC) login(ctx context.Context, c *Connection, method organization.Aut
 	if err != nil {
 		return nil, err
 	}
-	return s.users.open(ctx, &SignedIn{User: user}, method, meta)
+	return s.users.open(ctx, &SignedIn{User: user}, method, sso, meta)
 }
 
 // provision gives user an active membership in the connection's

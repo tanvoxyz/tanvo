@@ -321,3 +321,61 @@ func TestSSOConnectionsListAndResolve(t *testing.T) {
 		t.Errorf("Secret(other org) got = %v, want = %v", err, ErrSecretUndecryptable)
 	}
 }
+
+func TestSSOConnectionsOktaHost(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		stored map[string]string // settings stored without validation before the update
+		create func(in *SSOConnectionInput)
+		update SSOConnectionUpdate
+		code   string
+		field  string
+	}{
+		{name: "bare hostname", source: "spec/models/integrations/okta_integration_spec.rb:57", create: func(in *SSOConnectionInput) { in.Host = "acme.okta-emea.com" }},
+		{name: "path", source: "spec/models/integrations/okta_integration_spec.rb:64", create: func(in *SSOConnectionInput) { in.Host = "evil.com/" }, code: CodeHostInvalid, field: "host"},
+		{name: "port", source: "spec/models/integrations/okta_integration_spec.rb:64", create: func(in *SSOConnectionInput) { in.Host = "evil.com:8443" }, code: CodeHostInvalid, field: "host"},
+		{name: "leading hyphen", source: "spec/models/integrations/okta_integration_spec.rb:64", create: func(in *SSOConnectionInput) { in.Host = "-evil.com" }, code: CodeHostInvalid, field: "host"},
+		{name: "stored invalid host kept", source: "spec/models/integrations/okta_integration_spec.rb:81", stored: map[string]string{"host": "-legacy.example.com"}, update: SSOConnectionUpdate{ClientID: core.Some("new_client_id")}},
+		{name: "new invalid host", source: "spec/models/integrations/okta_integration_spec.rb:87", stored: map[string]string{"host": "-legacy.example.com"}, update: SSOConnectionUpdate{Host: core.Some("-other.example.com")}, code: CodeHostInvalid, field: "host"},
+		{name: "invalid organization name", source: "spec/models/integrations/okta_integration_spec.rb:96", create: func(in *SSOConnectionInput) { in.OrganizationName = "evil.com/x?" }, code: integration.CodeOrganizationNameInvalid, field: "organization_name"},
+		{name: "name ignored with a host", source: "spec/models/integrations/okta_integration_spec.rb:103", create: func(in *SSOConnectionInput) { in.OrganizationName, in.Host = "Acme Corp", "acme.okta.com" }},
+		{name: "host cleared", source: "spec/models/integrations/okta_integration_spec.rb:113", create: func(in *SSOConnectionInput) { in.OrganizationName, in.Host = "Acme Corp", "acme.okta.com" }, update: SSOConnectionUpdate{Host: core.Some("")}, code: integration.CodeOrganizationNameInvalid, field: "organization_name"},
+		{name: "stored invalid name kept", source: "spec/models/integrations/okta_integration_spec.rb:130", stored: map[string]string{"organization_name": "legacy name"}, update: SSOConnectionUpdate{ClientID: core.Some("new_client_id")}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Log("source: " + tt.source)
+			e := newEnv(t)
+			o := e.org()
+			s := e.ssoConnections()
+			in := oktaInput()
+			if tt.create != nil {
+				tt.create(&in)
+			}
+			c, err := s.Create(e.ctx, o.ID, in)
+			if tt.stored == nil && !tt.update.ClientID.Set && !tt.update.Host.Set {
+				if code(err) != tt.code || fieldOf(err) != tt.field {
+					t.Errorf("Create() error got = %s on %q, want = %s on %q", code(err), fieldOf(err), tt.code, tt.field)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tt.stored != nil {
+				i := e.integration(o, c.ID)
+				for k, v := range tt.stored {
+					if err := i.SetSetting(k, v); err != nil {
+						t.Fatal(err)
+					}
+				}
+				e.tx(func(ctx context.Context, r port.Repos) error { return r.Integrations.Update(ctx, i) })
+			}
+			_, err = s.Update(e.ctx, o.ID, c.ID, tt.update)
+			if code(err) != tt.code || fieldOf(err) != tt.field {
+				t.Errorf("Update() error got = %s on %q, want = %s on %q", code(err), fieldOf(err), tt.code, tt.field)
+			}
+		})
+	}
+}

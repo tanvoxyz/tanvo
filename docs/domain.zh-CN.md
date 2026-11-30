@@ -354,12 +354,16 @@ Address（共享值对象）：`line1`、`line2`、`city`、`state`、`zipcode`�
 | `user_id` | `ID` | |
 | `token_hash` | `bytes` | 令牌的 SHA-256，唯一；令牌只显示一次 |
 | `method` | `AuthenticationMethod` | 登录方式 |
+| `sso_organization_id` | `ID?` | `okta`、`entra_id` 与 `oidc` 时必填：通过其连接登录的组织；其他方式为空 |
+| `sso_issuer` | `string` | 该连接的 issuer；多租户的 Entra ID 租户为空 |
 | `user_agent`、`ip` | `string` | 登录时的客户端 |
 | `created_at`、`last_seen_at` | `Time` | `last_seen_at` 至多每分钟刷新一次 |
 | `expires_at` | `Time` | 绝对有效期终点（默认 14 天） |
 | `revoked_at` | `Time?` | 登出、重置密码或吊销时设置；不会清除 |
 
-会话在未吊销、未过期且在空闲超时（默认 24 小时）内使用过时有效。过期和已吊销的会话会被清理。
+会话在未吊销、未过期且在空闲超时（默认 24 小时）内使用过时有效；在记录 `sso_organization_id` 之前签发、缺少它的单点登录会话视为过期。过期和已吊销的会话会被清理。
+
+组织接受一个会话的条件是：它允许会话的 `method`，并且对单点登录方式而言，它就是会话的 `sso_organization_id`，或它有一个同一方式、issuer 等于会话 `sso_issuer` 的连接，或部署允许单点登录会话跨组织。会话只列出并打开接受它的组织。**[变更]** Lago 按组织设置跨组织（`sso_cross_organization_sessions`，由 Lago 员工设置）；Tanvo 按部署设置。
 
 OpenID Connect 登录在跳转到服务商与回调之间保存一个一次性状态，以 `state` 参数的 SHA-256 为键：`method`（不能是 `email_password`）、`intent`（`OIDCIntent`：`login`、`sign_up`、`accept_invite`）、`connection_id`、`email`、`invite_token_hash`（`accept_invite` 时必填；不保存邀请令牌本身）、`organization_name`、`nonce`、PKCE `verifier` 和 `expires_at`（10 分钟）。读取状态即删除它；过期的状态视为不存在。
 

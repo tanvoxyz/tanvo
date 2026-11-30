@@ -467,6 +467,22 @@ func (s *SSOConnections) Secret(ctx context.Context, i *integration.Integration)
 	return sec.ClientSecret, nil
 }
 
+// checkOktaHost checks that the Okta host, or the organization name
+// that names the default one, is a bare host name, since the token and
+// userinfo URLs append a path to it. A stored value is checked only once
+// edited, so that connections saved before keep accepting other changes.
+//
+// source: app/models/integrations/okta_integration.rb:7-8, 41-66
+func checkOktaHost(v *core.Validator, s integration.AuthSettings, old *integration.AuthSettings) {
+	// A host that is not even a URL segment is refused by Validate.
+	if s.Host != "" && integration.ValidURLSegment(s.Host) && (old == nil || old.Host != s.Host) {
+		v.Check(integration.ValidHostname(s.Host), "host", CodeHostInvalid)
+	}
+	if s.Host == "" && s.OrganizationName != "" && (old == nil || old.Host != "" || old.OrganizationName != s.OrganizationName) {
+		v.Check(integration.ValidHostname(s.OrganizationName), "organization_name", integration.CodeOrganizationNameInvalid)
+	}
+}
+
 // write validates settings (old are the stored ones on update) and stores
 // them, with secret sealed when not empty, on i. A domain newly claimed
 // that a connection of the same provider claims is domain_not_unique
@@ -476,6 +492,9 @@ func (s *SSOConnections) write(ctx context.Context, r port.Repos, i *integration
 	settings.AdditionalDomains = integration.NormalizeDomains(settings.AdditionalDomains)
 	var v core.Validator
 	v.Merge("", settings.Validate(i.Provider))
+	if i.Provider == integration.ProviderOkta {
+		checkOktaHost(&v, settings, old)
+	}
 	if old == nil {
 		v.Required("client_secret", secret)
 	}

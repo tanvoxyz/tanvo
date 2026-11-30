@@ -340,17 +340,17 @@ func (s *Invites) Accept(ctx context.Context, token, password string, meta Sessi
 		if err != nil {
 			return err
 		}
-		out, err = s.accept(ctx, r, inv, organization.AuthenticationMethodEmailPassword, password)
+		out, err = s.accept(ctx, r, inv, organization.AuthenticationMethodEmailPassword, access.SSOClaims{}, password)
 		return err
 	})
 	if err != nil {
 		return nil, err
 	}
-	return s.finish(ctx, out, organization.AuthenticationMethodEmailPassword, meta)
+	return s.finish(ctx, out, organization.AuthenticationMethodEmailPassword, access.SSOClaims{}, meta)
 }
 
-func (s *Invites) finish(ctx context.Context, out *SignedIn, method organization.AuthenticationMethod, meta SessionMeta) (*SignedIn, error) {
-	return s.users.open(ctx, out, method, meta)
+func (s *Invites) finish(ctx context.Context, out *SignedIn, method organization.AuthenticationMethod, sso access.SSOClaims, meta SessionMeta) (*SignedIn, error) {
+	return s.users.open(ctx, out, method, sso, meta)
 }
 
 // accept applies an invite inside r's transaction (lago
@@ -359,12 +359,15 @@ func (s *Invites) finish(ctx context.Context, out *SignedIn, method organization
 // AuthenticateUserService): the password of an invite never replaces an
 // account's. SSO methods never set a password; the identity provider has
 // checked the email.
-func (s *Invites) accept(ctx context.Context, r port.Repos, inv *access.Invite, method organization.AuthenticationMethod, password string) (*SignedIn, error) {
+func (s *Invites) accept(ctx context.Context, r port.Repos, inv *access.Invite, method organization.AuthenticationMethod, sso access.SSOClaims, password string) (*SignedIn, error) {
 	org, err := r.Organizations.Get(ctx, inv.OrganizationID)
 	if err != nil {
 		return nil, fmt.Errorf("get organization: %w", err)
 	}
-	if !org.AllowsAuthentication(method) {
+	// source: app/services/invites/accept_service.rb:10-12
+	if ok, err := acceptsSession(ctx, r, org, method, sso, s.d.CrossOrganizationSSO); err != nil {
+		return nil, err
+	} else if !ok {
 		return nil, fieldError(string(method), CodeLoginMethodNotAuthorized)
 	}
 	withPassword := method == organization.AuthenticationMethodEmailPassword
@@ -472,11 +475,12 @@ func (s *Invites) join(ctx context.Context, r port.Repos, inv *access.Invite, us
 // Join adds a signed-in user to the organization of the invite of token,
 // with the invite's roles (lago Invites::JoinService). The invite must be
 // for the user's email (invite_email_mismatch), the organization must
-// allow the session's method (login_method_not_authorized), and the user
-// must not already be an active member (email_already_used).
+// accept the session signed in with method and sso
+// (login_method_not_authorized), and the user must not already be an
+// active member (email_already_used).
 //
-// source: app/services/invites/join_service.rb:17-44
-func (s *Invites) Join(ctx context.Context, token string, user core.UserID, method organization.AuthenticationMethod) (*SignedIn, error) {
+// source: app/services/invites/join_service.rb:17-45
+func (s *Invites) Join(ctx context.Context, token string, user core.UserID, method organization.AuthenticationMethod, sso access.SSOClaims) (*SignedIn, error) {
 	var out *SignedIn
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
 		inv, err := pendingInvite(ctx, r, token)
@@ -497,7 +501,9 @@ func (s *Invites) Join(ctx context.Context, token string, user core.UserID, meth
 		if err != nil {
 			return fmt.Errorf("get organization: %w", err)
 		}
-		if !org.AllowsAuthentication(method) {
+		if ok, err := acceptsSession(ctx, r, org, method, sso, s.d.CrossOrganizationSSO); err != nil {
+			return err
+		} else if !ok {
 			return fieldError(string(method), CodeLoginMethodNotAuthorized)
 		}
 		m, err := s.join(ctx, r, inv, u.ID, s.d.now())

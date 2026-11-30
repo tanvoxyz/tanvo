@@ -119,11 +119,27 @@ func APIResourceFor(p permission.Permission) (permission.APIResource, permission
 // principals. The zero value can check; [Authorizer.UserPrincipal] needs a
 // transactor.
 type Authorizer struct {
-	tx port.Transactor
+	tx    port.Transactor
+	cross bool
+}
+
+// AuthorizerOption configures an [Authorizer].
+type AuthorizerOption func(*Authorizer)
+
+// WithCrossOrganizationSSO sets [Deps.CrossOrganizationSSO] for the
+// sessions the authorizer resolves.
+func WithCrossOrganizationSSO(on bool) AuthorizerOption {
+	return func(a *Authorizer) { a.cross = on }
 }
 
 // NewAuthorizer returns an authorizer reading memberships through tx.
-func NewAuthorizer(tx port.Transactor) *Authorizer { return &Authorizer{tx: tx} }
+func NewAuthorizer(tx port.Transactor, opts ...AuthorizerOption) *Authorizer {
+	a := &Authorizer{tx: tx}
+	for _, o := range opts {
+		o(a)
+	}
+	return a
+}
 
 // Check returns nil when p holds permission perm, and
 // [ErrPermissionDenied] otherwise. A user holds the union of its roles'
@@ -175,11 +191,11 @@ func (a *Authorizer) CheckCustomer(p Principal, org core.OrganizationID, custome
 }
 
 // UserPrincipal resolves the principal of a session acting in org: the
-// user must have an active membership there and org must allow the
-// session's sign-in method (lago CurrentOrganization
-// accessible_by_current_session). A missing membership fails with
-// [ErrPermissionDenied]; a refused method with
-// [CodeLoginMethodNotAuthorized].
+// user must have an active membership there and org must accept the
+// session, allowing its sign-in method and, for single sign-on, its
+// identity provider (lago AuthenticableUser current_membership). A
+// missing membership fails with [ErrPermissionDenied]; a refused session
+// with [CodeLoginMethodNotAuthorized].
 func (a *Authorizer) UserPrincipal(ctx context.Context, sess *Session, org core.OrganizationID) (Principal, error) {
 	var p Principal
 	err := a.tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
@@ -198,8 +214,14 @@ func (a *Authorizer) UserPrincipal(ctx context.Context, sess *Session, org core.
 		if err != nil {
 			return fmt.Errorf("get organization: %w", err)
 		}
-		if sess.Method != "" && !o.AllowsAuthentication(sess.Method) {
-			return fieldError(string(sess.Method), CodeLoginMethodNotAuthorized)
+		if sess.Method != "" {
+			ok, err := acceptsSession(ctx, r, o, sess.Method, sess.SSO, a.cross)
+			if err != nil {
+				return err
+			}
+			if !ok {
+				return fieldError(string(sess.Method), CodeLoginMethodNotAuthorized)
+			}
 		}
 		roles, err := membershipRoles(ctx, r, m)
 		if err != nil {

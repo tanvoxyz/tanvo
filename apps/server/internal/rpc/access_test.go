@@ -155,7 +155,7 @@ func TestMemberships(t *testing.T) {
 func session(t *testing.T, s *rpctest.Server, m *access.Membership) rpctest.Credential {
 	t.Helper()
 	d := auth.Deps{Tx: s.Store, Clock: s.Clock, IDs: core.UUIDv7Generator{}, Rand: rand.Reader}
-	token, _, err := auth.NewSessions(d, auth.DefaultSessionConfig()).Issue(t.Context(), m.UserID, organization.AuthenticationMethodEmailPassword, auth.SessionMeta{})
+	token, _, err := auth.NewSessions(d, auth.DefaultSessionConfig()).Issue(t.Context(), m.UserID, organization.AuthenticationMethodEmailPassword, access.SSOClaims{}, auth.SessionMeta{})
 	if err != nil {
 		t.Fatalf("issue session: %v", err)
 	}

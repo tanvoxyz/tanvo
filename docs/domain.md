@@ -354,12 +354,16 @@ A session is a signed-in user's opaque token. It belongs to the user, not to an 
 | `user_id` | `ID` | |
 | `token_hash` | `bytes` | SHA-256 of the token, unique; the token is shown once |
 | `method` | `AuthenticationMethod` | the sign-in method |
+| `sso_organization_id` | `ID?` | for `okta`, `entra_id` and `oidc`, required: the organization whose connection signed the user in; absent otherwise |
+| `sso_issuer` | `string` | the issuer of that connection; empty for a multi-tenant Entra ID tenant |
 | `user_agent`, `ip` | `string` | the client at sign-in |
 | `created_at`, `last_seen_at` | `Time` | `last_seen_at` is refreshed at most once a minute |
 | `expires_at` | `Time` | absolute end of validity (default 14 days) |
 | `revoked_at` | `Time?` | set on sign-out, password reset or revocation; never cleared |
 
-A session authenticates while it is neither revoked nor expired and was used within the idle timeout (default 24 hours). Expired and revoked sessions are purged.
+A session authenticates while it is neither revoked nor expired and was used within the idle timeout (default 24 hours); a single sign-on session without `sso_organization_id`, issued before it was recorded, has expired. Expired and revoked sessions are purged.
+
+An organization accepts a session when it allows the session's `method` and, for a single sign-on method, it is the session's `sso_organization_id`, or one of its connections of that method has the session's `sso_issuer`, or the installation lets single sign-on sessions cross organizations. The session lists, and opens, only the organizations that accept it. **[Change]** Lago sets the crossing per organization (`sso_cross_organization_sessions`, by Lago staff); Tanvo sets it for the installation.
 
 An OpenID Connect sign-in keeps a single-use state between the redirect to the provider and the callback, stored under the SHA-256 of the `state` parameter: `method` (not `email_password`), `intent` (`OIDCIntent`: `login`, `sign_up`, `accept_invite`), `connection_id`, `email`, `invite_token_hash` (required for `accept_invite`; the invite token itself is not stored), `organization_name`, `nonce`, the PKCE `verifier` and `expires_at` (10 minutes). Reading a state deletes it; an expired state is not found.
 

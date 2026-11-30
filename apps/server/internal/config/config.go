@@ -330,6 +330,13 @@ type Config struct {
 	// discovery, keys, tokens) use plain HTTP and private addresses, for
 	// development against a local provider.
 	OIDCAllowPrivate bool `koanf:"oidc_allow_private"`
+	// SSOCrossOrganizationSessions lets a single sign-on session open
+	// every organization of the user allowing its method, for an
+	// installation whose organizations share one identity provider (lago
+	// sso_cross_organization_sessions); off, a session opens only its
+	// connection's organization and those with a connection to the same
+	// issuer.
+	SSOCrossOrganizationSessions bool `koanf:"sso_cross_organization_sessions"`
 
 	// StreamingIntermediateRoleARN, when set, is the AWS role the
 	// workers assume first, per region, to assume the role of each

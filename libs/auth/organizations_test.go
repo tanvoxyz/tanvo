@@ -28,7 +28,11 @@ func TestUsersOrganizations(t *testing.T) {
 		{method: organization.AuthenticationMethodGoogleOAuth, want: []core.OrganizationID{all.ID, google.ID}},
 	}
 	for _, tt := range tests {
-		got, err := e.users.Organizations(e.ctx, u.ID, tt.method)
+		var sess *Session
+		if tt.method != "" {
+			sess = &Session{Method: tt.method}
+		}
+		got, err := e.users.Organizations(e.ctx, u.ID, sess)
 		if err != nil {
 			t.Fatalf("Organizations(%q): %v", tt.method, err)
 		}

@@ -29,6 +29,10 @@ func sessionOf(r db.Session) (*access.Session, error) {
 		LastSeenAt: utc(r.LastSeenAt),
 		ExpiresAt:  utc(r.ExpiresAt),
 		RevokedAt:  optUTC(r.RevokedAt),
+		SSO: access.SSOClaims{
+			OrganizationID: optIDOf[core.OrganizationID](r.SsoOrganizationID),
+			Issuer:         r.SsoIssuer,
+		},
 	}, nil
 }
 
@@ -38,16 +42,18 @@ func (r sessionRepo) Create(ctx context.Context, s *access.Session) error {
 		return err
 	}
 	n, err := q.CreateSession(ctx, db.CreateSessionParams{
-		ID:         s.ID.UUID(),
-		UserID:     s.UserID.UUID(),
-		TokenHash:  s.TokenHash,
-		Method:     string(s.Method),
-		UserAgent:  s.UserAgent,
-		Ip:         s.IP,
-		CreatedAt:  utc(s.CreatedAt),
-		LastSeenAt: utc(s.LastSeenAt),
-		ExpiresAt:  utc(s.ExpiresAt),
-		RevokedAt:  optUTC(s.RevokedAt),
+		ID:                s.ID.UUID(),
+		UserID:            s.UserID.UUID(),
+		TokenHash:         s.TokenHash,
+		Method:            string(s.Method),
+		UserAgent:         s.UserAgent,
+		Ip:                s.IP,
+		CreatedAt:         utc(s.CreatedAt),
+		LastSeenAt:        utc(s.LastSeenAt),
+		ExpiresAt:         utc(s.ExpiresAt),
+		RevokedAt:         optUTC(s.RevokedAt),
+		SsoOrganizationID: optUUID(s.SSO.OrganizationID),
+		SsoIssuer:         s.SSO.Issuer,
 	})
 	return insertErr("session", n, err)
 }

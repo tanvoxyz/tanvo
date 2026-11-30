@@ -34,6 +34,21 @@ type Session struct {
 	ExpiresAt time.Time
 	// RevokedAt is set on sign-out or revocation.
 	RevokedAt *time.Time
+	// SSO binds a session signed in through an organization's single
+	// sign-on connection; it is zero for the other methods.
+	SSO SSOClaims
+}
+
+// SSOClaims are what a single sign-on session proves: the identity
+// provider an organization chose vouches for the user only to the
+// organizations that accept it (lago Utils::AuthToken SESSION_CLAIMS).
+type SSOClaims struct {
+	// OrganizationID is the organization whose connection authenticated
+	// the user.
+	OrganizationID core.OrganizationID
+	// Issuer is the identity provider tenant of that connection, "" when
+	// the connection serves several tenants.
+	Issuer string
 }
 
 // Validate checks the invariants of domain §5.7.
@@ -43,13 +58,20 @@ func (s *Session) Validate() error {
 	v.Check(len(s.TokenHash) == sha256.Size, "token_hash", core.CodeInvalid)
 	v.Enum("method", s.Method)
 	v.Check(!s.ExpiresAt.IsZero(), "expires_at", core.CodeRequired)
+	v.Check(s.Method.SingleSignOn() != s.SSO.OrganizationID.IsZero(), "sso_organization_id", core.CodeInvalid)
 	return v.Err()
 }
 
 // Valid reports whether the session authenticates requests at now under
-// the idle timeout idle (0 disables it).
+// the idle timeout idle (0 disables it). A single sign-on session without
+// its claims, opened before they were recorded, is expired.
+//
+// source: app/services/utils/auth_token.rb:26-31
 func (s *Session) Valid(now time.Time, idle time.Duration) bool {
 	if s.RevokedAt != nil || !now.Before(s.ExpiresAt) {
+		return false
+	}
+	if s.Method.SingleSignOn() && s.SSO.OrganizationID.IsZero() {
 		return false
 	}
 	return idle <= 0 || now.Sub(s.LastSeenAt) < idle

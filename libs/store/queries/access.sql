@@ -284,9 +284,11 @@ SELECT DISTINCT organization_id FROM api_key_uses ORDER BY organization_id;
 
 -- name: CreateSession :execrows
 INSERT INTO sessions (
-  id, user_id, token_hash, method, user_agent, ip, created_at, last_seen_at, expires_at, revoked_at
+  id, user_id, token_hash, method, user_agent, ip, created_at, last_seen_at, expires_at, revoked_at,
+  sso_organization_id, sso_issuer
 ) VALUES (
-  @id, @user_id, @token_hash, @method, @user_agent, @ip, @created_at, @last_seen_at, @expires_at, @revoked_at
+  @id, @user_id, @token_hash, @method, @user_agent, @ip, @created_at, @last_seen_at, @expires_at, @revoked_at,
+  @sso_organization_id, @sso_issuer
 )
 ON CONFLICT DO NOTHING;
 

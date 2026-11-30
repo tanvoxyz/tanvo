@@ -25,6 +25,13 @@ type Deps struct {
 	// Logger logs failures that do not fail the operation; nil uses
 	// slog.Default.
 	Logger *slog.Logger
+	// CrossOrganizationSSO lets a single sign-on connection sign users
+	// into every organization allowing its method, as before v1.57.0: for
+	// an installation whose organizations share one identity provider
+	// (lago sso_cross_organization_sessions). Off, a session opens only
+	// the connection's organization and those with a connection to the
+	// same issuer.
+	CrossOrganizationSSO bool
 }
 
 func (d Deps) now() time.Time { return d.Clock.Now().UTC() }

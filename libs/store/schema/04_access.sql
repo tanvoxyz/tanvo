@@ -200,6 +200,11 @@ CREATE TABLE sessions (
   last_seen_at timestamptz NOT NULL,
   expires_at timestamptz NOT NULL,
   revoked_at timestamptz,
+  -- The organization whose single sign-on connection signed an Okta, Entra ID
+  -- or OIDC session in, and the identity provider tenant of that connection
+  -- ('' when it serves several), which bind the session (domain §5.7).
+  sso_organization_id uuid,
+  sso_issuer text NOT NULL DEFAULT '',
   PRIMARY KEY (id),
   CONSTRAINT sessions_user_fkey FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
   CONSTRAINT sessions_method_check CHECK (method IN ('email_password', 'google_oauth', 'okta', 'entra_id', 'oidc'))

@@ -283,7 +283,7 @@ func New(ctx context.Context, o Options) (_ *App, err error) {
 			Log: a.log, TracerProvider: tp, MeterProvider: mp, Clock: clock, AppURL: cfg.AppURL, APIURL: cfg.APIURL,
 			DisableSignup: cfg.DisableSignup, AnalyticsCacheTTL: cfg.AnalyticsCacheTTL,
 			AnalyticsCache: a.caches.named(cacheAnalytics, memoryCacheEntries), X402Reservations: a.caches.x402Reservations(), APIKeyCache: a.caches.sharedOnly(cacheAPIKeys), APIKeyCacheTTL: cfg.APIKeyCacheTTL, AuthAttempts: a.caches.attempts(), GoogleClientID: cfg.GoogleAuthClientID, GoogleClientSecret: cfg.GoogleAuthClientSecret,
-			WebhooksAllowPrivate: cfg.WebhooksAllowPrivate, OIDCAllowPrivate: cfg.OIDCAllowPrivate, SecretKey: secretKey,
+			WebhooksAllowPrivate: cfg.WebhooksAllowPrivate, OIDCAllowPrivate: cfg.OIDCAllowPrivate, SSOCrossOrganizationSessions: cfg.SSOCrossOrganizationSessions, SecretKey: secretKey,
 			ServiceTokenKeys: serviceTokenKeys,
 			Payments:         pay.svc, InboundWebhooks: pay.inbound, Integrations: integ.svc,
 			Files: a.docs, Blobs: a.blobs.blobOrNil(),

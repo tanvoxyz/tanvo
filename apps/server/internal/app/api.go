@@ -169,6 +169,8 @@ type APIOptions struct {
 	// WebhooksAllowPrivate lets webhook endpoints use plain HTTP and
 	// private addresses (TANVO_WEBHOOKS_ALLOW_PRIVATE).
 	WebhooksAllowPrivate bool
+	// SSOCrossOrganizationSessions sets [auth.Deps.CrossOrganizationSSO].
+	SSOCrossOrganizationSessions bool
 	// OIDCAllowPrivate lets OpenID Connect providers use plain HTTP and
 	// private addresses (TANVO_OIDC_ALLOW_PRIVATE), for development.
 	OIDCAllowPrivate bool
@@ -243,7 +245,8 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 	a := &api{usage: auth.NewUsageTracker(), tx: o.Tx, log: o.Log}
 	ad := auth.Deps{
 		Tx: o.Tx, Clock: o.Clock, IDs: core.UUIDv7Generator{}, Rand: rand.Reader, Logger: o.Log,
-		SecurityLog: auth.NewRepoSecurityLogger(o.Tx, o.Clock, core.UUIDv7Generator{}, rpc.SecurityContext(clientip.New(o.TrustedProxies...))),
+		CrossOrganizationSSO: o.SSOCrossOrganizationSessions,
+		SecurityLog:          auth.NewRepoSecurityLogger(o.Tx, o.Clock, core.UUIDv7Generator{}, rpc.SecurityContext(clientip.New(o.TrustedProxies...))),
 	}
 	keys := auth.NewAPIKeys(ad, a.usage).WithCache(o.APIKeyCache, o.APIKeyCacheTTL)
 	sessions := auth.NewSessions(ad, auth.DefaultSessionConfig())
@@ -290,7 +293,7 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 	if sso != nil {
 		sso.WithIssuerChecker(oidcSvc)
 	}
-	authz := auth.NewAuthorizer(o.Tx)
+	authz := auth.NewAuthorizer(o.Tx, auth.WithCrossOrganizationSSO(o.SSOCrossOrganizationSessions))
 	var serviceTokens *auth.ServiceTokens
 	if len(o.ServiceTokenKeys) > 0 {
 		var err error

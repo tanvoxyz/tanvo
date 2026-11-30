@@ -323,24 +323,28 @@ func (q *Queries) CreateRole(ctx context.Context, arg CreateRoleParams) (int64, 
 const createSession = `-- name: CreateSession :execrows
 
 INSERT INTO sessions (
-  id, user_id, token_hash, method, user_agent, ip, created_at, last_seen_at, expires_at, revoked_at
+  id, user_id, token_hash, method, user_agent, ip, created_at, last_seen_at, expires_at, revoked_at,
+  sso_organization_id, sso_issuer
 ) VALUES (
-  $1, $2, $3, $4, $5, $6, $7, $8, $9, $10
+  $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+  $11, $12
 )
 ON CONFLICT DO NOTHING
 `
 
 type CreateSessionParams struct {
-	ID         uuid.UUID
-	UserID     uuid.UUID
-	TokenHash  []byte
-	Method     string
-	UserAgent  string
-	Ip         string
-	CreatedAt  time.Time
-	LastSeenAt time.Time
-	ExpiresAt  time.Time
-	RevokedAt  *time.Time
+	ID                uuid.UUID
+	UserID            uuid.UUID
+	TokenHash         []byte
+	Method            string
+	UserAgent         string
+	Ip                string
+	CreatedAt         time.Time
+	LastSeenAt        time.Time
+	ExpiresAt         time.Time
+	RevokedAt         *time.Time
+	SsoOrganizationID *uuid.UUID
+	SsoIssuer         string
 }
 
 // Sessions, OIDC states and user devices are global, like users.
@@ -356,6 +360,8 @@ func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) (i
 		arg.LastSeenAt,
 		arg.ExpiresAt,
 		arg.RevokedAt,
+		arg.SsoOrganizationID,
+		arg.SsoIssuer,
 	)
 	if err != nil {
 		return 0, err
@@ -798,7 +804,7 @@ func (q *Queries) GetRoleByCode(ctx context.Context, arg GetRoleByCodeParams) (R
 }
 
 const getSessionByTokenHash = `-- name: GetSessionByTokenHash :one
-SELECT id, user_id, token_hash, method, user_agent, ip, created_at, last_seen_at, expires_at, revoked_at FROM sessions WHERE token_hash = $1
+SELECT id, user_id, token_hash, method, user_agent, ip, created_at, last_seen_at, expires_at, revoked_at, sso_organization_id, sso_issuer FROM sessions WHERE token_hash = $1
 `
 
 func (q *Queries) GetSessionByTokenHash(ctx context.Context, tokenHash []byte) (Session, error) {
@@ -815,6 +821,8 @@ func (q *Queries) GetSessionByTokenHash(ctx context.Context, tokenHash []byte) (
 		&i.LastSeenAt,
 		&i.ExpiresAt,
 		&i.RevokedAt,
+		&i.SsoOrganizationID,
+		&i.SsoIssuer,
 	)
 	return i, err
 }

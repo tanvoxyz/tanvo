@@ -68,7 +68,7 @@ func TestPasswordResetsReset(t *testing.T) {
 		e := newEnv(t)
 		u := e.user("gavin@hooli.com", "old")
 		e.member(u, e.org(), permission.BuiltInRoleAdmin)
-		old, _, _ := e.sessions.Issue(e.ctx, u.ID, organization.AuthenticationMethodEmailPassword, SessionMeta{})
+		old, _, _ := e.sessions.Issue(e.ctx, u.ID, organization.AuthenticationMethodEmailPassword, access.SSOClaims{}, SessionMeta{})
 		tok := e.resetToken(u.Email)
 		out, err := e.resets.Reset(e.ctx, tok, "new", SessionMeta{})
 		if err != nil {

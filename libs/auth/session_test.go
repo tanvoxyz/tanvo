@@ -56,7 +56,7 @@ func TestSessions(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			e, s, user := sessionEnv(t, cfg)
-			token, sess, err := s.Issue(t.Context(), user.ID, organization.AuthenticationMethodEmailPassword, SessionMeta{UserAgent: "ua", IP: "127.0.0.1"})
+			token, sess, err := s.Issue(t.Context(), user.ID, organization.AuthenticationMethodEmailPassword, access.SSOClaims{}, SessionMeta{UserAgent: "ua", IP: "127.0.0.1"})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -81,13 +81,13 @@ func TestSessions(t *testing.T) {
 	t.Run("unknown user", func(t *testing.T) {
 		_, s, _ := sessionEnv(t, cfg)
 		other := newEnv(t).user("other@example.com", "")
-		if _, _, err := s.Issue(t.Context(), other.ID, organization.AuthenticationMethodOkta, SessionMeta{}); err == nil {
+		if _, _, err := s.Issue(t.Context(), other.ID, organization.AuthenticationMethodOkta, access.SSOClaims{}, SessionMeta{}); err == nil {
 			t.Error("Issue() of an unknown user error got = nil, want = not found")
 		}
 	})
 	t.Run("touch is throttled", func(t *testing.T) {
 		e, s, user := sessionEnv(t, cfg)
-		token, sess, _ := s.Issue(t.Context(), user.ID, organization.AuthenticationMethodOkta, SessionMeta{})
+		token, sess, _ := s.Issue(t.Context(), user.ID, organization.AuthenticationMethodGoogleOAuth, access.SSOClaims{}, SessionMeta{})
 		e.clock.Advance(30 * time.Second)
 		if _, err := s.Authenticate(t.Context(), token); err != nil {
 			t.Fatal(err)
@@ -105,8 +105,8 @@ func TestSessions(t *testing.T) {
 	})
 	t.Run("revoke user keeps one session", func(t *testing.T) {
 		_, s, user := sessionEnv(t, cfg)
-		t1, _, _ := s.Issue(t.Context(), user.ID, organization.AuthenticationMethodOkta, SessionMeta{})
-		t2, keep, _ := s.Issue(t.Context(), user.ID, organization.AuthenticationMethodOkta, SessionMeta{})
+		t1, _, _ := s.Issue(t.Context(), user.ID, organization.AuthenticationMethodGoogleOAuth, access.SSOClaims{}, SessionMeta{})
+		t2, keep, _ := s.Issue(t.Context(), user.ID, organization.AuthenticationMethodGoogleOAuth, access.SSOClaims{}, SessionMeta{})
 		if err := s.RevokeUser(t.Context(), user.ID, keep.ID); err != nil {
 			t.Fatal(err)
 		}
@@ -130,9 +130,9 @@ func TestSessions(t *testing.T) {
 	})
 	t.Run("purge", func(t *testing.T) {
 		e, s, user := sessionEnv(t, cfg)
-		_, _, _ = s.Issue(t.Context(), user.ID, organization.AuthenticationMethodOkta, SessionMeta{})
+		_, _, _ = s.Issue(t.Context(), user.ID, organization.AuthenticationMethodGoogleOAuth, access.SSOClaims{}, SessionMeta{})
 		e.clock.Advance(49 * time.Hour)
-		_, _, _ = s.Issue(t.Context(), user.ID, organization.AuthenticationMethodOkta, SessionMeta{})
+		_, _, _ = s.Issue(t.Context(), user.ID, organization.AuthenticationMethodGoogleOAuth, access.SSOClaims{}, SessionMeta{})
 		sessions, states, err := s.Purge(t.Context(), 0)
 		if err != nil || sessions != 1 || states != 0 {
 			t.Errorf("Purge() got = %d, %d, %v, want = 1, 0, nil", sessions, states, err)

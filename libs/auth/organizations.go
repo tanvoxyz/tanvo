@@ -37,8 +37,8 @@ func (u *Users) Get(ctx context.Context, id core.UserID) (*access.User, error) {
 }
 
 // Organizations returns the organizations user is an active member of,
-// in membership order. A non-empty method keeps those that allow it.
-func (u *Users) Organizations(ctx context.Context, user core.UserID, method organization.AuthenticationMethod) ([]OrganizationAccess, error) {
+// in membership order. A non-nil sess keeps those that accept it.
+func (u *Users) Organizations(ctx context.Context, user core.UserID, sess *Session) ([]OrganizationAccess, error) {
 	var out []OrganizationAccess
 	err := u.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
 		ms, err := r.Memberships.ListActiveByUser(ctx, user)
@@ -50,8 +50,14 @@ func (u *Users) Organizations(ctx context.Context, user core.UserID, method orga
 			if err != nil {
 				return fmt.Errorf("get organization: %w", err)
 			}
-			if method != "" && !o.AllowsAuthentication(method) {
-				continue
+			if sess != nil {
+				ok, err := acceptsSession(ctx, r, o, sess.Method, sess.SSO, u.d.CrossOrganizationSSO)
+				if err != nil {
+					return err
+				}
+				if !ok {
+					continue
+				}
 			}
 			roles, err := membershipRoles(ctx, r, m)
 			if err != nil {

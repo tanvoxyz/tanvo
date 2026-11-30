@@ -10,6 +10,7 @@ import (
 
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/access"
+	"github.com/tanvoxyz/tanvo/libs/core/integration"
 	"github.com/tanvoxyz/tanvo/libs/core/organization"
 	"github.com/tanvoxyz/tanvo/libs/core/permission"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
@@ -342,7 +343,9 @@ func TestOIDCOrganizationLogin(t *testing.T) {
 		}, typed: "GAVIN@hooli.com", claims: email("gavin@hooli.com")},
 		// source: spec/services/auth/okta/login_service_spec.rb:116
 		// source: spec/services/auth/entra_id/login_service_spec.rb:182
-		{name: "user already exists", method: okta, setup: func(f fixture) { f.e.user("gavin@hooli.com", "pw") }, typed: "gavin@hooli.com", claims: email("gavin@hooli.com"), check: func(t *testing.T, f fixture, out *SignedIn) {
+		{name: "user already exists", method: okta, setup: func(f fixture) {
+			f.e.member(f.e.user("gavin@hooli.com", "pw"), f.org, permission.BuiltInRoleAdmin)
+		}, typed: "gavin@hooli.com", claims: email("gavin@hooli.com"), check: func(t *testing.T, f fixture, out *SignedIn) {
 			if u, _ := f.e.getUser("gavin@hooli.com"); u.ID != out.User.ID || len(out.User.PasswordHash) == 0 {
 				t.Error("existing user replaced or lost its password")
 			}
@@ -356,9 +359,10 @@ func TestOIDCOrganizationLogin(t *testing.T) {
 				t.Errorf("memberships = %d, want the existing admin membership only", n)
 			}
 		}},
+		// source: spec/services/auth/okta/login_service_spec.rb:267
 		{name: "revoked membership is not revived", method: okta, setup: func(f fixture) {
 			f.e.revoke(f.e.member(f.e.user("gavin@hooli.com", "pw"), f.org, permission.BuiltInRoleAdmin))
-		}, typed: "gavin@hooli.com", claims: email("gavin@hooli.com"), code: CodeMembershipRevoked},
+		}, typed: "gavin@hooli.com", claims: email("gavin@hooli.com"), field: "okta", code: CodeLoginMethodNotAuthorized},
 		{name: "unverified email", method: okta, typed: "gavin@hooli.com", claims: map[string]any{"email": "gavin@hooli.com", "email_verified": false}, code: CodeOIDCEmailNotVerified},
 	}
 	for _, tt := range tests {
@@ -547,6 +551,121 @@ func TestOIDCCallback(t *testing.T) {
 			}
 			if err := tt.complete(e, u); code(err) != tt.code {
 				t.Errorf("got = %s, want = %s", code(err), tt.code)
+			}
+		})
+	}
+}
+
+// crossOrganization rebuilds the services with single sign-on sessions
+// crossing organizations.
+func (e *oidcEnv) crossOrganization() {
+	e.deps.CrossOrganizationSSO = true
+	e.users = NewUsers(e.deps, e.sessions, e.hasher, UsersConfig{})
+	e.invites = NewInvites(e.deps, e.users, InvitesConfig{FrontURL: "https://app.tanvo.test/"})
+	e.oidc = NewOIDC(e.deps, e.users, e.invites, e.oidc.cfg)
+}
+
+// oktaIntegration stores an Okta integration of o for organizationName.
+func (e *oidcEnv) oktaIntegration(o *organization.Organization, organizationName string) {
+	e.t.Helper()
+	i := &integration.Integration{
+		ID: core.NewID[core.IntegrationID](e.deps.IDs), OrganizationID: o.ID, Code: "okta", Name: "Okta",
+		Category: integration.CategoryAuth, Provider: integration.ProviderOkta, CreatedAt: e.clock.Now(), UpdatedAt: e.clock.Now(),
+	}
+	if err := i.SetAuthSettings(integration.AuthSettings{ClientID: "c", Domain: "hooli.com", OrganizationName: organizationName, DefaultRoleID: roleID(permission.BuiltInRoleFinance)}); err != nil {
+		e.t.Fatal(err)
+	}
+	e.tx(func(ctx context.Context, r port.Repos) error { return r.Integrations.Create(ctx, i) })
+}
+
+func TestOIDCSSOTrust(t *testing.T) {
+	disallow := func(e *oidcEnv, o *organization.Organization) {
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			o.AuthenticationMethods = []organization.AuthenticationMethod{organization.AuthenticationMethodEmailPassword}
+			return r.Organizations.Update(ctx, o)
+		})
+	}
+	tests := []struct {
+		name   string
+		source string
+		cross  bool
+		setup  func(e *oidcEnv, connOrg, other *organization.Organization)
+		code   string
+		// joined reports whether the user ends up a member of the
+		// connection's organization.
+		joined bool
+	}{
+		{
+			name: "connection organization disallows okta", source: "spec/services/auth/okta/login_service_spec.rb:96",
+			setup: func(e *oidcEnv, connOrg, other *organization.Organization) {
+				e.member(e.user("gavin@hooli.com", "pw"), other, permission.BuiltInRoleAdmin)
+				disallow(e, connOrg)
+			},
+			code: CodeLoginMethodNotAuthorized,
+		},
+		{
+			name: "cross organization ignores the method", source: "spec/services/auth/okta/login_service_spec.rb:115", cross: true,
+			setup: func(e *oidcEnv, connOrg, other *organization.Organization) {
+				e.member(e.user("gavin@hooli.com", "pw"), other, permission.BuiltInRoleAdmin)
+				disallow(e, connOrg)
+			},
+			joined: true,
+		},
+		{
+			name: "user of another organization", source: "spec/services/auth/okta/login_service_spec.rb:223",
+			setup: func(e *oidcEnv, _, other *organization.Organization) {
+				e.member(e.user("gavin@hooli.com", "pw"), other, permission.BuiltInRoleAdmin)
+			},
+			code: CodeLoginMethodNotAuthorized,
+		},
+		{
+			name: "cross organization user of another organization", source: "spec/services/auth/okta/login_service_spec.rb:237", cross: true,
+			setup: func(e *oidcEnv, _, other *organization.Organization) {
+				e.member(e.user("gavin@hooli.com", "pw"), other, permission.BuiltInRoleAdmin)
+			},
+			joined: true,
+		},
+		{
+			name: "other organization trusts the same issuer", source: "spec/services/auth/okta/login_service_spec.rb:250",
+			setup: func(e *oidcEnv, _, other *organization.Organization) {
+				e.member(e.user("gavin@hooli.com", "pw"), other, permission.BuiltInRoleAdmin)
+				e.oktaIntegration(other, "Hooli")
+			},
+			joined: true,
+		},
+		{
+			name: "other organization trusts another issuer", source: "spec/services/auth/okta/login_service_spec.rb:250",
+			setup: func(e *oidcEnv, _, other *organization.Organization) {
+				e.member(e.user("gavin@hooli.com", "pw"), other, permission.BuiltInRoleAdmin)
+				e.oktaIntegration(other, "Raviga")
+			},
+			code: CodeLoginMethodNotAuthorized,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Log("source: " + tt.source)
+			e := newOIDCEnv(t, "")
+			if tt.cross {
+				e.crossOrganization()
+			}
+			connOrg, other := e.org(), e.org()
+			c := e.connect(connOrg, okta, "hooli.com")
+			c.SSOIssuer = "hooli.okta.com"
+			tt.setup(e, connOrg, other)
+			out, err := e.run(BeginRequest{Method: okta, Email: "gavin@hooli.com"}, email("gavin@hooli.com"))
+			if code(err) != tt.code {
+				t.Fatalf("code got = %q (%v), want = %q", code(err), err, tt.code)
+			}
+			u, _ := e.getUser("gavin@hooli.com")
+			if got := e.countMemberships(connOrg) == 1; got != tt.joined {
+				t.Errorf("joined got = %v, want = %v", got, tt.joined)
+			}
+			if err != nil {
+				return
+			}
+			if out.User.ID != u.ID || out.Session.SSO.OrganizationID != connOrg.ID || out.Session.SSO.Issuer != "hooli.okta.com" {
+				t.Errorf("session sso got = %+v, want = %s/hooli.okta.com", out.Session.SSO, connOrg.ID)
 			}
 		})
 	}

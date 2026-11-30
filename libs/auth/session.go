@@ -63,9 +63,9 @@ func NewSessions(d Deps, cfg SessionConfig) *Sessions {
 	return &Sessions{d: d, cfg: cfg}
 }
 
-// Issue opens a session of user signed in with method and returns its
-// token, which is never stored.
-func (s *Sessions) Issue(ctx context.Context, user core.UserID, method organization.AuthenticationMethod, meta SessionMeta) (string, *Session, error) {
+// Issue opens a session of user signed in with method, bound by sso for
+// a single sign-on method, and returns its token, which is never stored.
+func (s *Sessions) Issue(ctx context.Context, user core.UserID, method organization.AuthenticationMethod, sso access.SSOClaims, meta SessionMeta) (string, *Session, error) {
 	token, err := NewSecret(s.d.Rand, secretBytes)
 	if err != nil {
 		return "", nil, fmt.Errorf("issue session: %w", err)
@@ -74,6 +74,7 @@ func (s *Sessions) Issue(ctx context.Context, user core.UserID, method organizat
 	sess := &Session{
 		ID: core.NewID[SessionID](s.d.IDs), UserID: user, TokenHash: HashSecret(token), Method: method,
 		UserAgent: meta.UserAgent, IP: meta.IP, CreatedAt: now, LastSeenAt: now, ExpiresAt: now.Add(s.cfg.Lifetime),
+		SSO: sso,
 	}
 	if err := sess.Validate(); err != nil {
 		return "", nil, fmt.Errorf("issue session: %w", err)

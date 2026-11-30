@@ -22,6 +22,9 @@ const (
 	CodeTenantIDInvalid = "tenant_id_invalid"
 	// CodeHostInvalid: the host is not a URL segment.
 	CodeHostInvalid = "host_invalid"
+	// CodeOrganizationNameInvalid: the Okta organization name, which names
+	// the default host, is not a host name.
+	CodeOrganizationNameInvalid = "organization_name_invalid"
 	// CodeIssuerURLInvalid: the issuer is not an absolute http(s) URL
 	// without query or fragment.
 	CodeIssuerURLInvalid = "issuer_url_invalid"
@@ -95,6 +98,9 @@ var (
 	// interpolated into the provider's URLs (lago
 	// tenant_id_and_host_format).
 	urlSegment = regexp.MustCompile(`^[a-zA-Z0-9.-]+$`)
+	// hostname is a bare host name, which a path is appended to (lago
+	// OktaIntegration::HOST_FORMAT).
+	hostname = regexp.MustCompile(`^(?i)[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$`)
 )
 
 // ValidDomain reports whether d is a lower-case host name with at least
@@ -104,6 +110,10 @@ func ValidDomain(d string) bool { return len(d) <= 253 && domainFormat.MatchStri
 // ValidURLSegment reports whether s may be interpolated into a provider
 // URL (letters, digits, "." and "-").
 func ValidURLSegment(s string) bool { return urlSegment.MatchString(s) }
+
+// ValidHostname reports whether s is a bare host name: letters, digits,
+// "." and "-", neither first nor last, at most 253 characters.
+func ValidHostname(s string) bool { return hostname.MatchString(s) }
 
 // AuthSettings are the settings of a single sign-on integration (category
 // auth): Okta, Entra ID or a generic OpenID Connect provider (domain

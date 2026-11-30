@@ -214,7 +214,7 @@ func (s *Server) seed(t testing.TB) {
 		t.Fatalf("rpctest: create admin: %v", err)
 	}
 	s.User = u
-	token, _, err := auth.NewSessions(d, auth.DefaultSessionConfig()).Issue(ctx, u.ID, organization.AuthenticationMethodEmailPassword, auth.SessionMeta{})
+	token, _, err := auth.NewSessions(d, auth.DefaultSessionConfig()).Issue(ctx, u.ID, organization.AuthenticationMethodEmailPassword, access.SSOClaims{}, auth.SessionMeta{})
 	if err != nil {
 		t.Fatalf("rpctest: issue session: %v", err)
 	}
