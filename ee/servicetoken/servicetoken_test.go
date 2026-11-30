@@ -58,6 +58,29 @@ func TestVerify(t *testing.T) {
 	}
 }
 
+func TestInspect(t *testing.T) {
+	_, priv, _ := ed25519.GenerateKey(nil)
+	now := time.Date(2026, 11, 30, 12, 0, 0, 0, time.UTC)
+	want := Claims{Audience: AudienceMCP, OrganizationID: "org", Subject: "user:u", Permissions: []string{"mcp:read"}, ExpiresAt: now.Add(time.Hour)}
+	tok, err := Sign(priv, "k1", want, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := Inspect(tok)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Audience != want.Audience || got.OrganizationID != want.OrganizationID || got.Subject != want.Subject ||
+		!got.Has("mcp:read") || !got.ExpiresAt.Equal(want.ExpiresAt) {
+		t.Errorf("Inspect() got = %+v, want = %+v", got, want)
+	}
+	for _, bad := range []string{"", "nodot", "!!.sig", "AAEC.sig"} {
+		if _, err := Inspect(bad); !errors.Is(err, ErrMalformed) {
+			t.Errorf("Inspect(%q) error got = %v, want = %v", bad, err, ErrMalformed)
+		}
+	}
+}
+
 func TestParseKeys(t *testing.T) {
 	pub, _, _ := ed25519.GenerateKey(nil)
 	enc := base64.RawURLEncoding.EncodeToString(pub)

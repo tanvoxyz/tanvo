@@ -154,7 +154,7 @@ ee/* ──▶ proto / ee/*  (never any other in-repo module)
 * 基础设施库依赖 `core`，但彼此之间互不依赖，只有一个例外：`ingest` 使用 `expression`（与 `metering` 一样是纯库，ingest 写入的是它的事件类型）。集成测试可以使用其他库的后端；depguard 规则对测试文件豁免。
 * `dockertest` 是一个不导入任何仓库内模块的叶子测试辅助库；只有测试文件、`store/pgtest` 与 store 的工具导入它。
 * 只有 `apps/server` 把实现装配到端口上。
-* `auth` 只为一个消息引入 `proto`：服务令牌的声明（`tanvo.access.v1.ServiceTokenClaims`），即企业版服务解码的契约（§14.1）。
+* `auth` 只为一个消息引入 `proto`：服务令牌的声明（`tanvo.access.v1.ServiceTokenClaims`），即企业版服务解码的契约（§14.1、§14.2）。
 * 这些规则由 `.golangci.yml` 中的 depguard 强制；要修改它们，先修改本节。
 
 ---
@@ -537,7 +537,7 @@ POST /v1/events, /v1/events:batch
 | `TANVO_DISABLE_SIGNUP` | `false` | 关闭自助注册 |
 | `TANVO_GOOGLE_AUTH_CLIENT_ID`、`TANVO_GOOGLE_AUTH_CLIENT_SECRET` | | Google 登录的 OAuth 客户端，回调到 `TANVO_APP_URL/auth/google/callback`；未设置则关闭 |
 | `TANVO_SECRET_KEY` | | 安装密钥，至少 32 字节的 base64；用 HKDF-SHA256 从中派生签发客户门户令牌的密钥，以及加密集成密钥（SSO 客户端密钥与 x402 连接凭据）的 AES-256-GCM 密钥。未设置则关闭客户门户与 SSO 连接，并使每次 x402 结算方调用失败；更换后门户链接失效，已加密的密钥无法解密 |
-| `TANVO_SERVICE_TOKEN_KEYS` | | 签发企业版服务令牌（§14.1）的 Ed25519 密钥，`<key_id>:<base64url 种子>[,…]`；第一个用于签名，其余在轮换期间仍可校验。`tanvo admin service-token-key generate` 生成密钥，`public` 打印供 `TANVO_ANALYTICS_TOKEN_KEYS` 使用的公钥。未设置时 `CreateDataApiToken` 以 `not_configured` 失败 |
+| `TANVO_SERVICE_TOKEN_KEYS` | | 签发企业版服务令牌（§14.1）的 Ed25519 密钥，`<key_id>:<base64url 种子>[,…]`；第一个用于签名，其余在轮换期间仍可校验。`tanvo admin service-token-key generate` 生成密钥，`public` 打印供 `TANVO_ANALYTICS_TOKEN_KEYS` 与 `TANVO_MCP_TOKEN_KEYS` 使用的公钥。未设置时 `CreateDataApiToken` 与 `CreateMcpToken` 以 `not_configured` 失败 |
 
 
 ### 13.6 缓存
@@ -576,7 +576,7 @@ POST /v1/events, /v1/events:batch
 Lago 高级许可证之下的功能（渐进式计费、钱包的高级规则、集成、电子发票等）属于 AGPL 核心，不设门槛。只有 Lago 作为私有云服务运行的部分，才作为 ELv2 下的企业版服务实现，每个都是一个独立进程，使用 `libs/proto` 契约与只读数据（PostgreSQL 视图或 ClickHouse）；需要时另有一个存放派生数据的自有模式（§14.1）：
 
 * 分析与仪表盘（MRR 变动、收入流、预付额度、用量、收入确认），取代 Lago 私有的 Data API 与 Superset。
-* 把 Tanvo API 暴露为工具的 MCP 服务器，由 `libs/proto` 描述符生成。
+* 把 Tanvo API 暴露为工具的 MCP 服务器，由 `libs/proto` 描述符生成（§14.2）。
 * 计费助手：基于可插拔模型提供方、使用该 MCP 服务器的 AI 智能体，取代 Lago 的财务助手与 AI 对话。
 * 数据仓库同步：把核心的只读导出视图连同其删除墓碑复制到客户的数据仓库，取代 Lago 私有的数据管道（[功能对齐 §1.43](parity.zh-CN.md#143-数据导出)）。
 * 客户成功工具，以及[功能对齐 §1.50](parity.zh-CN.md#150-lago-的开关及其在-tanvo-中的归属)列出的其他私有服务。
@@ -610,6 +610,31 @@ Lago 高级许可证之下的功能（渐进式计费、钱包的高级规则、
 | `TANVO_LICENSE_KEY` | 许可证密钥 |
 | `TANVO_ANALYTICS_LISTEN` | 监听地址，默认 `:8090` |
 | `TANVO_ANALYTICS_REFRESH_INTERVAL` | 刷新间隔，默认 `5m` |
+| `TANVO_LOG_LEVEL` | `debug`、`info`（默认）、`warn` 或 `error` |
+
+### 14.2 MCP 服务的部署
+
+`ee/mcp` 构建 `tanvo-mcp` 二进制，把 Tanvo 的 API 以 [Model Context Protocol](https://modelcontextprotocol.io) 工具的形式提供。它是无状态服务，以一个或多个副本运行在 `tanvo serve` 旁（`tanvo-mcp serve`，Streamable HTTP，路径 `/mcp`）。成员也可以在自己的机器上把它作为 MCP 客户端的本地服务器运行（`tanvo-mcp stdio`）。
+
+```
+MCP 客户端 ─▶ ingress ─┬─ /v1/*  ─▶ tanvo serve (api)   签发 MCP 令牌，授权每次调用
+                       └─ /mcp   ─▶ tanvo-mcp           校验令牌，并以它调用核心
+```
+
+* **工具。** 工具在启动时由 `libs/proto` 内嵌的描述符集（带文档注释）生成。核心的每个公开一元 RPC 对应一个工具：有 HTTP 路由，且访问规则写明了权限（不是匿名、门户或仅会话的 RPC）。工具名是方法名的 snake_case 形式（`list_plans`）。输入 schema 是请求消息的 JSON 映射，使用 proto 字段名；仅输出字段被省略，protovalidate 要求必填的字段标为必填。描述是方法的文档注释，后接 RPC、其路由及所需权限。无副作用的 RPC（`NO_SIDE_EFFECTS`）标为只读，删除、终止与作废标为破坏性。Data API（由 `tanvo-analytics` 提供）、签发令牌的 RPC 以及访问管理的写操作不作为工具。对只能处理少量工具的客户端，`TANVO_MCP_DOMAINS` 可把工具限定在部分 API 领域（`catalog,customer,invoice`）；`tanvo-mcp tools` 列出全部工具。
+* **令牌。** 成员在控制台中，或通过 `ServiceTokenService.CreateMcpToken`（`POST /v1/mcp_tokens`，权限 `ai_conversations:create`）创建 MCP 令牌。令牌默认有效一天，最长 30 天；除非创建时指定 `allow_writes`，否则为只读。它是受众为 `mcp` 的服务令牌（§14.1），主体为 `user:<id>`，权限为 `mcp:read`，允许写入时另加 `mcp:write`。`tanvo-mcp` 用 `TANVO_MCP_TOKEN_KEYS` 离线校验令牌，仅当令牌带有 `mcp:write` 时才列出写工具。它以同一令牌调用核心的 Connect API，因此每次调用都由核心裁决：核心在每个请求上解析成员（被移除成员的令牌立即失效），应用成员的角色，拒绝只读令牌的写操作（`read_only_token`），并对所有 MCP 令牌拒绝 `tanvo.access.v1` 的写操作（API 密钥、角色、成员、邀请、SSO），使提示注入无法为智能体取得持久的访问权。API 密钥不能签发 MCP 令牌，MCP 令牌也不能签发令牌。没有可逐个吊销的令牌列表：令牌随过期、成员被移除或签名密钥轮换而失效。
+* **调用。** 一次调用用 `protojson` 把参数转为请求消息（拒绝未知字段），再以动态消息通过 Connect 调用核心，并以 proto 字段名的 JSON 返回响应。错误作为标记为错误的工具结果返回（`invalid_argument: …`，或参数错误并提示查看 schema），以便模型自行纠正。
+* **自托管。** 没有许可证时一切不变。有许可证时，部署中增加 `tanvo-mcp` 及 `TANVO_LICENSE_KEY`，由 `ee/license` 在启动时及每天校验。没有有效密钥时服务拒绝启动，密钥过期后以 `503`（HTTP）或错误结果（stdio）应答。
+* **遥测。** 遵循 §15：每次工具调用一个 span（`tools/call <tool>`，带 `gen_ai.tool.name` 与组织），按工具和错误类型统计的 `mcp.server.operation.duration` 直方图，入站与出站的 HTTP span 并向核心传播 trace，JSON 日志并桥接到 OTel。通过 stdio 运行时日志写到 stderr，除非配置了 OTLP 端点或导出器，否则 SDK 关闭。
+
+| 变量 | 用途 |
+| :--- | :--- |
+| `TANVO_MCP_CORE_URL` | 核心的 API URL，如 `https://api.tanvo.example`（必填） |
+| `TANVO_MCP_TOKEN_KEYS` | 核心服务令牌的公钥，`<key_id>:<base64url 公钥>,…`（`serve`；设置时 `stdio` 也用它校验令牌） |
+| `TANVO_MCP_TOKEN` | 客户端的 MCP 令牌（`stdio`） |
+| `TANVO_MCP_DOMAINS` | 提供的 API 领域，逗号分隔；默认全部 |
+| `TANVO_LICENSE_KEY` | 许可证密钥 |
+| `TANVO_MCP_LISTEN` | 监听地址，默认 `:8091`（`serve`） |
 | `TANVO_LOG_LEVEL` | `debug`、`info`（默认）、`warn` 或 `error` |
 
 ---

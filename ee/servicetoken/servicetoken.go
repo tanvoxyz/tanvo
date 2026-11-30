@@ -162,6 +162,31 @@ func (v *Verifier) Verify(token string) (Claims, error) {
 	}, nil
 }
 
+// Inspect returns the claims of token without verifying its signature
+// or validity, for a client that holds the token and needs to know what it
+// allows; the services that accept a token call [Verifier.Verify].
+func Inspect(token string) (Claims, error) {
+	enc, _, ok := strings.Cut(token, ".")
+	if !ok {
+		return Claims{}, ErrMalformed
+	}
+	payload, err := base64.RawURLEncoding.DecodeString(enc)
+	if err != nil {
+		return Claims{}, ErrMalformed
+	}
+	var c accessv1.ServiceTokenClaims
+	if err := proto.Unmarshal(payload, &c); err != nil {
+		return Claims{}, ErrMalformed
+	}
+	return Claims{
+		Audience:       c.GetAudience(),
+		OrganizationID: c.GetOrganizationId(),
+		Subject:        c.GetSubject(),
+		Permissions:    c.GetPermissions(),
+		ExpiresAt:      c.GetExpiresAt().AsTime(),
+	}, nil
+}
+
 func signed(payload []byte) []byte {
 	return bytes.Join([][]byte{[]byte(signingPrefix), payload}, nil)
 }

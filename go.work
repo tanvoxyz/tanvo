@@ -4,6 +4,7 @@ use (
 	./apps/server
 	./ee/analytics
 	./ee/license
+	./ee/mcp
 	./ee/servicetoken
 	./libs/auth
 	./libs/billing

@@ -154,7 +154,7 @@ ee/* ──▶ proto / ee/*  (never any other in-repo module)
 * Infrastructure libraries depend on `core` but not on each other, with one exception: `ingest` uses `expression` (a pure library, like `metering`, whose event type it writes). Integration tests may use another library's backends; the depguard rules exempt test files.
 * `dockertest` is a leaf test helper with no in-repo imports; only test files, `store/pgtest` and the store's tools import it.
 * Only `apps/server` wires implementations to ports.
-* `auth` imports `proto` for one message, the service token claims (`tanvo.access.v1.ServiceTokenClaims`), the contract the enterprise services decode (§14.1).
+* `auth` imports `proto` for one message, the service token claims (`tanvo.access.v1.ServiceTokenClaims`), the contract the enterprise services decode (§14.1, §14.2).
 * The rules are enforced by depguard in `.golangci.yml`; changing them starts with this section.
 
 ---
@@ -537,7 +537,7 @@ Settings are `TANVO_*` environment variables over an optional TOML file (`--conf
 | `TANVO_DISABLE_SIGNUP` | `false` | turns off self sign-up |
 | `TANVO_GOOGLE_AUTH_CLIENT_ID`, `TANVO_GOOGLE_AUTH_CLIENT_SECRET` | | OAuth client of Google sign-in, redirected to `TANVO_APP_URL/auth/google/callback`; unset disables it |
 | `TANVO_SECRET_KEY` | | installation secret, base64 of at least 32 bytes; HKDF-SHA256 derives the key signing customer portal tokens and the AES-256-GCM key sealing integration secrets (SSO client secrets and x402 connection credentials) from it. Unset disables the customer portal and the SSO connections, and fails every x402 facilitator call; changing it invalidates portal links and makes sealed secrets undecryptable |
-| `TANVO_SERVICE_TOKEN_KEYS` | | Ed25519 keys signing the service tokens of the enterprise services (§14.1), `<key_id>:<base64url seed>[,…]`; the first signs, the others still verify during a rotation. `tanvo admin service-token-key generate` makes one and `public` prints the public keys for `TANVO_ANALYTICS_TOKEN_KEYS`. Unset makes `CreateDataApiToken` fail with `not_configured` |
+| `TANVO_SERVICE_TOKEN_KEYS` | | Ed25519 keys signing the service tokens of the enterprise services (§14.1), `<key_id>:<base64url seed>[,…]`; the first signs, the others still verify during a rotation. `tanvo admin service-token-key generate` makes one and `public` prints the public keys for `TANVO_ANALYTICS_TOKEN_KEYS` and `TANVO_MCP_TOKEN_KEYS`. Unset makes `CreateDataApiToken` and `CreateMcpToken` fail with `not_configured` |
 
 
 ### 13.6 Caches
@@ -576,7 +576,7 @@ Each use keeps its namespace (`<prefix><name>:<key>`) and its own switch:
 Features behind Lago's premium license (progressive billing, wallets' advanced rules, integrations, e-invoicing, …) are part of the AGPL core with no gate. Only what Lago runs as private cloud services is implemented as enterprise services under ELv2, each a separate process that uses `libs/proto` contracts and read-only data (PostgreSQL views or ClickHouse), plus a schema of its own for derived data where a service needs one (§14.1):
 
 * Analytics and dashboards (MRR movements, revenue streams, prepaid credits, usage, revenue recognition), replacing Lago's private Data API and Superset.
-* An MCP server exposing Tanvo's API as tools, generated from the `libs/proto` descriptors.
+* An MCP server exposing Tanvo's API as tools, generated from the `libs/proto` descriptors (§14.2).
 * The billing assistant: an AI agent over a pluggable model provider, using the MCP server, replacing Lago's finance assistant and AI conversations.
 * Warehouse sync: copying the core's read-only export views, with their deletion tombstones, to customer data warehouses, replacing Lago's private data pipeline ([Feature Parity §1.43](parity.md#143-data-exports)).
 * Customer-success tooling and the other private services listed in [Feature Parity §1.50](parity.md#150-lago-gates-and-their-tanvo-placement).
@@ -610,6 +610,31 @@ clients ─▶ ingress ─┬─ /v1/*            ─▶ tanvo serve (api)      
 | `TANVO_LICENSE_KEY` | The license key |
 | `TANVO_ANALYTICS_LISTEN` | The listen address, `:8090` by default |
 | `TANVO_ANALYTICS_REFRESH_INTERVAL` | The refresh interval, `5m` by default |
+| `TANVO_LOG_LEVEL` | `debug`, `info` (default), `warn` or `error` |
+
+### 14.2 MCP Deployment
+
+`ee/mcp` builds the `tanvo-mcp` binary, which serves Tanvo's API as [Model Context Protocol](https://modelcontextprotocol.io) tools. It runs stateless as one or more replicas beside `tanvo serve` (`tanvo-mcp serve`, Streamable HTTP at `/mcp`). A member can also run it on their own machine as a local server of their MCP client (`tanvo-mcp stdio`).
+
+```
+MCP client ─▶ ingress ─┬─ /v1/*  ─▶ tanvo serve (api)   issues MCP tokens, authorizes every call
+                       └─ /mcp   ─▶ tanvo-mcp           verifies the token, calls the core with it
+```
+
+* **Tools.** The tools are generated at start-up from the descriptor set that `libs/proto` embeds with its doc comments. There is one tool per public unary RPC of the core: an RPC with an HTTP route and an access rule that names a permission (not anonymous, portal or session-only). Each tool is named after the method in snake_case (`list_plans`). Its input schema is the request message in the JSON mapping, with proto field names; output-only fields are left out, and fields required by protovalidate are marked required. Its description is the method's doc comment, followed by the RPC, its route and the permission it needs. RPCs without side effects (`NO_SIDE_EFFECTS`) are marked read-only, and deletes, terminations and voids destructive. The Data API (served by `tanvo-analytics`), the RPCs that mint tokens and the writes of access management are not tools. `TANVO_MCP_DOMAINS` narrows the tools to some API domains (`catalog,customer,invoice`) for clients that handle few tools; `tanvo-mcp tools` lists them.
+* **Tokens.** A member creates an MCP token in the console or with `ServiceTokenService.CreateMcpToken` (`POST /v1/mcp_tokens`, permission `ai_conversations:create`). The token is valid for one day by default and at most 30 days, and is read-only unless created with `allow_writes`. It is a service token (§14.1) with audience `mcp`, subject `user:<id>` and the permissions `mcp:read` and, with writes, `mcp:write`. `tanvo-mcp` verifies it offline with `TANVO_MCP_TOKEN_KEYS` and lists the write tools only when it carries `mcp:write`. It calls the core's Connect API with the same token, so the core decides every call: it resolves the member on each request (a removed member's tokens stop working at once), applies the member's role, refuses writes to a read-only token (`read_only_token`), and refuses writes to `tanvo.access.v1` (API keys, roles, members, invites, SSO) to every MCP token, so that a prompt injection cannot grant an agent lasting access. API keys cannot mint MCP tokens, and MCP tokens cannot mint tokens. There is no list of tokens to revoke one by one: a token ends with its expiry, the member's removal or the rotation of the signing keys.
+* **Calls.** A call turns the arguments into the request message with `protojson` (unknown fields are refused) and calls the core over Connect with dynamic messages. It returns the response as JSON with the proto field names. An error is a tool result marked as an error (`invalid_argument: …`, or the arguments' error with a pointer to the schema), so the model can correct itself.
+* **Self-hosted.** Without a license nothing changes. With one, the deployment adds `tanvo-mcp` with `TANVO_LICENSE_KEY`, checked by `ee/license` at start-up and daily. It refuses to start without a valid key, and answers `503` (HTTP) or an error result (stdio) once the key expires.
+* **Telemetry.** §15: a span per tool call (`tools/call <tool>`, with `gen_ai.tool.name` and the organization), the `mcp.server.operation.duration` histogram by tool and error type, HTTP spans in and out with trace propagation to the core, and JSON logs bridged to OTel. Over stdio the logs go to stderr, and the SDK is off unless an OTLP endpoint or exporter is configured.
+
+| Variable | Use |
+| :--- | :--- |
+| `TANVO_MCP_CORE_URL` | The core's API URL, such as `https://api.tanvo.example` (required) |
+| `TANVO_MCP_TOKEN_KEYS` | The core's service token public keys, `<key_id>:<base64url key>,…` (`serve`; `stdio` verifies its token with them when set) |
+| `TANVO_MCP_TOKEN` | The MCP token of the client (`stdio`) |
+| `TANVO_MCP_DOMAINS` | The API domains offered, comma-separated; all by default |
+| `TANVO_LICENSE_KEY` | The license key |
+| `TANVO_MCP_LISTEN` | The listen address, `:8091` by default (`serve`) |
 | `TANVO_LOG_LEVEL` | `debug`, `info` (default), `warn` or `error` |
 
 ---
