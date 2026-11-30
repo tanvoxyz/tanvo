@@ -11,12 +11,14 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
 	"github.com/tanvoxyz/tanvo/libs/billing/subscriptions"
 	"github.com/tanvoxyz/tanvo/libs/core"
+	"github.com/tanvoxyz/tanvo/libs/core/auditlog"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
 	"github.com/tanvoxyz/tanvo/libs/core/organization"
 	"github.com/tanvoxyz/tanvo/libs/core/payment"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/core/subscription"
+	"github.com/tanvoxyz/tanvo/libs/core/webhook"
 	"github.com/tanvoxyz/tanvo/libs/period"
 )
 
@@ -145,6 +147,15 @@ func (s *Service) Create(ctx context.Context, org core.OrganizationID, in Create
 		}
 		if err := kernel.EnqueueScheduleSegments(ctx, r, org, c.ID); err != nil {
 			return err
+		}
+		// create_service.rb:75-80
+		if err := s.recordContract(ctx, r, auditlog.ActivityContractCreated, webhook.EventTypeContractCreated, nil, sub); err != nil {
+			return err
+		}
+		if sub.Status == subscription.StatusActive {
+			if err := s.recordContract(ctx, r, auditlog.ActivityContractStarted, webhook.EventTypeContractStarted, nil, sub); err != nil {
+				return err
+			}
 		}
 		out, err = view(ctx, r, sub)
 		return err
@@ -305,6 +316,10 @@ func (s *Service) Update(ctx context.Context, org core.OrganizationID, externalI
 		if !c.Live() {
 			return contractLocked()
 		}
+		before, err := contractSnapshot(ctx, r, c)
+		if err != nil {
+			return err
+		}
 		// update_service.rb:121-131: a resent current code is the
 		// contract's own plan.
 		var plan *catalog.Plan
@@ -408,6 +423,13 @@ func (s *Service) Update(ctx context.Context, org core.OrganizationID, externalI
 			if _, err := s.activate(ctx, r, c, now); err != nil {
 				return err
 			}
+			if c, err = r.Subscriptions.Get(ctx, org, c.ID); err != nil {
+				return fmt.Errorf("reload contract %s: %w", c.ID, err)
+			}
+		}
+		// update_service.rb:24-27,135
+		if err := s.recordContract(ctx, r, auditlog.ActivityContractUpdated, webhook.EventTypeContractUpdated, before, c); err != nil {
+			return err
 		}
 		out, err = view(ctx, r, c)
 		return err
@@ -598,6 +620,14 @@ func (s *Service) terminate(ctx context.Context, r port.Repos, c *subscription.S
 	if err := r.Subscriptions.Update(ctx, c); err != nil {
 		return fmt.Errorf("update contract %s: %w", c.ID, err)
 	}
+	// terminate_service.rb:36,43-44
+	a, t := auditlog.ActivityContractTerminated, webhook.EventTypeContractTerminated
+	if c.Status == subscription.StatusCanceled {
+		a, t = auditlog.ActivityContractCanceled, webhook.EventTypeContractCanceled
+	}
+	if err := s.recordContract(ctx, r, a, t, nil, c); err != nil {
+		return err
+	}
 	if c.Status != subscription.StatusTerminated {
 		return nil
 	}
@@ -690,6 +720,10 @@ func (s *Service) activate(ctx context.Context, r port.Repos, c *subscription.Su
 		return false, fieldError("external_id", subscription.CodeActiveContractExists)
 	} else if err != nil {
 		return false, fmt.Errorf("update contract %s: %w", c.ID, err)
+	}
+	// activate_service.rb:37-38
+	if err := s.recordContract(ctx, r, auditlog.ActivityContractStarted, webhook.EventTypeContractStarted, nil, c); err != nil {
+		return false, err
 	}
 	return true, kernel.EnqueueScheduleSegments(ctx, r, org, c.CustomerID)
 }

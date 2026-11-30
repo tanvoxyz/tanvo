@@ -12,6 +12,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/auditlog"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/core/webhook"
 	"github.com/tanvoxyz/tanvo/libs/money"
 	"github.com/tanvoxyz/tanvo/libs/pricing"
 )
@@ -58,15 +59,11 @@ func (s *Service) CreateRate(ctx context.Context, org core.OrganizationID, cardR
 		if err != nil {
 			return err
 		}
-		before, err := rateCardSnapshot(ctx, r, c)
-		if err != nil {
-			return err
-		}
 		if out, err = s.createRate(ctx, r, k, in, loc); err != nil {
 			return err
 		}
-		// source: app/services/rate_card_rates/create_service.rb:14-18
-		return s.logRateCard(ctx, r, auditlog.ActivityRateCardUpdated, before, c)
+		// source: app/services/rate_card_rates/create_service.rb:14-18, :45
+		return s.recordRate(ctx, r, auditlog.ActivityRateCardRateCreated, webhook.EventTypeRateCardRateCreated, nil, c, out)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("create rate: %w", err)
@@ -154,7 +151,7 @@ func (s *Service) UpdateRate(ctx context.Context, org core.OrganizationID, cardR
 		if err != nil {
 			return err
 		}
-		snapshot, err := auditlog.ObjectOf(rateCardObject{RateCard: c, Rates: rates})
+		snapshot, err := s.rateSnapshot(ctx, r, c, rate)
 		if err != nil {
 			return err
 		}
@@ -233,8 +230,8 @@ func (s *Service) UpdateRate(ctx context.Context, org core.OrganizationID, cardR
 			return err
 		}
 		out = rate
-		// source: app/services/rate_card_rates/update_service.rb:18-21
-		return s.logRateCard(ctx, r, auditlog.ActivityRateCardUpdated, snapshot, c)
+		// source: app/services/rate_card_rates/update_service.rb:7-10, :64
+		return s.recordRate(ctx, r, auditlog.ActivityRateCardRateUpdated, webhook.EventTypeRateCardRateUpdated, snapshot, c, rate)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("update rate: %w", err)
@@ -265,18 +262,14 @@ func (s *Service) DeleteRate(ctx context.Context, org core.OrganizationID, cardR
 		if catalog.RateStatusAt(rate, rates, s.d.Now()) != catalog.RateStatusPending {
 			return fieldError("status", catalog.CodeOnlyPendingRatesCanBeDeleted)
 		}
-		before, err := auditlog.ObjectOf(rateCardObject{RateCard: c, Rates: rates})
-		if err != nil {
-			return err
-		}
 		now := s.d.Now()
 		if err := r.Rates.Discard(ctx, org, rate.ID, now); err != nil {
 			return fmt.Errorf("discard: %w", err)
 		}
 		rate.DeletedAt = &now
 		out = rate
-		// source: app/services/rate_card_rates/destroy_service.rb:12-15
-		return s.logRateCard(ctx, r, auditlog.ActivityRateCardUpdated, before, c)
+		// source: app/services/rate_card_rates/destroy_service.rb:7-10, :27
+		return s.recordRate(ctx, r, auditlog.ActivityRateCardRateDeleted, webhook.EventTypeRateCardRateDeleted, nil, c, rate)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("delete rate: %w", err)

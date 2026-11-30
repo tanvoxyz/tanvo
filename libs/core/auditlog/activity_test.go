@@ -27,10 +27,10 @@ func (r *captureRepo) Create(_ context.Context, l *auditlog.ActivityLog) error {
 
 func TestActivityTypes(t *testing.T) {
 	t.Parallel()
-	t.Log("source: app/models/clickhouse/activity_log.rb:50 (ACTIVITY_TYPES, 75 types) and :27 (RESOURCE_TYPES, 20 kinds)")
+	t.Log("source: app/models/clickhouse/activity_log.rb:57 (ACTIVITY_TYPES, 89 types) and :30 (RESOURCE_TYPES, 24 kinds)")
 	types, resources := auditlog.ActivityTypes(), auditlog.ResourceTypes()
-	if len(types) != 75 || len(resources) != 20 {
-		t.Errorf("types got = %d, %d, want = 75, 20", len(types), len(resources))
+	if len(types) != 89 || len(resources) != 24 {
+		t.Errorf("types got = %d, %d, want = 89, 24", len(types), len(resources))
 	}
 	seen := map[auditlog.ActivityType]bool{}
 	for _, ty := range types {

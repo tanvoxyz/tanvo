@@ -9,6 +9,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/auditlog"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/core/webhook"
 )
 
 // CategoryInput is a product category to create.
@@ -46,7 +47,11 @@ func (s *Service) CreateCategory(ctx context.Context, org core.OrganizationID, i
 			return conflict(err, "code")
 		}
 		// source: app/services/product_categories/create_service.rb:13-16
-		return s.logChange(ctx, r, auditlog.ActivityProductCategoryCreated, auditlog.ResourceProductCategory, c.ID.UUID(), org, nil, c)
+		if err := s.logChange(ctx, r, auditlog.ActivityProductCategoryCreated, auditlog.ResourceProductCategory, c.ID.UUID(), org, nil, c); err != nil {
+			return err
+		}
+		// source: app/services/product_categories/create_service.rb:40
+		return s.emit(ctx, org, webhook.EventTypeProductCategoryCreated, auditlog.ResourceProductCategory, c.ID.UUID(), c)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("create product category: %w", err)
@@ -104,7 +109,11 @@ func (s *Service) UpdateCategory(ctx context.Context, org core.OrganizationID, i
 		}
 		out = c
 		// source: app/services/product_categories/update_service.rb:13-16
-		return s.logChange(ctx, r, auditlog.ActivityProductCategoryUpdated, auditlog.ResourceProductCategory, c.ID.UUID(), org, before, c)
+		if err := s.logChange(ctx, r, auditlog.ActivityProductCategoryUpdated, auditlog.ResourceProductCategory, c.ID.UUID(), org, before, c); err != nil {
+			return err
+		}
+		// source: app/services/product_categories/update_service.rb:34
+		return s.emit(ctx, org, webhook.EventTypeProductCategoryUpdated, auditlog.ResourceProductCategory, c.ID.UUID(), c)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("update product category %s: %w", id, err)
@@ -131,28 +140,21 @@ func (s *Service) DeleteCategory(ctx context.Context, org core.OrganizationID, i
 		if ok {
 			return fieldError("product_category", catalog.CodeAttachedToPlanOrSubscription)
 		}
-		// Each product of the category is deleted with its own log, as
-		// lago calls Products::DestroyService on each
-		// (destroy_service.rb:25-27).
-		products, err := categoryProducts(ctx, r, org, id)
-		if err != nil {
-			return err
-		}
+		// Its products go with it without their own events (lago
+		// Products::DestroyService emit_events: false,
+		// destroy_service.rb:25-27).
 		now := s.d.Now()
 		if err := r.ProductCategories.Discard(ctx, org, id, now); err != nil {
 			return fmt.Errorf("discard: %w", err)
 		}
-		for _, p := range products {
-			p.DeletedAt = &now
-			// source: app/services/products/destroy_service.rb:12-15
-			if err := s.logChange(ctx, r, auditlog.ActivityProductDeleted, auditlog.ResourceProduct, p.ID.UUID(), org, nil, p); err != nil {
-				return err
-			}
-		}
 		c.DeletedAt = &now
 		out = c
-		// source: app/services/product_categories/destroy_service.rb:12-15
-		return s.logChange(ctx, r, auditlog.ActivityProductCategoryDeleted, auditlog.ResourceProductCategory, c.ID.UUID(), org, nil, c)
+		// source: app/services/product_categories/destroy_service.rb:7-10
+		if err := s.logChange(ctx, r, auditlog.ActivityProductCategoryDeleted, auditlog.ResourceProductCategory, c.ID.UUID(), org, nil, c); err != nil {
+			return err
+		}
+		// source: app/services/product_categories/destroy_service.rb:30
+		return s.emit(ctx, org, webhook.EventTypeProductCategoryDeleted, auditlog.ResourceProductCategory, c.ID.UUID(), c)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("delete product category %s: %w", id, err)
@@ -213,22 +215,4 @@ func uniqueCode(v *core.Validator, err error, taken bool) error {
 		return fmt.Errorf("check code: %w", err)
 	}
 	return nil
-}
-
-// categoryProducts returns the kept products of the category id.
-func categoryProducts(ctx context.Context, r port.Repos, org core.OrganizationID, id core.ProductCategoryID) ([]*catalog.Product, error) {
-	var out []*catalog.Product
-	q := catalog.ProductQuery{ProductCategoryIDs: []core.ProductCategoryID{id}}
-	var page core.PageRequest
-	for {
-		p, err := r.Products.List(ctx, org, q, page)
-		if err != nil {
-			return nil, fmt.Errorf("list products of category %s: %w", id, err)
-		}
-		out = append(out, p.Items...)
-		if p.NextToken == "" {
-			return out, nil
-		}
-		page.Token = p.NextToken
-	}
 }

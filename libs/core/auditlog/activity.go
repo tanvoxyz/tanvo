@@ -86,6 +86,20 @@ const (
 	ActivityRateCardCreated                ActivityType = "rate_card.created"
 	ActivityRateCardUpdated                ActivityType = "rate_card.updated"
 	ActivityRateCardDeleted                ActivityType = "rate_card.deleted"
+	ActivityRateCardRateCreated            ActivityType = "rate_card_rate.created"
+	ActivityRateCardRateUpdated            ActivityType = "rate_card_rate.updated"
+	ActivityRateCardRateDeleted            ActivityType = "rate_card_rate.deleted"
+	ActivityPlanRateCardCreated            ActivityType = "plan_rate_card.created"
+	ActivityPlanRateCardUpdated            ActivityType = "plan_rate_card.updated"
+	ActivityPlanRateCardDeleted            ActivityType = "plan_rate_card.deleted"
+	ActivityContractRateCardCreated        ActivityType = "contract_rate_card.created"
+	ActivityContractRateCardUpdated        ActivityType = "contract_rate_card.updated"
+	ActivityContractRateCardDeleted        ActivityType = "contract_rate_card.deleted"
+	ActivityContractCreated                ActivityType = "contract.created"
+	ActivityContractUpdated                ActivityType = "contract.updated"
+	ActivityContractStarted                ActivityType = "contract.started"
+	ActivityContractTerminated             ActivityType = "contract.terminated"
+	ActivityContractCanceled               ActivityType = "contract.canceled"
 	ActivityQuoteCreated                   ActivityType = "quote.created"
 	ActivityQuoteUpdated                   ActivityType = "quote.updated"
 	ActivityQuoteApproved                  ActivityType = "quote.approved"
@@ -126,6 +140,10 @@ func ActivityTypes() []ActivityType {
 		ActivityProductCreated, ActivityProductUpdated, ActivityProductDeleted,
 		ActivityProductFilterCreated, ActivityProductFilterUpdated, ActivityProductFilterDeleted,
 		ActivityRateCardCreated, ActivityRateCardUpdated, ActivityRateCardDeleted,
+		ActivityRateCardRateCreated, ActivityRateCardRateUpdated, ActivityRateCardRateDeleted,
+		ActivityPlanRateCardCreated, ActivityPlanRateCardUpdated, ActivityPlanRateCardDeleted,
+		ActivityContractRateCardCreated, ActivityContractRateCardUpdated, ActivityContractRateCardDeleted,
+		ActivityContractCreated, ActivityContractUpdated, ActivityContractStarted, ActivityContractTerminated, ActivityContractCanceled,
 		ActivityQuoteCreated, ActivityQuoteUpdated, ActivityQuoteApproved, ActivityQuoteVoided, ActivityQuoteVersionCreated,
 		ActivityOrderFormCreated, ActivityOrderFormSigned, ActivityOrderFormFileUploaded,
 		ActivityOrderFormExpired, ActivityOrderFormVoided,
@@ -149,26 +167,30 @@ type ResourceType string
 // wallet, an applied coupon's on its coupon, a payment's on what it pays
 // and a quote version's on its quote (lago activity_log.rb resource).
 const (
-	ResourceBillableMetric  ResourceType = "billable_metric"
-	ResourcePlan            ResourceType = "plan"
-	ResourceCatalogPlan     ResourceType = "catalog_plan"
-	ResourceCustomer        ResourceType = "customer"
-	ResourceInvoice         ResourceType = "invoice"
-	ResourceCreditNote      ResourceType = "credit_note"
-	ResourceBillingEntity   ResourceType = "billing_entity"
-	ResourceSubscription    ResourceType = "subscription"
-	ResourceWallet          ResourceType = "wallet"
-	ResourceCoupon          ResourceType = "coupon"
-	ResourcePaymentReceipt  ResourceType = "payment_receipt"
-	ResourcePaymentRequest  ResourceType = "payment_request"
-	ResourceFeature         ResourceType = "feature"
-	ResourceProduct         ResourceType = "product"
-	ResourceProductCategory ResourceType = "product_category"
-	ResourceProductFilter   ResourceType = "product_filter"
-	ResourceRateCard        ResourceType = "rate_card"
-	ResourceQuote           ResourceType = "quote"
-	ResourceOrderForm       ResourceType = "order_form"
-	ResourceOrder           ResourceType = "order"
+	ResourceBillableMetric   ResourceType = "billable_metric"
+	ResourcePlan             ResourceType = "plan"
+	ResourceCatalogPlan      ResourceType = "catalog_plan"
+	ResourceCustomer         ResourceType = "customer"
+	ResourceInvoice          ResourceType = "invoice"
+	ResourceCreditNote       ResourceType = "credit_note"
+	ResourceBillingEntity    ResourceType = "billing_entity"
+	ResourceSubscription     ResourceType = "subscription"
+	ResourceWallet           ResourceType = "wallet"
+	ResourceCoupon           ResourceType = "coupon"
+	ResourcePaymentReceipt   ResourceType = "payment_receipt"
+	ResourcePaymentRequest   ResourceType = "payment_request"
+	ResourceFeature          ResourceType = "feature"
+	ResourceProduct          ResourceType = "product"
+	ResourceProductCategory  ResourceType = "product_category"
+	ResourceProductFilter    ResourceType = "product_filter"
+	ResourceRateCard         ResourceType = "rate_card"
+	ResourceRateCardRate     ResourceType = "rate_card_rate"
+	ResourcePlanRateCard     ResourceType = "plan_rate_card"
+	ResourceContractRateCard ResourceType = "contract_rate_card"
+	ResourceContract         ResourceType = "contract"
+	ResourceQuote            ResourceType = "quote"
+	ResourceOrderForm        ResourceType = "order_form"
+	ResourceOrder            ResourceType = "order"
 )
 
 // ResourceTypes returns every [ResourceType], in declaration order.
@@ -178,6 +200,7 @@ func ResourceTypes() []ResourceType {
 		ResourceCreditNote, ResourceBillingEntity, ResourceSubscription, ResourceWallet, ResourceCoupon,
 		ResourcePaymentReceipt, ResourcePaymentRequest, ResourceFeature, ResourceProduct, ResourceProductCategory,
 		ResourceProductFilter, ResourceRateCard, ResourceQuote, ResourceOrderForm, ResourceOrder,
+		ResourceRateCardRate, ResourcePlanRateCard, ResourceContractRateCard, ResourceContract,
 	}
 }
 

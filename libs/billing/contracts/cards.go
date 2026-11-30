@@ -10,9 +10,11 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/billing/products"
 	"github.com/tanvoxyz/tanvo/libs/billing/refs"
 	"github.com/tanvoxyz/tanvo/libs/core"
+	"github.com/tanvoxyz/tanvo/libs/core/auditlog"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/core/subscription"
+	"github.com/tanvoxyz/tanvo/libs/core/webhook"
 	"github.com/tanvoxyz/tanvo/libs/money"
 )
 
@@ -177,6 +179,10 @@ func (s *Service) CreateCard(ctx context.Context, org core.OrganizationID, exter
 		if err := s.seedLifecycle(ctx, r, c, loc, card, in.BillingAnchorDate, now); err != nil {
 			return err
 		}
+		// create_service.rb:81
+		if err := s.recordCard(ctx, r, auditlog.ActivityContractRateCardCreated, webhook.EventTypeContractRateCardCreated, nil, c, card); err != nil {
+			return err
+		}
 		out, err = cardView(ctx, r, card)
 		return err
 	})
@@ -204,6 +210,10 @@ func (s *Service) UpdateCard(ctx context.Context, org core.OrganizationID, exter
 		if !c.Editable() {
 			return contractLocked()
 		}
+		before, err := cardSnapshot(ctx, r, c, card)
+		if err != nil {
+			return err
+		}
 		now := s.d.Now()
 		in.Units.Apply(&card.Units)
 		moved := false
@@ -223,6 +233,10 @@ func (s *Service) UpdateCard(ctx context.Context, org core.OrganizationID, exter
 			if err := s.seedLifecycle(ctx, r, c, cenv.Location, card, &anchor, now); err != nil {
 				return err
 			}
+		}
+		// update_service.rb:12,48
+		if err := s.recordCard(ctx, r, auditlog.ActivityContractRateCardUpdated, webhook.EventTypeContractRateCardUpdated, before, c, card); err != nil {
+			return err
 		}
 		out, err = cardView(ctx, r, card)
 		return err
@@ -244,7 +258,14 @@ func (s *Service) DeleteCard(ctx context.Context, org core.OrganizationID, exter
 		if out, err = cardView(ctx, r, card); err != nil {
 			return err
 		}
-		return s.discardCard(ctx, r, c, card, s.d.Now())
+		now := s.d.Now()
+		if err := s.discardCard(ctx, r, c, card, now); err != nil {
+			return err
+		}
+		// destroy_service.rb:10,40-42; a plan change discards cards with
+		// no events.
+		card.DeletedAt = &now
+		return s.recordCard(ctx, r, auditlog.ActivityContractRateCardDeleted, webhook.EventTypeContractRateCardDeleted, nil, c, card)
 	})
 	return out, err
 }
@@ -309,7 +330,7 @@ func slicePriced(ctx context.Context, r port.Repos, c *subscription.Subscription
 // ContractRateCard#edit_error_code).
 //
 // source: app/models/contract_rate_card.rb:53-55
-func phaseOwner(ctx context.Context, r port.Repos, org core.OrganizationID, externalID, code string) (products.PhaseOwner, error) {
+func (s *Service) phaseOwner(ctx context.Context, r port.Repos, org core.OrganizationID, externalID, code string) (products.PhaseOwner, error) {
 	c, card, err := findCard(ctx, r, org, externalID, code)
 	if err != nil {
 		return products.PhaseOwner{}, err
@@ -334,6 +355,14 @@ func phaseOwner(ctx context.Context, r port.Repos, org core.OrganizationID, exte
 			return r.ContractRateCards.SavePhases(ctx, org, card.ID, phases, at)
 		},
 		Own: func(ph *catalog.RatePhase) { ph.SubscriptionRateCardID = card.ID },
+		Snapshot: func(ctx context.Context, r port.Repos) (map[string]any, error) {
+			return cardSnapshot(ctx, r, c, card)
+		},
+		// rate_phases/create_service.rb:96: a ramp change is an update of
+		// the card.
+		Changed: func(ctx context.Context, r port.Repos, before map[string]any) error {
+			return s.recordCard(ctx, r, auditlog.ActivityContractRateCardUpdated, webhook.EventTypeContractRateCardUpdated, before, c, card)
+		},
 	}, nil
 }
 
@@ -344,7 +373,7 @@ func phaseOwner(ctx context.Context, r port.Repos, org core.OrganizationID, exte
 func (s *Service) ListPhases(ctx context.Context, org core.OrganizationID, externalID, code string) ([]*catalog.RatePhase, error) {
 	var out []*catalog.RatePhase
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
-		o, err := phaseOwner(ctx, r, org, externalID, code)
+		o, err := s.phaseOwner(ctx, r, org, externalID, code)
 		if err != nil {
 			return err
 		}
@@ -361,7 +390,7 @@ func (s *Service) ListPhases(ctx context.Context, org core.OrganizationID, exter
 func (s *Service) CreatePhase(ctx context.Context, org core.OrganizationID, externalID, code string, in products.PhaseInput) (*catalog.RatePhase, error) {
 	var out *catalog.RatePhase
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
-		o, err := phaseOwner(ctx, r, org, externalID, code)
+		o, err := s.phaseOwner(ctx, r, org, externalID, code)
 		if err != nil {
 			return err
 		}
@@ -378,7 +407,7 @@ func (s *Service) CreatePhase(ctx context.Context, org core.OrganizationID, exte
 func (s *Service) UpdatePhase(ctx context.Context, org core.OrganizationID, externalID, code string, phase refs.Ref, in products.PhaseUpdate) (*catalog.RatePhase, error) {
 	var out *catalog.RatePhase
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
-		o, err := phaseOwner(ctx, r, org, externalID, code)
+		o, err := s.phaseOwner(ctx, r, org, externalID, code)
 		if err != nil {
 			return err
 		}
@@ -395,7 +424,7 @@ func (s *Service) UpdatePhase(ctx context.Context, org core.OrganizationID, exte
 func (s *Service) DeletePhase(ctx context.Context, org core.OrganizationID, externalID, code string, phase refs.Ref) (*catalog.RatePhase, error) {
 	var out *catalog.RatePhase
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
-		o, err := phaseOwner(ctx, r, org, externalID, code)
+		o, err := s.phaseOwner(ctx, r, org, externalID, code)
 		if err != nil {
 			return err
 		}

@@ -6,8 +6,10 @@ import (
 
 	"github.com/tanvoxyz/tanvo/libs/billing/refs"
 	"github.com/tanvoxyz/tanvo/libs/core"
+	"github.com/tanvoxyz/tanvo/libs/core/auditlog"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/core/webhook"
 	"github.com/tanvoxyz/tanvo/libs/money"
 )
 
@@ -90,7 +92,8 @@ func (s *Service) CreatePlanRateCard(ctx context.Context, org core.OrganizationI
 			return conflict(err, "rate_card")
 		}
 		out = p
-		return nil
+		// source: app/services/plan_rate_cards/create_service.rb:7-10, :63
+		return s.recordPlanRateCard(ctx, r, auditlog.ActivityPlanRateCardCreated, webhook.EventTypePlanRateCardCreated, nil, p)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("create plan rate card: %w", err)
@@ -118,6 +121,10 @@ func (s *Service) UpdatePlanRateCard(ctx context.Context, org core.OrganizationI
 		if err := planGuard(ctx, r, org, p.PlanID, "plan"); err != nil {
 			return err
 		}
+		before, err := planRateCardSnapshot(ctx, r, p)
+		if err != nil {
+			return err
+		}
 		in.Units.Apply(&p.Units)
 		if err := p.Validate(); err != nil {
 			return err
@@ -127,7 +134,8 @@ func (s *Service) UpdatePlanRateCard(ctx context.Context, org core.OrganizationI
 			return fmt.Errorf("update: %w", err)
 		}
 		out = p
-		return nil
+		// source: app/services/plan_rate_cards/update_service.rb:7-10, :33
+		return s.recordPlanRateCard(ctx, r, auditlog.ActivityPlanRateCardUpdated, webhook.EventTypePlanRateCardUpdated, before, p)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("update plan rate card: %w", err)
@@ -155,7 +163,8 @@ func (s *Service) DeletePlanRateCard(ctx context.Context, org core.OrganizationI
 		}
 		p.DeletedAt = &now
 		out = p
-		return nil
+		// source: app/services/plan_rate_cards/destroy_service.rb:9-13, :36
+		return s.recordPlanRateCard(ctx, r, auditlog.ActivityPlanRateCardDeleted, webhook.EventTypePlanRateCardDeleted, nil, p)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("delete plan rate card: %w", err)

@@ -347,16 +347,6 @@ type rateCardObject struct {
 	Rates []*catalog.Rate
 }
 
-// rateCardSnapshot returns the logged attributes of the card c with its
-// rates, for the prior state of an update.
-func rateCardSnapshot(ctx context.Context, r port.Repos, c *catalog.RateCard) (map[string]any, error) {
-	rates, err := r.Rates.ListByRateCard(ctx, c.OrganizationID, c.ID)
-	if err != nil {
-		return nil, fmt.Errorf("list rates: %w", err)
-	}
-	return auditlog.ObjectOf(rateCardObject{RateCard: c, Rates: rates})
-}
-
 // logRateCard records the activity log t of the rate card c with its
 // current rates, whose attributes before an update are before.
 func (s *Service) logRateCard(ctx context.Context, r port.Repos, t auditlog.ActivityType, before map[string]any, c *catalog.RateCard) error {

@@ -1376,7 +1376,9 @@ At most 10 endpoints per organization.
 | :--- | :--- |
 | Alerts | `alert.triggered` |
 | Billable metrics | `billable_metric.created`, `billable_metric.updated`, `billable_metric.deleted` |
-| Plans | `plan.created`, `plan.updated`, `plan.deleted` |
+| Plans | `plan.created`, `plan.updated`, `plan.deleted`, `plan_rate_card.created`, `plan_rate_card.updated`, `plan_rate_card.deleted` |
+| Product catalog | `product_category.created`, `product_category.updated`, `product_category.deleted`, `product.created`, `product.updated`, `product.deleted`, `product_filter.created`, `product_filter.updated`, `product_filter.deleted`, `rate_card.created`, `rate_card.updated`, `rate_card.deleted`, `rate_card_rate.created`, `rate_card_rate.updated`, `rate_card_rate.deleted` |
+| Contracts | `contract.created`, `contract.updated`, `contract.started`, `contract.terminated`, `contract.canceled`, `contract_rate_card.created`, `contract_rate_card.updated`, `contract_rate_card.deleted` |
 | Features | `feature.created`, `feature.updated`, `feature.deleted` |
 | Customers | `customer.created`, `customer.updated`, `customer.vies_check`, `customer.accounting_provider_created`, `customer.accounting_provider_error`, `customer.crm_provider_created`, `customer.crm_provider_error`, `customer.payment_provider_created`, `customer.payment_provider_error`, `customer.checkout_url_generated`, `customer.tax_provider_error` |
 | Subscriptions | `subscription.started`, `subscription.incomplete`, `subscription.updated`, `subscription.trial_ended`, `subscription.termination_alert`, `subscription.terminated`, `subscription.canceled`, `subscription.usage_threshold_reached` |
@@ -1391,7 +1393,7 @@ At most 10 endpoints per organization.
 | Integrations | `integration.provider_error` |
 | Quotes and orders | `quote.created`, `quote.approved`, `quote.voided`, `order_form.created`, `order_form.signed`, `order_form.expired`, `order_form.voided`, `order.created`, `order.executed` |
 
-Payloads use the same resource representation as the API.
+Payloads use the same resource representation as the API. The product catalog and contract events (v1.57.0) follow lago's rules: a product category's deletion sends no event for the products it deletes; rates created with a rate card, the initial phases of a card, the cards a contract copies from its plan, and the cards a contract's plan change or a plan's deletion discards send none; a change of a card's phases is a `plan_rate_card.updated` or `contract_rate_card.updated` of the card; a contract created active is also `contract.started`, and terminating a pending contract is `contract.canceled`. A rate card's payload carries its product's and filter's codes, its active rate, its rates and its taxes; a contract's carries its applied rate cards.
 
 ---
 

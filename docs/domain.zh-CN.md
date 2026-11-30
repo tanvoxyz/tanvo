@@ -1376,7 +1376,9 @@ Anrok 和 Avalara 为发票和贷项通知单计税。计税待完成时，发�
 | :--- | :--- |
 | 告警 | `alert.triggered` |
 | 计费指标 | `billable_metric.created`、`billable_metric.updated`、`billable_metric.deleted` |
-| 套餐 | `plan.created`、`plan.updated`、`plan.deleted` |
+| 套餐 | `plan.created`、`plan.updated`、`plan.deleted`、`plan_rate_card.created`、`plan_rate_card.updated`、`plan_rate_card.deleted` |
+| 产品目录 | `product_category.created`、`product_category.updated`、`product_category.deleted`、`product.created`、`product.updated`、`product.deleted`、`product_filter.created`、`product_filter.updated`、`product_filter.deleted`、`rate_card.created`、`rate_card.updated`、`rate_card.deleted`、`rate_card_rate.created`、`rate_card_rate.updated`、`rate_card_rate.deleted` |
+| 合同 | `contract.created`、`contract.updated`、`contract.started`、`contract.terminated`、`contract.canceled`、`contract_rate_card.created`、`contract_rate_card.updated`、`contract_rate_card.deleted` |
 | 功能 | `feature.created`、`feature.updated`、`feature.deleted` |
 | 客户 | `customer.created`、`customer.updated`、`customer.vies_check`、`customer.accounting_provider_created`、`customer.accounting_provider_error`、`customer.crm_provider_created`、`customer.crm_provider_error`、`customer.payment_provider_created`、`customer.payment_provider_error`、`customer.checkout_url_generated`、`customer.tax_provider_error` |
 | 订阅 | `subscription.started`、`subscription.incomplete`、`subscription.updated`、`subscription.trial_ended`、`subscription.termination_alert`、`subscription.terminated`、`subscription.canceled`、`subscription.usage_threshold_reached` |
@@ -1391,7 +1393,7 @@ Anrok 和 Avalara 为发票和贷项通知单计税。计税待完成时，发�
 | 集成 | `integration.provider_error` |
 | 报价单与订单 | `quote.created`、`quote.approved`、`quote.voided`、`order_form.created`、`order_form.signed`、`order_form.expired`、`order_form.voided`、`order.created`、`order.executed` |
 
-载荷使用与 API 相同的资源表示。
+载荷使用与 API 相同的资源表示。产品目录与合同事件（v1.57.0）遵循 lago 的规则：删除产品类别时，其连带删除的产品不发送事件；随费率卡创建的费率、费率卡的初始阶段、合同从套餐复制的费率卡，以及合同更换套餐或删除套餐时丢弃的费率卡，均不发送事件；费率卡阶段的变更是该卡的 `plan_rate_card.updated` 或 `contract_rate_card.updated`；创建时即生效的合同还会发送 `contract.started`，终止待生效的合同发送 `contract.canceled`。费率卡的载荷带有其产品与筛选器的代码、当前生效费率、全部费率与税；合同的载荷带有其已应用的费率卡。
 
 ---
 

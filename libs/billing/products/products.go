@@ -9,6 +9,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/auditlog"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/core/webhook"
 )
 
 // ProductInput is a product to create.
@@ -70,7 +71,11 @@ func (s *Service) CreateProduct(ctx context.Context, org core.OrganizationID, in
 			return conflict(err, "code")
 		}
 		// source: app/services/products/create_service.rb:13-16
-		return s.logChange(ctx, r, auditlog.ActivityProductCreated, auditlog.ResourceProduct, p.ID.UUID(), org, nil, p)
+		if err := s.logChange(ctx, r, auditlog.ActivityProductCreated, auditlog.ResourceProduct, p.ID.UUID(), org, nil, p); err != nil {
+			return err
+		}
+		// source: app/services/products/create_service.rb:46
+		return s.emitProduct(ctx, r, webhook.EventTypeProductCreated, p)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("create product: %w", err)
@@ -149,7 +154,11 @@ func (s *Service) UpdateProduct(ctx context.Context, org core.OrganizationID, id
 		}
 		out = p
 		// source: app/services/products/update_service.rb:13-16
-		return s.logChange(ctx, r, auditlog.ActivityProductUpdated, auditlog.ResourceProduct, p.ID.UUID(), org, before, p)
+		if err := s.logChange(ctx, r, auditlog.ActivityProductUpdated, auditlog.ResourceProduct, p.ID.UUID(), org, before, p); err != nil {
+			return err
+		}
+		// source: app/services/products/update_service.rb:42
+		return s.emitProduct(ctx, r, webhook.EventTypeProductUpdated, p)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("update product %s: %w", id, err)
@@ -183,7 +192,11 @@ func (s *Service) DeleteProduct(ctx context.Context, org core.OrganizationID, id
 		p.DeletedAt = &now
 		out = p
 		// source: app/services/products/destroy_service.rb:12-15
-		return s.logChange(ctx, r, auditlog.ActivityProductDeleted, auditlog.ResourceProduct, p.ID.UUID(), org, nil, p)
+		if err := s.logChange(ctx, r, auditlog.ActivityProductDeleted, auditlog.ResourceProduct, p.ID.UUID(), org, nil, p); err != nil {
+			return err
+		}
+		// source: app/services/products/destroy_service.rb:33
+		return s.emitProduct(ctx, r, webhook.EventTypeProductDeleted, p)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("delete product %s: %w", id, err)

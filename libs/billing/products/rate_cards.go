@@ -14,6 +14,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/core/webhook"
 	"github.com/tanvoxyz/tanvo/libs/money"
 )
 
@@ -148,7 +149,11 @@ func (s *Service) CreateRateCard(ctx context.Context, org core.OrganizationID, i
 		// (create_service.rb:84, emit_activity_log: false).
 		//
 		// source: app/services/rate_cards/create_service.rb:15-18
-		return s.logRateCard(ctx, r, auditlog.ActivityRateCardCreated, nil, c)
+		if err := s.logRateCard(ctx, r, auditlog.ActivityRateCardCreated, nil, c); err != nil {
+			return err
+		}
+		// source: app/services/rate_cards/create_service.rb:59
+		return s.emitRateCard(ctx, r, webhook.EventTypeRateCardCreated, c)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("create rate card: %w", err)
@@ -285,7 +290,11 @@ func (s *Service) UpdateRateCard(ctx context.Context, org core.OrganizationID, i
 		}
 		out = c
 		// source: app/services/rate_cards/update_service.rb:19-22
-		return s.logRateCard(ctx, r, auditlog.ActivityRateCardUpdated, before, c)
+		if err := s.logRateCard(ctx, r, auditlog.ActivityRateCardUpdated, before, c); err != nil {
+			return err
+		}
+		// source: app/services/rate_cards/update_service.rb:57
+		return s.emitRateCard(ctx, r, webhook.EventTypeRateCardUpdated, c)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("update rate card %s: %w", id, err)
@@ -361,7 +370,11 @@ func (s *Service) DeleteRateCard(ctx context.Context, org core.OrganizationID, i
 		c.DeletedAt = &now
 		out = c
 		// source: app/services/rate_cards/destroy_service.rb:12-15
-		return s.logRateCard(ctx, r, auditlog.ActivityRateCardDeleted, nil, c)
+		if err := s.logRateCard(ctx, r, auditlog.ActivityRateCardDeleted, nil, c); err != nil {
+			return err
+		}
+		// source: app/services/rate_cards/destroy_service.rb:27
+		return s.emitRateCard(ctx, r, webhook.EventTypeRateCardDeleted, c)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("delete rate card %s: %w", id, err)

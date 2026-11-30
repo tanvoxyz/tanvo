@@ -9,8 +9,10 @@ import (
 
 	"github.com/tanvoxyz/tanvo/libs/billing/refs"
 	"github.com/tanvoxyz/tanvo/libs/core"
+	"github.com/tanvoxyz/tanvo/libs/core/auditlog"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/core/webhook"
 	"github.com/tanvoxyz/tanvo/libs/money"
 )
 
@@ -85,11 +87,18 @@ type PhaseOwner struct {
 	Save func(ctx context.Context, r port.Repos, phases []*catalog.RatePhase, at time.Time) error
 	// Own sets the owner on a new phase.
 	Own func(p *catalog.RatePhase)
+	// Snapshot, when set, returns the owner's logged attributes before a
+	// change of its ramp.
+	Snapshot func(ctx context.Context, r port.Repos) (map[string]any, error)
+	// Changed, when set, records a change of the owner's ramp as an update
+	// of the owner, whose prior state Snapshot returned (lago
+	// RatePhases::*Service#publish_owner_update).
+	Changed func(ctx context.Context, r port.Repos, before map[string]any) error
 }
 
 // planPhaseOwner returns the owner of the ramp of the plan rate card ref
 // of the plan planRef; its guard is rate_phase plan_locked.
-func planPhaseOwner(ctx context.Context, r port.Repos, org core.OrganizationID, planRef, ref refs.Ref) (PhaseOwner, error) {
+func (s *Service) planPhaseOwner(ctx context.Context, r port.Repos, org core.OrganizationID, planRef, ref refs.Ref) (PhaseOwner, error) {
 	p, err := planRateCardOf(ctx, r, org, planRef, ref)
 	if err != nil {
 		return PhaseOwner{}, err
@@ -105,6 +114,13 @@ func planPhaseOwner(ctx context.Context, r port.Repos, org core.OrganizationID, 
 			return r.PlanRateCards.SavePhases(ctx, org, p.ID, phases, at)
 		},
 		Own: func(ph *catalog.RatePhase) { ph.PlanRateCardID = p.ID },
+		Snapshot: func(ctx context.Context, r port.Repos) (map[string]any, error) {
+			return planRateCardSnapshot(ctx, r, p)
+		},
+		// source: app/services/rate_phases/create_service.rb:94-104
+		Changed: func(ctx context.Context, r port.Repos, before map[string]any) error {
+			return s.recordPlanRateCard(ctx, r, auditlog.ActivityPlanRateCardUpdated, webhook.EventTypePlanRateCardUpdated, before, p)
+		},
 	}, nil
 }
 
@@ -114,7 +130,7 @@ func planPhaseOwner(ctx context.Context, r port.Repos, org core.OrganizationID, 
 // source: app/controllers/api/v2/plan_rate_cards/rate_phases_controller.rb:7-11
 func (s *Service) ListPhases(ctx context.Context, org core.OrganizationID, planRef, ref refs.Ref) ([]*catalog.RatePhase, error) {
 	return read(ctx, s.d, func(ctx context.Context, r port.Repos) ([]*catalog.RatePhase, error) {
-		o, err := planPhaseOwner(ctx, r, org, planRef, ref)
+		o, err := s.planPhaseOwner(ctx, r, org, planRef, ref)
 		if err != nil {
 			return nil, err
 		}
@@ -130,7 +146,7 @@ func (s *Service) ListPhases(ctx context.Context, org core.OrganizationID, planR
 func (s *Service) CreatePhase(ctx context.Context, org core.OrganizationID, planRef, ref refs.Ref, in PhaseInput) (*catalog.RatePhase, error) {
 	var out *catalog.RatePhase
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
-		o, err := planPhaseOwner(ctx, r, org, planRef, ref)
+		o, err := s.planPhaseOwner(ctx, r, org, planRef, ref)
 		if err != nil {
 			return err
 		}
@@ -153,6 +169,10 @@ func (s *Service) CreatePhase(ctx context.Context, org core.OrganizationID, plan
 // source: app/services/rate_phases/create_service.rb:17-80
 func (s *Service) CreatePhaseOf(ctx context.Context, r port.Repos, org core.OrganizationID, o PhaseOwner, in PhaseInput) (*catalog.RatePhase, error) {
 	existing, k, err := s.lockPhases(ctx, r, org, o)
+	if err != nil {
+		return nil, err
+	}
+	before, err := o.snapshot(ctx, r)
 	if err != nil {
 		return nil, err
 	}
@@ -197,7 +217,7 @@ func (s *Service) CreatePhaseOf(ctx context.Context, r port.Repos, org core.Orga
 	if err := o.Save(ctx, r, phases, s.d.Now()); err != nil {
 		return nil, conflict(err, "code")
 	}
-	return phase, nil
+	return phase, o.changed(ctx, r, before)
 }
 
 // UpdatePhase changes the phase phaseRef of the plan rate card ref
@@ -208,7 +228,7 @@ func (s *Service) CreatePhaseOf(ctx context.Context, r port.Repos, org core.Orga
 func (s *Service) UpdatePhase(ctx context.Context, org core.OrganizationID, planRef, ref, phaseRef refs.Ref, in PhaseUpdate) (*catalog.RatePhase, error) {
 	var out *catalog.RatePhase
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
-		o, err := planPhaseOwner(ctx, r, org, planRef, ref)
+		o, err := s.planPhaseOwner(ctx, r, org, planRef, ref)
 		if err != nil {
 			return err
 		}
@@ -233,6 +253,10 @@ func (s *Service) UpdatePhase(ctx context.Context, org core.OrganizationID, plan
 // source: app/services/rate_phases/update_service.rb:15-80, :92-124
 func (s *Service) UpdatePhaseOf(ctx context.Context, r port.Repos, org core.OrganizationID, o PhaseOwner, phaseRef refs.Ref, in PhaseUpdate) (*catalog.RatePhase, error) {
 	siblings, k, err := s.lockPhases(ctx, r, org, o)
+	if err != nil {
+		return nil, err
+	}
+	before, err := o.snapshot(ctx, r)
 	if err != nil {
 		return nil, err
 	}
@@ -281,7 +305,7 @@ func (s *Service) UpdatePhaseOf(ctx context.Context, r port.Repos, org core.Orga
 	if err := o.Save(ctx, r, siblings, s.d.Now()); err != nil {
 		return nil, conflict(err, "code")
 	}
-	return phase, nil
+	return phase, o.changed(ctx, r, before)
 }
 
 // DeletePhase removes the phase phaseRef of the plan rate card ref
@@ -292,7 +316,7 @@ func (s *Service) UpdatePhaseOf(ctx context.Context, r port.Repos, org core.Orga
 func (s *Service) DeletePhase(ctx context.Context, org core.OrganizationID, planRef, ref, phaseRef refs.Ref) (*catalog.RatePhase, error) {
 	var out *catalog.RatePhase
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
-		o, err := planPhaseOwner(ctx, r, org, planRef, ref)
+		o, err := s.planPhaseOwner(ctx, r, org, planRef, ref)
 		if err != nil {
 			return err
 		}
@@ -313,6 +337,10 @@ func (s *Service) DeletePhase(ctx context.Context, org core.OrganizationID, plan
 // source: app/services/rate_phases/destroy_service.rb:15-46
 func (s *Service) DeletePhaseOf(ctx context.Context, r port.Repos, org core.OrganizationID, o PhaseOwner, phaseRef refs.Ref) (*catalog.RatePhase, error) {
 	siblings, _, err := s.lockPhases(ctx, r, org, o)
+	if err != nil {
+		return nil, err
+	}
+	before, err := o.snapshot(ctx, r)
 	if err != nil {
 		return nil, err
 	}
@@ -337,7 +365,25 @@ func (s *Service) DeletePhaseOf(ctx context.Context, r port.Repos, org core.Orga
 		return nil, fmt.Errorf("save phases: %w", err)
 	}
 	phase.DeletedAt = &now
-	return phase, nil
+	return phase, o.changed(ctx, r, before)
+}
+
+// snapshot returns the owner's logged attributes before a change of its
+// ramp, or nil without a [PhaseOwner.Snapshot].
+func (o PhaseOwner) snapshot(ctx context.Context, r port.Repos) (map[string]any, error) {
+	if o.Snapshot == nil {
+		return nil, nil
+	}
+	return o.Snapshot(ctx, r)
+}
+
+// changed records a change of the owner's ramp through
+// [PhaseOwner.Changed], when set.
+func (o PhaseOwner) changed(ctx context.Context, r port.Repos, before map[string]any) error {
+	if o.Changed == nil {
+		return nil
+	}
+	return o.Changed(ctx, r, before)
 }
 
 // lockPhases takes the lock of o, checks its guard and returns its phases
