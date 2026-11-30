@@ -46,7 +46,9 @@ func roleCodes(roles []*access.Role) []string {
 // behalf of actor (lago app/services/memberships/update_service.rb).
 // Unknown role IDs are ignored; none left fails with "role_not_found".
 // Assigning admin needs an admin actor ([access.CodeCannotGrantAdmin]),
-// and the last admin cannot lose the role ([access.CodeLastAdmin]).
+// the last admin cannot lose the role ([access.CodeLastAdmin]), and the
+// roles added must hold only permissions actor holds
+// ([access.CodeCannotGrantPermissions]); a zero actor skips that check.
 func (s *Memberships) UpdateRoles(ctx context.Context, org core.OrganizationID, actor core.UserID, id core.MembershipID, roleIDs []core.RoleID) (*access.Membership, error) {
 	var (
 		m              *access.Membership
@@ -98,6 +100,19 @@ func (s *Memberships) UpdateRoles(ctx context.Context, org core.OrganizationID, 
 		oldRoles, err := membershipRoles(ctx, r, m)
 		if err != nil {
 			return err
+		}
+		// source: app/services/memberships/update_service.rb:80-82
+		if !actor.IsZero() {
+			held, err := actorRoles(ctx, r, org, actor)
+			if err != nil {
+				return err
+			}
+			added := slices.DeleteFunc(slices.Clone(newRoles), func(ro *access.Role) bool {
+				return slices.ContainsFunc(oldRoles, func(o *access.Role) bool { return o.ID == ro.ID })
+			})
+			if !access.CanGrantRoles(held, added) {
+				return rule(access.CodeCannotGrantPermissions)
+			}
 		}
 		oldCodes, newCodes := roleCodes(oldRoles), roleCodes(newRoles)
 		for _, c := range newCodes {

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -70,24 +71,63 @@ type CreatedInvite struct {
 
 // checkGrant refuses granting roles that include admin unless actor is an
 // active admin of org (lago cannot_grant_admin,
-// app/services/invites/create_service.rb:56-62, update_service.rb:34-39).
-// A zero actor is a system caller and skips the check (lago
-// skip_admin_check).
-func checkGrant(ctx context.Context, r port.Repos, org core.OrganizationID, actor core.UserID, roles []core.RoleID) error {
-	if actor.IsZero() || !access.HasAdmin(roles) {
+// app/services/invites/create_service.rb:56-62, update_service.rb:34-39),
+// and granting added, the roles new to the grantee, unless actor holds
+// every permission of them (lago cannot_grant_permissions,
+// create_service.rb:65-72, update_service.rb:42-47). A zero actor is a
+// system caller and skips the checks (lago skip_admin_check).
+func checkGrant(ctx context.Context, r port.Repos, org core.OrganizationID, actor core.UserID, roles, added []core.RoleID) error {
+	if actor.IsZero() {
 		return nil
 	}
-	m, err := r.Memberships.GetActiveByUser(ctx, org, actor)
-	if errors.Is(err, core.ErrNotFound) {
-		return rule(CodeCannotGrantAdmin)
-	}
+	held, err := actorRoles(ctx, r, org, actor)
 	if err != nil {
-		return fmt.Errorf("get membership: %w", err)
+		return err
 	}
-	if !m.Admin() {
+	if access.HasAdmin(roles) && !slices.ContainsFunc(held, (*access.Role).Admin) {
 		return rule(CodeCannotGrantAdmin)
+	}
+	grants, err := knownRoles(ctx, r, org, added)
+	if err != nil {
+		return err
+	}
+	if !access.CanGrantRoles(held, grants) {
+		return rule(access.CodeCannotGrantPermissions)
 	}
 	return nil
+}
+
+// actorRoles returns the roles of actor's active membership of org; none
+// when actor is not an active member, who can then grant nothing.
+func actorRoles(ctx context.Context, r port.Repos, org core.OrganizationID, actor core.UserID) ([]*access.Role, error) {
+	m, err := r.Memberships.GetActiveByUser(ctx, org, actor)
+	if errors.Is(err, core.ErrNotFound) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("get membership: %w", err)
+	}
+	return membershipRoles(ctx, r, m)
+}
+
+// knownRoles returns the roles of ids that exist in org, as lago's
+// Role.with_code(...) drops the unknown ones.
+func knownRoles(ctx context.Context, r port.Repos, org core.OrganizationID, ids []core.RoleID) ([]*access.Role, error) {
+	out := make([]*access.Role, 0, len(ids))
+	for _, id := range ids {
+		if id.IsZero() {
+			continue
+		}
+		ro, err := r.Roles.Get(ctx, org, id)
+		if errors.Is(err, core.ErrNotFound) {
+			continue
+		}
+		if err != nil {
+			return nil, fmt.Errorf("get role: %w", err)
+		}
+		out = append(out, ro)
+	}
+	return out, nil
 }
 
 // validRoles reports whether ids is not empty and every role exists in
@@ -117,7 +157,7 @@ func validRoles(ctx context.Context, r port.Repos, org core.OrganizationID, ids 
 func (s *Invites) Create(ctx context.Context, req InviteRequest) (*CreatedInvite, error) {
 	var out *CreatedInvite
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
-		if err := checkGrant(ctx, r, req.OrganizationID, req.Actor, req.RoleIDs); err != nil {
+		if err := checkGrant(ctx, r, req.OrganizationID, req.Actor, req.RoleIDs, req.RoleIDs); err != nil {
 			return err
 		}
 		rolesOK, err := validRoles(ctx, r, req.OrganizationID, req.RoleIDs)
@@ -211,7 +251,8 @@ func (s *Invites) Update(ctx context.Context, org core.OrganizationID, actor cor
 			return rule(CodeCannotUpdateRevokedInvite)
 		case access.InviteStatusPending:
 		}
-		if err := checkGrant(ctx, r, org, actor, roleIDs); err != nil {
+		added := slices.DeleteFunc(slices.Clone(roleIDs), func(id core.RoleID) bool { return slices.Contains(inv.RoleIDs, id) })
+		if err := checkGrant(ctx, r, org, actor, roleIDs, added); err != nil {
 			return err
 		}
 		ok, err := validRoles(ctx, r, org, roleIDs)

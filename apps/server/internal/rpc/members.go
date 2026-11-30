@@ -163,7 +163,7 @@ func (s *Members) CreateRole(ctx context.Context, req *accessv1.CreateRoleReques
 	if err != nil {
 		return nil, err
 	}
-	r, err := s.roles.Create(ctx, p.OrganizationID, auth.RoleInput{
+	r, err := s.roles.Create(ctx, p.OrganizationID, actorID(p), auth.RoleInput{
 		Code:        b.GetCode(),
 		Name:        b.GetName(),
 		Description: Opt(b.HasDescription(), b.GetDescription()),
@@ -172,7 +172,7 @@ func (s *Members) CreateRole(ctx context.Context, req *accessv1.CreateRoleReques
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
-	return accessv1.CreateRoleResponse_builder{Role: roleProto(r)}.Build(), nil
+	return accessv1.CreateRoleResponse_builder{Role: roleProto(p, r)}.Build(), nil
 }
 
 // GetRole implements MemberService.GetRole (lago RoleResolver).
@@ -185,7 +185,7 @@ func (s *Members) GetRole(ctx context.Context, req *accessv1.GetRoleRequest) (*a
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
-	return accessv1.GetRoleResponse_builder{Role: roleProto(r)}.Build(), nil
+	return accessv1.GetRoleResponse_builder{Role: roleProto(p, r)}.Build(), nil
 }
 
 // ListRoles implements MemberService.ListRoles (lago RolesResolver): the
@@ -199,7 +199,7 @@ func (s *Members) ListRoles(ctx context.Context, req *accessv1.ListRolesRequest)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
-	return accessv1.ListRolesResponse_builder{Roles: Items(page, roleProto), NextPageToken: &page.NextToken}.Build(), nil
+	return accessv1.ListRolesResponse_builder{Roles: Items(page, func(r *access.Role) *accessv1.Role { return roleProto(p, r) }), NextPageToken: &page.NextToken}.Build(), nil
 }
 
 // roleUpdateFields are the update_mask paths of UpdateRole.
@@ -245,11 +245,11 @@ func (s *Members) UpdateRole(ctx context.Context, req *accessv1.UpdateRoleReques
 			u.Permissions = &perms
 		}
 	}
-	r, err := s.roles.Update(ctx, p.OrganizationID, current.ID, u)
+	r, err := s.roles.Update(ctx, p.OrganizationID, actorID(p), current.ID, u)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
-	return accessv1.UpdateRoleResponse_builder{Role: roleProto(r)}.Build(), nil
+	return accessv1.UpdateRoleResponse_builder{Role: roleProto(p, r)}.Build(), nil
 }
 
 // DeleteRole implements MemberService.DeleteRole (lago
@@ -457,8 +457,11 @@ func membershipProto(v auth.MemberView) *accessv1.Membership {
 	}.Build()
 }
 
-func roleProto(r *access.Role) *accessv1.Role {
+// roleProto returns r as p sees it: whether p may grant it, which a
+// caller other than a member always may.
+func roleProto(p auth.Principal, r *access.Role) *accessv1.Role {
 	_, builtIn := r.BuiltIn()
+	grantable := p.Kind != auth.PrincipalUser || access.CanGrantRoles(p.Roles, []*access.Role{r})
 	b := accessv1.Role_builder{
 		Id:          new(r.ID.String()),
 		Code:        &r.Code,
@@ -466,6 +469,7 @@ func roleProto(r *access.Role) *accessv1.Role {
 		Description: r.Description,
 		Permissions: permissionNames(r.EffectivePermissions()),
 		BuiltIn:     &builtIn,
+		Grantable:   &grantable,
 	}
 	if !r.CreatedAt.IsZero() {
 		b.CreatedAt = Timestamp(r.CreatedAt)

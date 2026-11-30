@@ -18,6 +18,9 @@ const (
 	CodeCannotRevokeOwnMembership = "cannot_revoke_own_membership"
 	// CodeCannotGrantAdmin: only an admin can grant the admin role.
 	CodeCannotGrantAdmin = "cannot_grant_admin"
+	// CodeCannotGrantPermissions: a member can only grant the permissions
+	// they hold.
+	CodeCannotGrantPermissions = "cannot_grant_permissions"
 	// CodeMembershipRevoked: a revoked membership cannot change.
 	CodeMembershipRevoked = "membership_revoked"
 )

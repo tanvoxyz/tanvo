@@ -243,6 +243,10 @@ message Role {
   google.protobuf.Timestamp created_at = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
   // When the role last changed.
   google.protobuf.Timestamp updated_at = 8 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Whether the caller may give this role to a member or an invite, or
+  // change it: an admin may grant any role, other members no admin role
+  // and only roles whose permissions they all hold.
+  bool grantable = 9 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // Invite asks a person to join the organization.

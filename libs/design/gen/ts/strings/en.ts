@@ -2790,6 +2790,7 @@ export const messages: Messages = {
   "team.noInvites": "No pending invitations",
   "team.noInvitesHint": "Invitations appear here until they are accepted.",
   "team.permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+  "team.roleNotGrantable": "You cannot grant this role: it holds permissions you do not have.",
   "team.permissions": "Permissions",
   "team.builtIn": "Built-in",
   "team.builtInHint": "Built-in roles cannot be changed.",

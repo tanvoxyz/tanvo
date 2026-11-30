@@ -20,7 +20,7 @@ func TestRepoSecurityLogger(t *testing.T) {
 	e.deps.SecurityLog = NewRepoSecurityLogger(e.store, e.clock, e.deps.IDs, func(context.Context) SecurityContext {
 		return SecurityContext{UserID: actor, DeviceInfo: device}
 	})
-	if _, err := NewRoles(e.deps).Create(e.ctx, o.ID, RoleInput{Code: "dev", Name: "Dev", Permissions: []permission.Permission{"addons:read"}}); err != nil {
+	if _, err := NewRoles(e.deps).Create(e.ctx, o.ID, core.UserID{}, RoleInput{Code: "dev", Name: "Dev", Permissions: []permission.Permission{"addons:read"}}); err != nil {
 		t.Fatal(err)
 	}
 	explicit := core.NewID[core.UserID](e.deps.IDs)

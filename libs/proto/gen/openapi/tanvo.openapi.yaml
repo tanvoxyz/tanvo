@@ -18370,6 +18370,14 @@ components:
           title: updated_at
           description: When the role last changed.
           readOnly: true
+        grantable:
+          type: boolean
+          title: grantable
+          description: |-
+            Whether the caller may give this role to a member or an invite, or
+             change it: an admin may grant any role, other members no admin role
+             and only roles whose permissions they all hold.
+          readOnly: true
       title: Role
       required:
         - code

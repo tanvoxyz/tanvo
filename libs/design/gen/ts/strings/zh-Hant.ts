@@ -2790,6 +2790,7 @@ export const messages: Messages = {
   "team.noInvites": "尚無待處理的邀請",
   "team.noInvitesHint": "邀請在被接受前會顯示於此。",
   "team.permissionCount": "{count, plural, other {# 項權限}}",
+  "team.roleNotGrantable": "你無法授予此角色：它包含你沒有的權限。",
   "team.permissions": "權限",
   "team.builtIn": "內建",
   "team.builtInHint": "內建角色無法變更。",

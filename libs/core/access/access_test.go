@@ -479,3 +479,68 @@ func TestAPIKeyRules(t *testing.T) {
 		}
 	}
 }
+
+func TestNormalizeRoleName(t *testing.T) {
+	tests := []struct {
+		name, in, want string
+		reserved       bool
+	}{
+		{name: "trimmed and collapsed", in: "  Sales   ops ", want: "Sales ops"},
+		// source: spec/models/role_spec.rb:108
+		{name: "no-break space", in: "Admin\u00a0", want: "Admin", reserved: true},
+		{name: "combining grapheme joiner", in: "Admin\u034f", want: "Admin", reserved: true},
+		{name: "zero-width space", in: "Fin\u200bance", want: "Finance", reserved: true},
+		{name: "leading no-break space", in: "\u00a0Finance", want: "Finance", reserved: true},
+		{name: "full-width letters", in: "\uff2d\uff41\uff4e\uff41\uff47\uff45\uff52", want: "Manager", reserved: true},
+		{name: "upper case", in: "ADMIN", want: "ADMIN", reserved: true},
+		{name: "other name", in: "Administrator", want: "Administrator"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := NormalizeRoleName(tt.in); got != tt.want {
+				t.Errorf("NormalizeRoleName(%q) got = %q, want = %q", tt.in, got, tt.want)
+			}
+			if got := ReservedRoleName(tt.in); got != tt.reserved {
+				t.Errorf("ReservedRoleName(%q) got = %v, want = %v", tt.in, got, tt.reserved)
+			}
+		})
+	}
+}
+
+func TestCanGrant(t *testing.T) {
+	role := func(b permission.BuiltInRole) *Role {
+		r, _ := BuiltInRoleByID(BuiltInRoleID(b))
+		return r
+	}
+	admin, manager, finance := role(permission.BuiltInRoleAdmin), role(permission.BuiltInRoleManager), role(permission.BuiltInRoleFinance)
+	keys := NewCustomRole(testRole, testOrg, "keys", "Keys", []permission.Permission{"developers:keys:manage"}, testNow)
+	tests := []struct {
+		name   string
+		source string
+		held   []*Role
+		grants []*Role
+		want   bool
+	}{
+		{"admin grants anything", "spec/models/membership_spec.rb:195", []*Role{admin}, []*Role{admin, keys}, true},
+		{"non-admin cannot grant admin", "spec/models/membership_spec.rb:214", []*Role{manager, finance}, []*Role{admin}, false},
+		{"permission not held", "spec/models/membership_spec.rb:208", []*Role{finance}, []*Role{keys}, false},
+		{"own role", "spec/models/membership_spec.rb:202", []*Role{finance}, []*Role{finance}, true},
+		{"held across roles", "spec/models/membership_spec.rb:202", []*Role{manager, finance}, []*Role{manager, finance}, true},
+		{"no roles held", "spec/models/membership_spec.rb:173", nil, []*Role{finance}, false},
+		{"nothing to grant", "spec/models/membership_spec.rb:222", nil, nil, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Log("source: " + tt.source)
+			if got := CanGrantRoles(tt.held, tt.grants); got != tt.want {
+				t.Errorf("CanGrantRoles got = %v, want = %v", got, tt.want)
+			}
+		})
+	}
+	if got := CanGrantPermissions([]*Role{finance}, []permission.Permission{"developers:keys:manage"}); got {
+		t.Errorf("CanGrantPermissions(finance, developers:keys:manage) got = true, want = false")
+	}
+	if got := CanGrantPermissions([]*Role{admin}, []permission.Permission{"developers:keys:manage"}); !got {
+		t.Errorf("CanGrantPermissions(admin, developers:keys:manage) got = false, want = true")
+	}
+}

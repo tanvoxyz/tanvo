@@ -38,6 +38,7 @@
   "team.noInvites": {"message": "No pending invitations", "description": "Empty state title."},
   "team.noInvitesHint": {"message": "Invitations appear here until they are accepted.", "description": "Empty state description."},
   "team.permissionCount": {"message": "{count, plural, one {# permission} other {# permissions}}", "description": "Number of permissions."},
+  "team.roleNotGrantable": {"message": "You cannot grant this role: it holds permissions you do not have.", "description": "Hint on a role a member cannot give."},
   "team.permissions": {"message": "Permissions", "description": "Column and field label."},
   "team.builtIn": {"message": "Built-in", "description": "Badge."},
   "team.builtInHint": {"message": "Built-in roles cannot be changed.", "description": "Sheet description."},

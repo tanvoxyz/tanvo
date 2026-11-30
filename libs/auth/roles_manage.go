@@ -101,15 +101,23 @@ func (s *Roles) List(ctx context.Context, org core.OrganizationID, page core.Pag
 // Create creates a custom role of org (lago
 // app/services/roles/create_service.rb): the code is unique among the
 // organization's roles and not a built-in code, the name is required,
-// and the permissions are catalog permissions, at least one. It logs
-// "role.created".
-func (s *Roles) Create(ctx context.Context, org core.OrganizationID, in RoleInput) (*access.Role, error) {
+// and the permissions are catalog permissions, at least one. The name
+// cannot be a built-in role's, and actor can only grant permissions they
+// hold ([access.CodeCannotGrantPermissions]); a zero actor is a system
+// caller and skips that check. It logs "role.created".
+func (s *Roles) Create(ctx context.Context, org core.OrganizationID, actor core.UserID, in RoleInput) (*access.Role, error) {
 	var role *access.Role
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
+		if err := checkPermissionGrant(ctx, r, org, actor, nil, in.Permissions); err != nil {
+			return err
+		}
 		role = access.NewCustomRole(core.NewID[core.RoleID](s.d.IDs), org, in.Code, in.Name, in.Permissions, s.d.now())
 		role.Description = in.Description
 		if err := role.Validate(); err != nil {
 			return err
+		}
+		if access.ReservedRoleName(role.Name) {
+			return fieldError("name", core.CodeAlreadyExists)
 		}
 		if _, err := r.Roles.GetByCode(ctx, org, role.Code); err == nil {
 			return fieldError("code", core.CodeAlreadyExists)
@@ -136,9 +144,12 @@ func (s *Roles) Create(ctx context.Context, org core.OrganizationID, in RoleInpu
 
 // Update changes the name, description or permissions of the custom role
 // id of org (lago app/services/roles/update_service.rb). A built-in role
-// is [access.CodePredefinedRole]; an unknown one "role_not_found". It
-// logs "role.updated" with the changed fields.
-func (s *Roles) Update(ctx context.Context, org core.OrganizationID, id core.RoleID, u RoleUpdate) (*access.Role, error) {
+// is [access.CodePredefinedRole]; an unknown one "role_not_found". The
+// actor must be able to grant the role and hold the permissions it adds
+// ([access.CodeCannotGrantPermissions]; a zero actor skips the check), and
+// a new name cannot be a built-in role's. It logs "role.updated" with the
+// changed fields.
+func (s *Roles) Update(ctx context.Context, org core.OrganizationID, actor core.UserID, id core.RoleID, u RoleUpdate) (*access.Role, error) {
 	var (
 		role *access.Role
 		diff = map[string]any{}
@@ -151,9 +162,21 @@ func (s *Roles) Update(ctx context.Context, org core.OrganizationID, id core.Rol
 		if err := access.CheckRoleUpdate(role); err != nil {
 			return err
 		}
+		var adding []permission.Permission
+		if u.Permissions != nil {
+			adding = slices.DeleteFunc(slices.Clone(*u.Permissions), role.Grants)
+		}
+		if err := checkPermissionGrant(ctx, r, org, actor, role, adding); err != nil {
+			return err
+		}
 		if u.Name != nil {
 			name := access.NormalizeRoleName(*u.Name)
 			if name != role.Name {
+				// Existing roles keep a reserved name until renamed
+				// (app/models/role.rb:25-28).
+				if access.ReservedRoleName(name) {
+					return fieldError("name", core.CodeAlreadyExists)
+				}
 				diff["name"] = map[string]any{"deleted": role.Name, "added": name}
 			}
 			role.Name = name
@@ -200,6 +223,27 @@ func (s *Roles) Update(ctx context.Context, org core.OrganizationID, id core.Rol
 	}
 	s.d.record(ctx, SecurityEvent{OrganizationID: org, Type: SecurityLogRole, Event: EventRoleUpdated, Resources: res})
 	return role, nil
+}
+
+// checkPermissionGrant refuses a role change by actor who could not grant
+// role (when not nil) or does not hold every permission of adding (lago
+// roles/create_service.rb:41-43, update_service.rb:17-18, 34-38). A zero
+// actor is a system caller and skips the check.
+func checkPermissionGrant(ctx context.Context, r port.Repos, org core.OrganizationID, actor core.UserID, role *access.Role, adding []permission.Permission) error {
+	if actor.IsZero() {
+		return nil
+	}
+	held, err := actorRoles(ctx, r, org, actor)
+	if err != nil {
+		return err
+	}
+	if role != nil && !access.CanGrantRoles(held, []*access.Role{role}) {
+		return rule(access.CodeCannotGrantPermissions)
+	}
+	if !access.CanGrantPermissions(held, adding) {
+		return rule(access.CodeCannotGrantPermissions)
+	}
+	return nil
 }
 
 func permissionStrings(ps []permission.Permission) []string {

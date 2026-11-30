@@ -3,6 +3,7 @@ package rpc_test
 import (
 	"context"
 	"crypto/rand"
+	"maps"
 	"net/http"
 	"slices"
 	"testing"
@@ -495,4 +496,46 @@ func TestLogs(t *testing.T) {
 	fin := member(t, s, "finance@tanvo.test", permission.BuiltInRoleFinance)
 	_, err = logv1connect.NewLogServiceClient(s.Connect(session(t, s, fin))).ListApiLogs(ctx, logv1.ListApiLogsRequest_builder{}.Build())
 	wantCode(t, err, connect.CodePermissionDenied, "")
+}
+
+func TestRolesGrantable(t *testing.T) {
+	t.Parallel()
+	t.Log("source: app/models/membership.rb:52-60")
+	s := rpctest.New(t)
+	ctx := t.Context()
+	admin := accessv1connect.NewMemberServiceClient(s.Connect(s.Session))
+	created, err := admin.CreateRole(ctx, accessv1.CreateRoleRequest_builder{Role: accessv1.Role_builder{
+		Code: new("reader"), Name: new("Reader"), Permissions: []string{"customers:read", "roles:read"},
+	}.Build()}.Build())
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := member(t, s, "reader@hooli.com", permission.BuiltInRoleFinance)
+	m.RoleIDs = []core.RoleID{core.MustParseID[core.RoleID](created.GetRole().GetId())}
+	if err := s.Store.InTx(ctx, func(ctx context.Context, r port.Repos) error { return r.Memberships.Update(ctx, m) }); err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		name string
+		cred rpctest.Credential
+		want map[string]bool
+	}{
+		{"admin grants every role", s.Session, map[string]bool{"admin": true, "finance": true, "manager": true, "reader": true}},
+		{"member grants roles within their permissions", session(t, s, m), map[string]bool{"admin": false, "finance": false, "manager": false, "reader": true}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			list, err := accessv1connect.NewMemberServiceClient(s.Connect(tt.cred)).ListRoles(ctx, accessv1.ListRolesRequest_builder{}.Build())
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := map[string]bool{}
+			for _, r := range list.GetRoles() {
+				got[r.GetCode()] = r.GetGrantable()
+			}
+			if !maps.Equal(got, tt.want) {
+				t.Errorf("grantable got = %v, want = %v", got, tt.want)
+			}
+		})
+	}
 }

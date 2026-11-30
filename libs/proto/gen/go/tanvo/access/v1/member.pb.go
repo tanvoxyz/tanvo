@@ -588,6 +588,7 @@ type Role struct {
 	xxx_hidden_BuiltIn     bool                   `protobuf:"varint,6,opt,name=built_in,json=builtIn"`
 	xxx_hidden_CreatedAt   *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt"`
 	xxx_hidden_UpdatedAt   *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt"`
+	xxx_hidden_Grantable   bool                   `protobuf:"varint,9,opt,name=grantable"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -687,24 +688,31 @@ func (x *Role) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Role) GetGrantable() bool {
+	if x != nil {
+		return x.xxx_hidden_Grantable
+	}
+	return false
+}
+
 func (x *Role) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 9)
 }
 
 func (x *Role) SetCode(v string) {
 	x.xxx_hidden_Code = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 9)
 }
 
 func (x *Role) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 9)
 }
 
 func (x *Role) SetDescription(v string) {
 	x.xxx_hidden_Description = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 9)
 }
 
 func (x *Role) SetPermissions(v []string) {
@@ -713,7 +721,7 @@ func (x *Role) SetPermissions(v []string) {
 
 func (x *Role) SetBuiltIn(v bool) {
 	x.xxx_hidden_BuiltIn = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 9)
 }
 
 func (x *Role) SetCreatedAt(v *timestamppb.Timestamp) {
@@ -722,6 +730,11 @@ func (x *Role) SetCreatedAt(v *timestamppb.Timestamp) {
 
 func (x *Role) SetUpdatedAt(v *timestamppb.Timestamp) {
 	x.xxx_hidden_UpdatedAt = v
+}
+
+func (x *Role) SetGrantable(v bool) {
+	x.xxx_hidden_Grantable = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 9)
 }
 
 func (x *Role) HasId() bool {
@@ -773,6 +786,13 @@ func (x *Role) HasUpdatedAt() bool {
 	return x.xxx_hidden_UpdatedAt != nil
 }
 
+func (x *Role) HasGrantable() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
+}
+
 func (x *Role) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -806,6 +826,11 @@ func (x *Role) ClearUpdatedAt() {
 	x.xxx_hidden_UpdatedAt = nil
 }
 
+func (x *Role) ClearGrantable() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
+	x.xxx_hidden_Grantable = false
+}
+
 type Role_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -825,6 +850,10 @@ type Role_builder struct {
 	CreatedAt *timestamppb.Timestamp
 	// When the role last changed.
 	UpdatedAt *timestamppb.Timestamp
+	// Whether the caller may give this role to a member or an invite, or
+	// change it: an admin may grant any role, other members no admin role
+	// and only roles whose permissions they all hold.
+	Grantable *bool
 }
 
 func (b0 Role_builder) Build() *Role {
@@ -832,28 +861,32 @@ func (b0 Role_builder) Build() *Role {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 9)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.Code != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 9)
 		x.xxx_hidden_Code = b.Code
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 9)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Description != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 9)
 		x.xxx_hidden_Description = b.Description
 	}
 	x.xxx_hidden_Permissions = b.Permissions
 	if b.BuiltIn != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 9)
 		x.xxx_hidden_BuiltIn = *b.BuiltIn
 	}
 	x.xxx_hidden_CreatedAt = b.CreatedAt
 	x.xxx_hidden_UpdatedAt = b.UpdatedAt
+	if b.Grantable != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 9)
+		x.xxx_hidden_Grantable = *b.Grantable
+	}
 	return m0
 }
 
@@ -3484,7 +3517,7 @@ const file_tanvo_access_v1_member_proto_rawDesc = "" +
 	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tupdatedAt\x12&\n" +
 	"\vpermissions\x18\b \x03(\tB\x04\xe2A\x01\x03R\vpermissions:L\xeaAI\n" +
 	"\x14tanvo.xyz/Membership\x12\x18memberships/{membership}*\vmemberships2\n" +
-	"membership\"\xbf\x03\n" +
+	"membership\"\xe3\x03\n" +
 	"\x04Role\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x126\n" +
 	"\x04code\x18\x02 \x01(\tB\"\xe2A\x02\x02\x05\xbaH\x1ar\x182\x16^[a-z][a-z0-9_]{0,99}$R\x04code\x12!\n" +
@@ -3495,7 +3528,8 @@ const file_tanvo_access_v1_member_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tcreatedAt\x12?\n" +
 	"\n" +
-	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tupdatedAt:.\xeaA+\n" +
+	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tupdatedAt\x12\"\n" +
+	"\tgrantable\x18\t \x01(\bB\x04\xe2A\x01\x03R\tgrantable:.\xeaA+\n" +
 	"\x0etanvo.xyz/Role\x12\froles/{role}*\x05roles2\x04role\"\x99\x04\n" +
 	"\x06Invite\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x12%\n" +

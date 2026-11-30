@@ -5,6 +5,9 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode"
+
+	"golang.org/x/text/unicode/norm"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/permission"
@@ -94,8 +97,78 @@ func NewCustomRole(id core.RoleID, org core.OrganizationID, code, name string, p
 	}
 }
 
-// NormalizeRoleName trims a role name and collapses inner whitespace.
-func NormalizeRoleName(name string) string { return strings.Join(strings.Fields(name), " ") }
+// NormalizeRoleName puts a role name in NFKC form, drops its invisible
+// characters (Unicode Default_Ignorable_Code_Point), collapses its
+// whitespace and trims it, so that a name like "Admin\u00a0" or
+// "Admin\u034f" cannot pass for a reserved one.
+//
+// source: app/models/role.rb:53-59
+func NormalizeRoleName(name string) string {
+	name = strings.Map(func(r rune) rune {
+		if defaultIgnorable(r) {
+			return -1
+		}
+		return r
+	}, norm.NFKC.String(name))
+	return strings.Join(strings.Fields(name), " ")
+}
+
+// defaultIgnorable reports whether r has the Unicode
+// Default_Ignorable_Code_Point property, derived as Unicode does: the
+// other default ignorables, the format characters and the variation
+// selectors, less white space, the interlinear annotation characters, the
+// Egyptian format controls and the prepended concatenation marks.
+func defaultIgnorable(r rune) bool {
+	if unicode.Is(unicode.White_Space, r) || unicode.Is(unicode.Prepended_Concatenation_Mark, r) ||
+		(r >= 0xFFF9 && r <= 0xFFFB) || (r >= 0x13430 && r <= 0x1343F) {
+		return false
+	}
+	return unicode.Is(unicode.Other_Default_Ignorable_Code_Point, r) || unicode.Is(unicode.Cf, r) ||
+		unicode.Is(unicode.Variation_Selector, r)
+}
+
+// ReservedRoleName reports whether name, normalized, is the name of a
+// built-in role in any case: a custom role cannot take it when created or
+// renamed, so that it never looks like the built-in one.
+//
+// source: app/models/role.rb:18-28
+func ReservedRoleName(name string) bool {
+	return permission.BuiltInRole(strings.ToLower(NormalizeRoleName(name))).Valid()
+}
+
+// CanGrantPermissions reports whether a member holding roles may grant ps,
+// in a role they create or change: an admin may grant anything, others
+// only permissions they hold.
+//
+// source: app/models/membership.rb:43-50
+func CanGrantPermissions(roles []*Role, ps []permission.Permission) bool {
+	if slices.ContainsFunc(roles, (*Role).Admin) {
+		return true
+	}
+	for _, p := range ps {
+		if !AnyGrants(roles, p) {
+			return false
+		}
+	}
+	return true
+}
+
+// CanGrantRoles reports whether a member holding roles may give grants to
+// someone: an admin any role, others no admin role and only roles whose
+// permissions they all hold.
+//
+// source: app/models/membership.rb:52-60
+func CanGrantRoles(roles, grants []*Role) bool {
+	if slices.ContainsFunc(roles, (*Role).Admin) {
+		return true
+	}
+	for _, g := range grants {
+		if g.Admin() || !CanGrantPermissions(roles, g.EffectivePermissions()) {
+			return false
+		}
+	}
+	return true
+}
 
 // NormalizePermissions returns perms sorted and without duplicates.
 func NormalizePermissions(perms []permission.Permission) []permission.Permission {

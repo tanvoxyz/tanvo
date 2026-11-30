@@ -38,6 +38,7 @@
   "team.noInvites": "暂无待处理的邀请",
   "team.noInvitesHint": "邀请在被接受前会显示在这里。",
   "team.permissionCount": "{count, plural, other {# 项权限}}",
+  "team.roleNotGrantable": "你无法授予此角色：它包含你没有的权限。",
   "team.permissions": "权限",
   "team.builtIn": "内置",
   "team.builtInHint": "内置角色无法更改。",

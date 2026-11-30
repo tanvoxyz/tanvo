@@ -46,11 +46,11 @@ func TestRolesCreate(t *testing.T) {
 			e := newEnv(t)
 			o := e.org()
 			roles := NewRoles(e.deps)
-			if _, err := roles.Create(e.ctx, o.ID, RoleInput{Code: "taken", Name: "Taken", Permissions: []permission.Permission{"addons:read"}}); err != nil {
+			if _, err := roles.Create(e.ctx, o.ID, core.UserID{}, RoleInput{Code: "taken", Name: "Taken", Permissions: []permission.Permission{"addons:read"}}); err != nil {
 				t.Fatal(err)
 			}
 			before := e.log.count(EventRoleCreated)
-			got, err := roles.Create(e.ctx, o.ID, tt.in)
+			got, err := roles.Create(e.ctx, o.ID, core.UserID{}, tt.in)
 			if fieldOf(err) != tt.field {
 				t.Fatalf("field got = %q (%v), want = %q (%s)", fieldOf(err), err, tt.field, tt.source)
 			}
@@ -133,7 +133,7 @@ func TestRolesUpdate(t *testing.T) {
 			e := newEnv(t)
 			o := e.org()
 			roles := NewRoles(e.deps)
-			created, err := roles.Create(e.ctx, o.ID, RoleInput{Code: "developer", Name: "Developer", Description: ptr("Dev role"), Permissions: []permission.Permission{"addons:read", "plans:read"}})
+			created, err := roles.Create(e.ctx, o.ID, core.UserID{}, RoleInput{Code: "developer", Name: "Developer", Description: ptr("Dev role"), Permissions: []permission.Permission{"addons:read", "plans:read"}})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -144,7 +144,7 @@ func TestRolesUpdate(t *testing.T) {
 			case tt.builtIn:
 				id = roleID(finance)
 			}
-			_, err = roles.Update(e.ctx, o.ID, id, tt.update)
+			_, err = roles.Update(e.ctx, o.ID, core.UserID{}, id, tt.update)
 			if tt.field != "" {
 				if fieldOf(err) != tt.field {
 					t.Fatalf("field got = %q (%v), want = %q (%s)", fieldOf(err), err, tt.field, tt.source)
@@ -185,13 +185,13 @@ func TestRolesUpdateKeepsInvites(t *testing.T) {
 	e := newEnv(t)
 	o := e.org()
 	roles := NewRoles(e.deps)
-	role, err := roles.Create(e.ctx, o.ID, RoleInput{Code: "developer", Name: "Developer", Permissions: []permission.Permission{"addons:read"}})
+	role, err := roles.Create(e.ctx, o.ID, core.UserID{}, RoleInput{Code: "developer", Name: "Developer", Permissions: []permission.Permission{"addons:read"}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	inv := access.NewInvite(core.NewID[core.InviteID](e.deps.IDs), o.ID, "x@hooli.com", []core.RoleID{role.ID}, []byte("h"), e.clock.Now().Add(time.Hour), e.clock.Now())
 	e.tx(func(ctx context.Context, r port.Repos) error { return r.Invites.Create(ctx, inv) })
-	if _, err := roles.Update(e.ctx, o.ID, role.ID, RoleUpdate{Name: ptr("Engineer")}); err != nil {
+	if _, err := roles.Update(e.ctx, o.ID, core.UserID{}, role.ID, RoleUpdate{Name: ptr("Engineer")}); err != nil {
 		t.Fatal(err)
 	}
 	e.tx(func(ctx context.Context, r port.Repos) error {

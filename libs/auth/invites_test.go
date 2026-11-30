@@ -77,8 +77,16 @@ func TestInvitesCreate(t *testing.T) {
 		{name: "non-admin invites with admin role", actor: func(f fixture) core.UserID { return f.mgr.ID }, email: "x@hooli.com", roles: roleIDs(permission.BuiltInRoleAdmin), code: CodeCannotGrantAdmin},
 		{name: "system caller grants admin", actor: func(fixture) core.UserID { return core.UserID{} }, email: "x@hooli.com", roles: roleIDs(permission.BuiltInRoleAdmin)},
 		{name: "admin grants admin", email: "x@hooli.com", roles: roleIDs(permission.BuiltInRoleAdmin)},
-		{name: "manager invites a finance user", actor: func(f fixture) core.UserID { return f.mgr.ID }, email: "x@hooli.com", roles: roleIDs(permission.BuiltInRoleFinance)},
-		{name: "several roles", actor: func(f fixture) core.UserID { return f.mgr.ID }, email: "x@hooli.com", roles: roleIDs(permission.BuiltInRoleFinance, permission.BuiltInRoleManager)},
+		// source: spec/services/invites/create_service_spec.rb:60
+		{name: "manager invites with permissions they lack", actor: func(f fixture) core.UserID { return f.mgr.ID }, email: "x@hooli.com", roles: roleIDs(permission.BuiltInRoleFinance), code: access.CodeCannotGrantPermissions},
+		{name: "several roles, one beyond the manager", actor: func(f fixture) core.UserID { return f.mgr.ID }, email: "x@hooli.com", roles: roleIDs(permission.BuiltInRoleFinance, permission.BuiltInRoleManager), code: access.CodeCannotGrantPermissions},
+		// source: spec/services/invites/create_service_spec.rb:85
+		{name: "manager invites within their permissions", actor: func(f fixture) core.UserID { return f.mgr.ID }, email: "x@hooli.com", roles: roleIDs(permission.BuiltInRoleManager)},
+		{name: "former member grants nothing", actor: func(f fixture) core.UserID {
+			u := f.e.user("former@hooli.com", "pw")
+			f.e.revoke(f.e.member(u, f.org, permission.BuiltInRoleAdmin))
+			return u.ID
+		}, email: "x@hooli.com", roles: roleIDs(permission.BuiltInRoleManager), code: access.CodeCannotGrantPermissions},
 		// lago app/services/invites/create_service.rb:56-62: any admin role among several needs an admin actor.
 		{name: "non-admin invites with admin among roles", actor: func(f fixture) core.UserID { return f.mgr.ID }, email: "x@hooli.com", roles: roleIDs(permission.BuiltInRoleFinance, permission.BuiltInRoleAdmin), code: CodeCannotGrantAdmin},
 		// lago app/services/invites/validate_service.rb:41-45: every role must exist.

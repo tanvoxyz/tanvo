@@ -52,15 +52,24 @@ export function RolePicker({
   const t = useT();
   return (
     <div className="flex flex-col gap-3">
-      {roles.map((r) => (
-        <Checkbox
-          key={r.id}
-          label={r.name}
-          description={r.description || t("team.permissionCount", { count: r.permissions.length })}
-          checked={value.includes(r.id)}
-          onCheckedChange={(on) => onChange(on ? [...value, r.id] : value.filter((x) => x !== r.id))}
-        />
-      ))}
+      {roles.map((r) => {
+        // A role the member cannot grant may be kept or removed, not added.
+        const locked = !r.grantable && !value.includes(r.id);
+        return (
+          <Checkbox
+            key={r.id}
+            label={r.name}
+            description={
+              locked
+                ? t("team.roleNotGrantable")
+                : r.description || t("team.permissionCount", { count: r.permissions.length })
+            }
+            checked={value.includes(r.id)}
+            disabled={locked}
+            onCheckedChange={(on) => onChange(on ? [...value, r.id] : value.filter((x) => x !== r.id))}
+          />
+        );
+      })}
     </div>
   );
 }

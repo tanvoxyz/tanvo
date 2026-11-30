@@ -2800,6 +2800,7 @@ export type MessageKey =
   | 'team.noInvites'
   | 'team.noInvitesHint'
   | 'team.permissionCount'
+  | 'team.roleNotGrantable'
   | 'team.permissions'
   | 'team.builtIn'
   | 'team.builtInHint'
