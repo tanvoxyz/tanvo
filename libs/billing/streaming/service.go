@@ -352,6 +352,10 @@ func (s *Service) record(ctx context.Context, d *sd.Destination, cust *customer.
 		if err != nil {
 			return err
 		}
+		amounts, err := walletAmounts(ctx, r, sub, ws, u.From)
+		if err != nil {
+			return err
+		}
 		env := Envelope{
 			EventID:                s.d.IDs.NewUUID().String(),
 			EventType:              t.String(),
@@ -360,7 +364,7 @@ func (s *Service) record(ctx context.Context, d *sd.Destination, cust *customer.
 			CustomerExternalID:     cust.ExternalID,
 			SubscriptionExternalID: sub.ExternalID,
 			Version:                version,
-			CustomerUsage:          SerializeUsage(u, ws, charges),
+			CustomerUsage:          SerializeUsage(u, ws, charges, amounts),
 		}
 		if data, err = json.Marshal(env); err != nil {
 			return fmt.Errorf("encode record: %w", err)
@@ -412,7 +416,7 @@ func chargeInfos(ctx context.Context, r port.Repos, org core.OrganizationID, ids
 		if err != nil {
 			return nil, fmt.Errorf("load metric %s: %w", ch.BillableMetricID, err)
 		}
-		out[id] = ChargeInfo{Code: ch.Code, MetricID: m.ID, MetricCode: m.Code}
+		out[id] = ChargeInfo{Code: ch.Code, MetricID: m.ID, MetricCode: m.Code, AcceptsTargetWallet: ch.AcceptsTargetWallet}
 	}
 	return out, nil
 }

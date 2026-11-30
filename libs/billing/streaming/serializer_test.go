@@ -100,7 +100,7 @@ func keys(t *testing.T, v any) []string {
 // source: spec/serializers/event_destinations/customer_usage_serializer_spec.rb:36
 func TestSerializeAggregates(t *testing.T) {
 	f := newSerializerFixture()
-	got := streaming.SerializeUsage(f.u, f.ws, f.charges)
+	got := streaming.SerializeUsage(f.u, f.ws, f.charges, nil)
 	if got.Currency != "EUR" || got.AmountCents != 1500 {
 		t.Errorf("currency, amount: got = %s %d, want = EUR 1500", got.Currency, got.AmountCents)
 	}
@@ -145,7 +145,7 @@ func TestSerializeChargesWithoutUsage(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newSerializerFixture()
 			f.u.Fees = append(f.u.Fees, tc.extra)
-			got := streaming.SerializeUsage(f.u, f.ws, f.charges)
+			got := streaming.SerializeUsage(f.u, f.ws, f.charges, nil)
 			var codes []string
 			for _, c := range got.ChargesUsage {
 				codes = append(codes, c.Charge.Code)
@@ -166,8 +166,8 @@ func TestSerializeChargesWithoutUsage(t *testing.T) {
 // source: spec/serializers/event_destinations/customer_usage_serializer_spec.rb:87
 func TestSerializeNoBreakdown(t *testing.T) {
 	f := newSerializerFixture()
-	got := keys(t, streaming.SerializeUsage(f.u, f.ws, f.charges).ChargesUsage[0])
-	want := []string{"amount_cents", "amount_currency", "billable_metric", "charge", "events_count", "units"}
+	got := keys(t, streaming.SerializeUsage(f.u, f.ws, f.charges, nil).ChargesUsage[0])
+	want := []string{"amount_cents", "amount_currency", "billable_metric", "charge", "events_count", "units", "wallet_id"}
 	if !slices.Equal(got, want) {
 		t.Errorf("keys: got = %v, want = %v", got, want)
 	}
@@ -177,7 +177,7 @@ func TestSerializeNoBreakdown(t *testing.T) {
 // source: spec/serializers/event_destinations/customer_usage_serializer_spec.rb:111
 func TestSerializeDatetimes(t *testing.T) {
 	f := newSerializerFixture()
-	got := streaming.SerializeUsage(f.u, f.ws, f.charges)
+	got := streaming.SerializeUsage(f.u, f.ws, f.charges, nil)
 	// The period is half-open (domain §2.3): to_datetime is the next
 	// midnight, not 23:59:59 of the last day.
 	if got.FromDatetime != "2026-09-01T00:00:00Z" || got.ToDatetime != "2026-10-01T00:00:00Z" || got.IssuingDate != "2026-09-30" {
@@ -185,7 +185,7 @@ func TestSerializeDatetimes(t *testing.T) {
 			got.FromDatetime, got.ToDatetime, got.IssuingDate)
 	}
 	f.u.From = time.Date(2026, 9, 1, 2, 0, 0, 0, time.FixedZone("CEST", 2*3600))
-	if got := streaming.SerializeUsage(f.u, f.ws, f.charges).FromDatetime; got != "2026-09-01T00:00:00Z" {
+	if got := streaming.SerializeUsage(f.u, f.ws, f.charges, nil).FromDatetime; got != "2026-09-01T00:00:00Z" {
 		t.Errorf("from_datetime of a zoned instant: got = %s, want = 2026-09-01T00:00:00Z", got)
 	}
 }
@@ -194,7 +194,7 @@ func TestSerializeDatetimes(t *testing.T) {
 // source: spec/serializers/event_destinations/customer_usage_serializer_spec.rb:130
 func TestSerializeTopLevelKeys(t *testing.T) {
 	f := newSerializerFixture()
-	got := keys(t, streaming.SerializeUsage(f.u, f.ws, f.charges))
+	got := keys(t, streaming.SerializeUsage(f.u, f.ws, f.charges, nil))
 	want := []string{"amount_cents", "charges_usage", "currency", "from_datetime", "issuing_date", "to_datetime", "wallets"}
 	if !slices.Equal(got, want) {
 		t.Errorf("keys: got = %v, want = %v (no taxes, no single wallet)", got, want)
@@ -248,7 +248,7 @@ func TestSerializeWallets(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newSerializerFixture()
-			got := streaming.SerializeUsage(f.u, tc.ws, f.charges)
+			got := streaming.SerializeUsage(f.u, tc.ws, f.charges, nil)
 			if diff := cmp.Diff(tc.want, got.Wallets); diff != "" {
 				t.Errorf("wallets (-want +got):\n%s", diff)
 			}
