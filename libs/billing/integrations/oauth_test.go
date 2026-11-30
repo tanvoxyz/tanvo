@@ -9,6 +9,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/billing/billingtest"
 	"github.com/tanvoxyz/tanvo/libs/billing/integrations"
 	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
+	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/integration"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 )
@@ -44,6 +45,7 @@ func TestGocardlessOAuth(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Create: %v", err)
 	}
+	wantStatus(t, svc, i, integrations.StatusAuthorizationRequired)
 	start, err := svc.StartOAuth(ctx, h.OrgID(), i.ID, "https://app.test/callback")
 	if err != nil {
 		t.Fatalf("StartOAuth: %v", err)
@@ -65,4 +67,41 @@ func TestGocardlessOAuth(t *testing.T) {
 	if want := []string{kernel.JobRegisterProviderWebhook}; !slices.Equal(h.JobKinds(), want) {
 		t.Errorf("jobs: got = %v, want = %v", h.JobKinds(), want)
 	}
+	wantStatus(t, svc, got, integrations.StatusConnected)
+}
+
+func wantStatus(t *testing.T, svc *integrations.Service, i *integration.Integration, want integrations.ConnectionStatus) {
+	t.Helper()
+	got, err := svc.Status(t.Context(), i)
+	if err != nil || got != want {
+		t.Errorf("Status() got = %q, %v, want = %q", got, err, want)
+	}
+}
+
+// refusing is a CRM adapter refusing every connection.
+type refusing struct{}
+
+func (refusing) Provider() integration.Provider { return integration.ProviderSalesforce }
+func (refusing) ValidateConnection(integration.Connection) error {
+	return &core.ValidationError{Errors: []core.FieldError{{Field: "instance_id", Code: core.CodeRequired}}}
+}
+
+// The connection status is a Tanvo addition: lago-api reports none.
+func TestStatusMisconfigured(t *testing.T) {
+	ctx := t.Context()
+	h := billingtest.New(t, now)
+	created := integrations.New(h.Deps, sealer{})
+	i, err := created.Create(ctx, h.OrgID(), integrations.Input{
+		Code: "sf", Name: "Salesforce", Provider: integration.ProviderSalesforce,
+		Values: map[string]string{integrations.KeyInstanceID: "https://example.my.salesforce.com"},
+	})
+	if err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	wantStatus(t, created, i, integrations.StatusConnected)
+	set, err := port.NewIntegrationProviderSet(refusing{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantStatus(t, integrations.New(h.Deps, sealer{}, integrations.WithProviders(set)), i, integrations.StatusMisconfigured)
 }

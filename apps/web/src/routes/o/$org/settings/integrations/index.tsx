@@ -14,6 +14,7 @@ import { QueryError } from "~/components/page.tsx";
 import { useOrg } from "~/lib/org.tsx";
 import { Row, RowList } from "../-layout.tsx";
 import { categories, categoryLabel, infoOf, providers } from "./-providers.ts";
+import { ConnectionBadge } from "./-status.tsx";
 
 export const Route = createFileRoute("/o/$org/settings/integrations/")({
   component: Integrations,
@@ -48,6 +49,7 @@ function Integrations() {
                         <>
                           <span className="truncate">{i.name}</span>
                           <Badge>{t(categoryLabel(i.category))}</Badge>
+                          <ConnectionBadge status={i.connectionStatus} />
                         </>
                       }
                       subtitle={

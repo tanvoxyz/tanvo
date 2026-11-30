@@ -780,8 +780,24 @@ func (s *Integrations) message(ctx context.Context, i *integration.Integration) 
 	if err != nil {
 		return nil, err
 	}
-	return integrationMessage(i, shown)
+	status, err := s.svc.Status(ctx, i)
+	if err != nil {
+		return nil, err
+	}
+	out, err := integrationMessage(i, shown)
+	if err != nil {
+		return nil, err
+	}
+	out.SetConnectionStatus(connectionStatuses.Proto(status))
+	return out, nil
 }
+
+// connectionStatuses maps the connection statuses to the API's.
+var connectionStatuses = NewEnum(map[integrations.ConnectionStatus]integrationv1.IntegrationConnectionStatus{
+	integrations.StatusConnected:             integrationv1.IntegrationConnectionStatus_INTEGRATION_CONNECTION_STATUS_CONNECTED,
+	integrations.StatusAuthorizationRequired: integrationv1.IntegrationConnectionStatus_INTEGRATION_CONNECTION_STATUS_AUTHORIZATION_REQUIRED,
+	integrations.StatusMisconfigured:         integrationv1.IntegrationConnectionStatus_INTEGRATION_CONNECTION_STATUS_MISCONFIGURED,
+})
 
 // integrationMessage converts an integration; only its non-secret
 // settings and the shown secrets (the generated webhook secrets) are

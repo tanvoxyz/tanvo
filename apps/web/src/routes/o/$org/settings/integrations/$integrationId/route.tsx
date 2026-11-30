@@ -20,6 +20,7 @@ import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
 import { useStartOauth } from "../-oauth.ts";
 import { categoryLabel, infoOf } from "../-providers.ts";
+import { ConnectionBadge } from "../-status.tsx";
 import { useIntegration } from "./-integration.ts";
 
 export const Route = createFileRoute("/o/$org/settings/integrations/$integrationId")({
@@ -61,7 +62,12 @@ function IntegrationLayout() {
         }
         avatar={<Avatar name={p?.label ?? i.name} size={44} square />}
         title={i.name}
-        badges={<Badge>{t(categoryLabel(i.category))}</Badge>}
+        badges={
+          <>
+            <Badge>{t(categoryLabel(i.category))}</Badge>
+            <ConnectionBadge status={i.connectionStatus} />
+          </>
+        }
         description={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>{p?.label}</span>

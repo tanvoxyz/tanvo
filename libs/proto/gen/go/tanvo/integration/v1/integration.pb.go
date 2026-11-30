@@ -122,6 +122,59 @@ func (x IntegrationProvider) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
+// IntegrationConnectionStatus is whether an integration can reach its
+// provider.
+type IntegrationConnectionStatus int32
+
+const (
+	// Not set.
+	IntegrationConnectionStatus_INTEGRATION_CONNECTION_STATUS_UNSPECIFIED IntegrationConnectionStatus = 0
+	// The settings and credentials are complete.
+	IntegrationConnectionStatus_INTEGRATION_CONNECTION_STATUS_CONNECTED IntegrationConnectionStatus = 1
+	// The provider's OAuth authorization has not been granted yet.
+	IntegrationConnectionStatus_INTEGRATION_CONNECTION_STATUS_AUTHORIZATION_REQUIRED IntegrationConnectionStatus = 2
+	// The settings or credentials are incomplete or invalid.
+	IntegrationConnectionStatus_INTEGRATION_CONNECTION_STATUS_MISCONFIGURED IntegrationConnectionStatus = 3
+)
+
+// Enum value maps for IntegrationConnectionStatus.
+var (
+	IntegrationConnectionStatus_name = map[int32]string{
+		0: "INTEGRATION_CONNECTION_STATUS_UNSPECIFIED",
+		1: "INTEGRATION_CONNECTION_STATUS_CONNECTED",
+		2: "INTEGRATION_CONNECTION_STATUS_AUTHORIZATION_REQUIRED",
+		3: "INTEGRATION_CONNECTION_STATUS_MISCONFIGURED",
+	}
+	IntegrationConnectionStatus_value = map[string]int32{
+		"INTEGRATION_CONNECTION_STATUS_UNSPECIFIED":            0,
+		"INTEGRATION_CONNECTION_STATUS_CONNECTED":              1,
+		"INTEGRATION_CONNECTION_STATUS_AUTHORIZATION_REQUIRED": 2,
+		"INTEGRATION_CONNECTION_STATUS_MISCONFIGURED":          3,
+	}
+)
+
+func (x IntegrationConnectionStatus) Enum() *IntegrationConnectionStatus {
+	p := new(IntegrationConnectionStatus)
+	*p = x
+	return p
+}
+
+func (x IntegrationConnectionStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (IntegrationConnectionStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_tanvo_integration_v1_integration_proto_enumTypes[1].Descriptor()
+}
+
+func (IntegrationConnectionStatus) Type() protoreflect.EnumType {
+	return &file_tanvo_integration_v1_integration_proto_enumTypes[1]
+}
+
+func (x IntegrationConnectionStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
 // MappableType is the kind of object an item mapping maps.
 type MappableType int32
 
@@ -163,11 +216,11 @@ func (x MappableType) String() string {
 }
 
 func (MappableType) Descriptor() protoreflect.EnumDescriptor {
-	return file_tanvo_integration_v1_integration_proto_enumTypes[1].Descriptor()
+	return file_tanvo_integration_v1_integration_proto_enumTypes[2].Descriptor()
 }
 
 func (MappableType) Type() protoreflect.EnumType {
-	return &file_tanvo_integration_v1_integration_proto_enumTypes[1]
+	return &file_tanvo_integration_v1_integration_proto_enumTypes[2]
 }
 
 func (x MappableType) Number() protoreflect.EnumNumber {
@@ -239,11 +292,11 @@ func (x CollectionMappingType) String() string {
 }
 
 func (CollectionMappingType) Descriptor() protoreflect.EnumDescriptor {
-	return file_tanvo_integration_v1_integration_proto_enumTypes[2].Descriptor()
+	return file_tanvo_integration_v1_integration_proto_enumTypes[3].Descriptor()
 }
 
 func (CollectionMappingType) Type() protoreflect.EnumType {
-	return &file_tanvo_integration_v1_integration_proto_enumTypes[2]
+	return &file_tanvo_integration_v1_integration_proto_enumTypes[3]
 }
 
 func (x CollectionMappingType) Number() protoreflect.EnumNumber {
@@ -291,11 +344,11 @@ func (x IntegrationItemType) String() string {
 }
 
 func (IntegrationItemType) Descriptor() protoreflect.EnumDescriptor {
-	return file_tanvo_integration_v1_integration_proto_enumTypes[3].Descriptor()
+	return file_tanvo_integration_v1_integration_proto_enumTypes[4].Descriptor()
 }
 
 func (IntegrationItemType) Type() protoreflect.EnumType {
-	return &file_tanvo_integration_v1_integration_proto_enumTypes[3]
+	return &file_tanvo_integration_v1_integration_proto_enumTypes[4]
 }
 
 func (x IntegrationItemType) Number() protoreflect.EnumNumber {
@@ -339,11 +392,11 @@ func (x HubspotTargetedObject) String() string {
 }
 
 func (HubspotTargetedObject) Descriptor() protoreflect.EnumDescriptor {
-	return file_tanvo_integration_v1_integration_proto_enumTypes[4].Descriptor()
+	return file_tanvo_integration_v1_integration_proto_enumTypes[5].Descriptor()
 }
 
 func (HubspotTargetedObject) Type() protoreflect.EnumType {
-	return &file_tanvo_integration_v1_integration_proto_enumTypes[4]
+	return &file_tanvo_integration_v1_integration_proto_enumTypes[5]
 }
 
 func (x HubspotTargetedObject) Number() protoreflect.EnumNumber {
@@ -2121,19 +2174,20 @@ func (b0 SalesforceSettings_builder) Build() *SalesforceSettings {
 
 // Integration is a connection to a provider.
 type Integration struct {
-	state                        protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Id                *string                `protobuf:"bytes,1,opt,name=id"`
-	xxx_hidden_Code              *string                `protobuf:"bytes,2,opt,name=code"`
-	xxx_hidden_Name              *string                `protobuf:"bytes,3,opt,name=name"`
-	xxx_hidden_Provider          IntegrationProvider    `protobuf:"varint,4,opt,name=provider,enum=tanvo.integration.v1.IntegrationProvider"`
-	xxx_hidden_Category          v1.IntegrationCategory `protobuf:"varint,5,opt,name=category,enum=tanvo.customer.v1.IntegrationCategory"`
-	xxx_hidden_SyncInvoices      bool                   `protobuf:"varint,8,opt,name=sync_invoices,json=syncInvoices"`
-	xxx_hidden_SyncCreditNotes   bool                   `protobuf:"varint,9,opt,name=sync_credit_notes,json=syncCreditNotes"`
-	xxx_hidden_SyncPayments      bool                   `protobuf:"varint,10,opt,name=sync_payments,json=syncPayments"`
-	xxx_hidden_SyncSubscriptions bool                   `protobuf:"varint,11,opt,name=sync_subscriptions,json=syncSubscriptions"`
-	xxx_hidden_Settings          isIntegration_Settings `protobuf_oneof:"settings"`
-	xxx_hidden_CreatedAt         *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=created_at,json=createdAt"`
-	xxx_hidden_UpdatedAt         *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=updated_at,json=updatedAt"`
+	state                        protoimpl.MessageState      `protogen:"opaque.v1"`
+	xxx_hidden_Id                *string                     `protobuf:"bytes,1,opt,name=id"`
+	xxx_hidden_Code              *string                     `protobuf:"bytes,2,opt,name=code"`
+	xxx_hidden_Name              *string                     `protobuf:"bytes,3,opt,name=name"`
+	xxx_hidden_Provider          IntegrationProvider         `protobuf:"varint,4,opt,name=provider,enum=tanvo.integration.v1.IntegrationProvider"`
+	xxx_hidden_Category          v1.IntegrationCategory      `protobuf:"varint,5,opt,name=category,enum=tanvo.customer.v1.IntegrationCategory"`
+	xxx_hidden_SyncInvoices      bool                        `protobuf:"varint,8,opt,name=sync_invoices,json=syncInvoices"`
+	xxx_hidden_SyncCreditNotes   bool                        `protobuf:"varint,9,opt,name=sync_credit_notes,json=syncCreditNotes"`
+	xxx_hidden_SyncPayments      bool                        `protobuf:"varint,10,opt,name=sync_payments,json=syncPayments"`
+	xxx_hidden_SyncSubscriptions bool                        `protobuf:"varint,11,opt,name=sync_subscriptions,json=syncSubscriptions"`
+	xxx_hidden_Settings          isIntegration_Settings      `protobuf_oneof:"settings"`
+	xxx_hidden_CreatedAt         *timestamppb.Timestamp      `protobuf:"bytes,14,opt,name=created_at,json=createdAt"`
+	xxx_hidden_UpdatedAt         *timestamppb.Timestamp      `protobuf:"bytes,15,opt,name=updated_at,json=updatedAt"`
+	xxx_hidden_ConnectionStatus  IntegrationConnectionStatus `protobuf:"varint,16,opt,name=connection_status,json=connectionStatus,enum=tanvo.integration.v1.IntegrationConnectionStatus"`
 	XXX_raceDetectHookData       protoimpl.RaceDetectHookData
 	XXX_presence                 [1]uint32
 	unknownFields                protoimpl.UnknownFields
@@ -2363,49 +2417,58 @@ func (x *Integration) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Integration) GetConnectionStatus() IntegrationConnectionStatus {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 12) {
+			return x.xxx_hidden_ConnectionStatus
+		}
+	}
+	return IntegrationConnectionStatus_INTEGRATION_CONNECTION_STATUS_UNSPECIFIED
+}
+
 func (x *Integration) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 13)
 }
 
 func (x *Integration) SetCode(v string) {
 	x.xxx_hidden_Code = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 13)
 }
 
 func (x *Integration) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 13)
 }
 
 func (x *Integration) SetProvider(v IntegrationProvider) {
 	x.xxx_hidden_Provider = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 13)
 }
 
 func (x *Integration) SetCategory(v v1.IntegrationCategory) {
 	x.xxx_hidden_Category = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 13)
 }
 
 func (x *Integration) SetSyncInvoices(v bool) {
 	x.xxx_hidden_SyncInvoices = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 13)
 }
 
 func (x *Integration) SetSyncCreditNotes(v bool) {
 	x.xxx_hidden_SyncCreditNotes = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 13)
 }
 
 func (x *Integration) SetSyncPayments(v bool) {
 	x.xxx_hidden_SyncPayments = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 13)
 }
 
 func (x *Integration) SetSyncSubscriptions(v bool) {
 	x.xxx_hidden_SyncSubscriptions = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 13)
 }
 
 func (x *Integration) SetStripe(v *StripeSettings) {
@@ -2510,6 +2573,11 @@ func (x *Integration) SetCreatedAt(v *timestamppb.Timestamp) {
 
 func (x *Integration) SetUpdatedAt(v *timestamppb.Timestamp) {
 	x.xxx_hidden_UpdatedAt = v
+}
+
+func (x *Integration) SetConnectionStatus(v IntegrationConnectionStatus) {
+	x.xxx_hidden_ConnectionStatus = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 13)
 }
 
 func (x *Integration) HasId() bool {
@@ -2692,6 +2760,13 @@ func (x *Integration) HasUpdatedAt() bool {
 	return x.xxx_hidden_UpdatedAt != nil
 }
 
+func (x *Integration) HasConnectionStatus() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 12)
+}
+
 func (x *Integration) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -2821,6 +2896,11 @@ func (x *Integration) ClearUpdatedAt() {
 	x.xxx_hidden_UpdatedAt = nil
 }
 
+func (x *Integration) ClearConnectionStatus() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 12)
+	x.xxx_hidden_ConnectionStatus = IntegrationConnectionStatus_INTEGRATION_CONNECTION_STATUS_UNSPECIFIED
+}
+
 const Integration_Settings_not_set_case case_Integration_Settings = 0
 const Integration_Stripe_case case_Integration_Settings = 20
 const Integration_Adyen_case case_Integration_Settings = 21
@@ -2922,6 +3002,9 @@ type Integration_builder struct {
 	CreatedAt *timestamppb.Timestamp
 	// When the integration last changed.
 	UpdatedAt *timestamppb.Timestamp
+	// Whether the integration can reach its provider, as its stored settings
+	// and credentials tell (no call to the provider).
+	ConnectionStatus *IntegrationConnectionStatus
 }
 
 func (b0 Integration_builder) Build() *Integration {
@@ -2929,39 +3012,39 @@ func (b0 Integration_builder) Build() *Integration {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 13)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.Code != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 13)
 		x.xxx_hidden_Code = b.Code
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 13)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Provider != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 13)
 		x.xxx_hidden_Provider = *b.Provider
 	}
 	if b.Category != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 13)
 		x.xxx_hidden_Category = *b.Category
 	}
 	if b.SyncInvoices != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 13)
 		x.xxx_hidden_SyncInvoices = *b.SyncInvoices
 	}
 	if b.SyncCreditNotes != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 13)
 		x.xxx_hidden_SyncCreditNotes = *b.SyncCreditNotes
 	}
 	if b.SyncPayments != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 13)
 		x.xxx_hidden_SyncPayments = *b.SyncPayments
 	}
 	if b.SyncSubscriptions != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 13)
 		x.xxx_hidden_SyncSubscriptions = *b.SyncSubscriptions
 	}
 	if b.Stripe != nil {
@@ -3002,6 +3085,10 @@ func (b0 Integration_builder) Build() *Integration {
 	}
 	x.xxx_hidden_CreatedAt = b.CreatedAt
 	x.xxx_hidden_UpdatedAt = b.UpdatedAt
+	if b.ConnectionStatus != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 13)
+		x.xxx_hidden_ConnectionStatus = *b.ConnectionStatus
+	}
 	return m0
 }
 
@@ -8379,7 +8466,7 @@ const file_tanvo_integration_v1_integration_proto_rawDesc = "" +
 	"\x1csubscriptions_object_type_id\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x19subscriptionsObjectTypeId\"?\n" +
 	"\x12SalesforceSettings\x12)\n" +
 	"\vinstance_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\n" +
-	"instanceId\"\x83\f\n" +
+	"instanceId\"\xe9\f\n" +
 	"\vIntegration\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x12\"\n" +
 	"\x04code\x18\x02 \x01(\tB\x0e\xe2A\x01\x02\xbaH\ar\x05\xe8\xa4\xca\x06\x01R\x04code\x12\"\n" +
@@ -8410,7 +8497,8 @@ const file_tanvo_integration_v1_integration_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tcreatedAt\x12?\n" +
 	"\n" +
-	"updated_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tupdatedAt:Q\xeaAN\n" +
+	"updated_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tupdatedAt\x12d\n" +
+	"\x11connection_status\x18\x10 \x01(\x0e21.tanvo.integration.v1.IntegrationConnectionStatusB\x04\xe2A\x01\x03R\x10connectionStatus:Q\xeaAN\n" +
 	"\x15tanvo.xyz/Integration\x12\x1aintegrations/{integration}*\fintegrations2\vintegrationB\n" +
 	"\n" +
 	"\bsettingsJ\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\f\x10\rJ\x04\b\r\x10\x0eR\x06statusR\n" +
@@ -8636,7 +8724,12 @@ const file_tanvo_integration_v1_integration_proto_rawDesc = "" +
 	"\x1cINTEGRATION_PROVIDER_AVALARA\x10\n" +
 	"\x12 \n" +
 	"\x1cINTEGRATION_PROVIDER_HUBSPOT\x10\v\x12#\n" +
-	"\x1fINTEGRATION_PROVIDER_SALESFORCE\x10\f*\x85\x01\n" +
+	"\x1fINTEGRATION_PROVIDER_SALESFORCE\x10\f*\xe4\x01\n" +
+	"\x1bIntegrationConnectionStatus\x12-\n" +
+	")INTEGRATION_CONNECTION_STATUS_UNSPECIFIED\x10\x00\x12+\n" +
+	"'INTEGRATION_CONNECTION_STATUS_CONNECTED\x10\x01\x128\n" +
+	"4INTEGRATION_CONNECTION_STATUS_AUTHORIZATION_REQUIRED\x10\x02\x12/\n" +
+	"+INTEGRATION_CONNECTION_STATUS_MISCONFIGURED\x10\x03*\x85\x01\n" +
 	"\fMappableType\x12\x1d\n" +
 	"\x19MAPPABLE_TYPE_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14MAPPABLE_TYPE_ADD_ON\x10\x01\x12!\n" +
@@ -8707,180 +8800,182 @@ const file_tanvo_integration_v1_integration_proto_rawDesc = "" +
 	"\x0finvoices:create\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/invoices:preview_taxesB\xee\x01\n" +
 	"\x18com.tanvo.integration.v1B\x10IntegrationProtoP\x01ZNgithub.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/integration/v1;integrationv1\xa2\x02\x03TIX\xaa\x02\x14Tanvo.Integration.V1\xca\x02\x14Tanvo\\Integration\\V1\xe2\x02 Tanvo\\Integration\\V1\\GPBMetadata\xea\x02\x16Tanvo::Integration::V1b\beditionsp\xe8\a"
 
-var file_tanvo_integration_v1_integration_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_tanvo_integration_v1_integration_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
 var file_tanvo_integration_v1_integration_proto_msgTypes = make([]protoimpl.MessageInfo, 62)
 var file_tanvo_integration_v1_integration_proto_goTypes = []any{
 	(IntegrationProvider)(0),                    // 0: tanvo.integration.v1.IntegrationProvider
-	(MappableType)(0),                           // 1: tanvo.integration.v1.MappableType
-	(CollectionMappingType)(0),                  // 2: tanvo.integration.v1.CollectionMappingType
-	(IntegrationItemType)(0),                    // 3: tanvo.integration.v1.IntegrationItemType
-	(HubspotTargetedObject)(0),                  // 4: tanvo.integration.v1.HubspotTargetedObject
-	(*StripeSettings)(nil),                      // 5: tanvo.integration.v1.StripeSettings
-	(*AdyenSettings)(nil),                       // 6: tanvo.integration.v1.AdyenSettings
-	(*GocardlessSettings)(nil),                  // 7: tanvo.integration.v1.GocardlessSettings
-	(*CashfreeSettings)(nil),                    // 8: tanvo.integration.v1.CashfreeSettings
-	(*MoneyhashSettings)(nil),                   // 9: tanvo.integration.v1.MoneyhashSettings
-	(*FlutterwaveSettings)(nil),                 // 10: tanvo.integration.v1.FlutterwaveSettings
-	(*NetsuiteSettings)(nil),                    // 11: tanvo.integration.v1.NetsuiteSettings
-	(*XeroSettings)(nil),                        // 12: tanvo.integration.v1.XeroSettings
-	(*AnrokSettings)(nil),                       // 13: tanvo.integration.v1.AnrokSettings
-	(*AvalaraSettings)(nil),                     // 14: tanvo.integration.v1.AvalaraSettings
-	(*HubspotSettings)(nil),                     // 15: tanvo.integration.v1.HubspotSettings
-	(*SalesforceSettings)(nil),                  // 16: tanvo.integration.v1.SalesforceSettings
-	(*Integration)(nil),                         // 17: tanvo.integration.v1.Integration
-	(*IntegrationItem)(nil),                     // 18: tanvo.integration.v1.IntegrationItem
-	(*IntegrationSubsidiary)(nil),               // 19: tanvo.integration.v1.IntegrationSubsidiary
-	(*IntegrationMapping)(nil),                  // 20: tanvo.integration.v1.IntegrationMapping
-	(*CollectionMapping)(nil),                   // 21: tanvo.integration.v1.CollectionMapping
-	(*CreateIntegrationRequest)(nil),            // 22: tanvo.integration.v1.CreateIntegrationRequest
-	(*CreateIntegrationResponse)(nil),           // 23: tanvo.integration.v1.CreateIntegrationResponse
-	(*GetIntegrationRequest)(nil),               // 24: tanvo.integration.v1.GetIntegrationRequest
-	(*GetIntegrationResponse)(nil),              // 25: tanvo.integration.v1.GetIntegrationResponse
-	(*ListIntegrationsRequest)(nil),             // 26: tanvo.integration.v1.ListIntegrationsRequest
-	(*ListIntegrationsResponse)(nil),            // 27: tanvo.integration.v1.ListIntegrationsResponse
-	(*UpdateIntegrationRequest)(nil),            // 28: tanvo.integration.v1.UpdateIntegrationRequest
-	(*UpdateIntegrationResponse)(nil),           // 29: tanvo.integration.v1.UpdateIntegrationResponse
-	(*DeleteIntegrationRequest)(nil),            // 30: tanvo.integration.v1.DeleteIntegrationRequest
-	(*DeleteIntegrationResponse)(nil),           // 31: tanvo.integration.v1.DeleteIntegrationResponse
-	(*StartIntegrationOauthRequest)(nil),        // 32: tanvo.integration.v1.StartIntegrationOauthRequest
-	(*StartIntegrationOauthResponse)(nil),       // 33: tanvo.integration.v1.StartIntegrationOauthResponse
-	(*CompleteIntegrationOauthRequest)(nil),     // 34: tanvo.integration.v1.CompleteIntegrationOauthRequest
-	(*CompleteIntegrationOauthResponse)(nil),    // 35: tanvo.integration.v1.CompleteIntegrationOauthResponse
-	(*SyncIntegrationItemsRequest)(nil),         // 36: tanvo.integration.v1.SyncIntegrationItemsRequest
-	(*SyncIntegrationItemsResponse)(nil),        // 37: tanvo.integration.v1.SyncIntegrationItemsResponse
-	(*ListIntegrationItemsRequest)(nil),         // 38: tanvo.integration.v1.ListIntegrationItemsRequest
-	(*ListIntegrationItemsResponse)(nil),        // 39: tanvo.integration.v1.ListIntegrationItemsResponse
-	(*ListIntegrationSubsidiariesRequest)(nil),  // 40: tanvo.integration.v1.ListIntegrationSubsidiariesRequest
-	(*ListIntegrationSubsidiariesResponse)(nil), // 41: tanvo.integration.v1.ListIntegrationSubsidiariesResponse
-	(*ListIntegrationMappingsRequest)(nil),      // 42: tanvo.integration.v1.ListIntegrationMappingsRequest
-	(*ListIntegrationMappingsResponse)(nil),     // 43: tanvo.integration.v1.ListIntegrationMappingsResponse
-	(*CreateIntegrationMappingRequest)(nil),     // 44: tanvo.integration.v1.CreateIntegrationMappingRequest
-	(*CreateIntegrationMappingResponse)(nil),    // 45: tanvo.integration.v1.CreateIntegrationMappingResponse
-	(*UpdateIntegrationMappingRequest)(nil),     // 46: tanvo.integration.v1.UpdateIntegrationMappingRequest
-	(*UpdateIntegrationMappingResponse)(nil),    // 47: tanvo.integration.v1.UpdateIntegrationMappingResponse
-	(*DeleteIntegrationMappingRequest)(nil),     // 48: tanvo.integration.v1.DeleteIntegrationMappingRequest
-	(*DeleteIntegrationMappingResponse)(nil),    // 49: tanvo.integration.v1.DeleteIntegrationMappingResponse
-	(*ListCollectionMappingsRequest)(nil),       // 50: tanvo.integration.v1.ListCollectionMappingsRequest
-	(*ListCollectionMappingsResponse)(nil),      // 51: tanvo.integration.v1.ListCollectionMappingsResponse
-	(*CreateCollectionMappingRequest)(nil),      // 52: tanvo.integration.v1.CreateCollectionMappingRequest
-	(*CreateCollectionMappingResponse)(nil),     // 53: tanvo.integration.v1.CreateCollectionMappingResponse
-	(*UpdateCollectionMappingRequest)(nil),      // 54: tanvo.integration.v1.UpdateCollectionMappingRequest
-	(*UpdateCollectionMappingResponse)(nil),     // 55: tanvo.integration.v1.UpdateCollectionMappingResponse
-	(*DeleteCollectionMappingRequest)(nil),      // 56: tanvo.integration.v1.DeleteCollectionMappingRequest
-	(*DeleteCollectionMappingResponse)(nil),     // 57: tanvo.integration.v1.DeleteCollectionMappingResponse
-	(*SyncHubspotInvoiceRequest)(nil),           // 58: tanvo.integration.v1.SyncHubspotInvoiceRequest
-	(*SyncHubspotInvoiceResponse)(nil),          // 59: tanvo.integration.v1.SyncHubspotInvoiceResponse
-	(*SyncSalesforceInvoiceRequest)(nil),        // 60: tanvo.integration.v1.SyncSalesforceInvoiceRequest
-	(*SyncSalesforceInvoiceResponse)(nil),       // 61: tanvo.integration.v1.SyncSalesforceInvoiceResponse
-	(*PreviewInvoiceTaxesRequest)(nil),          // 62: tanvo.integration.v1.PreviewInvoiceTaxesRequest
-	(*PreviewInvoiceTaxesResponse)(nil),         // 63: tanvo.integration.v1.PreviewInvoiceTaxesResponse
-	(*TaxFee)(nil),                              // 64: tanvo.integration.v1.TaxFee
-	(*TaxBreakdown)(nil),                        // 65: tanvo.integration.v1.TaxBreakdown
-	nil,                                         // 66: tanvo.integration.v1.CollectionMapping.CurrenciesEntry
-	(v1.IntegrationCategory)(0),                 // 67: tanvo.customer.v1.IntegrationCategory
-	(*timestamppb.Timestamp)(nil),               // 68: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),               // 69: google.protobuf.FieldMask
-	(*v11.OneOffFee)(nil),                       // 70: tanvo.invoice.v1.OneOffFee
-	(*v12.Money)(nil),                           // 71: tanvo.common.v1.Money
+	(IntegrationConnectionStatus)(0),            // 1: tanvo.integration.v1.IntegrationConnectionStatus
+	(MappableType)(0),                           // 2: tanvo.integration.v1.MappableType
+	(CollectionMappingType)(0),                  // 3: tanvo.integration.v1.CollectionMappingType
+	(IntegrationItemType)(0),                    // 4: tanvo.integration.v1.IntegrationItemType
+	(HubspotTargetedObject)(0),                  // 5: tanvo.integration.v1.HubspotTargetedObject
+	(*StripeSettings)(nil),                      // 6: tanvo.integration.v1.StripeSettings
+	(*AdyenSettings)(nil),                       // 7: tanvo.integration.v1.AdyenSettings
+	(*GocardlessSettings)(nil),                  // 8: tanvo.integration.v1.GocardlessSettings
+	(*CashfreeSettings)(nil),                    // 9: tanvo.integration.v1.CashfreeSettings
+	(*MoneyhashSettings)(nil),                   // 10: tanvo.integration.v1.MoneyhashSettings
+	(*FlutterwaveSettings)(nil),                 // 11: tanvo.integration.v1.FlutterwaveSettings
+	(*NetsuiteSettings)(nil),                    // 12: tanvo.integration.v1.NetsuiteSettings
+	(*XeroSettings)(nil),                        // 13: tanvo.integration.v1.XeroSettings
+	(*AnrokSettings)(nil),                       // 14: tanvo.integration.v1.AnrokSettings
+	(*AvalaraSettings)(nil),                     // 15: tanvo.integration.v1.AvalaraSettings
+	(*HubspotSettings)(nil),                     // 16: tanvo.integration.v1.HubspotSettings
+	(*SalesforceSettings)(nil),                  // 17: tanvo.integration.v1.SalesforceSettings
+	(*Integration)(nil),                         // 18: tanvo.integration.v1.Integration
+	(*IntegrationItem)(nil),                     // 19: tanvo.integration.v1.IntegrationItem
+	(*IntegrationSubsidiary)(nil),               // 20: tanvo.integration.v1.IntegrationSubsidiary
+	(*IntegrationMapping)(nil),                  // 21: tanvo.integration.v1.IntegrationMapping
+	(*CollectionMapping)(nil),                   // 22: tanvo.integration.v1.CollectionMapping
+	(*CreateIntegrationRequest)(nil),            // 23: tanvo.integration.v1.CreateIntegrationRequest
+	(*CreateIntegrationResponse)(nil),           // 24: tanvo.integration.v1.CreateIntegrationResponse
+	(*GetIntegrationRequest)(nil),               // 25: tanvo.integration.v1.GetIntegrationRequest
+	(*GetIntegrationResponse)(nil),              // 26: tanvo.integration.v1.GetIntegrationResponse
+	(*ListIntegrationsRequest)(nil),             // 27: tanvo.integration.v1.ListIntegrationsRequest
+	(*ListIntegrationsResponse)(nil),            // 28: tanvo.integration.v1.ListIntegrationsResponse
+	(*UpdateIntegrationRequest)(nil),            // 29: tanvo.integration.v1.UpdateIntegrationRequest
+	(*UpdateIntegrationResponse)(nil),           // 30: tanvo.integration.v1.UpdateIntegrationResponse
+	(*DeleteIntegrationRequest)(nil),            // 31: tanvo.integration.v1.DeleteIntegrationRequest
+	(*DeleteIntegrationResponse)(nil),           // 32: tanvo.integration.v1.DeleteIntegrationResponse
+	(*StartIntegrationOauthRequest)(nil),        // 33: tanvo.integration.v1.StartIntegrationOauthRequest
+	(*StartIntegrationOauthResponse)(nil),       // 34: tanvo.integration.v1.StartIntegrationOauthResponse
+	(*CompleteIntegrationOauthRequest)(nil),     // 35: tanvo.integration.v1.CompleteIntegrationOauthRequest
+	(*CompleteIntegrationOauthResponse)(nil),    // 36: tanvo.integration.v1.CompleteIntegrationOauthResponse
+	(*SyncIntegrationItemsRequest)(nil),         // 37: tanvo.integration.v1.SyncIntegrationItemsRequest
+	(*SyncIntegrationItemsResponse)(nil),        // 38: tanvo.integration.v1.SyncIntegrationItemsResponse
+	(*ListIntegrationItemsRequest)(nil),         // 39: tanvo.integration.v1.ListIntegrationItemsRequest
+	(*ListIntegrationItemsResponse)(nil),        // 40: tanvo.integration.v1.ListIntegrationItemsResponse
+	(*ListIntegrationSubsidiariesRequest)(nil),  // 41: tanvo.integration.v1.ListIntegrationSubsidiariesRequest
+	(*ListIntegrationSubsidiariesResponse)(nil), // 42: tanvo.integration.v1.ListIntegrationSubsidiariesResponse
+	(*ListIntegrationMappingsRequest)(nil),      // 43: tanvo.integration.v1.ListIntegrationMappingsRequest
+	(*ListIntegrationMappingsResponse)(nil),     // 44: tanvo.integration.v1.ListIntegrationMappingsResponse
+	(*CreateIntegrationMappingRequest)(nil),     // 45: tanvo.integration.v1.CreateIntegrationMappingRequest
+	(*CreateIntegrationMappingResponse)(nil),    // 46: tanvo.integration.v1.CreateIntegrationMappingResponse
+	(*UpdateIntegrationMappingRequest)(nil),     // 47: tanvo.integration.v1.UpdateIntegrationMappingRequest
+	(*UpdateIntegrationMappingResponse)(nil),    // 48: tanvo.integration.v1.UpdateIntegrationMappingResponse
+	(*DeleteIntegrationMappingRequest)(nil),     // 49: tanvo.integration.v1.DeleteIntegrationMappingRequest
+	(*DeleteIntegrationMappingResponse)(nil),    // 50: tanvo.integration.v1.DeleteIntegrationMappingResponse
+	(*ListCollectionMappingsRequest)(nil),       // 51: tanvo.integration.v1.ListCollectionMappingsRequest
+	(*ListCollectionMappingsResponse)(nil),      // 52: tanvo.integration.v1.ListCollectionMappingsResponse
+	(*CreateCollectionMappingRequest)(nil),      // 53: tanvo.integration.v1.CreateCollectionMappingRequest
+	(*CreateCollectionMappingResponse)(nil),     // 54: tanvo.integration.v1.CreateCollectionMappingResponse
+	(*UpdateCollectionMappingRequest)(nil),      // 55: tanvo.integration.v1.UpdateCollectionMappingRequest
+	(*UpdateCollectionMappingResponse)(nil),     // 56: tanvo.integration.v1.UpdateCollectionMappingResponse
+	(*DeleteCollectionMappingRequest)(nil),      // 57: tanvo.integration.v1.DeleteCollectionMappingRequest
+	(*DeleteCollectionMappingResponse)(nil),     // 58: tanvo.integration.v1.DeleteCollectionMappingResponse
+	(*SyncHubspotInvoiceRequest)(nil),           // 59: tanvo.integration.v1.SyncHubspotInvoiceRequest
+	(*SyncHubspotInvoiceResponse)(nil),          // 60: tanvo.integration.v1.SyncHubspotInvoiceResponse
+	(*SyncSalesforceInvoiceRequest)(nil),        // 61: tanvo.integration.v1.SyncSalesforceInvoiceRequest
+	(*SyncSalesforceInvoiceResponse)(nil),       // 62: tanvo.integration.v1.SyncSalesforceInvoiceResponse
+	(*PreviewInvoiceTaxesRequest)(nil),          // 63: tanvo.integration.v1.PreviewInvoiceTaxesRequest
+	(*PreviewInvoiceTaxesResponse)(nil),         // 64: tanvo.integration.v1.PreviewInvoiceTaxesResponse
+	(*TaxFee)(nil),                              // 65: tanvo.integration.v1.TaxFee
+	(*TaxBreakdown)(nil),                        // 66: tanvo.integration.v1.TaxBreakdown
+	nil,                                         // 67: tanvo.integration.v1.CollectionMapping.CurrenciesEntry
+	(v1.IntegrationCategory)(0),                 // 68: tanvo.customer.v1.IntegrationCategory
+	(*timestamppb.Timestamp)(nil),               // 69: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),               // 70: google.protobuf.FieldMask
+	(*v11.OneOffFee)(nil),                       // 71: tanvo.invoice.v1.OneOffFee
+	(*v12.Money)(nil),                           // 72: tanvo.common.v1.Money
 }
 var file_tanvo_integration_v1_integration_proto_depIdxs = []int32{
-	4,  // 0: tanvo.integration.v1.HubspotSettings.default_targeted_object:type_name -> tanvo.integration.v1.HubspotTargetedObject
+	5,  // 0: tanvo.integration.v1.HubspotSettings.default_targeted_object:type_name -> tanvo.integration.v1.HubspotTargetedObject
 	0,  // 1: tanvo.integration.v1.Integration.provider:type_name -> tanvo.integration.v1.IntegrationProvider
-	67, // 2: tanvo.integration.v1.Integration.category:type_name -> tanvo.customer.v1.IntegrationCategory
-	5,  // 3: tanvo.integration.v1.Integration.stripe:type_name -> tanvo.integration.v1.StripeSettings
-	6,  // 4: tanvo.integration.v1.Integration.adyen:type_name -> tanvo.integration.v1.AdyenSettings
-	7,  // 5: tanvo.integration.v1.Integration.gocardless:type_name -> tanvo.integration.v1.GocardlessSettings
-	8,  // 6: tanvo.integration.v1.Integration.cashfree:type_name -> tanvo.integration.v1.CashfreeSettings
-	9,  // 7: tanvo.integration.v1.Integration.moneyhash:type_name -> tanvo.integration.v1.MoneyhashSettings
-	10, // 8: tanvo.integration.v1.Integration.flutterwave:type_name -> tanvo.integration.v1.FlutterwaveSettings
-	11, // 9: tanvo.integration.v1.Integration.netsuite:type_name -> tanvo.integration.v1.NetsuiteSettings
-	12, // 10: tanvo.integration.v1.Integration.xero:type_name -> tanvo.integration.v1.XeroSettings
-	13, // 11: tanvo.integration.v1.Integration.anrok:type_name -> tanvo.integration.v1.AnrokSettings
-	14, // 12: tanvo.integration.v1.Integration.avalara:type_name -> tanvo.integration.v1.AvalaraSettings
-	15, // 13: tanvo.integration.v1.Integration.hubspot:type_name -> tanvo.integration.v1.HubspotSettings
-	16, // 14: tanvo.integration.v1.Integration.salesforce:type_name -> tanvo.integration.v1.SalesforceSettings
-	68, // 15: tanvo.integration.v1.Integration.created_at:type_name -> google.protobuf.Timestamp
-	68, // 16: tanvo.integration.v1.Integration.updated_at:type_name -> google.protobuf.Timestamp
-	3,  // 17: tanvo.integration.v1.IntegrationItem.item_type:type_name -> tanvo.integration.v1.IntegrationItemType
-	1,  // 18: tanvo.integration.v1.IntegrationMapping.mappable_type:type_name -> tanvo.integration.v1.MappableType
-	2,  // 19: tanvo.integration.v1.CollectionMapping.mapping_type:type_name -> tanvo.integration.v1.CollectionMappingType
-	66, // 20: tanvo.integration.v1.CollectionMapping.currencies:type_name -> tanvo.integration.v1.CollectionMapping.CurrenciesEntry
-	17, // 21: tanvo.integration.v1.CreateIntegrationRequest.integration:type_name -> tanvo.integration.v1.Integration
-	17, // 22: tanvo.integration.v1.CreateIntegrationResponse.integration:type_name -> tanvo.integration.v1.Integration
-	17, // 23: tanvo.integration.v1.GetIntegrationResponse.integration:type_name -> tanvo.integration.v1.Integration
-	17, // 24: tanvo.integration.v1.ListIntegrationsResponse.integrations:type_name -> tanvo.integration.v1.Integration
-	17, // 25: tanvo.integration.v1.UpdateIntegrationRequest.integration:type_name -> tanvo.integration.v1.Integration
-	69, // 26: tanvo.integration.v1.UpdateIntegrationRequest.update_mask:type_name -> google.protobuf.FieldMask
-	17, // 27: tanvo.integration.v1.UpdateIntegrationResponse.integration:type_name -> tanvo.integration.v1.Integration
-	17, // 28: tanvo.integration.v1.CompleteIntegrationOauthResponse.integration:type_name -> tanvo.integration.v1.Integration
-	3,  // 29: tanvo.integration.v1.SyncIntegrationItemsRequest.item_type:type_name -> tanvo.integration.v1.IntegrationItemType
-	18, // 30: tanvo.integration.v1.ListIntegrationItemsResponse.items:type_name -> tanvo.integration.v1.IntegrationItem
-	19, // 31: tanvo.integration.v1.ListIntegrationSubsidiariesResponse.subsidiaries:type_name -> tanvo.integration.v1.IntegrationSubsidiary
-	20, // 32: tanvo.integration.v1.ListIntegrationMappingsResponse.mappings:type_name -> tanvo.integration.v1.IntegrationMapping
-	20, // 33: tanvo.integration.v1.CreateIntegrationMappingRequest.mapping:type_name -> tanvo.integration.v1.IntegrationMapping
-	20, // 34: tanvo.integration.v1.CreateIntegrationMappingResponse.mapping:type_name -> tanvo.integration.v1.IntegrationMapping
-	20, // 35: tanvo.integration.v1.UpdateIntegrationMappingRequest.mapping:type_name -> tanvo.integration.v1.IntegrationMapping
-	69, // 36: tanvo.integration.v1.UpdateIntegrationMappingRequest.update_mask:type_name -> google.protobuf.FieldMask
-	20, // 37: tanvo.integration.v1.UpdateIntegrationMappingResponse.mapping:type_name -> tanvo.integration.v1.IntegrationMapping
-	21, // 38: tanvo.integration.v1.ListCollectionMappingsResponse.collection_mappings:type_name -> tanvo.integration.v1.CollectionMapping
-	21, // 39: tanvo.integration.v1.CreateCollectionMappingRequest.collection_mapping:type_name -> tanvo.integration.v1.CollectionMapping
-	21, // 40: tanvo.integration.v1.CreateCollectionMappingResponse.collection_mapping:type_name -> tanvo.integration.v1.CollectionMapping
-	21, // 41: tanvo.integration.v1.UpdateCollectionMappingRequest.collection_mapping:type_name -> tanvo.integration.v1.CollectionMapping
-	69, // 42: tanvo.integration.v1.UpdateCollectionMappingRequest.update_mask:type_name -> google.protobuf.FieldMask
-	21, // 43: tanvo.integration.v1.UpdateCollectionMappingResponse.collection_mapping:type_name -> tanvo.integration.v1.CollectionMapping
-	70, // 44: tanvo.integration.v1.PreviewInvoiceTaxesRequest.fees:type_name -> tanvo.invoice.v1.OneOffFee
-	64, // 45: tanvo.integration.v1.PreviewInvoiceTaxesResponse.fees:type_name -> tanvo.integration.v1.TaxFee
-	71, // 46: tanvo.integration.v1.TaxFee.amount:type_name -> tanvo.common.v1.Money
-	71, // 47: tanvo.integration.v1.TaxFee.tax_amount:type_name -> tanvo.common.v1.Money
-	65, // 48: tanvo.integration.v1.TaxFee.tax_breakdown:type_name -> tanvo.integration.v1.TaxBreakdown
-	71, // 49: tanvo.integration.v1.TaxBreakdown.tax_amount:type_name -> tanvo.common.v1.Money
-	22, // 50: tanvo.integration.v1.IntegrationService.CreateIntegration:input_type -> tanvo.integration.v1.CreateIntegrationRequest
-	24, // 51: tanvo.integration.v1.IntegrationService.GetIntegration:input_type -> tanvo.integration.v1.GetIntegrationRequest
-	26, // 52: tanvo.integration.v1.IntegrationService.ListIntegrations:input_type -> tanvo.integration.v1.ListIntegrationsRequest
-	28, // 53: tanvo.integration.v1.IntegrationService.UpdateIntegration:input_type -> tanvo.integration.v1.UpdateIntegrationRequest
-	30, // 54: tanvo.integration.v1.IntegrationService.DeleteIntegration:input_type -> tanvo.integration.v1.DeleteIntegrationRequest
-	32, // 55: tanvo.integration.v1.IntegrationService.StartIntegrationOauth:input_type -> tanvo.integration.v1.StartIntegrationOauthRequest
-	34, // 56: tanvo.integration.v1.IntegrationService.CompleteIntegrationOauth:input_type -> tanvo.integration.v1.CompleteIntegrationOauthRequest
-	36, // 57: tanvo.integration.v1.IntegrationService.SyncIntegrationItems:input_type -> tanvo.integration.v1.SyncIntegrationItemsRequest
-	38, // 58: tanvo.integration.v1.IntegrationService.ListIntegrationItems:input_type -> tanvo.integration.v1.ListIntegrationItemsRequest
-	40, // 59: tanvo.integration.v1.IntegrationService.ListIntegrationSubsidiaries:input_type -> tanvo.integration.v1.ListIntegrationSubsidiariesRequest
-	42, // 60: tanvo.integration.v1.IntegrationService.ListIntegrationMappings:input_type -> tanvo.integration.v1.ListIntegrationMappingsRequest
-	44, // 61: tanvo.integration.v1.IntegrationService.CreateIntegrationMapping:input_type -> tanvo.integration.v1.CreateIntegrationMappingRequest
-	46, // 62: tanvo.integration.v1.IntegrationService.UpdateIntegrationMapping:input_type -> tanvo.integration.v1.UpdateIntegrationMappingRequest
-	48, // 63: tanvo.integration.v1.IntegrationService.DeleteIntegrationMapping:input_type -> tanvo.integration.v1.DeleteIntegrationMappingRequest
-	50, // 64: tanvo.integration.v1.IntegrationService.ListCollectionMappings:input_type -> tanvo.integration.v1.ListCollectionMappingsRequest
-	52, // 65: tanvo.integration.v1.IntegrationService.CreateCollectionMapping:input_type -> tanvo.integration.v1.CreateCollectionMappingRequest
-	54, // 66: tanvo.integration.v1.IntegrationService.UpdateCollectionMapping:input_type -> tanvo.integration.v1.UpdateCollectionMappingRequest
-	56, // 67: tanvo.integration.v1.IntegrationService.DeleteCollectionMapping:input_type -> tanvo.integration.v1.DeleteCollectionMappingRequest
-	58, // 68: tanvo.integration.v1.IntegrationService.SyncHubspotInvoice:input_type -> tanvo.integration.v1.SyncHubspotInvoiceRequest
-	60, // 69: tanvo.integration.v1.IntegrationService.SyncSalesforceInvoice:input_type -> tanvo.integration.v1.SyncSalesforceInvoiceRequest
-	62, // 70: tanvo.integration.v1.IntegrationService.PreviewInvoiceTaxes:input_type -> tanvo.integration.v1.PreviewInvoiceTaxesRequest
-	23, // 71: tanvo.integration.v1.IntegrationService.CreateIntegration:output_type -> tanvo.integration.v1.CreateIntegrationResponse
-	25, // 72: tanvo.integration.v1.IntegrationService.GetIntegration:output_type -> tanvo.integration.v1.GetIntegrationResponse
-	27, // 73: tanvo.integration.v1.IntegrationService.ListIntegrations:output_type -> tanvo.integration.v1.ListIntegrationsResponse
-	29, // 74: tanvo.integration.v1.IntegrationService.UpdateIntegration:output_type -> tanvo.integration.v1.UpdateIntegrationResponse
-	31, // 75: tanvo.integration.v1.IntegrationService.DeleteIntegration:output_type -> tanvo.integration.v1.DeleteIntegrationResponse
-	33, // 76: tanvo.integration.v1.IntegrationService.StartIntegrationOauth:output_type -> tanvo.integration.v1.StartIntegrationOauthResponse
-	35, // 77: tanvo.integration.v1.IntegrationService.CompleteIntegrationOauth:output_type -> tanvo.integration.v1.CompleteIntegrationOauthResponse
-	37, // 78: tanvo.integration.v1.IntegrationService.SyncIntegrationItems:output_type -> tanvo.integration.v1.SyncIntegrationItemsResponse
-	39, // 79: tanvo.integration.v1.IntegrationService.ListIntegrationItems:output_type -> tanvo.integration.v1.ListIntegrationItemsResponse
-	41, // 80: tanvo.integration.v1.IntegrationService.ListIntegrationSubsidiaries:output_type -> tanvo.integration.v1.ListIntegrationSubsidiariesResponse
-	43, // 81: tanvo.integration.v1.IntegrationService.ListIntegrationMappings:output_type -> tanvo.integration.v1.ListIntegrationMappingsResponse
-	45, // 82: tanvo.integration.v1.IntegrationService.CreateIntegrationMapping:output_type -> tanvo.integration.v1.CreateIntegrationMappingResponse
-	47, // 83: tanvo.integration.v1.IntegrationService.UpdateIntegrationMapping:output_type -> tanvo.integration.v1.UpdateIntegrationMappingResponse
-	49, // 84: tanvo.integration.v1.IntegrationService.DeleteIntegrationMapping:output_type -> tanvo.integration.v1.DeleteIntegrationMappingResponse
-	51, // 85: tanvo.integration.v1.IntegrationService.ListCollectionMappings:output_type -> tanvo.integration.v1.ListCollectionMappingsResponse
-	53, // 86: tanvo.integration.v1.IntegrationService.CreateCollectionMapping:output_type -> tanvo.integration.v1.CreateCollectionMappingResponse
-	55, // 87: tanvo.integration.v1.IntegrationService.UpdateCollectionMapping:output_type -> tanvo.integration.v1.UpdateCollectionMappingResponse
-	57, // 88: tanvo.integration.v1.IntegrationService.DeleteCollectionMapping:output_type -> tanvo.integration.v1.DeleteCollectionMappingResponse
-	59, // 89: tanvo.integration.v1.IntegrationService.SyncHubspotInvoice:output_type -> tanvo.integration.v1.SyncHubspotInvoiceResponse
-	61, // 90: tanvo.integration.v1.IntegrationService.SyncSalesforceInvoice:output_type -> tanvo.integration.v1.SyncSalesforceInvoiceResponse
-	63, // 91: tanvo.integration.v1.IntegrationService.PreviewInvoiceTaxes:output_type -> tanvo.integration.v1.PreviewInvoiceTaxesResponse
-	71, // [71:92] is the sub-list for method output_type
-	50, // [50:71] is the sub-list for method input_type
-	50, // [50:50] is the sub-list for extension type_name
-	50, // [50:50] is the sub-list for extension extendee
-	0,  // [0:50] is the sub-list for field type_name
+	68, // 2: tanvo.integration.v1.Integration.category:type_name -> tanvo.customer.v1.IntegrationCategory
+	6,  // 3: tanvo.integration.v1.Integration.stripe:type_name -> tanvo.integration.v1.StripeSettings
+	7,  // 4: tanvo.integration.v1.Integration.adyen:type_name -> tanvo.integration.v1.AdyenSettings
+	8,  // 5: tanvo.integration.v1.Integration.gocardless:type_name -> tanvo.integration.v1.GocardlessSettings
+	9,  // 6: tanvo.integration.v1.Integration.cashfree:type_name -> tanvo.integration.v1.CashfreeSettings
+	10, // 7: tanvo.integration.v1.Integration.moneyhash:type_name -> tanvo.integration.v1.MoneyhashSettings
+	11, // 8: tanvo.integration.v1.Integration.flutterwave:type_name -> tanvo.integration.v1.FlutterwaveSettings
+	12, // 9: tanvo.integration.v1.Integration.netsuite:type_name -> tanvo.integration.v1.NetsuiteSettings
+	13, // 10: tanvo.integration.v1.Integration.xero:type_name -> tanvo.integration.v1.XeroSettings
+	14, // 11: tanvo.integration.v1.Integration.anrok:type_name -> tanvo.integration.v1.AnrokSettings
+	15, // 12: tanvo.integration.v1.Integration.avalara:type_name -> tanvo.integration.v1.AvalaraSettings
+	16, // 13: tanvo.integration.v1.Integration.hubspot:type_name -> tanvo.integration.v1.HubspotSettings
+	17, // 14: tanvo.integration.v1.Integration.salesforce:type_name -> tanvo.integration.v1.SalesforceSettings
+	69, // 15: tanvo.integration.v1.Integration.created_at:type_name -> google.protobuf.Timestamp
+	69, // 16: tanvo.integration.v1.Integration.updated_at:type_name -> google.protobuf.Timestamp
+	1,  // 17: tanvo.integration.v1.Integration.connection_status:type_name -> tanvo.integration.v1.IntegrationConnectionStatus
+	4,  // 18: tanvo.integration.v1.IntegrationItem.item_type:type_name -> tanvo.integration.v1.IntegrationItemType
+	2,  // 19: tanvo.integration.v1.IntegrationMapping.mappable_type:type_name -> tanvo.integration.v1.MappableType
+	3,  // 20: tanvo.integration.v1.CollectionMapping.mapping_type:type_name -> tanvo.integration.v1.CollectionMappingType
+	67, // 21: tanvo.integration.v1.CollectionMapping.currencies:type_name -> tanvo.integration.v1.CollectionMapping.CurrenciesEntry
+	18, // 22: tanvo.integration.v1.CreateIntegrationRequest.integration:type_name -> tanvo.integration.v1.Integration
+	18, // 23: tanvo.integration.v1.CreateIntegrationResponse.integration:type_name -> tanvo.integration.v1.Integration
+	18, // 24: tanvo.integration.v1.GetIntegrationResponse.integration:type_name -> tanvo.integration.v1.Integration
+	18, // 25: tanvo.integration.v1.ListIntegrationsResponse.integrations:type_name -> tanvo.integration.v1.Integration
+	18, // 26: tanvo.integration.v1.UpdateIntegrationRequest.integration:type_name -> tanvo.integration.v1.Integration
+	70, // 27: tanvo.integration.v1.UpdateIntegrationRequest.update_mask:type_name -> google.protobuf.FieldMask
+	18, // 28: tanvo.integration.v1.UpdateIntegrationResponse.integration:type_name -> tanvo.integration.v1.Integration
+	18, // 29: tanvo.integration.v1.CompleteIntegrationOauthResponse.integration:type_name -> tanvo.integration.v1.Integration
+	4,  // 30: tanvo.integration.v1.SyncIntegrationItemsRequest.item_type:type_name -> tanvo.integration.v1.IntegrationItemType
+	19, // 31: tanvo.integration.v1.ListIntegrationItemsResponse.items:type_name -> tanvo.integration.v1.IntegrationItem
+	20, // 32: tanvo.integration.v1.ListIntegrationSubsidiariesResponse.subsidiaries:type_name -> tanvo.integration.v1.IntegrationSubsidiary
+	21, // 33: tanvo.integration.v1.ListIntegrationMappingsResponse.mappings:type_name -> tanvo.integration.v1.IntegrationMapping
+	21, // 34: tanvo.integration.v1.CreateIntegrationMappingRequest.mapping:type_name -> tanvo.integration.v1.IntegrationMapping
+	21, // 35: tanvo.integration.v1.CreateIntegrationMappingResponse.mapping:type_name -> tanvo.integration.v1.IntegrationMapping
+	21, // 36: tanvo.integration.v1.UpdateIntegrationMappingRequest.mapping:type_name -> tanvo.integration.v1.IntegrationMapping
+	70, // 37: tanvo.integration.v1.UpdateIntegrationMappingRequest.update_mask:type_name -> google.protobuf.FieldMask
+	21, // 38: tanvo.integration.v1.UpdateIntegrationMappingResponse.mapping:type_name -> tanvo.integration.v1.IntegrationMapping
+	22, // 39: tanvo.integration.v1.ListCollectionMappingsResponse.collection_mappings:type_name -> tanvo.integration.v1.CollectionMapping
+	22, // 40: tanvo.integration.v1.CreateCollectionMappingRequest.collection_mapping:type_name -> tanvo.integration.v1.CollectionMapping
+	22, // 41: tanvo.integration.v1.CreateCollectionMappingResponse.collection_mapping:type_name -> tanvo.integration.v1.CollectionMapping
+	22, // 42: tanvo.integration.v1.UpdateCollectionMappingRequest.collection_mapping:type_name -> tanvo.integration.v1.CollectionMapping
+	70, // 43: tanvo.integration.v1.UpdateCollectionMappingRequest.update_mask:type_name -> google.protobuf.FieldMask
+	22, // 44: tanvo.integration.v1.UpdateCollectionMappingResponse.collection_mapping:type_name -> tanvo.integration.v1.CollectionMapping
+	71, // 45: tanvo.integration.v1.PreviewInvoiceTaxesRequest.fees:type_name -> tanvo.invoice.v1.OneOffFee
+	65, // 46: tanvo.integration.v1.PreviewInvoiceTaxesResponse.fees:type_name -> tanvo.integration.v1.TaxFee
+	72, // 47: tanvo.integration.v1.TaxFee.amount:type_name -> tanvo.common.v1.Money
+	72, // 48: tanvo.integration.v1.TaxFee.tax_amount:type_name -> tanvo.common.v1.Money
+	66, // 49: tanvo.integration.v1.TaxFee.tax_breakdown:type_name -> tanvo.integration.v1.TaxBreakdown
+	72, // 50: tanvo.integration.v1.TaxBreakdown.tax_amount:type_name -> tanvo.common.v1.Money
+	23, // 51: tanvo.integration.v1.IntegrationService.CreateIntegration:input_type -> tanvo.integration.v1.CreateIntegrationRequest
+	25, // 52: tanvo.integration.v1.IntegrationService.GetIntegration:input_type -> tanvo.integration.v1.GetIntegrationRequest
+	27, // 53: tanvo.integration.v1.IntegrationService.ListIntegrations:input_type -> tanvo.integration.v1.ListIntegrationsRequest
+	29, // 54: tanvo.integration.v1.IntegrationService.UpdateIntegration:input_type -> tanvo.integration.v1.UpdateIntegrationRequest
+	31, // 55: tanvo.integration.v1.IntegrationService.DeleteIntegration:input_type -> tanvo.integration.v1.DeleteIntegrationRequest
+	33, // 56: tanvo.integration.v1.IntegrationService.StartIntegrationOauth:input_type -> tanvo.integration.v1.StartIntegrationOauthRequest
+	35, // 57: tanvo.integration.v1.IntegrationService.CompleteIntegrationOauth:input_type -> tanvo.integration.v1.CompleteIntegrationOauthRequest
+	37, // 58: tanvo.integration.v1.IntegrationService.SyncIntegrationItems:input_type -> tanvo.integration.v1.SyncIntegrationItemsRequest
+	39, // 59: tanvo.integration.v1.IntegrationService.ListIntegrationItems:input_type -> tanvo.integration.v1.ListIntegrationItemsRequest
+	41, // 60: tanvo.integration.v1.IntegrationService.ListIntegrationSubsidiaries:input_type -> tanvo.integration.v1.ListIntegrationSubsidiariesRequest
+	43, // 61: tanvo.integration.v1.IntegrationService.ListIntegrationMappings:input_type -> tanvo.integration.v1.ListIntegrationMappingsRequest
+	45, // 62: tanvo.integration.v1.IntegrationService.CreateIntegrationMapping:input_type -> tanvo.integration.v1.CreateIntegrationMappingRequest
+	47, // 63: tanvo.integration.v1.IntegrationService.UpdateIntegrationMapping:input_type -> tanvo.integration.v1.UpdateIntegrationMappingRequest
+	49, // 64: tanvo.integration.v1.IntegrationService.DeleteIntegrationMapping:input_type -> tanvo.integration.v1.DeleteIntegrationMappingRequest
+	51, // 65: tanvo.integration.v1.IntegrationService.ListCollectionMappings:input_type -> tanvo.integration.v1.ListCollectionMappingsRequest
+	53, // 66: tanvo.integration.v1.IntegrationService.CreateCollectionMapping:input_type -> tanvo.integration.v1.CreateCollectionMappingRequest
+	55, // 67: tanvo.integration.v1.IntegrationService.UpdateCollectionMapping:input_type -> tanvo.integration.v1.UpdateCollectionMappingRequest
+	57, // 68: tanvo.integration.v1.IntegrationService.DeleteCollectionMapping:input_type -> tanvo.integration.v1.DeleteCollectionMappingRequest
+	59, // 69: tanvo.integration.v1.IntegrationService.SyncHubspotInvoice:input_type -> tanvo.integration.v1.SyncHubspotInvoiceRequest
+	61, // 70: tanvo.integration.v1.IntegrationService.SyncSalesforceInvoice:input_type -> tanvo.integration.v1.SyncSalesforceInvoiceRequest
+	63, // 71: tanvo.integration.v1.IntegrationService.PreviewInvoiceTaxes:input_type -> tanvo.integration.v1.PreviewInvoiceTaxesRequest
+	24, // 72: tanvo.integration.v1.IntegrationService.CreateIntegration:output_type -> tanvo.integration.v1.CreateIntegrationResponse
+	26, // 73: tanvo.integration.v1.IntegrationService.GetIntegration:output_type -> tanvo.integration.v1.GetIntegrationResponse
+	28, // 74: tanvo.integration.v1.IntegrationService.ListIntegrations:output_type -> tanvo.integration.v1.ListIntegrationsResponse
+	30, // 75: tanvo.integration.v1.IntegrationService.UpdateIntegration:output_type -> tanvo.integration.v1.UpdateIntegrationResponse
+	32, // 76: tanvo.integration.v1.IntegrationService.DeleteIntegration:output_type -> tanvo.integration.v1.DeleteIntegrationResponse
+	34, // 77: tanvo.integration.v1.IntegrationService.StartIntegrationOauth:output_type -> tanvo.integration.v1.StartIntegrationOauthResponse
+	36, // 78: tanvo.integration.v1.IntegrationService.CompleteIntegrationOauth:output_type -> tanvo.integration.v1.CompleteIntegrationOauthResponse
+	38, // 79: tanvo.integration.v1.IntegrationService.SyncIntegrationItems:output_type -> tanvo.integration.v1.SyncIntegrationItemsResponse
+	40, // 80: tanvo.integration.v1.IntegrationService.ListIntegrationItems:output_type -> tanvo.integration.v1.ListIntegrationItemsResponse
+	42, // 81: tanvo.integration.v1.IntegrationService.ListIntegrationSubsidiaries:output_type -> tanvo.integration.v1.ListIntegrationSubsidiariesResponse
+	44, // 82: tanvo.integration.v1.IntegrationService.ListIntegrationMappings:output_type -> tanvo.integration.v1.ListIntegrationMappingsResponse
+	46, // 83: tanvo.integration.v1.IntegrationService.CreateIntegrationMapping:output_type -> tanvo.integration.v1.CreateIntegrationMappingResponse
+	48, // 84: tanvo.integration.v1.IntegrationService.UpdateIntegrationMapping:output_type -> tanvo.integration.v1.UpdateIntegrationMappingResponse
+	50, // 85: tanvo.integration.v1.IntegrationService.DeleteIntegrationMapping:output_type -> tanvo.integration.v1.DeleteIntegrationMappingResponse
+	52, // 86: tanvo.integration.v1.IntegrationService.ListCollectionMappings:output_type -> tanvo.integration.v1.ListCollectionMappingsResponse
+	54, // 87: tanvo.integration.v1.IntegrationService.CreateCollectionMapping:output_type -> tanvo.integration.v1.CreateCollectionMappingResponse
+	56, // 88: tanvo.integration.v1.IntegrationService.UpdateCollectionMapping:output_type -> tanvo.integration.v1.UpdateCollectionMappingResponse
+	58, // 89: tanvo.integration.v1.IntegrationService.DeleteCollectionMapping:output_type -> tanvo.integration.v1.DeleteCollectionMappingResponse
+	60, // 90: tanvo.integration.v1.IntegrationService.SyncHubspotInvoice:output_type -> tanvo.integration.v1.SyncHubspotInvoiceResponse
+	62, // 91: tanvo.integration.v1.IntegrationService.SyncSalesforceInvoice:output_type -> tanvo.integration.v1.SyncSalesforceInvoiceResponse
+	64, // 92: tanvo.integration.v1.IntegrationService.PreviewInvoiceTaxes:output_type -> tanvo.integration.v1.PreviewInvoiceTaxesResponse
+	72, // [72:93] is the sub-list for method output_type
+	51, // [51:72] is the sub-list for method input_type
+	51, // [51:51] is the sub-list for extension type_name
+	51, // [51:51] is the sub-list for extension extendee
+	0,  // [0:51] is the sub-list for field type_name
 }
 
 func init() { file_tanvo_integration_v1_integration_proto_init() }
@@ -8907,7 +9002,7 @@ func file_tanvo_integration_v1_integration_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tanvo_integration_v1_integration_proto_rawDesc), len(file_tanvo_integration_v1_integration_proto_rawDesc)),
-			NumEnums:      5,
+			NumEnums:      6,
 			NumMessages:   62,
 			NumExtensions: 0,
 			NumServices:   1,

@@ -6,6 +6,7 @@ import {
   CollectionMappingType,
   HubspotTargetedObject,
   type Integration,
+  IntegrationConnectionStatus,
   IntegrationItemType,
   IntegrationProvider,
   IntegrationSchema,
@@ -303,6 +304,21 @@ export const categories: readonly { category: IntegrationCategory; label: Messag
 /** The label of a family. */
 export function categoryLabel(c: IntegrationCategory): MessageKey {
   return categories.find((x) => x.category === c)?.label ?? "integrations.title";
+}
+
+/** The badge of an integration's connection status; none when unknown. */
+export function connectionStatusBadge(
+  s: IntegrationConnectionStatus,
+): { label: MessageKey; tone: "success" | "warning" | "danger" } | undefined {
+  switch (s) {
+    case IntegrationConnectionStatus.CONNECTED:
+      return { label: "integrations.statusConnected", tone: "success" };
+    case IntegrationConnectionStatus.AUTHORIZATION_REQUIRED:
+      return { label: "integrations.statusAuthorizationRequired", tone: "warning" };
+    case IntegrationConnectionStatus.MISCONFIGURED:
+      return { label: "integrations.statusMisconfigured", tone: "danger" };
+  }
+  return undefined;
 }
 
 /** The labels of the sync switches. */

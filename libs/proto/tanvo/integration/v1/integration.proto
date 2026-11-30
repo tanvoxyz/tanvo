@@ -234,6 +234,19 @@ enum IntegrationProvider {
   INTEGRATION_PROVIDER_SALESFORCE = 12;
 }
 
+// IntegrationConnectionStatus is whether an integration can reach its
+// provider.
+enum IntegrationConnectionStatus {
+  // Not set.
+  INTEGRATION_CONNECTION_STATUS_UNSPECIFIED = 0;
+  // The settings and credentials are complete.
+  INTEGRATION_CONNECTION_STATUS_CONNECTED = 1;
+  // The provider's OAuth authorization has not been granted yet.
+  INTEGRATION_CONNECTION_STATUS_AUTHORIZATION_REQUIRED = 2;
+  // The settings or credentials are incomplete or invalid.
+  INTEGRATION_CONNECTION_STATUS_MISCONFIGURED = 3;
+}
+
 // MappableType is the kind of object an item mapping maps.
 enum MappableType {
   // Not set.
@@ -534,6 +547,9 @@ message Integration {
   google.protobuf.Timestamp created_at = 14 [(google.api.field_behavior) = OUTPUT_ONLY];
   // When the integration last changed.
   google.protobuf.Timestamp updated_at = 15 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Whether the integration can reach its provider, as its stored settings
+  // and credentials tell (no call to the provider).
+  IntegrationConnectionStatus connection_status = 16 [(google.api.field_behavior) = OUTPUT_ONLY];
 
   reserved 6, 7, 12, 13;
   reserved status, is_default, webhook_url, last_error;

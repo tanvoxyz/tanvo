@@ -141,6 +141,22 @@ func TestGetListUpdateDeleteIntegration(t *testing.T) {
 			t.Errorf("got = %d %s, want = the netsuite integration", status, body)
 		}
 	})
+	t.Run("connection status", func(t *testing.T) {
+		t.Log("Tanvo addition: lago-api reports no connection status")
+		res, err := integrationsClient(s, s.Session).ListIntegrations(t.Context(), integrationv1.ListIntegrationsRequest_builder{}.Build())
+		if err != nil {
+			t.Fatalf("list: got = %v, want = nil", err)
+		}
+		want := map[string]integrationv1.IntegrationConnectionStatus{
+			"netsuite1": integrationv1.IntegrationConnectionStatus_INTEGRATION_CONNECTION_STATUS_CONNECTED,
+			"xero1":     integrationv1.IntegrationConnectionStatus_INTEGRATION_CONNECTION_STATUS_AUTHORIZATION_REQUIRED,
+		}
+		for _, i := range res.GetIntegrations() {
+			if got := i.GetConnectionStatus(); got != want[i.GetCode()] {
+				t.Errorf("%s: got = %v, want = %v", i.GetCode(), got, want[i.GetCode()])
+			}
+		}
+	})
 	t.Run("list filtered", func(t *testing.T) {
 		t.Log("source: spec/graphql/resolvers/integrations_resolver_spec.rb:38")
 		res, err := integrationsClient(s, s.Session).ListIntegrations(t.Context(), integrationv1.ListIntegrationsRequest_builder{

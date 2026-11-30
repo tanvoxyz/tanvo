@@ -31638,11 +31638,30 @@ components:
           title: updated_at
           description: When the integration last changed.
           readOnly: true
+        connection_status:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.integration.v1.IntegrationConnectionStatus'
+          title: connection_status
+          description: |-
+            Whether the integration can reach its provider, as its stored settings
+             and credentials tell (no call to the provider).
+          readOnly: true
       title: Integration
       required:
         - code
         - name
       description: Integration is a connection to a provider.
+    tanvo.integration.v1.IntegrationConnectionStatus:
+      type: string
+      title: IntegrationConnectionStatus
+      enum:
+        - INTEGRATION_CONNECTION_STATUS_UNSPECIFIED
+        - INTEGRATION_CONNECTION_STATUS_CONNECTED
+        - INTEGRATION_CONNECTION_STATUS_AUTHORIZATION_REQUIRED
+        - INTEGRATION_CONNECTION_STATUS_MISCONFIGURED
+      description: |-
+        IntegrationConnectionStatus is whether an integration can reach its
+         provider.
     tanvo.integration.v1.IntegrationItem:
       type: object
       properties:
