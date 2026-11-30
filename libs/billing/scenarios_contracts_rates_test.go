@@ -26,20 +26,6 @@ type advanceRates struct {
 	card   string
 }
 
-// rate returns the card's rate of the code.
-func (s *advanceRates) rate(code string) *catalog.Rate {
-	s.T.Helper()
-	rc, err := s.cards.Rates(s.Ctx, s.OrgID(), refs.ByCode(s.card))
-	s.must(err)
-	for _, r := range rc.Rates {
-		if r.Code == code {
-			return r
-		}
-	}
-	s.T.Fatalf("rate %s: got = none, want = one", code)
-	return nil
-}
-
 // rateSetup configures [newRateScenario].
 type rateSetup struct {
 	// timing is the card's billing timing; advance when empty.
