@@ -438,17 +438,20 @@ func TestDeliveryIDDeterministic(t *testing.T) {
 	}
 }
 
-// The fan-out and first attempt of alert.triggered run on the
-// high-priority lane, its retries and every other type on the webhooks
-// queue.
+// The fan-out and first attempt of alert.triggered,
+// subscription.usage_threshold_reached and wallet.depleted_ongoing_balance
+// run on the high-priority lane; their retries and every other type run on
+// the webhooks queue.
 //
-// source: app/jobs/send_webhook_job.rb:91-99, app/services/webhooks/base_service.rb:29, app/services/webhooks/send_http_service.rb:38
+// source: app/jobs/send_webhook_job.rb:124-139, app/services/webhooks/base_service.rb:29, app/services/webhooks/send_http_service.rb:38, spec/jobs/send_webhook_job_spec.rb
 func TestQueueFor(t *testing.T) {
 	for _, tc := range []struct {
 		typ                  webhook.EventType
 		fanOut, first, retry port.Queue
 	}{
 		{webhook.EventTypeAlertTriggered, port.QueueWebhooksHighPriority, port.QueueWebhooksHighPriority, port.QueueWebhooks},
+		{webhook.EventTypeSubscriptionUsageThresholdReached, port.QueueWebhooksHighPriority, port.QueueWebhooksHighPriority, port.QueueWebhooks},
+		{webhook.EventTypeWalletDepletedOngoingBalance, port.QueueWebhooksHighPriority, port.QueueWebhooksHighPriority, port.QueueWebhooks},
 		{webhook.EventTypeInvoiceCreated, port.QueueWebhooks, port.QueueWebhooks, port.QueueWebhooks},
 	} {
 		t.Run(string(tc.typ), func(t *testing.T) {
