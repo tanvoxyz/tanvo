@@ -246,6 +246,16 @@ func TestQueryAggregates(t *testing.T) {
 			res.GroupBy != "team" || res.Limit != 50 || res.Offset != 0 || res.Subscription.ID != f.sub.ID {
 			t.Errorf("result got = %+v, want = 2 groups on the amount basis in EUR by team, page 50 at 0", res)
 		}
+		// Without a split charge there are no split units nor filters page
+		// (query_service_spec.rb:95).
+		for _, a := range []usageattribution.Aggregate{res.Rows[0].Aggregate, res.Rows[1].Aggregate, res.Unattributed, res.Totals} {
+			if a.SplitChargeUnits != nil {
+				t.Errorf("split charge units got = %s, want = nil", a.SplitChargeUnits)
+			}
+		}
+		if res.SplitFiltersCount != 0 || res.SplitFiltersLimit != 0 {
+			t.Errorf("split filters got = %d/%d, want = 0/0", res.SplitFiltersCount, res.SplitFiltersLimit)
+		}
 		// The window is half-open: it ends at the start of October.
 		if !res.From.Equal(time.Date(2026, 9, 1, 0, 0, 0, 0, time.UTC)) || !res.To.Equal(time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)) {
 			t.Errorf("window got = %v - %v, want = 2026-09-01 - 2026-10-01", res.From, res.To)
@@ -432,13 +442,13 @@ func TestQueryHierarchy(t *testing.T) {
 
 func TestQuerySelection(t *testing.T) {
 	t.Run("returns the matching values of a search with their rank in the level", func(t *testing.T) {
-		t.Log("source:", querySpec+"265")
+		t.Log("source:", querySpec+"286")
 		f := newQueryFixture(t, queryOptions{})
 		in := f.input()
 		in.Search = "EN"
 		res := f.run(t, in)
-		if len(res.Rows) != 1 || res.Rows[0].Value != "eng" || res.Rows[0].Rank != 2 || res.Groups != 2 {
-			t.Errorf("rows got = %+v (%d groups), want = eng ranked 2 (2 groups)", res.Rows, res.Groups)
+		if len(res.Rows) != 1 || res.Rows[0].Value != "eng" || res.Rows[0].Rank != 2 || res.Groups != 1 {
+			t.Errorf("rows got = %+v (%d groups), want = eng ranked 2 (1 group)", res.Rows, res.Groups)
 		}
 	})
 
@@ -499,18 +509,104 @@ func TestQuerySelection(t *testing.T) {
 		_, err := f.q.Query(t.Context(), in)
 		wantResourceNotFound(t, err, usageattribution.ResourceCharge)
 	})
+}
 
-	t.Run("fails on a split charge holding too many filters", func(t *testing.T) {
-		t.Log("source:", querySpec+"544")
-		f := newQueryFixture(t, queryOptions{tokensCharge: func(c *catalog.Charge) {
-			for range 11 {
-				c.Filters = append(c.Filters, billingtest.ChargeFilter(nil, `{}`))
+// A split charge with more filters than a page lists a page of them and
+// its default price, while the amounts and split units count them all.
+//
+// source: spec/services/usage_attributions/query_service_spec.rb:599-671
+func TestQuerySplitFiltersPage(t *testing.T) {
+	models := values("opus", "sonnet")
+	for i := range 10 {
+		models = append(models, fmt.Sprintf("model-%d", i))
+	}
+	opts := queryOptions{
+		tokensMetric: func(m *catalog.BillableMetric) {
+			m.Filters = append(m.Filters, catalog.MetricFilter{Key: "model", Values: models})
+		},
+		tokensCharge: func(c *catalog.Charge) {
+			for _, m := range models {
+				c.Filters = append(c.Filters, billingtest.ChargeFilter(map[string][]string{"model": {m}}, `{"amount":"1"}`))
 			}
-		}})
+		},
+	}
+	split := func(f *queryFixture, a usageattribution.Aggregate) []string {
+		var out []string
+		for _, c := range a.Cells {
+			if c.Charge.ID == f.tokens.ID {
+				fields := strings.Fields(f.cell(c))
+				out = append(out, fields[1]+" "+fields[2])
+			}
+		}
+		return out
+	}
+	units := func(res *usageattribution.Result) []string {
+		out := []string{}
+		for _, r := range res.Rows {
+			out = append(out, r.Value+" "+amount(r.SplitChargeUnits))
+		}
+		return append(out, amount(res.Unattributed.SplitChargeUnits), amount(res.Totals.SplitChargeUnits))
+	}
+	first := values("0 3000", "1 500")
+	for i := 2; i < 10; i++ {
+		first = append(first, fmt.Sprintf("%d 0", i))
+	}
+	tests := []struct {
+		source string
+		name   string
+		offset int
+		basis  usageattribution.Basis
+		cells  []string
+		rows   []string
+		amount string
+	}{
+		{
+			querySpec + "617", "lists the first page of filters and the default price", 0, usageattribution.BasisAmount,
+			append(first, "nil 100"), values("data 200000 1", "eng 150200 3"), "355200",
+		},
+		{
+			querySpec + "635", "returns the units of the whole split charge on the units basis", 0, usageattribution.BasisUnits,
+			append(first, "nil 100"), values("eng nil 3", "data nil 1"), "nil",
+		},
+		{
+			querySpec + "643", "lists the next filters, keeping the amounts of the others", 10, usageattribution.BasisAmount,
+			values("10 0", "11 0", "nil 100"), values("data 200000 1", "eng 150200 3"), "355200",
+		},
+		{
+			querySpec + "659", "lists the default price only past the last filter", 12, usageattribution.BasisAmount,
+			values("nil 100"), values("data 200000 1", "eng 150200 3"), "355200",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Log("source:", tt.source)
+			f := newQueryFixture(t, opts)
+			in := f.input()
+			in.SplitChargeCode, in.SplitFiltersOffset, in.Basis = f.tokens.Code, tt.offset, tt.basis
+			res := f.run(t, in)
+			if res.SplitFiltersCount != 12 || res.SplitFiltersLimit != 10 {
+				t.Errorf("split filters got = %d/%d, want = 12/10", res.SplitFiltersCount, res.SplitFiltersLimit)
+			}
+			wantStrings(t, "split cells", split(f, res.Totals), tt.cells)
+			wantStrings(t, "rows", summary(res.Rows), tt.rows)
+			if got := amount(res.Totals.Amount); got != tt.amount {
+				t.Errorf("totals amount got = %s, want = %s", got, tt.amount)
+			}
+			want := values("data 2000", "eng 1500", "100", "3600")
+			if tt.basis == usageattribution.BasisUnits {
+				want = values("eng 1500", "data 2000", "100", "3600")
+			}
+			wantStrings(t, "split charge units", units(res), want)
+		})
+	}
+
+	t.Run("fails on an offset above the maximum", func(t *testing.T) {
+		t.Log("source:", querySpec+"667")
+		f := newQueryFixture(t, opts)
 		in := f.input()
-		in.SplitChargeCode = f.tokens.Code
+		in.SplitChargeCode, in.SplitFiltersOffset = f.tokens.Code, usageattribution.MaxSplitFiltersOffset+1
 		_, err := f.q.Query(t.Context(), in)
-		wantValidation(t, err, "split_charge_code: too_many_filters")
+		wantValidation(t, err, "split_filters_offset: value_is_out_of_range")
 	})
 }
 
@@ -766,11 +862,12 @@ func TestQueryValidation(t *testing.T) {
 				in.Search = strings.Repeat("a", 101)
 				in.Basis = "euros"
 				in.Offset = -1
+				in.SplitFiltersOffset = -1
 			},
 			want: values(
 				"filters: values_are_required", "filters: too_many_values", "to_time: window_too_long",
-				"page_token: value_is_out_of_range", "search: value_is_too_long", "basis: value_is_invalid",
-				"split_charge_code: must_have_filters",
+				"page_token: value_is_out_of_range", "split_filters_offset: value_is_out_of_range",
+				"search: value_is_too_long", "basis: value_is_invalid", "split_charge_code: must_have_filters",
 			),
 		},
 		{

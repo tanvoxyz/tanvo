@@ -55,8 +55,7 @@ func (s *MemoryStore) AttributedUsage(ctx context.Context, q AttributedQuery) (A
 			nodes = append(nodes, node)
 		}
 		v.Events++
-		for i, cell := range cells {
-			c := q.Charges[cell.Charge]
+		for ci, c := range q.Charges {
 			if e.Code != c.Code {
 				continue
 			}
@@ -64,20 +63,28 @@ func (s *MemoryStore) AttributedUsage(ctx context.Context, q AttributedQuery) (A
 			if c.Lookup != nil {
 				rank = c.Lookup.rank(e.Properties)
 			}
-			if cell.Rank > 0 && rank != cell.Rank {
-				continue
-			}
 			units := money.NewFromInt(1)
 			if !c.Count {
 				units = eventUnits(e.Value)
 			}
-			u := &v.Cells[i]
-			u.Units = u.Units.Add(units)
-			u.Events++
-			if cell.Priced {
-				amount := units.Mul(c.unitPrice(rank)).Truncate(attributedScale)
+			if c.Split() {
+				v.SplitUnits = v.SplitUnits.Add(units)
+			}
+			var amount money.Decimal
+			if c.UnitAmount != nil {
+				amount = units.Mul(c.unitPrice(rank)).Truncate(attributedScale)
+			}
+			// A filter of the split charge left out of the page still
+			// counts in the amount of its row.
+			v.Amount = v.Amount.Add(amount)
+			for i, cell := range cells {
+				if cell.Charge != ci || (cell.Rank > 0 && rank != cell.Rank) {
+					continue
+				}
+				u := &v.Cells[i]
+				u.Units = u.Units.Add(units)
+				u.Events++
 				u.Amount = u.Amount.Add(amount)
-				v.Amount = v.Amount.Add(amount)
 			}
 		}
 	}
@@ -103,7 +110,6 @@ func (s *MemoryStore) AttributedUsage(ctx context.Context, q AttributedQuery) (A
 		}
 		return cmp.Or(c, strings.Compare(a, b))
 	})
-	res.Groups = int64(len(ranked))
 	search := strings.ToLower(q.Search)
 	matches := 0
 	for i, n := range ranked {
@@ -121,6 +127,10 @@ func (s *MemoryStore) AttributedUsage(ctx context.Context, q AttributedQuery) (A
 		if in || i == 0 {
 			res.Rows = append(res.Rows, AttributedRow{Value: n, Rank: i + 1, InPage: in, AttributedValues: *byNode[n]})
 		}
+	}
+	res.Groups = int64(len(ranked))
+	if search != "" {
+		res.Groups = int64(matches)
 	}
 	return res, nil
 }

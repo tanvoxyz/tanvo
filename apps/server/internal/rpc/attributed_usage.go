@@ -79,12 +79,13 @@ func (s *UsageAttribution) GetAttributedUsage(ctx context.Context, req *attribut
 		return nil, err
 	}
 	in := usageattribution.QueryInput{
-		OrganizationID:  p.OrganizationID,
-		GroupBy:         req.GetGroupBy(),
-		SplitChargeCode: req.GetSplitChargeCode(),
-		Search:          req.GetSearch(),
-		Basis:           attributionBases.Core(req.GetBasis()),
-		Limit:           int(req.GetPageSize()),
+		OrganizationID:     p.OrganizationID,
+		GroupBy:            req.GetGroupBy(),
+		SplitChargeCode:    req.GetSplitChargeCode(),
+		SplitFiltersOffset: int(req.GetSplitFiltersOffset()),
+		Search:             req.GetSearch(),
+		Basis:              attributionBases.Core(req.GetBasis()),
+		Limit:              int(req.GetPageSize()),
 	}
 	if req.GetPageSize() < 0 {
 		in.Limit = -1
@@ -152,6 +153,9 @@ func attributedUsageProto(res *usageattribution.Result) *attributionv1.GetAttrib
 		Totals:                 attributedAggregateProto(res.Totals, res.Currency),
 		TotalSize:              new(res.Groups),
 	}
+	if res.SplitFiltersLimit > 0 {
+		b.SplitFiltersCount, b.SplitFiltersLimit = new(int32(res.SplitFiltersCount)), new(int32(res.SplitFiltersLimit))
+	}
 	if len(res.Rows) == res.Limit && int64(res.Offset+res.Limit) < res.Groups {
 		b.NextPageToken = new(attributedPageToken(res.Offset + res.Limit))
 	}
@@ -191,5 +195,8 @@ func attributedAggregateProto(a usageattribution.Aggregate, c money.Currency) *a
 	}
 	b := attributionv1.AttributedAggregate_builder{EventsCount: new(a.Events), ChargesUsage: cells}
 	b.Amount, b.PreciseAmount = attributedAmount(a.Amount, c)
+	if a.SplitChargeUnits != nil {
+		b.SplitChargeUnits = new(Decimal(a.SplitChargeUnits.Reduce()))
+	}
 	return b.Build()
 }

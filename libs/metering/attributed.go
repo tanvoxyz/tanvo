@@ -3,6 +3,7 @@ package metering
 import (
 	"context"
 	"errors"
+	"slices"
 	"time"
 
 	"github.com/tanvoxyz/tanvo/libs/money"
@@ -69,10 +70,15 @@ type AttributedCharge struct {
 	// Lookup resolves the filter of each event; nil when the charge has no
 	// filter, or it is neither priced nor split.
 	Lookup *PriceLookup
-	// Split gives each filter of Lookup a cell of its own, plus one for the
-	// events no filter matches.
-	Split bool
+	// SplitFilterIDs are the filters of Lookup listed in a cell of their
+	// own, in their order, plus one cell for the events no filter matches;
+	// nil when the charge is not split. The filters left out still count
+	// in the amount of their row and in its split units.
+	SplitFilterIDs []string
 }
+
+// Split reports whether c is the split charge.
+func (c AttributedCharge) Split() bool { return c.SplitFilterIDs != nil && c.Lookup != nil }
 
 // AttributedQuery is a query of attributed usage.
 type AttributedQuery struct {
@@ -91,8 +97,8 @@ type AttributedQuery struct {
 	Charges []AttributedCharge
 	// Order ranks the values.
 	Order AttributedOrder
-	// Search keeps the values of the page containing it,
-	// case-insensitively; "" keeps every value.
+	// Search keeps the values containing it, case-insensitively, in the
+	// page and in the number of values; "" keeps every value.
 	Search string
 	// Limit and Offset are the page, over the ranked values (or the
 	// matching ones with a search).
@@ -122,23 +128,33 @@ type AttributedCell struct {
 }
 
 // Cells returns the cells of q: one per charge, in order, and one per
-// filter of a split charge, by rank, followed by its default cell.
+// listed filter of a split charge, in the order listed, followed by its
+// default cell. A listed filter the lookup does not hold is left out.
 //
-// source: app/services/events/stores/clickhouse/attributed_usage_query.rb:44-55
+// source: app/services/events/stores/clickhouse/attributed_usage_query.rb:51-62
 func (q AttributedQuery) Cells() []AttributedCell {
 	var cells []AttributedCell
 	for i, c := range q.Charges {
 		priced := c.UnitAmount != nil
-		if !c.Split || c.Lookup == nil {
+		if !c.Split() {
 			cells = append(cells, AttributedCell{ChargeID: c.ChargeID, Priced: priced, Charge: i})
 			continue
 		}
-		for r, id := range c.Lookup.FilterIDs {
-			cells = append(cells, AttributedCell{ChargeID: c.ChargeID, ChargeFilterID: id, Priced: priced, Charge: i, Rank: r + 1})
+		for _, id := range c.SplitFilterIDs {
+			if r := slices.Index(c.Lookup.FilterIDs, id); r >= 0 {
+				cells = append(cells, AttributedCell{ChargeID: c.ChargeID, ChargeFilterID: id, Priced: priced, Charge: i, Rank: r + 1})
+			}
 		}
 		cells = append(cells, AttributedCell{ChargeID: c.ChargeID, Priced: priced, Charge: i, Rank: c.Lookup.DefaultRank()})
 	}
 	return cells
+}
+
+// SplitCharge returns the index of the split charge of q; false without
+// one.
+func (q AttributedQuery) SplitCharge() (int, bool) {
+	i := slices.IndexFunc(q.Charges, AttributedCharge.Split)
+	return i, i >= 0
 }
 
 // AttributedCellUsage is the usage of one cell.
@@ -157,6 +173,9 @@ type AttributedValues struct {
 	Amount money.Decimal
 	// Events is the number of events.
 	Events int64
+	// SplitUnits are the units of the split charge over all its filters
+	// and its default, listed or not; zero without a split charge.
+	SplitUnits money.Decimal
 	// Cells are the usage of each cell of [AttributedQuery.Cells].
 	Cells []AttributedCellUsage
 }
@@ -164,7 +183,10 @@ type AttributedValues struct {
 // Add returns v plus w; a zero value of either side reads as zeros.
 func (v AttributedValues) Add(w AttributedValues) AttributedValues {
 	n := max(len(v.Cells), len(w.Cells))
-	out := AttributedValues{Amount: v.Amount.Add(w.Amount), Events: v.Events + w.Events, Cells: make([]AttributedCellUsage, n)}
+	out := AttributedValues{
+		Amount: v.Amount.Add(w.Amount), Events: v.Events + w.Events, SplitUnits: v.SplitUnits.Add(w.SplitUnits),
+		Cells: make([]AttributedCellUsage, n),
+	}
 	for i := range n {
 		var a, b AttributedCellUsage
 		if i < len(v.Cells) {
@@ -199,7 +221,7 @@ type AttributedUsage struct {
 	// Level is the usage over every value (not only the page); the
 	// unattributed usage is not part of it.
 	Level AttributedValues
-	// Groups is the number of values.
+	// Groups is the number of values, the matching ones with a search.
 	Groups int64
 }
 

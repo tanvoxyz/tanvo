@@ -32,8 +32,12 @@ const (
 	MaxFilterValues = 20
 	// MaxFlatFilters is the most filters on flat types.
 	MaxFlatFilters = 3
-	// MaxSplitFilters is the most filters of a split charge.
-	MaxSplitFilters = 10
+	// SplitFiltersPerPage is the number of filters of a split charge
+	// listed in a page of its filters.
+	SplitFiltersPerPage = 10
+	// MaxSplitFiltersOffset is the largest offset in the filters of a
+	// split charge.
+	MaxSplitFiltersOffset = MaxLookupEntries
 	// MaxSearchLength is the longest search, in characters.
 	MaxSearchLength = 100
 	// MaxCustomWindow is the longest window.
@@ -152,6 +156,10 @@ type QueryInput struct {
 	ChargeCodes []string
 	// SplitChargeCode is the charge split by its filters; "" splits none.
 	SplitChargeCode string
+	// SplitFiltersOffset is the first of the filters of the split charge
+	// listed, [SplitFiltersPerPage] at most; the others count in the
+	// amounts and split units but get no cell.
+	SplitFiltersOffset int
 	// Search keeps the values containing it, case-insensitively.
 	Search string
 	// Basis is the basis; "" is [BasisUnits].
@@ -183,9 +191,12 @@ type Aggregate struct {
 	Amount *money.Decimal
 	// Events is the number of events.
 	Events int64
-	// Cells are the usage per charge (and split filter), in the order of
-	// the charges, a split charge's filters in their order and its
-	// default last.
+	// SplitChargeUnits are the units of the whole split charge, every
+	// filter included; nil without a split charge.
+	SplitChargeUnits *money.Decimal
+	// Cells are the usage per charge (and listed split filter), in the
+	// order of the charges, a split charge's listed filters in their
+	// order and its default last.
 	Cells []Cell
 }
 
@@ -220,6 +231,10 @@ type Result struct {
 	Groups int64
 	// Limit and Offset are the page.
 	Limit, Offset int
+	// SplitFiltersCount is the number of filters of the split charge that
+	// can be listed, and SplitFiltersLimit the number listed in a page of
+	// them; both zero without a split charge.
+	SplitFiltersCount, SplitFiltersLimit int
 }
 
 // plan is what the query reads, loaded in the transaction.
@@ -231,6 +246,10 @@ type plan struct {
 	metrics  map[core.BillableMetricID]*catalog.BillableMetric
 	split    *catalog.Charge
 	columns  []metering.AttributedCharge
+	// splitIDs are the filters of the split charge that can be listed, in
+	// order, and splitPage those of the page.
+	splitIDs  []string
+	splitPage []*catalog.ChargeFilter
 }
 
 // Query returns the usage of a customer's active subscription over a
@@ -271,6 +290,9 @@ func (s *QueryService) Query(ctx context.Context, in QueryInput) (*Result, error
 	res := &Result{
 		Subscription: p.sub, GroupBy: in.GroupBy, Basis: in.Basis, From: p.from, To: p.to, Currency: p.currency,
 		Limit: in.Limit, Offset: in.Offset,
+	}
+	if p.split != nil {
+		res.SplitFiltersCount, res.SplitFiltersLimit = len(p.splitIDs), SplitFiltersPerPage
 	}
 	order := metering.AttributedOrderEvents
 	if in.Basis == BasisAmount {
@@ -416,6 +438,9 @@ func (s *QueryService) load(ctx context.Context, r port.Repos, in QueryInput, no
 			p.charges = append(p.charges, c)
 		}
 	}
+	if p.split != nil {
+		p.splitIDs, p.splitPage = splitFilters(p.split, lookup(p.split), in.SplitFiltersOffset)
+	}
 	for _, c := range p.charges {
 		p.columns = append(p.columns, s.column(c, p, in.Basis, lookup))
 	}
@@ -531,6 +556,7 @@ func (s *QueryService) validate(v *core.Validator, in QueryInput, sub *subscript
 	}
 
 	v.Check(in.Offset >= 0, "page_token", CodeValueIsOutOfRange)
+	v.Check(in.SplitFiltersOffset >= 0 && in.SplitFiltersOffset <= MaxSplitFiltersOffset, "split_filters_offset", CodeValueIsOutOfRange)
 	v.Check(utf8.RuneCountInString(in.Search) <= MaxSearchLength, "search", CodeValueIsTooLong)
 	v.Check(in.Basis == BasisUnits || in.Basis == BasisAmount, "basis", CodeValueIsInvalid)
 
@@ -548,11 +574,10 @@ func (s *QueryService) validate(v *core.Validator, in QueryInput, sub *subscript
 		if requested != nil && !slices.Contains(requested, split) {
 			v.Add("split_charge_code", CodeMustBeSelected)
 		}
-		n := keptFilters(split)
 		switch {
-		case n == 0:
+		case keptFilters(split) == 0:
 			v.Add("split_charge_code", CodeMustHaveFilters)
-		case n > MaxSplitFilters || (supported(split) && lookup(split) == nil):
+		case supported(split) && lookup(split) == nil:
 			v.Add("split_charge_code", CodeTooManyFilters)
 		}
 	}
@@ -567,6 +592,28 @@ func keptFilters(c *catalog.Charge) int {
 		}
 	}
 	return n
+}
+
+// splitFilters returns the IDs of the kept filters of the split charge c
+// that its lookup l can match, in the order of its filters, and the
+// filters of the page from offset. lago orders them by (updated_at, id);
+// filters here are kept in their charge's order, which an update keeps.
+//
+// source: app/services/usage_attributions/query_service.rb:366-384
+func splitFilters(c *catalog.Charge, l *metering.PriceLookup, offset int) ([]string, []*catalog.ChargeFilter) {
+	ids := []string{}
+	var kept []*catalog.ChargeFilter
+	for i := range c.Filters {
+		f := &c.Filters[i]
+		if f.DeletedAt == nil && l != nil && slices.Contains(l.FilterIDs, f.ID.String()) {
+			ids = append(ids, f.ID.String())
+			kept = append(kept, f)
+		}
+	}
+	if offset >= len(kept) {
+		return ids, nil
+	}
+	return ids, kept[offset:min(len(kept), offset+SplitFiltersPerPage)]
 }
 
 // window returns the window read: the custom one, or the current billing
@@ -615,10 +662,16 @@ func (s *QueryService) column(c *catalog.Charge, p plan, basis Basis, lookup fun
 	filtered := keptFilters(c) > 0
 	priceable := basis == BasisAmount && c.ChargeModel == catalog.ChargeModelStandard
 	col := metering.AttributedCharge{
-		ChargeID: c.ID.String(), Code: m.Code, Count: m.AggregationType == catalog.AggregationTypeCount, Split: split,
+		ChargeID: c.ID.String(), Code: m.Code, Count: m.AggregationType == catalog.AggregationTypeCount,
 	}
 	if filtered && (priceable || split) {
 		col.Lookup = lookup(c)
+	}
+	if split {
+		col.SplitFilterIDs = make([]string, 0, len(p.splitPage))
+		for _, f := range p.splitPage {
+			col.SplitFilterIDs = append(col.SplitFilterIDs, f.ID.String())
+		}
 	}
 	if priceable && (!filtered || col.Lookup != nil) {
 		rate := money.NewFromInt(1)
@@ -631,58 +684,33 @@ func (s *QueryService) column(c *catalog.Charge, p plan, basis Basis, lookup fun
 	return col
 }
 
-// assemble fills res from the query's answer.
+// assemble fills res from the query's answer. The query's cells are in
+// display order: the charges in order, a split charge's listed filters in
+// their order and its default last.
 //
 // source: app/services/usage_attributions/query_service.rb:303-370
 func (s *QueryService) assemble(res *Result, p plan, q metering.AttributedQuery, u metering.AttributedUsage) {
 	cells := q.Cells()
-	// The cells in the order of the charges, a split charge's filters in
-	// their own order and the default last, while the query ranks them by
-	// precedence.
-	var split []*catalog.ChargeFilter
-	if p.split != nil {
-		for i := range p.split.Filters {
-			if p.split.Filters[i].DeletedAt == nil {
-				split = append(split, &p.split.Filters[i])
-			}
-		}
+	filters := map[string]*catalog.ChargeFilter{}
+	for _, f := range p.splitPage {
+		filters[f.ID.String()] = f
 	}
-	position := func(id string) int {
-		if i := slices.IndexFunc(split, func(f *catalog.ChargeFilter) bool { return f.ID.String() == id }); i >= 0 {
-			return i
-		}
-		return len(split)
-	}
-	order := make([]int, len(cells))
-	for i := range order {
-		order[i] = i
-	}
-	slices.SortStableFunc(order, func(a, b int) int {
-		ca, cb := cells[a], cells[b]
-		if ca.Charge != cb.Charge {
-			return ca.Charge - cb.Charge
-		}
-		return position(ca.ChargeFilterID) - position(cb.ChargeFilterID)
-	})
 	amountBasis := res.Basis == BasisAmount
 	build := func(v metering.AttributedValues) Aggregate {
 		out := Aggregate{Events: v.Events}
 		if amountBasis {
 			out.Amount = new(v.Amount)
 		}
-		for _, i := range order {
-			cell := cells[i]
+		if p.split != nil {
+			out.SplitChargeUnits = new(v.SplitUnits)
+		}
+		for i, cell := range cells {
 			c := p.charges[cell.Charge]
 			var cu metering.AttributedCellUsage
 			if i < len(v.Cells) {
 				cu = v.Cells[i]
 			}
-			oc := Cell{Charge: c, Metric: p.metrics[c.BillableMetricID], Units: cu.Units, Events: cu.Events}
-			if cell.ChargeFilterID != "" {
-				if j := position(cell.ChargeFilterID); j < len(split) {
-					oc.Filter = split[j]
-				}
-			}
+			oc := Cell{Charge: c, Metric: p.metrics[c.BillableMetricID], Filter: filters[cell.ChargeFilterID], Units: cu.Units, Events: cu.Events}
 			if cell.Priced {
 				oc.Amount = new(cu.Amount)
 			}

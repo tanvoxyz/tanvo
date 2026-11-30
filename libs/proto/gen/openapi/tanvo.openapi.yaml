@@ -3797,8 +3797,10 @@ paths:
           in: query
           description: |-
             Splits the rows by the filters of this charge of the plan, by code: one
-             usage per filter, at most 10, and one for the events no filter
-             matches. It must be among charge_codes when they are set.
+             usage per filter of the page of split_filters_offset, at most 10, and
+             one for the events no filter matches. The other filters count in the
+             amounts and split_charge_units. It must be among charge_codes when
+             they are set.
           schema:
             type: string
             title: split_charge_code
@@ -3835,6 +3837,13 @@ paths:
             type: string
             title: page_token
             maxLength: 1024
+        - name: split_filters_offset
+          in: query
+          description: The first filter of split_charge_code listed, from 0; at most 20,000.
+          schema:
+            type: integer
+            title: split_filters_offset
+            format: int32
       responses:
         "200":
           description: Success
@@ -19421,12 +19430,19 @@ components:
             $ref: '#/components/schemas/tanvo.attribution.v1.AttributedChargeUsage'
           title: charges_usage
           description: |-
-            The usage per charge, in the order of the plan's charges, a split
-             charge's filters in their order and the events no filter matches last.
+            The usage per charge, in the order of the plan's charges, the split
+             charge's filters of the page in their order and the events no filter
+             matches last.
         precise_amount:
           type: string
           title: precise_amount
           description: The unrounded amount in minor units; empty when amount is unset.
+        split_charge_units:
+          type: string
+          title: split_charge_units
+          description: |-
+            The units of the whole split charge, the filters outside the page
+             included; unset without split_charge_code.
       title: AttributedAggregate
       additionalProperties: false
       description: AttributedAggregate is usage summed over charges.
@@ -19624,8 +19640,10 @@ components:
           maxLength: 255
           description: |-
             Splits the rows by the filters of this charge of the plan, by code: one
-             usage per filter, at most 10, and one for the events no filter
-             matches. It must be among charge_codes when they are set.
+             usage per filter of the page of split_filters_offset, at most 10, and
+             one for the events no filter matches. The other filters count in the
+             amounts and split_charge_units. It must be among charge_codes when
+             they are set.
         search:
           type: string
           title: search
@@ -19650,6 +19668,11 @@ components:
           title: page_token
           maxLength: 1024
           description: The next_page_token of the previous page.
+        split_filters_offset:
+          type: integer
+          title: split_filters_offset
+          format: int32
+          description: The first filter of split_charge_code listed, from 0; at most 20,000.
       title: GetAttributedUsageRequest
       required:
         - customer_id
@@ -19706,11 +19729,25 @@ components:
           type: string
           title: total_size
           format: int64
-          description: The number of values of the type in the period, whatever the search.
+          description: The number of values of the type in the period matching the search.
         external_subscription_id:
           type: string
           title: external_subscription_id
           description: The subscription's external ID.
+        split_filters_count:
+          type: integer
+          title: split_filters_count
+          format: int32
+          description: |-
+            The number of filters of split_charge_code that can be listed; unset
+             without it.
+        split_filters_limit:
+          type: integer
+          title: split_filters_limit
+          format: int32
+          description: |-
+            The number of filters of split_charge_code listed in a page; unset
+             without it.
       title: GetAttributedUsageResponse
       additionalProperties: false
       description: GetAttributedUsageResponse is the response of UsageAttributionService.GetAttributedUsage.

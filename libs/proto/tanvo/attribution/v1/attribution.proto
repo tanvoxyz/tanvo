@@ -200,11 +200,15 @@ message AttributedAggregate {
   tanvo.common.v1.Money amount = 1;
   // The number of events.
   int64 events_count = 2;
-  // The usage per charge, in the order of the plan's charges, a split
-  // charge's filters in their order and the events no filter matches last.
+  // The usage per charge, in the order of the plan's charges, the split
+  // charge's filters of the page in their order and the events no filter
+  // matches last.
   repeated AttributedChargeUsage charges_usage = 3;
   // The unrounded amount in minor units; empty when amount is unset.
   string precise_amount = 4;
+  // The units of the whole split charge, the filters outside the page
+  // included; unset without split_charge_code.
+  string split_charge_units = 5;
 }
 
 // AttributedUsageRow is the usage of one attribution value.
@@ -356,8 +360,10 @@ message GetAttributedUsageRequest {
   // the plan is not found.
   repeated string charge_codes = 7 [(buf.validate.field).repeated.items.string.max_len = 255];
   // Splits the rows by the filters of this charge of the plan, by code: one
-  // usage per filter, at most 10, and one for the events no filter
-  // matches. It must be among charge_codes when they are set.
+  // usage per filter of the page of split_filters_offset, at most 10, and
+  // one for the events no filter matches. The other filters count in the
+  // amounts and split_charge_units. It must be among charge_codes when
+  // they are set.
   string split_charge_code = 8 [(buf.validate.field).string.max_len = 255];
   // Keeps the values containing it, case-insensitively; at most 100
   // characters. Rows keep their rank among every value.
@@ -369,6 +375,8 @@ message GetAttributedUsageRequest {
   int32 page_size = 11;
   // The next_page_token of the previous page.
   string page_token = 12 [(buf.validate.field).string.max_len = 1024];
+  // The first filter of split_charge_code listed, from 0; at most 20,000.
+  int32 split_filters_offset = 13;
 }
 
 // GetAttributedUsageResponse is the response of UsageAttributionService.GetAttributedUsage.
@@ -391,8 +399,14 @@ message GetAttributedUsageResponse {
   AttributedAggregate totals = 8;
   // The token of the next page; empty on the last page.
   string next_page_token = 9;
-  // The number of values of the type in the period, whatever the search.
+  // The number of values of the type in the period matching the search.
   int64 total_size = 10;
   // The subscription's external ID.
   string external_subscription_id = 11;
+  // The number of filters of split_charge_code that can be listed; unset
+  // without it.
+  int32 split_filters_count = 12;
+  // The number of filters of split_charge_code listed in a page; unset
+  // without it.
+  int32 split_filters_limit = 13;
 }

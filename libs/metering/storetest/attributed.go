@@ -176,12 +176,45 @@ func RunAttributed(t *testing.T, newStore NewAttributedStore) {
 			},
 		},
 		{
-			name: "sums each filter of a split charge in its own cell", source: querySpec + "168",
-			q: query(func(q *metering.AttributedQuery) { q.Charges[0].Split = true }),
+			name: "returns no split units without a split charge", source: querySpec + "199",
+			q: query(nil),
+			check: func(t *testing.T, u metering.AttributedUsage) {
+				if got := row(t, u, "eng").SplitUnits; !got.IsZero() {
+					t.Errorf("eng split units got = %s, want = 0", got)
+				}
+			},
+		},
+		{
+			name: "sums each filter of a split charge in its own cell", source: querySpec + "206",
+			q: query(func(q *metering.AttributedQuery) { q.Charges[0].SplitFilterIDs = []string{"opus_eu", "opus"} }),
 			check: func(t *testing.T, u metering.AttributedUsage) {
 				want := [][3]string{{"10", "200", "1"}, {"100", "1000", "1"}, {"5", "5", "1"}, {"1", "0", "1"}}
 				if got := attributedCells(row(t, u, "eng").AttributedValues); !slices.Equal(got, want) {
 					t.Errorf("eng cells got = %v, want = %v", got, want)
+				}
+			},
+		},
+		{
+			name: "returns the units of the whole split charge", source: querySpec + "210",
+			q: query(func(q *metering.AttributedQuery) { q.Charges[0].SplitFilterIDs = []string{"opus_eu", "opus"} }),
+			check: func(t *testing.T, u metering.AttributedUsage) {
+				// opus + opus eu + the default (haiku); eng and data over the level.
+				if got := fmt.Sprintf("%s/%s", row(t, u, "eng").SplitUnits.Reduce(), u.Level.SplitUnits.Reduce()); got != "115/122" {
+					t.Errorf("split units got = %s, want = 115/122", got)
+				}
+			},
+		},
+		{
+			name: "leaves the unlisted filters out of the cells but not out of the amount or the split units", source: querySpec + "218, 223",
+			q: query(func(q *metering.AttributedQuery) { q.Charges[0].SplitFilterIDs = []string{"opus"} }),
+			check: func(t *testing.T, u metering.AttributedUsage) {
+				eng := row(t, u, "eng")
+				want := [][3]string{{"100", "1000", "1"}, {"5", "5", "1"}, {"1", "0", "1"}}
+				if got := attributedCells(eng.AttributedValues); !slices.Equal(got, want) {
+					t.Errorf("eng cells got = %v, want = %v", got, want)
+				}
+				if got := fmt.Sprintf("%s/%s", eng.Amount.Reduce(), eng.SplitUnits.Reduce()); got != "1205/115" {
+					t.Errorf("eng amount and split units got = %s, want = 1205/115", got)
 				}
 			},
 		},
@@ -204,11 +237,20 @@ func RunAttributed(t *testing.T, newStore NewAttributedStore) {
 			},
 		},
 		{
-			name: "returns the matching values with their rank in the level", source: querySpec + "193",
+			name: "returns the matching values with their rank in the level", source: querySpec + "249",
 			q: query(func(q *metering.AttributedQuery) { q.Search = "DAT" }),
 			check: func(t *testing.T, u metering.AttributedUsage) {
 				if got, want := attributedRows(u), []string{"eng/1/false/1205/4", "data/2/true/7/3"}; !slices.Equal(got, want) {
 					t.Errorf("rows got = %v, want = %v", got, want)
+				}
+			},
+		},
+		{
+			name: "counts the matching values only", source: querySpec + "255",
+			q: query(func(q *metering.AttributedQuery) { q.Search = "DAT" }),
+			check: func(t *testing.T, u metering.AttributedUsage) {
+				if u.Groups != 1 || !u.Level.Amount.Equal(dec("1212")) {
+					t.Errorf("groups and level amount got = %d, %s, want = 1, 1212", u.Groups, u.Level.Amount)
 				}
 			},
 		},

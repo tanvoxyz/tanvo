@@ -85,8 +85,8 @@ func (s *Store) AttributedUsage(ctx context.Context, q metering.AttributedQuery)
 		node         string
 		rank, groups uint64
 		inPage       uint8
-		values       = make([]string, 2+3*len(cells))
-		totals       = make([]string, 2+3*len(cells))
+		values       = make([]string, 3+3*len(cells))
+		totals       = make([]string, 3+3*len(cells))
 		dest         = []any{&node, &rank, &inPage, &groups}
 		res          metering.AttributedUsage
 		ranked       bool
@@ -138,7 +138,8 @@ func zeroAttributed(n int) metering.AttributedValues {
 	return metering.AttributedValues{Cells: make([]metering.AttributedCellUsage, n)}
 }
 
-// attributedValues parses the amount, events and cell columns of a row.
+// attributedValues parses the amount, events, split units and cell
+// columns of a row.
 func attributedValues(cols []string, n int) (metering.AttributedValues, error) {
 	dec := func(s string) (money.Decimal, error) {
 		v, err := money.Parse(s)
@@ -165,15 +166,18 @@ func attributedValues(cols []string, n int) (metering.AttributedValues, error) {
 	if out.Events, err = count(cols[1]); err != nil {
 		return out, err
 	}
+	if out.SplitUnits, err = dec(cols[2]); err != nil {
+		return out, err
+	}
 	for i := range n {
 		c := &out.Cells[i]
-		if c.Units, err = dec(cols[2+3*i]); err != nil {
+		if c.Units, err = dec(cols[3+3*i]); err != nil {
 			return out, err
 		}
-		if c.Amount, err = dec(cols[3+3*i]); err != nil {
+		if c.Amount, err = dec(cols[4+3*i]); err != nil {
 			return out, err
 		}
-		if c.Events, err = count(cols[4+3*i]); err != nil {
+		if c.Events, err = count(cols[5+3*i]); err != nil {
 			return out, err
 		}
 	}
@@ -220,6 +224,13 @@ func attributedSQL(q metering.AttributedQuery, cells []metering.AttributedCell, 
 		where = append(where, label(key)+" IN "+a.add(q.LabelFilters[key]))
 	}
 
+	units := func(c metering.AttributedCharge) string {
+		if c.Count {
+			return fmt.Sprintf("toDecimal128(1, %d)", attributedScale)
+		}
+		return "event_units"
+	}
+
 	// The cells of each value.
 	var cellCols, names, priced []string
 	for i, cell := range cells {
@@ -228,10 +239,7 @@ func attributedSQL(q metering.AttributedQuery, cells []metering.AttributedCell, 
 		if cell.Rank > 0 {
 			cond += fmt.Sprintf(" AND rank_%d = %d", cell.Charge, cell.Rank)
 		}
-		units := "event_units"
-		if c.Count {
-			units = fmt.Sprintf("toDecimal128(1, %d)", attributedScale)
-		}
+		units := units(c)
 		amount := fmt.Sprintf("toDecimal128(0, %d)", attributedScale)
 		if cell.Priced {
 			amount = fmt.Sprintf("sumIf(toDecimal128(%s * price_%d, %d), %s)", units, cell.Charge, attributedScale, cond)
@@ -243,12 +251,30 @@ func attributedSQL(q metering.AttributedQuery, cells []metering.AttributedCell, 
 			fmt.Sprintf("countIf(%s) AS events_%d", cond, i))
 		names = append(names, fmt.Sprintf("units_%d", i), fmt.Sprintf("amount_%d", i), fmt.Sprintf("events_%d", i))
 	}
+	// The filters a split charge does not list still count in the amount
+	// of their row, so a row is ranked on its whole amount, and in its
+	// split units, the units of the whole split charge.
+	splitUnits := fmt.Sprintf("toDecimal128(0, %d)", attributedScale)
+	if i, ok := q.SplitCharge(); ok {
+		c := q.Charges[i]
+		splitUnits = fmt.Sprintf("sumIf(%s, %s)", units(c), codeCond[i])
+		var listed []string
+		for _, cell := range cells {
+			if cell.Charge == i {
+				listed = append(listed, fmt.Sprint(cell.Rank))
+			}
+		}
+		if c.UnitAmount != nil && len(listed) < c.Lookup.DefaultRank() {
+			priced = append(priced, fmt.Sprintf("sumIf(toDecimal128(%s * price_%d, %d), %s AND rank_%d NOT IN (%s))",
+				units(c), i, attributedScale, codeCond[i], i, strings.Join(listed, ", ")))
+		}
+	}
 	amount := fmt.Sprintf("toDecimal128(0, %d)", attributedScale)
 	if len(priced) > 0 {
 		amount = strings.Join(priced, " + ")
 	}
 
-	all := append([]string{"amount", "events"}, names...)
+	all := append([]string{"amount", "events", "split_units"}, names...)
 	levels := make([]string, len(all))
 	out := make([]string, 0, 2*len(all))
 	for i, n := range all {
@@ -259,9 +285,12 @@ func attributedSQL(q metering.AttributedQuery, cells []metering.AttributedCell, 
 		out = append(out, "toString(total_"+n+")")
 	}
 
-	searchRank, inPage := "", fmt.Sprintf("node != '' AND rank BETWEEN %d AND %d", q.Offset+1, q.Offset+q.Limit)
+	// With a search, the values count and the page cover the matching
+	// values only, while the totals stay those of the whole level.
+	groupsCount, searchRank, inPage := "count()", "", fmt.Sprintf("node != '' AND rank BETWEEN %d AND %d", q.Offset+1, q.Offset+q.Limit)
 	if q.Search != "" {
 		match := "positionCaseInsensitiveUTF8(node, " + a.add(q.Search) + ") > 0"
+		groupsCount = "sum(" + match + ")"
 		searchRank = "sum(" + match + ") OVER ranked AS search_rank,"
 		inPage = fmt.Sprintf("node != '' AND %s AND search_rank BETWEEN %d AND %d", match, q.Offset+1, q.Offset+q.Limit)
 	}
@@ -272,11 +301,11 @@ FROM (
 	FROM (
 		SELECT *,
 			row_number() OVER ranked AS rank,
-			count() OVER level AS groups_count,
+			%[10]s OVER level AS groups_count,
 			%[3]s
 			%[4]s
 		FROM (
-			SELECT node, %[5]s, %[6]s AS amount, count() AS events
+			SELECT node, %[5]s, %[6]s AS amount, %[11]s AS split_units, count() AS events
 			FROM (
 				SELECT %[7]s
 				FROM events_enriched FINAL
@@ -292,7 +321,7 @@ FROM (
 WHERE node = '' OR rank = 1 OR in_page
 ORDER BY node = '' ASC, rank ASC`,
 		strings.Join(out, ", "), inPage, searchRank, strings.Join(levels, ", "),
-		strings.Join(cellCols, ", "), amount, strings.Join(events, ", "), strings.Join(where, " AND "), order)
+		strings.Join(cellCols, ", "), amount, strings.Join(events, ", "), strings.Join(where, " AND "), order, groupsCount, splitUnits)
 	return sql, a
 }
 

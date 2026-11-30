@@ -18,15 +18,15 @@ func TestAttributedQueryCells(t *testing.T) {
 		FilterIDs:   []string{"opus_eu", "opus"},
 		UnitAmounts: []money.Decimal{money.NewFromInt(20), money.NewFromInt(10)},
 	}
-	query := func(split bool) metering.AttributedQuery {
+	query := func(split []string) metering.AttributedQuery {
 		return metering.AttributedQuery{Charges: []metering.AttributedCharge{
-			{ChargeID: "tokens", Code: "tokens", UnitAmount: &one, Lookup: lookup, Split: split},
+			{ChargeID: "tokens", Code: "tokens", UnitAmount: &one, Lookup: lookup, SplitFilterIDs: split},
 			{ChargeID: "requests", Code: "requests", Count: true},
 		}}
 	}
 	tests := []struct {
 		name  string
-		split bool
+		split []string
 		want  []metering.AttributedCell
 	}{
 		{
@@ -39,9 +39,18 @@ func TestAttributedQueryCells(t *testing.T) {
 		},
 		{
 			// source: spec/services/events/stores/clickhouse/attributed_usage_query_spec.rb:92
-			name: "one cell per filter of a split charge and one for the default price", split: true,
+			name: "one cell per listed filter of a split charge, in the order listed, and one for the default price", split: []string{"opus", "opus_eu"},
 			want: []metering.AttributedCell{
+				{ChargeID: "tokens", ChargeFilterID: "opus", Priced: true, Rank: 2},
 				{ChargeID: "tokens", ChargeFilterID: "opus_eu", Priced: true, Rank: 1},
+				{ChargeID: "tokens", Priced: true, Rank: 3},
+				{ChargeID: "requests", Charge: 1},
+			},
+		},
+		{
+			// source: spec/services/events/stores/clickhouse/attributed_usage_query_spec.rb (split_filter_ids page)
+			name: "a page of the filters of a split charge", split: []string{"opus"},
+			want: []metering.AttributedCell{
 				{ChargeID: "tokens", ChargeFilterID: "opus", Priced: true, Rank: 2},
 				{ChargeID: "tokens", Priced: true, Rank: 3},
 				{ChargeID: "requests", Charge: 1},

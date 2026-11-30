@@ -265,33 +265,57 @@ func TestGetAttributedUsage(t *testing.T) {
 		}
 	})
 
-	t.Run("returns one cell per filter and one for the default price of a split charge", func(t *testing.T) {
-		t.Parallel()
-		t.Log("source:", attributedSpec+"147")
-		f := newAttributedFixture(t, func(m *catalog.BillableMetric) {
+	splitFixture := func(t *testing.T) *attributedFixture {
+		return newAttributedFixture(t, func(m *catalog.BillableMetric) {
 			m.Filters = []catalog.MetricFilter{{ID: core.NewID[core.BillableMetricFilterID](core.UUIDv7Generator{}), Key: "model", Values: []string{"opus", "sonnet"}}}
 		}, func(c *catalog.Charge) {
 			cf := billingtest.ChargeFilter(map[string][]string{"model": {"opus"}}, `{"amount":"1"}`)
 			cf.InvoiceDisplayName = new("Opus")
 			c.Filters = append(c.Filters, cf)
 		})
-		req := f.request()
-		req.SetChargeCodes([]string{"tokens"})
-		req.SetSplitChargeCode("tokens")
-		res := f.mustGet(t, req)
-		i := slices.IndexFunc(res.GetRows(), func(r *attributionv1.AttributedUsageRow) bool { return r.GetValue() == "eng" })
-		if i < 0 {
-			t.Fatalf("rows got = %v, want = an eng row", res.GetRows())
-		}
-		var got []string
-		for _, c := range res.GetRows()[i].GetUsage().GetChargesUsage() {
-			got = append(got, fmt.Sprintf("%q %v %q %s", c.GetChargeFilterId(), c.GetChargeFilterValues()["model"].GetValues(), c.GetChargeFilterInvoiceDisplayName(), c.GetUnits()))
-		}
-		want := []string{fmt.Sprintf("%q [opus] \"Opus\" 1000", f.tokens.Filters[0].ID), `"" [] "" 500`}
-		if !slices.Equal(got, want) {
-			t.Errorf("cells got = %q, want = %q", got, want)
-		}
-	})
+	}
+	for _, tt := range []struct {
+		name, source string
+		offset       int32
+		cells        func(f *attributedFixture) []string
+	}{
+		{"returns one cell per filter and one for the default price of a split charge", attributedSpec + "147", 0, func(f *attributedFixture) []string {
+			return []string{fmt.Sprintf("%q [opus] \"Opus\" 1000", f.tokens.Filters[0].ID), `"" [] "" 500`}
+		}},
+		{"returns the default price only past the last filter of a split charge", attributedSpec + "174", 1, func(*attributedFixture) []string {
+			return []string{`"" [] "" 500`}
+		}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			t.Log("source:", tt.source)
+			f := splitFixture(t)
+			req := f.request()
+			req.SetChargeCodes([]string{"tokens"})
+			req.SetSplitChargeCode("tokens")
+			req.SetSplitFiltersOffset(tt.offset)
+			res := f.mustGet(t, req)
+			i := slices.IndexFunc(res.GetRows(), func(r *attributionv1.AttributedUsageRow) bool { return r.GetValue() == "eng" })
+			if i < 0 {
+				t.Fatalf("rows got = %v, want = an eng row", res.GetRows())
+			}
+			eng := res.GetRows()[i].GetUsage()
+			var got []string
+			for _, c := range eng.GetChargesUsage() {
+				got = append(got, fmt.Sprintf("%q %v %q %s", c.GetChargeFilterId(), c.GetChargeFilterValues()["model"].GetValues(), c.GetChargeFilterInvoiceDisplayName(), c.GetUnits()))
+			}
+			if want := tt.cells(f); !slices.Equal(got, want) {
+				t.Errorf("cells got = %q, want = %q", got, want)
+			}
+			// opus 1000 + default 500, whatever the page.
+			if got := eng.GetSplitChargeUnits(); got != "1500" {
+				t.Errorf("split charge units got = %q, want = 1500", got)
+			}
+			if res.GetSplitFiltersCount() != 1 || res.GetSplitFiltersLimit() != 10 {
+				t.Errorf("split filters got = %d/%d, want = 1/10", res.GetSplitFiltersCount(), res.GetSplitFiltersLimit())
+			}
+		})
+	}
 
 	t.Run("narrows the usage to the matching labels", func(t *testing.T) {
 		t.Parallel()
@@ -370,6 +394,14 @@ func TestGetAttributedUsage(t *testing.T) {
 			"returns a not found error on an unknown split charge code", attributedSpec + "259",
 			func(r *attributionv1.GetAttributedUsageRequest) { r.SetSplitChargeCode("unknown") },
 			connect.CodeNotFound, "charge_not_found",
+		},
+		{
+			"returns a validation error on a split filters offset above the maximum", attributedSpec + "201",
+			func(r *attributionv1.GetAttributedUsageRequest) {
+				r.SetSplitChargeCode("tokens")
+				r.SetSplitFiltersOffset(20_001)
+			},
+			connect.CodeInvalidArgument, rpc.ReasonValidationErrors,
 		},
 		{
 			"returns a not found error on an unknown customer", attributedSpec + "269",

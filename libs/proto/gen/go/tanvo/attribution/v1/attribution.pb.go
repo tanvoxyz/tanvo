@@ -899,15 +899,16 @@ func (b0 AttributedChargeUsage_builder) Build() *AttributedChargeUsage {
 
 // AttributedAggregate is usage summed over charges.
 type AttributedAggregate struct {
-	state                    protoimpl.MessageState    `protogen:"opaque.v1"`
-	xxx_hidden_Amount        *v1.Money                 `protobuf:"bytes,1,opt,name=amount"`
-	xxx_hidden_EventsCount   int64                     `protobuf:"varint,2,opt,name=events_count,json=eventsCount"`
-	xxx_hidden_ChargesUsage  *[]*AttributedChargeUsage `protobuf:"bytes,3,rep,name=charges_usage,json=chargesUsage"`
-	xxx_hidden_PreciseAmount *string                   `protobuf:"bytes,4,opt,name=precise_amount,json=preciseAmount"`
-	XXX_raceDetectHookData   protoimpl.RaceDetectHookData
-	XXX_presence             [1]uint32
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
+	state                       protoimpl.MessageState    `protogen:"opaque.v1"`
+	xxx_hidden_Amount           *v1.Money                 `protobuf:"bytes,1,opt,name=amount"`
+	xxx_hidden_EventsCount      int64                     `protobuf:"varint,2,opt,name=events_count,json=eventsCount"`
+	xxx_hidden_ChargesUsage     *[]*AttributedChargeUsage `protobuf:"bytes,3,rep,name=charges_usage,json=chargesUsage"`
+	xxx_hidden_PreciseAmount    *string                   `protobuf:"bytes,4,opt,name=precise_amount,json=preciseAmount"`
+	xxx_hidden_SplitChargeUnits *string                   `protobuf:"bytes,5,opt,name=split_charge_units,json=splitChargeUnits"`
+	XXX_raceDetectHookData      protoimpl.RaceDetectHookData
+	XXX_presence                [1]uint32
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *AttributedAggregate) Reset() {
@@ -968,13 +969,23 @@ func (x *AttributedAggregate) GetPreciseAmount() string {
 	return ""
 }
 
+func (x *AttributedAggregate) GetSplitChargeUnits() string {
+	if x != nil {
+		if x.xxx_hidden_SplitChargeUnits != nil {
+			return *x.xxx_hidden_SplitChargeUnits
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *AttributedAggregate) SetAmount(v *v1.Money) {
 	x.xxx_hidden_Amount = v
 }
 
 func (x *AttributedAggregate) SetEventsCount(v int64) {
 	x.xxx_hidden_EventsCount = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
 }
 
 func (x *AttributedAggregate) SetChargesUsage(v []*AttributedChargeUsage) {
@@ -983,7 +994,12 @@ func (x *AttributedAggregate) SetChargesUsage(v []*AttributedChargeUsage) {
 
 func (x *AttributedAggregate) SetPreciseAmount(v string) {
 	x.xxx_hidden_PreciseAmount = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *AttributedAggregate) SetSplitChargeUnits(v string) {
+	x.xxx_hidden_SplitChargeUnits = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
 }
 
 func (x *AttributedAggregate) HasAmount() bool {
@@ -1007,6 +1023,13 @@ func (x *AttributedAggregate) HasPreciseAmount() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
 }
 
+func (x *AttributedAggregate) HasSplitChargeUnits() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
 func (x *AttributedAggregate) ClearAmount() {
 	x.xxx_hidden_Amount = nil
 }
@@ -1021,6 +1044,11 @@ func (x *AttributedAggregate) ClearPreciseAmount() {
 	x.xxx_hidden_PreciseAmount = nil
 }
 
+func (x *AttributedAggregate) ClearSplitChargeUnits() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_SplitChargeUnits = nil
+}
+
 type AttributedAggregate_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -1029,11 +1057,15 @@ type AttributedAggregate_builder struct {
 	Amount *v1.Money
 	// The number of events.
 	EventsCount *int64
-	// The usage per charge, in the order of the plan's charges, a split
-	// charge's filters in their order and the events no filter matches last.
+	// The usage per charge, in the order of the plan's charges, the split
+	// charge's filters of the page in their order and the events no filter
+	// matches last.
 	ChargesUsage []*AttributedChargeUsage
 	// The unrounded amount in minor units; empty when amount is unset.
 	PreciseAmount *string
+	// The units of the whole split charge, the filters outside the page
+	// included; unset without split_charge_code.
+	SplitChargeUnits *string
 }
 
 func (b0 AttributedAggregate_builder) Build() *AttributedAggregate {
@@ -1042,13 +1074,17 @@ func (b0 AttributedAggregate_builder) Build() *AttributedAggregate {
 	_, _ = b, x
 	x.xxx_hidden_Amount = b.Amount
 	if b.EventsCount != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
 		x.xxx_hidden_EventsCount = *b.EventsCount
 	}
 	x.xxx_hidden_ChargesUsage = &b.ChargesUsage
 	if b.PreciseAmount != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
 		x.xxx_hidden_PreciseAmount = b.PreciseAmount
+	}
+	if b.SplitChargeUnits != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_SplitChargeUnits = b.SplitChargeUnits
 	}
 	return m0
 }
@@ -2052,23 +2088,24 @@ func (b0 DeleteUsageAttributionTypeResponse_builder) Build() *DeleteUsageAttribu
 
 // GetAttributedUsageRequest is the request of UsageAttributionService.GetAttributedUsage.
 type GetAttributedUsageRequest struct {
-	state                      protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_CustomerId      *string                `protobuf:"bytes,1,opt,name=customer_id,json=customerId"`
-	xxx_hidden_SubscriptionId  *string                `protobuf:"bytes,2,opt,name=subscription_id,json=subscriptionId"`
-	xxx_hidden_GroupBy         *string                `protobuf:"bytes,3,opt,name=group_by,json=groupBy"`
-	xxx_hidden_Filters         map[string]*Values     `protobuf:"bytes,4,rep,name=filters" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	xxx_hidden_FromTime        *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=from_time,json=fromTime"`
-	xxx_hidden_ToTime          *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=to_time,json=toTime"`
-	xxx_hidden_ChargeCodes     []string               `protobuf:"bytes,7,rep,name=charge_codes,json=chargeCodes"`
-	xxx_hidden_SplitChargeCode *string                `protobuf:"bytes,8,opt,name=split_charge_code,json=splitChargeCode"`
-	xxx_hidden_Search          *string                `protobuf:"bytes,9,opt,name=search"`
-	xxx_hidden_Basis           AttributionBasis       `protobuf:"varint,10,opt,name=basis,enum=tanvo.attribution.v1.AttributionBasis"`
-	xxx_hidden_PageSize        int32                  `protobuf:"varint,11,opt,name=page_size,json=pageSize"`
-	xxx_hidden_PageToken       *string                `protobuf:"bytes,12,opt,name=page_token,json=pageToken"`
-	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
-	XXX_presence               [1]uint32
-	unknownFields              protoimpl.UnknownFields
-	sizeCache                  protoimpl.SizeCache
+	state                         protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_CustomerId         *string                `protobuf:"bytes,1,opt,name=customer_id,json=customerId"`
+	xxx_hidden_SubscriptionId     *string                `protobuf:"bytes,2,opt,name=subscription_id,json=subscriptionId"`
+	xxx_hidden_GroupBy            *string                `protobuf:"bytes,3,opt,name=group_by,json=groupBy"`
+	xxx_hidden_Filters            map[string]*Values     `protobuf:"bytes,4,rep,name=filters" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	xxx_hidden_FromTime           *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=from_time,json=fromTime"`
+	xxx_hidden_ToTime             *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=to_time,json=toTime"`
+	xxx_hidden_ChargeCodes        []string               `protobuf:"bytes,7,rep,name=charge_codes,json=chargeCodes"`
+	xxx_hidden_SplitChargeCode    *string                `protobuf:"bytes,8,opt,name=split_charge_code,json=splitChargeCode"`
+	xxx_hidden_Search             *string                `protobuf:"bytes,9,opt,name=search"`
+	xxx_hidden_Basis              AttributionBasis       `protobuf:"varint,10,opt,name=basis,enum=tanvo.attribution.v1.AttributionBasis"`
+	xxx_hidden_PageSize           int32                  `protobuf:"varint,11,opt,name=page_size,json=pageSize"`
+	xxx_hidden_PageToken          *string                `protobuf:"bytes,12,opt,name=page_token,json=pageToken"`
+	xxx_hidden_SplitFiltersOffset int32                  `protobuf:"varint,13,opt,name=split_filters_offset,json=splitFiltersOffset"`
+	XXX_raceDetectHookData        protoimpl.RaceDetectHookData
+	XXX_presence                  [1]uint32
+	unknownFields                 protoimpl.UnknownFields
+	sizeCache                     protoimpl.SizeCache
 }
 
 func (x *GetAttributedUsageRequest) Reset() {
@@ -2200,19 +2237,26 @@ func (x *GetAttributedUsageRequest) GetPageToken() string {
 	return ""
 }
 
+func (x *GetAttributedUsageRequest) GetSplitFiltersOffset() int32 {
+	if x != nil {
+		return x.xxx_hidden_SplitFiltersOffset
+	}
+	return 0
+}
+
 func (x *GetAttributedUsageRequest) SetCustomerId(v string) {
 	x.xxx_hidden_CustomerId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 13)
 }
 
 func (x *GetAttributedUsageRequest) SetSubscriptionId(v string) {
 	x.xxx_hidden_SubscriptionId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 13)
 }
 
 func (x *GetAttributedUsageRequest) SetGroupBy(v string) {
 	x.xxx_hidden_GroupBy = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 13)
 }
 
 func (x *GetAttributedUsageRequest) SetFilters(v map[string]*Values) {
@@ -2233,27 +2277,32 @@ func (x *GetAttributedUsageRequest) SetChargeCodes(v []string) {
 
 func (x *GetAttributedUsageRequest) SetSplitChargeCode(v string) {
 	x.xxx_hidden_SplitChargeCode = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 13)
 }
 
 func (x *GetAttributedUsageRequest) SetSearch(v string) {
 	x.xxx_hidden_Search = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 13)
 }
 
 func (x *GetAttributedUsageRequest) SetBasis(v AttributionBasis) {
 	x.xxx_hidden_Basis = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 13)
 }
 
 func (x *GetAttributedUsageRequest) SetPageSize(v int32) {
 	x.xxx_hidden_PageSize = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 13)
 }
 
 func (x *GetAttributedUsageRequest) SetPageToken(v string) {
 	x.xxx_hidden_PageToken = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 13)
+}
+
+func (x *GetAttributedUsageRequest) SetSplitFiltersOffset(v int32) {
+	x.xxx_hidden_SplitFiltersOffset = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 13)
 }
 
 func (x *GetAttributedUsageRequest) HasCustomerId() bool {
@@ -2326,6 +2375,13 @@ func (x *GetAttributedUsageRequest) HasPageToken() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
 }
 
+func (x *GetAttributedUsageRequest) HasSplitFiltersOffset() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 12)
+}
+
 func (x *GetAttributedUsageRequest) ClearCustomerId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_CustomerId = nil
@@ -2374,6 +2430,11 @@ func (x *GetAttributedUsageRequest) ClearPageToken() {
 	x.xxx_hidden_PageToken = nil
 }
 
+func (x *GetAttributedUsageRequest) ClearSplitFiltersOffset() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 12)
+	x.xxx_hidden_SplitFiltersOffset = 0
+}
+
 type GetAttributedUsageRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -2402,8 +2463,10 @@ type GetAttributedUsageRequest_builder struct {
 	// the plan is not found.
 	ChargeCodes []string
 	// Splits the rows by the filters of this charge of the plan, by code: one
-	// usage per filter, at most 10, and one for the events no filter
-	// matches. It must be among charge_codes when they are set.
+	// usage per filter of the page of split_filters_offset, at most 10, and
+	// one for the events no filter matches. The other filters count in the
+	// amounts and split_charge_units. It must be among charge_codes when
+	// they are set.
 	SplitChargeCode *string
 	// Keeps the values containing it, case-insensitively; at most 100
 	// characters. Rows keep their rank among every value.
@@ -2415,6 +2478,8 @@ type GetAttributedUsageRequest_builder struct {
 	PageSize *int32
 	// The next_page_token of the previous page.
 	PageToken *string
+	// The first filter of split_charge_code listed, from 0; at most 20,000.
+	SplitFiltersOffset *int32
 }
 
 func (b0 GetAttributedUsageRequest_builder) Build() *GetAttributedUsageRequest {
@@ -2422,15 +2487,15 @@ func (b0 GetAttributedUsageRequest_builder) Build() *GetAttributedUsageRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.CustomerId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 13)
 		x.xxx_hidden_CustomerId = b.CustomerId
 	}
 	if b.SubscriptionId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 13)
 		x.xxx_hidden_SubscriptionId = b.SubscriptionId
 	}
 	if b.GroupBy != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 13)
 		x.xxx_hidden_GroupBy = b.GroupBy
 	}
 	x.xxx_hidden_Filters = b.Filters
@@ -2438,24 +2503,28 @@ func (b0 GetAttributedUsageRequest_builder) Build() *GetAttributedUsageRequest {
 	x.xxx_hidden_ToTime = b.ToTime
 	x.xxx_hidden_ChargeCodes = b.ChargeCodes
 	if b.SplitChargeCode != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 13)
 		x.xxx_hidden_SplitChargeCode = b.SplitChargeCode
 	}
 	if b.Search != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 13)
 		x.xxx_hidden_Search = b.Search
 	}
 	if b.Basis != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 13)
 		x.xxx_hidden_Basis = *b.Basis
 	}
 	if b.PageSize != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 13)
 		x.xxx_hidden_PageSize = *b.PageSize
 	}
 	if b.PageToken != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 13)
 		x.xxx_hidden_PageToken = b.PageToken
+	}
+	if b.SplitFiltersOffset != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 13)
+		x.xxx_hidden_SplitFiltersOffset = *b.SplitFiltersOffset
 	}
 	return m0
 }
@@ -2474,6 +2543,8 @@ type GetAttributedUsageResponse struct {
 	xxx_hidden_NextPageToken          *string                `protobuf:"bytes,9,opt,name=next_page_token,json=nextPageToken"`
 	xxx_hidden_TotalSize              int64                  `protobuf:"varint,10,opt,name=total_size,json=totalSize"`
 	xxx_hidden_ExternalSubscriptionId *string                `protobuf:"bytes,11,opt,name=external_subscription_id,json=externalSubscriptionId"`
+	xxx_hidden_SplitFiltersCount      int32                  `protobuf:"varint,12,opt,name=split_filters_count,json=splitFiltersCount"`
+	xxx_hidden_SplitFiltersLimit      int32                  `protobuf:"varint,13,opt,name=split_filters_limit,json=splitFiltersLimit"`
 	XXX_raceDetectHookData            protoimpl.RaceDetectHookData
 	XXX_presence                      [1]uint32
 	unknownFields                     protoimpl.UnknownFields
@@ -2601,19 +2672,33 @@ func (x *GetAttributedUsageResponse) GetExternalSubscriptionId() string {
 	return ""
 }
 
+func (x *GetAttributedUsageResponse) GetSplitFiltersCount() int32 {
+	if x != nil {
+		return x.xxx_hidden_SplitFiltersCount
+	}
+	return 0
+}
+
+func (x *GetAttributedUsageResponse) GetSplitFiltersLimit() int32 {
+	if x != nil {
+		return x.xxx_hidden_SplitFiltersLimit
+	}
+	return 0
+}
+
 func (x *GetAttributedUsageResponse) SetSubscriptionId(v string) {
 	x.xxx_hidden_SubscriptionId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 13)
 }
 
 func (x *GetAttributedUsageResponse) SetGroupBy(v string) {
 	x.xxx_hidden_GroupBy = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 13)
 }
 
 func (x *GetAttributedUsageResponse) SetBasis(v AttributionBasis) {
 	x.xxx_hidden_Basis = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 13)
 }
 
 func (x *GetAttributedUsageResponse) SetPeriod(v *v1.DateTimeRange) {
@@ -2622,7 +2707,7 @@ func (x *GetAttributedUsageResponse) SetPeriod(v *v1.DateTimeRange) {
 
 func (x *GetAttributedUsageResponse) SetCurrency(v string) {
 	x.xxx_hidden_Currency = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 13)
 }
 
 func (x *GetAttributedUsageResponse) SetRows(v []*AttributedUsageRow) {
@@ -2639,17 +2724,27 @@ func (x *GetAttributedUsageResponse) SetTotals(v *AttributedAggregate) {
 
 func (x *GetAttributedUsageResponse) SetNextPageToken(v string) {
 	x.xxx_hidden_NextPageToken = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 13)
 }
 
 func (x *GetAttributedUsageResponse) SetTotalSize(v int64) {
 	x.xxx_hidden_TotalSize = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 13)
 }
 
 func (x *GetAttributedUsageResponse) SetExternalSubscriptionId(v string) {
 	x.xxx_hidden_ExternalSubscriptionId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 11)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 13)
+}
+
+func (x *GetAttributedUsageResponse) SetSplitFiltersCount(v int32) {
+	x.xxx_hidden_SplitFiltersCount = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 13)
+}
+
+func (x *GetAttributedUsageResponse) SetSplitFiltersLimit(v int32) {
+	x.xxx_hidden_SplitFiltersLimit = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 13)
 }
 
 func (x *GetAttributedUsageResponse) HasSubscriptionId() bool {
@@ -2722,6 +2817,20 @@ func (x *GetAttributedUsageResponse) HasExternalSubscriptionId() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
 }
 
+func (x *GetAttributedUsageResponse) HasSplitFiltersCount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
+}
+
+func (x *GetAttributedUsageResponse) HasSplitFiltersLimit() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 12)
+}
+
 func (x *GetAttributedUsageResponse) ClearSubscriptionId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_SubscriptionId = nil
@@ -2769,6 +2878,16 @@ func (x *GetAttributedUsageResponse) ClearExternalSubscriptionId() {
 	x.xxx_hidden_ExternalSubscriptionId = nil
 }
 
+func (x *GetAttributedUsageResponse) ClearSplitFiltersCount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 11)
+	x.xxx_hidden_SplitFiltersCount = 0
+}
+
+func (x *GetAttributedUsageResponse) ClearSplitFiltersLimit() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 12)
+	x.xxx_hidden_SplitFiltersLimit = 0
+}
+
 type GetAttributedUsageResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -2790,10 +2909,16 @@ type GetAttributedUsageResponse_builder struct {
 	Totals *AttributedAggregate
 	// The token of the next page; empty on the last page.
 	NextPageToken *string
-	// The number of values of the type in the period, whatever the search.
+	// The number of values of the type in the period matching the search.
 	TotalSize *int64
 	// The subscription's external ID.
 	ExternalSubscriptionId *string
+	// The number of filters of split_charge_code that can be listed; unset
+	// without it.
+	SplitFiltersCount *int32
+	// The number of filters of split_charge_code listed in a page; unset
+	// without it.
+	SplitFiltersLimit *int32
 }
 
 func (b0 GetAttributedUsageResponse_builder) Build() *GetAttributedUsageResponse {
@@ -2801,36 +2926,44 @@ func (b0 GetAttributedUsageResponse_builder) Build() *GetAttributedUsageResponse
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.SubscriptionId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 13)
 		x.xxx_hidden_SubscriptionId = b.SubscriptionId
 	}
 	if b.GroupBy != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 13)
 		x.xxx_hidden_GroupBy = b.GroupBy
 	}
 	if b.Basis != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 13)
 		x.xxx_hidden_Basis = *b.Basis
 	}
 	x.xxx_hidden_Period = b.Period
 	if b.Currency != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 13)
 		x.xxx_hidden_Currency = b.Currency
 	}
 	x.xxx_hidden_Rows = &b.Rows
 	x.xxx_hidden_Unattributed = b.Unattributed
 	x.xxx_hidden_Totals = b.Totals
 	if b.NextPageToken != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 13)
 		x.xxx_hidden_NextPageToken = b.NextPageToken
 	}
 	if b.TotalSize != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 13)
 		x.xxx_hidden_TotalSize = *b.TotalSize
 	}
 	if b.ExternalSubscriptionId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 11)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 13)
 		x.xxx_hidden_ExternalSubscriptionId = b.ExternalSubscriptionId
+	}
+	if b.SplitFiltersCount != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 13)
+		x.xxx_hidden_SplitFiltersCount = *b.SplitFiltersCount
+	}
+	if b.SplitFiltersLimit != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 13)
+		x.xxx_hidden_SplitFiltersLimit = *b.SplitFiltersLimit
 	}
 	return m0
 }
@@ -2875,12 +3008,13 @@ const file_tanvo_attribution_v1_attribution_proto_rawDesc = "" +
 	" \x01(\tR\rpreciseAmount\x1ac\n" +
 	"\x17ChargeFilterValuesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x122\n" +
-	"\x05value\x18\x02 \x01(\v2\x1c.tanvo.attribution.v1.ValuesR\x05value:\x028\x01\"\xe1\x01\n" +
+	"\x05value\x18\x02 \x01(\v2\x1c.tanvo.attribution.v1.ValuesR\x05value:\x028\x01\"\x8f\x02\n" +
 	"\x13AttributedAggregate\x12.\n" +
 	"\x06amount\x18\x01 \x01(\v2\x16.tanvo.common.v1.MoneyR\x06amount\x12!\n" +
 	"\fevents_count\x18\x02 \x01(\x03R\veventsCount\x12P\n" +
 	"\rcharges_usage\x18\x03 \x03(\v2+.tanvo.attribution.v1.AttributedChargeUsageR\fchargesUsage\x12%\n" +
-	"\x0eprecise_amount\x18\x04 \x01(\tR\rpreciseAmount\"\x7f\n" +
+	"\x0eprecise_amount\x18\x04 \x01(\tR\rpreciseAmount\x12,\n" +
+	"\x12split_charge_units\x18\x05 \x01(\tR\x10splitChargeUnits\"\x7f\n" +
 	"\x12AttributedUsageRow\x12\x14\n" +
 	"\x05value\x18\x01 \x01(\tR\x05value\x12\x12\n" +
 	"\x04rank\x18\x02 \x01(\x05R\x04rank\x12?\n" +
@@ -2917,7 +3051,7 @@ const file_tanvo_attribution_v1_attribution_proto_rawDesc = "" +
 	"!DeleteUsageAttributionTypeRequest\x12L\n" +
 	"\x19usage_attribution_type_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\x16usageAttributionTypeId\"$\n" +
-	"\"DeleteUsageAttributionTypeResponse\"\xe5\x05\n" +
+	"\"DeleteUsageAttributionTypeResponse\"\x97\x06\n" +
 	"\x19GetAttributedUsageRequest\x122\n" +
 	"\vcustomer_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\n" +
@@ -2936,10 +3070,11 @@ const file_tanvo_attribution_v1_attribution_proto_rawDesc = "" +
 	" \x01(\x0e2&.tanvo.attribution.v1.AttributionBasisB\b\xbaH\x05\x82\x01\x02\x10\x01R\x05basis\x12\x1b\n" +
 	"\tpage_size\x18\v \x01(\x05R\bpageSize\x12'\n" +
 	"\n" +
-	"page_token\x18\f \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\tpageToken\x1aX\n" +
+	"page_token\x18\f \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\tpageToken\x120\n" +
+	"\x14split_filters_offset\x18\r \x01(\x05R\x12splitFiltersOffset\x1aX\n" +
 	"\fFiltersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x122\n" +
-	"\x05value\x18\x02 \x01(\v2\x1c.tanvo.attribution.v1.ValuesR\x05value:\x028\x01\"\xc3\x04\n" +
+	"\x05value\x18\x02 \x01(\v2\x1c.tanvo.attribution.v1.ValuesR\x05value:\x028\x01\"\xa3\x05\n" +
 	"\x1aGetAttributedUsageResponse\x12'\n" +
 	"\x0fsubscription_id\x18\x01 \x01(\tR\x0esubscriptionId\x12\x19\n" +
 	"\bgroup_by\x18\x02 \x01(\tR\agroupBy\x12<\n" +
@@ -2953,7 +3088,9 @@ const file_tanvo_attribution_v1_attribution_proto_rawDesc = "" +
 	"\n" +
 	"total_size\x18\n" +
 	" \x01(\x03R\ttotalSize\x128\n" +
-	"\x18external_subscription_id\x18\v \x01(\tR\x16externalSubscriptionId*\x88\x01\n" +
+	"\x18external_subscription_id\x18\v \x01(\tR\x16externalSubscriptionId\x12.\n" +
+	"\x13split_filters_count\x18\f \x01(\x05R\x11splitFiltersCount\x12.\n" +
+	"\x13split_filters_limit\x18\r \x01(\x05R\x11splitFiltersLimit*\x88\x01\n" +
 	"\x14UsageAttributionRole\x12&\n" +
 	"\"USAGE_ATTRIBUTION_ROLE_UNSPECIFIED\x10\x00\x12'\n" +
 	"#USAGE_ATTRIBUTION_ROLE_HIERARCHICAL\x10\x01\x12\x1f\n" +
