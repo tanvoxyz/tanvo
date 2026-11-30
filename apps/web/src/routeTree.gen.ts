@@ -163,6 +163,7 @@ import { Route as OOrgSettingsTeamInvitationsRouteImport } from './routes/o/$org
 import { Route as OOrgSettingsTeamRolesRouteImport } from './routes/o/$org/settings/team/roles'
 import { Route as OOrgSubscriptionsSubscriptionIdIndexRouteImport } from './routes/o/$org/subscriptions/$subscriptionId/index'
 import { Route as OOrgSubscriptionsSubscriptionIdAlertsRouteImport } from './routes/o/$org/subscriptions/$subscriptionId/alerts'
+import { Route as OOrgSubscriptionsSubscriptionIdAttributionRouteImport } from './routes/o/$org/subscriptions/$subscriptionId/attribution'
 import { Route as OOrgSubscriptionsSubscriptionIdEntitlementsRouteImport } from './routes/o/$org/subscriptions/$subscriptionId/entitlements'
 import { Route as OOrgSubscriptionsSubscriptionIdInvoicesRouteImport } from './routes/o/$org/subscriptions/$subscriptionId/invoices'
 import { Route as OOrgSubscriptionsSubscriptionIdUsageRouteImport } from './routes/o/$org/subscriptions/$subscriptionId/usage'
@@ -1043,6 +1044,12 @@ const OOrgSubscriptionsSubscriptionIdAlertsRoute =
     path: '/alerts',
     getParentRoute: () => OOrgSubscriptionsSubscriptionIdRouteRoute,
   } as any)
+const OOrgSubscriptionsSubscriptionIdAttributionRoute =
+  OOrgSubscriptionsSubscriptionIdAttributionRouteImport.update({
+    id: '/attribution',
+    path: '/attribution',
+    getParentRoute: () => OOrgSubscriptionsSubscriptionIdRouteRoute,
+  } as any)
 const OOrgSubscriptionsSubscriptionIdEntitlementsRoute =
   OOrgSubscriptionsSubscriptionIdEntitlementsRouteImport.update({
     id: '/entitlements',
@@ -1332,6 +1339,7 @@ export interface FileRoutesByFullPath {
   '/o/$org/settings/team/invitations': typeof OOrgSettingsTeamInvitationsRoute
   '/o/$org/settings/team/roles': typeof OOrgSettingsTeamRolesRoute
   '/o/$org/subscriptions/$subscriptionId/alerts': typeof OOrgSubscriptionsSubscriptionIdAlertsRoute
+  '/o/$org/subscriptions/$subscriptionId/attribution': typeof OOrgSubscriptionsSubscriptionIdAttributionRoute
   '/o/$org/subscriptions/$subscriptionId/entitlements': typeof OOrgSubscriptionsSubscriptionIdEntitlementsRoute
   '/o/$org/subscriptions/$subscriptionId/invoices': typeof OOrgSubscriptionsSubscriptionIdInvoicesRoute
   '/o/$org/subscriptions/$subscriptionId/usage': typeof OOrgSubscriptionsSubscriptionIdUsageRoute
@@ -1493,6 +1501,7 @@ export interface FileRoutesByTo {
   '/o/$org/settings/team/invitations': typeof OOrgSettingsTeamInvitationsRoute
   '/o/$org/settings/team/roles': typeof OOrgSettingsTeamRolesRoute
   '/o/$org/subscriptions/$subscriptionId/alerts': typeof OOrgSubscriptionsSubscriptionIdAlertsRoute
+  '/o/$org/subscriptions/$subscriptionId/attribution': typeof OOrgSubscriptionsSubscriptionIdAttributionRoute
   '/o/$org/subscriptions/$subscriptionId/entitlements': typeof OOrgSubscriptionsSubscriptionIdEntitlementsRoute
   '/o/$org/subscriptions/$subscriptionId/invoices': typeof OOrgSubscriptionsSubscriptionIdInvoicesRoute
   '/o/$org/subscriptions/$subscriptionId/usage': typeof OOrgSubscriptionsSubscriptionIdUsageRoute
@@ -1676,6 +1685,7 @@ export interface FileRoutesById {
   '/o/$org/settings/team/invitations': typeof OOrgSettingsTeamInvitationsRoute
   '/o/$org/settings/team/roles': typeof OOrgSettingsTeamRolesRoute
   '/o/$org/subscriptions/$subscriptionId/alerts': typeof OOrgSubscriptionsSubscriptionIdAlertsRoute
+  '/o/$org/subscriptions/$subscriptionId/attribution': typeof OOrgSubscriptionsSubscriptionIdAttributionRoute
   '/o/$org/subscriptions/$subscriptionId/entitlements': typeof OOrgSubscriptionsSubscriptionIdEntitlementsRoute
   '/o/$org/subscriptions/$subscriptionId/invoices': typeof OOrgSubscriptionsSubscriptionIdInvoicesRoute
   '/o/$org/subscriptions/$subscriptionId/usage': typeof OOrgSubscriptionsSubscriptionIdUsageRoute
@@ -1859,6 +1869,7 @@ export interface FileRouteTypes {
     | '/o/$org/settings/team/invitations'
     | '/o/$org/settings/team/roles'
     | '/o/$org/subscriptions/$subscriptionId/alerts'
+    | '/o/$org/subscriptions/$subscriptionId/attribution'
     | '/o/$org/subscriptions/$subscriptionId/entitlements'
     | '/o/$org/subscriptions/$subscriptionId/invoices'
     | '/o/$org/subscriptions/$subscriptionId/usage'
@@ -2020,6 +2031,7 @@ export interface FileRouteTypes {
     | '/o/$org/settings/team/invitations'
     | '/o/$org/settings/team/roles'
     | '/o/$org/subscriptions/$subscriptionId/alerts'
+    | '/o/$org/subscriptions/$subscriptionId/attribution'
     | '/o/$org/subscriptions/$subscriptionId/entitlements'
     | '/o/$org/subscriptions/$subscriptionId/invoices'
     | '/o/$org/subscriptions/$subscriptionId/usage'
@@ -2202,6 +2214,7 @@ export interface FileRouteTypes {
     | '/o/$org/settings/team/invitations'
     | '/o/$org/settings/team/roles'
     | '/o/$org/subscriptions/$subscriptionId/alerts'
+    | '/o/$org/subscriptions/$subscriptionId/attribution'
     | '/o/$org/subscriptions/$subscriptionId/entitlements'
     | '/o/$org/subscriptions/$subscriptionId/invoices'
     | '/o/$org/subscriptions/$subscriptionId/usage'
@@ -3344,6 +3357,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OOrgSubscriptionsSubscriptionIdAlertsRouteImport
       parentRoute: typeof OOrgSubscriptionsSubscriptionIdRouteRoute
     }
+    '/o/$org/subscriptions/$subscriptionId/attribution': {
+      id: '/o/$org/subscriptions/$subscriptionId/attribution'
+      path: '/attribution'
+      fullPath: '/o/$org/subscriptions/$subscriptionId/attribution'
+      preLoaderRoute: typeof OOrgSubscriptionsSubscriptionIdAttributionRouteImport
+      parentRoute: typeof OOrgSubscriptionsSubscriptionIdRouteRoute
+    }
     '/o/$org/subscriptions/$subscriptionId/entitlements': {
       id: '/o/$org/subscriptions/$subscriptionId/entitlements'
       path: '/entitlements'
@@ -3947,6 +3967,7 @@ const OOrgQuotesQuoteIdRouteRouteWithChildren =
 
 interface OOrgSubscriptionsSubscriptionIdRouteRouteChildren {
   OOrgSubscriptionsSubscriptionIdAlertsRoute: typeof OOrgSubscriptionsSubscriptionIdAlertsRoute
+  OOrgSubscriptionsSubscriptionIdAttributionRoute: typeof OOrgSubscriptionsSubscriptionIdAttributionRoute
   OOrgSubscriptionsSubscriptionIdEntitlementsRoute: typeof OOrgSubscriptionsSubscriptionIdEntitlementsRoute
   OOrgSubscriptionsSubscriptionIdInvoicesRoute: typeof OOrgSubscriptionsSubscriptionIdInvoicesRoute
   OOrgSubscriptionsSubscriptionIdUsageRoute: typeof OOrgSubscriptionsSubscriptionIdUsageRoute
@@ -3957,6 +3978,8 @@ const OOrgSubscriptionsSubscriptionIdRouteRouteChildren: OOrgSubscriptionsSubscr
   {
     OOrgSubscriptionsSubscriptionIdAlertsRoute:
       OOrgSubscriptionsSubscriptionIdAlertsRoute,
+    OOrgSubscriptionsSubscriptionIdAttributionRoute:
+      OOrgSubscriptionsSubscriptionIdAttributionRoute,
     OOrgSubscriptionsSubscriptionIdEntitlementsRoute:
       OOrgSubscriptionsSubscriptionIdEntitlementsRoute,
     OOrgSubscriptionsSubscriptionIdInvoicesRoute:

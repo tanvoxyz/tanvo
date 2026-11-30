@@ -1,6 +1,7 @@
-import { useMutation, useSuspenseQuery } from "@connectrpc/connect-query";
+import { useMutation, useQuery, useSuspenseQuery } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import { UsageAttributionService } from "@tanvo/proto/tanvo/attribution/v1/attribution_pb";
 import { CustomerService } from "@tanvo/proto/tanvo/customer/v1/customer_pb";
 import {
   SubscriptionService,
@@ -118,6 +119,13 @@ function SubscriptionLayout() {
   const pending = s.status === SubscriptionStatus.PENDING || s.status === SubscriptionStatus.INCOMPLETE;
   const live = active || pending;
   const canUpdate = org.can("subscriptions:update");
+  // The attribution tab shows once the organization has attribution types.
+  const attributionTypes = useQuery(
+    UsageAttributionService.method.listUsageAttributionTypes,
+    { pageSize: 1 },
+    { enabled: org.can("usage_attribution_types:read") },
+  );
+  const hasAttribution = (attributionTypes.data?.usageAttributionTypes.length ?? 0) > 0;
 
   const items: MenuEntry[] = [
     {
@@ -194,6 +202,12 @@ function SubscriptionLayout() {
               params,
               label: t("subscriptions.tabUsage"),
               hidden: !live || !org.can("customers:read"),
+            },
+            {
+              to: "/o/$org/subscriptions/$subscriptionId/attribution",
+              params,
+              label: t("subscriptions.tabAttribution"),
+              hidden: !hasAttribution || !org.can("attributed_usage:read"),
             },
             {
               to: "/o/$org/subscriptions/$subscriptionId/invoices",
