@@ -8,7 +8,9 @@ import { columnsOf, DataTable } from "@tanvo/ui/data-table";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
 import { type ReactNode, useMemo } from "react";
+import { ButtonLink } from "~/components/link.tsx";
 import { QueryError } from "~/components/page.tsx";
+import { errorReason, fieldViolations } from "~/lib/errors.ts";
 import { useList } from "~/lib/list.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { usePriceSummary } from "../plans/-summary.tsx";
@@ -112,6 +114,30 @@ export function RateCardTable({
         )
       }
       {...list.table}
+    />
+  );
+}
+
+const pricedCodes = new Set(["product_already_priced", "product_filter_already_priced"]);
+
+/** Whether err refuses a rate card whose product or filter is already priced. */
+export function alreadyPriced(err: unknown): boolean {
+  return pricedCodes.has(errorReason(err) ?? "") || fieldViolations(err).some((v) => pricedCodes.has(v.reason));
+}
+
+/** The note of an apply sheet with no rate card left, linking to a new one. */
+export function NothingToApply({ org }: { org: string }) {
+  const t = useT();
+  return (
+    <EmptyState
+      compact
+      icon="productCatalog"
+      title={t("plans.rateCards.nonePriced")}
+      actions={
+        <ButtonLink to="/o/$org/products/rate-cards/new" params={{ org }} icon="add">
+          {t("plans.rateCards.create")}
+        </ButtonLink>
+      }
     />
   );
 }

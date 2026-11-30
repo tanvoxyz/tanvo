@@ -26,6 +26,8 @@ import { toast } from "@tanvo/ui/toast";
 import { useState } from "react";
 import { FieldRow, QueryError } from "~/components/page.tsx";
 import { useOrg } from "~/lib/org.tsx";
+import { errorMessage } from "~/lib/query.ts";
+import { alreadyPriced, NothingToApply } from "../../products/-rate-card-list.tsx";
 import { DECIMAL, INTEGER, str } from "../-kit.tsx";
 import {
   type ChargeModelKey,
@@ -125,12 +127,7 @@ function PlanRateCards() {
           </ul>
         </Card>
       )}
-      <ApplySheet
-        open={adding}
-        onOpenChange={setAdding}
-        planId={planId}
-        options={(cards.data?.rateCards ?? []).filter((c) => !applied.some((a) => a.rateCardId === c.id))}
-      />
+      <ApplySheet open={adding} onOpenChange={setAdding} planId={planId} />
       {units && <UnitsSheet planId={planId} applied={units} onClose={() => setUnits(null)} />}
       {phases && (
         <PhasesSheet
@@ -163,26 +160,34 @@ function ApplySheet({
   open,
   onOpenChange,
   planId,
-  options,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   planId: string;
-  options: { id: string; name: string; code: string; currency: string }[];
 }) {
   const t = useT();
+  const org = useOrg();
   const queryClient = useQueryClient();
   const [rateCardId, setRateCardId] = useState("");
   const [units, setUnits] = useState("");
   const [tried, setTried] = useState(false);
-  const apply = useMutation(PlanRateCardService.method.createPlanRateCard);
+  const [priced, setPriced] = useState(false);
+  // The rate cards whose product and filter the plan does not price yet.
+  const cards = useQuery(
+    RateCardService.method.listRateCards,
+    { pageSize: 1000, filter: `exclude_priced_on_plan_id = "${planId}"` },
+    { enabled: open },
+  );
+  const apply = useMutation(PlanRateCardService.method.createPlanRateCard, { meta: { silent: true } });
   const unitsInvalid = !!units.trim() && !DECIMAL.test(units.trim());
   const submit = async () => {
     setTried(true);
     if (!rateCardId || unitsInvalid) return;
     try {
       await apply.mutateAsync({ planId, planRateCard: { rateCardId, units: str(units) } });
-    } catch {
+    } catch (err) {
+      if (alreadyPriced(err)) setPriced(true);
+      else toast(errorMessage(err), { type: "error" });
       return;
     }
     await queryClient.invalidateQueries();
@@ -192,7 +197,11 @@ function ApplySheet({
     setTried(false);
     onOpenChange(false);
   };
-  const items = options.map((c) => ({ value: c.id, label: c.name, hint: `${c.code} · ${c.currency}` }));
+  const items = (cards.data?.rateCards ?? []).map((c) => ({
+    value: c.id,
+    label: c.name,
+    hint: `${c.code} · ${c.currency}`,
+  }));
   return (
     <Sheet
       open={open}
@@ -206,14 +215,21 @@ function ApplySheet({
       }
     >
       <div className="flex flex-col gap-4">
-        <Field label={t("plans.rateCards.rateCard")} error={tried && !rateCardId ? t("common.required") : undefined}>
+        <Field
+          label={t("plans.rateCards.rateCard")}
+          error={priced ? t("plans.rateCards.alreadyPriced") : tried && !rateCardId ? t("common.required") : undefined}
+        >
           <Combobox
             items={items}
             value={items.find((i) => i.value === rateCardId) ?? null}
-            onValueChange={(i) => setRateCardId(i?.value ?? "")}
+            onValueChange={(i) => {
+              setRateCardId(i?.value ?? "");
+              setPriced(false);
+            }}
             placeholder={t("common.select")}
           />
         </Field>
+        {cards.isSuccess && items.length === 0 && <NothingToApply org={org.id} />}
         <Field
           label={t("plans.fixed.units")}
           description={t("plans.rateCards.unitsHint")}

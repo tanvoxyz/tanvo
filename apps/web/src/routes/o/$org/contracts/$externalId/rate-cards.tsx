@@ -2,12 +2,7 @@ import { create } from "@bufbuild/protobuf";
 import { useMutation, useQuery } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  type RateCard,
-  RateCardService,
-  type RatePhase,
-  RatePhaseSchema,
-} from "@tanvo/proto/tanvo/catalog/v1/rate_card_pb";
+import { RateCardService, type RatePhase, RatePhaseSchema } from "@tanvo/proto/tanvo/catalog/v1/rate_card_pb";
 import type { Contract, ContractRateCard } from "@tanvo/proto/tanvo/subscription/v1/contract_pb";
 import { ContractService } from "@tanvo/proto/tanvo/subscription/v1/contract_pb";
 import { SubscriptionStatus } from "@tanvo/proto/tanvo/subscription/v1/subscription_pb";
@@ -29,6 +24,7 @@ import { useState } from "react";
 import { FieldRow } from "~/components/page.tsx";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf, dayOf, protoDay } from "~/lib/proto.ts";
+import { errorMessage } from "~/lib/query.ts";
 import { DECIMAL, INTEGER, str } from "../../plans/-kit.tsx";
 import {
   type ChargeModelKey,
@@ -42,6 +38,7 @@ import {
 } from "../../plans/-lib.ts";
 import { PropertiesEditor, usePropertiesMessages } from "../../plans/-properties.tsx";
 import { usePriceSummary } from "../../plans/-summary.tsx";
+import { alreadyPriced, NothingToApply } from "../../products/-rate-card-list.tsx";
 import { useContract } from "../-lib.tsx";
 
 export const Route = createFileRoute("/o/$org/contracts/$externalId/rate-cards")({
@@ -139,15 +136,7 @@ function ContractRateCards() {
           </ul>
         </Card>
       )}
-      {adding && (
-        <ApplySheet
-          contract={c}
-          options={(cards.data?.rateCards ?? []).filter(
-            (r) => (!c.currency || r.currency === c.currency) && !c.rateCards.some((a) => a.rateCardCode === r.code),
-          )}
-          onClose={() => setAdding(false)}
-        />
-      )}
+      {adding && <ApplySheet contract={c} onClose={() => setAdding(false)} />}
       {editing && <EditSheet contract={c} applied={editing} onClose={() => setEditing(null)} />}
       {open && (
         <PhasesSheet
@@ -176,16 +165,33 @@ function ContractRateCards() {
   );
 }
 
-function ApplySheet({ contract, options, onClose }: { contract: Contract; options: RateCard[]; onClose: () => void }) {
+function ApplySheet({ contract, onClose }: { contract: Contract; onClose: () => void }) {
   const t = useT();
+  const org = useOrg();
+  // The rate cards in the contract's currency whose product and filter the
+  // contract does not price yet.
+  const cards = useQuery(RateCardService.method.listRateCards, {
+    pageSize: 1000,
+    filter: [
+      `exclude_priced_on_contract_id = "${contract.id}"`,
+      contract.currency && `currency = "${contract.currency}"`,
+    ]
+      .filter(Boolean)
+      .join(" AND "),
+  });
+  const [priced, setPriced] = useState(false);
   const queryClient = useQueryClient();
   const [code, setCode] = useState("");
   const [units, setUnits] = useState("");
   const [anchor, setAnchor] = useState("");
   const [tried, setTried] = useState(false);
-  const apply = useMutation(ContractService.method.createContractRateCard);
+  const apply = useMutation(ContractService.method.createContractRateCard, { meta: { silent: true } });
   const unitsInvalid = !!units.trim() && !DECIMAL.test(units.trim());
-  const items = options.map((r) => ({ value: r.code, label: r.name, hint: `${r.code} · ${r.currency}` }));
+  const items = (cards.data?.rateCards ?? []).map((r) => ({
+    value: r.code,
+    label: r.name,
+    hint: `${r.code} · ${r.currency}`,
+  }));
   const submit = async () => {
     setTried(true);
     if (!code || unitsInvalid) return;
@@ -194,7 +200,9 @@ function ApplySheet({ contract, options, onClose }: { contract: Contract; option
         externalId: contract.externalId,
         rateCard: { rateCardCode: code, units: str(units), billingAnchorDate: protoDay(anchor || undefined) },
       });
-    } catch {
+    } catch (err) {
+      if (alreadyPriced(err)) setPriced(true);
+      else toast(errorMessage(err), { type: "error" });
       return;
     }
     await queryClient.invalidateQueries();
@@ -214,15 +222,22 @@ function ApplySheet({ contract, options, onClose }: { contract: Contract; option
       }
     >
       <div className="flex flex-col gap-4">
-        <Field label={t("contracts.rateCard")} error={tried && !code ? t("common.required") : undefined}>
+        <Field
+          label={t("contracts.rateCard")}
+          error={priced ? t("plans.rateCards.alreadyPriced") : tried && !code ? t("common.required") : undefined}
+        >
           <Combobox
             aria-label={t("contracts.rateCard")}
             items={items}
             value={items.find((i) => i.value === code) ?? null}
-            onValueChange={(i) => setCode(i?.value ?? "")}
+            onValueChange={(i) => {
+              setCode(i?.value ?? "");
+              setPriced(false);
+            }}
             placeholder={t("common.select")}
           />
         </Field>
+        {cards.isSuccess && items.length === 0 && <NothingToApply org={org.id} />}
         <Field
           label={t("contracts.units")}
           description={t("contracts.unitsHint")}
