@@ -44,6 +44,9 @@ const (
 	// CustomerPortalServiceDownloadPortalInvoiceProcedure is the procedure name of the
 	// CustomerPortalService's DownloadPortalInvoice RPC.
 	CustomerPortalServiceDownloadPortalInvoiceProcedure = "/tanvo.portal.v1.CustomerPortalService/DownloadPortalInvoice"
+	// CustomerPortalServiceGeneratePortalInvoicePaymentUrlProcedure is the procedure name of the
+	// CustomerPortalService's GeneratePortalInvoicePaymentUrl RPC.
+	CustomerPortalServiceGeneratePortalInvoicePaymentUrlProcedure = "/tanvo.portal.v1.CustomerPortalService/GeneratePortalInvoicePaymentUrl"
 	// CustomerPortalServiceListPortalSubscriptionsProcedure is the procedure name of the
 	// CustomerPortalService's ListPortalSubscriptions RPC.
 	CustomerPortalServiceListPortalSubscriptionsProcedure = "/tanvo.portal.v1.CustomerPortalService/ListPortalSubscriptions"
@@ -53,6 +56,9 @@ const (
 	// CustomerPortalServiceGetPortalCurrentUsageProcedure is the procedure name of the
 	// CustomerPortalService's GetPortalCurrentUsage RPC.
 	CustomerPortalServiceGetPortalCurrentUsageProcedure = "/tanvo.portal.v1.CustomerPortalService/GetPortalCurrentUsage"
+	// CustomerPortalServiceListPortalPastUsageProcedure is the procedure name of the
+	// CustomerPortalService's ListPortalPastUsage RPC.
+	CustomerPortalServiceListPortalPastUsageProcedure = "/tanvo.portal.v1.CustomerPortalService/ListPortalPastUsage"
 	// CustomerPortalServiceListPortalWalletsProcedure is the procedure name of the
 	// CustomerPortalService's ListPortalWallets RPC.
 	CustomerPortalServiceListPortalWalletsProcedure = "/tanvo.portal.v1.CustomerPortalService/ListPortalWallets"
@@ -109,6 +115,13 @@ var (
 			Procedure:  CustomerPortalServiceDownloadPortalInvoiceProcedure,
 		}
 	})
+	customerPortalServiceGeneratePortalInvoicePaymentUrlSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_tanvo_portal_v1_portal_proto.Services().ByName("CustomerPortalService").Methods().ByName("GeneratePortalInvoicePaymentUrl"),
+			Procedure:  CustomerPortalServiceGeneratePortalInvoicePaymentUrlProcedure,
+		}
+	})
 	customerPortalServiceListPortalSubscriptionsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType:       connect.StreamTypeUnary,
@@ -130,6 +143,14 @@ var (
 			StreamType:       connect.StreamTypeUnary,
 			Schema:           v1.File_tanvo_portal_v1_portal_proto.Services().ByName("CustomerPortalService").Methods().ByName("GetPortalCurrentUsage"),
 			Procedure:        CustomerPortalServiceGetPortalCurrentUsageProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	customerPortalServiceListPortalPastUsageSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_tanvo_portal_v1_portal_proto.Services().ByName("CustomerPortalService").Methods().ByName("ListPortalPastUsage"),
+			Procedure:        CustomerPortalServiceListPortalPastUsageProcedure,
 			IdempotencyLevel: connect.IdempotencyNoSideEffects,
 		}
 	})
@@ -190,6 +211,12 @@ type CustomerPortalServiceClient interface {
 	// queued for rendering and left out. A draft cannot be downloaded
 	// (`is_draft`).
 	DownloadPortalInvoice(context.Context, *v1.DownloadPortalInvoiceRequest) (*v1.DownloadPortalInvoiceResponse, error)
+	// Returns a payment provider checkout URL for one of the customer's
+	// unpaid invoices: without a payment provider it fails with
+	// `no_linked_payment_provider`, through GoCardless with
+	// `invalid_payment_provider`, for a draft, voided or paid invoice with
+	// `invalid_invoice_status_or_payment_status`.
+	GeneratePortalInvoicePaymentUrl(context.Context, *v1.GeneratePortalInvoicePaymentUrlRequest) (*v1.GeneratePortalInvoicePaymentUrlResponse, error)
 	// Lists the customer's subscriptions, most recent first.
 	ListPortalSubscriptions(context.Context, *v1.ListPortalSubscriptionsRequest) (*v1.ListPortalSubscriptionsResponse, error)
 	// Returns one of the customer's subscriptions, whatever its status.
@@ -198,6 +225,9 @@ type CustomerPortalServiceClient interface {
 	// without taxes; a subscription that is not active is
 	// `no_active_subscription`.
 	GetPortalCurrentUsage(context.Context, *v1.GetPortalCurrentUsageRequest) (*v1.GetPortalCurrentUsageResponse, error)
+	// Lists a subscription's usage in its past billing periods, as invoiced,
+	// newest first.
+	ListPortalPastUsage(context.Context, *v1.ListPortalPastUsageRequest) (*v1.ListPortalPastUsageResponse, error)
 	// Lists the customer's wallets in the order invoices consume them:
 	// priority, then the earliest expiration (wallets without one last),
 	// then the oldest.
@@ -239,6 +269,12 @@ type CustomerPortalServiceHandler interface {
 	// queued for rendering and left out. A draft cannot be downloaded
 	// (`is_draft`).
 	DownloadPortalInvoice(context.Context, *v1.DownloadPortalInvoiceRequest) (*v1.DownloadPortalInvoiceResponse, error)
+	// Returns a payment provider checkout URL for one of the customer's
+	// unpaid invoices: without a payment provider it fails with
+	// `no_linked_payment_provider`, through GoCardless with
+	// `invalid_payment_provider`, for a draft, voided or paid invoice with
+	// `invalid_invoice_status_or_payment_status`.
+	GeneratePortalInvoicePaymentUrl(context.Context, *v1.GeneratePortalInvoicePaymentUrlRequest) (*v1.GeneratePortalInvoicePaymentUrlResponse, error)
 	// Lists the customer's subscriptions, most recent first.
 	ListPortalSubscriptions(context.Context, *v1.ListPortalSubscriptionsRequest) (*v1.ListPortalSubscriptionsResponse, error)
 	// Returns one of the customer's subscriptions, whatever its status.
@@ -247,6 +283,9 @@ type CustomerPortalServiceHandler interface {
 	// without taxes; a subscription that is not active is
 	// `no_active_subscription`.
 	GetPortalCurrentUsage(context.Context, *v1.GetPortalCurrentUsageRequest) (*v1.GetPortalCurrentUsageResponse, error)
+	// Lists a subscription's usage in its past billing periods, as invoiced,
+	// newest first.
+	ListPortalPastUsage(context.Context, *v1.ListPortalPastUsageRequest) (*v1.ListPortalPastUsageResponse, error)
 	// Lists the customer's wallets in the order invoices consume them:
 	// priority, then the earliest expiration (wallets without one last),
 	// then the oldest.
@@ -275,9 +314,11 @@ func RegisterCustomerPortalServiceHandler(server *connect.Server, svc CustomerPo
 		connect.Method{Spec: customerPortalServiceUpdatePortalCustomerSpec(), Handler: adapter.updatePortalCustomer},
 		connect.Method{Spec: customerPortalServiceListPortalInvoicesSpec(), Handler: adapter.listPortalInvoices},
 		connect.Method{Spec: customerPortalServiceDownloadPortalInvoiceSpec(), Handler: adapter.downloadPortalInvoice},
+		connect.Method{Spec: customerPortalServiceGeneratePortalInvoicePaymentUrlSpec(), Handler: adapter.generatePortalInvoicePaymentUrl},
 		connect.Method{Spec: customerPortalServiceListPortalSubscriptionsSpec(), Handler: adapter.listPortalSubscriptions},
 		connect.Method{Spec: customerPortalServiceGetPortalSubscriptionSpec(), Handler: adapter.getPortalSubscription},
 		connect.Method{Spec: customerPortalServiceGetPortalCurrentUsageSpec(), Handler: adapter.getPortalCurrentUsage},
+		connect.Method{Spec: customerPortalServiceListPortalPastUsageSpec(), Handler: adapter.listPortalPastUsage},
 		connect.Method{Spec: customerPortalServiceListPortalWalletsSpec(), Handler: adapter.listPortalWallets},
 		connect.Method{Spec: customerPortalServiceGetPortalWalletSpec(), Handler: adapter.getPortalWallet},
 		connect.Method{Spec: customerPortalServiceTopUpPortalWalletSpec(), Handler: adapter.topUpPortalWallet},
@@ -309,6 +350,10 @@ func (UnimplementedCustomerPortalServiceHandler) DownloadPortalInvoice(context.C
 	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.portal.v1.CustomerPortalService.DownloadPortalInvoice is not implemented")
 }
 
+func (UnimplementedCustomerPortalServiceHandler) GeneratePortalInvoicePaymentUrl(context.Context, *v1.GeneratePortalInvoicePaymentUrlRequest) (*v1.GeneratePortalInvoicePaymentUrlResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.portal.v1.CustomerPortalService.GeneratePortalInvoicePaymentUrl is not implemented")
+}
+
 func (UnimplementedCustomerPortalServiceHandler) ListPortalSubscriptions(context.Context, *v1.ListPortalSubscriptionsRequest) (*v1.ListPortalSubscriptionsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.portal.v1.CustomerPortalService.ListPortalSubscriptions is not implemented")
 }
@@ -319,6 +364,10 @@ func (UnimplementedCustomerPortalServiceHandler) GetPortalSubscription(context.C
 
 func (UnimplementedCustomerPortalServiceHandler) GetPortalCurrentUsage(context.Context, *v1.GetPortalCurrentUsageRequest) (*v1.GetPortalCurrentUsageResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.portal.v1.CustomerPortalService.GetPortalCurrentUsage is not implemented")
+}
+
+func (UnimplementedCustomerPortalServiceHandler) ListPortalPastUsage(context.Context, *v1.ListPortalPastUsageRequest) (*v1.ListPortalPastUsageResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.portal.v1.CustomerPortalService.ListPortalPastUsage is not implemented")
 }
 
 func (UnimplementedCustomerPortalServiceHandler) ListPortalWallets(context.Context, *v1.ListPortalWalletsRequest) (*v1.ListPortalWalletsResponse, error) {
@@ -385,6 +434,14 @@ func (c *customerPortalServiceClient) DownloadPortalInvoice(ctx context.Context,
 	return &res, nil
 }
 
+func (c *customerPortalServiceClient) GeneratePortalInvoicePaymentUrl(ctx context.Context, req *v1.GeneratePortalInvoicePaymentUrlRequest) (*v1.GeneratePortalInvoicePaymentUrlResponse, error) {
+	var res v1.GeneratePortalInvoicePaymentUrlResponse
+	if err := c.client.CallUnary(ctx, customerPortalServiceGeneratePortalInvoicePaymentUrlSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
 func (c *customerPortalServiceClient) ListPortalSubscriptions(ctx context.Context, req *v1.ListPortalSubscriptionsRequest) (*v1.ListPortalSubscriptionsResponse, error) {
 	var res v1.ListPortalSubscriptionsResponse
 	if err := c.client.CallUnary(ctx, customerPortalServiceListPortalSubscriptionsSpec(), req, &res); err != nil {
@@ -404,6 +461,14 @@ func (c *customerPortalServiceClient) GetPortalSubscription(ctx context.Context,
 func (c *customerPortalServiceClient) GetPortalCurrentUsage(ctx context.Context, req *v1.GetPortalCurrentUsageRequest) (*v1.GetPortalCurrentUsageResponse, error) {
 	var res v1.GetPortalCurrentUsageResponse
 	if err := c.client.CallUnary(ctx, customerPortalServiceGetPortalCurrentUsageSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *customerPortalServiceClient) ListPortalPastUsage(ctx context.Context, req *v1.ListPortalPastUsageRequest) (*v1.ListPortalPastUsageResponse, error) {
+	var res v1.ListPortalPastUsageResponse
+	if err := c.client.CallUnary(ctx, customerPortalServiceListPortalPastUsageSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -511,6 +576,18 @@ func (h customerPortalServiceHandler) downloadPortalInvoice(ctx context.Context,
 	return stream.Send(res)
 }
 
+func (h customerPortalServiceHandler) generatePortalInvoicePaymentUrl(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GeneratePortalInvoicePaymentUrlRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GeneratePortalInvoicePaymentUrl(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
 func (h customerPortalServiceHandler) listPortalSubscriptions(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
 	var req v1.ListPortalSubscriptionsRequest
 	if err := stream.Receive(&req); err != nil {
@@ -541,6 +618,18 @@ func (h customerPortalServiceHandler) getPortalCurrentUsage(ctx context.Context,
 		return err
 	}
 	res, err := h.svc.GetPortalCurrentUsage(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h customerPortalServiceHandler) listPortalPastUsage(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListPortalPastUsageRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListPortalPastUsage(ctx, &req)
 	if err != nil {
 		return err
 	}

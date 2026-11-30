@@ -247,6 +247,29 @@ export function useInvoiceDownload() {
   };
 }
 
+/**
+ * Opens the checkout of an unpaid invoice in a new tab. The tab opens
+ * before the request, so that browsers allow it; it closes on an error.
+ */
+export function useInvoicePayment() {
+  const pay = useMutation(CustomerPortalService.method.generatePortalInvoicePaymentUrl);
+  return {
+    pending: pay.isPending,
+    run: async (invoiceId: string) => {
+      const win = window.open("", "_blank");
+      if (win) win.opener = null;
+      try {
+        const { paymentUrl } = await pay.mutateAsync({ invoiceId });
+        if (win) win.location.href = paymentUrl;
+        else location.assign(paymentUrl);
+      } catch {
+        // The mutation's error is shown in a toast.
+        win?.close();
+      }
+    },
+  };
+}
+
 /** The title of a portal sub-page, with the way back to the overview. */
 export function PortalPageTitle({
   title,

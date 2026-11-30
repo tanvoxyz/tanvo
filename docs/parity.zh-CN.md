@@ -958,6 +958,7 @@ v1.55.0 中只有准入检查可达（`config/routes/shared_api.rb:174`），结
 | 门户中的订阅与当前用量 | `app/graphql/resolvers/customer_portal/subscription*_resolver.rb`、`customers/usage_resolver.rb`、`customers/projected_usage_resolver.rb` | libs/billing/subscriptions、apps/server | 已完成 | `ListPortalSubscriptions`（默认所有状态；`status`、`plan_code` 与 `currency` 过滤）、`GetPortalSubscription`、`GetPortalCurrentUsage`（不含税，按需包含预测）（与所有当前用量一样使用用量缓存） |
 | 门户中的钱包与钱包充值 | `app/graphql/resolvers/customer_portal/wallet*_resolver.rb`、`app/graphql/mutations/customer_portal/wallet_transactions/create.rb` | apps/server | 已完成 | `ListPortalWallets`（默认活跃，单个 `status` 值，按扣减顺序，分页令牌）、`GetPortalWallet`（余额、进行中余额、付费充值上下限）与 `TopUpPortalWallet`（仅付费额度；没有时不创建任何交易；其他客户的钱包在 `wallet_id` 上为 `wallet_not_found`） |
 | 门户中的逾期余额与发票回款 | `app/graphql/resolvers/customer_portal/analytics/` | libs/billing/analytics、libs/store、apps/server | 已完成 | `GetPortalOverdueBalance` 与 `GetPortalInvoiceCollection` 使用客户的币种，限定于该客户（发票回款查询新增客户过滤）；没有缓存 |
+| 门户中的发票付款链接与历史用量 | —（Tanvo 新增：lago-api 的门户两者都没有） | libs/billing/invoicing、apps/server | 已完成 | `GeneratePortalInvoicePaymentUrl` 返回 `GenerateInvoicePaymentUrl` 的付款链接（`invoicing.Service.PaymentURLForCustomer`：检查相同，其他客户的发票为 `invoice_not_found`）；`ListPortalPastUsage` 返回客户某个订阅在 `ListPastUsage` 中已开票的周期（其他客户的订阅没有）。测试：rpc `TestPortalInvoicePaymentURL`、`TestPortalPastUsage` |
 | 门户用户界面 | Lago 前端（`front/src/pages/customerPortal/`） | apps/web | 已完成 | §1.51 |
 
 ### 1.47 文档、电子发票与邮件
@@ -1066,7 +1067,7 @@ Lago 前端（`front/src/pages/`）的管理控制台与客户门户，在 `apps
 | 实时用量（v1.56.0） | `pages/realtimeUsage/` | apps/web | 已完成 | 实时用量报表（§1.44）之上的分析标签页：时间窗口内摄入的事件及最近一次摄入时间，以及桶所服务的每个指标按周期的用量，按其最大的五个维度和其余部分堆叠；指标页面可选择保留的维度，并按周期列出每个维度。窗口为最近 6、12 或 24 小时，或至多 31 天的自定义范围，可按客户和订阅过滤；页面可见时每 1、5 或 10 秒刷新（默认 1 秒），也可关闭刷新；事件存储不保留桶的服务器会显示报表不可用。偏差：窗口和过滤条件是搜索参数，因此视图可以分享；max 和 latest 指标会说明其总量读取整个窗口。测试：`-realtime.test.ts` |
 | 开发者：API 密钥、Webhook（端点、投递、重试）、事件、API 日志与活动日志 | `pages/developers/` | apps/web | 已完成 | 另有 MCP 令牌，每个只显示一次（[§1.49](#149-平台服务)）。Webhook 端点的签名密钥可以轮换，旧密钥在过渡期内与新密钥一起签名（[领域模型 §18.1](domain.zh-CN.md#181-webhook-端点)） |
 | 设置：组织、开票主体（开票、税、催收、邮件、版块）、税、发票设置与计价单位、催收活动、集成（含映射与条目）、身份验证（OIDC）、团队（成员、邀请、角色）、安全日志、用量归因 | `pages/settings/`、`CreateTax.tsx`、`pages/createTax/` | apps/web | 已完成 | 偏差：集成的 OAuth 回调按组织区分（`/o/$org/settings/integrations/callback`）。集成显示由已存设置推导的连接状态（已连接、需要授权、配置有误），为 Tanvo 新增 |
-| 客户门户：概览（订阅、用量、钱包、发票、逾期余额）、按订阅的用量、钱包充值、客户信息 | `pages/customerPortal/` | apps/web | 已完成 | `/customer-portal/$token`；控制台服务器只以链接的令牌转发门户自己的服务。偏差：用量卡片显示用量金额；客户信息表单包含单据语言；已生成的发票可下载 XML；充值以额度输入。缺口：未付发票没有付款链接（没有返回它的 RPC）；没有历史用量。订阅显示来自 `PortalPlan` 的套餐名称与价格（v1.57.0 前端，`UsageSubscriptionItem.tsx`） |
+| 客户门户：概览（订阅、用量、钱包、发票、逾期余额）、按订阅的用量、钱包充值、客户信息 | `pages/customerPortal/` | apps/web | 已完成 | `/customer-portal/$token`；控制台服务器只以链接的令牌转发门户自己的服务。偏差：用量卡片显示用量金额；客户信息表单包含单据语言；已生成的发票可下载 XML；充值以额度输入。新增：未付发票有打开其付款页面的支付操作；用量页列出最近 12 个已开票周期，每个可展开查看其费用项。订阅显示来自 `PortalPlan` 的套餐名称与价格（v1.57.0 前端，`UsageSubscriptionItem.tsx`） |
 | 带 API 参考的文档站点 | lago 的文档是独立站点 | apps/web | 已完成 | Tanvo 新增：`/docs/<lang>` 下的 Fumadocs，参考由 OpenAPI 文档生成 |
 
 ## 2. 已废弃且不移植

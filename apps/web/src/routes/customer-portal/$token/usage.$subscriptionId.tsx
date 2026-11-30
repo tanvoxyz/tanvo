@@ -67,6 +67,7 @@ function UsagePage() {
       ) : (
         <Callout tone="info">{t("portal.noActiveSubscription")}</Callout>
       )}
+      <PastUsage subscriptionId={subscriptionId} />
     </>
   );
 }
@@ -132,6 +133,76 @@ function CurrentUsage({ subscriptionId }: { subscriptionId: string }) {
         </>
       )}
     </Section>
+  );
+}
+
+/** The number of past periods shown. */
+const pastPeriods = 12;
+
+/** The usage of the last invoiced periods, newest first, each opening onto its charges. */
+function PastUsage({ subscriptionId }: { subscriptionId: string }) {
+  const t = useT();
+  const q = useQuery(CustomerPortalService.method.listPortalPastUsage, {
+    subscriptionId,
+    periodsCount: pastPeriods,
+    pageSize: pastPeriods,
+  });
+  return (
+    <Section title={t("portal.pastUsage")} description={t("portal.pastUsageHint")}>
+      {q.isError ? (
+        <QueryError error={q.error} retry={() => q.refetch()} className="mx-0" />
+      ) : q.isPending ? (
+        <Skeleton className="h-32 w-full" />
+      ) : q.data.usages.length === 0 ? (
+        <Card>
+          <EmptyState
+            compact
+            icon="analytics"
+            title={t("portal.noPastUsage")}
+            description={t("portal.noPastUsageHint")}
+          />
+        </Card>
+      ) : (
+        <Card padded={false}>
+          <ul className="flex flex-col divide-y divide-divider">
+            {q.data.usages.map((u) => (
+              <PastPeriod key={`${u.invoiceId}-${u.from?.seconds}`} usage={u} />
+            ))}
+          </ul>
+        </Card>
+      )}
+    </Section>
+  );
+}
+
+function PastPeriod({ usage: u }: { usage: Usage }) {
+  const t = useT();
+  const f = useFormat();
+  const [open, setOpen] = useState(false);
+  const from = dateOf(u.from);
+  const to = dateOf(u.to);
+  return (
+    <li>
+      <div className="flex items-center gap-3 px-2 py-2.5">
+        <Button
+          size="sm"
+          variant="ghost"
+          icon={open ? "chevronDown" : "chevronRight"}
+          aria-label={t(open ? "common.hide" : "common.show")}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        />
+        <span className="min-w-0 flex-1 truncate text-body text-fg">
+          {from && to ? t("portal.period", { from: f.date(from), to: f.date(lastInstant(to)) }) : "—"}
+        </span>
+        <Money amount={u.amount?.amount} currency={u.amount?.currency ?? ""} className="text-body text-fg" />
+      </div>
+      {open && (
+        <div className="border-t border-divider">
+          <Charges usage={u} projected={false} />
+        </div>
+      )}
+    </li>
   );
 }
 

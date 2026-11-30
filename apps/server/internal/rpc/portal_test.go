@@ -695,3 +695,67 @@ func TestPortalOrganizationLogo(t *testing.T) {
 		})
 	}
 }
+
+func TestPortalInvoicePaymentURL(t *testing.T) {
+	t.Parallel()
+	t.Log("Tanvo addition: lago-api's portal has no payment link; the checks are InvoiceService.GenerateInvoicePaymentUrl's")
+	f := newPortalFixture(t)
+	own := f.h.StoredInvoice(f.cust, func(i *invoice.Invoice) { i.Status = invoice.StatusFinalized })
+	other := f.h.StoredInvoice(f.h.Customer(), func(i *invoice.Invoice) { i.Status = invoice.StatusFinalized })
+	pay := func(id core.InvoiceID) error {
+		_, err := f.c.GeneratePortalInvoicePaymentUrl(t.Context(), portalv1.GeneratePortalInvoicePaymentUrlRequest_builder{
+			InvoiceId: new(id.String()),
+		}.Build())
+		return err
+	}
+	t.Log("source: spec/services/invoices/payments/generate_payment_url_service_spec.rb (no linked payment provider)")
+	subWantViolation(t, pay(own.ID), "base", "no_linked_payment_provider")
+	subWantCode(t, pay(other.ID), connect.CodeNotFound, "invoice_not_found")
+}
+
+func TestPortalPastUsage(t *testing.T) {
+	t.Parallel()
+	t.Log("Tanvo addition: lago-api's portal shows no past usage; the periods are UsageService.ListPastUsage's (app/queries/past_usage_query.rb)")
+	f := newPortalFixture(t)
+	p := f.h.Plan(period.Monthly, 0)
+	m := f.h.Metric("calls", catalog.AggregationTypeCount, "")
+	charge := f.h.Charge(p, m, catalog.ChargeModelStandard, `{"amount":"1"}`)
+	sub := f.h.Subscription(f.cust, p, billingtest.SubscribedAt(rpctest.Now.AddDate(0, -3, 0)))
+	var invs []*invoice.Invoice
+	for i := 2; i >= 1; i-- {
+		inv := f.h.StoredInvoice(f.cust, func(i *invoice.Invoice) { i.Status, i.FeesAmount = invoice.StatusFinalized, 500 })
+		from := rpctest.Now.AddDate(0, -i-1, 0)
+		f.h.LinkSubscription(inv, sub, invoice.InvoicingReasonSubscriptionPeriodic, from, from.AddDate(0, 1, 0))
+		f.h.StoredFee(inv, 500, billingtest.ChargeFee(sub, charge.ID))
+		invs = append(invs, inv)
+	}
+	other := f.h.Subscription(f.h.Customer(), p, billingtest.SubscribedAt(rpctest.Now.AddDate(0, -3, 0)))
+	past := func(id core.SubscriptionID, count int32) []string {
+		t.Helper()
+		res, err := f.c.ListPortalPastUsage(t.Context(), portalv1.ListPortalPastUsageRequest_builder{
+			SubscriptionId: new(id.String()), PeriodsCount: new(count),
+		}.Build())
+		if err != nil {
+			t.Fatalf("ListPortalPastUsage() error got = %v, want = nil", err)
+		}
+		var out []string
+		for _, u := range res.GetUsages() {
+			out = append(out, u.GetInvoiceId()+" "+u.GetAmount().GetAmount())
+		}
+		return out
+	}
+	for _, tt := range []struct {
+		name  string
+		id    core.SubscriptionID
+		count int32
+		want  []string
+	}{
+		{"every period, newest first", sub.ID, 0, []string{invs[1].ID.String() + " 5.00", invs[0].ID.String() + " 5.00"}},
+		{"the last period", sub.ID, 1, []string{invs[1].ID.String() + " 5.00"}},
+		{"another customer's subscription", other.ID, 0, nil},
+	} {
+		if got := past(tt.id, tt.count); !slices.Equal(got, tt.want) {
+			t.Errorf("%s: got = %v, want = %v", tt.name, got, tt.want)
+		}
+	}
+}

@@ -11774,6 +11774,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.portal.v1.DownloadPortalInvoiceResponse'
+  /v1/portal/invoices/{invoice_id}:generate_payment_url:
+    post:
+      tags:
+        - CustomerPortalService
+      summary: GeneratePortalInvoicePaymentUrl
+      description: |-
+        Returns a payment provider checkout URL for one of the customer's
+         unpaid invoices: without a payment provider it fails with
+         `no_linked_payment_provider`, through GoCardless with
+         `invalid_payment_provider`, for a draft, voided or paid invoice with
+         `invalid_invoice_status_or_payment_status`.
+      operationId: tanvo.portal.v1.CustomerPortalService.GeneratePortalInvoicePaymentUrl
+      parameters:
+        - name: invoice_id
+          in: path
+          description: The invoice's ID.
+          required: true
+          schema:
+            type: string
+            title: invoice_id
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.portal.v1.GeneratePortalInvoicePaymentUrlResponse'
   /v1/portal/organization:
     get:
       tags:
@@ -11906,6 +11934,56 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.portal.v1.GetPortalCurrentUsageResponse'
+  /v1/portal/subscriptions/{subscription_id}/usage:past:
+    get:
+      tags:
+        - CustomerPortalService
+      summary: ListPortalPastUsage
+      description: |-
+        Lists a subscription's usage in its past billing periods, as invoiced,
+         newest first.
+      operationId: tanvo.portal.v1.CustomerPortalService.ListPortalPastUsage
+      parameters:
+        - name: subscription_id
+          in: path
+          description: The subscription's ID.
+          required: true
+          schema:
+            type: string
+            title: subscription_id
+            format: uuid
+        - name: periods_count
+          in: query
+          description: The number of past periods to return; every one when zero.
+          schema:
+            type: integer
+            title: periods_count
+            maximum: 100
+            minimum: 0
+            format: int32
+        - name: page_size
+          in: query
+          description: The maximum number of results; 20 by default, at most 1000.
+          schema:
+            type: integer
+            title: page_size
+            maximum: 1000
+            minimum: 0
+            format: int32
+        - name: page_token
+          in: query
+          description: The next_page_token of the previous page.
+          schema:
+            type: string
+            title: page_token
+            maxLength: 1024
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.portal.v1.ListPortalPastUsageResponse'
   /v1/portal/wallets:
     get:
       tags:
@@ -36726,6 +36804,29 @@ components:
       title: DownloadPortalInvoiceResponse
       additionalProperties: false
       description: DownloadPortalInvoiceResponse is the response of CustomerPortalService.DownloadPortalInvoice.
+    tanvo.portal.v1.GeneratePortalInvoicePaymentUrlRequest:
+      type: object
+      properties:
+        invoice_id:
+          type: string
+          title: invoice_id
+          format: uuid
+          description: The invoice's ID.
+      title: GeneratePortalInvoicePaymentUrlRequest
+      required:
+        - invoice_id
+      additionalProperties: false
+      description: GeneratePortalInvoicePaymentUrlRequest is the request of CustomerPortalService.GeneratePortalInvoicePaymentUrl.
+    tanvo.portal.v1.GeneratePortalInvoicePaymentUrlResponse:
+      type: object
+      properties:
+        payment_url:
+          type: string
+          title: payment_url
+          description: The checkout URL.
+      title: GeneratePortalInvoicePaymentUrlResponse
+      additionalProperties: false
+      description: GeneratePortalInvoicePaymentUrlResponse is the response of CustomerPortalService.GeneratePortalInvoicePaymentUrl.
     tanvo.portal.v1.GetPortalCurrentUsageRequest:
       type: object
       properties:
@@ -36927,6 +37028,54 @@ components:
       title: ListPortalInvoicesResponse
       additionalProperties: false
       description: ListPortalInvoicesResponse is the response of CustomerPortalService.ListPortalInvoices.
+    tanvo.portal.v1.ListPortalPastUsageRequest:
+      type: object
+      properties:
+        subscription_id:
+          type: string
+          title: subscription_id
+          format: uuid
+          description: The subscription's ID.
+        periods_count:
+          type: integer
+          title: periods_count
+          maximum: 100
+          minimum: 0
+          format: int32
+          description: The number of past periods to return; every one when zero.
+        page_size:
+          type: integer
+          title: page_size
+          maximum: 1000
+          minimum: 0
+          format: int32
+          description: The maximum number of results; 20 by default, at most 1000.
+        page_token:
+          type: string
+          title: page_token
+          maxLength: 1024
+          description: The next_page_token of the previous page.
+      title: ListPortalPastUsageRequest
+      required:
+        - subscription_id
+      additionalProperties: false
+      description: ListPortalPastUsageRequest is the request of CustomerPortalService.ListPortalPastUsage.
+    tanvo.portal.v1.ListPortalPastUsageResponse:
+      type: object
+      properties:
+        usages:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.usage.v1.Usage'
+          title: usages
+          description: The usage of each period.
+        next_page_token:
+          type: string
+          title: next_page_token
+          description: The token of the next page; empty on the last page.
+      title: ListPortalPastUsageResponse
+      additionalProperties: false
+      description: ListPortalPastUsageResponse is the response of CustomerPortalService.ListPortalPastUsage.
     tanvo.portal.v1.ListPortalSubscriptionsRequest:
       type: object
       properties:

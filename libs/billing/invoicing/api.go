@@ -462,10 +462,26 @@ func (s *Service) DownloadForCustomer(ctx context.Context, org core.Organization
 // then made by the [PaymentURLGenerator] of [Service.WithPaymentURLs];
 // without one it fails with [ErrPaymentURLUnavailable].
 func (s *Service) PaymentURL(ctx context.Context, org core.OrganizationID, id core.InvoiceID) (string, error) {
+	return s.paymentURL(ctx, org, core.CustomerID{}, id)
+}
+
+// PaymentURLForCustomer is [Service.PaymentURL] for the customer portal:
+// an invoice of another customer than cust is not found. lago-api's
+// portal has no payment link; Tanvo addition.
+func (s *Service) PaymentURLForCustomer(ctx context.Context, org core.OrganizationID, cust core.CustomerID, id core.InvoiceID) (string, error) {
+	return s.paymentURL(ctx, org, cust, id)
+}
+
+// paymentURL is [Service.PaymentURL], restricted to the invoices of cust
+// unless it is zero.
+func (s *Service) paymentURL(ctx context.Context, org core.OrganizationID, cust core.CustomerID, id core.InvoiceID) (string, error) {
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
 		inv, err := visibleInvoice(ctx, r, org, id)
 		if err != nil {
 			return err
+		}
+		if !cust.IsZero() && inv.CustomerID != cust {
+			return fmt.Errorf("invoice %s of another customer: %w", id, core.NotFound("invoice"))
 		}
 		pcs, err := r.PaymentProviderCustomers.ListByCustomer(ctx, org, inv.CustomerID)
 		if err != nil {

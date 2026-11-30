@@ -3114,6 +3114,166 @@ func (b0 DownloadPortalInvoiceRequest_builder) Build() *DownloadPortalInvoiceReq
 	return m0
 }
 
+// GeneratePortalInvoicePaymentUrlRequest is the request of CustomerPortalService.GeneratePortalInvoicePaymentUrl.
+type GeneratePortalInvoicePaymentUrlRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_InvoiceId   *string                `protobuf:"bytes,1,opt,name=invoice_id,json=invoiceId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *GeneratePortalInvoicePaymentUrlRequest) Reset() {
+	*x = GeneratePortalInvoicePaymentUrlRequest{}
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GeneratePortalInvoicePaymentUrlRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GeneratePortalInvoicePaymentUrlRequest) ProtoMessage() {}
+
+func (x *GeneratePortalInvoicePaymentUrlRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GeneratePortalInvoicePaymentUrlRequest) GetInvoiceId() string {
+	if x != nil {
+		if x.xxx_hidden_InvoiceId != nil {
+			return *x.xxx_hidden_InvoiceId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GeneratePortalInvoicePaymentUrlRequest) SetInvoiceId(v string) {
+	x.xxx_hidden_InvoiceId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *GeneratePortalInvoicePaymentUrlRequest) HasInvoiceId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *GeneratePortalInvoicePaymentUrlRequest) ClearInvoiceId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_InvoiceId = nil
+}
+
+type GeneratePortalInvoicePaymentUrlRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The invoice's ID.
+	InvoiceId *string
+}
+
+func (b0 GeneratePortalInvoicePaymentUrlRequest_builder) Build() *GeneratePortalInvoicePaymentUrlRequest {
+	m0 := &GeneratePortalInvoicePaymentUrlRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.InvoiceId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_InvoiceId = b.InvoiceId
+	}
+	return m0
+}
+
+// GeneratePortalInvoicePaymentUrlResponse is the response of CustomerPortalService.GeneratePortalInvoicePaymentUrl.
+type GeneratePortalInvoicePaymentUrlResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_PaymentUrl  *string                `protobuf:"bytes,1,opt,name=payment_url,json=paymentUrl"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *GeneratePortalInvoicePaymentUrlResponse) Reset() {
+	*x = GeneratePortalInvoicePaymentUrlResponse{}
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GeneratePortalInvoicePaymentUrlResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GeneratePortalInvoicePaymentUrlResponse) ProtoMessage() {}
+
+func (x *GeneratePortalInvoicePaymentUrlResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GeneratePortalInvoicePaymentUrlResponse) GetPaymentUrl() string {
+	if x != nil {
+		if x.xxx_hidden_PaymentUrl != nil {
+			return *x.xxx_hidden_PaymentUrl
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GeneratePortalInvoicePaymentUrlResponse) SetPaymentUrl(v string) {
+	x.xxx_hidden_PaymentUrl = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *GeneratePortalInvoicePaymentUrlResponse) HasPaymentUrl() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *GeneratePortalInvoicePaymentUrlResponse) ClearPaymentUrl() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_PaymentUrl = nil
+}
+
+type GeneratePortalInvoicePaymentUrlResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The checkout URL.
+	PaymentUrl *string
+}
+
+func (b0 GeneratePortalInvoicePaymentUrlResponse_builder) Build() *GeneratePortalInvoicePaymentUrlResponse {
+	m0 := &GeneratePortalInvoicePaymentUrlResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.PaymentUrl != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_PaymentUrl = b.PaymentUrl
+	}
+	return m0
+}
+
 // DownloadPortalInvoiceResponse is the response of CustomerPortalService.DownloadPortalInvoice.
 type DownloadPortalInvoiceResponse struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
@@ -3126,7 +3286,7 @@ type DownloadPortalInvoiceResponse struct {
 
 func (x *DownloadPortalInvoiceResponse) Reset() {
 	*x = DownloadPortalInvoiceResponse{}
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[14]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3138,7 +3298,7 @@ func (x *DownloadPortalInvoiceResponse) String() string {
 func (*DownloadPortalInvoiceResponse) ProtoMessage() {}
 
 func (x *DownloadPortalInvoiceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[14]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3251,7 +3411,7 @@ type ListPortalSubscriptionsRequest struct {
 
 func (x *ListPortalSubscriptionsRequest) Reset() {
 	*x = ListPortalSubscriptionsRequest{}
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[15]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3263,7 +3423,7 @@ func (x *ListPortalSubscriptionsRequest) String() string {
 func (*ListPortalSubscriptionsRequest) ProtoMessage() {}
 
 func (x *ListPortalSubscriptionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[15]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3397,7 +3557,7 @@ type ListPortalSubscriptionsResponse struct {
 
 func (x *ListPortalSubscriptionsResponse) Reset() {
 	*x = ListPortalSubscriptionsResponse{}
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[16]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3409,7 +3569,7 @@ func (x *ListPortalSubscriptionsResponse) String() string {
 func (*ListPortalSubscriptionsResponse) ProtoMessage() {}
 
 func (x *ListPortalSubscriptionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[16]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3509,7 +3669,7 @@ type GetPortalSubscriptionRequest struct {
 
 func (x *GetPortalSubscriptionRequest) Reset() {
 	*x = GetPortalSubscriptionRequest{}
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[17]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3521,7 +3681,7 @@ func (x *GetPortalSubscriptionRequest) String() string {
 func (*GetPortalSubscriptionRequest) ProtoMessage() {}
 
 func (x *GetPortalSubscriptionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[17]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3588,7 +3748,7 @@ type GetPortalSubscriptionResponse struct {
 
 func (x *GetPortalSubscriptionResponse) Reset() {
 	*x = GetPortalSubscriptionResponse{}
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[18]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3600,7 +3760,7 @@ func (x *GetPortalSubscriptionResponse) String() string {
 func (*GetPortalSubscriptionResponse) ProtoMessage() {}
 
 func (x *GetPortalSubscriptionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[18]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3690,7 +3850,7 @@ type PortalPlan struct {
 
 func (x *PortalPlan) Reset() {
 	*x = PortalPlan{}
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[19]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3702,7 +3862,7 @@ func (x *PortalPlan) String() string {
 func (*PortalPlan) ProtoMessage() {}
 
 func (x *PortalPlan) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[19]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3894,7 +4054,7 @@ type GetPortalCurrentUsageRequest struct {
 
 func (x *GetPortalCurrentUsageRequest) Reset() {
 	*x = GetPortalCurrentUsageRequest{}
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[20]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3906,7 +4066,7 @@ func (x *GetPortalCurrentUsageRequest) String() string {
 func (*GetPortalCurrentUsageRequest) ProtoMessage() {}
 
 func (x *GetPortalCurrentUsageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[20]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4002,7 +4162,7 @@ type GetPortalCurrentUsageResponse struct {
 
 func (x *GetPortalCurrentUsageResponse) Reset() {
 	*x = GetPortalCurrentUsageResponse{}
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[21]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4014,7 +4174,7 @@ func (x *GetPortalCurrentUsageResponse) String() string {
 func (*GetPortalCurrentUsageResponse) ProtoMessage() {}
 
 func (x *GetPortalCurrentUsageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[21]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4062,6 +4222,279 @@ func (b0 GetPortalCurrentUsageResponse_builder) Build() *GetPortalCurrentUsageRe
 	return m0
 }
 
+// ListPortalPastUsageRequest is the request of CustomerPortalService.ListPortalPastUsage.
+type ListPortalPastUsageRequest struct {
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_SubscriptionId *string                `protobuf:"bytes,1,opt,name=subscription_id,json=subscriptionId"`
+	xxx_hidden_PeriodsCount   int32                  `protobuf:"varint,2,opt,name=periods_count,json=periodsCount"`
+	xxx_hidden_PageSize       int32                  `protobuf:"varint,3,opt,name=page_size,json=pageSize"`
+	xxx_hidden_PageToken      *string                `protobuf:"bytes,4,opt,name=page_token,json=pageToken"`
+	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
+	XXX_presence              [1]uint32
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *ListPortalPastUsageRequest) Reset() {
+	*x = ListPortalPastUsageRequest{}
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPortalPastUsageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPortalPastUsageRequest) ProtoMessage() {}
+
+func (x *ListPortalPastUsageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListPortalPastUsageRequest) GetSubscriptionId() string {
+	if x != nil {
+		if x.xxx_hidden_SubscriptionId != nil {
+			return *x.xxx_hidden_SubscriptionId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListPortalPastUsageRequest) GetPeriodsCount() int32 {
+	if x != nil {
+		return x.xxx_hidden_PeriodsCount
+	}
+	return 0
+}
+
+func (x *ListPortalPastUsageRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.xxx_hidden_PageSize
+	}
+	return 0
+}
+
+func (x *ListPortalPastUsageRequest) GetPageToken() string {
+	if x != nil {
+		if x.xxx_hidden_PageToken != nil {
+			return *x.xxx_hidden_PageToken
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListPortalPastUsageRequest) SetSubscriptionId(v string) {
+	x.xxx_hidden_SubscriptionId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+}
+
+func (x *ListPortalPastUsageRequest) SetPeriodsCount(v int32) {
+	x.xxx_hidden_PeriodsCount = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+}
+
+func (x *ListPortalPastUsageRequest) SetPageSize(v int32) {
+	x.xxx_hidden_PageSize = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *ListPortalPastUsageRequest) SetPageToken(v string) {
+	x.xxx_hidden_PageToken = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *ListPortalPastUsageRequest) HasSubscriptionId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ListPortalPastUsageRequest) HasPeriodsCount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *ListPortalPastUsageRequest) HasPageSize() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *ListPortalPastUsageRequest) HasPageToken() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *ListPortalPastUsageRequest) ClearSubscriptionId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_SubscriptionId = nil
+}
+
+func (x *ListPortalPastUsageRequest) ClearPeriodsCount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_PeriodsCount = 0
+}
+
+func (x *ListPortalPastUsageRequest) ClearPageSize() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_PageSize = 0
+}
+
+func (x *ListPortalPastUsageRequest) ClearPageToken() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_PageToken = nil
+}
+
+type ListPortalPastUsageRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The subscription's ID.
+	SubscriptionId *string
+	// The number of past periods to return; every one when zero.
+	PeriodsCount *int32
+	// The maximum number of results; 20 by default, at most 1000.
+	PageSize *int32
+	// The next_page_token of the previous page.
+	PageToken *string
+}
+
+func (b0 ListPortalPastUsageRequest_builder) Build() *ListPortalPastUsageRequest {
+	m0 := &ListPortalPastUsageRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.SubscriptionId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		x.xxx_hidden_SubscriptionId = b.SubscriptionId
+	}
+	if b.PeriodsCount != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		x.xxx_hidden_PeriodsCount = *b.PeriodsCount
+	}
+	if b.PageSize != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		x.xxx_hidden_PageSize = *b.PageSize
+	}
+	if b.PageToken != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_PageToken = b.PageToken
+	}
+	return m0
+}
+
+// ListPortalPastUsageResponse is the response of CustomerPortalService.ListPortalPastUsage.
+type ListPortalPastUsageResponse struct {
+	state                    protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Usages        *[]*v16.Usage          `protobuf:"bytes,1,rep,name=usages"`
+	xxx_hidden_NextPageToken *string                `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken"`
+	XXX_raceDetectHookData   protoimpl.RaceDetectHookData
+	XXX_presence             [1]uint32
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *ListPortalPastUsageResponse) Reset() {
+	*x = ListPortalPastUsageResponse{}
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPortalPastUsageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPortalPastUsageResponse) ProtoMessage() {}
+
+func (x *ListPortalPastUsageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListPortalPastUsageResponse) GetUsages() []*v16.Usage {
+	if x != nil {
+		if x.xxx_hidden_Usages != nil {
+			return *x.xxx_hidden_Usages
+		}
+	}
+	return nil
+}
+
+func (x *ListPortalPastUsageResponse) GetNextPageToken() string {
+	if x != nil {
+		if x.xxx_hidden_NextPageToken != nil {
+			return *x.xxx_hidden_NextPageToken
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListPortalPastUsageResponse) SetUsages(v []*v16.Usage) {
+	x.xxx_hidden_Usages = &v
+}
+
+func (x *ListPortalPastUsageResponse) SetNextPageToken(v string) {
+	x.xxx_hidden_NextPageToken = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *ListPortalPastUsageResponse) HasNextPageToken() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *ListPortalPastUsageResponse) ClearNextPageToken() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_NextPageToken = nil
+}
+
+type ListPortalPastUsageResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The usage of each period.
+	Usages []*v16.Usage
+	// The token of the next page; empty on the last page.
+	NextPageToken *string
+}
+
+func (b0 ListPortalPastUsageResponse_builder) Build() *ListPortalPastUsageResponse {
+	m0 := &ListPortalPastUsageResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Usages = &b.Usages
+	if b.NextPageToken != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_NextPageToken = b.NextPageToken
+	}
+	return m0
+}
+
 // ListPortalWalletsRequest is the request of CustomerPortalService.ListPortalWallets.
 type ListPortalWalletsRequest struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
@@ -4076,7 +4509,7 @@ type ListPortalWalletsRequest struct {
 
 func (x *ListPortalWalletsRequest) Reset() {
 	*x = ListPortalWalletsRequest{}
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[22]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4088,7 +4521,7 @@ func (x *ListPortalWalletsRequest) String() string {
 func (*ListPortalWalletsRequest) ProtoMessage() {}
 
 func (x *ListPortalWalletsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[22]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4220,7 +4653,7 @@ type ListPortalWalletsResponse struct {
 
 func (x *ListPortalWalletsResponse) Reset() {
 	*x = ListPortalWalletsResponse{}
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[23]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4232,7 +4665,7 @@ func (x *ListPortalWalletsResponse) String() string {
 func (*ListPortalWalletsResponse) ProtoMessage() {}
 
 func (x *ListPortalWalletsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[23]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4316,7 +4749,7 @@ type GetPortalWalletRequest struct {
 
 func (x *GetPortalWalletRequest) Reset() {
 	*x = GetPortalWalletRequest{}
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[24]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4328,7 +4761,7 @@ func (x *GetPortalWalletRequest) String() string {
 func (*GetPortalWalletRequest) ProtoMessage() {}
 
 func (x *GetPortalWalletRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[24]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4394,7 +4827,7 @@ type GetPortalWalletResponse struct {
 
 func (x *GetPortalWalletResponse) Reset() {
 	*x = GetPortalWalletResponse{}
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[25]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4406,7 +4839,7 @@ func (x *GetPortalWalletResponse) String() string {
 func (*GetPortalWalletResponse) ProtoMessage() {}
 
 func (x *GetPortalWalletResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[25]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4467,7 +4900,7 @@ type TopUpPortalWalletRequest struct {
 
 func (x *TopUpPortalWalletRequest) Reset() {
 	*x = TopUpPortalWalletRequest{}
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[26]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4479,7 +4912,7 @@ func (x *TopUpPortalWalletRequest) String() string {
 func (*TopUpPortalWalletRequest) ProtoMessage() {}
 
 func (x *TopUpPortalWalletRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[26]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4578,7 +5011,7 @@ type TopUpPortalWalletResponse struct {
 
 func (x *TopUpPortalWalletResponse) Reset() {
 	*x = TopUpPortalWalletResponse{}
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[27]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4590,7 +5023,7 @@ func (x *TopUpPortalWalletResponse) String() string {
 func (*TopUpPortalWalletResponse) ProtoMessage() {}
 
 func (x *TopUpPortalWalletResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[27]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4641,7 +5074,7 @@ type GetPortalOverdueBalanceRequest struct {
 
 func (x *GetPortalOverdueBalanceRequest) Reset() {
 	*x = GetPortalOverdueBalanceRequest{}
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[28]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4653,7 +5086,7 @@ func (x *GetPortalOverdueBalanceRequest) String() string {
 func (*GetPortalOverdueBalanceRequest) ProtoMessage() {}
 
 func (x *GetPortalOverdueBalanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[28]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4716,7 +5149,7 @@ type GetPortalOverdueBalanceResponse struct {
 
 func (x *GetPortalOverdueBalanceResponse) Reset() {
 	*x = GetPortalOverdueBalanceResponse{}
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[29]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4728,7 +5161,7 @@ func (x *GetPortalOverdueBalanceResponse) String() string {
 func (*GetPortalOverdueBalanceResponse) ProtoMessage() {}
 
 func (x *GetPortalOverdueBalanceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[29]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4779,7 +5212,7 @@ type GetPortalInvoiceCollectionRequest struct {
 
 func (x *GetPortalInvoiceCollectionRequest) Reset() {
 	*x = GetPortalInvoiceCollectionRequest{}
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[30]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4791,7 +5224,7 @@ func (x *GetPortalInvoiceCollectionRequest) String() string {
 func (*GetPortalInvoiceCollectionRequest) ProtoMessage() {}
 
 func (x *GetPortalInvoiceCollectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[30]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4854,7 +5287,7 @@ type GetPortalInvoiceCollectionResponse struct {
 
 func (x *GetPortalInvoiceCollectionResponse) Reset() {
 	*x = GetPortalInvoiceCollectionResponse{}
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[31]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4866,7 +5299,7 @@ func (x *GetPortalInvoiceCollectionResponse) String() string {
 func (*GetPortalInvoiceCollectionResponse) ProtoMessage() {}
 
 func (x *GetPortalInvoiceCollectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[31]
+	mi := &file_tanvo_portal_v1_portal_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5017,7 +5450,13 @@ const file_tanvo_portal_v1_portal_proto_rawDesc = "" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"N\n" +
 	"\x1cDownloadPortalInvoiceRequest\x12.\n" +
 	"\n" +
-	"invoice_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\tinvoiceId\"\xae\x01\n" +
+	"invoice_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\tinvoiceId\"X\n" +
+	"&GeneratePortalInvoicePaymentUrlRequest\x12.\n" +
+	"\n" +
+	"invoice_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\tinvoiceId\"J\n" +
+	"'GeneratePortalInvoicePaymentUrlResponse\x12\x1f\n" +
+	"\vpayment_url\x18\x01 \x01(\tR\n" +
+	"paymentUrl\"\xae\x01\n" +
 	"\x1dDownloadPortalInvoiceResponse\x123\n" +
 	"\ainvoice\x18\x01 \x01(\v2\x19.tanvo.invoice.v1.InvoiceR\ainvoice\x12+\n" +
 	"\x03pdf\x18\x02 \x01(\v2\x19.tanvo.common.v1.DocumentR\x03pdf\x12+\n" +
@@ -5048,7 +5487,17 @@ const file_tanvo_portal_v1_portal_proto_rawDesc = "" +
 	"\x0fsubscription_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x0esubscriptionId\x12-\n" +
 	"\x12include_projection\x18\x02 \x01(\bR\x11includeProjection\"L\n" +
 	"\x1dGetPortalCurrentUsageResponse\x12+\n" +
-	"\x05usage\x18\x01 \x01(\v2\x15.tanvo.usage.v1.UsageR\x05usage\"\x8e\x01\n" +
+	"\x05usage\x18\x01 \x01(\v2\x15.tanvo.usage.v1.UsageR\x05usage\"\xd8\x01\n" +
+	"\x1aListPortalPastUsageRequest\x128\n" +
+	"\x0fsubscription_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x0esubscriptionId\x12.\n" +
+	"\rperiods_count\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\fperiodsCount\x12'\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\n" +
+	"\xbaH\a\x1a\x05\x18\xe8\a(\x00R\bpageSize\x12'\n" +
+	"\n" +
+	"page_token\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\tpageToken\"t\n" +
+	"\x1bListPortalPastUsageResponse\x12-\n" +
+	"\x06usages\x18\x01 \x03(\v2\x15.tanvo.usage.v1.UsageR\x06usages\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x8e\x01\n" +
 	"\x18ListPortalWalletsRequest\x12'\n" +
 	"\tpage_size\x18\x01 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xe8\a(\x00R\bpageSize\x12'\n" +
@@ -5075,16 +5524,18 @@ const file_tanvo_portal_v1_portal_proto_rawDesc = "" +
 	"!GetPortalInvoiceCollectionRequest\x12!\n" +
 	"\fexpire_cache\x18\x01 \x01(\bR\vexpireCache\"h\n" +
 	"\"GetPortalInvoiceCollectionResponse\x12B\n" +
-	"\x06points\x18\x01 \x03(\v2*.tanvo.analytics.v1.InvoiceCollectionPointR\x06points2\x91\x11\n" +
+	"\x06points\x18\x01 \x03(\v2*.tanvo.analytics.v1.InvoiceCollectionPointR\x06points2\xab\x14\n" +
 	"\x15CustomerPortalService\x12\xa0\x01\n" +
 	"\x15GetPortalOrganization\x12-.tanvo.portal.v1.GetPortalOrganizationRequest\x1a..tanvo.portal.v1.GetPortalOrganizationResponse\"(\xca\xf3\x18\x02\x18\x01\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/portal/organization\x90\x02\x01\x12\x90\x01\n" +
 	"\x11GetPortalCustomer\x12).tanvo.portal.v1.GetPortalCustomerRequest\x1a*.tanvo.portal.v1.GetPortalCustomerResponse\"$\xca\xf3\x18\x02\x18\x01\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/portal/customer\x90\x02\x01\x12\x9f\x01\n" +
 	"\x14UpdatePortalCustomer\x12,.tanvo.portal.v1.UpdatePortalCustomerRequest\x1a-.tanvo.portal.v1.UpdatePortalCustomerResponse\"*\xca\xf3\x18\x02\x18\x01\x82\xd3\xe4\x93\x02\x1e:\aprofile2\x13/v1/portal/customer\x12\x93\x01\n" +
 	"\x12ListPortalInvoices\x12*.tanvo.portal.v1.ListPortalInvoicesRequest\x1a+.tanvo.portal.v1.ListPortalInvoicesResponse\"$\xca\xf3\x18\x02\x18\x01\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/portal/invoices\x90\x02\x01\x12\xb2\x01\n" +
-	"\x15DownloadPortalInvoice\x12-.tanvo.portal.v1.DownloadPortalInvoiceRequest\x1a..tanvo.portal.v1.DownloadPortalInvoiceResponse\":\xca\xf3\x18\x02\x18\x01\x82\xd3\xe4\x93\x02.:\x01*\")/v1/portal/invoices/{invoice_id}:download\x12\xa7\x01\n" +
+	"\x15DownloadPortalInvoice\x12-.tanvo.portal.v1.DownloadPortalInvoiceRequest\x1a..tanvo.portal.v1.DownloadPortalInvoiceResponse\":\xca\xf3\x18\x02\x18\x01\x82\xd3\xe4\x93\x02.:\x01*\")/v1/portal/invoices/{invoice_id}:download\x12\xdc\x01\n" +
+	"\x1fGeneratePortalInvoicePaymentUrl\x127.tanvo.portal.v1.GeneratePortalInvoicePaymentUrlRequest\x1a8.tanvo.portal.v1.GeneratePortalInvoicePaymentUrlResponse\"F\xca\xf3\x18\x02\x18\x01\x82\xd3\xe4\x93\x02::\x01*\"5/v1/portal/invoices/{invoice_id}:generate_payment_url\x12\xa7\x01\n" +
 	"\x17ListPortalSubscriptions\x12/.tanvo.portal.v1.ListPortalSubscriptionsRequest\x1a0.tanvo.portal.v1.ListPortalSubscriptionsResponse\")\xca\xf3\x18\x02\x18\x01\x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/portal/subscriptions\x90\x02\x01\x12\xb3\x01\n" +
 	"\x15GetPortalSubscription\x12-.tanvo.portal.v1.GetPortalSubscriptionRequest\x1a..tanvo.portal.v1.GetPortalSubscriptionResponse\";\xca\xf3\x18\x02\x18\x01\x82\xd3\xe4\x93\x02,\x12*/v1/portal/subscriptions/{subscription_id}\x90\x02\x01\x12\xc1\x01\n" +
-	"\x15GetPortalCurrentUsage\x12-.tanvo.portal.v1.GetPortalCurrentUsageRequest\x1a..tanvo.portal.v1.GetPortalCurrentUsageResponse\"I\xca\xf3\x18\x02\x18\x01\x82\xd3\xe4\x93\x02:\x128/v1/portal/subscriptions/{subscription_id}/usage:current\x90\x02\x01\x12\x8f\x01\n" +
+	"\x15GetPortalCurrentUsage\x12-.tanvo.portal.v1.GetPortalCurrentUsageRequest\x1a..tanvo.portal.v1.GetPortalCurrentUsageResponse\"I\xca\xf3\x18\x02\x18\x01\x82\xd3\xe4\x93\x02:\x128/v1/portal/subscriptions/{subscription_id}/usage:current\x90\x02\x01\x12\xb8\x01\n" +
+	"\x13ListPortalPastUsage\x12+.tanvo.portal.v1.ListPortalPastUsageRequest\x1a,.tanvo.portal.v1.ListPortalPastUsageResponse\"F\xca\xf3\x18\x02\x18\x01\x82\xd3\xe4\x93\x027\x125/v1/portal/subscriptions/{subscription_id}/usage:past\x90\x02\x01\x12\x8f\x01\n" +
 	"\x11ListPortalWallets\x12).tanvo.portal.v1.ListPortalWalletsRequest\x1a*.tanvo.portal.v1.ListPortalWalletsResponse\"#\xca\xf3\x18\x02\x18\x01\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/portal/wallets\x90\x02\x01\x12\x95\x01\n" +
 	"\x0fGetPortalWallet\x12'.tanvo.portal.v1.GetPortalWalletRequest\x1a(.tanvo.portal.v1.GetPortalWalletResponse\"/\xca\xf3\x18\x02\x18\x01\x82\xd3\xe4\x93\x02 \x12\x1e/v1/portal/wallets/{wallet_id}\x90\x02\x01\x12\xa2\x01\n" +
 	"\x11TopUpPortalWallet\x12).tanvo.portal.v1.TopUpPortalWalletRequest\x1a*.tanvo.portal.v1.TopUpPortalWalletResponse\"6\xca\xf3\x18\x02\x18\x01\x82\xd3\xe4\x93\x02*:\x01*\"%/v1/portal/wallets/{wallet_id}:top_up\x12\xa9\x01\n" +
@@ -5092,135 +5543,144 @@ const file_tanvo_portal_v1_portal_proto_rawDesc = "" +
 	"\x1aGetPortalInvoiceCollection\x122.tanvo.portal.v1.GetPortalInvoiceCollectionRequest\x1a3.tanvo.portal.v1.GetPortalInvoiceCollectionResponse\".\xca\xf3\x18\x02\x18\x01\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/portal/invoice_collection\x90\x02\x01B\xc6\x01\n" +
 	"\x13com.tanvo.portal.v1B\vPortalProtoP\x01ZDgithub.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/portal/v1;portalv1\xa2\x02\x03TPX\xaa\x02\x0fTanvo.Portal.V1\xca\x02\x0fTanvo\\Portal\\V1\xe2\x02\x1bTanvo\\Portal\\V1\\GPBMetadata\xea\x02\x11Tanvo::Portal::V1b\beditionsp\xe8\a"
 
-var file_tanvo_portal_v1_portal_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
+var file_tanvo_portal_v1_portal_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
 var file_tanvo_portal_v1_portal_proto_goTypes = []any{
-	(*PortalOrganization)(nil),                 // 0: tanvo.portal.v1.PortalOrganization
-	(*PortalCustomer)(nil),                     // 1: tanvo.portal.v1.PortalCustomer
-	(*PortalProfile)(nil),                      // 2: tanvo.portal.v1.PortalProfile
-	(*PortalWallet)(nil),                       // 3: tanvo.portal.v1.PortalWallet
-	(*PortalWalletTransaction)(nil),            // 4: tanvo.portal.v1.PortalWalletTransaction
-	(*GetPortalOrganizationRequest)(nil),       // 5: tanvo.portal.v1.GetPortalOrganizationRequest
-	(*GetPortalOrganizationResponse)(nil),      // 6: tanvo.portal.v1.GetPortalOrganizationResponse
-	(*GetPortalCustomerRequest)(nil),           // 7: tanvo.portal.v1.GetPortalCustomerRequest
-	(*GetPortalCustomerResponse)(nil),          // 8: tanvo.portal.v1.GetPortalCustomerResponse
-	(*UpdatePortalCustomerRequest)(nil),        // 9: tanvo.portal.v1.UpdatePortalCustomerRequest
-	(*UpdatePortalCustomerResponse)(nil),       // 10: tanvo.portal.v1.UpdatePortalCustomerResponse
-	(*ListPortalInvoicesRequest)(nil),          // 11: tanvo.portal.v1.ListPortalInvoicesRequest
-	(*ListPortalInvoicesResponse)(nil),         // 12: tanvo.portal.v1.ListPortalInvoicesResponse
-	(*DownloadPortalInvoiceRequest)(nil),       // 13: tanvo.portal.v1.DownloadPortalInvoiceRequest
-	(*DownloadPortalInvoiceResponse)(nil),      // 14: tanvo.portal.v1.DownloadPortalInvoiceResponse
-	(*ListPortalSubscriptionsRequest)(nil),     // 15: tanvo.portal.v1.ListPortalSubscriptionsRequest
-	(*ListPortalSubscriptionsResponse)(nil),    // 16: tanvo.portal.v1.ListPortalSubscriptionsResponse
-	(*GetPortalSubscriptionRequest)(nil),       // 17: tanvo.portal.v1.GetPortalSubscriptionRequest
-	(*GetPortalSubscriptionResponse)(nil),      // 18: tanvo.portal.v1.GetPortalSubscriptionResponse
-	(*PortalPlan)(nil),                         // 19: tanvo.portal.v1.PortalPlan
-	(*GetPortalCurrentUsageRequest)(nil),       // 20: tanvo.portal.v1.GetPortalCurrentUsageRequest
-	(*GetPortalCurrentUsageResponse)(nil),      // 21: tanvo.portal.v1.GetPortalCurrentUsageResponse
-	(*ListPortalWalletsRequest)(nil),           // 22: tanvo.portal.v1.ListPortalWalletsRequest
-	(*ListPortalWalletsResponse)(nil),          // 23: tanvo.portal.v1.ListPortalWalletsResponse
-	(*GetPortalWalletRequest)(nil),             // 24: tanvo.portal.v1.GetPortalWalletRequest
-	(*GetPortalWalletResponse)(nil),            // 25: tanvo.portal.v1.GetPortalWalletResponse
-	(*TopUpPortalWalletRequest)(nil),           // 26: tanvo.portal.v1.TopUpPortalWalletRequest
-	(*TopUpPortalWalletResponse)(nil),          // 27: tanvo.portal.v1.TopUpPortalWalletResponse
-	(*GetPortalOverdueBalanceRequest)(nil),     // 28: tanvo.portal.v1.GetPortalOverdueBalanceRequest
-	(*GetPortalOverdueBalanceResponse)(nil),    // 29: tanvo.portal.v1.GetPortalOverdueBalanceResponse
-	(*GetPortalInvoiceCollectionRequest)(nil),  // 30: tanvo.portal.v1.GetPortalInvoiceCollectionRequest
-	(*GetPortalInvoiceCollectionResponse)(nil), // 31: tanvo.portal.v1.GetPortalInvoiceCollectionResponse
-	(v1.CustomerPortalField)(0),                // 32: tanvo.organization.v1.CustomerPortalField
-	(v11.AccountType)(0),                       // 33: tanvo.customer.v1.AccountType
-	(v11.CustomerType)(0),                      // 34: tanvo.customer.v1.CustomerType
-	(*v12.Address)(nil),                        // 35: tanvo.common.v1.Address
-	(v13.WalletStatus)(0),                      // 36: tanvo.wallet.v1.WalletStatus
-	(*timestamppb.Timestamp)(nil),              // 37: google.protobuf.Timestamp
-	(*v12.Money)(nil),                          // 38: tanvo.common.v1.Money
-	(v13.TransactionType)(0),                   // 39: tanvo.wallet.v1.TransactionType
-	(v13.TransactionStatus)(0),                 // 40: tanvo.wallet.v1.TransactionStatus
-	(v13.SettlementStatus)(0),                  // 41: tanvo.wallet.v1.SettlementStatus
-	(*fieldmaskpb.FieldMask)(nil),              // 42: google.protobuf.FieldMask
-	(*v14.Invoice)(nil),                        // 43: tanvo.invoice.v1.Invoice
-	(*v12.Document)(nil),                       // 44: tanvo.common.v1.Document
-	(*v15.Subscription)(nil),                   // 45: tanvo.subscription.v1.Subscription
-	(v12.Interval)(0),                          // 46: tanvo.common.v1.Interval
-	(*v16.Usage)(nil),                          // 47: tanvo.usage.v1.Usage
-	(*v17.OverdueBalancePoint)(nil),            // 48: tanvo.analytics.v1.OverdueBalancePoint
-	(*v17.InvoiceCollectionPoint)(nil),         // 49: tanvo.analytics.v1.InvoiceCollectionPoint
+	(*PortalOrganization)(nil),                      // 0: tanvo.portal.v1.PortalOrganization
+	(*PortalCustomer)(nil),                          // 1: tanvo.portal.v1.PortalCustomer
+	(*PortalProfile)(nil),                           // 2: tanvo.portal.v1.PortalProfile
+	(*PortalWallet)(nil),                            // 3: tanvo.portal.v1.PortalWallet
+	(*PortalWalletTransaction)(nil),                 // 4: tanvo.portal.v1.PortalWalletTransaction
+	(*GetPortalOrganizationRequest)(nil),            // 5: tanvo.portal.v1.GetPortalOrganizationRequest
+	(*GetPortalOrganizationResponse)(nil),           // 6: tanvo.portal.v1.GetPortalOrganizationResponse
+	(*GetPortalCustomerRequest)(nil),                // 7: tanvo.portal.v1.GetPortalCustomerRequest
+	(*GetPortalCustomerResponse)(nil),               // 8: tanvo.portal.v1.GetPortalCustomerResponse
+	(*UpdatePortalCustomerRequest)(nil),             // 9: tanvo.portal.v1.UpdatePortalCustomerRequest
+	(*UpdatePortalCustomerResponse)(nil),            // 10: tanvo.portal.v1.UpdatePortalCustomerResponse
+	(*ListPortalInvoicesRequest)(nil),               // 11: tanvo.portal.v1.ListPortalInvoicesRequest
+	(*ListPortalInvoicesResponse)(nil),              // 12: tanvo.portal.v1.ListPortalInvoicesResponse
+	(*DownloadPortalInvoiceRequest)(nil),            // 13: tanvo.portal.v1.DownloadPortalInvoiceRequest
+	(*GeneratePortalInvoicePaymentUrlRequest)(nil),  // 14: tanvo.portal.v1.GeneratePortalInvoicePaymentUrlRequest
+	(*GeneratePortalInvoicePaymentUrlResponse)(nil), // 15: tanvo.portal.v1.GeneratePortalInvoicePaymentUrlResponse
+	(*DownloadPortalInvoiceResponse)(nil),           // 16: tanvo.portal.v1.DownloadPortalInvoiceResponse
+	(*ListPortalSubscriptionsRequest)(nil),          // 17: tanvo.portal.v1.ListPortalSubscriptionsRequest
+	(*ListPortalSubscriptionsResponse)(nil),         // 18: tanvo.portal.v1.ListPortalSubscriptionsResponse
+	(*GetPortalSubscriptionRequest)(nil),            // 19: tanvo.portal.v1.GetPortalSubscriptionRequest
+	(*GetPortalSubscriptionResponse)(nil),           // 20: tanvo.portal.v1.GetPortalSubscriptionResponse
+	(*PortalPlan)(nil),                              // 21: tanvo.portal.v1.PortalPlan
+	(*GetPortalCurrentUsageRequest)(nil),            // 22: tanvo.portal.v1.GetPortalCurrentUsageRequest
+	(*GetPortalCurrentUsageResponse)(nil),           // 23: tanvo.portal.v1.GetPortalCurrentUsageResponse
+	(*ListPortalPastUsageRequest)(nil),              // 24: tanvo.portal.v1.ListPortalPastUsageRequest
+	(*ListPortalPastUsageResponse)(nil),             // 25: tanvo.portal.v1.ListPortalPastUsageResponse
+	(*ListPortalWalletsRequest)(nil),                // 26: tanvo.portal.v1.ListPortalWalletsRequest
+	(*ListPortalWalletsResponse)(nil),               // 27: tanvo.portal.v1.ListPortalWalletsResponse
+	(*GetPortalWalletRequest)(nil),                  // 28: tanvo.portal.v1.GetPortalWalletRequest
+	(*GetPortalWalletResponse)(nil),                 // 29: tanvo.portal.v1.GetPortalWalletResponse
+	(*TopUpPortalWalletRequest)(nil),                // 30: tanvo.portal.v1.TopUpPortalWalletRequest
+	(*TopUpPortalWalletResponse)(nil),               // 31: tanvo.portal.v1.TopUpPortalWalletResponse
+	(*GetPortalOverdueBalanceRequest)(nil),          // 32: tanvo.portal.v1.GetPortalOverdueBalanceRequest
+	(*GetPortalOverdueBalanceResponse)(nil),         // 33: tanvo.portal.v1.GetPortalOverdueBalanceResponse
+	(*GetPortalInvoiceCollectionRequest)(nil),       // 34: tanvo.portal.v1.GetPortalInvoiceCollectionRequest
+	(*GetPortalInvoiceCollectionResponse)(nil),      // 35: tanvo.portal.v1.GetPortalInvoiceCollectionResponse
+	(v1.CustomerPortalField)(0),                     // 36: tanvo.organization.v1.CustomerPortalField
+	(v11.AccountType)(0),                            // 37: tanvo.customer.v1.AccountType
+	(v11.CustomerType)(0),                           // 38: tanvo.customer.v1.CustomerType
+	(*v12.Address)(nil),                             // 39: tanvo.common.v1.Address
+	(v13.WalletStatus)(0),                           // 40: tanvo.wallet.v1.WalletStatus
+	(*timestamppb.Timestamp)(nil),                   // 41: google.protobuf.Timestamp
+	(*v12.Money)(nil),                               // 42: tanvo.common.v1.Money
+	(v13.TransactionType)(0),                        // 43: tanvo.wallet.v1.TransactionType
+	(v13.TransactionStatus)(0),                      // 44: tanvo.wallet.v1.TransactionStatus
+	(v13.SettlementStatus)(0),                       // 45: tanvo.wallet.v1.SettlementStatus
+	(*fieldmaskpb.FieldMask)(nil),                   // 46: google.protobuf.FieldMask
+	(*v14.Invoice)(nil),                             // 47: tanvo.invoice.v1.Invoice
+	(*v12.Document)(nil),                            // 48: tanvo.common.v1.Document
+	(*v15.Subscription)(nil),                        // 49: tanvo.subscription.v1.Subscription
+	(v12.Interval)(0),                               // 50: tanvo.common.v1.Interval
+	(*v16.Usage)(nil),                               // 51: tanvo.usage.v1.Usage
+	(*v17.OverdueBalancePoint)(nil),                 // 52: tanvo.analytics.v1.OverdueBalancePoint
+	(*v17.InvoiceCollectionPoint)(nil),              // 53: tanvo.analytics.v1.InvoiceCollectionPoint
 }
 var file_tanvo_portal_v1_portal_proto_depIdxs = []int32{
-	32, // 0: tanvo.portal.v1.PortalOrganization.customer_portal_locked_fields:type_name -> tanvo.organization.v1.CustomerPortalField
-	33, // 1: tanvo.portal.v1.PortalCustomer.account_type:type_name -> tanvo.customer.v1.AccountType
-	34, // 2: tanvo.portal.v1.PortalCustomer.customer_type:type_name -> tanvo.customer.v1.CustomerType
-	35, // 3: tanvo.portal.v1.PortalCustomer.billing_address:type_name -> tanvo.common.v1.Address
-	35, // 4: tanvo.portal.v1.PortalCustomer.shipping_address:type_name -> tanvo.common.v1.Address
-	34, // 5: tanvo.portal.v1.PortalProfile.customer_type:type_name -> tanvo.customer.v1.CustomerType
-	35, // 6: tanvo.portal.v1.PortalProfile.billing_address:type_name -> tanvo.common.v1.Address
-	35, // 7: tanvo.portal.v1.PortalProfile.shipping_address:type_name -> tanvo.common.v1.Address
-	36, // 8: tanvo.portal.v1.PortalWallet.status:type_name -> tanvo.wallet.v1.WalletStatus
-	37, // 9: tanvo.portal.v1.PortalWallet.expires_at:type_name -> google.protobuf.Timestamp
-	38, // 10: tanvo.portal.v1.PortalWallet.balance_amount:type_name -> tanvo.common.v1.Money
-	38, // 11: tanvo.portal.v1.PortalWallet.ongoing_balance_amount:type_name -> tanvo.common.v1.Money
-	38, // 12: tanvo.portal.v1.PortalWallet.ongoing_usage_balance_amount:type_name -> tanvo.common.v1.Money
-	38, // 13: tanvo.portal.v1.PortalWallet.consumed_amount:type_name -> tanvo.common.v1.Money
-	37, // 14: tanvo.portal.v1.PortalWallet.last_balance_sync_at:type_name -> google.protobuf.Timestamp
+	36, // 0: tanvo.portal.v1.PortalOrganization.customer_portal_locked_fields:type_name -> tanvo.organization.v1.CustomerPortalField
+	37, // 1: tanvo.portal.v1.PortalCustomer.account_type:type_name -> tanvo.customer.v1.AccountType
+	38, // 2: tanvo.portal.v1.PortalCustomer.customer_type:type_name -> tanvo.customer.v1.CustomerType
+	39, // 3: tanvo.portal.v1.PortalCustomer.billing_address:type_name -> tanvo.common.v1.Address
+	39, // 4: tanvo.portal.v1.PortalCustomer.shipping_address:type_name -> tanvo.common.v1.Address
+	38, // 5: tanvo.portal.v1.PortalProfile.customer_type:type_name -> tanvo.customer.v1.CustomerType
+	39, // 6: tanvo.portal.v1.PortalProfile.billing_address:type_name -> tanvo.common.v1.Address
+	39, // 7: tanvo.portal.v1.PortalProfile.shipping_address:type_name -> tanvo.common.v1.Address
+	40, // 8: tanvo.portal.v1.PortalWallet.status:type_name -> tanvo.wallet.v1.WalletStatus
+	41, // 9: tanvo.portal.v1.PortalWallet.expires_at:type_name -> google.protobuf.Timestamp
+	42, // 10: tanvo.portal.v1.PortalWallet.balance_amount:type_name -> tanvo.common.v1.Money
+	42, // 11: tanvo.portal.v1.PortalWallet.ongoing_balance_amount:type_name -> tanvo.common.v1.Money
+	42, // 12: tanvo.portal.v1.PortalWallet.ongoing_usage_balance_amount:type_name -> tanvo.common.v1.Money
+	42, // 13: tanvo.portal.v1.PortalWallet.consumed_amount:type_name -> tanvo.common.v1.Money
+	41, // 14: tanvo.portal.v1.PortalWallet.last_balance_sync_at:type_name -> google.protobuf.Timestamp
 	3,  // 15: tanvo.portal.v1.PortalWalletTransaction.wallet:type_name -> tanvo.portal.v1.PortalWallet
-	39, // 16: tanvo.portal.v1.PortalWalletTransaction.transaction_type:type_name -> tanvo.wallet.v1.TransactionType
-	40, // 17: tanvo.portal.v1.PortalWalletTransaction.transaction_status:type_name -> tanvo.wallet.v1.TransactionStatus
-	41, // 18: tanvo.portal.v1.PortalWalletTransaction.status:type_name -> tanvo.wallet.v1.SettlementStatus
-	38, // 19: tanvo.portal.v1.PortalWalletTransaction.amount:type_name -> tanvo.common.v1.Money
-	37, // 20: tanvo.portal.v1.PortalWalletTransaction.settled_at:type_name -> google.protobuf.Timestamp
-	37, // 21: tanvo.portal.v1.PortalWalletTransaction.created_at:type_name -> google.protobuf.Timestamp
-	37, // 22: tanvo.portal.v1.PortalWalletTransaction.updated_at:type_name -> google.protobuf.Timestamp
+	43, // 16: tanvo.portal.v1.PortalWalletTransaction.transaction_type:type_name -> tanvo.wallet.v1.TransactionType
+	44, // 17: tanvo.portal.v1.PortalWalletTransaction.transaction_status:type_name -> tanvo.wallet.v1.TransactionStatus
+	45, // 18: tanvo.portal.v1.PortalWalletTransaction.status:type_name -> tanvo.wallet.v1.SettlementStatus
+	42, // 19: tanvo.portal.v1.PortalWalletTransaction.amount:type_name -> tanvo.common.v1.Money
+	41, // 20: tanvo.portal.v1.PortalWalletTransaction.settled_at:type_name -> google.protobuf.Timestamp
+	41, // 21: tanvo.portal.v1.PortalWalletTransaction.created_at:type_name -> google.protobuf.Timestamp
+	41, // 22: tanvo.portal.v1.PortalWalletTransaction.updated_at:type_name -> google.protobuf.Timestamp
 	0,  // 23: tanvo.portal.v1.GetPortalOrganizationResponse.organization:type_name -> tanvo.portal.v1.PortalOrganization
 	1,  // 24: tanvo.portal.v1.GetPortalCustomerResponse.customer:type_name -> tanvo.portal.v1.PortalCustomer
 	2,  // 25: tanvo.portal.v1.UpdatePortalCustomerRequest.profile:type_name -> tanvo.portal.v1.PortalProfile
-	42, // 26: tanvo.portal.v1.UpdatePortalCustomerRequest.update_mask:type_name -> google.protobuf.FieldMask
+	46, // 26: tanvo.portal.v1.UpdatePortalCustomerRequest.update_mask:type_name -> google.protobuf.FieldMask
 	1,  // 27: tanvo.portal.v1.UpdatePortalCustomerResponse.customer:type_name -> tanvo.portal.v1.PortalCustomer
-	43, // 28: tanvo.portal.v1.ListPortalInvoicesResponse.invoices:type_name -> tanvo.invoice.v1.Invoice
-	43, // 29: tanvo.portal.v1.DownloadPortalInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
-	44, // 30: tanvo.portal.v1.DownloadPortalInvoiceResponse.pdf:type_name -> tanvo.common.v1.Document
-	44, // 31: tanvo.portal.v1.DownloadPortalInvoiceResponse.xml:type_name -> tanvo.common.v1.Document
-	45, // 32: tanvo.portal.v1.ListPortalSubscriptionsResponse.subscriptions:type_name -> tanvo.subscription.v1.Subscription
-	19, // 33: tanvo.portal.v1.ListPortalSubscriptionsResponse.plans:type_name -> tanvo.portal.v1.PortalPlan
-	45, // 34: tanvo.portal.v1.GetPortalSubscriptionResponse.subscription:type_name -> tanvo.subscription.v1.Subscription
-	19, // 35: tanvo.portal.v1.GetPortalSubscriptionResponse.plan:type_name -> tanvo.portal.v1.PortalPlan
-	46, // 36: tanvo.portal.v1.PortalPlan.interval:type_name -> tanvo.common.v1.Interval
-	38, // 37: tanvo.portal.v1.PortalPlan.amount:type_name -> tanvo.common.v1.Money
-	47, // 38: tanvo.portal.v1.GetPortalCurrentUsageResponse.usage:type_name -> tanvo.usage.v1.Usage
-	3,  // 39: tanvo.portal.v1.ListPortalWalletsResponse.wallets:type_name -> tanvo.portal.v1.PortalWallet
-	3,  // 40: tanvo.portal.v1.GetPortalWalletResponse.wallet:type_name -> tanvo.portal.v1.PortalWallet
-	4,  // 41: tanvo.portal.v1.TopUpPortalWalletResponse.wallet_transactions:type_name -> tanvo.portal.v1.PortalWalletTransaction
-	48, // 42: tanvo.portal.v1.GetPortalOverdueBalanceResponse.points:type_name -> tanvo.analytics.v1.OverdueBalancePoint
-	49, // 43: tanvo.portal.v1.GetPortalInvoiceCollectionResponse.points:type_name -> tanvo.analytics.v1.InvoiceCollectionPoint
-	5,  // 44: tanvo.portal.v1.CustomerPortalService.GetPortalOrganization:input_type -> tanvo.portal.v1.GetPortalOrganizationRequest
-	7,  // 45: tanvo.portal.v1.CustomerPortalService.GetPortalCustomer:input_type -> tanvo.portal.v1.GetPortalCustomerRequest
-	9,  // 46: tanvo.portal.v1.CustomerPortalService.UpdatePortalCustomer:input_type -> tanvo.portal.v1.UpdatePortalCustomerRequest
-	11, // 47: tanvo.portal.v1.CustomerPortalService.ListPortalInvoices:input_type -> tanvo.portal.v1.ListPortalInvoicesRequest
-	13, // 48: tanvo.portal.v1.CustomerPortalService.DownloadPortalInvoice:input_type -> tanvo.portal.v1.DownloadPortalInvoiceRequest
-	15, // 49: tanvo.portal.v1.CustomerPortalService.ListPortalSubscriptions:input_type -> tanvo.portal.v1.ListPortalSubscriptionsRequest
-	17, // 50: tanvo.portal.v1.CustomerPortalService.GetPortalSubscription:input_type -> tanvo.portal.v1.GetPortalSubscriptionRequest
-	20, // 51: tanvo.portal.v1.CustomerPortalService.GetPortalCurrentUsage:input_type -> tanvo.portal.v1.GetPortalCurrentUsageRequest
-	22, // 52: tanvo.portal.v1.CustomerPortalService.ListPortalWallets:input_type -> tanvo.portal.v1.ListPortalWalletsRequest
-	24, // 53: tanvo.portal.v1.CustomerPortalService.GetPortalWallet:input_type -> tanvo.portal.v1.GetPortalWalletRequest
-	26, // 54: tanvo.portal.v1.CustomerPortalService.TopUpPortalWallet:input_type -> tanvo.portal.v1.TopUpPortalWalletRequest
-	28, // 55: tanvo.portal.v1.CustomerPortalService.GetPortalOverdueBalance:input_type -> tanvo.portal.v1.GetPortalOverdueBalanceRequest
-	30, // 56: tanvo.portal.v1.CustomerPortalService.GetPortalInvoiceCollection:input_type -> tanvo.portal.v1.GetPortalInvoiceCollectionRequest
-	6,  // 57: tanvo.portal.v1.CustomerPortalService.GetPortalOrganization:output_type -> tanvo.portal.v1.GetPortalOrganizationResponse
-	8,  // 58: tanvo.portal.v1.CustomerPortalService.GetPortalCustomer:output_type -> tanvo.portal.v1.GetPortalCustomerResponse
-	10, // 59: tanvo.portal.v1.CustomerPortalService.UpdatePortalCustomer:output_type -> tanvo.portal.v1.UpdatePortalCustomerResponse
-	12, // 60: tanvo.portal.v1.CustomerPortalService.ListPortalInvoices:output_type -> tanvo.portal.v1.ListPortalInvoicesResponse
-	14, // 61: tanvo.portal.v1.CustomerPortalService.DownloadPortalInvoice:output_type -> tanvo.portal.v1.DownloadPortalInvoiceResponse
-	16, // 62: tanvo.portal.v1.CustomerPortalService.ListPortalSubscriptions:output_type -> tanvo.portal.v1.ListPortalSubscriptionsResponse
-	18, // 63: tanvo.portal.v1.CustomerPortalService.GetPortalSubscription:output_type -> tanvo.portal.v1.GetPortalSubscriptionResponse
-	21, // 64: tanvo.portal.v1.CustomerPortalService.GetPortalCurrentUsage:output_type -> tanvo.portal.v1.GetPortalCurrentUsageResponse
-	23, // 65: tanvo.portal.v1.CustomerPortalService.ListPortalWallets:output_type -> tanvo.portal.v1.ListPortalWalletsResponse
-	25, // 66: tanvo.portal.v1.CustomerPortalService.GetPortalWallet:output_type -> tanvo.portal.v1.GetPortalWalletResponse
-	27, // 67: tanvo.portal.v1.CustomerPortalService.TopUpPortalWallet:output_type -> tanvo.portal.v1.TopUpPortalWalletResponse
-	29, // 68: tanvo.portal.v1.CustomerPortalService.GetPortalOverdueBalance:output_type -> tanvo.portal.v1.GetPortalOverdueBalanceResponse
-	31, // 69: tanvo.portal.v1.CustomerPortalService.GetPortalInvoiceCollection:output_type -> tanvo.portal.v1.GetPortalInvoiceCollectionResponse
-	57, // [57:70] is the sub-list for method output_type
-	44, // [44:57] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+	47, // 28: tanvo.portal.v1.ListPortalInvoicesResponse.invoices:type_name -> tanvo.invoice.v1.Invoice
+	47, // 29: tanvo.portal.v1.DownloadPortalInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
+	48, // 30: tanvo.portal.v1.DownloadPortalInvoiceResponse.pdf:type_name -> tanvo.common.v1.Document
+	48, // 31: tanvo.portal.v1.DownloadPortalInvoiceResponse.xml:type_name -> tanvo.common.v1.Document
+	49, // 32: tanvo.portal.v1.ListPortalSubscriptionsResponse.subscriptions:type_name -> tanvo.subscription.v1.Subscription
+	21, // 33: tanvo.portal.v1.ListPortalSubscriptionsResponse.plans:type_name -> tanvo.portal.v1.PortalPlan
+	49, // 34: tanvo.portal.v1.GetPortalSubscriptionResponse.subscription:type_name -> tanvo.subscription.v1.Subscription
+	21, // 35: tanvo.portal.v1.GetPortalSubscriptionResponse.plan:type_name -> tanvo.portal.v1.PortalPlan
+	50, // 36: tanvo.portal.v1.PortalPlan.interval:type_name -> tanvo.common.v1.Interval
+	42, // 37: tanvo.portal.v1.PortalPlan.amount:type_name -> tanvo.common.v1.Money
+	51, // 38: tanvo.portal.v1.GetPortalCurrentUsageResponse.usage:type_name -> tanvo.usage.v1.Usage
+	51, // 39: tanvo.portal.v1.ListPortalPastUsageResponse.usages:type_name -> tanvo.usage.v1.Usage
+	3,  // 40: tanvo.portal.v1.ListPortalWalletsResponse.wallets:type_name -> tanvo.portal.v1.PortalWallet
+	3,  // 41: tanvo.portal.v1.GetPortalWalletResponse.wallet:type_name -> tanvo.portal.v1.PortalWallet
+	4,  // 42: tanvo.portal.v1.TopUpPortalWalletResponse.wallet_transactions:type_name -> tanvo.portal.v1.PortalWalletTransaction
+	52, // 43: tanvo.portal.v1.GetPortalOverdueBalanceResponse.points:type_name -> tanvo.analytics.v1.OverdueBalancePoint
+	53, // 44: tanvo.portal.v1.GetPortalInvoiceCollectionResponse.points:type_name -> tanvo.analytics.v1.InvoiceCollectionPoint
+	5,  // 45: tanvo.portal.v1.CustomerPortalService.GetPortalOrganization:input_type -> tanvo.portal.v1.GetPortalOrganizationRequest
+	7,  // 46: tanvo.portal.v1.CustomerPortalService.GetPortalCustomer:input_type -> tanvo.portal.v1.GetPortalCustomerRequest
+	9,  // 47: tanvo.portal.v1.CustomerPortalService.UpdatePortalCustomer:input_type -> tanvo.portal.v1.UpdatePortalCustomerRequest
+	11, // 48: tanvo.portal.v1.CustomerPortalService.ListPortalInvoices:input_type -> tanvo.portal.v1.ListPortalInvoicesRequest
+	13, // 49: tanvo.portal.v1.CustomerPortalService.DownloadPortalInvoice:input_type -> tanvo.portal.v1.DownloadPortalInvoiceRequest
+	14, // 50: tanvo.portal.v1.CustomerPortalService.GeneratePortalInvoicePaymentUrl:input_type -> tanvo.portal.v1.GeneratePortalInvoicePaymentUrlRequest
+	17, // 51: tanvo.portal.v1.CustomerPortalService.ListPortalSubscriptions:input_type -> tanvo.portal.v1.ListPortalSubscriptionsRequest
+	19, // 52: tanvo.portal.v1.CustomerPortalService.GetPortalSubscription:input_type -> tanvo.portal.v1.GetPortalSubscriptionRequest
+	22, // 53: tanvo.portal.v1.CustomerPortalService.GetPortalCurrentUsage:input_type -> tanvo.portal.v1.GetPortalCurrentUsageRequest
+	24, // 54: tanvo.portal.v1.CustomerPortalService.ListPortalPastUsage:input_type -> tanvo.portal.v1.ListPortalPastUsageRequest
+	26, // 55: tanvo.portal.v1.CustomerPortalService.ListPortalWallets:input_type -> tanvo.portal.v1.ListPortalWalletsRequest
+	28, // 56: tanvo.portal.v1.CustomerPortalService.GetPortalWallet:input_type -> tanvo.portal.v1.GetPortalWalletRequest
+	30, // 57: tanvo.portal.v1.CustomerPortalService.TopUpPortalWallet:input_type -> tanvo.portal.v1.TopUpPortalWalletRequest
+	32, // 58: tanvo.portal.v1.CustomerPortalService.GetPortalOverdueBalance:input_type -> tanvo.portal.v1.GetPortalOverdueBalanceRequest
+	34, // 59: tanvo.portal.v1.CustomerPortalService.GetPortalInvoiceCollection:input_type -> tanvo.portal.v1.GetPortalInvoiceCollectionRequest
+	6,  // 60: tanvo.portal.v1.CustomerPortalService.GetPortalOrganization:output_type -> tanvo.portal.v1.GetPortalOrganizationResponse
+	8,  // 61: tanvo.portal.v1.CustomerPortalService.GetPortalCustomer:output_type -> tanvo.portal.v1.GetPortalCustomerResponse
+	10, // 62: tanvo.portal.v1.CustomerPortalService.UpdatePortalCustomer:output_type -> tanvo.portal.v1.UpdatePortalCustomerResponse
+	12, // 63: tanvo.portal.v1.CustomerPortalService.ListPortalInvoices:output_type -> tanvo.portal.v1.ListPortalInvoicesResponse
+	16, // 64: tanvo.portal.v1.CustomerPortalService.DownloadPortalInvoice:output_type -> tanvo.portal.v1.DownloadPortalInvoiceResponse
+	15, // 65: tanvo.portal.v1.CustomerPortalService.GeneratePortalInvoicePaymentUrl:output_type -> tanvo.portal.v1.GeneratePortalInvoicePaymentUrlResponse
+	18, // 66: tanvo.portal.v1.CustomerPortalService.ListPortalSubscriptions:output_type -> tanvo.portal.v1.ListPortalSubscriptionsResponse
+	20, // 67: tanvo.portal.v1.CustomerPortalService.GetPortalSubscription:output_type -> tanvo.portal.v1.GetPortalSubscriptionResponse
+	23, // 68: tanvo.portal.v1.CustomerPortalService.GetPortalCurrentUsage:output_type -> tanvo.portal.v1.GetPortalCurrentUsageResponse
+	25, // 69: tanvo.portal.v1.CustomerPortalService.ListPortalPastUsage:output_type -> tanvo.portal.v1.ListPortalPastUsageResponse
+	27, // 70: tanvo.portal.v1.CustomerPortalService.ListPortalWallets:output_type -> tanvo.portal.v1.ListPortalWalletsResponse
+	29, // 71: tanvo.portal.v1.CustomerPortalService.GetPortalWallet:output_type -> tanvo.portal.v1.GetPortalWalletResponse
+	31, // 72: tanvo.portal.v1.CustomerPortalService.TopUpPortalWallet:output_type -> tanvo.portal.v1.TopUpPortalWalletResponse
+	33, // 73: tanvo.portal.v1.CustomerPortalService.GetPortalOverdueBalance:output_type -> tanvo.portal.v1.GetPortalOverdueBalanceResponse
+	35, // 74: tanvo.portal.v1.CustomerPortalService.GetPortalInvoiceCollection:output_type -> tanvo.portal.v1.GetPortalInvoiceCollectionResponse
+	60, // [60:75] is the sub-list for method output_type
+	45, // [45:60] is the sub-list for method input_type
+	45, // [45:45] is the sub-list for extension type_name
+	45, // [45:45] is the sub-list for extension extendee
+	0,  // [0:45] is the sub-list for field type_name
 }
 
 func init() { file_tanvo_portal_v1_portal_proto_init() }
@@ -5234,7 +5694,7 @@ func file_tanvo_portal_v1_portal_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tanvo_portal_v1_portal_proto_rawDesc), len(file_tanvo_portal_v1_portal_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   32,
+			NumMessages:   36,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

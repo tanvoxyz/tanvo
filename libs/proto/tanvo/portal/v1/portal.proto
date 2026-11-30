@@ -71,6 +71,19 @@ service CustomerPortalService {
     option (tanvo.common.v1.access) = {portal: true};
   }
 
+  // Returns a payment provider checkout URL for one of the customer's
+  // unpaid invoices: without a payment provider it fails with
+  // `no_linked_payment_provider`, through GoCardless with
+  // `invalid_payment_provider`, for a draft, voided or paid invoice with
+  // `invalid_invoice_status_or_payment_status`.
+  rpc GeneratePortalInvoicePaymentUrl(GeneratePortalInvoicePaymentUrlRequest) returns (GeneratePortalInvoicePaymentUrlResponse) {
+    option (google.api.http) = {
+      post: "/v1/portal/invoices/{invoice_id}:generate_payment_url"
+      body: "*"
+    };
+    option (tanvo.common.v1.access) = {portal: true};
+  }
+
   // Lists the customer's subscriptions, most recent first.
   rpc ListPortalSubscriptions(ListPortalSubscriptionsRequest) returns (ListPortalSubscriptionsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
@@ -91,6 +104,14 @@ service CustomerPortalService {
   rpc GetPortalCurrentUsage(GetPortalCurrentUsageRequest) returns (GetPortalCurrentUsageResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
     option (google.api.http) = {get: "/v1/portal/subscriptions/{subscription_id}/usage:current"};
+    option (tanvo.common.v1.access) = {portal: true};
+  }
+
+  // Lists a subscription's usage in its past billing periods, as invoiced,
+  // newest first.
+  rpc ListPortalPastUsage(ListPortalPastUsageRequest) returns (ListPortalPastUsageResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/portal/subscriptions/{subscription_id}/usage:past"};
     option (tanvo.common.v1.access) = {portal: true};
   }
 
@@ -362,6 +383,22 @@ message DownloadPortalInvoiceRequest {
   ];
 }
 
+// GeneratePortalInvoicePaymentUrlRequest is the request of CustomerPortalService.GeneratePortalInvoicePaymentUrl.
+message GeneratePortalInvoicePaymentUrlRequest {
+  // The invoice's ID.
+  string invoice_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+// GeneratePortalInvoicePaymentUrlResponse is the response of CustomerPortalService.GeneratePortalInvoicePaymentUrl.
+message GeneratePortalInvoicePaymentUrlResponse {
+  // The checkout URL.
+  string payment_url = 1;
+}
+
 // DownloadPortalInvoiceResponse is the response of CustomerPortalService.DownloadPortalInvoice.
 message DownloadPortalInvoiceResponse {
   // The invoice.
@@ -446,6 +483,36 @@ message GetPortalCurrentUsageRequest {
 message GetPortalCurrentUsageResponse {
   // The usage.
   tanvo.usage.v1.Usage usage = 1;
+}
+
+// ListPortalPastUsageRequest is the request of CustomerPortalService.ListPortalPastUsage.
+message ListPortalPastUsageRequest {
+  // The subscription's ID.
+  string subscription_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  // The number of past periods to return; every one when zero.
+  int32 periods_count = 2 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+  // The maximum number of results; 20 by default, at most 1000.
+  int32 page_size = 3 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 1000
+  }];
+  // The next_page_token of the previous page.
+  string page_token = 4 [(buf.validate.field).string.max_len = 1024];
+}
+
+// ListPortalPastUsageResponse is the response of CustomerPortalService.ListPortalPastUsage.
+message ListPortalPastUsageResponse {
+  // The usage of each period.
+  repeated tanvo.usage.v1.Usage usages = 1;
+  // The token of the next page; empty on the last page.
+  string next_page_token = 2;
 }
 
 // ListPortalWalletsRequest is the request of CustomerPortalService.ListPortalWallets.

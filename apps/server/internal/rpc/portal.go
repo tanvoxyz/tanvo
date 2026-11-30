@@ -243,6 +243,29 @@ func (s *Portal) DownloadPortalInvoice(ctx context.Context, req *portalv1.Downlo
 	return out.Build(), nil
 }
 
+// GeneratePortalInvoicePaymentUrl implements
+// CustomerPortalService.GeneratePortalInvoicePaymentUrl: the checkout link
+// of InvoiceService.GenerateInvoicePaymentUrl, for the customer's own
+// invoices. lago-api's portal has no payment link; Tanvo addition.
+func (s *Portal) GeneratePortalInvoicePaymentUrl(ctx context.Context, req *portalv1.GeneratePortalInvoicePaymentUrlRequest) (*portalv1.GeneratePortalInvoicePaymentUrlResponse, error) {
+	p, err := portalPrincipal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	id, err := ParseID[core.InvoiceID]("invoice_id", req.GetInvoiceId())
+	if err != nil {
+		return nil, err
+	}
+	u, err := s.d.Invoices.PaymentURLForCustomer(ctx, p.OrganizationID, p.CustomerID, id)
+	if errors.Is(err, invoicing.ErrPaymentURLUnavailable) {
+		return nil, connect.NewError(connect.CodeUnimplemented, "payment URLs are not available")
+	}
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	return portalv1.GeneratePortalInvoicePaymentUrlResponse_builder{PaymentUrl: new(u)}.Build(), nil
+}
+
 // ListPortalSubscriptions implements
 // CustomerPortalService.ListPortalSubscriptions (lago
 // CustomerPortal::SubscriptionsResolver over SubscriptionsQuery): every
@@ -374,6 +397,35 @@ func (s *Portal) GetPortalCurrentUsage(ctx context.Context, req *portalv1.GetPor
 		return nil, Error(ctx, err)
 	}
 	return portalv1.GetPortalCurrentUsageResponse_builder{Usage: usageProto(u)}.Build(), nil
+}
+
+// ListPortalPastUsage implements CustomerPortalService.ListPortalPastUsage:
+// the past usage of UsageService.ListPastUsage for one of the customer's
+// subscriptions; another customer's subscription has none. lago-api's
+// portal shows no past usage; Tanvo addition.
+func (s *Portal) ListPortalPastUsage(ctx context.Context, req *portalv1.ListPortalPastUsageRequest) (*portalv1.ListPortalPastUsageResponse, error) {
+	p, err := portalPrincipal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	id, err := ParseID[core.SubscriptionID]("subscription_id", req.GetSubscriptionId())
+	if err != nil {
+		return nil, err
+	}
+	page, err := s.d.Subscriptions.PastUsage(ctx, subscriptions.PastUsageInput{
+		OrganizationID: p.OrganizationID,
+		Customer:       subscriptions.CustomerRef{ID: p.CustomerID},
+		Subscription:   subscriptions.SubscriptionRef{ID: id},
+		PeriodsCount:   int(req.GetPeriodsCount()),
+		Page:           Page(req.GetPageSize(), req.GetPageToken()),
+	})
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	return portalv1.ListPortalPastUsageResponse_builder{
+		Usages:        Items(page, usageProto),
+		NextPageToken: new(page.NextToken),
+	}.Build(), nil
 }
 
 // ListPortalWallets implements CustomerPortalService.ListPortalWallets

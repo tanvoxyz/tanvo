@@ -35,6 +35,7 @@ import {
   subscriptionName,
   useCredits,
   useInvoiceDownload,
+  useInvoicePayment,
   usePortalToken,
 } from "./-lib.tsx";
 
@@ -322,6 +323,7 @@ function InvoiceRow({ invoice: i }: { invoice: Invoice }) {
   const t = useT();
   const f = useFormat();
   const download = useInvoiceDownload();
+  const payment = useInvoicePayment();
   const issued = dayOf(i.issuingDate);
   const due = dayOf(i.paymentDueDate);
   const unpaid = cmp(i.totalDueAmount?.amount, "0") > 0;
@@ -343,6 +345,17 @@ function InvoiceRow({ invoice: i }: { invoice: Invoice }) {
         <PaymentBadge invoice={i} />
         <Money amount={i.totalAmount?.amount} currency={i.currency} className="w-28 text-right text-body text-fg" />
         <span className="flex items-center">
+          {unpaid && (
+            <Button
+              variant="ghost"
+              size="sm"
+              icon="payments"
+              aria-label={t("portal.pay")}
+              title={t("portal.pay")}
+              disabled={payment.pending}
+              onClick={() => payment.run(i.id)}
+            />
+          )}
           <Button
             variant="ghost"
             size="sm"
