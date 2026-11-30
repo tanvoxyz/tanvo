@@ -59,6 +59,7 @@ import { Route as OOrgDevelopersActivityLogsRouteImport } from './routes/o/$org/
 import { Route as OOrgDevelopersApiKeysRouteImport } from './routes/o/$org/developers/api-keys'
 import { Route as OOrgDevelopersApiLogsRouteImport } from './routes/o/$org/developers/api-logs'
 import { Route as OOrgDevelopersEventsRouteImport } from './routes/o/$org/developers/events'
+import { Route as OOrgDevelopersMcpTokensRouteImport } from './routes/o/$org/developers/mcp-tokens'
 import { Route as OOrgFeaturesIndexRouteImport } from './routes/o/$org/features/index'
 import { Route as OOrgFeaturesFeatureIdRouteRouteImport } from './routes/o/$org/features/$featureId/route'
 import { Route as OOrgFeaturesNewRouteImport } from './routes/o/$org/features/new'
@@ -454,6 +455,11 @@ const OOrgDevelopersApiLogsRoute = OOrgDevelopersApiLogsRouteImport.update({
 const OOrgDevelopersEventsRoute = OOrgDevelopersEventsRouteImport.update({
   id: '/events',
   path: '/events',
+  getParentRoute: () => OOrgDevelopersRouteRoute,
+} as any)
+const OOrgDevelopersMcpTokensRoute = OOrgDevelopersMcpTokensRouteImport.update({
+  id: '/mcp-tokens',
+  path: '/mcp-tokens',
   getParentRoute: () => OOrgDevelopersRouteRoute,
 } as any)
 const OOrgFeaturesIndexRoute = OOrgFeaturesIndexRouteImport.update({
@@ -1271,6 +1277,7 @@ export interface FileRoutesByFullPath {
   '/o/$org/developers/api-keys': typeof OOrgDevelopersApiKeysRoute
   '/o/$org/developers/api-logs': typeof OOrgDevelopersApiLogsRoute
   '/o/$org/developers/events': typeof OOrgDevelopersEventsRoute
+  '/o/$org/developers/mcp-tokens': typeof OOrgDevelopersMcpTokensRoute
   '/o/$org/features/new': typeof OOrgFeaturesNewRoute
   '/o/$org/invoices/new': typeof OOrgInvoicesNewRoute
   '/o/$org/payments/$paymentId': typeof OOrgPaymentsPaymentIdRoute
@@ -1438,6 +1445,7 @@ export interface FileRoutesByTo {
   '/o/$org/developers/api-keys': typeof OOrgDevelopersApiKeysRoute
   '/o/$org/developers/api-logs': typeof OOrgDevelopersApiLogsRoute
   '/o/$org/developers/events': typeof OOrgDevelopersEventsRoute
+  '/o/$org/developers/mcp-tokens': typeof OOrgDevelopersMcpTokensRoute
   '/o/$org/features/new': typeof OOrgFeaturesNewRoute
   '/o/$org/invoices/new': typeof OOrgInvoicesNewRoute
   '/o/$org/payments/$paymentId': typeof OOrgPaymentsPaymentIdRoute
@@ -1621,6 +1629,7 @@ export interface FileRoutesById {
   '/o/$org/developers/api-keys': typeof OOrgDevelopersApiKeysRoute
   '/o/$org/developers/api-logs': typeof OOrgDevelopersApiLogsRoute
   '/o/$org/developers/events': typeof OOrgDevelopersEventsRoute
+  '/o/$org/developers/mcp-tokens': typeof OOrgDevelopersMcpTokensRoute
   '/o/$org/features/new': typeof OOrgFeaturesNewRoute
   '/o/$org/invoices/new': typeof OOrgInvoicesNewRoute
   '/o/$org/payments/$paymentId': typeof OOrgPaymentsPaymentIdRoute
@@ -1807,6 +1816,7 @@ export interface FileRouteTypes {
     | '/o/$org/developers/api-keys'
     | '/o/$org/developers/api-logs'
     | '/o/$org/developers/events'
+    | '/o/$org/developers/mcp-tokens'
     | '/o/$org/features/new'
     | '/o/$org/invoices/new'
     | '/o/$org/payments/$paymentId'
@@ -1974,6 +1984,7 @@ export interface FileRouteTypes {
     | '/o/$org/developers/api-keys'
     | '/o/$org/developers/api-logs'
     | '/o/$org/developers/events'
+    | '/o/$org/developers/mcp-tokens'
     | '/o/$org/features/new'
     | '/o/$org/invoices/new'
     | '/o/$org/payments/$paymentId'
@@ -2156,6 +2167,7 @@ export interface FileRouteTypes {
     | '/o/$org/developers/api-keys'
     | '/o/$org/developers/api-logs'
     | '/o/$org/developers/events'
+    | '/o/$org/developers/mcp-tokens'
     | '/o/$org/features/new'
     | '/o/$org/invoices/new'
     | '/o/$org/payments/$paymentId'
@@ -2653,6 +2665,13 @@ declare module '@tanstack/react-router' {
       path: '/events'
       fullPath: '/o/$org/developers/events'
       preLoaderRoute: typeof OOrgDevelopersEventsRouteImport
+      parentRoute: typeof OOrgDevelopersRouteRoute
+    }
+    '/o/$org/developers/mcp-tokens': {
+      id: '/o/$org/developers/mcp-tokens'
+      path: '/mcp-tokens'
+      fullPath: '/o/$org/developers/mcp-tokens'
+      preLoaderRoute: typeof OOrgDevelopersMcpTokensRouteImport
       parentRoute: typeof OOrgDevelopersRouteRoute
     }
     '/o/$org/features/': {
@@ -3663,6 +3682,7 @@ interface OOrgDevelopersRouteRouteChildren {
   OOrgDevelopersApiKeysRoute: typeof OOrgDevelopersApiKeysRoute
   OOrgDevelopersApiLogsRoute: typeof OOrgDevelopersApiLogsRoute
   OOrgDevelopersEventsRoute: typeof OOrgDevelopersEventsRoute
+  OOrgDevelopersMcpTokensRoute: typeof OOrgDevelopersMcpTokensRoute
   OOrgDevelopersIndexRoute: typeof OOrgDevelopersIndexRoute
   OOrgDevelopersWebhooksEndpointIdRoute: typeof OOrgDevelopersWebhooksEndpointIdRoute
   OOrgDevelopersWebhooksIndexRoute: typeof OOrgDevelopersWebhooksIndexRoute
@@ -3673,6 +3693,7 @@ const OOrgDevelopersRouteRouteChildren: OOrgDevelopersRouteRouteChildren = {
   OOrgDevelopersApiKeysRoute: OOrgDevelopersApiKeysRoute,
   OOrgDevelopersApiLogsRoute: OOrgDevelopersApiLogsRoute,
   OOrgDevelopersEventsRoute: OOrgDevelopersEventsRoute,
+  OOrgDevelopersMcpTokensRoute: OOrgDevelopersMcpTokensRoute,
   OOrgDevelopersIndexRoute: OOrgDevelopersIndexRoute,
   OOrgDevelopersWebhooksEndpointIdRoute: OOrgDevelopersWebhooksEndpointIdRoute,
   OOrgDevelopersWebhooksIndexRoute: OOrgDevelopersWebhooksIndexRoute,

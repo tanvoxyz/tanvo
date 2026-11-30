@@ -16,6 +16,12 @@ export function useDeveloperSections(): SectionGroup[] {
           permission: "developers:keys:manage",
         },
         {
+          to: "/o/$org/developers/mcp-tokens",
+          label: t("developers.mcpTokens"),
+          icon: "sparkle",
+          permission: "ai_conversations:create",
+        },
+        {
           to: "/o/$org/developers/webhooks",
           label: t("developers.webhooks"),
           icon: "webhooks",
