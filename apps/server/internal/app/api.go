@@ -441,7 +441,7 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 	}
 	taxv1connect.RegisterTaxServiceHandler(server, rpc.NewTaxes(taxSvc))
 	alertv1connect.RegisterAlertServiceHandler(server, rpc.NewAlerts(alertSvc))
-	walletv1connect.RegisterWalletServiceHandler(server, rpc.NewWallets(walletSvc, walletPaymentURLs(o.Payments)))
+	walletv1connect.RegisterWalletServiceHandler(server, rpc.NewWallets(walletSvc, walletPaymentURLs(o.Payments), authz))
 	couponv1connect.RegisterCouponServiceHandler(server, rpc.NewCoupons(deduct.New(billingDeps)))
 	organizationv1connect.RegisterBillingEntityServiceHandler(server, rpc.NewBillingEntities(billingEntitySvc))
 	customerv1connect.RegisterCustomerServiceHandler(server, rpc.NewCustomers(customerSvc, portal, o.Tx))

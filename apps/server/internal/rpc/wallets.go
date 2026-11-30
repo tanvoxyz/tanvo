@@ -10,6 +10,7 @@ import (
 	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/reflect/protoreflect"
 
+	"github.com/tanvoxyz/tanvo/libs/auth"
 	"github.com/tanvoxyz/tanvo/libs/billing/refs"
 	"github.com/tanvoxyz/tanvo/libs/billing/wallets"
 	"github.com/tanvoxyz/tanvo/libs/core"
@@ -38,8 +39,9 @@ type WalletPaymentURLs interface {
 type Wallets struct {
 	walletv1connect.UnimplementedWalletServiceHandler
 
-	svc  *wallets.Service
-	urls WalletPaymentURLs
+	svc   *wallets.Service
+	urls  WalletPaymentURLs
+	authz *auth.Authorizer
 }
 
 var _ walletv1connect.WalletServiceHandler = (*Wallets)(nil)
@@ -47,9 +49,29 @@ var _ walletv1connect.WalletServiceHandler = (*Wallets)(nil)
 // NewWallets returns the service over svc; urls makes the payment URLs of
 // the purchases, and without it GenerateWalletTransactionPaymentUrl is
 // Unimplemented once the transaction is checked.
-func NewWallets(svc *wallets.Service, urls WalletPaymentURLs) *Wallets {
-	return &Wallets{svc: svc, urls: urls}
+func NewWallets(svc *wallets.Service, urls WalletPaymentURLs, authz *auth.Authorizer) *Wallets {
+	return &Wallets{svc: svc, urls: urls, authz: authz}
 }
+
+// requireUpdate fails with PermissionDenied when a request does what
+// only wallets:update allows (granting or voiding credits, ignoring the
+// paid top-up limits, setting recurring rules) and p lacks it: the
+// permission of the RPC alone, wallets:create or wallets:top_up, covers
+// paid credits only.
+//
+// source: app/graphql/mutations/wallet_transactions/create.rb, app/graphql/mutations/wallets/create.rb (lago v1.57.0)
+func (s *Wallets) requireUpdate(ctx context.Context, p auth.Principal, privileged bool) error {
+	if !privileged {
+		return nil
+	}
+	if err := s.authz.Check(p, "wallets:update"); err != nil {
+		return Error(ctx, err)
+	}
+	return nil
+}
+
+// nonZeroCredits reports whether d is set to a non-zero amount.
+func nonZeroCredits(d *money.Decimal) bool { return d != nil && !d.IsZero() }
 
 var (
 	walletStatuses = NewEnum(map[wallet.Status]walletv1.WalletStatus{
@@ -200,6 +222,9 @@ func (s *Wallets) CreateWallet(ctx context.Context, req *walletv1.CreateWalletRe
 		in.RecurringTransactionRules = append(in.RecurringTransactionRules, rule)
 	}
 	in.Connections = connectionChoices(w.GetConnections())
+	if err := s.requireUpdate(ctx, p, nonZeroCredits(in.GrantedCredits) || in.IgnorePaidTopUpLimitsOnCreation || len(in.RecurringTransactionRules) > 0); err != nil {
+		return nil, err
+	}
 	created, err := s.svc.Create(ctx, org, in)
 	if err != nil {
 		return nil, walletError(ctx, "wallet.", err)
@@ -465,6 +490,9 @@ func (s *Wallets) CreateWalletTransaction(ctx context.Context, req *walletv1.Cre
 		return nil, err
 	}
 	if in.VoidedCredits, err = walletDecimal("voided_credits", req.HasVoidedCredits(), req.GetVoidedCredits()); err != nil {
+		return nil, err
+	}
+	if err := s.requireUpdate(ctx, p, nonZeroCredits(in.GrantedCredits) || nonZeroCredits(in.VoidedCredits) || in.IgnorePaidTopUpLimits); err != nil {
 		return nil, err
 	}
 	ts, err := s.svc.CreateTransactions(ctx, org, in)
