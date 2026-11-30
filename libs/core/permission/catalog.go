@@ -54,7 +54,7 @@ func catalog() []grant {
 		{"customers:create", false, true},
 		{"customers:delete", false, true},
 		{"customers:read", true, true},
-		{"customers:update", false, true},
+		{"customers:update", true, true},
 		{"data_api:read", true, false},
 		{"developers:keys:manage", false, false},
 		{"developers:manage", false, false},

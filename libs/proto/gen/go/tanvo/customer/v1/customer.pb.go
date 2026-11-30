@@ -4216,7 +4216,7 @@ const file_tanvo_customer_v1_customer_proto_rawDesc = "" +
 	"\x1cCRM_TARGETED_OBJECT_CONTACTS\x10\x02*[\n" +
 	"\x11CustomerErrorCode\x12#\n" +
 	"\x1fCUSTOMER_ERROR_CODE_UNSPECIFIED\x10\x00\x12!\n" +
-	"\x1dCUSTOMER_ERROR_CODE_TAX_ERROR\x10\x012\xbf\x0f\n" +
+	"\x1dCUSTOMER_ERROR_CODE_TAX_ERROR\x10\x012\xc1\x0f\n" +
 	"\x0fCustomerService\x12\xa6\x01\n" +
 	"\x0eCreateCustomer\x12(.tanvo.customer.v1.CreateCustomerRequest\x1a).tanvo.customer.v1.CreateCustomerResponse\"?\xca\xf3\x18\x1c\n" +
 	"\x10customers:create*\bcustomer\x82\xd3\xe4\x93\x02\x19:\bcustomer\"\r/v1/customers\x12\xa2\x01\n" +
@@ -4229,9 +4229,9 @@ const file_tanvo_customer_v1_customer_proto_rawDesc = "" +
 	"\x0eDeleteCustomer\x12(.tanvo.customer.v1.DeleteCustomerRequest\x1a).tanvo.customer.v1.DeleteCustomerResponse\"C\xca\xf3\x18\x1c\n" +
 	"\x10customers:delete*\bcustomer\x82\xd3\xe4\x93\x02\x1d*\x1b/v1/customers/{customer_id}\x12\xd2\x01\n" +
 	"\x13GenerateCheckoutUrl\x12-.tanvo.customer.v1.GenerateCheckoutUrlRequest\x1a..tanvo.customer.v1.GenerateCheckoutUrlResponse\"\\\xca\xf3\x18\x1c\n" +
-	"\x10customers:update*\bcustomer\x82\xd3\xe4\x93\x026:\x01*\"1/v1/customers/{customer_id}:generate_checkout_url\x12\xc8\x01\n" +
-	"\x11GeneratePortalUrl\x12+.tanvo.customer.v1.GeneratePortalUrlRequest\x1a,.tanvo.customer.v1.GeneratePortalUrlResponse\"X\xca\xf3\x18\x1a\n" +
-	"\x0ecustomers:read*\bcustomer\x82\xd3\xe4\x93\x024:\x01*\"//v1/customers/{customer_id}:generate_portal_url\x12\xd2\x01\n" +
+	"\x10customers:update*\bcustomer\x82\xd3\xe4\x93\x026:\x01*\"1/v1/customers/{customer_id}:generate_checkout_url\x12\xca\x01\n" +
+	"\x11GeneratePortalUrl\x12+.tanvo.customer.v1.GeneratePortalUrlRequest\x1a,.tanvo.customer.v1.GeneratePortalUrlResponse\"Z\xca\xf3\x18\x1c\n" +
+	"\x10customers:update*\bcustomer\x82\xd3\xe4\x93\x024:\x01*\"//v1/customers/{customer_id}:generate_portal_url\x12\xd2\x01\n" +
 	"\x17ListCustomerConnections\x121.tanvo.customer.v1.ListCustomerConnectionsRequest\x1a2.tanvo.customer.v1.ListCustomerConnectionsResponse\"P\xca\xf3\x18\x1a\n" +
 	"\x0ecustomers:read*\bcustomer\x82\xd3\xe4\x93\x02)\x12'/v1/customers/{customer_id}/connections\x90\x02\x01\x12\xff\x01\n" +
 	"\x18UpsertCustomerConnection\x122.tanvo.customer.v1.UpsertCustomerConnectionRequest\x1a3.tanvo.customer.v1.UpsertCustomerConnectionResponse\"z\xca\xf3\x18\x1c\n" +

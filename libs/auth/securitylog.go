@@ -17,6 +17,8 @@ const (
 	SecurityLogRole = "role"
 	// SecurityLogIntegration covers integration changes.
 	SecurityLogIntegration = "integration"
+	// SecurityLogOrganization covers organization settings changes.
+	SecurityLogOrganization = "organization"
 )
 
 // Security log events (lago log_event).
@@ -58,6 +60,11 @@ const (
 	// EventIntegrationDeleted: an integration was deleted (lago
 	// integrations/destroy_service.rb:27).
 	EventIntegrationDeleted = "integration.deleted"
+	// EventAuthenticationMethodsUpdated: an organization's sign-in methods
+	// changed; the resources hold authentication_methods as {deleted,
+	// added}, each present only when not empty (lago
+	// organizations/update_service.rb:106-112).
+	EventAuthenticationMethodsUpdated = "organization.authentication_methods_updated"
 )
 
 // SecurityEvent is one security log entry (parity §1.45).

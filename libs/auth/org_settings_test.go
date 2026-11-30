@@ -4,9 +4,11 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"reflect"
 	"slices"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/organization"
@@ -215,5 +217,29 @@ func TestOrganizationSettingsAuthenticationMethods(t *testing.T) {
 	}
 	if jobs := e.mailJobs(); len(jobs) != 0 {
 		t.Errorf("mail jobs got = %+v, want none", jobs)
+	}
+	// Every change is in the security log, with or without a user.
+	// source: spec/services/organizations/update_service_spec.rb:432
+	var logs []SecurityEvent
+	for _, ev := range e.log.events {
+		if ev.Event == EventAuthenticationMethodsUpdated {
+			logs = append(logs, ev)
+		}
+	}
+	want := []SecurityEvent{
+		{
+			OrganizationID: o.ID, UserID: actor.ID, Type: SecurityLogOrganization, Event: EventAuthenticationMethodsUpdated,
+			Resources: map[string]any{"authentication_methods": map[string]any{"deleted": []string{"google_oauth"}, "added": []string{"okta"}}},
+		},
+		{
+			OrganizationID: o.ID, Type: SecurityLogOrganization, Event: EventAuthenticationMethodsUpdated,
+			Resources: map[string]any{"authentication_methods": map[string]any{"deleted": []string{"okta"}}},
+		},
+	}
+	for i := range logs {
+		logs[i].At = time.Time{}
+	}
+	if !reflect.DeepEqual(logs, want) {
+		t.Errorf("security logs got = %+v, want = %+v", logs, want)
 	}
 }

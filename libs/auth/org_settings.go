@@ -119,9 +119,10 @@ func (s *OrganizationSettings) Update(ctx context.Context, org core.Organization
 		}
 	}
 	var (
-		out     *organization.Organization
-		oldLogo core.BlobRef
-		newLogo core.BlobRef
+		out                  *organization.Organization
+		oldLogo              core.BlobRef
+		newLogo              core.BlobRef
+		additions, deletions []organization.AuthenticationMethod
 	)
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
 		o, err := r.Organizations.Get(ctx, org)
@@ -156,7 +157,7 @@ func (s *OrganizationSettings) Update(ctx context.Context, org core.Organization
 		if u.X402Mainnet.Set {
 			o.X402Mainnet = u.X402Mainnet.Value
 		}
-		var additions, deletions []organization.AuthenticationMethod
+		additions, deletions = nil, nil
 		if u.AuthenticationMethods.Set {
 			next := u.AuthenticationMethods.Value
 			deletions = slices.DeleteFunc(slices.Clone(o.AuthenticationMethods), func(m organization.AuthenticationMethod) bool { return slices.Contains(next, m) })
@@ -208,6 +209,20 @@ func (s *OrganizationSettings) Update(ctx context.Context, org core.Organization
 	if oldLogo != out.Logo {
 		s.dropLogo(ctx, org, oldLogo)
 	}
+	if len(additions) > 0 || len(deletions) > 0 {
+		// source: app/services/organizations/update_service.rb:101-112
+		methods := map[string]any{}
+		if len(deletions) > 0 {
+			methods["deleted"] = methodStrings(deletions)
+		}
+		if len(additions) > 0 {
+			methods["added"] = methodStrings(additions)
+		}
+		s.d.record(ctx, SecurityEvent{
+			OrganizationID: org, UserID: actor, Type: SecurityLogOrganization, Event: EventAuthenticationMethodsUpdated,
+			Resources: map[string]any{"authentication_methods": methods},
+		})
+	}
 	return out, nil
 }
 
@@ -250,11 +265,15 @@ func logoContentType(b []byte) string {
 }
 
 func joinMethods(ms []organization.AuthenticationMethod) string {
+	return strings.Join(methodStrings(ms), ",")
+}
+
+func methodStrings(ms []organization.AuthenticationMethod) []string {
 	s := make([]string, len(ms))
 	for i, m := range ms {
 		s[i] = string(m)
 	}
-	return strings.Join(s, ",")
+	return s
 }
 
 // SplitMethods parses the comma-separated methods of a

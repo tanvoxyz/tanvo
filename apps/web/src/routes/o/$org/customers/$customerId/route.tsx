@@ -46,11 +46,16 @@ function CustomerLayout() {
   const params = { org: org.id, customerId };
   const hasPayment = c.connections.some((x) => x.provider && x.isDefault);
   const items: MenuEntry[] = [
-    {
-      label: t("customers.portalLink"),
-      icon: "link",
-      onClick: async () => copy((await portal.mutateAsync({ customerId })).portalUrl, t("customers.portalLinkCopied")),
-    },
+    ...(org.can("customers:update")
+      ? [
+          {
+            label: t("customers.portalLink"),
+            icon: "link" as const,
+            onClick: async () =>
+              copy((await portal.mutateAsync({ customerId })).portalUrl, t("customers.portalLinkCopied")),
+          },
+        ]
+      : []),
     ...(hasPayment
       ? [
           {
