@@ -16,6 +16,7 @@ import (
 	_ "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/access/v1"
 	_ "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/alert/v1"
 	_ "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/analytics/v1"
+	_ "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/assistant/v1"
 	_ "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/attribution/v1"
 	_ "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/catalog/v1"
 	_ "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/common/v1"
