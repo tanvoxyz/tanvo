@@ -241,12 +241,13 @@ erDiagram
 | `address` | Address | |
 | `authentication_methods` | `[]AuthenticationMethod` | 至少一个 |
 | `from_email_enabled` | `bool` | 默认 false；单据从计费主体的邮箱发出 |
+| `customer_portal_locked_fields` | `[]CustomerPortalField` | 客户门户不能修改的客户字段：`customer_type`、`document_locale`、`email`、`firstname`、`lastname`、`legal_name`、`name`、`tax_identification_number`、`address_line1`、`address_line2`、`city`、`country`、`state`、`zipcode`、`shipping_address`（整个收货地址）；默认 `country`、`zipcode`、`tax_identification_number`，它们决定欧盟税率（§22.10）；门户修改锁定字段时报 `value_is_not_editable`，未改变的值被忽略（lago v1.57.0）；用户需 `organization:taxes:update` 才能修改此设置 |
 | `audit_logs_retention_days` | `int` | 默认 30 |
 | `max_wallets_per_customer` | `int` | 默认 6 |
 | `document_number_prefix` | `string(10)` | 1–10 个字符，大写存储；默认取名称的前 3 个字符（大写）+ `-` + id 的后 4 个字符；用作客户 slug 的前缀（§6） |
 | `created_at` | `Time` | |
 
-Address（共享值对象）：`line1`、`line2`、`city`、`state`、`zipcode`、`country`（ISO 3166-1 alpha-2）。全部可选；`country` 会被校验。
+Address（共享值对象）：`line1`、`line2`、`city`、`state`、`zipcode`、`country`（ISO 3166-1 alpha-2）。全部可选；`country` 会被校验；地址行最多 500 个字符，其他字段 255 个。
 
 **[变更]** 组织不承载计费设置。Lago 在组织和计费主体上重复存储时区、币种、宽限期、净付款期限、单据编号方式、前缀、发票页脚、单据语言、税号、欧盟税务管理和邮件设置；在 Tanvo 中计费主体是唯一权威来源，组织只保留身份与访问设置，以及与 lago 一样用作客户 slug 前缀的文档编号前缀。每个组织至少有一个计费主体，随组织一起创建。
 

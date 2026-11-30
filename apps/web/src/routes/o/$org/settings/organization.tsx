@@ -2,11 +2,15 @@ import { useMutation, useQuery, useSuspenseQuery } from "@connectrpc/connect-que
 import { useStore } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { OrganizationService, ServerService } from "@tanvo/proto/tanvo/organization/v1/organization_pb";
+import {
+  CustomerPortalField,
+  OrganizationService,
+  ServerService,
+} from "@tanvo/proto/tanvo/organization/v1/organization_pb";
 import { Card, Section } from "@tanvo/ui/card";
 import { CopyValue } from "@tanvo/ui/copy";
 import { Field } from "@tanvo/ui/field";
-import { useI18n, useT } from "@tanvo/ui/i18n";
+import { type MessageKey, useI18n, useT } from "@tanvo/ui/i18n";
 import { DateTime } from "@tanvo/ui/money";
 import { DescriptionList, PageHeader } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
@@ -35,7 +39,44 @@ const fields = {
   address: "address",
   documentNumberPrefix: "document_number_prefix",
   fromEmailEnabled: "from_email_enabled",
+  locked: "customer_portal_locked_fields",
 } as const;
+
+/** The customer portal fields, by group, with their labels. */
+const portalFields: { group: MessageKey | null; fields: [CustomerPortalField, MessageKey][] }[] = [
+  {
+    group: null,
+    fields: [
+      [CustomerPortalField.CUSTOMER_TYPE, "customers.type"],
+      [CustomerPortalField.NAME, "customers.name"],
+      [CustomerPortalField.FIRSTNAME, "customers.firstname"],
+      [CustomerPortalField.LASTNAME, "customers.lastname"],
+      [CustomerPortalField.LEGAL_NAME, "customers.legalName"],
+      [CustomerPortalField.TAX_IDENTIFICATION_NUMBER, "customers.taxId"],
+      [CustomerPortalField.EMAIL, "customers.email"],
+      [CustomerPortalField.DOCUMENT_LOCALE, "customers.documentLocale"],
+    ],
+  },
+  {
+    group: "customers.billingAddress",
+    fields: [
+      [CustomerPortalField.ADDRESS_LINE1, "customers.line1"],
+      [CustomerPortalField.ADDRESS_LINE2, "customers.line2"],
+      [CustomerPortalField.CITY, "customers.city"],
+      [CustomerPortalField.ZIPCODE, "customers.zipcode"],
+      [CustomerPortalField.STATE, "customers.state"],
+      [CustomerPortalField.COUNTRY, "customers.country"],
+    ],
+  },
+  { group: null, fields: [[CustomerPortalField.SHIPPING_ADDRESS, "customers.shippingAddress"]] },
+];
+
+/** The locked fields as a checkbox per field. */
+function lockedValues(fields: CustomerPortalField[]): Record<string, boolean> {
+  return Object.fromEntries(
+    portalFields.flatMap((g) => g.fields.map(([f]) => [CustomerPortalField[f], fields.includes(f)])),
+  );
+}
 
 function OrganizationSettings() {
   const t = useT();
@@ -46,6 +87,7 @@ function OrganizationSettings() {
   const o = data.organization!;
   const server = useQuery(ServerService.method.getServerInfo, {}).data;
   const canUpdate = org.can("organization:update");
+  const canLock = canUpdate && org.can("organization:taxes:update");
   const [logo, setLogo] = useState<File | null>(null);
   const initial = useMemo(
     () => ({
@@ -54,6 +96,7 @@ function OrganizationSettings() {
       address: addressValues(o.address),
       documentNumberPrefix: o.documentNumberPrefix,
       fromEmailEnabled: o.fromEmailEnabled,
+      locked: lockedValues(o.customerPortalLockedFields),
     }),
     [o],
   );
@@ -74,6 +117,9 @@ function OrganizationSettings() {
             address: addressOf(v.address),
             documentNumberPrefix: str(v.documentNumberPrefix),
             fromEmailEnabled: v.fromEmailEnabled,
+            customerPortalLockedFields: Object.entries(v.locked)
+              .filter(([, on]) => on)
+              .map(([f]) => CustomerPortalField[f as keyof typeof CustomerPortalField]),
             logo: logo ? await fileBytes(logo) : undefined,
           },
           updateMask: { paths },
@@ -208,6 +254,28 @@ function OrganizationSettings() {
                 />
               )}
             </form.AppField>
+          </FormSection>
+
+          <FormSection title={t("settings.sectionPortal")} description={t("settings.sectionPortalHint")}>
+            <Field
+              label={t("settings.portalLocked")}
+              description={
+                canUpdate && !canLock ? t("settings.portalLockedPermission") : t("settings.portalLockedHint")
+              }
+            >
+              <div className="flex flex-col gap-3">
+                {portalFields.map((g) => (
+                  <fieldset key={g.fields[0][0]} className="flex flex-col gap-2">
+                    {g.group && <legend className="mb-1 text-caption text-fg-muted">{t(g.group)}</legend>}
+                    {g.fields.map(([f, label]) => (
+                      <form.AppField key={f} name={`locked.${CustomerPortalField[f]}`}>
+                        {(field) => <field.CheckboxField label={t(label)} disabled={!canLock} />}
+                      </form.AppField>
+                    ))}
+                  </fieldset>
+                ))}
+              </div>
+            </Field>
           </FormSection>
 
           <Section title={t("settings.sectionAbout")}>

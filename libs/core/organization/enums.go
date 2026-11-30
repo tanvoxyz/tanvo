@@ -236,3 +236,86 @@ func (v *EInvoicingCountry) UnmarshalText(b []byte) error {
 	*v = p
 	return nil
 }
+
+// CustomerPortalField is a customer field the customer portal can change
+// (domain §4.1; lago Organization::CUSTOMER_PORTAL_FIELDS, v1.57.0).
+type CustomerPortalField string
+
+// CustomerPortalField values.
+const (
+	// CustomerPortalFieldCustomerType is "customer_type": the customer type.
+	CustomerPortalFieldCustomerType CustomerPortalField = "customer_type"
+	// CustomerPortalFieldDocumentLocale is "document_locale": the document language.
+	CustomerPortalFieldDocumentLocale CustomerPortalField = "document_locale"
+	// CustomerPortalFieldEmail is "email": the email addresses.
+	CustomerPortalFieldEmail CustomerPortalField = "email"
+	// CustomerPortalFieldFirstname is "firstname": the first name.
+	CustomerPortalFieldFirstname CustomerPortalField = "firstname"
+	// CustomerPortalFieldLastname is "lastname": the last name.
+	CustomerPortalFieldLastname CustomerPortalField = "lastname"
+	// CustomerPortalFieldLegalName is "legal_name": the legal name.
+	CustomerPortalFieldLegalName CustomerPortalField = "legal_name"
+	// CustomerPortalFieldName is "name": the name.
+	CustomerPortalFieldName CustomerPortalField = "name"
+	// CustomerPortalFieldTaxIdentificationNumber is "tax_identification_number": the tax identification number.
+	CustomerPortalFieldTaxIdentificationNumber CustomerPortalField = "tax_identification_number"
+	// CustomerPortalFieldAddressLine1 is "address_line1": the first billing address line.
+	CustomerPortalFieldAddressLine1 CustomerPortalField = "address_line1"
+	// CustomerPortalFieldAddressLine2 is "address_line2": the second billing address line.
+	CustomerPortalFieldAddressLine2 CustomerPortalField = "address_line2"
+	// CustomerPortalFieldCity is "city": the billing city.
+	CustomerPortalFieldCity CustomerPortalField = "city"
+	// CustomerPortalFieldCountry is "country": the billing country.
+	CustomerPortalFieldCountry CustomerPortalField = "country"
+	// CustomerPortalFieldState is "state": the billing state.
+	CustomerPortalFieldState CustomerPortalField = "state"
+	// CustomerPortalFieldZipcode is "zipcode": the billing zip code.
+	CustomerPortalFieldZipcode CustomerPortalField = "zipcode"
+	// CustomerPortalFieldShippingAddress is "shipping_address": the whole shipping address.
+	CustomerPortalFieldShippingAddress CustomerPortalField = "shipping_address"
+)
+
+// CustomerPortalFieldValues returns every CustomerPortalField, in declaration order.
+func CustomerPortalFieldValues() []CustomerPortalField {
+	return []CustomerPortalField{CustomerPortalFieldCustomerType, CustomerPortalFieldDocumentLocale, CustomerPortalFieldEmail, CustomerPortalFieldFirstname, CustomerPortalFieldLastname, CustomerPortalFieldLegalName, CustomerPortalFieldName, CustomerPortalFieldTaxIdentificationNumber, CustomerPortalFieldAddressLine1, CustomerPortalFieldAddressLine2, CustomerPortalFieldCity, CustomerPortalFieldCountry, CustomerPortalFieldState, CustomerPortalFieldZipcode, CustomerPortalFieldShippingAddress}
+}
+
+// Valid reports whether v is one of the declared CustomerPortalField values.
+func (v CustomerPortalField) Valid() bool {
+	switch v {
+	case CustomerPortalFieldCustomerType, CustomerPortalFieldDocumentLocale, CustomerPortalFieldEmail, CustomerPortalFieldFirstname, CustomerPortalFieldLastname, CustomerPortalFieldLegalName, CustomerPortalFieldName, CustomerPortalFieldTaxIdentificationNumber, CustomerPortalFieldAddressLine1, CustomerPortalFieldAddressLine2, CustomerPortalFieldCity, CustomerPortalFieldCountry, CustomerPortalFieldState, CustomerPortalFieldZipcode, CustomerPortalFieldShippingAddress:
+		return true
+	default:
+		return false
+	}
+}
+
+// String returns the stored form of v.
+func (v CustomerPortalField) String() string { return string(v) }
+
+// ParseCustomerPortalField parses the stored form s, failing with [core.ErrInvalidValue]
+// for anything but a declared value.
+func ParseCustomerPortalField(s string) (CustomerPortalField, error) {
+	if v := CustomerPortalField(s); v.Valid() {
+		return v, nil
+	}
+	return "", core.InvalidEnum("organization.CustomerPortalField", s)
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (v CustomerPortalField) MarshalText() ([]byte, error) { return []byte(v), nil }
+
+// UnmarshalText implements encoding.TextUnmarshaler. An empty text decodes
+// to the zero value (an unset optional enumeration).
+func (v *CustomerPortalField) UnmarshalText(b []byte) error {
+	if len(b) == 0 {
+		*v = ""
+		return nil
+	}
+	p, err := ParseCustomerPortalField(string(b))
+	if err != nil {
+		return err
+	}
+	*v = p
+	return nil
+}

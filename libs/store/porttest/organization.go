@@ -41,6 +41,7 @@ func testOrganization(t *testing.T, h Harness) {
 			o.Email = nil
 			o.MaxWalletsPerCustomer = 10
 			o.DocumentNumberPrefix = "ORG-55"
+			o.CustomerPortalLockedFields = []organization.CustomerPortalField{organization.CustomerPortalFieldEmail, organization.CustomerPortalFieldShippingAddress}
 			o.UpdatedAt = at(time.Minute)
 			noErr(t, "Update()", r.Organizations.Update(ctx, o))
 			got, err = r.Organizations.Get(ctx, o.ID)

@@ -4,11 +4,11 @@
 INSERT INTO organizations (
   id, name, slug, email, logo,
   address_line1, address_line2, address_city, address_state, address_zipcode, address_country,
-  authentication_methods, from_email_enabled, x402_mainnet, audit_logs_retention_days, max_wallets_per_customer, document_number_prefix, created_at, updated_at
+  authentication_methods, from_email_enabled, x402_mainnet, customer_portal_locked_fields, audit_logs_retention_days, max_wallets_per_customer, document_number_prefix, created_at, updated_at
 ) VALUES (
   @id, @name, @slug, @email, @logo,
   @address_line1, @address_line2, @address_city, @address_state, @address_zipcode, @address_country,
-  @authentication_methods, @from_email_enabled, @x402_mainnet, @audit_logs_retention_days, @max_wallets_per_customer, @document_number_prefix, @created_at, @updated_at
+  @authentication_methods, @from_email_enabled, @x402_mainnet, @customer_portal_locked_fields, @audit_logs_retention_days, @max_wallets_per_customer, @document_number_prefix, @created_at, @updated_at
 )
 ON CONFLICT DO NOTHING;
 
@@ -20,7 +20,7 @@ UPDATE organizations SET
   address_line1 = @address_line1, address_line2 = @address_line2, address_city = @address_city,
   address_state = @address_state, address_zipcode = @address_zipcode, address_country = @address_country,
   authentication_methods = @authentication_methods, from_email_enabled = @from_email_enabled,
-  x402_mainnet = @x402_mainnet,
+  x402_mainnet = @x402_mainnet, customer_portal_locked_fields = @customer_portal_locked_fields,
   audit_logs_retention_days = @audit_logs_retention_days,
   max_wallets_per_customer = @max_wallets_per_customer, document_number_prefix = @document_number_prefix,
   created_at = @created_at, updated_at = @updated_at

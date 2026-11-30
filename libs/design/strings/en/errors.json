@@ -11,6 +11,8 @@
   "errors.currencyInvalid": {"message": "Choose a valid currency", "description": "Error of an unknown currency."},
   "errors.currenciesDoesNotMatch": {"message": "The currencies do not match", "description": "Error of mismatching currencies."},
   "errors.valueAlreadyExist": {"message": "Already used by another record", "description": "Error of a value that must be unique."},
+  "errors.valueIsNotEditable": {"message": "This field can't be changed here", "description": "Error of a customer portal change to a locked field."},
+  "errors.invalidCharacters": {"message": "Remove line breaks, tabs and invisible characters", "description": "Error of a portal value holding control or invisible characters."},
   "errors.duplicatedValue": {"message": "Listed more than once", "description": "Error of a value repeated in a list."},
   "errors.tooManyItems": {"message": "Too many items", "description": "Error of a list with too many items."},
   "errors.tooManyRequests": {"message": "Too many attempts. Try again in a few minutes.", "description": "Error of a request refused by a rate limit, such as repeated sign-in attempts."},

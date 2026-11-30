@@ -25,7 +25,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file tanvo/organization/v1/organization.proto.
  */
 export const file_tanvo_organization_v1_organization: GenFile = /*@__PURE__*/
-  fileDesc("Cih0YW52by9vcmdhbml6YXRpb24vdjEvb3JnYW5pemF0aW9uLnByb3RvEhV0YW52by5vcmdhbml6YXRpb24udjEi+wQKDE9yZ2FuaXphdGlvbhIQCgJpZBgBIAEoCUIE4kEBCBISCgRuYW1lGAIgASgJQgTiQQEDEhcKBHNsdWcYAyABKAlCCbpIBnIEEAEYPxIZCgVlbWFpbBgEIAEoCUIKukgHcgUY/wFgARIpCgdhZGRyZXNzGAUgASgLMhgudGFudm8uY29tbW9uLnYxLkFkZHJlc3MSGwoEbG9nbxgGIAEoDEIN4kEBBLpIBnoEGICAMhIWCghsb2dvX3VybBgHIAEoCUIE4kEBAxJeChZhdXRoZW50aWNhdGlvbl9tZXRob2RzGAggAygOMisudGFudm8ub3JnYW5pemF0aW9uLnYxLkF1dGhlbnRpY2F0aW9uTWV0aG9kQhG6SA6SAQsYASIHggEEEAEgABInChlhdWRpdF9sb2dzX3JldGVudGlvbl9kYXlzGAkgASgFQgTiQQEDEiYKGG1heF93YWxsZXRzX3Blcl9jdXN0b21lchgKIAEoBUIE4kEBAxI0CgpjcmVhdGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIE4kEBAxI0Cgp1cGRhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIE4kEBAxIpChZkb2N1bWVudF9udW1iZXJfcHJlZml4GA0gASgJQgm6SAZyBBABGAoSGgoSZnJvbV9lbWFpbF9lbmFibGVkGA4gASgIEhQKDHg0MDJfbWFpbm5ldBgPIAEoCDo36kE0ChZ0YW52by54eXovT3JnYW5pemF0aW9uEgxvcmdhbml6YXRpb24yDG9yZ2FuaXphdGlvbiIYChZHZXRPcmdhbml6YXRpb25SZXF1ZXN0IlQKF0dldE9yZ2FuaXphdGlvblJlc3BvbnNlEjkKDG9yZ2FuaXphdGlvbhgBIAEoCzIjLnRhbnZvLm9yZ2FuaXphdGlvbi52MS5Pcmdhbml6YXRpb24ikwEKGVVwZGF0ZU9yZ2FuaXphdGlvblJlcXVlc3QSRQoMb3JnYW5pemF0aW9uGAEgASgLMiMudGFudm8ub3JnYW5pemF0aW9uLnYxLk9yZ2FuaXphdGlvbkIK4kEBArpIA8gBARIvCgt1cGRhdGVfbWFzaxgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE1hc2siVwoaVXBkYXRlT3JnYW5pemF0aW9uUmVzcG9uc2USOQoMb3JnYW5pemF0aW9uGAEgASgLMiMudGFudm8ub3JnYW5pemF0aW9uLnYxLk9yZ2FuaXphdGlvbiIWChRHZXRTZXJ2ZXJJbmZvUmVxdWVzdCI6ChVHZXRTZXJ2ZXJJbmZvUmVzcG9uc2USDwoHdmVyc2lvbhgBIAEoCRIQCghyZXZpc2lvbhgCIAEoCSrzAQoUQXV0aGVudGljYXRpb25NZXRob2QSJQohQVVUSEVOVElDQVRJT05fTUVUSE9EX1VOU1BFQ0lGSUVEEAASKAokQVVUSEVOVElDQVRJT05fTUVUSE9EX0VNQUlMX1BBU1NXT1JEEAESJgoiQVVUSEVOVElDQVRJT05fTUVUSE9EX0dPT0dMRV9PQVVUSBACEh4KGkFVVEhFTlRJQ0FUSU9OX01FVEhPRF9PS1RBEAMSIgoeQVVUSEVOVElDQVRJT05fTUVUSE9EX0VOVFJBX0lEEAQSHgoaQVVUSEVOVElDQVRJT05fTUVUSE9EX09JREMQBTKVAwoTT3JnYW5pemF0aW9uU2VydmljZRKyAQoPR2V0T3JnYW5pemF0aW9uEi0udGFudm8ub3JnYW5pemF0aW9uLnYxLkdldE9yZ2FuaXphdGlvblJlcXVlc3QaLi50YW52by5vcmdhbml6YXRpb24udjEuR2V0T3JnYW5pemF0aW9uUmVzcG9uc2UiQJACAcrzGCEKEW9yZ2FuaXphdGlvbjpyZWFkKgxvcmdhbml6YXRpb26C0+STAhISEC92MS9vcmdhbml6YXRpb24SyAEKElVwZGF0ZU9yZ2FuaXphdGlvbhIwLnRhbnZvLm9yZ2FuaXphdGlvbi52MS5VcGRhdGVPcmdhbml6YXRpb25SZXF1ZXN0GjEudGFudm8ub3JnYW5pemF0aW9uLnYxLlVwZGF0ZU9yZ2FuaXphdGlvblJlc3BvbnNlIk3K8xgjChNvcmdhbml6YXRpb246dXBkYXRlKgxvcmdhbml6YXRpb26C0+STAiA6DG9yZ2FuaXphdGlvbjIQL3YxL29yZ2FuaXphdGlvbjKeAQoNU2VydmVyU2VydmljZRKMAQoNR2V0U2VydmVySW5mbxIrLnRhbnZvLm9yZ2FuaXphdGlvbi52MS5HZXRTZXJ2ZXJJbmZvUmVxdWVzdBosLnRhbnZvLm9yZ2FuaXphdGlvbi52MS5HZXRTZXJ2ZXJJbmZvUmVzcG9uc2UiIJACAcrzGAIgAYLT5JMCERIPL3YxL3NlcnZlcl9pbmZvQvYBChljb20udGFudm8ub3JnYW5pemF0aW9uLnYxQhFPcmdhbml6YXRpb25Qcm90b1ABWlBnaXRodWIuY29tL3RhbnZveHl6L3RhbnZvL2xpYnMvcHJvdG8vZ2VuL2dvL3RhbnZvL29yZ2FuaXphdGlvbi92MTtvcmdhbml6YXRpb252MaICA1RPWKoCFVRhbnZvLk9yZ2FuaXphdGlvbi5WMcoCFVRhbnZvXE9yZ2FuaXphdGlvblxWMeICIVRhbnZvXE9yZ2FuaXphdGlvblxWMVxHUEJNZXRhZGF0YeoCF1RhbnZvOjpPcmdhbml6YXRpb246OlYxYghlZGl0aW9uc3DoBw", [file_buf_validate_validate, file_google_api_annotations, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_field_mask, file_google_protobuf_timestamp, file_tanvo_common_v1_options, file_tanvo_common_v1_types]);
+  fileDesc("Cih0YW52by9vcmdhbml6YXRpb24vdjEvb3JnYW5pemF0aW9uLnByb3RvEhV0YW52by5vcmdhbml6YXRpb24udjEi4QUKDE9yZ2FuaXphdGlvbhIQCgJpZBgBIAEoCUIE4kEBCBISCgRuYW1lGAIgASgJQgTiQQEDEhcKBHNsdWcYAyABKAlCCbpIBnIEEAEYPxIZCgVlbWFpbBgEIAEoCUIKukgHcgUY/wFgARIpCgdhZGRyZXNzGAUgASgLMhgudGFudm8uY29tbW9uLnYxLkFkZHJlc3MSGwoEbG9nbxgGIAEoDEIN4kEBBLpIBnoEGICAMhIWCghsb2dvX3VybBgHIAEoCUIE4kEBAxJeChZhdXRoZW50aWNhdGlvbl9tZXRob2RzGAggAygOMisudGFudm8ub3JnYW5pemF0aW9uLnYxLkF1dGhlbnRpY2F0aW9uTWV0aG9kQhG6SA6SAQsYASIHggEEEAEgABInChlhdWRpdF9sb2dzX3JldGVudGlvbl9kYXlzGAkgASgFQgTiQQEDEiYKGG1heF93YWxsZXRzX3Blcl9jdXN0b21lchgKIAEoBUIE4kEBAxI0CgpjcmVhdGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIE4kEBAxI0Cgp1cGRhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIE4kEBAxIpChZkb2N1bWVudF9udW1iZXJfcHJlZml4GA0gASgJQgm6SAZyBBABGAoSGgoSZnJvbV9lbWFpbF9lbmFibGVkGA4gASgIEhQKDHg0MDJfbWFpbm5ldBgPIAEoCBJkCh1jdXN0b21lcl9wb3J0YWxfbG9ja2VkX2ZpZWxkcxgQIAMoDjIqLnRhbnZvLm9yZ2FuaXphdGlvbi52MS5DdXN0b21lclBvcnRhbEZpZWxkQhG6SA6SAQsYASIHggEEEAEgADo36kE0ChZ0YW52by54eXovT3JnYW5pemF0aW9uEgxvcmdhbml6YXRpb24yDG9yZ2FuaXphdGlvbiIYChZHZXRPcmdhbml6YXRpb25SZXF1ZXN0IlQKF0dldE9yZ2FuaXphdGlvblJlc3BvbnNlEjkKDG9yZ2FuaXphdGlvbhgBIAEoCzIjLnRhbnZvLm9yZ2FuaXphdGlvbi52MS5Pcmdhbml6YXRpb24ikwEKGVVwZGF0ZU9yZ2FuaXphdGlvblJlcXVlc3QSRQoMb3JnYW5pemF0aW9uGAEgASgLMiMudGFudm8ub3JnYW5pemF0aW9uLnYxLk9yZ2FuaXphdGlvbkIK4kEBArpIA8gBARIvCgt1cGRhdGVfbWFzaxgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE1hc2siVwoaVXBkYXRlT3JnYW5pemF0aW9uUmVzcG9uc2USOQoMb3JnYW5pemF0aW9uGAEgASgLMiMudGFudm8ub3JnYW5pemF0aW9uLnYxLk9yZ2FuaXphdGlvbiIWChRHZXRTZXJ2ZXJJbmZvUmVxdWVzdCI6ChVHZXRTZXJ2ZXJJbmZvUmVzcG9uc2USDwoHdmVyc2lvbhgBIAEoCRIQCghyZXZpc2lvbhgCIAEoCSrzAQoUQXV0aGVudGljYXRpb25NZXRob2QSJQohQVVUSEVOVElDQVRJT05fTUVUSE9EX1VOU1BFQ0lGSUVEEAASKAokQVVUSEVOVElDQVRJT05fTUVUSE9EX0VNQUlMX1BBU1NXT1JEEAESJgoiQVVUSEVOVElDQVRJT05fTUVUSE9EX0dPT0dMRV9PQVVUSBACEh4KGkFVVEhFTlRJQ0FUSU9OX01FVEhPRF9PS1RBEAMSIgoeQVVUSEVOVElDQVRJT05fTUVUSE9EX0VOVFJBX0lEEAQSHgoaQVVUSEVOVElDQVRJT05fTUVUSE9EX09JREMQBSr6BAoTQ3VzdG9tZXJQb3J0YWxGaWVsZBIlCiFDVVNUT01FUl9QT1JUQUxfRklFTERfVU5TUEVDSUZJRUQQABInCiNDVVNUT01FUl9QT1JUQUxfRklFTERfQ1VTVE9NRVJfVFlQRRABEikKJUNVU1RPTUVSX1BPUlRBTF9GSUVMRF9ET0NVTUVOVF9MT0NBTEUQAhIfChtDVVNUT01FUl9QT1JUQUxfRklFTERfRU1BSUwQAxIjCh9DVVNUT01FUl9QT1JUQUxfRklFTERfRklSU1ROQU1FEAQSIgoeQ1VTVE9NRVJfUE9SVEFMX0ZJRUxEX0xBU1ROQU1FEAUSJAogQ1VTVE9NRVJfUE9SVEFMX0ZJRUxEX0xFR0FMX05BTUUQBhIeChpDVVNUT01FUl9QT1JUQUxfRklFTERfTkFNRRAHEjMKL0NVU1RPTUVSX1BPUlRBTF9GSUVMRF9UQVhfSURFTlRJRklDQVRJT05fTlVNQkVSEAgSJwojQ1VTVE9NRVJfUE9SVEFMX0ZJRUxEX0FERFJFU1NfTElORTEQCRInCiNDVVNUT01FUl9QT1JUQUxfRklFTERfQUREUkVTU19MSU5FMhAKEh4KGkNVU1RPTUVSX1BPUlRBTF9GSUVMRF9DSVRZEAsSIQodQ1VTVE9NRVJfUE9SVEFMX0ZJRUxEX0NPVU5UUlkQDBIfChtDVVNUT01FUl9QT1JUQUxfRklFTERfU1RBVEUQDRIhCh1DVVNUT01FUl9QT1JUQUxfRklFTERfWklQQ09ERRAOEioKJkNVU1RPTUVSX1BPUlRBTF9GSUVMRF9TSElQUElOR19BRERSRVNTEA8ylQMKE09yZ2FuaXphdGlvblNlcnZpY2USsgEKD0dldE9yZ2FuaXphdGlvbhItLnRhbnZvLm9yZ2FuaXphdGlvbi52MS5HZXRPcmdhbml6YXRpb25SZXF1ZXN0Gi4udGFudm8ub3JnYW5pemF0aW9uLnYxLkdldE9yZ2FuaXphdGlvblJlc3BvbnNlIkCQAgHK8xghChFvcmdhbml6YXRpb246cmVhZCoMb3JnYW5pemF0aW9ugtPkkwISEhAvdjEvb3JnYW5pemF0aW9uEsgBChJVcGRhdGVPcmdhbml6YXRpb24SMC50YW52by5vcmdhbml6YXRpb24udjEuVXBkYXRlT3JnYW5pemF0aW9uUmVxdWVzdBoxLnRhbnZvLm9yZ2FuaXphdGlvbi52MS5VcGRhdGVPcmdhbml6YXRpb25SZXNwb25zZSJNyvMYIwoTb3JnYW5pemF0aW9uOnVwZGF0ZSoMb3JnYW5pemF0aW9ugtPkkwIgOgxvcmdhbml6YXRpb24yEC92MS9vcmdhbml6YXRpb24yngEKDVNlcnZlclNlcnZpY2USjAEKDUdldFNlcnZlckluZm8SKy50YW52by5vcmdhbml6YXRpb24udjEuR2V0U2VydmVySW5mb1JlcXVlc3QaLC50YW52by5vcmdhbml6YXRpb24udjEuR2V0U2VydmVySW5mb1Jlc3BvbnNlIiCQAgHK8xgCIAGC0+STAhESDy92MS9zZXJ2ZXJfaW5mb0L2AQoZY29tLnRhbnZvLm9yZ2FuaXphdGlvbi52MUIRT3JnYW5pemF0aW9uUHJvdG9QAVpQZ2l0aHViLmNvbS90YW52b3h5ei90YW52by9saWJzL3Byb3RvL2dlbi9nby90YW52by9vcmdhbml6YXRpb24vdjE7b3JnYW5pemF0aW9udjGiAgNUT1iqAhVUYW52by5Pcmdhbml6YXRpb24uVjHKAhVUYW52b1xPcmdhbml6YXRpb25cVjHiAiFUYW52b1xPcmdhbml6YXRpb25cVjFcR1BCTWV0YWRhdGHqAhdUYW52bzo6T3JnYW5pemF0aW9uOjpWMWIIZWRpdGlvbnNw6Ac", [file_buf_validate_validate, file_google_api_annotations, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_field_mask, file_google_protobuf_timestamp, file_tanvo_common_v1_options, file_tanvo_common_v1_types]);
 
 /**
  * Organization is the tenant. It carries identity and access settings
@@ -147,6 +147,16 @@ export type Organization = Message<"tanvo.organization.v1.Organization"> & {
    * @generated from field: bool x402_mainnet = 15;
    */
   x402Mainnet: boolean;
+
+  /**
+   * The customer fields the customer portal may not change; a change to
+   * one is refused with value_is_not_editable. Default: the country, zip
+   * code and tax identification number, which decide the EU tax rate.
+   * Changing it needs the organization:taxes:update permission.
+   *
+   * @generated from field: repeated tanvo.organization.v1.CustomerPortalField customer_portal_locked_fields = 16;
+   */
+  customerPortalLockedFields: CustomerPortalField[];
 };
 
 /**
@@ -339,6 +349,131 @@ export enum AuthenticationMethod {
  */
 export const AuthenticationMethodSchema: GenEnum<AuthenticationMethod> = /*@__PURE__*/
   enumDesc(file_tanvo_organization_v1_organization, 0);
+
+/**
+ * CustomerPortalField is a customer field the customer portal can change.
+ *
+ * @generated from enum tanvo.organization.v1.CustomerPortalField
+ */
+export enum CustomerPortalField {
+  /**
+   * Not set.
+   *
+   * @generated from enum value: CUSTOMER_PORTAL_FIELD_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The customer type.
+   *
+   * @generated from enum value: CUSTOMER_PORTAL_FIELD_CUSTOMER_TYPE = 1;
+   */
+  CUSTOMER_TYPE = 1,
+
+  /**
+   * The document language.
+   *
+   * @generated from enum value: CUSTOMER_PORTAL_FIELD_DOCUMENT_LOCALE = 2;
+   */
+  DOCUMENT_LOCALE = 2,
+
+  /**
+   * The email addresses.
+   *
+   * @generated from enum value: CUSTOMER_PORTAL_FIELD_EMAIL = 3;
+   */
+  EMAIL = 3,
+
+  /**
+   * The first name.
+   *
+   * @generated from enum value: CUSTOMER_PORTAL_FIELD_FIRSTNAME = 4;
+   */
+  FIRSTNAME = 4,
+
+  /**
+   * The last name.
+   *
+   * @generated from enum value: CUSTOMER_PORTAL_FIELD_LASTNAME = 5;
+   */
+  LASTNAME = 5,
+
+  /**
+   * The legal name.
+   *
+   * @generated from enum value: CUSTOMER_PORTAL_FIELD_LEGAL_NAME = 6;
+   */
+  LEGAL_NAME = 6,
+
+  /**
+   * The name.
+   *
+   * @generated from enum value: CUSTOMER_PORTAL_FIELD_NAME = 7;
+   */
+  NAME = 7,
+
+  /**
+   * The tax identification number.
+   *
+   * @generated from enum value: CUSTOMER_PORTAL_FIELD_TAX_IDENTIFICATION_NUMBER = 8;
+   */
+  TAX_IDENTIFICATION_NUMBER = 8,
+
+  /**
+   * The first billing address line.
+   *
+   * @generated from enum value: CUSTOMER_PORTAL_FIELD_ADDRESS_LINE1 = 9;
+   */
+  ADDRESS_LINE1 = 9,
+
+  /**
+   * The second billing address line.
+   *
+   * @generated from enum value: CUSTOMER_PORTAL_FIELD_ADDRESS_LINE2 = 10;
+   */
+  ADDRESS_LINE2 = 10,
+
+  /**
+   * The billing city.
+   *
+   * @generated from enum value: CUSTOMER_PORTAL_FIELD_CITY = 11;
+   */
+  CITY = 11,
+
+  /**
+   * The billing country.
+   *
+   * @generated from enum value: CUSTOMER_PORTAL_FIELD_COUNTRY = 12;
+   */
+  COUNTRY = 12,
+
+  /**
+   * The billing state.
+   *
+   * @generated from enum value: CUSTOMER_PORTAL_FIELD_STATE = 13;
+   */
+  STATE = 13,
+
+  /**
+   * The billing zip code.
+   *
+   * @generated from enum value: CUSTOMER_PORTAL_FIELD_ZIPCODE = 14;
+   */
+  ZIPCODE = 14,
+
+  /**
+   * The whole shipping address.
+   *
+   * @generated from enum value: CUSTOMER_PORTAL_FIELD_SHIPPING_ADDRESS = 15;
+   */
+  SHIPPING_ADDRESS = 15,
+}
+
+/**
+ * Describes the enum tanvo.organization.v1.CustomerPortalField.
+ */
+export const CustomerPortalFieldSchema: GenEnum<CustomerPortalField> = /*@__PURE__*/
+  enumDesc(file_tanvo_organization_v1_organization, 1);
 
 /**
  * OrganizationService reads and updates the caller's organization. The

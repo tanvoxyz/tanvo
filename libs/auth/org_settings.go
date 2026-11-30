@@ -60,6 +60,10 @@ type OrganizationUpdate struct {
 	// X402Mainnet puts the x402 connections on the mainnet networks
 	// ([organization.Organization.X402Mainnet]).
 	X402Mainnet core.Optional[bool]
+	// CustomerPortalLockedFields are the customer fields the customer
+	// portal may not change; duplicates are dropped (lago
+	// Organizations::UpdateService, v1.57.0).
+	CustomerPortalLockedFields core.Optional[[]organization.CustomerPortalField]
 }
 
 // OrganizationSettings reads and changes an organization's identity and
@@ -156,6 +160,14 @@ func (s *OrganizationSettings) Update(ctx context.Context, org core.Organization
 		}
 		if u.X402Mainnet.Set {
 			o.X402Mainnet = u.X402Mainnet.Value
+		}
+		if u.CustomerPortalLockedFields.Set {
+			o.CustomerPortalLockedFields = nil
+			for _, f := range u.CustomerPortalLockedFields.Value {
+				if !slices.Contains(o.CustomerPortalLockedFields, f) {
+					o.CustomerPortalLockedFields = append(o.CustomerPortalLockedFields, f)
+				}
+			}
 		}
 		additions, deletions = nil, nil
 		if u.AuthenticationMethods.Set {

@@ -92,29 +92,130 @@ func (x AuthenticationMethod) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
+// CustomerPortalField is a customer field the customer portal can change.
+type CustomerPortalField int32
+
+const (
+	// Not set.
+	CustomerPortalField_CUSTOMER_PORTAL_FIELD_UNSPECIFIED CustomerPortalField = 0
+	// The customer type.
+	CustomerPortalField_CUSTOMER_PORTAL_FIELD_CUSTOMER_TYPE CustomerPortalField = 1
+	// The document language.
+	CustomerPortalField_CUSTOMER_PORTAL_FIELD_DOCUMENT_LOCALE CustomerPortalField = 2
+	// The email addresses.
+	CustomerPortalField_CUSTOMER_PORTAL_FIELD_EMAIL CustomerPortalField = 3
+	// The first name.
+	CustomerPortalField_CUSTOMER_PORTAL_FIELD_FIRSTNAME CustomerPortalField = 4
+	// The last name.
+	CustomerPortalField_CUSTOMER_PORTAL_FIELD_LASTNAME CustomerPortalField = 5
+	// The legal name.
+	CustomerPortalField_CUSTOMER_PORTAL_FIELD_LEGAL_NAME CustomerPortalField = 6
+	// The name.
+	CustomerPortalField_CUSTOMER_PORTAL_FIELD_NAME CustomerPortalField = 7
+	// The tax identification number.
+	CustomerPortalField_CUSTOMER_PORTAL_FIELD_TAX_IDENTIFICATION_NUMBER CustomerPortalField = 8
+	// The first billing address line.
+	CustomerPortalField_CUSTOMER_PORTAL_FIELD_ADDRESS_LINE1 CustomerPortalField = 9
+	// The second billing address line.
+	CustomerPortalField_CUSTOMER_PORTAL_FIELD_ADDRESS_LINE2 CustomerPortalField = 10
+	// The billing city.
+	CustomerPortalField_CUSTOMER_PORTAL_FIELD_CITY CustomerPortalField = 11
+	// The billing country.
+	CustomerPortalField_CUSTOMER_PORTAL_FIELD_COUNTRY CustomerPortalField = 12
+	// The billing state.
+	CustomerPortalField_CUSTOMER_PORTAL_FIELD_STATE CustomerPortalField = 13
+	// The billing zip code.
+	CustomerPortalField_CUSTOMER_PORTAL_FIELD_ZIPCODE CustomerPortalField = 14
+	// The whole shipping address.
+	CustomerPortalField_CUSTOMER_PORTAL_FIELD_SHIPPING_ADDRESS CustomerPortalField = 15
+)
+
+// Enum value maps for CustomerPortalField.
+var (
+	CustomerPortalField_name = map[int32]string{
+		0:  "CUSTOMER_PORTAL_FIELD_UNSPECIFIED",
+		1:  "CUSTOMER_PORTAL_FIELD_CUSTOMER_TYPE",
+		2:  "CUSTOMER_PORTAL_FIELD_DOCUMENT_LOCALE",
+		3:  "CUSTOMER_PORTAL_FIELD_EMAIL",
+		4:  "CUSTOMER_PORTAL_FIELD_FIRSTNAME",
+		5:  "CUSTOMER_PORTAL_FIELD_LASTNAME",
+		6:  "CUSTOMER_PORTAL_FIELD_LEGAL_NAME",
+		7:  "CUSTOMER_PORTAL_FIELD_NAME",
+		8:  "CUSTOMER_PORTAL_FIELD_TAX_IDENTIFICATION_NUMBER",
+		9:  "CUSTOMER_PORTAL_FIELD_ADDRESS_LINE1",
+		10: "CUSTOMER_PORTAL_FIELD_ADDRESS_LINE2",
+		11: "CUSTOMER_PORTAL_FIELD_CITY",
+		12: "CUSTOMER_PORTAL_FIELD_COUNTRY",
+		13: "CUSTOMER_PORTAL_FIELD_STATE",
+		14: "CUSTOMER_PORTAL_FIELD_ZIPCODE",
+		15: "CUSTOMER_PORTAL_FIELD_SHIPPING_ADDRESS",
+	}
+	CustomerPortalField_value = map[string]int32{
+		"CUSTOMER_PORTAL_FIELD_UNSPECIFIED":               0,
+		"CUSTOMER_PORTAL_FIELD_CUSTOMER_TYPE":             1,
+		"CUSTOMER_PORTAL_FIELD_DOCUMENT_LOCALE":           2,
+		"CUSTOMER_PORTAL_FIELD_EMAIL":                     3,
+		"CUSTOMER_PORTAL_FIELD_FIRSTNAME":                 4,
+		"CUSTOMER_PORTAL_FIELD_LASTNAME":                  5,
+		"CUSTOMER_PORTAL_FIELD_LEGAL_NAME":                6,
+		"CUSTOMER_PORTAL_FIELD_NAME":                      7,
+		"CUSTOMER_PORTAL_FIELD_TAX_IDENTIFICATION_NUMBER": 8,
+		"CUSTOMER_PORTAL_FIELD_ADDRESS_LINE1":             9,
+		"CUSTOMER_PORTAL_FIELD_ADDRESS_LINE2":             10,
+		"CUSTOMER_PORTAL_FIELD_CITY":                      11,
+		"CUSTOMER_PORTAL_FIELD_COUNTRY":                   12,
+		"CUSTOMER_PORTAL_FIELD_STATE":                     13,
+		"CUSTOMER_PORTAL_FIELD_ZIPCODE":                   14,
+		"CUSTOMER_PORTAL_FIELD_SHIPPING_ADDRESS":          15,
+	}
+)
+
+func (x CustomerPortalField) Enum() *CustomerPortalField {
+	p := new(CustomerPortalField)
+	*p = x
+	return p
+}
+
+func (x CustomerPortalField) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CustomerPortalField) Descriptor() protoreflect.EnumDescriptor {
+	return file_tanvo_organization_v1_organization_proto_enumTypes[1].Descriptor()
+}
+
+func (CustomerPortalField) Type() protoreflect.EnumType {
+	return &file_tanvo_organization_v1_organization_proto_enumTypes[1]
+}
+
+func (x CustomerPortalField) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
 // Organization is the tenant. It carries identity and access settings
 // only; billing settings live on billing entities.
 type Organization struct {
-	state                             protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Id                     *string                `protobuf:"bytes,1,opt,name=id"`
-	xxx_hidden_Name                   *string                `protobuf:"bytes,2,opt,name=name"`
-	xxx_hidden_Slug                   *string                `protobuf:"bytes,3,opt,name=slug"`
-	xxx_hidden_Email                  *string                `protobuf:"bytes,4,opt,name=email"`
-	xxx_hidden_Address                *v1.Address            `protobuf:"bytes,5,opt,name=address"`
-	xxx_hidden_Logo                   []byte                 `protobuf:"bytes,6,opt,name=logo"`
-	xxx_hidden_LogoUrl                *string                `protobuf:"bytes,7,opt,name=logo_url,json=logoUrl"`
-	xxx_hidden_AuthenticationMethods  []AuthenticationMethod `protobuf:"varint,8,rep,packed,name=authentication_methods,json=authenticationMethods,enum=tanvo.organization.v1.AuthenticationMethod"`
-	xxx_hidden_AuditLogsRetentionDays int32                  `protobuf:"varint,9,opt,name=audit_logs_retention_days,json=auditLogsRetentionDays"`
-	xxx_hidden_MaxWalletsPerCustomer  int32                  `protobuf:"varint,10,opt,name=max_wallets_per_customer,json=maxWalletsPerCustomer"`
-	xxx_hidden_CreatedAt              *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=created_at,json=createdAt"`
-	xxx_hidden_UpdatedAt              *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=updated_at,json=updatedAt"`
-	xxx_hidden_DocumentNumberPrefix   *string                `protobuf:"bytes,13,opt,name=document_number_prefix,json=documentNumberPrefix"`
-	xxx_hidden_FromEmailEnabled       bool                   `protobuf:"varint,14,opt,name=from_email_enabled,json=fromEmailEnabled"`
-	xxx_hidden_X402Mainnet            bool                   `protobuf:"varint,15,opt,name=x402_mainnet,json=x402Mainnet"`
-	XXX_raceDetectHookData            protoimpl.RaceDetectHookData
-	XXX_presence                      [1]uint32
-	unknownFields                     protoimpl.UnknownFields
-	sizeCache                         protoimpl.SizeCache
+	state                                 protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Id                         *string                `protobuf:"bytes,1,opt,name=id"`
+	xxx_hidden_Name                       *string                `protobuf:"bytes,2,opt,name=name"`
+	xxx_hidden_Slug                       *string                `protobuf:"bytes,3,opt,name=slug"`
+	xxx_hidden_Email                      *string                `protobuf:"bytes,4,opt,name=email"`
+	xxx_hidden_Address                    *v1.Address            `protobuf:"bytes,5,opt,name=address"`
+	xxx_hidden_Logo                       []byte                 `protobuf:"bytes,6,opt,name=logo"`
+	xxx_hidden_LogoUrl                    *string                `protobuf:"bytes,7,opt,name=logo_url,json=logoUrl"`
+	xxx_hidden_AuthenticationMethods      []AuthenticationMethod `protobuf:"varint,8,rep,packed,name=authentication_methods,json=authenticationMethods,enum=tanvo.organization.v1.AuthenticationMethod"`
+	xxx_hidden_AuditLogsRetentionDays     int32                  `protobuf:"varint,9,opt,name=audit_logs_retention_days,json=auditLogsRetentionDays"`
+	xxx_hidden_MaxWalletsPerCustomer      int32                  `protobuf:"varint,10,opt,name=max_wallets_per_customer,json=maxWalletsPerCustomer"`
+	xxx_hidden_CreatedAt                  *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=created_at,json=createdAt"`
+	xxx_hidden_UpdatedAt                  *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=updated_at,json=updatedAt"`
+	xxx_hidden_DocumentNumberPrefix       *string                `protobuf:"bytes,13,opt,name=document_number_prefix,json=documentNumberPrefix"`
+	xxx_hidden_FromEmailEnabled           bool                   `protobuf:"varint,14,opt,name=from_email_enabled,json=fromEmailEnabled"`
+	xxx_hidden_X402Mainnet                bool                   `protobuf:"varint,15,opt,name=x402_mainnet,json=x402Mainnet"`
+	xxx_hidden_CustomerPortalLockedFields []CustomerPortalField  `protobuf:"varint,16,rep,packed,name=customer_portal_locked_fields,json=customerPortalLockedFields,enum=tanvo.organization.v1.CustomerPortalField"`
+	XXX_raceDetectHookData                protoimpl.RaceDetectHookData
+	XXX_presence                          [1]uint32
+	unknownFields                         protoimpl.UnknownFields
+	sizeCache                             protoimpl.SizeCache
 }
 
 func (x *Organization) Reset() {
@@ -265,24 +366,31 @@ func (x *Organization) GetX402Mainnet() bool {
 	return false
 }
 
+func (x *Organization) GetCustomerPortalLockedFields() []CustomerPortalField {
+	if x != nil {
+		return x.xxx_hidden_CustomerPortalLockedFields
+	}
+	return nil
+}
+
 func (x *Organization) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 16)
 }
 
 func (x *Organization) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 16)
 }
 
 func (x *Organization) SetSlug(v string) {
 	x.xxx_hidden_Slug = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 16)
 }
 
 func (x *Organization) SetEmail(v string) {
 	x.xxx_hidden_Email = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 16)
 }
 
 func (x *Organization) SetAddress(v *v1.Address) {
@@ -294,12 +402,12 @@ func (x *Organization) SetLogo(v []byte) {
 		v = []byte{}
 	}
 	x.xxx_hidden_Logo = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 16)
 }
 
 func (x *Organization) SetLogoUrl(v string) {
 	x.xxx_hidden_LogoUrl = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 16)
 }
 
 func (x *Organization) SetAuthenticationMethods(v []AuthenticationMethod) {
@@ -308,12 +416,12 @@ func (x *Organization) SetAuthenticationMethods(v []AuthenticationMethod) {
 
 func (x *Organization) SetAuditLogsRetentionDays(v int32) {
 	x.xxx_hidden_AuditLogsRetentionDays = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 16)
 }
 
 func (x *Organization) SetMaxWalletsPerCustomer(v int32) {
 	x.xxx_hidden_MaxWalletsPerCustomer = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 16)
 }
 
 func (x *Organization) SetCreatedAt(v *timestamppb.Timestamp) {
@@ -326,17 +434,21 @@ func (x *Organization) SetUpdatedAt(v *timestamppb.Timestamp) {
 
 func (x *Organization) SetDocumentNumberPrefix(v string) {
 	x.xxx_hidden_DocumentNumberPrefix = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 16)
 }
 
 func (x *Organization) SetFromEmailEnabled(v bool) {
 	x.xxx_hidden_FromEmailEnabled = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 16)
 }
 
 func (x *Organization) SetX402Mainnet(v bool) {
 	x.xxx_hidden_X402Mainnet = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 16)
+}
+
+func (x *Organization) SetCustomerPortalLockedFields(v []CustomerPortalField) {
+	x.xxx_hidden_CustomerPortalLockedFields = v
 }
 
 func (x *Organization) HasId() bool {
@@ -546,6 +658,11 @@ type Organization_builder struct {
 	// environment, and one of the other environment cannot take payments.
 	// Default false.
 	X402Mainnet *bool
+	// The customer fields the customer portal may not change; a change to
+	// one is refused with value_is_not_editable. Default: the country, zip
+	// code and tax identification number, which decide the EU tax rate.
+	// Changing it needs the organization:taxes:update permission.
+	CustomerPortalLockedFields []CustomerPortalField
 }
 
 func (b0 Organization_builder) Build() *Organization {
@@ -553,53 +670,54 @@ func (b0 Organization_builder) Build() *Organization {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 16)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 16)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Slug != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 16)
 		x.xxx_hidden_Slug = b.Slug
 	}
 	if b.Email != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 16)
 		x.xxx_hidden_Email = b.Email
 	}
 	x.xxx_hidden_Address = b.Address
 	if b.Logo != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 16)
 		x.xxx_hidden_Logo = b.Logo
 	}
 	if b.LogoUrl != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 16)
 		x.xxx_hidden_LogoUrl = b.LogoUrl
 	}
 	x.xxx_hidden_AuthenticationMethods = b.AuthenticationMethods
 	if b.AuditLogsRetentionDays != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 16)
 		x.xxx_hidden_AuditLogsRetentionDays = *b.AuditLogsRetentionDays
 	}
 	if b.MaxWalletsPerCustomer != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 16)
 		x.xxx_hidden_MaxWalletsPerCustomer = *b.MaxWalletsPerCustomer
 	}
 	x.xxx_hidden_CreatedAt = b.CreatedAt
 	x.xxx_hidden_UpdatedAt = b.UpdatedAt
 	if b.DocumentNumberPrefix != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 16)
 		x.xxx_hidden_DocumentNumberPrefix = b.DocumentNumberPrefix
 	}
 	if b.FromEmailEnabled != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 16)
 		x.xxx_hidden_FromEmailEnabled = *b.FromEmailEnabled
 	}
 	if b.X402Mainnet != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 16)
 		x.xxx_hidden_X402Mainnet = *b.X402Mainnet
 	}
+	x.xxx_hidden_CustomerPortalLockedFields = b.CustomerPortalLockedFields
 	return m0
 }
 
@@ -1045,7 +1163,7 @@ var File_tanvo_organization_v1_organization_proto protoreflect.FileDescriptor
 
 const file_tanvo_organization_v1_organization_proto_rawDesc = "" +
 	"\n" +
-	"(tanvo/organization/v1/organization.proto\x12\x15tanvo.organization.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dtanvo/common/v1/options.proto\x1a\x1btanvo/common/v1/types.proto\"\xbb\x06\n" +
+	"(tanvo/organization/v1/organization.proto\x12\x15tanvo.organization.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dtanvo/common/v1/options.proto\x1a\x1btanvo/common/v1/types.proto\"\xbe\a\n" +
 	"\fOrganization\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x12\x18\n" +
 	"\x04name\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12\x1d\n" +
@@ -1066,7 +1184,8 @@ const file_tanvo_organization_v1_organization_proto_rawDesc = "" +
 	"\x16document_number_prefix\x18\r \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\n" +
 	"R\x14documentNumberPrefix\x12,\n" +
 	"\x12from_email_enabled\x18\x0e \x01(\bR\x10fromEmailEnabled\x12!\n" +
-	"\fx402_mainnet\x18\x0f \x01(\bR\vx402Mainnet:7\xeaA4\n" +
+	"\fx402_mainnet\x18\x0f \x01(\bR\vx402Mainnet\x12\x80\x01\n" +
+	"\x1dcustomer_portal_locked_fields\x18\x10 \x03(\x0e2*.tanvo.organization.v1.CustomerPortalFieldB\x11\xbaH\x0e\x92\x01\v\x18\x01\"\a\x82\x01\x04\x10\x01 \x00R\x1acustomerPortalLockedFields:7\xeaA4\n" +
 	"\x16tanvo.xyz/Organization\x12\forganization2\forganization\"\x18\n" +
 	"\x16GetOrganizationRequest\"b\n" +
 	"\x17GetOrganizationResponse\x12G\n" +
@@ -1088,7 +1207,25 @@ const file_tanvo_organization_v1_organization_proto_rawDesc = "" +
 	"\"AUTHENTICATION_METHOD_GOOGLE_OAUTH\x10\x02\x12\x1e\n" +
 	"\x1aAUTHENTICATION_METHOD_OKTA\x10\x03\x12\"\n" +
 	"\x1eAUTHENTICATION_METHOD_ENTRA_ID\x10\x04\x12\x1e\n" +
-	"\x1aAUTHENTICATION_METHOD_OIDC\x10\x052\x95\x03\n" +
+	"\x1aAUTHENTICATION_METHOD_OIDC\x10\x05*\xfa\x04\n" +
+	"\x13CustomerPortalField\x12%\n" +
+	"!CUSTOMER_PORTAL_FIELD_UNSPECIFIED\x10\x00\x12'\n" +
+	"#CUSTOMER_PORTAL_FIELD_CUSTOMER_TYPE\x10\x01\x12)\n" +
+	"%CUSTOMER_PORTAL_FIELD_DOCUMENT_LOCALE\x10\x02\x12\x1f\n" +
+	"\x1bCUSTOMER_PORTAL_FIELD_EMAIL\x10\x03\x12#\n" +
+	"\x1fCUSTOMER_PORTAL_FIELD_FIRSTNAME\x10\x04\x12\"\n" +
+	"\x1eCUSTOMER_PORTAL_FIELD_LASTNAME\x10\x05\x12$\n" +
+	" CUSTOMER_PORTAL_FIELD_LEGAL_NAME\x10\x06\x12\x1e\n" +
+	"\x1aCUSTOMER_PORTAL_FIELD_NAME\x10\a\x123\n" +
+	"/CUSTOMER_PORTAL_FIELD_TAX_IDENTIFICATION_NUMBER\x10\b\x12'\n" +
+	"#CUSTOMER_PORTAL_FIELD_ADDRESS_LINE1\x10\t\x12'\n" +
+	"#CUSTOMER_PORTAL_FIELD_ADDRESS_LINE2\x10\n" +
+	"\x12\x1e\n" +
+	"\x1aCUSTOMER_PORTAL_FIELD_CITY\x10\v\x12!\n" +
+	"\x1dCUSTOMER_PORTAL_FIELD_COUNTRY\x10\f\x12\x1f\n" +
+	"\x1bCUSTOMER_PORTAL_FIELD_STATE\x10\r\x12!\n" +
+	"\x1dCUSTOMER_PORTAL_FIELD_ZIPCODE\x10\x0e\x12*\n" +
+	"&CUSTOMER_PORTAL_FIELD_SHIPPING_ADDRESS\x10\x0f2\x95\x03\n" +
 	"\x13OrganizationService\x12\xb2\x01\n" +
 	"\x0fGetOrganization\x12-.tanvo.organization.v1.GetOrganizationRequest\x1a..tanvo.organization.v1.GetOrganizationResponse\"@\xca\xf3\x18!\n" +
 	"\x11organization:read*\forganization\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/organization\x90\x02\x01\x12\xc8\x01\n" +
@@ -1098,41 +1235,43 @@ const file_tanvo_organization_v1_organization_proto_rawDesc = "" +
 	"\rGetServerInfo\x12+.tanvo.organization.v1.GetServerInfoRequest\x1a,.tanvo.organization.v1.GetServerInfoResponse\" \xca\xf3\x18\x02 \x01\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/server_info\x90\x02\x01B\xf6\x01\n" +
 	"\x19com.tanvo.organization.v1B\x11OrganizationProtoP\x01ZPgithub.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/organization/v1;organizationv1\xa2\x02\x03TOX\xaa\x02\x15Tanvo.Organization.V1\xca\x02\x15Tanvo\\Organization\\V1\xe2\x02!Tanvo\\Organization\\V1\\GPBMetadata\xea\x02\x17Tanvo::Organization::V1b\beditionsp\xe8\a"
 
-var file_tanvo_organization_v1_organization_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_tanvo_organization_v1_organization_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_tanvo_organization_v1_organization_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_tanvo_organization_v1_organization_proto_goTypes = []any{
 	(AuthenticationMethod)(0),          // 0: tanvo.organization.v1.AuthenticationMethod
-	(*Organization)(nil),               // 1: tanvo.organization.v1.Organization
-	(*GetOrganizationRequest)(nil),     // 2: tanvo.organization.v1.GetOrganizationRequest
-	(*GetOrganizationResponse)(nil),    // 3: tanvo.organization.v1.GetOrganizationResponse
-	(*UpdateOrganizationRequest)(nil),  // 4: tanvo.organization.v1.UpdateOrganizationRequest
-	(*UpdateOrganizationResponse)(nil), // 5: tanvo.organization.v1.UpdateOrganizationResponse
-	(*GetServerInfoRequest)(nil),       // 6: tanvo.organization.v1.GetServerInfoRequest
-	(*GetServerInfoResponse)(nil),      // 7: tanvo.organization.v1.GetServerInfoResponse
-	(*v1.Address)(nil),                 // 8: tanvo.common.v1.Address
-	(*timestamppb.Timestamp)(nil),      // 9: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),      // 10: google.protobuf.FieldMask
+	(CustomerPortalField)(0),           // 1: tanvo.organization.v1.CustomerPortalField
+	(*Organization)(nil),               // 2: tanvo.organization.v1.Organization
+	(*GetOrganizationRequest)(nil),     // 3: tanvo.organization.v1.GetOrganizationRequest
+	(*GetOrganizationResponse)(nil),    // 4: tanvo.organization.v1.GetOrganizationResponse
+	(*UpdateOrganizationRequest)(nil),  // 5: tanvo.organization.v1.UpdateOrganizationRequest
+	(*UpdateOrganizationResponse)(nil), // 6: tanvo.organization.v1.UpdateOrganizationResponse
+	(*GetServerInfoRequest)(nil),       // 7: tanvo.organization.v1.GetServerInfoRequest
+	(*GetServerInfoResponse)(nil),      // 8: tanvo.organization.v1.GetServerInfoResponse
+	(*v1.Address)(nil),                 // 9: tanvo.common.v1.Address
+	(*timestamppb.Timestamp)(nil),      // 10: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),      // 11: google.protobuf.FieldMask
 }
 var file_tanvo_organization_v1_organization_proto_depIdxs = []int32{
-	8,  // 0: tanvo.organization.v1.Organization.address:type_name -> tanvo.common.v1.Address
+	9,  // 0: tanvo.organization.v1.Organization.address:type_name -> tanvo.common.v1.Address
 	0,  // 1: tanvo.organization.v1.Organization.authentication_methods:type_name -> tanvo.organization.v1.AuthenticationMethod
-	9,  // 2: tanvo.organization.v1.Organization.created_at:type_name -> google.protobuf.Timestamp
-	9,  // 3: tanvo.organization.v1.Organization.updated_at:type_name -> google.protobuf.Timestamp
-	1,  // 4: tanvo.organization.v1.GetOrganizationResponse.organization:type_name -> tanvo.organization.v1.Organization
-	1,  // 5: tanvo.organization.v1.UpdateOrganizationRequest.organization:type_name -> tanvo.organization.v1.Organization
-	10, // 6: tanvo.organization.v1.UpdateOrganizationRequest.update_mask:type_name -> google.protobuf.FieldMask
-	1,  // 7: tanvo.organization.v1.UpdateOrganizationResponse.organization:type_name -> tanvo.organization.v1.Organization
-	2,  // 8: tanvo.organization.v1.OrganizationService.GetOrganization:input_type -> tanvo.organization.v1.GetOrganizationRequest
-	4,  // 9: tanvo.organization.v1.OrganizationService.UpdateOrganization:input_type -> tanvo.organization.v1.UpdateOrganizationRequest
-	6,  // 10: tanvo.organization.v1.ServerService.GetServerInfo:input_type -> tanvo.organization.v1.GetServerInfoRequest
-	3,  // 11: tanvo.organization.v1.OrganizationService.GetOrganization:output_type -> tanvo.organization.v1.GetOrganizationResponse
-	5,  // 12: tanvo.organization.v1.OrganizationService.UpdateOrganization:output_type -> tanvo.organization.v1.UpdateOrganizationResponse
-	7,  // 13: tanvo.organization.v1.ServerService.GetServerInfo:output_type -> tanvo.organization.v1.GetServerInfoResponse
-	11, // [11:14] is the sub-list for method output_type
-	8,  // [8:11] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	10, // 2: tanvo.organization.v1.Organization.created_at:type_name -> google.protobuf.Timestamp
+	10, // 3: tanvo.organization.v1.Organization.updated_at:type_name -> google.protobuf.Timestamp
+	1,  // 4: tanvo.organization.v1.Organization.customer_portal_locked_fields:type_name -> tanvo.organization.v1.CustomerPortalField
+	2,  // 5: tanvo.organization.v1.GetOrganizationResponse.organization:type_name -> tanvo.organization.v1.Organization
+	2,  // 6: tanvo.organization.v1.UpdateOrganizationRequest.organization:type_name -> tanvo.organization.v1.Organization
+	11, // 7: tanvo.organization.v1.UpdateOrganizationRequest.update_mask:type_name -> google.protobuf.FieldMask
+	2,  // 8: tanvo.organization.v1.UpdateOrganizationResponse.organization:type_name -> tanvo.organization.v1.Organization
+	3,  // 9: tanvo.organization.v1.OrganizationService.GetOrganization:input_type -> tanvo.organization.v1.GetOrganizationRequest
+	5,  // 10: tanvo.organization.v1.OrganizationService.UpdateOrganization:input_type -> tanvo.organization.v1.UpdateOrganizationRequest
+	7,  // 11: tanvo.organization.v1.ServerService.GetServerInfo:input_type -> tanvo.organization.v1.GetServerInfoRequest
+	4,  // 12: tanvo.organization.v1.OrganizationService.GetOrganization:output_type -> tanvo.organization.v1.GetOrganizationResponse
+	6,  // 13: tanvo.organization.v1.OrganizationService.UpdateOrganization:output_type -> tanvo.organization.v1.UpdateOrganizationResponse
+	8,  // 14: tanvo.organization.v1.ServerService.GetServerInfo:output_type -> tanvo.organization.v1.GetServerInfoResponse
+	12, // [12:15] is the sub-list for method output_type
+	9,  // [9:12] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_tanvo_organization_v1_organization_proto_init() }
@@ -1145,7 +1284,7 @@ func file_tanvo_organization_v1_organization_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tanvo_organization_v1_organization_proto_rawDesc), len(file_tanvo_organization_v1_organization_proto_rawDesc)),
-			NumEnums:      1,
+			NumEnums:      2,
 			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   2,

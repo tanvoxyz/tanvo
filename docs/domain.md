@@ -241,12 +241,13 @@ The tenant. All other entities belong to exactly one organization.
 | `address` | Address | |
 | `authentication_methods` | `[]AuthenticationMethod` | at least one |
 | `from_email_enabled` | `bool` | default false; documents are sent from the billing entity's email |
+| `customer_portal_locked_fields` | `[]CustomerPortalField` | the customer fields the customer portal may not change: `customer_type`, `document_locale`, `email`, `firstname`, `lastname`, `legal_name`, `name`, `tax_identification_number`, `address_line1`, `address_line2`, `city`, `country`, `state`, `zipcode`, `shipping_address` (the whole shipping address); default `country`, `zipcode`, `tax_identification_number`, which decide the EU tax rate (§22.10); a portal change to a locked field is `value_is_not_editable`, an unchanged value is ignored (lago v1.57.0); users change it with `organization:taxes:update` |
 | `audit_logs_retention_days` | `int` | default 30 |
 | `max_wallets_per_customer` | `int` | default 6 |
 | `document_number_prefix` | `string(10)` | 1–10 characters, upper-cased; default first 3 characters of name (upper-cased) + `-` + last 4 characters of the id; prefixes customer slugs (§6) |
 | `created_at` | `Time` | |
 
-Address (shared value object): `line1`, `line2`, `city`, `state`, `zipcode`, `country` (ISO 3166-1 alpha-2). All optional; `country` is validated.
+Address (shared value object): `line1`, `line2`, `city`, `state`, `zipcode`, `country` (ISO 3166-1 alpha-2). All optional; `country` is validated; the address lines take up to 500 characters, the other fields 255.
 
 **[Change]** The organization carries no billing settings. Lago duplicates timezone, currency, grace period, net payment term, document numbering, prefix, invoice footer, document locale, tax ID, EU tax management and email settings on the organization and the billing entity; in Tanvo the billing entity is authoritative and the organization keeps only identity and access settings, plus the document number prefix that customer slugs use, as in lago. Every organization has at least one billing entity, created with it.
 

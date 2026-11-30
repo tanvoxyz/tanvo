@@ -11,6 +11,8 @@
   "errors.currencyInvalid": "請選擇有效的幣別",
   "errors.currenciesDoesNotMatch": "幣別不一致",
   "errors.valueAlreadyExist": "已被其他紀錄使用",
+  "errors.valueIsNotEditable": "無法在此修改此欄位",
+  "errors.invalidCharacters": "請刪除換行、定位字元和不可見字元",
   "errors.duplicatedValue": "重複出現",
   "errors.tooManyItems": "項目過多",
   "errors.tooManyRequests": "嘗試次數過多，請幾分鐘後再試。",

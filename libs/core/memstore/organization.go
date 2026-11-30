@@ -19,6 +19,7 @@ func newOrganizationData() *organizationData {
 	return &organizationData{
 		organizations: newTable[core.OrganizationID](func(o organization.Organization) organization.Organization {
 			o.AuthenticationMethods = slices.Clone(o.AuthenticationMethods)
+			o.CustomerPortalLockedFields = slices.Clone(o.CustomerPortalLockedFields)
 			return o
 		}),
 		billingEntities: newTable[core.BillingEntityID](func(b organization.BillingEntity) organization.BillingEntity {

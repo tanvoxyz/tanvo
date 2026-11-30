@@ -19,6 +19,10 @@ const (
 	DefaultMaxWalletsPerCustomer = 6
 )
 
+// CodeUnsupportedValue: a customer portal locked field is not a portal
+// field (lago Organization#validate_customer_portal_locked_fields).
+const CodeUnsupportedValue = "unsupported_value"
+
 // Organization is the tenant (domain §4.1). It carries identity and access
 // settings only; billing settings live on its billing entities
 // ([Change] domain §4.1).
@@ -47,6 +51,9 @@ type Organization struct {
 	// mainnet networks; they are on the testnets otherwise (lago's
 	// x402_mainnet feature flag, a plain setting in Tanvo).
 	X402Mainnet bool
+	// CustomerPortalLockedFields are the customer fields the customer
+	// portal may not change; see [DefaultCustomerPortalLockedFields].
+	CustomerPortalLockedFields []CustomerPortalField
 	// AuditLogsRetentionDays is how long audit logs are kept.
 	AuditLogsRetentionDays int
 	// MaxWalletsPerCustomer bounds the active wallets of a customer.
@@ -60,20 +67,30 @@ type Organization struct {
 	UpdatedAt time.Time
 }
 
+// DefaultCustomerPortalLockedFields returns the fields a new organization
+// locks in the customer portal: the country, zip code and tax
+// identification number, which decide the EU tax rate applied to the
+// customer (lago Organization::DEFAULT_CUSTOMER_PORTAL_LOCKED_FIELDS,
+// v1.57.0).
+func DefaultCustomerPortalLockedFields() []CustomerPortalField {
+	return []CustomerPortalField{CustomerPortalFieldCountry, CustomerPortalFieldZipcode, CustomerPortalFieldTaxIdentificationNumber}
+}
+
 // New returns an organization with the domain defaults: every
-// authentication method, a slug derived from name, 30 days of audit logs,
+// authentication method, the default customer portal locked fields, a slug derived from name, 30 days of audit logs,
 // 6 wallets per customer and the default document number prefix.
 func New(id core.OrganizationID, name string, now time.Time) *Organization {
 	return &Organization{
-		ID:                     id,
-		Name:                   strings.TrimSpace(name),
-		Slug:                   Slugify(name),
-		AuthenticationMethods:  AuthenticationMethodValues(),
-		AuditLogsRetentionDays: DefaultAuditLogsRetentionDays,
-		MaxWalletsPerCustomer:  DefaultMaxWalletsPerCustomer,
-		DocumentNumberPrefix:   DefaultOrganizationDocumentNumberPrefix(name, id),
-		CreatedAt:              now,
-		UpdatedAt:              now,
+		ID:                         id,
+		Name:                       strings.TrimSpace(name),
+		Slug:                       Slugify(name),
+		AuthenticationMethods:      AuthenticationMethodValues(),
+		CustomerPortalLockedFields: DefaultCustomerPortalLockedFields(),
+		AuditLogsRetentionDays:     DefaultAuditLogsRetentionDays,
+		MaxWalletsPerCustomer:      DefaultMaxWalletsPerCustomer,
+		DocumentNumberPrefix:       DefaultOrganizationDocumentNumberPrefix(name, id),
+		CreatedAt:                  now,
+		UpdatedAt:                  now,
 	}
 }
 
@@ -97,6 +114,11 @@ func (o *Organization) Validate() error {
 			}
 		}
 		v.Check(len(o.AuthenticationMethods) == len(dedup(o.AuthenticationMethods)), "authentication_methods", core.CodeDuplicated)
+	}
+	for _, f := range o.CustomerPortalLockedFields {
+		if !v.Check(f.Valid(), "customer_portal_locked_fields", CodeUnsupportedValue) {
+			break
+		}
 	}
 	v.Check(o.AuditLogsRetentionDays > 0, "audit_logs_retention_days", core.CodeOutOfRange)
 	v.Check(o.MaxWalletsPerCustomer > 0, "max_wallets_per_customer", core.CodeOutOfRange)

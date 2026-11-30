@@ -39,6 +39,10 @@ CREATE TABLE organizations (
   -- The x402 environment: mainnet networks when true, testnets otherwise
   -- (lago's x402_mainnet feature flag).
   x402_mainnet boolean NOT NULL DEFAULT false,
+  -- The customer fields the customer portal may not change (lago v1.57.0
+  -- customer_portal_locked_fields); the default locks those that decide
+  -- the EU tax rate.
+  customer_portal_locked_fields text[] NOT NULL DEFAULT '{country,zipcode,tax_identification_number}',
   audit_logs_retention_days integer NOT NULL,
   max_wallets_per_customer integer NOT NULL,
   document_number_prefix text NOT NULL,
@@ -47,6 +51,7 @@ CREATE TABLE organizations (
   PRIMARY KEY (id),
   CONSTRAINT organizations_slug_key UNIQUE (slug),
   CONSTRAINT organizations_authentication_methods_check CHECK (authentication_methods <@ ARRAY['email_password', 'google_oauth', 'okta', 'entra_id', 'oidc']::text[]),
+  CONSTRAINT organizations_customer_portal_locked_fields_check CHECK (customer_portal_locked_fields <@ ARRAY['customer_type', 'document_locale', 'email', 'firstname', 'lastname', 'legal_name', 'name', 'tax_identification_number', 'address_line1', 'address_line2', 'city', 'country', 'state', 'zipcode', 'shipping_address']::text[]),
   CONSTRAINT organizations_audit_logs_retention_days_check CHECK (audit_logs_retention_days > 0),
   CONSTRAINT organizations_max_wallets_per_customer_check CHECK (max_wallets_per_customer > 0),
   CONSTRAINT organizations_document_number_prefix_check CHECK (char_length(document_number_prefix) BETWEEN 1 AND 10)

@@ -201,8 +201,8 @@ type Input struct {
 	X402AgentAddress core.Optional[*string]
 
 	// portal marks the customer portal's updates: no customer webhook is
-	// sent and the changed free text values are checked
-	// ([checkPortalCharacters]).
+	// sent, the locked fields are refused ([checkPortalLocked]) and the
+	// changed free text values are checked ([checkPortalCharacters]).
 	portal bool
 }
 
@@ -289,6 +289,13 @@ func (s *Service) Update(ctx context.Context, org core.OrganizationID, id core.C
 			return core.NotFound(Resource)
 		}
 		if in.portal {
+			o, err := r.Organizations.Get(ctx, org)
+			if err != nil {
+				return fmt.Errorf("get organization: %w", err)
+			}
+			if err := checkPortalLocked(cur, &in, o.CustomerPortalLockedFields); err != nil {
+				return err
+			}
 			if err := checkPortalCharacters(cur, in); err != nil {
 				return err
 			}
@@ -308,8 +315,9 @@ func (s *Service) Update(ctx context.Context, org core.OrganizationID, id core.C
 // number, the email, the document locale and the addresses of in are
 // assigned. The EU taxes follow the tax identification number and the
 // billing address as on [Service.Update], flagging the draft invoices for
-// refresh when they change, but no webhook is sent. A changed free text
-// value holding a control, format or separator character is refused
+// refresh when they change, but no webhook is sent. A change to a field
+// the organization locked is refused ([CodeNotEditable]), before a changed
+// free text value holding a control, format or separator character
 // ([CodeInvalidCharacters]).
 //
 // source: app/services/customer_portal/customer_update_service.rb:14-74

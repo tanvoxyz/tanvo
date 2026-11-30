@@ -6,6 +6,7 @@ import (
 	"maps"
 	"net/http"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -396,6 +397,30 @@ func TestOrganization(t *testing.T) {
 	resp, err := organizationv1connect.NewOrganizationServiceClient(s.Connect(s.Session)).UpdateOrganization(ctx, methods)
 	if err != nil || !slices.Equal(resp.GetOrganization().GetAuthenticationMethods(), methods.GetOrganization().GetAuthenticationMethods()) {
 		t.Errorf("session update got = %v, %v", resp, err)
+	}
+
+	t.Log("source: app/graphql/types/organizations/update_organization_input.rb:35 (v1.57.0)")
+	locked := organizationv1.UpdateOrganizationRequest_builder{
+		Organization: organizationv1.Organization_builder{CustomerPortalLockedFields: []organizationv1.CustomerPortalField{
+			organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_EMAIL,
+		}}.Build(),
+	}.Build()
+	fin := session(t, s, member(t, s, "finance-org@tanvo.test", permission.BuiltInRoleFinance))
+	_, err = organizationv1connect.NewOrganizationServiceClient(s.Connect(fin)).UpdateOrganization(ctx, locked)
+	wantCode(t, err, connect.CodePermissionDenied, rpc.ReasonForbidden)
+	resp, err = organizationv1connect.NewOrganizationServiceClient(s.Connect(s.Session)).UpdateOrganization(ctx, locked)
+	if got := resp.GetOrganization().GetCustomerPortalLockedFields(); err != nil || len(got) != 1 || got[0] != organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_EMAIL {
+		t.Errorf("admin update: got = %v, %v, want = [EMAIL]", got, err)
+	}
+	// The REST endpoint takes the field with the organization write access
+	// (organizations_controller.rb:56); an empty list unlocks every field.
+	status, body = s.REST(t, s.APIKey, http.MethodPatch, "/v1/organization?update_mask=customer_portal_locked_fields", map[string]any{"customer_portal_locked_fields": []string{}})
+	if status != http.StatusOK || !strings.Contains(string(body), `"customer_portal_locked_fields":[]`) {
+		t.Errorf("API key unlock: got status = %d (%s), want = 200 and no locked fields", status, body)
+	}
+	status, body = s.REST(t, s.APIKey, http.MethodPatch, "/v1/organization", map[string]any{"customer_portal_locked_fields": []string{"CUSTOMER_PORTAL_FIELD_COUNTRY"}})
+	if status != http.StatusOK || !strings.Contains(string(body), `"customer_portal_locked_fields":["CUSTOMER_PORTAL_FIELD_COUNTRY"]`) {
+		t.Errorf("API key lock: got status = %d (%s), want = 200 with the country locked", status, body)
 	}
 
 	info, err := organizationv1connect.NewServerServiceClient(s.Connect(s.Session)).GetServerInfo(ctx, organizationv1.GetServerInfoRequest_builder{}.Build())

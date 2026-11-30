@@ -13,6 +13,7 @@ import (
 	"github.com/tanvoxyz/tanvo/apps/server/internal/rpc"
 	"github.com/tanvoxyz/tanvo/apps/server/internal/rpctest"
 	"github.com/tanvoxyz/tanvo/libs/billing/billingtest"
+	"github.com/tanvoxyz/tanvo/libs/billing/customers"
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
@@ -27,6 +28,7 @@ import (
 	commonv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/common/v1"
 	customerv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/customer/v1"
 	invoicev1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/invoice/v1"
+	organizationv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/organization/v1"
 	portalv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/portal/v1"
 	"github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/portal/v1/portalv1connect"
 	walletv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/wallet/v1"
@@ -41,14 +43,25 @@ type portalFixture struct {
 	c    portalv1connect.CustomerPortalServiceClient
 }
 
+// newPortalFixture returns a portal on a customer of an organization that
+// locks no field, as lago's portal specs do
+// (customer_update_service_spec.rb:37-39, v1.57.0).
 func newPortalFixture(t *testing.T, opts ...func(*customer.Customer)) *portalFixture {
 	t.Helper()
 	s := rpctest.New(t)
+	setLockedFields(t, s.Fixtures)
 	cust := s.Fixtures.Customer(opts...)
 	return &portalFixture{
 		s: s, h: s.Fixtures, cust: cust,
 		c: portalv1connect.NewCustomerPortalServiceClient(s.Connect(s.Portal(t, cust.ID))),
 	}
+}
+
+// setLockedFields sets the organization's customer portal locked fields.
+func setLockedFields(t *testing.T, h *billingtest.Harness, fields ...organization.CustomerPortalField) {
+	t.Helper()
+	h.Org.CustomerPortalLockedFields = fields
+	h.Do(func(ctx context.Context, r port.Repos) error { return r.Organizations.Update(ctx, h.Org) })
 }
 
 func TestPortalOrganization(t *testing.T) {
@@ -70,6 +83,18 @@ func TestPortalOrganization(t *testing.T) {
 	}
 	if o.GetDefaultCurrency() != "EUR" || o.GetTimezone() != "UTC" || o.GetInvoiceFooter() != "Thanks" || o.GetInvoiceGracePeriodDays() != 3 {
 		t.Errorf("got = %v, want = the default billing entity's EUR, UTC, footer and grace period", o)
+	}
+
+	t.Log("source: spec/graphql/types/customer_portal/organizations/object_spec.rb (v1.57.0)")
+	setLockedFields(t, f.h, organization.DefaultCustomerPortalLockedFields()...)
+	res, err = f.c.GetPortalOrganization(t.Context(), portalv1.GetPortalOrganizationRequest_builder{}.Build())
+	want := []organizationv1.CustomerPortalField{
+		organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_COUNTRY,
+		organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_ZIPCODE,
+		organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_TAX_IDENTIFICATION_NUMBER,
+	}
+	if got := res.GetOrganization().GetCustomerPortalLockedFields(); err != nil || !slices.Equal(got, want) {
+		t.Errorf("locked fields: got = %v, %v, want = %v", got, err, want)
 	}
 }
 
@@ -196,6 +221,24 @@ func TestUpdatePortalCustomer(t *testing.T) {
 		_, err = update(f, portalv1.PortalProfile_builder{}.Build(), "currency")
 		if connect.CodeOf(err) != connect.CodeInvalidArgument {
 			t.Errorf("update_mask currency: got err = %v, want = InvalidArgument", err)
+		}
+	})
+
+	t.Run("locked fields", func(t *testing.T) {
+		t.Parallel()
+		t.Log("source: spec/graphql/mutations/customer_portal/update_customer_spec.rb (v1.57.0)")
+		f := newPortalFixture(t, func(c *customer.Customer) { c.BillingAddress = core.Address{Country: "FR", Zipcode: "75001"} })
+		setLockedFields(t, f.h, organization.DefaultCustomerPortalLockedFields()...)
+		_, err := update(f, portalv1.PortalProfile_builder{BillingAddress: commonv1.Address_builder{Country: new("US")}.Build()}.Build())
+		if v := rpc.ErrorViolations(err); len(v) != 1 || v[0].Field != "profile.billing_address.country" || v[0].Reason != customers.CodeNotEditable {
+			t.Errorf("got err = %v (%+v), want = profile.billing_address.country value_is_not_editable", err, v)
+		}
+		// The whole form sent with the locked values unchanged is accepted.
+		c, err := update(f, portalv1.PortalProfile_builder{
+			Name: new("Renamed"), BillingAddress: commonv1.Address_builder{Country: new("fr"), Zipcode: new("75001")}.Build(),
+		}.Build())
+		if err != nil || c.GetName() != "Renamed" || c.GetBillingAddress().GetCountry() != "FR" {
+			t.Errorf("got = %v, %v, want = renamed in FR", c, err)
 		}
 	})
 

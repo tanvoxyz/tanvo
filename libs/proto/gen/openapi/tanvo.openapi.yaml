@@ -34705,6 +34705,27 @@ components:
       title: CreateBillingEntityResponse
       additionalProperties: false
       description: CreateBillingEntityResponse is the response of BillingEntityService.CreateBillingEntity.
+    tanvo.organization.v1.CustomerPortalField:
+      type: string
+      title: CustomerPortalField
+      enum:
+        - CUSTOMER_PORTAL_FIELD_UNSPECIFIED
+        - CUSTOMER_PORTAL_FIELD_CUSTOMER_TYPE
+        - CUSTOMER_PORTAL_FIELD_DOCUMENT_LOCALE
+        - CUSTOMER_PORTAL_FIELD_EMAIL
+        - CUSTOMER_PORTAL_FIELD_FIRSTNAME
+        - CUSTOMER_PORTAL_FIELD_LASTNAME
+        - CUSTOMER_PORTAL_FIELD_LEGAL_NAME
+        - CUSTOMER_PORTAL_FIELD_NAME
+        - CUSTOMER_PORTAL_FIELD_TAX_IDENTIFICATION_NUMBER
+        - CUSTOMER_PORTAL_FIELD_ADDRESS_LINE1
+        - CUSTOMER_PORTAL_FIELD_ADDRESS_LINE2
+        - CUSTOMER_PORTAL_FIELD_CITY
+        - CUSTOMER_PORTAL_FIELD_COUNTRY
+        - CUSTOMER_PORTAL_FIELD_STATE
+        - CUSTOMER_PORTAL_FIELD_ZIPCODE
+        - CUSTOMER_PORTAL_FIELD_SHIPPING_ADDRESS
+      description: CustomerPortalField is a customer field the customer portal can change.
     tanvo.organization.v1.DocumentNumbering:
       type: string
       title: DocumentNumbering
@@ -34924,6 +34945,17 @@ components:
              testnets otherwise. A connection must stay in the organization's
              environment, and one of the other environment cannot take payments.
              Default false.
+        customer_portal_locked_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.organization.v1.CustomerPortalField'
+          title: customer_portal_locked_fields
+          uniqueItems: true
+          description: |-
+            The customer fields the customer portal may not change; a change to
+             one is refused with value_is_not_editable. Default: the country, zip
+             code and tax identification number, which decide the EU tax rate.
+             Changing it needs the organization:taxes:update permission.
       title: Organization
       additionalProperties: false
       description: |-
@@ -36321,6 +36353,12 @@ components:
           title: invoice_grace_period_days
           format: int32
           description: The invoice grace period, in days.
+        customer_portal_locked_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.organization.v1.CustomerPortalField'
+          title: customer_portal_locked_fields
+          description: The customer fields the portal may not change, to show them read-only.
       title: PortalOrganization
       additionalProperties: false
       description: |-

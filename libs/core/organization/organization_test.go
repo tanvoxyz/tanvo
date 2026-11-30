@@ -163,3 +163,30 @@ func TestOrganizationDocumentNumberPrefix(t *testing.T) {
 		}
 	}
 }
+
+func TestCustomerPortalLockedFields(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		fields []CustomerPortalField
+		want   []string
+	}{
+		{name: "the default", source: "spec/models/organization_spec.rb:204 (v1.57.0)", fields: DefaultCustomerPortalLockedFields(), want: []string{}},
+		{name: "every portal field", source: "spec/models/organization_spec.rb:209 (v1.57.0)", fields: CustomerPortalFieldValues(), want: []string{}},
+		{name: "nothing locked", source: "app/models/organization.rb (v1.57.0)", fields: []CustomerPortalField{}, want: []string{}},
+		{name: "a field the portal does not change", source: "spec/models/organization_spec.rb:215 (v1.57.0)", fields: []CustomerPortalField{"currency"}, want: []string{"customer_portal_locked_fields: unsupported_value"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Logf("source: %s", tt.source)
+			o := New(core.MustParseID[core.OrganizationID]("0190a0a0-0000-7000-8000-0000000000aa"), "Acme", testNow)
+			o.CustomerPortalLockedFields = tt.fields
+			if got := fieldErrors(o.Validate()); !slices.Equal(got, tt.want) {
+				t.Errorf("Validate: got = %v, want = %v", got, tt.want)
+			}
+		})
+	}
+	if got, want := New(core.MustParseID[core.OrganizationID]("0190a0a0-0000-7000-8000-0000000000aa"), "Acme", testNow).CustomerPortalLockedFields, []CustomerPortalField{"country", "zipcode", "tax_identification_number"}; !slices.Equal(got, want) {
+		t.Errorf("default locked fields: got = %v, want = %v", got, want)
+	}
+}

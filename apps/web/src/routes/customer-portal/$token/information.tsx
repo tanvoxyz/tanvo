@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import type { Address } from "@tanvo/proto/tanvo/common/v1/types_pb";
 import { CustomerType } from "@tanvo/proto/tanvo/customer/v1/customer_pb";
+import { CustomerPortalField } from "@tanvo/proto/tanvo/organization/v1/organization_pb";
 import {
   CustomerPortalService,
   type PortalCustomer,
@@ -89,13 +90,14 @@ const fieldsOf: Record<keyof ProfileValues, string[]> = {
   shippingAddress: ["shipping_address"],
 };
 
-function changedFields(initial: ProfileValues, v: ProfileValues): string[] {
+function changedFields(initial: ProfileValues, v: ProfileValues, shippingLocked: boolean): string[] {
   const paths = new Set<string>();
   for (const key of Object.keys(fieldsOf) as (keyof ProfileValues)[]) {
     if (JSON.stringify(initial[key]) !== JSON.stringify(v[key])) for (const f of fieldsOf[key]) paths.add(f);
   }
   // The shipping address follows the billing address while it is the same.
-  if (v.shippingSame && paths.has("billing_address")) paths.add("shipping_address");
+  // A locked shipping address is never sent.
+  if (v.shippingSame && paths.has("billing_address") && !shippingLocked) paths.add("shipping_address");
   return [...paths];
 }
 
@@ -135,6 +137,10 @@ function Information() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const customer = useSuspenseQuery(CustomerPortalService.method.getPortalCustomer, {}).data.customer;
+  // The fields the organization locked are shown read-only.
+  const lockedFields = useSuspenseQuery(CustomerPortalService.method.getPortalOrganization, {}).data.organization
+    ?.customerPortalLockedFields;
+  const locked = (f: CustomerPortalField) => lockedFields?.includes(f) ?? false;
   const initial = profileValues(customer);
   const update = useMutation(CustomerPortalService.method.updatePortalCustomer, { meta: { silent: true } });
   const server = useServerErrors();
@@ -143,7 +149,7 @@ function Information() {
   const form = useAppForm({
     defaultValues: initial,
     onSubmit: async ({ value }) => {
-      const paths = changedFields(initial, value);
+      const paths = changedFields(initial, value, locked(CustomerPortalField.SHIPPING_ADDRESS));
       if (paths.length > 0) {
         try {
           await update.mutateAsync({ profile: profileOf(value), updateMask: { paths } });
@@ -189,6 +195,7 @@ function Information() {
                 <f.RadioField
                   label={t("portal.customerType")}
                   cards
+                  disabled={locked(CustomerPortalField.CUSTOMER_TYPE)}
                   options={[
                     { value: "company", label: t("portal.type.company") },
                     { value: "individual", label: t("portal.type.individual") },
@@ -196,29 +203,57 @@ function Information() {
                 />
               )}
             </form.AppField>
-            <form.AppField name="name">{(f) => <f.TextField label={t("common.name")} />}</form.AppField>
+            <form.AppField name="name">
+              {(f) => <f.TextField label={t("common.name")} disabled={locked(CustomerPortalField.NAME)} />}
+            </form.AppField>
             {individual && (
               <FieldRow>
                 <form.AppField name="firstname">
-                  {(f) => <f.TextField label={t("portal.firstname")} optional />}
+                  {(f) => (
+                    <f.TextField
+                      label={t("portal.firstname")}
+                      optional
+                      disabled={locked(CustomerPortalField.FIRSTNAME)}
+                    />
+                  )}
                 </form.AppField>
                 <form.AppField name="lastname">
-                  {(f) => <f.TextField label={t("portal.lastname")} optional />}
+                  {(f) => (
+                    <f.TextField
+                      label={t("portal.lastname")}
+                      optional
+                      disabled={locked(CustomerPortalField.LASTNAME)}
+                    />
+                  )}
                 </form.AppField>
               </FieldRow>
             )}
             <form.AppField name="legalName">
-              {(f) => <f.TextField label={t("portal.legalName")} optional />}
+              {(f) => (
+                <f.TextField label={t("portal.legalName")} optional disabled={locked(CustomerPortalField.LEGAL_NAME)} />
+              )}
             </form.AppField>
             <form.AppField name="taxIdentificationNumber">
-              {(f) => <f.TextField label={t("portal.taxId")} optional />}
+              {(f) => (
+                <f.TextField
+                  label={t("portal.taxId")}
+                  optional
+                  disabled={locked(CustomerPortalField.TAX_IDENTIFICATION_NUMBER)}
+                />
+              )}
             </form.AppField>
           </FormSection>
 
           <FormSection title={t("portal.sectionContact")} description={t("portal.sectionContactHint")}>
             <form.AppField name="email" validators={{ onBlur: ({ value }) => emails(value) }}>
               {(f) => (
-                <f.TextField label={t("common.email")} description={t("portal.emailHint")} type="email" optional />
+                <f.TextField
+                  label={t("common.email")}
+                  description={t("portal.emailHint")}
+                  type="email"
+                  optional
+                  disabled={locked(CustomerPortalField.EMAIL)}
+                />
               )}
             </form.AppField>
             <form.AppField name="documentLocale">
@@ -228,18 +263,36 @@ function Information() {
                   description={t("portal.documentLocaleHint")}
                   items={documentLocaleItems(locale)}
                   optional
+                  disabled={locked(CustomerPortalField.DOCUMENT_LOCALE)}
                 />
               )}
             </form.AppField>
           </FormSection>
 
           <FormSection title={t("portal.sectionAddress")} description={t("portal.sectionAddressHint")}>
-            <AddressFields form={form} prefix="billingAddress" title={t("portal.billingAddress")} locale={locale} />
+            <AddressFields
+              form={form}
+              prefix="billingAddress"
+              title={t("portal.billingAddress")}
+              locale={locale}
+              locked={lockedFields ?? []}
+            />
             <form.AppField name="shippingSame">
-              {(f) => <f.SwitchField label={t("portal.sameAsBilling")} />}
+              {(f) => (
+                <f.SwitchField
+                  label={t("portal.sameAsBilling")}
+                  disabled={locked(CustomerPortalField.SHIPPING_ADDRESS)}
+                />
+              )}
             </form.AppField>
             {!shippingSame && (
-              <AddressFields form={form} prefix="shippingAddress" title={t("portal.shippingAddress")} locale={locale} />
+              <AddressFields
+                form={form}
+                prefix="shippingAddress"
+                title={t("portal.shippingAddress")}
+                locale={locale}
+                locked={lockedFields ?? []}
+              />
             )}
           </FormSection>
 
@@ -273,32 +326,77 @@ const AddressFields = withForm({
     shippingSame: true,
     shippingAddress: emptyAddress,
   } as ProfileValues,
-  props: { prefix: "billingAddress" as "billingAddress" | "shippingAddress", title: "", locale: "en" },
-  render: function Render({ form, prefix, title, locale }) {
+  props: {
+    prefix: "billingAddress" as "billingAddress" | "shippingAddress",
+    title: "",
+    locale: "en",
+    locked: [] as CustomerPortalField[],
+  },
+  render: function Render({ form, prefix, title, locale, locked }) {
     const t = useT();
+    // The shipping address is locked as a whole, the billing address field
+    // by field.
+    const off = (f: CustomerPortalField) =>
+      locked.includes(prefix === "shippingAddress" ? CustomerPortalField.SHIPPING_ADDRESS : f);
     return (
       <Field label={title}>
         <div className="flex flex-col gap-3 pt-1">
           <form.AppField name={`${prefix}.line1`}>
-            {(f) => <f.TextField placeholder={t("portal.line1")} aria-label={t("portal.line1")} />}
+            {(f) => (
+              <f.TextField
+                placeholder={t("portal.line1")}
+                aria-label={t("portal.line1")}
+                disabled={off(CustomerPortalField.ADDRESS_LINE1)}
+              />
+            )}
           </form.AppField>
           <form.AppField name={`${prefix}.line2`}>
-            {(f) => <f.TextField placeholder={t("portal.line2")} aria-label={t("portal.line2")} />}
+            {(f) => (
+              <f.TextField
+                placeholder={t("portal.line2")}
+                aria-label={t("portal.line2")}
+                disabled={off(CustomerPortalField.ADDRESS_LINE2)}
+              />
+            )}
           </form.AppField>
           <FieldRow>
             <form.AppField name={`${prefix}.city`}>
-              {(f) => <f.TextField placeholder={t("portal.city")} aria-label={t("portal.city")} />}
+              {(f) => (
+                <f.TextField
+                  placeholder={t("portal.city")}
+                  aria-label={t("portal.city")}
+                  disabled={off(CustomerPortalField.CITY)}
+                />
+              )}
             </form.AppField>
             <form.AppField name={`${prefix}.zipcode`}>
-              {(f) => <f.TextField placeholder={t("portal.zipcode")} aria-label={t("portal.zipcode")} />}
+              {(f) => (
+                <f.TextField
+                  placeholder={t("portal.zipcode")}
+                  aria-label={t("portal.zipcode")}
+                  disabled={off(CustomerPortalField.ZIPCODE)}
+                />
+              )}
             </form.AppField>
           </FieldRow>
           <FieldRow>
             <form.AppField name={`${prefix}.state`}>
-              {(f) => <f.TextField placeholder={t("portal.state")} aria-label={t("portal.state")} />}
+              {(f) => (
+                <f.TextField
+                  placeholder={t("portal.state")}
+                  aria-label={t("portal.state")}
+                  disabled={off(CustomerPortalField.STATE)}
+                />
+              )}
             </form.AppField>
             <form.AppField name={`${prefix}.country`}>
-              {(f) => <f.ComboboxField items={countryItems(locale)} placeholder={t("portal.country")} />}
+              {(f) => (
+                <f.ComboboxField
+                  items={countryItems(locale)}
+                  placeholder={t("portal.country")}
+                  disabled={off(CustomerPortalField.COUNTRY)}
+                />
+              )}
             </form.AppField>
           </FieldRow>
         </div>

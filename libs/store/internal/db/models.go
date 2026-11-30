@@ -1793,25 +1793,26 @@ type OrderForm struct {
 }
 
 type Organization struct {
-	ID                     uuid.UUID
-	Name                   string
-	Slug                   string
-	Email                  *string
-	Logo                   *string
-	AddressLine1           string
-	AddressLine2           string
-	AddressCity            string
-	AddressState           string
-	AddressZipcode         string
-	AddressCountry         string
-	AuthenticationMethods  []string
-	FromEmailEnabled       bool
-	X402Mainnet            bool
-	AuditLogsRetentionDays int32
-	MaxWalletsPerCustomer  int32
-	DocumentNumberPrefix   string
-	CreatedAt              time.Time
-	UpdatedAt              time.Time
+	ID                         uuid.UUID
+	Name                       string
+	Slug                       string
+	Email                      *string
+	Logo                       *string
+	AddressLine1               string
+	AddressLine2               string
+	AddressCity                string
+	AddressState               string
+	AddressZipcode             string
+	AddressCountry             string
+	AuthenticationMethods      []string
+	FromEmailEnabled           bool
+	X402Mainnet                bool
+	CustomerPortalLockedFields []string
+	AuditLogsRetentionDays     int32
+	MaxWalletsPerCustomer      int32
+	DocumentNumberPrefix       string
+	CreatedAt                  time.Time
+	UpdatedAt                  time.Time
 }
 
 type PasswordReset struct {

@@ -236,7 +236,8 @@ function RadioField<V extends string>({
   className,
   options,
   cards,
-}: Labelled & { options: readonly RadioOption<V>[]; cards?: boolean }) {
+  disabled,
+}: Labelled & { options: readonly RadioOption<V>[]; cards?: boolean; disabled?: boolean }) {
   const field = useFieldContext<V>();
   return (
     <Field label={label} description={description} className={className} error={useErrors(field)} name={field.name}>
@@ -245,6 +246,7 @@ function RadioField<V extends string>({
         value={field.state.value}
         onValueChange={(v) => field.handleChange(v)}
         cards={cards}
+        disabled={disabled}
       />
     </Field>
   );

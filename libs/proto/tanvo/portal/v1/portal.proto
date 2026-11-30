@@ -17,6 +17,7 @@ import "tanvo/common/v1/options.proto";
 import "tanvo/common/v1/types.proto";
 import "tanvo/customer/v1/customer.proto";
 import "tanvo/invoice/v1/invoice.proto";
+import "tanvo/organization/v1/organization.proto";
 import "tanvo/subscription/v1/subscription.proto";
 import "tanvo/usage/v1/usage.proto";
 import "tanvo/wallet/v1/wallet.proto";
@@ -156,6 +157,8 @@ message PortalOrganization {
   string invoice_footer = 7;
   // The invoice grace period, in days.
   int32 invoice_grace_period_days = 8;
+  // The customer fields the portal may not change, to show them read-only.
+  repeated tanvo.organization.v1.CustomerPortalField customer_portal_locked_fields = 9;
 }
 
 // PortalCustomer is what the portal shows of the customer.

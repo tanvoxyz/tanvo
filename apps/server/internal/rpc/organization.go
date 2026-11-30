@@ -39,6 +39,34 @@ var authenticationMethods = NewEnum(map[organization.AuthenticationMethod]organi
 	organization.AuthenticationMethodOIDC:          organizationv1.AuthenticationMethod_AUTHENTICATION_METHOD_OIDC,
 })
 
+// customerPortalFields maps organization.CustomerPortalField.
+var customerPortalFields = NewEnum(map[organization.CustomerPortalField]organizationv1.CustomerPortalField{
+	organization.CustomerPortalFieldCustomerType:            organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_CUSTOMER_TYPE,
+	organization.CustomerPortalFieldDocumentLocale:          organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_DOCUMENT_LOCALE,
+	organization.CustomerPortalFieldEmail:                   organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_EMAIL,
+	organization.CustomerPortalFieldFirstname:               organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_FIRSTNAME,
+	organization.CustomerPortalFieldLastname:                organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_LASTNAME,
+	organization.CustomerPortalFieldLegalName:               organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_LEGAL_NAME,
+	organization.CustomerPortalFieldName:                    organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_NAME,
+	organization.CustomerPortalFieldTaxIdentificationNumber: organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_TAX_IDENTIFICATION_NUMBER,
+	organization.CustomerPortalFieldAddressLine1:            organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_ADDRESS_LINE1,
+	organization.CustomerPortalFieldAddressLine2:            organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_ADDRESS_LINE2,
+	organization.CustomerPortalFieldCity:                    organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_CITY,
+	organization.CustomerPortalFieldCountry:                 organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_COUNTRY,
+	organization.CustomerPortalFieldState:                   organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_STATE,
+	organization.CustomerPortalFieldZipcode:                 organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_ZIPCODE,
+	organization.CustomerPortalFieldShippingAddress:         organizationv1.CustomerPortalField_CUSTOMER_PORTAL_FIELD_SHIPPING_ADDRESS,
+})
+
+// customerPortalFieldsProto returns fs in the API's form.
+func customerPortalFieldsProto(fs []organization.CustomerPortalField) []organizationv1.CustomerPortalField {
+	out := make([]organizationv1.CustomerPortalField, 0, len(fs))
+	for _, f := range fs {
+		out = append(out, customerPortalFields.Proto(f))
+	}
+	return out
+}
+
 // organizationAddressFields are the update_mask paths of the address's
 // fields.
 var organizationAddressFields = []string{
@@ -47,7 +75,7 @@ var organizationAddressFields = []string{
 
 // organizationUpdateFields are the update_mask paths of UpdateOrganization;
 // "address" stands for every address field.
-var organizationUpdateFields = append([]string{"slug", "email", "address", "logo", "authentication_methods", "document_number_prefix", "from_email_enabled", "x402_mainnet"}, organizationAddressFields...)
+var organizationUpdateFields = append([]string{"slug", "email", "address", "logo", "authentication_methods", "document_number_prefix", "from_email_enabled", "x402_mainnet", "customer_portal_locked_fields"}, organizationAddressFields...)
 
 // GetOrganization implements OrganizationService.GetOrganization.
 func (s *Organizations) GetOrganization(ctx context.Context, _ *organizationv1.GetOrganizationRequest) (*organizationv1.GetOrganizationResponse, error) {
@@ -70,7 +98,8 @@ func (s *Organizations) GetOrganization(ctx context.Context, _ *organizationv1.G
 // (lago Organizations::UpdateService). Changing the authentication methods
 // needs a user holding authentication_methods:update (lago
 // app/graphql/mutations/organizations/update.rb; the REST API does not
-// take them).
+// take them); changing the customer portal locked fields needs a user
+// holding organization:taxes:update.
 func (s *Organizations) UpdateOrganization(ctx context.Context, req *organizationv1.UpdateOrganizationRequest) (*organizationv1.UpdateOrganizationResponse, error) {
 	p, err := principal(ctx)
 	if err != nil {
@@ -95,6 +124,8 @@ func (s *Organizations) UpdateOrganization(ctx context.Context, req *organizatio
 			return b.HasX402Mainnet()
 		case "authentication_methods":
 			return len(b.GetAuthenticationMethods()) > 0
+		case "customer_portal_locked_fields":
+			return len(b.GetCustomerPortalLockedFields()) > 0
 		}
 		return false
 	})
@@ -126,6 +157,19 @@ func (s *Organizations) UpdateOrganization(ctx context.Context, req *organizatio
 				methods = append(methods, authenticationMethods.Core(m))
 			}
 			u.AuthenticationMethods = core.Some(methods)
+		case "customer_portal_locked_fields":
+			// The setting decides who sets the tax inputs, so a user needs
+			// the taxes permission (lago app/graphql/types/organizations/
+			// update_organization_input.rb, v1.57.0); an API key needs only
+			// the organization write access of the REST endpoint.
+			if p.Kind == auth.PrincipalUser && !access.AnyGrants(p.Roles, permission.Permission("organization:taxes:update")) {
+				return nil, newError(connect.CodePermissionDenied, ReasonForbidden, "changing the customer portal locked fields needs the organization:taxes:update permission")
+			}
+			fields := make([]organization.CustomerPortalField, 0, len(b.GetCustomerPortalLockedFields()))
+			for _, f := range b.GetCustomerPortalLockedFields() {
+				fields = append(fields, customerPortalFields.Core(f))
+			}
+			u.CustomerPortalLockedFields = core.Some(fields)
 		case "address":
 			addressPaths = append(addressPaths, organizationAddressFields...)
 		default:
@@ -180,20 +224,21 @@ func (s *Organizations) proto(ctx context.Context, o *organization.Organization)
 	retention := int32(o.AuditLogsRetentionDays) //nolint:gosec // a day count
 	wallets := int32(o.MaxWalletsPerCustomer)    //nolint:gosec // a wallet count
 	return organizationv1.Organization_builder{
-		Id:                     new(o.ID.String()),
-		Name:                   &o.Name,
-		Slug:                   &o.Slug,
-		Email:                  o.Email,
-		Address:                beAddress(o.Address),
-		LogoUrl:                StringPtr(logo),
-		AuthenticationMethods:  methods,
-		AuditLogsRetentionDays: &retention,
-		MaxWalletsPerCustomer:  &wallets,
-		CreatedAt:              Timestamp(o.CreatedAt),
-		UpdatedAt:              Timestamp(o.UpdatedAt),
-		DocumentNumberPrefix:   &o.DocumentNumberPrefix,
-		FromEmailEnabled:       &o.FromEmailEnabled,
-		X402Mainnet:            &o.X402Mainnet,
+		Id:                         new(o.ID.String()),
+		Name:                       &o.Name,
+		Slug:                       &o.Slug,
+		Email:                      o.Email,
+		Address:                    beAddress(o.Address),
+		LogoUrl:                    StringPtr(logo),
+		AuthenticationMethods:      methods,
+		AuditLogsRetentionDays:     &retention,
+		MaxWalletsPerCustomer:      &wallets,
+		CreatedAt:                  Timestamp(o.CreatedAt),
+		UpdatedAt:                  Timestamp(o.UpdatedAt),
+		DocumentNumberPrefix:       &o.DocumentNumberPrefix,
+		FromEmailEnabled:           &o.FromEmailEnabled,
+		X402Mainnet:                &o.X402Mainnet,
+		CustomerPortalLockedFields: customerPortalFieldsProto(o.CustomerPortalLockedFields),
 	}.Build(), nil
 }
 

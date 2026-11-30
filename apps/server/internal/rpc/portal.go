@@ -102,8 +102,9 @@ func (s *Portal) GetPortalOrganization(ctx context.Context, _ *portalv1.GetPorta
 		return nil, Error(ctx, err)
 	}
 	b := portalv1.PortalOrganization_builder{
-		Id:   new(o.ID.String()),
-		Name: new(o.Name),
+		Id:                         new(o.ID.String()),
+		Name:                       new(o.Name),
+		CustomerPortalLockedFields: customerPortalFieldsProto(o.CustomerPortalLockedFields),
 	}
 	if logo != "" {
 		b.LogoUrl = new(logo)

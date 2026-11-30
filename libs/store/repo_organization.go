@@ -29,25 +29,26 @@ var _ organization.Repository = organizationRepo{}
 
 func organizationParams(o *organization.Organization) db.CreateOrganizationParams {
 	return db.CreateOrganizationParams{
-		ID:                     o.ID.UUID(),
-		Name:                   o.Name,
-		Slug:                   o.Slug,
-		Email:                  o.Email,
-		Logo:                   optString(string(o.Logo)),
-		AddressLine1:           o.Address.Line1,
-		AddressLine2:           o.Address.Line2,
-		AddressCity:            o.Address.City,
-		AddressState:           o.Address.State,
-		AddressZipcode:         o.Address.Zipcode,
-		AddressCountry:         o.Address.Country,
-		AuthenticationMethods:  enumStrings(o.AuthenticationMethods),
-		FromEmailEnabled:       o.FromEmailEnabled,
-		X402Mainnet:            o.X402Mainnet,
-		AuditLogsRetentionDays: int32(o.AuditLogsRetentionDays), // validated small
-		MaxWalletsPerCustomer:  int32(o.MaxWalletsPerCustomer),  // validated small
-		DocumentNumberPrefix:   o.DocumentNumberPrefix,
-		CreatedAt:              utc(o.CreatedAt),
-		UpdatedAt:              utc(o.UpdatedAt),
+		ID:                         o.ID.UUID(),
+		Name:                       o.Name,
+		Slug:                       o.Slug,
+		Email:                      o.Email,
+		Logo:                       optString(string(o.Logo)),
+		AddressLine1:               o.Address.Line1,
+		AddressLine2:               o.Address.Line2,
+		AddressCity:                o.Address.City,
+		AddressState:               o.Address.State,
+		AddressZipcode:             o.Address.Zipcode,
+		AddressCountry:             o.Address.Country,
+		AuthenticationMethods:      enumStrings(o.AuthenticationMethods),
+		FromEmailEnabled:           o.FromEmailEnabled,
+		X402Mainnet:                o.X402Mainnet,
+		CustomerPortalLockedFields: enumStrings(o.CustomerPortalLockedFields),
+		AuditLogsRetentionDays:     int32(o.AuditLogsRetentionDays), // validated small
+		MaxWalletsPerCustomer:      int32(o.MaxWalletsPerCustomer),  // validated small
+		DocumentNumberPrefix:       o.DocumentNumberPrefix,
+		CreatedAt:                  utc(o.CreatedAt),
+		UpdatedAt:                  utc(o.UpdatedAt),
 	}
 }
 
@@ -62,14 +63,15 @@ func organizationOf(r db.Organization) (*organization.Organization, error) {
 			Line1: r.AddressLine1, Line2: r.AddressLine2, City: r.AddressCity,
 			State: r.AddressState, Zipcode: r.AddressZipcode, Country: r.AddressCountry,
 		},
-		AuthenticationMethods:  enumsOf[organization.AuthenticationMethod](r.AuthenticationMethods),
-		FromEmailEnabled:       r.FromEmailEnabled,
-		X402Mainnet:            r.X402Mainnet,
-		AuditLogsRetentionDays: int(r.AuditLogsRetentionDays),
-		MaxWalletsPerCustomer:  int(r.MaxWalletsPerCustomer),
-		DocumentNumberPrefix:   r.DocumentNumberPrefix,
-		CreatedAt:              utc(r.CreatedAt),
-		UpdatedAt:              utc(r.UpdatedAt),
+		AuthenticationMethods:      enumsOf[organization.AuthenticationMethod](r.AuthenticationMethods),
+		FromEmailEnabled:           r.FromEmailEnabled,
+		X402Mainnet:                r.X402Mainnet,
+		CustomerPortalLockedFields: enumsOf[organization.CustomerPortalField](r.CustomerPortalLockedFields),
+		AuditLogsRetentionDays:     int(r.AuditLogsRetentionDays),
+		MaxWalletsPerCustomer:      int(r.MaxWalletsPerCustomer),
+		DocumentNumberPrefix:       r.DocumentNumberPrefix,
+		CreatedAt:                  utc(r.CreatedAt),
+		UpdatedAt:                  utc(r.UpdatedAt),
 	}, nil
 }
 
