@@ -33,6 +33,9 @@ const (
 	// ReasonOrganizationRequired: a user session called an organization
 	// RPC without [OrganizationHeader].
 	ReasonOrganizationRequired = "organization_required"
+	// ReasonReadOnlyToken: a read-only MCP token called an RPC that
+	// writes.
+	ReasonReadOnlyToken = "read_only_token"
 )
 
 // KeyAuthenticator resolves an API key secret (libs/auth APIKeys).
@@ -70,9 +73,19 @@ type PortalVerifier interface {
 	Verify(ctx context.Context, token string) (auth.PortalClaims, error)
 }
 
+// ServiceTokenVerifier verifies the service tokens the core accepts
+// (libs/auth ServiceTokens).
+type ServiceTokenVerifier interface {
+	// Verify returns the claims of a valid token for audience, or
+	// auth.ErrUnauthenticated.
+	Verify(token, audience string) (auth.ServiceClaims, error)
+}
+
 // Authenticators are the credentials [Auth] accepts. A nil field refuses
 // that credential.
 type Authenticators struct {
+	// ServiceTokens verifies MCP tokens.
+	ServiceTokens ServiceTokenVerifier
 	// Keys authenticates API keys.
 	Keys KeyAuthenticator
 	// Sessions authenticates user sessions.
@@ -102,16 +115,21 @@ func WithPrincipal(ctx context.Context, p auth.Principal) context.Context {
 //
 //   - anonymous RPCs pass without one;
 //   - portal RPCs take a customer portal token;
-//   - the other RPCs take an API key or a user session token. A session
-//     acts in the organization named by [OrganizationHeader], where the
-//     user needs an active membership; with the header the token is only
-//     tried as a session, without it as an API key first.
+//   - the other RPCs take an MCP token, an API key or a user session
+//     token. An MCP token acts as its member in its organization, whatever
+//     the header. A session acts in the organization named by
+//     [OrganizationHeader], where the user needs an active membership;
+//     with the header the token is only tried as a session, without it as
+//     an API key first.
 //
 // An API key may call only RPCs with an api_resource, granted at the read
 // level for NO_SIDE_EFFECTS RPCs and the write level otherwise. A user
 // needs the RPC's permission in the organization; an authenticated RPC
 // accepts any user, and a session without the header (the principal then
-// has no organization). An RPC without the option is refused. The
+// has no organization). An MCP token needs the RPC's permission as its
+// member does; it cannot call the authenticated RPCs (the caller's own
+// session and profile), and a read-only one only the NO_SIDE_EFFECTS
+// RPCs. An RPC without the option is refused. The
 // organization of the principal is put on the span and on the logs of
 // the request.
 func Auth(a Authenticators) connect.ServerInterceptor {
@@ -162,6 +180,13 @@ func (a Authenticators) authenticate(ctx context.Context, rule *commonv1.Access,
 			return auth.Principal{}, err
 		}
 		return auth.PortalPrincipal(c), nil
+	}
+	if a.ServiceTokens != nil && strings.Contains(token, ".") {
+		// Service tokens hold a dot, which API keys and session tokens
+		// do not; a token that does not verify is tried as the others.
+		if c, err := a.ServiceTokens.Verify(token, auth.ServiceTokenAudienceMCP); err == nil {
+			return a.Authz.ServicePrincipal(ctx, c)
+		}
 	}
 	orgHeader := strings.TrimSpace(info.RequestHeader().Get(OrganizationHeader))
 	if orgHeader == "" && a.Keys != nil {
@@ -222,6 +247,12 @@ func (a Authenticators) authorize(p auth.Principal, rule *commonv1.Access, md pr
 		}
 		return nil
 	case auth.PrincipalUser:
+		if p.ServiceToken && (rule.GetAuthenticated() || rule.GetPermission() == "") {
+			return newError(connect.CodePermissionDenied, ReasonForbidden, "MCP tokens cannot call this procedure")
+		}
+		if p.ReadOnly && idempotencyLevel(md) != descriptorpb.MethodOptions_NO_SIDE_EFFECTS {
+			return newError(connect.CodePermissionDenied, ReasonReadOnlyToken, "the MCP token is read-only")
+		}
 		if rule.GetAuthenticated() {
 			return nil
 		}

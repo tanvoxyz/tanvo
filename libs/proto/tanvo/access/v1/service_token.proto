@@ -5,7 +5,11 @@ edition = "2023";
 
 package tanvo.access.v1;
 
+import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
+import "tanvo/common/v1/options.proto";
 
 // ServiceTokenClaims are what a service token grants: the permissions of
 // one caller in one organization, for one audience, until expires_at.
@@ -25,17 +29,58 @@ message ServiceTokenClaims {
   int32 version = 1;
   // The ID of the signing key.
   string key_id = 2;
-  // The service the token is for: `data_api`.
+  // The service the token is for: `data_api` (the analytics service) or
+  // `mcp` (the MCP server and the billing assistant).
   string audience = 3;
   // The organization the caller acts in.
   string organization_id = 4;
   // The caller: `user:<id>` for a member, `api_key:<id>` for an API key.
   string subject = 5;
   // The permissions the caller holds among those the audience needs
-  // (`data_api:read`).
+  // (`data_api:read`); for `mcp`, the scopes `mcp:read` and, when the
+  // token may call RPCs that write, `mcp:write`.
   repeated string permissions = 6;
   // The issue instant.
   google.protobuf.Timestamp issued_at = 7;
   // The end of validity.
   google.protobuf.Timestamp expires_at = 8;
+}
+
+// ServiceTokenService issues the service tokens the core itself accepts:
+// those of the MCP server and the billing assistant, which call the API
+// on a member's behalf (architecture §14.2).
+service ServiceTokenService {
+  // Creates an MCP token for the calling member. The core accepts it as a
+  // bearer credential acting as the member with their current roles, in
+  // the organization of the call; without `mcp:write` it calls only the
+  // RPCs without side effects. Removing the member or rotating the
+  // service token keys revokes it.
+  rpc CreateMcpToken(CreateMcpTokenRequest) returns (CreateMcpTokenResponse) {
+    option (google.api.http) = {
+      post: "/v1/mcp_tokens"
+      body: "*"
+    };
+    option (tanvo.common.v1.access) = {permission: "ai_conversations:create"};
+  }
+}
+
+// The request of CreateMcpToken.
+message CreateMcpTokenRequest {
+  // Whether the token may call the RPCs that write; read-only by default.
+  bool allow_writes = 1;
+  // The validity, from one minute to 30 days; one day by default.
+  google.protobuf.Duration ttl = 2 [(buf.validate.field).duration = {
+    gte: {seconds: 60}
+    lte: {seconds: 2592000}
+  }];
+}
+
+// The response of CreateMcpToken.
+message CreateMcpTokenResponse {
+  // The token, sent as `Authorization: Bearer <token>`.
+  string token = 1;
+  // The end of the token's validity.
+  google.protobuf.Timestamp expires_at = 2;
+  // Whether the token may call the RPCs that write.
+  bool allow_writes = 3;
 }

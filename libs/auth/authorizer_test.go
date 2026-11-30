@@ -202,3 +202,49 @@ func TestAuthorizerUserPrincipal(t *testing.T) {
 		})
 	}
 }
+
+func TestAuthorizerServicePrincipal(t *testing.T) {
+	e := newEnv(t)
+	u := e.user("gavin@hooli.com", "pw")
+	o := e.org()
+	e.member(u, o, permission.BuiltInRoleManager)
+	revoked := e.user("russ@hooli.com", "pw")
+	e.revoke(e.member(revoked, o, permission.BuiltInRoleManager))
+	claims := func(subject string, perms ...permission.Permission) ServiceClaims {
+		return ServiceClaims{Audience: ServiceTokenAudienceMCP, OrganizationID: o.ID, Subject: subject, Permissions: perms}
+	}
+	tests := []struct {
+		name     string
+		claims   ServiceClaims
+		readOnly bool
+		err      error
+	}{
+		{name: "read-only member", claims: claims("user:"+u.ID.String(), MCPRead), readOnly: true},
+		{name: "member allowed to write", claims: claims("user:"+u.ID.String(), MCPRead, MCPWrite)},
+		{name: "revoked member", claims: claims("user:"+revoked.ID.String(), MCPRead), err: ErrUnauthenticated},
+		{name: "member of another organization", claims: ServiceClaims{Audience: ServiceTokenAudienceMCP, OrganizationID: e.org().ID, Subject: "user:" + u.ID.String()}, err: ErrUnauthenticated},
+		{name: "unknown user", claims: claims("user:0190a000-0000-7000-8000-0000000000ff"), err: ErrUnauthenticated},
+		{name: "api key subject", claims: claims("api_key:0190a000-0000-7000-8000-0000000000ff"), err: ErrUnauthenticated},
+		{name: "data api audience", claims: ServiceClaims{Audience: ServiceTokenAudienceDataAPI, OrganizationID: o.ID, Subject: "user:" + u.ID.String()}, err: ErrUnauthenticated},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p, err := e.authz.ServicePrincipal(e.ctx, tt.claims)
+			if tt.err != nil {
+				if !errors.Is(err, tt.err) {
+					t.Errorf("got = %v, want = %v", err, tt.err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if p.Kind != PrincipalUser || p.User.ID != u.ID || p.OrganizationID != o.ID || !p.ServiceToken || p.ReadOnly != tt.readOnly || p.Session != nil {
+				t.Errorf("principal got = %+v, want = the manager through a token, read-only %v", p, tt.readOnly)
+			}
+			if err := e.authz.Check(p, "customers:create"); err != nil {
+				t.Errorf("manager customers:create got = %v, want = nil", err)
+			}
+		})
+	}
+}

@@ -10,8 +10,12 @@
 package accessv1
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/common/v1"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	durationpb "google.golang.org/protobuf/types/known/durationpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	unsafe "unsafe"
@@ -272,14 +276,16 @@ type ServiceTokenClaims_builder struct {
 	Version *int32
 	// The ID of the signing key.
 	KeyId *string
-	// The service the token is for: `data_api`.
+	// The service the token is for: `data_api` (the analytics service) or
+	// `mcp` (the MCP server and the billing assistant).
 	Audience *string
 	// The organization the caller acts in.
 	OrganizationId *string
 	// The caller: `user:<id>` for a member, `api_key:<id>` for an API key.
 	Subject *string
 	// The permissions the caller holds among those the audience needs
-	// (`data_api:read`).
+	// (`data_api:read`); for `mcp`, the scopes `mcp:read` and, when the
+	// token may call RPCs that write, `mcp:write`.
 	Permissions []string
 	// The issue instant.
 	IssuedAt *timestamppb.Timestamp
@@ -317,11 +323,251 @@ func (b0 ServiceTokenClaims_builder) Build() *ServiceTokenClaims {
 	return m0
 }
 
+// The request of CreateMcpToken.
+type CreateMcpTokenRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_AllowWrites bool                   `protobuf:"varint,1,opt,name=allow_writes,json=allowWrites"`
+	xxx_hidden_Ttl         *durationpb.Duration   `protobuf:"bytes,2,opt,name=ttl"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *CreateMcpTokenRequest) Reset() {
+	*x = CreateMcpTokenRequest{}
+	mi := &file_tanvo_access_v1_service_token_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateMcpTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateMcpTokenRequest) ProtoMessage() {}
+
+func (x *CreateMcpTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_access_v1_service_token_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *CreateMcpTokenRequest) GetAllowWrites() bool {
+	if x != nil {
+		return x.xxx_hidden_AllowWrites
+	}
+	return false
+}
+
+func (x *CreateMcpTokenRequest) GetTtl() *durationpb.Duration {
+	if x != nil {
+		return x.xxx_hidden_Ttl
+	}
+	return nil
+}
+
+func (x *CreateMcpTokenRequest) SetAllowWrites(v bool) {
+	x.xxx_hidden_AllowWrites = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *CreateMcpTokenRequest) SetTtl(v *durationpb.Duration) {
+	x.xxx_hidden_Ttl = v
+}
+
+func (x *CreateMcpTokenRequest) HasAllowWrites() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *CreateMcpTokenRequest) HasTtl() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Ttl != nil
+}
+
+func (x *CreateMcpTokenRequest) ClearAllowWrites() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_AllowWrites = false
+}
+
+func (x *CreateMcpTokenRequest) ClearTtl() {
+	x.xxx_hidden_Ttl = nil
+}
+
+type CreateMcpTokenRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Whether the token may call the RPCs that write; read-only by default.
+	AllowWrites *bool
+	// The validity, from one minute to 30 days; one day by default.
+	Ttl *durationpb.Duration
+}
+
+func (b0 CreateMcpTokenRequest_builder) Build() *CreateMcpTokenRequest {
+	m0 := &CreateMcpTokenRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.AllowWrites != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_AllowWrites = *b.AllowWrites
+	}
+	x.xxx_hidden_Ttl = b.Ttl
+	return m0
+}
+
+// The response of CreateMcpToken.
+type CreateMcpTokenResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Token       *string                `protobuf:"bytes,1,opt,name=token"`
+	xxx_hidden_ExpiresAt   *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt"`
+	xxx_hidden_AllowWrites bool                   `protobuf:"varint,3,opt,name=allow_writes,json=allowWrites"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *CreateMcpTokenResponse) Reset() {
+	*x = CreateMcpTokenResponse{}
+	mi := &file_tanvo_access_v1_service_token_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateMcpTokenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateMcpTokenResponse) ProtoMessage() {}
+
+func (x *CreateMcpTokenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_access_v1_service_token_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *CreateMcpTokenResponse) GetToken() string {
+	if x != nil {
+		if x.xxx_hidden_Token != nil {
+			return *x.xxx_hidden_Token
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *CreateMcpTokenResponse) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_ExpiresAt
+	}
+	return nil
+}
+
+func (x *CreateMcpTokenResponse) GetAllowWrites() bool {
+	if x != nil {
+		return x.xxx_hidden_AllowWrites
+	}
+	return false
+}
+
+func (x *CreateMcpTokenResponse) SetToken(v string) {
+	x.xxx_hidden_Token = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+}
+
+func (x *CreateMcpTokenResponse) SetExpiresAt(v *timestamppb.Timestamp) {
+	x.xxx_hidden_ExpiresAt = v
+}
+
+func (x *CreateMcpTokenResponse) SetAllowWrites(v bool) {
+	x.xxx_hidden_AllowWrites = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+}
+
+func (x *CreateMcpTokenResponse) HasToken() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *CreateMcpTokenResponse) HasExpiresAt() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_ExpiresAt != nil
+}
+
+func (x *CreateMcpTokenResponse) HasAllowWrites() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *CreateMcpTokenResponse) ClearToken() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Token = nil
+}
+
+func (x *CreateMcpTokenResponse) ClearExpiresAt() {
+	x.xxx_hidden_ExpiresAt = nil
+}
+
+func (x *CreateMcpTokenResponse) ClearAllowWrites() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_AllowWrites = false
+}
+
+type CreateMcpTokenResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The token, sent as `Authorization: Bearer <token>`.
+	Token *string
+	// The end of the token's validity.
+	ExpiresAt *timestamppb.Timestamp
+	// Whether the token may call the RPCs that write.
+	AllowWrites *bool
+}
+
+func (b0 CreateMcpTokenResponse_builder) Build() *CreateMcpTokenResponse {
+	m0 := &CreateMcpTokenResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Token != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		x.xxx_hidden_Token = b.Token
+	}
+	x.xxx_hidden_ExpiresAt = b.ExpiresAt
+	if b.AllowWrites != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_AllowWrites = *b.AllowWrites
+	}
+	return m0
+}
+
 var File_tanvo_access_v1_service_token_proto protoreflect.FileDescriptor
 
 const file_tanvo_access_v1_service_token_proto_rawDesc = "" +
 	"\n" +
-	"#tanvo/access/v1/service_token.proto\x12\x0ftanvo.access.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xba\x02\n" +
+	"#tanvo/access/v1/service_token.proto\x12\x0ftanvo.access.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dtanvo/common/v1/options.proto\"\xba\x02\n" +
 	"\x12ServiceTokenClaims\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\x05R\aversion\x12\x15\n" +
 	"\x06key_id\x18\x02 \x01(\tR\x05keyId\x12\x1a\n" +
@@ -331,22 +577,40 @@ const file_tanvo_access_v1_service_token_proto_rawDesc = "" +
 	"\vpermissions\x18\x06 \x03(\tR\vpermissions\x127\n" +
 	"\tissued_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\bissuedAt\x129\n" +
 	"\n" +
-	"expires_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAtB\xcc\x01\n" +
+	"expires_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"z\n" +
+	"\x15CreateMcpTokenRequest\x12!\n" +
+	"\fallow_writes\x18\x01 \x01(\bR\vallowWrites\x12>\n" +
+	"\x03ttl\x18\x02 \x01(\v2\x19.google.protobuf.DurationB\x11\xbaH\x0e\xaa\x01\v\"\x05\b\x80\x9a\x9e\x012\x02\b<R\x03ttl\"\x8c\x01\n" +
+	"\x16CreateMcpTokenResponse\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\x129\n" +
+	"\n" +
+	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12!\n" +
+	"\fallow_writes\x18\x03 \x01(\bR\vallowWrites2\xb1\x01\n" +
+	"\x13ServiceTokenService\x12\x99\x01\n" +
+	"\x0eCreateMcpToken\x12&.tanvo.access.v1.CreateMcpTokenRequest\x1a'.tanvo.access.v1.CreateMcpTokenResponse\"6\xca\xf3\x18\x19\n" +
+	"\x17ai_conversations:create\x82\xd3\xe4\x93\x02\x13:\x01*\"\x0e/v1/mcp_tokensB\xcc\x01\n" +
 	"\x13com.tanvo.access.v1B\x11ServiceTokenProtoP\x01ZDgithub.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/access/v1;accessv1\xa2\x02\x03TAX\xaa\x02\x0fTanvo.Access.V1\xca\x02\x0fTanvo\\Access\\V1\xe2\x02\x1bTanvo\\Access\\V1\\GPBMetadata\xea\x02\x11Tanvo::Access::V1b\beditionsp\xe8\a"
 
-var file_tanvo_access_v1_service_token_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_tanvo_access_v1_service_token_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_tanvo_access_v1_service_token_proto_goTypes = []any{
-	(*ServiceTokenClaims)(nil),    // 0: tanvo.access.v1.ServiceTokenClaims
-	(*timestamppb.Timestamp)(nil), // 1: google.protobuf.Timestamp
+	(*ServiceTokenClaims)(nil),     // 0: tanvo.access.v1.ServiceTokenClaims
+	(*CreateMcpTokenRequest)(nil),  // 1: tanvo.access.v1.CreateMcpTokenRequest
+	(*CreateMcpTokenResponse)(nil), // 2: tanvo.access.v1.CreateMcpTokenResponse
+	(*timestamppb.Timestamp)(nil),  // 3: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),    // 4: google.protobuf.Duration
 }
 var file_tanvo_access_v1_service_token_proto_depIdxs = []int32{
-	1, // 0: tanvo.access.v1.ServiceTokenClaims.issued_at:type_name -> google.protobuf.Timestamp
-	1, // 1: tanvo.access.v1.ServiceTokenClaims.expires_at:type_name -> google.protobuf.Timestamp
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	3, // 0: tanvo.access.v1.ServiceTokenClaims.issued_at:type_name -> google.protobuf.Timestamp
+	3, // 1: tanvo.access.v1.ServiceTokenClaims.expires_at:type_name -> google.protobuf.Timestamp
+	4, // 2: tanvo.access.v1.CreateMcpTokenRequest.ttl:type_name -> google.protobuf.Duration
+	3, // 3: tanvo.access.v1.CreateMcpTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
+	1, // 4: tanvo.access.v1.ServiceTokenService.CreateMcpToken:input_type -> tanvo.access.v1.CreateMcpTokenRequest
+	2, // 5: tanvo.access.v1.ServiceTokenService.CreateMcpToken:output_type -> tanvo.access.v1.CreateMcpTokenResponse
+	5, // [5:6] is the sub-list for method output_type
+	4, // [4:5] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_tanvo_access_v1_service_token_proto_init() }
@@ -360,9 +624,9 @@ func file_tanvo_access_v1_service_token_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tanvo_access_v1_service_token_proto_rawDesc), len(file_tanvo_access_v1_service_token_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   1,
+			NumMessages:   3,
 			NumExtensions: 0,
-			NumServices:   0,
+			NumServices:   1,
 		},
 		GoTypes:           file_tanvo_access_v1_service_token_proto_goTypes,
 		DependencyIndexes: file_tanvo_access_v1_service_token_proto_depIdxs,

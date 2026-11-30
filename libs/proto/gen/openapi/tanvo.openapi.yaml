@@ -22,6 +22,12 @@ info:
     SsoConnectionService configures the OpenID Connect providers members may
      sign in with.
 
+    ## tanvo.access.v1.ServiceTokenService
+
+    ServiceTokenService issues the service tokens the core itself accepts:
+     those of the MCP server and the billing assistant, which call the API
+     on a member's behalf (architecture §14.2).
+
     ## tanvo.alert.v1.AlertService
 
     AlertService manages alerts. An alert watches one subscription or one
@@ -8869,6 +8875,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.invoice.v1.RetryAllInvoicePaymentsResponse'
+  /v1/mcp_tokens:
+    post:
+      tags:
+        - ServiceTokenService
+      summary: CreateMcpToken
+      description: |-
+        Creates an MCP token for the calling member. The core accepts it as a
+         bearer credential acting as the member with their current roles, in
+         the organization of the call; without `mcp:write` it calls only the
+         RPCs without side effects. Removing the member or rotating the
+         service token keys revokes it.
+      operationId: tanvo.access.v1.ServiceTokenService.CreateMcpToken
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/tanvo.access.v1.CreateMcpTokenRequest'
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.access.v1.CreateMcpTokenResponse'
   /v1/memberships:
     get:
       tags:
@@ -17545,6 +17576,43 @@ components:
       title: CreateInviteResponse
       additionalProperties: false
       description: CreateInviteResponse is the response of MemberService.CreateInvite.
+    tanvo.access.v1.CreateMcpTokenRequest:
+      type: object
+      properties:
+        allow_writes:
+          type: boolean
+          title: allow_writes
+          description: Whether the token may call the RPCs that write; read-only by default.
+        ttl:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Duration'
+          title: ttl
+          description: |
+            The validity, from one minute to 30 days; one day by default.
+            duration.gte = 1m0s
+            duration.lte = 720h0m0s
+      title: CreateMcpTokenRequest
+      additionalProperties: false
+      description: The request of CreateMcpToken.
+    tanvo.access.v1.CreateMcpTokenResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          title: token
+          description: 'The token, sent as `Authorization: Bearer <token>`.'
+        expires_at:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: expires_at
+          description: The end of the token's validity.
+        allow_writes:
+          type: boolean
+          title: allow_writes
+          description: Whether the token may call the RPCs that write.
+      title: CreateMcpTokenResponse
+      additionalProperties: false
+      description: The response of CreateMcpToken.
     tanvo.access.v1.CreateRoleRequest:
       type: object
       properties:
@@ -18447,7 +18515,9 @@ components:
         audience:
           type: string
           title: audience
-          description: 'The service the token is for: `data_api`.'
+          description: |-
+            The service the token is for: `data_api` (the analytics service) or
+             `mcp` (the MCP server and the billing assistant).
         organization_id:
           type: string
           title: organization_id
@@ -18463,7 +18533,8 @@ components:
           title: permissions
           description: |-
             The permissions the caller holds among those the audience needs
-             (`data_api:read`).
+             (`data_api:read`); for `mcp`, the scopes `mcp:read` and, when the
+             token may call RPCs that write, `mcp:write`.
         issued_at:
           allOf:
             - $ref: '#/components/schemas/google.protobuf.Timestamp'
@@ -42769,6 +42840,11 @@ tags:
     description: |-
       SsoConnectionService configures the OpenID Connect providers members may
        sign in with.
+  - name: ServiceTokenService
+    description: |-
+      ServiceTokenService issues the service tokens the core itself accepts:
+       those of the MCP server and the billing assistant, which call the API
+       on a member's behalf (architecture §14.2).
   - name: AlertService
     description: |-
       AlertService manages alerts. An alert watches one subscription or one

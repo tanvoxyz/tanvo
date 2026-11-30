@@ -394,7 +394,7 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 		}
 	}
 	server := connect.NewServer(telemetry, rpc.Recover(),
-		rpc.Auth(authenticators(keys, sessions, authz, portal, o.Tx)),
+		rpc.Auth(authenticators(keys, sessions, authz, portal, serviceTokens, o.Tx)),
 		rpc.APILogs(a.apiLogs, o.Clock, core.UUIDv7Generator{}),
 		rpc.Validate(validator),
 		rpc.Idempotency(o.Tx, o.Clock))
@@ -494,6 +494,7 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 	exportv1connect.RegisterDataExportServiceHandler(server, rpc.NewDataExports(exports.New(billingDeps, o.Blobs, rpc.ExportFilters()), ad.SecurityLog))
 	accessv1connect.RegisterMemberServiceHandler(server, rpc.NewMembers(auth.NewMemberships(ad), auth.NewRoles(ad), invites))
 	accessv1connect.RegisterApiKeyServiceHandler(server, rpc.NewAPIKeys(keys, o.Clock))
+	accessv1connect.RegisterServiceTokenServiceHandler(server, rpc.NewServiceTokens(serviceTokens))
 	organizationv1connect.RegisterOrganizationServiceHandler(server, rpc.NewOrganizations(auth.NewOrganizationSettings(ad, o.Blobs)))
 	organizationv1connect.RegisterServerServiceHandler(server, rpc.NewServer(serverInfo()))
 	logv1connect.RegisterLogServiceHandler(server, rpc.NewLogs(auth.NewAuditLogs(ad)))
@@ -557,9 +558,13 @@ func walletPaymentURLs(svc *payments.Service) rpc.WalletPaymentURLs {
 }
 
 // authenticators are the credentials the API accepts: API keys, user
-// sessions and, when portal is set, customer portal tokens.
-func authenticators(keys *auth.APIKeys, sessions *auth.Sessions, authz *auth.Authorizer, portal *auth.PortalTokens, tx port.Transactor) rpc.Authenticators {
+// sessions and, when portal is set, customer portal tokens and, when
+// tokens is set, MCP tokens.
+func authenticators(keys *auth.APIKeys, sessions *auth.Sessions, authz *auth.Authorizer, portal *auth.PortalTokens, tokens *auth.ServiceTokens, tx port.Transactor) rpc.Authenticators {
 	a := rpc.Authenticators{Keys: keys, Sessions: sessions, Authz: authz}
+	if tokens != nil {
+		a.ServiceTokens = tokens
+	}
 	if portal != nil {
 		a.Portal = auth.PortalAuthenticator{Tokens: portal, Tx: tx}
 	}

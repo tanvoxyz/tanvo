@@ -5,17 +5,20 @@
 // @generated from file tanvo/access/v1/service_token.proto (package tanvo.access.v1, edition 2023)
 /* eslint-disable */
 
-import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
-import type { Timestamp } from "@bufbuild/protobuf/wkt";
-import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import { file_buf_validate_validate } from "../../../buf/validate/validate_pb.js";
+import { file_google_api_annotations } from "../../../google/api/annotations_pb.js";
+import type { Duration, Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_duration, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import { file_tanvo_common_v1_options } from "../../common/v1/options_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file tanvo/access/v1/service_token.proto.
  */
 export const file_tanvo_access_v1_service_token: GenFile = /*@__PURE__*/
-  fileDesc("CiN0YW52by9hY2Nlc3MvdjEvc2VydmljZV90b2tlbi5wcm90bxIPdGFudm8uYWNjZXNzLnYxIuUBChJTZXJ2aWNlVG9rZW5DbGFpbXMSDwoHdmVyc2lvbhgBIAEoBRIOCgZrZXlfaWQYAiABKAkSEAoIYXVkaWVuY2UYAyABKAkSFwoPb3JnYW5pemF0aW9uX2lkGAQgASgJEg8KB3N1YmplY3QYBSABKAkSEwoLcGVybWlzc2lvbnMYBiADKAkSLQoJaXNzdWVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpleHBpcmVzX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcELMAQoTY29tLnRhbnZvLmFjY2Vzcy52MUIRU2VydmljZVRva2VuUHJvdG9QAVpEZ2l0aHViLmNvbS90YW52b3h5ei90YW52by9saWJzL3Byb3RvL2dlbi9nby90YW52by9hY2Nlc3MvdjE7YWNjZXNzdjGiAgNUQViqAg9UYW52by5BY2Nlc3MuVjHKAg9UYW52b1xBY2Nlc3NcVjHiAhtUYW52b1xBY2Nlc3NcVjFcR1BCTWV0YWRhdGHqAhFUYW52bzo6QWNjZXNzOjpWMWIIZWRpdGlvbnNw6Ac", [file_google_protobuf_timestamp]);
+  fileDesc("CiN0YW52by9hY2Nlc3MvdjEvc2VydmljZV90b2tlbi5wcm90bxIPdGFudm8uYWNjZXNzLnYxIuUBChJTZXJ2aWNlVG9rZW5DbGFpbXMSDwoHdmVyc2lvbhgBIAEoBRIOCgZrZXlfaWQYAiABKAkSEAoIYXVkaWVuY2UYAyABKAkSFwoPb3JnYW5pemF0aW9uX2lkGAQgASgJEg8KB3N1YmplY3QYBSABKAkSEwoLcGVybWlzc2lvbnMYBiADKAkSLQoJaXNzdWVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpleHBpcmVzX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJoChVDcmVhdGVNY3BUb2tlblJlcXVlc3QSFAoMYWxsb3dfd3JpdGVzGAEgASgIEjkKA3R0bBgCIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbkIRukgOqgELIgUIgJqeATICCDwibQoWQ3JlYXRlTWNwVG9rZW5SZXNwb25zZRINCgV0b2tlbhgBIAEoCRIuCgpleHBpcmVzX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIUCgxhbGxvd193cml0ZXMYAyABKAgysQEKE1NlcnZpY2VUb2tlblNlcnZpY2USmQEKDkNyZWF0ZU1jcFRva2VuEiYudGFudm8uYWNjZXNzLnYxLkNyZWF0ZU1jcFRva2VuUmVxdWVzdBonLnRhbnZvLmFjY2Vzcy52MS5DcmVhdGVNY3BUb2tlblJlc3BvbnNlIjbK8xgZChdhaV9jb252ZXJzYXRpb25zOmNyZWF0ZYLT5JMCEzoBKiIOL3YxL21jcF90b2tlbnNCzAEKE2NvbS50YW52by5hY2Nlc3MudjFCEVNlcnZpY2VUb2tlblByb3RvUAFaRGdpdGh1Yi5jb20vdGFudm94eXovdGFudm8vbGlicy9wcm90by9nZW4vZ28vdGFudm8vYWNjZXNzL3YxO2FjY2Vzc3YxogIDVEFYqgIPVGFudm8uQWNjZXNzLlYxygIPVGFudm9cQWNjZXNzXFYx4gIbVGFudm9cQWNjZXNzXFYxXEdQQk1ldGFkYXRh6gIRVGFudm86OkFjY2Vzczo6VjFiCGVkaXRpb25zcOgH", [file_buf_validate_validate, file_google_api_annotations, file_google_protobuf_duration, file_google_protobuf_timestamp, file_tanvo_common_v1_options]);
 
 /**
  * ServiceTokenClaims are what a service token grants: the permissions of
@@ -50,7 +53,8 @@ export type ServiceTokenClaims = Message<"tanvo.access.v1.ServiceTokenClaims"> &
   keyId: string;
 
   /**
-   * The service the token is for: `data_api`.
+   * The service the token is for: `data_api` (the analytics service) or
+   * `mcp` (the MCP server and the billing assistant).
    *
    * @generated from field: string audience = 3;
    */
@@ -72,7 +76,8 @@ export type ServiceTokenClaims = Message<"tanvo.access.v1.ServiceTokenClaims"> &
 
   /**
    * The permissions the caller holds among those the audience needs
-   * (`data_api:read`).
+   * (`data_api:read`); for `mcp`, the scopes `mcp:read` and, when the
+   * token may call RPCs that write, `mcp:write`.
    *
    * @generated from field: repeated string permissions = 6;
    */
@@ -99,4 +104,92 @@ export type ServiceTokenClaims = Message<"tanvo.access.v1.ServiceTokenClaims"> &
  */
 export const ServiceTokenClaimsSchema: GenMessage<ServiceTokenClaims> = /*@__PURE__*/
   messageDesc(file_tanvo_access_v1_service_token, 0);
+
+/**
+ * The request of CreateMcpToken.
+ *
+ * @generated from message tanvo.access.v1.CreateMcpTokenRequest
+ */
+export type CreateMcpTokenRequest = Message<"tanvo.access.v1.CreateMcpTokenRequest"> & {
+  /**
+   * Whether the token may call the RPCs that write; read-only by default.
+   *
+   * @generated from field: bool allow_writes = 1;
+   */
+  allowWrites: boolean;
+
+  /**
+   * The validity, from one minute to 30 days; one day by default.
+   *
+   * @generated from field: google.protobuf.Duration ttl = 2;
+   */
+  ttl?: Duration | undefined;
+};
+
+/**
+ * Describes the message tanvo.access.v1.CreateMcpTokenRequest.
+ * Use `create(CreateMcpTokenRequestSchema)` to create a new message.
+ */
+export const CreateMcpTokenRequestSchema: GenMessage<CreateMcpTokenRequest> = /*@__PURE__*/
+  messageDesc(file_tanvo_access_v1_service_token, 1);
+
+/**
+ * The response of CreateMcpToken.
+ *
+ * @generated from message tanvo.access.v1.CreateMcpTokenResponse
+ */
+export type CreateMcpTokenResponse = Message<"tanvo.access.v1.CreateMcpTokenResponse"> & {
+  /**
+   * The token, sent as `Authorization: Bearer <token>`.
+   *
+   * @generated from field: string token = 1;
+   */
+  token: string;
+
+  /**
+   * The end of the token's validity.
+   *
+   * @generated from field: google.protobuf.Timestamp expires_at = 2;
+   */
+  expiresAt?: Timestamp | undefined;
+
+  /**
+   * Whether the token may call the RPCs that write.
+   *
+   * @generated from field: bool allow_writes = 3;
+   */
+  allowWrites: boolean;
+};
+
+/**
+ * Describes the message tanvo.access.v1.CreateMcpTokenResponse.
+ * Use `create(CreateMcpTokenResponseSchema)` to create a new message.
+ */
+export const CreateMcpTokenResponseSchema: GenMessage<CreateMcpTokenResponse> = /*@__PURE__*/
+  messageDesc(file_tanvo_access_v1_service_token, 2);
+
+/**
+ * ServiceTokenService issues the service tokens the core itself accepts:
+ * those of the MCP server and the billing assistant, which call the API
+ * on a member's behalf (architecture §14.2).
+ *
+ * @generated from service tanvo.access.v1.ServiceTokenService
+ */
+export const ServiceTokenService: GenService<{
+  /**
+   * Creates an MCP token for the calling member. The core accepts it as a
+   * bearer credential acting as the member with their current roles, in
+   * the organization of the call; without `mcp:write` it calls only the
+   * RPCs without side effects. Removing the member or rotating the
+   * service token keys revokes it.
+   *
+   * @generated from rpc tanvo.access.v1.ServiceTokenService.CreateMcpToken
+   */
+  createMcpToken: {
+    methodKind: "unary";
+    input: typeof CreateMcpTokenRequestSchema;
+    output: typeof CreateMcpTokenResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_tanvo_access_v1_service_token, 0);
 

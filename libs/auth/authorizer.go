@@ -47,6 +47,12 @@ type Principal struct {
 	Session *Session
 	// CustomerID is the customer of a [PrincipalPortal].
 	CustomerID core.CustomerID
+	// ServiceToken marks a member authenticated by an MCP token
+	// ([Authorizer.ServicePrincipal]) rather than a session.
+	ServiceToken bool
+	// ReadOnly limits the principal to the RPCs without side effects: an
+	// MCP token without [MCPWrite].
+	ReadOnly bool
 }
 
 // APIKeyPrincipal returns the principal of an authenticated key.
@@ -228,6 +234,49 @@ func (a *Authorizer) UserPrincipal(ctx context.Context, sess *Session, org core.
 			return err
 		}
 		p = Principal{Kind: PrincipalUser, OrganizationID: org, User: u, Membership: m, Roles: roles, Session: sess}
+		return nil
+	})
+	return p, err
+}
+
+// ServicePrincipal resolves the member an MCP token acts as: its subject
+// must be a user with an active membership in the token's organization,
+// read now, so that removing the member or changing their roles applies
+// to tokens already issued. A token of another subject, or of a user who
+// is no longer a member, is [ErrUnauthenticated].
+func (a *Authorizer) ServicePrincipal(ctx context.Context, c ServiceClaims) (Principal, error) {
+	rest, ok := strings.CutPrefix(c.Subject, "user:")
+	if !ok || c.Audience != ServiceTokenAudienceMCP {
+		return Principal{}, ErrUnauthenticated
+	}
+	id, err := core.ParseID[core.UserID](rest)
+	if err != nil {
+		return Principal{}, ErrUnauthenticated
+	}
+	var p Principal
+	err = a.tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
+		u, err := r.Users.Get(ctx, id)
+		if errors.Is(err, core.ErrNotFound) {
+			return ErrUnauthenticated
+		}
+		if err != nil {
+			return fmt.Errorf("get user: %w", err)
+		}
+		m, err := r.Memberships.GetActiveByUser(ctx, c.OrganizationID, u.ID)
+		if errors.Is(err, core.ErrNotFound) {
+			return ErrUnauthenticated
+		}
+		if err != nil {
+			return fmt.Errorf("get membership: %w", err)
+		}
+		roles, err := membershipRoles(ctx, r, m)
+		if err != nil {
+			return err
+		}
+		p = Principal{
+			Kind: PrincipalUser, OrganizationID: c.OrganizationID, User: u, Membership: m, Roles: roles,
+			ServiceToken: true, ReadOnly: !c.Has(MCPWrite),
+		}
 		return nil
 	})
 	return p, err

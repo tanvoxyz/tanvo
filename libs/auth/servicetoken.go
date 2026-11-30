@@ -25,6 +25,25 @@ const DefaultServiceTokenTTL = 15 * time.Minute
 // ServiceTokenAudienceDataAPI is the audience of the Data API's tokens.
 const ServiceTokenAudienceDataAPI = "data_api"
 
+// ServiceTokenAudienceMCP is the audience of the MCP tokens, which the
+// MCP server and the billing assistant send back to the core.
+const ServiceTokenAudienceMCP = "mcp"
+
+// The scopes of an MCP token.
+const (
+	// MCPRead lets an MCP token call the RPCs without side effects.
+	MCPRead permission.Permission = "mcp:read"
+	// MCPWrite also lets it call the RPCs that write.
+	MCPWrite permission.Permission = "mcp:write"
+)
+
+// DefaultMCPTokenTTL and MaxMCPTokenTTL bound the validity of an MCP
+// token.
+const (
+	DefaultMCPTokenTTL = 24 * time.Hour
+	MaxMCPTokenTTL     = 30 * 24 * time.Hour
+)
+
 // serviceTokenVersion is the claims format version.
 const serviceTokenVersion = 1
 
@@ -229,6 +248,14 @@ func (t *ServiceTokens) PublicKeys() []ServiceTokenPublicKey {
 // deduplicated) for audience, signed with the current key and valid for
 // the configured TTL.
 func (t *ServiceTokens) Issue(audience string, org core.OrganizationID, subject string, perms []permission.Permission) (string, ServiceClaims, error) {
+	return t.IssueFor(audience, org, subject, perms, t.ttl)
+}
+
+// IssueFor is [ServiceTokens.Issue] with a validity of ttl.
+func (t *ServiceTokens) IssueFor(audience string, org core.OrganizationID, subject string, perms []permission.Permission, ttl time.Duration) (string, ServiceClaims, error) {
+	if ttl <= 0 {
+		return "", ServiceClaims{}, errors.New("service token: the validity must be positive")
+	}
 	if audience == "" || org.IsZero() || subject == "" {
 		return "", ServiceClaims{}, errors.New("service token: audience, organization and subject are required")
 	}
@@ -238,7 +265,7 @@ func (t *ServiceTokens) Issue(audience string, org core.OrganizationID, subject 
 	perms = slices.Compact(perms)
 	c := ServiceClaims{
 		KeyID: t.current, Audience: audience, OrganizationID: org, Subject: subject,
-		Permissions: perms, IssuedAt: now, ExpiresAt: now.Add(t.ttl),
+		Permissions: perms, IssuedAt: now, ExpiresAt: now.Add(ttl),
 	}
 	names := make([]string, len(perms))
 	for i, p := range perms {
@@ -310,11 +337,18 @@ func (t *ServiceTokens) Verify(token, audience string) (ServiceClaims, error) {
 	}, nil
 }
 
+// Has reports whether c grants perm.
+func (c ServiceClaims) Has(perm permission.Permission) bool {
+	return slices.Contains(c.Permissions, perm)
+}
+
 // ServiceSubject returns the subject of p in service tokens: "user:<id>"
 // for a member, "api_key:<id>" for an API key. Other principals, such as
 // customer portal tokens, fail with [ErrPermissionDenied].
 func (p Principal) ServiceSubject() (string, error) {
 	switch {
+	case p.ServiceToken:
+		return "", fmt.Errorf("%w: a service token cannot issue service tokens", ErrPermissionDenied)
 	case p.Kind == PrincipalUser && p.User != nil && !p.OrganizationID.IsZero():
 		return "user:" + p.User.ID.String(), nil
 	case p.Kind == PrincipalAPIKey && p.APIKey != nil:

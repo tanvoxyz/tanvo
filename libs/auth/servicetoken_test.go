@@ -327,6 +327,7 @@ func TestPrincipalServiceSubject(t *testing.T) {
 		{name: "member", p: Principal{Kind: PrincipalUser, OrganizationID: org, User: user}, want: "user:0190a000-0000-7000-8000-000000000002"},
 		{name: "api key", p: APIKeyPrincipal(key), want: "api_key:0190a000-0000-7000-8000-000000000003"},
 		{name: "user without organization", p: Principal{Kind: PrincipalUser, User: user}, err: ErrPermissionDenied},
+		{name: "member through an mcp token", p: Principal{Kind: PrincipalUser, OrganizationID: org, User: user, ServiceToken: true}, err: ErrPermissionDenied},
 		{name: "portal", p: Principal{Kind: PrincipalPortal, OrganizationID: org}, err: ErrPermissionDenied},
 		{name: "none", err: ErrUnauthenticated},
 	}
@@ -337,5 +338,31 @@ func TestPrincipalServiceSubject(t *testing.T) {
 				t.Errorf("ServiceSubject() got = %q, %v, want = %q, %v", got, err, tt.want, tt.err)
 			}
 		})
+	}
+}
+
+func TestServiceTokensIssueFor(t *testing.T) {
+	now := time.Date(2026, 11, 30, 9, 0, 0, 0, time.UTC)
+	s := newServiceTokens(t, &testClock{t: now}, serviceKey(t, "k1", 1))
+	org := core.MustParseID[core.OrganizationID]("0190a000-0000-7000-8000-000000000001")
+	tok, claims, err := s.IssueFor(ServiceTokenAudienceMCP, org, "user:u1", []permission.Permission{MCPWrite, MCPRead}, DefaultMCPTokenTTL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := claims.ExpiresAt, now.Add(24*time.Hour); !got.Equal(want) {
+		t.Errorf("expires_at got = %s, want = %s", got, want)
+	}
+	got, err := s.Verify(tok, ServiceTokenAudienceMCP)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.Has(MCPRead) || !got.Has(MCPWrite) || got.Has("data_api:read") {
+		t.Errorf("permissions got = %v, want = mcp:read and mcp:write", got.Permissions)
+	}
+	if _, err := s.Verify(tok, ServiceTokenAudienceDataAPI); !errors.Is(err, ErrUnauthenticated) {
+		t.Errorf("Verify(data_api) got = %v, want = %v", err, ErrUnauthenticated)
+	}
+	if _, _, err := s.IssueFor(ServiceTokenAudienceMCP, org, "user:u1", nil, 0); err == nil {
+		t.Error("no validity: got = nil error, want = an error")
 	}
 }
