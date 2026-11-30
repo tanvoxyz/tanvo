@@ -8,10 +8,9 @@ import {
 } from "@tanvo/proto/tanvo/webhook/v1/webhook_pb";
 import { Badge } from "@tanvo/ui/badge";
 import { Button } from "@tanvo/ui/button";
-import { SecretValue } from "@tanvo/ui/copy";
 import { columnsOf, DataTable } from "@tanvo/ui/data-table";
-import { Confirm, Dialog, DialogClose } from "@tanvo/ui/dialog";
-import { Callout, EmptyState } from "@tanvo/ui/empty";
+import { Confirm } from "@tanvo/ui/dialog";
+import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
 import { DateTime } from "@tanvo/ui/money";
 import { PageHeader } from "@tanvo/ui/page";
@@ -23,7 +22,7 @@ import { useList } from "~/lib/list.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
 import { RowMenu } from "../../settings/-layout.tsx";
-import { EndpointSheet } from "./-endpoint.tsx";
+import { EndpointSheet, SecretDialog } from "./-endpoint.tsx";
 
 export const Route = createFileRoute("/o/$org/developers/webhooks/")({
   component: Webhooks,
@@ -143,24 +142,5 @@ function Webhooks() {
         }}
       />
     </Main>
-  );
-}
-
-/** The signing secret of a new endpoint, shown once. */
-function SecretDialog({ endpoint, onClose }: { endpoint: WebhookEndpoint; onClose: () => void }) {
-  const t = useT();
-  return (
-    <Dialog
-      open
-      onOpenChange={(o) => !o && onClose()}
-      title={t("developers.endpointCreated")}
-      description={endpoint.url}
-      footer={<DialogClose>{t("developers.secretSaved")}</DialogClose>}
-    >
-      <div className="flex flex-col gap-4">
-        <Callout tone="warning">{t("developers.signingSecretOnce")}</Callout>
-        <SecretValue value={endpoint.secret} />
-      </div>
-    </Dialog>
   );
 }

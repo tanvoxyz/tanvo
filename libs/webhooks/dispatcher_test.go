@@ -154,6 +154,46 @@ func server(t *testing.T, status int, body string) (*httptest.Server, *[]receive
 	return s, &got
 }
 
+// A rotated endpoint signs with both secrets until the previous one
+// expires, so a receiver holding either accepts the delivery.
+func TestDeliverRotatedSecret(t *testing.T) {
+	const next = "whsec_" + "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+	tests := []struct {
+		name     string
+		elapsed  time.Duration
+		previous bool // the receiver with the previous secret accepts
+	}{
+		{"within the overlap", 0, true},
+		{"after the overlap", 2 * time.Hour, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newFixture(t)
+			srv, got := server(t, http.StatusOK, "ok")
+			ep := f.endpoint(srv.URL, nil)
+			if err := ep.Rotate(next, time.Hour, f.clock.Now()); err != nil {
+				t.Fatal(err)
+			}
+			f.inTx(func(ctx context.Context, r port.Repos) error { return r.WebhookEndpoints.Update(ctx, ep) })
+			f.clock.now = f.clock.now.Add(tt.elapsed)
+			if err := f.emit.Emit(context.Background(), f.event(webhook.EventTypeInvoiceCreated)); err != nil {
+				t.Fatal(err)
+			}
+			f.run()
+			if len(*got) != 1 {
+				t.Fatalf("requests: got = %d, want = 1", len(*got))
+			}
+			req := (*got)[0]
+			if err := Verify(next, req.header, []byte(req.body), f.clock.Now(), 0); err != nil {
+				t.Errorf("current secret: got = %v, want = nil", err)
+			}
+			if err := Verify(secret, req.header, []byte(req.body), f.clock.Now(), 0); (err == nil) != tt.previous {
+				t.Errorf("previous secret: got = %v, want accepted = %v", err, tt.previous)
+			}
+		})
+	}
+}
+
 // source: spec/services/webhooks/send_http_service_spec.rb:21
 func TestDeliverSuccess(t *testing.T) {
 	f := newFixture(t)

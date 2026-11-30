@@ -2550,14 +2550,16 @@ type WebhookDelivery struct {
 }
 
 type WebhookEndpoint struct {
-	OrganizationID uuid.UUID
-	ID             uuid.UUID
-	Url            string
-	Name           *string
-	EventTypes     []string
-	Secret         string
-	CreatedAt      time.Time
-	UpdatedAt      time.Time
+	OrganizationID          uuid.UUID
+	ID                      uuid.UUID
+	Url                     string
+	Name                    *string
+	EventTypes              []string
+	Secret                  string
+	CreatedAt               time.Time
+	UpdatedAt               time.Time
+	PreviousSecret          *string
+	PreviousSecretExpiresAt *time.Time
 }
 
 type X402Connection struct {

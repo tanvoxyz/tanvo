@@ -81,22 +81,26 @@ func (q *Queries) CreateWebhookDelivery(ctx context.Context, arg CreateWebhookDe
 const createWebhookEndpoint = `-- name: CreateWebhookEndpoint :execrows
 
 INSERT INTO webhook_endpoints (
-  organization_id, id, url, name, event_types, secret, created_at, updated_at
+  organization_id, id, url, name, event_types, secret, created_at, updated_at,
+  previous_secret, previous_secret_expires_at
 ) VALUES (
-  $1, $2, $3, $4, $5, $6, $7, $8
+  $1, $2, $3, $4, $5, $6, $7, $8,
+  $9, $10
 )
 ON CONFLICT DO NOTHING
 `
 
 type CreateWebhookEndpointParams struct {
-	OrganizationID uuid.UUID
-	ID             uuid.UUID
-	Url            string
-	Name           *string
-	EventTypes     []string
-	Secret         string
-	CreatedAt      time.Time
-	UpdatedAt      time.Time
+	OrganizationID          uuid.UUID
+	ID                      uuid.UUID
+	Url                     string
+	Name                    *string
+	EventTypes              []string
+	Secret                  string
+	CreatedAt               time.Time
+	UpdatedAt               time.Time
+	PreviousSecret          *string
+	PreviousSecretExpiresAt *time.Time
 }
 
 // Webhook endpoints, deliveries and domain events.
@@ -110,6 +114,8 @@ func (q *Queries) CreateWebhookEndpoint(ctx context.Context, arg CreateWebhookEn
 		arg.Secret,
 		arg.CreatedAt,
 		arg.UpdatedAt,
+		arg.PreviousSecret,
+		arg.PreviousSecretExpiresAt,
 	)
 	if err != nil {
 		return 0, err
@@ -192,7 +198,7 @@ func (q *Queries) GetWebhookDelivery(ctx context.Context, arg GetWebhookDelivery
 }
 
 const getWebhookEndpoint = `-- name: GetWebhookEndpoint :one
-SELECT organization_id, id, url, name, event_types, secret, created_at, updated_at FROM webhook_endpoints WHERE organization_id = $1 AND id = $2
+SELECT organization_id, id, url, name, event_types, secret, created_at, updated_at, previous_secret, previous_secret_expires_at FROM webhook_endpoints WHERE organization_id = $1 AND id = $2
 `
 
 type GetWebhookEndpointParams struct {
@@ -212,6 +218,8 @@ func (q *Queries) GetWebhookEndpoint(ctx context.Context, arg GetWebhookEndpoint
 		&i.Secret,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.PreviousSecret,
+		&i.PreviousSecretExpiresAt,
 	)
 	return i, err
 }
@@ -359,7 +367,7 @@ func (q *Queries) ListObjectsWithDomainEventSince(ctx context.Context, arg ListO
 }
 
 const listSubscribedWebhookEndpoints = `-- name: ListSubscribedWebhookEndpoints :many
-SELECT organization_id, id, url, name, event_types, secret, created_at, updated_at FROM webhook_endpoints
+SELECT organization_id, id, url, name, event_types, secret, created_at, updated_at, previous_secret, previous_secret_expires_at FROM webhook_endpoints
 WHERE organization_id = $1
   AND (event_types IS NULL OR $2::text = ANY(event_types))
 ORDER BY id
@@ -388,6 +396,8 @@ func (q *Queries) ListSubscribedWebhookEndpoints(ctx context.Context, arg ListSu
 			&i.Secret,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.PreviousSecret,
+			&i.PreviousSecretExpiresAt,
 		); err != nil {
 			return nil, err
 		}
@@ -522,7 +532,7 @@ func (q *Queries) ListWebhookEndpointOrganizations(ctx context.Context) ([]uuid.
 }
 
 const listWebhookEndpoints = `-- name: ListWebhookEndpoints :many
-SELECT organization_id, id, url, name, event_types, secret, created_at, updated_at FROM webhook_endpoints
+SELECT organization_id, id, url, name, event_types, secret, created_at, updated_at, previous_secret, previous_secret_expires_at FROM webhook_endpoints
 WHERE organization_id = $1
   AND ($2::uuid IS NULL OR id > $2)
 ORDER BY id
@@ -553,6 +563,8 @@ func (q *Queries) ListWebhookEndpoints(ctx context.Context, arg ListWebhookEndpo
 			&i.Secret,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.PreviousSecret,
+			&i.PreviousSecretExpiresAt,
 		); err != nil {
 			return nil, err
 		}
@@ -680,19 +692,22 @@ func (q *Queries) UpdateWebhookDelivery(ctx context.Context, arg UpdateWebhookDe
 const updateWebhookEndpoint = `-- name: UpdateWebhookEndpoint :execrows
 UPDATE webhook_endpoints SET
   organization_id = $1, id = $2, url = $3, name = $4, event_types = $5,
-  secret = $6, created_at = $7, updated_at = $8
+  secret = $6, created_at = $7, updated_at = $8,
+  previous_secret = $9, previous_secret_expires_at = $10
 WHERE organization_id = $1 AND id = $2
 `
 
 type UpdateWebhookEndpointParams struct {
-	OrganizationID uuid.UUID
-	ID             uuid.UUID
-	Url            string
-	Name           *string
-	EventTypes     []string
-	Secret         string
-	CreatedAt      time.Time
-	UpdatedAt      time.Time
+	OrganizationID          uuid.UUID
+	ID                      uuid.UUID
+	Url                     string
+	Name                    *string
+	EventTypes              []string
+	Secret                  string
+	CreatedAt               time.Time
+	UpdatedAt               time.Time
+	PreviousSecret          *string
+	PreviousSecretExpiresAt *time.Time
 }
 
 func (q *Queries) UpdateWebhookEndpoint(ctx context.Context, arg UpdateWebhookEndpointParams) (int64, error) {
@@ -705,6 +720,8 @@ func (q *Queries) UpdateWebhookEndpoint(ctx context.Context, arg UpdateWebhookEn
 		arg.Secret,
 		arg.CreatedAt,
 		arg.UpdatedAt,
+		arg.PreviousSecret,
+		arg.PreviousSecretExpiresAt,
 	)
 	if err != nil {
 		return 0, err

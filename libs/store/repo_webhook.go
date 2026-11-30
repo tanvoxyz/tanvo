@@ -59,6 +59,9 @@ func webhookEndpointParams(e *webhook.Endpoint) db.CreateWebhookEndpointParams {
 		Secret:         e.Secret,
 		CreatedAt:      utc(e.CreatedAt),
 		UpdatedAt:      utc(e.UpdatedAt),
+
+		PreviousSecret:          optString(e.PreviousSecret),
+		PreviousSecretExpiresAt: optUTC(e.PreviousSecretExpiresAt),
 	}
 }
 
@@ -72,6 +75,9 @@ func webhookEndpointOf(r db.WebhookEndpoint) (*webhook.Endpoint, error) {
 		Secret:         r.Secret,
 		CreatedAt:      utc(r.CreatedAt),
 		UpdatedAt:      utc(r.UpdatedAt),
+
+		PreviousSecret:          deref(r.PreviousSecret),
+		PreviousSecretExpiresAt: optUTC(r.PreviousSecretExpiresAt),
 	}, nil
 }
 

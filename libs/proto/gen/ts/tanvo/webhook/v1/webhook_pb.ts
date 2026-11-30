@@ -14,8 +14,8 @@ import { file_buf_validate_validate } from "../../../buf/validate/validate_pb.js
 import { file_google_api_annotations } from "../../../google/api/annotations_pb.js";
 import { file_google_api_field_behavior } from "../../../google/api/field_behavior_pb.js";
 import { file_google_api_resource } from "../../../google/api/resource_pb.js";
-import type { FieldMask, Timestamp } from "@bufbuild/protobuf/wkt";
-import { file_google_protobuf_field_mask, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { Duration, FieldMask, Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_duration, file_google_protobuf_field_mask, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import { file_tanvo_common_v1_options } from "../../common/v1/options_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -23,7 +23,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file tanvo/webhook/v1/webhook.proto.
  */
 export const file_tanvo_webhook_v1_webhook: GenFile = /*@__PURE__*/
-  fileDesc("Ch50YW52by93ZWJob29rL3YxL3dlYmhvb2sucHJvdG8SEHRhbnZvLndlYmhvb2sudjEijgMKD1dlYmhvb2tFbmRwb2ludBIQCgJpZBgBIAEoCUIE4kEBCBIcCgN1cmwYAiABKAlCD+JBAQK6SAhyBhiAEIgBARIWCgRuYW1lGAMgASgJQgi6SAVyAxj/ARJICgtldmVudF90eXBlcxgEIAMoCUIzukgwkgEtEMgBGAEiJnIkMiJeW2Etel1bYS16X10qKFwuW2Etel1bYS16XzAtOV0qKSskEhQKBnNlY3JldBgFIAEoCUIE4kEBAxI0CgpjcmVhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIE4kEBAxI0Cgp1cGRhdGVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIE4kEBAzpn6kFkChl0YW52by54eXovV2ViaG9va0VuZHBvaW50EiR3ZWJob29rX2VuZHBvaW50cy97d2ViaG9va19lbmRwb2ludH0qEHdlYmhvb2tFbmRwb2ludHMyD3dlYmhvb2tFbmRwb2ludCJHChBXZWJob29rRXZlbnRUeXBlEgwKBG5hbWUYASABKAkSEAoIY2F0ZWdvcnkYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkijAMKD1dlYmhvb2tEZWxpdmVyeRIKCgJpZBgBIAEoCRIbChN3ZWJob29rX2VuZHBvaW50X2lkGAIgASgJEhIKCmV2ZW50X3R5cGUYAyABKAkSEwoLb2JqZWN0X3R5cGUYBCABKAkSEQoJb2JqZWN0X2lkGAUgASgJEg8KB3BheWxvYWQYBiABKAwSMAoGc3RhdHVzGAcgASgOMiAudGFudm8ud2ViaG9vay52MS5EZWxpdmVyeVN0YXR1cxIQCghhdHRlbXB0cxgIIAEoBRITCgtodHRwX3N0YXR1cxgJIAEoBRIQCghyZXNwb25zZRgKIAEoCRIzCg9sYXN0X2F0dGVtcHRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjMKD25leHRfYXR0ZW1wdF9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKY3JlYXRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAitQEKHENyZWF0ZVdlYmhvb2tFbmRwb2ludFJlcXVlc3QSRwoQd2ViaG9va19lbmRwb2ludBgBIAEoCzIhLnRhbnZvLndlYmhvb2sudjEuV2ViaG9va0VuZHBvaW50QgriQQECukgDyAEBOky6SEkaRwoUd2ViaG9va19lbmRwb2ludC51cmwSD3VybCBpcyByZXF1aXJlZBoeaGFzKHRoaXMud2ViaG9va19lbmRwb2ludC51cmwpIlwKHUNyZWF0ZVdlYmhvb2tFbmRwb2ludFJlc3BvbnNlEjsKEHdlYmhvb2tfZW5kcG9pbnQYASABKAsyIS50YW52by53ZWJob29rLnYxLldlYmhvb2tFbmRwb2ludCJJChlHZXRXZWJob29rRW5kcG9pbnRSZXF1ZXN0EiwKE3dlYmhvb2tfZW5kcG9pbnRfaWQYASABKAlCD+JBAQK6SAjIAQFyA7ABASJZChpHZXRXZWJob29rRW5kcG9pbnRSZXNwb25zZRI7ChB3ZWJob29rX2VuZHBvaW50GAEgASgLMiEudGFudm8ud2ViaG9vay52MS5XZWJob29rRW5kcG9pbnQiWgobTGlzdFdlYmhvb2tFbmRwb2ludHNSZXF1ZXN0Eh0KCXBhZ2Vfc2l6ZRgBIAEoBUIKukgHGgUY6AcoABIcCgpwYWdlX3Rva2VuGAIgASgJQgi6SAVyAxiACCJ1ChxMaXN0V2ViaG9va0VuZHBvaW50c1Jlc3BvbnNlEjwKEXdlYmhvb2tfZW5kcG9pbnRzGAEgAygLMiEudGFudm8ud2ViaG9vay52MS5XZWJob29rRW5kcG9pbnQSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIvQBChxVcGRhdGVXZWJob29rRW5kcG9pbnRSZXF1ZXN0EkcKEHdlYmhvb2tfZW5kcG9pbnQYASABKAsyIS50YW52by53ZWJob29rLnYxLldlYmhvb2tFbmRwb2ludEIK4kEBArpIA8gBARIvCgt1cGRhdGVfbWFzaxgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE1hc2s6WrpIVxpVChN3ZWJob29rX2VuZHBvaW50LmlkEh93ZWJob29rX2VuZHBvaW50LmlkIGlzIHJlcXVpcmVkGh1oYXModGhpcy53ZWJob29rX2VuZHBvaW50LmlkKSJcCh1VcGRhdGVXZWJob29rRW5kcG9pbnRSZXNwb25zZRI7ChB3ZWJob29rX2VuZHBvaW50GAEgASgLMiEudGFudm8ud2ViaG9vay52MS5XZWJob29rRW5kcG9pbnQiTAocRGVsZXRlV2ViaG9va0VuZHBvaW50UmVxdWVzdBIsChN3ZWJob29rX2VuZHBvaW50X2lkGAEgASgJQg/iQQECukgIyAEBcgOwAQEiHwodRGVsZXRlV2ViaG9va0VuZHBvaW50UmVzcG9uc2UiHgocTGlzdFdlYmhvb2tFdmVudFR5cGVzUmVxdWVzdCJYCh1MaXN0V2ViaG9va0V2ZW50VHlwZXNSZXNwb25zZRI3CgtldmVudF90eXBlcxgBIAMoCzIiLnRhbnZvLndlYmhvb2sudjEuV2ViaG9va0V2ZW50VHlwZSJvChlHZXRXZWJob29rRGVsaXZlcnlSZXF1ZXN0EiwKE3dlYmhvb2tfZW5kcG9pbnRfaWQYASABKAlCD+JBAQK6SAjIAQFyA7ABARIkCgtkZWxpdmVyeV9pZBgCIAEoCUIP4kEBArpICMgBAXIDsAEBIlEKGkdldFdlYmhvb2tEZWxpdmVyeVJlc3BvbnNlEjMKCGRlbGl2ZXJ5GAEgASgLMiEudGFudm8ud2ViaG9vay52MS5XZWJob29rRGVsaXZlcnkivQEKHExpc3RXZWJob29rRGVsaXZlcmllc1JlcXVlc3QSLAoTd2ViaG9va19lbmRwb2ludF9pZBgBIAEoCUIP4kEBArpICMgBAXIDsAEBEh0KCXBhZ2Vfc2l6ZRgCIAEoBUIKukgHGgUY6AcoABIcCgpwYWdlX3Rva2VuGAMgASgJQgi6SAVyAxiACBIYCgZmaWx0ZXIYBCABKAlCCLpIBXIDGIAQEhgKBnNlYXJjaBgFIAEoCUIIukgFcgMY/wEibwodTGlzdFdlYmhvb2tEZWxpdmVyaWVzUmVzcG9uc2USNQoKZGVsaXZlcmllcxgBIAMoCzIhLnRhbnZvLndlYmhvb2sudjEuV2ViaG9va0RlbGl2ZXJ5EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJxChtSZXRyeVdlYmhvb2tEZWxpdmVyeVJlcXVlc3QSLAoTd2ViaG9va19lbmRwb2ludF9pZBgBIAEoCUIP4kEBArpICMgBAXIDsAEBEiQKC2RlbGl2ZXJ5X2lkGAIgASgJQg/iQQECukgIyAEBcgOwAQEiUwocUmV0cnlXZWJob29rRGVsaXZlcnlSZXNwb25zZRIzCghkZWxpdmVyeRgBIAEoCzIhLnRhbnZvLndlYmhvb2sudjEuV2ViaG9va0RlbGl2ZXJ5KqcBCg5EZWxpdmVyeVN0YXR1cxIfChtERUxJVkVSWV9TVEFUVVNfVU5TUEVDSUZJRUQQABIbChdERUxJVkVSWV9TVEFUVVNfUEVORElORxABEhwKGERFTElWRVJZX1NUQVRVU19SRVRSWUlORxACEh0KGURFTElWRVJZX1NUQVRVU19TVUNDRUVERUQQAxIaChZERUxJVkVSWV9TVEFUVVNfRkFJTEVEEAQy0g8KDldlYmhvb2tTZXJ2aWNlEtIBChVDcmVhdGVXZWJob29rRW5kcG9pbnQSLi50YW52by53ZWJob29rLnYxLkNyZWF0ZVdlYmhvb2tFbmRwb2ludFJlcXVlc3QaLy50YW52by53ZWJob29rLnYxLkNyZWF0ZVdlYmhvb2tFbmRwb2ludFJlc3BvbnNlIljK8xglChFkZXZlbG9wZXJzOm1hbmFnZSoQd2ViaG9va19lbmRwb2ludILT5JMCKToQd2ViaG9va19lbmRwb2ludCIVL3YxL3dlYmhvb2tfZW5kcG9pbnRzEtABChJHZXRXZWJob29rRW5kcG9pbnQSKy50YW52by53ZWJob29rLnYxLkdldFdlYmhvb2tFbmRwb2ludFJlcXVlc3QaLC50YW52by53ZWJob29rLnYxLkdldFdlYmhvb2tFbmRwb2ludFJlc3BvbnNlIl+QAgHK8xglChFkZXZlbG9wZXJzOm1hbmFnZSoQd2ViaG9va19lbmRwb2ludILT5JMCLRIrL3YxL3dlYmhvb2tfZW5kcG9pbnRzL3t3ZWJob29rX2VuZHBvaW50X2lkfRLAAQoUTGlzdFdlYmhvb2tFbmRwb2ludHMSLS50YW52by53ZWJob29rLnYxLkxpc3RXZWJob29rRW5kcG9pbnRzUmVxdWVzdBouLnRhbnZvLndlYmhvb2sudjEuTGlzdFdlYmhvb2tFbmRwb2ludHNSZXNwb25zZSJJkAIByvMYJQoRZGV2ZWxvcGVyczptYW5hZ2UqEHdlYmhvb2tfZW5kcG9pbnSC0+STAhcSFS92MS93ZWJob29rX2VuZHBvaW50cxLoAQoVVXBkYXRlV2ViaG9va0VuZHBvaW50Ei4udGFudm8ud2ViaG9vay52MS5VcGRhdGVXZWJob29rRW5kcG9pbnRSZXF1ZXN0Gi8udGFudm8ud2ViaG9vay52MS5VcGRhdGVXZWJob29rRW5kcG9pbnRSZXNwb25zZSJuyvMYJQoRZGV2ZWxvcGVyczptYW5hZ2UqEHdlYmhvb2tfZW5kcG9pbnSC0+STAj86EHdlYmhvb2tfZW5kcG9pbnQyKy92MS93ZWJob29rX2VuZHBvaW50cy97d2ViaG9va19lbmRwb2ludC5pZH0S1gEKFURlbGV0ZVdlYmhvb2tFbmRwb2ludBIuLnRhbnZvLndlYmhvb2sudjEuRGVsZXRlV2ViaG9va0VuZHBvaW50UmVxdWVzdBovLnRhbnZvLndlYmhvb2sudjEuRGVsZXRlV2ViaG9va0VuZHBvaW50UmVzcG9uc2UiXMrzGCUKEWRldmVsb3BlcnM6bWFuYWdlKhB3ZWJob29rX2VuZHBvaW50gtPkkwItKisvdjEvd2ViaG9va19lbmRwb2ludHMve3dlYmhvb2tfZW5kcG9pbnRfaWR9EsUBChVMaXN0V2ViaG9va0V2ZW50VHlwZXMSLi50YW52by53ZWJob29rLnYxLkxpc3RXZWJob29rRXZlbnRUeXBlc1JlcXVlc3QaLy50YW52by53ZWJob29rLnYxLkxpc3RXZWJob29rRXZlbnRUeXBlc1Jlc3BvbnNlIkuQAgHK8xglChFkZXZlbG9wZXJzOm1hbmFnZSoQd2ViaG9va19lbmRwb2ludILT5JMCGRIXL3YxL3dlYmhvb2tfZXZlbnRfdHlwZXMS6QEKEkdldFdlYmhvb2tEZWxpdmVyeRIrLnRhbnZvLndlYmhvb2sudjEuR2V0V2ViaG9va0RlbGl2ZXJ5UmVxdWVzdBosLnRhbnZvLndlYmhvb2sudjEuR2V0V2ViaG9va0RlbGl2ZXJ5UmVzcG9uc2UieJACAcrzGCUKEWRldmVsb3BlcnM6bWFuYWdlKhB3ZWJob29rX2VuZHBvaW50gtPkkwJGEkQvdjEvd2ViaG9va19lbmRwb2ludHMve3dlYmhvb2tfZW5kcG9pbnRfaWR9L2RlbGl2ZXJpZXMve2RlbGl2ZXJ5X2lkfRLkAQoVTGlzdFdlYmhvb2tEZWxpdmVyaWVzEi4udGFudm8ud2ViaG9vay52MS5MaXN0V2ViaG9va0RlbGl2ZXJpZXNSZXF1ZXN0Gi8udGFudm8ud2ViaG9vay52MS5MaXN0V2ViaG9va0RlbGl2ZXJpZXNSZXNwb25zZSJqkAIByvMYJQoRZGV2ZWxvcGVyczptYW5hZ2UqEHdlYmhvb2tfZW5kcG9pbnSC0+STAjgSNi92MS93ZWJob29rX2VuZHBvaW50cy97d2ViaG9va19lbmRwb2ludF9pZH0vZGVsaXZlcmllcxL1AQoUUmV0cnlXZWJob29rRGVsaXZlcnkSLS50YW52by53ZWJob29rLnYxLlJldHJ5V2ViaG9va0RlbGl2ZXJ5UmVxdWVzdBouLnRhbnZvLndlYmhvb2sudjEuUmV0cnlXZWJob29rRGVsaXZlcnlSZXNwb25zZSJ+yvMYJQoRZGV2ZWxvcGVyczptYW5hZ2UqEHdlYmhvb2tfZW5kcG9pbnSC0+STAk86ASoiSi92MS93ZWJob29rX2VuZHBvaW50cy97d2ViaG9va19lbmRwb2ludF9pZH0vZGVsaXZlcmllcy97ZGVsaXZlcnlfaWR9OnJldHJ5Qs4BChRjb20udGFudm8ud2ViaG9vay52MUIMV2ViaG9va1Byb3RvUAFaRmdpdGh1Yi5jb20vdGFudm94eXovdGFudm8vbGlicy9wcm90by9nZW4vZ28vdGFudm8vd2ViaG9vay92MTt3ZWJob29rdjGiAgNUV1iqAhBUYW52by5XZWJob29rLlYxygIQVGFudm9cV2ViaG9va1xWMeICHFRhbnZvXFdlYmhvb2tcVjFcR1BCTWV0YWRhdGHqAhJUYW52bzo6V2ViaG9vazo6VjFiCGVkaXRpb25zcOgH", [file_buf_validate_validate, file_google_api_annotations, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_field_mask, file_google_protobuf_timestamp, file_tanvo_common_v1_options]);
+  fileDesc("Ch50YW52by93ZWJob29rL3YxL3dlYmhvb2sucHJvdG8SEHRhbnZvLndlYmhvb2sudjEi1AMKD1dlYmhvb2tFbmRwb2ludBIQCgJpZBgBIAEoCUIE4kEBCBIcCgN1cmwYAiABKAlCD+JBAQK6SAhyBhiAEIgBARIWCgRuYW1lGAMgASgJQgi6SAVyAxj/ARJICgtldmVudF90eXBlcxgEIAMoCUIzukgwkgEtEMgBGAEiJnIkMiJeW2Etel1bYS16X10qKFwuW2Etel1bYS16XzAtOV0qKSskEhQKBnNlY3JldBgFIAEoCUIE4kEBAxI0CgpjcmVhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIE4kEBAxI0Cgp1cGRhdGVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIE4kEBAxJEChpwcmV2aW91c19zZWNyZXRfZXhwaXJlc19hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQM6Z+pBZAoZdGFudm8ueHl6L1dlYmhvb2tFbmRwb2ludBIkd2ViaG9va19lbmRwb2ludHMve3dlYmhvb2tfZW5kcG9pbnR9KhB3ZWJob29rRW5kcG9pbnRzMg93ZWJob29rRW5kcG9pbnQiRwoQV2ViaG9va0V2ZW50VHlwZRIMCgRuYW1lGAEgASgJEhAKCGNhdGVnb3J5GAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJIowDCg9XZWJob29rRGVsaXZlcnkSCgoCaWQYASABKAkSGwoTd2ViaG9va19lbmRwb2ludF9pZBgCIAEoCRISCgpldmVudF90eXBlGAMgASgJEhMKC29iamVjdF90eXBlGAQgASgJEhEKCW9iamVjdF9pZBgFIAEoCRIPCgdwYXlsb2FkGAYgASgMEjAKBnN0YXR1cxgHIAEoDjIgLnRhbnZvLndlYmhvb2sudjEuRGVsaXZlcnlTdGF0dXMSEAoIYXR0ZW1wdHMYCCABKAUSEwoLaHR0cF9zdGF0dXMYCSABKAUSEAoIcmVzcG9uc2UYCiABKAkSMwoPbGFzdF9hdHRlbXB0X2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIzCg9uZXh0X2F0dGVtcHRfYXQYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmNyZWF0ZWRfYXQYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIrUBChxDcmVhdGVXZWJob29rRW5kcG9pbnRSZXF1ZXN0EkcKEHdlYmhvb2tfZW5kcG9pbnQYASABKAsyIS50YW52by53ZWJob29rLnYxLldlYmhvb2tFbmRwb2ludEIK4kEBArpIA8gBATpMukhJGkcKFHdlYmhvb2tfZW5kcG9pbnQudXJsEg91cmwgaXMgcmVxdWlyZWQaHmhhcyh0aGlzLndlYmhvb2tfZW5kcG9pbnQudXJsKSJcCh1DcmVhdGVXZWJob29rRW5kcG9pbnRSZXNwb25zZRI7ChB3ZWJob29rX2VuZHBvaW50GAEgASgLMiEudGFudm8ud2ViaG9vay52MS5XZWJob29rRW5kcG9pbnQijgEKIlJvdGF0ZVdlYmhvb2tFbmRwb2ludFNlY3JldFJlcXVlc3QSLAoTd2ViaG9va19lbmRwb2ludF9pZBgBIAEoCUIP4kEBArpICMgBAXIDsAEBEjoKB292ZXJsYXAYAiABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb25CDrpIC6oBCCIECID1JDIAImIKI1JvdGF0ZVdlYmhvb2tFbmRwb2ludFNlY3JldFJlc3BvbnNlEjsKEHdlYmhvb2tfZW5kcG9pbnQYASABKAsyIS50YW52by53ZWJob29rLnYxLldlYmhvb2tFbmRwb2ludCJJChlHZXRXZWJob29rRW5kcG9pbnRSZXF1ZXN0EiwKE3dlYmhvb2tfZW5kcG9pbnRfaWQYASABKAlCD+JBAQK6SAjIAQFyA7ABASJZChpHZXRXZWJob29rRW5kcG9pbnRSZXNwb25zZRI7ChB3ZWJob29rX2VuZHBvaW50GAEgASgLMiEudGFudm8ud2ViaG9vay52MS5XZWJob29rRW5kcG9pbnQiWgobTGlzdFdlYmhvb2tFbmRwb2ludHNSZXF1ZXN0Eh0KCXBhZ2Vfc2l6ZRgBIAEoBUIKukgHGgUY6AcoABIcCgpwYWdlX3Rva2VuGAIgASgJQgi6SAVyAxiACCJ1ChxMaXN0V2ViaG9va0VuZHBvaW50c1Jlc3BvbnNlEjwKEXdlYmhvb2tfZW5kcG9pbnRzGAEgAygLMiEudGFudm8ud2ViaG9vay52MS5XZWJob29rRW5kcG9pbnQSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIvQBChxVcGRhdGVXZWJob29rRW5kcG9pbnRSZXF1ZXN0EkcKEHdlYmhvb2tfZW5kcG9pbnQYASABKAsyIS50YW52by53ZWJob29rLnYxLldlYmhvb2tFbmRwb2ludEIK4kEBArpIA8gBARIvCgt1cGRhdGVfbWFzaxgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE1hc2s6WrpIVxpVChN3ZWJob29rX2VuZHBvaW50LmlkEh93ZWJob29rX2VuZHBvaW50LmlkIGlzIHJlcXVpcmVkGh1oYXModGhpcy53ZWJob29rX2VuZHBvaW50LmlkKSJcCh1VcGRhdGVXZWJob29rRW5kcG9pbnRSZXNwb25zZRI7ChB3ZWJob29rX2VuZHBvaW50GAEgASgLMiEudGFudm8ud2ViaG9vay52MS5XZWJob29rRW5kcG9pbnQiTAocRGVsZXRlV2ViaG9va0VuZHBvaW50UmVxdWVzdBIsChN3ZWJob29rX2VuZHBvaW50X2lkGAEgASgJQg/iQQECukgIyAEBcgOwAQEiHwodRGVsZXRlV2ViaG9va0VuZHBvaW50UmVzcG9uc2UiHgocTGlzdFdlYmhvb2tFdmVudFR5cGVzUmVxdWVzdCJYCh1MaXN0V2ViaG9va0V2ZW50VHlwZXNSZXNwb25zZRI3CgtldmVudF90eXBlcxgBIAMoCzIiLnRhbnZvLndlYmhvb2sudjEuV2ViaG9va0V2ZW50VHlwZSJvChlHZXRXZWJob29rRGVsaXZlcnlSZXF1ZXN0EiwKE3dlYmhvb2tfZW5kcG9pbnRfaWQYASABKAlCD+JBAQK6SAjIAQFyA7ABARIkCgtkZWxpdmVyeV9pZBgCIAEoCUIP4kEBArpICMgBAXIDsAEBIlEKGkdldFdlYmhvb2tEZWxpdmVyeVJlc3BvbnNlEjMKCGRlbGl2ZXJ5GAEgASgLMiEudGFudm8ud2ViaG9vay52MS5XZWJob29rRGVsaXZlcnkivQEKHExpc3RXZWJob29rRGVsaXZlcmllc1JlcXVlc3QSLAoTd2ViaG9va19lbmRwb2ludF9pZBgBIAEoCUIP4kEBArpICMgBAXIDsAEBEh0KCXBhZ2Vfc2l6ZRgCIAEoBUIKukgHGgUY6AcoABIcCgpwYWdlX3Rva2VuGAMgASgJQgi6SAVyAxiACBIYCgZmaWx0ZXIYBCABKAlCCLpIBXIDGIAQEhgKBnNlYXJjaBgFIAEoCUIIukgFcgMY/wEibwodTGlzdFdlYmhvb2tEZWxpdmVyaWVzUmVzcG9uc2USNQoKZGVsaXZlcmllcxgBIAMoCzIhLnRhbnZvLndlYmhvb2sudjEuV2ViaG9va0RlbGl2ZXJ5EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJxChtSZXRyeVdlYmhvb2tEZWxpdmVyeVJlcXVlc3QSLAoTd2ViaG9va19lbmRwb2ludF9pZBgBIAEoCUIP4kEBArpICMgBAXIDsAEBEiQKC2RlbGl2ZXJ5X2lkGAIgASgJQg/iQQECukgIyAEBcgOwAQEiUwocUmV0cnlXZWJob29rRGVsaXZlcnlSZXNwb25zZRIzCghkZWxpdmVyeRgBIAEoCzIhLnRhbnZvLndlYmhvb2sudjEuV2ViaG9va0RlbGl2ZXJ5KqcBCg5EZWxpdmVyeVN0YXR1cxIfChtERUxJVkVSWV9TVEFUVVNfVU5TUEVDSUZJRUQQABIbChdERUxJVkVSWV9TVEFUVVNfUEVORElORxABEhwKGERFTElWRVJZX1NUQVRVU19SRVRSWUlORxACEh0KGURFTElWRVJZX1NUQVRVU19TVUNDRUVERUQQAxIaChZERUxJVkVSWV9TVEFUVVNfRkFJTEVEEAQyzhEKDldlYmhvb2tTZXJ2aWNlEtIBChVDcmVhdGVXZWJob29rRW5kcG9pbnQSLi50YW52by53ZWJob29rLnYxLkNyZWF0ZVdlYmhvb2tFbmRwb2ludFJlcXVlc3QaLy50YW52by53ZWJob29rLnYxLkNyZWF0ZVdlYmhvb2tFbmRwb2ludFJlc3BvbnNlIljK8xglChFkZXZlbG9wZXJzOm1hbmFnZSoQd2ViaG9va19lbmRwb2ludILT5JMCKToQd2ViaG9va19lbmRwb2ludCIVL3YxL3dlYmhvb2tfZW5kcG9pbnRzEtABChJHZXRXZWJob29rRW5kcG9pbnQSKy50YW52by53ZWJob29rLnYxLkdldFdlYmhvb2tFbmRwb2ludFJlcXVlc3QaLC50YW52by53ZWJob29rLnYxLkdldFdlYmhvb2tFbmRwb2ludFJlc3BvbnNlIl+QAgHK8xglChFkZXZlbG9wZXJzOm1hbmFnZSoQd2ViaG9va19lbmRwb2ludILT5JMCLRIrL3YxL3dlYmhvb2tfZW5kcG9pbnRzL3t3ZWJob29rX2VuZHBvaW50X2lkfRLAAQoUTGlzdFdlYmhvb2tFbmRwb2ludHMSLS50YW52by53ZWJob29rLnYxLkxpc3RXZWJob29rRW5kcG9pbnRzUmVxdWVzdBouLnRhbnZvLndlYmhvb2sudjEuTGlzdFdlYmhvb2tFbmRwb2ludHNSZXNwb25zZSJJkAIByvMYJQoRZGV2ZWxvcGVyczptYW5hZ2UqEHdlYmhvb2tfZW5kcG9pbnSC0+STAhcSFS92MS93ZWJob29rX2VuZHBvaW50cxLoAQoVVXBkYXRlV2ViaG9va0VuZHBvaW50Ei4udGFudm8ud2ViaG9vay52MS5VcGRhdGVXZWJob29rRW5kcG9pbnRSZXF1ZXN0Gi8udGFudm8ud2ViaG9vay52MS5VcGRhdGVXZWJob29rRW5kcG9pbnRSZXNwb25zZSJuyvMYJQoRZGV2ZWxvcGVyczptYW5hZ2UqEHdlYmhvb2tfZW5kcG9pbnSC0+STAj86EHdlYmhvb2tfZW5kcG9pbnQyKy92MS93ZWJob29rX2VuZHBvaW50cy97d2ViaG9va19lbmRwb2ludC5pZH0S+QEKG1JvdGF0ZVdlYmhvb2tFbmRwb2ludFNlY3JldBI0LnRhbnZvLndlYmhvb2sudjEuUm90YXRlV2ViaG9va0VuZHBvaW50U2VjcmV0UmVxdWVzdBo1LnRhbnZvLndlYmhvb2sudjEuUm90YXRlV2ViaG9va0VuZHBvaW50U2VjcmV0UmVzcG9uc2UibcrzGCUKEWRldmVsb3BlcnM6bWFuYWdlKhB3ZWJob29rX2VuZHBvaW50gtPkkwI+OgEqIjkvdjEvd2ViaG9va19lbmRwb2ludHMve3dlYmhvb2tfZW5kcG9pbnRfaWR9OnJvdGF0ZV9zZWNyZXQS1gEKFURlbGV0ZVdlYmhvb2tFbmRwb2ludBIuLnRhbnZvLndlYmhvb2sudjEuRGVsZXRlV2ViaG9va0VuZHBvaW50UmVxdWVzdBovLnRhbnZvLndlYmhvb2sudjEuRGVsZXRlV2ViaG9va0VuZHBvaW50UmVzcG9uc2UiXMrzGCUKEWRldmVsb3BlcnM6bWFuYWdlKhB3ZWJob29rX2VuZHBvaW50gtPkkwItKisvdjEvd2ViaG9va19lbmRwb2ludHMve3dlYmhvb2tfZW5kcG9pbnRfaWR9EsUBChVMaXN0V2ViaG9va0V2ZW50VHlwZXMSLi50YW52by53ZWJob29rLnYxLkxpc3RXZWJob29rRXZlbnRUeXBlc1JlcXVlc3QaLy50YW52by53ZWJob29rLnYxLkxpc3RXZWJob29rRXZlbnRUeXBlc1Jlc3BvbnNlIkuQAgHK8xglChFkZXZlbG9wZXJzOm1hbmFnZSoQd2ViaG9va19lbmRwb2ludILT5JMCGRIXL3YxL3dlYmhvb2tfZXZlbnRfdHlwZXMS6QEKEkdldFdlYmhvb2tEZWxpdmVyeRIrLnRhbnZvLndlYmhvb2sudjEuR2V0V2ViaG9va0RlbGl2ZXJ5UmVxdWVzdBosLnRhbnZvLndlYmhvb2sudjEuR2V0V2ViaG9va0RlbGl2ZXJ5UmVzcG9uc2UieJACAcrzGCUKEWRldmVsb3BlcnM6bWFuYWdlKhB3ZWJob29rX2VuZHBvaW50gtPkkwJGEkQvdjEvd2ViaG9va19lbmRwb2ludHMve3dlYmhvb2tfZW5kcG9pbnRfaWR9L2RlbGl2ZXJpZXMve2RlbGl2ZXJ5X2lkfRLkAQoVTGlzdFdlYmhvb2tEZWxpdmVyaWVzEi4udGFudm8ud2ViaG9vay52MS5MaXN0V2ViaG9va0RlbGl2ZXJpZXNSZXF1ZXN0Gi8udGFudm8ud2ViaG9vay52MS5MaXN0V2ViaG9va0RlbGl2ZXJpZXNSZXNwb25zZSJqkAIByvMYJQoRZGV2ZWxvcGVyczptYW5hZ2UqEHdlYmhvb2tfZW5kcG9pbnSC0+STAjgSNi92MS93ZWJob29rX2VuZHBvaW50cy97d2ViaG9va19lbmRwb2ludF9pZH0vZGVsaXZlcmllcxL1AQoUUmV0cnlXZWJob29rRGVsaXZlcnkSLS50YW52by53ZWJob29rLnYxLlJldHJ5V2ViaG9va0RlbGl2ZXJ5UmVxdWVzdBouLnRhbnZvLndlYmhvb2sudjEuUmV0cnlXZWJob29rRGVsaXZlcnlSZXNwb25zZSJ+yvMYJQoRZGV2ZWxvcGVyczptYW5hZ2UqEHdlYmhvb2tfZW5kcG9pbnSC0+STAk86ASoiSi92MS93ZWJob29rX2VuZHBvaW50cy97d2ViaG9va19lbmRwb2ludF9pZH0vZGVsaXZlcmllcy97ZGVsaXZlcnlfaWR9OnJldHJ5Qs4BChRjb20udGFudm8ud2ViaG9vay52MUIMV2ViaG9va1Byb3RvUAFaRmdpdGh1Yi5jb20vdGFudm94eXovdGFudm8vbGlicy9wcm90by9nZW4vZ28vdGFudm8vd2ViaG9vay92MTt3ZWJob29rdjGiAgNUV1iqAhBUYW52by5XZWJob29rLlYxygIQVGFudm9cV2ViaG9va1xWMeICHFRhbnZvXFdlYmhvb2tcVjFcR1BCTWV0YWRhdGHqAhJUYW52bzo6V2ViaG9vazo6VjFiCGVkaXRpb25zcOgH", [file_buf_validate_validate, file_google_api_annotations, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_duration, file_google_protobuf_field_mask, file_google_protobuf_timestamp, file_tanvo_common_v1_options]);
 
 /**
  * WebhookEndpoint receives signed event payloads over HTTP.
@@ -60,7 +60,7 @@ export type WebhookEndpoint = Message<"tanvo.webhook.v1.WebhookEndpoint"> & {
   eventTypes: string[];
 
   /**
-   * The signing secret (`whsec_…`); returned on create only.
+   * The signing secret (`whsec_…`); returned on create and rotation only.
    *
    * @generated from field: string secret = 5;
    */
@@ -79,6 +79,14 @@ export type WebhookEndpoint = Message<"tanvo.webhook.v1.WebhookEndpoint"> & {
    * @generated from field: google.protobuf.Timestamp updated_at = 7;
    */
   updatedAt?: Timestamp | undefined;
+
+  /**
+   * Until when the secret a rotation replaced still signs the deliveries;
+   * unset when none does.
+   *
+   * @generated from field: google.protobuf.Timestamp previous_secret_expires_at = 8;
+   */
+  previousSecretExpiresAt?: Timestamp | undefined;
 };
 
 /**
@@ -271,6 +279,57 @@ export const CreateWebhookEndpointResponseSchema: GenMessage<CreateWebhookEndpoi
   messageDesc(file_tanvo_webhook_v1_webhook, 4);
 
 /**
+ * RotateWebhookEndpointSecretRequest is the request of WebhookService.RotateWebhookEndpointSecret.
+ *
+ * @generated from message tanvo.webhook.v1.RotateWebhookEndpointSecretRequest
+ */
+export type RotateWebhookEndpointSecretRequest = Message<"tanvo.webhook.v1.RotateWebhookEndpointSecretRequest"> & {
+  /**
+   * The endpoint's ID.
+   *
+   * @generated from field: string webhook_endpoint_id = 1;
+   */
+  webhookEndpointId: string;
+
+  /**
+   * How long the replaced secret keeps signing; 24 hours when unset, zero
+   * stops it at once, at most 7 days. A secret an earlier rotation kept
+   * stops at once.
+   *
+   * @generated from field: google.protobuf.Duration overlap = 2;
+   */
+  overlap?: Duration | undefined;
+};
+
+/**
+ * Describes the message tanvo.webhook.v1.RotateWebhookEndpointSecretRequest.
+ * Use `create(RotateWebhookEndpointSecretRequestSchema)` to create a new message.
+ */
+export const RotateWebhookEndpointSecretRequestSchema: GenMessage<RotateWebhookEndpointSecretRequest> = /*@__PURE__*/
+  messageDesc(file_tanvo_webhook_v1_webhook, 5);
+
+/**
+ * RotateWebhookEndpointSecretResponse is the response of WebhookService.RotateWebhookEndpointSecret.
+ *
+ * @generated from message tanvo.webhook.v1.RotateWebhookEndpointSecretResponse
+ */
+export type RotateWebhookEndpointSecretResponse = Message<"tanvo.webhook.v1.RotateWebhookEndpointSecretResponse"> & {
+  /**
+   * The endpoint, with its new secret.
+   *
+   * @generated from field: tanvo.webhook.v1.WebhookEndpoint webhook_endpoint = 1;
+   */
+  webhookEndpoint?: WebhookEndpoint | undefined;
+};
+
+/**
+ * Describes the message tanvo.webhook.v1.RotateWebhookEndpointSecretResponse.
+ * Use `create(RotateWebhookEndpointSecretResponseSchema)` to create a new message.
+ */
+export const RotateWebhookEndpointSecretResponseSchema: GenMessage<RotateWebhookEndpointSecretResponse> = /*@__PURE__*/
+  messageDesc(file_tanvo_webhook_v1_webhook, 6);
+
+/**
  * GetWebhookEndpointRequest is the request of WebhookService.GetWebhookEndpoint.
  *
  * @generated from message tanvo.webhook.v1.GetWebhookEndpointRequest
@@ -289,7 +348,7 @@ export type GetWebhookEndpointRequest = Message<"tanvo.webhook.v1.GetWebhookEndp
  * Use `create(GetWebhookEndpointRequestSchema)` to create a new message.
  */
 export const GetWebhookEndpointRequestSchema: GenMessage<GetWebhookEndpointRequest> = /*@__PURE__*/
-  messageDesc(file_tanvo_webhook_v1_webhook, 5);
+  messageDesc(file_tanvo_webhook_v1_webhook, 7);
 
 /**
  * GetWebhookEndpointResponse is the response of WebhookService.GetWebhookEndpoint.
@@ -310,7 +369,7 @@ export type GetWebhookEndpointResponse = Message<"tanvo.webhook.v1.GetWebhookEnd
  * Use `create(GetWebhookEndpointResponseSchema)` to create a new message.
  */
 export const GetWebhookEndpointResponseSchema: GenMessage<GetWebhookEndpointResponse> = /*@__PURE__*/
-  messageDesc(file_tanvo_webhook_v1_webhook, 6);
+  messageDesc(file_tanvo_webhook_v1_webhook, 8);
 
 /**
  * ListWebhookEndpointsRequest is the request of WebhookService.ListWebhookEndpoints.
@@ -338,7 +397,7 @@ export type ListWebhookEndpointsRequest = Message<"tanvo.webhook.v1.ListWebhookE
  * Use `create(ListWebhookEndpointsRequestSchema)` to create a new message.
  */
 export const ListWebhookEndpointsRequestSchema: GenMessage<ListWebhookEndpointsRequest> = /*@__PURE__*/
-  messageDesc(file_tanvo_webhook_v1_webhook, 7);
+  messageDesc(file_tanvo_webhook_v1_webhook, 9);
 
 /**
  * ListWebhookEndpointsResponse is the response of WebhookService.ListWebhookEndpoints.
@@ -366,7 +425,7 @@ export type ListWebhookEndpointsResponse = Message<"tanvo.webhook.v1.ListWebhook
  * Use `create(ListWebhookEndpointsResponseSchema)` to create a new message.
  */
 export const ListWebhookEndpointsResponseSchema: GenMessage<ListWebhookEndpointsResponse> = /*@__PURE__*/
-  messageDesc(file_tanvo_webhook_v1_webhook, 8);
+  messageDesc(file_tanvo_webhook_v1_webhook, 10);
 
 /**
  * UpdateWebhookEndpointRequest is the request of WebhookService.UpdateWebhookEndpoint.
@@ -394,7 +453,7 @@ export type UpdateWebhookEndpointRequest = Message<"tanvo.webhook.v1.UpdateWebho
  * Use `create(UpdateWebhookEndpointRequestSchema)` to create a new message.
  */
 export const UpdateWebhookEndpointRequestSchema: GenMessage<UpdateWebhookEndpointRequest> = /*@__PURE__*/
-  messageDesc(file_tanvo_webhook_v1_webhook, 9);
+  messageDesc(file_tanvo_webhook_v1_webhook, 11);
 
 /**
  * UpdateWebhookEndpointResponse is the response of WebhookService.UpdateWebhookEndpoint.
@@ -415,7 +474,7 @@ export type UpdateWebhookEndpointResponse = Message<"tanvo.webhook.v1.UpdateWebh
  * Use `create(UpdateWebhookEndpointResponseSchema)` to create a new message.
  */
 export const UpdateWebhookEndpointResponseSchema: GenMessage<UpdateWebhookEndpointResponse> = /*@__PURE__*/
-  messageDesc(file_tanvo_webhook_v1_webhook, 10);
+  messageDesc(file_tanvo_webhook_v1_webhook, 12);
 
 /**
  * DeleteWebhookEndpointRequest is the request of WebhookService.DeleteWebhookEndpoint.
@@ -436,7 +495,7 @@ export type DeleteWebhookEndpointRequest = Message<"tanvo.webhook.v1.DeleteWebho
  * Use `create(DeleteWebhookEndpointRequestSchema)` to create a new message.
  */
 export const DeleteWebhookEndpointRequestSchema: GenMessage<DeleteWebhookEndpointRequest> = /*@__PURE__*/
-  messageDesc(file_tanvo_webhook_v1_webhook, 11);
+  messageDesc(file_tanvo_webhook_v1_webhook, 13);
 
 /**
  * DeleteWebhookEndpointResponse is the response of WebhookService.DeleteWebhookEndpoint.
@@ -451,7 +510,7 @@ export type DeleteWebhookEndpointResponse = Message<"tanvo.webhook.v1.DeleteWebh
  * Use `create(DeleteWebhookEndpointResponseSchema)` to create a new message.
  */
 export const DeleteWebhookEndpointResponseSchema: GenMessage<DeleteWebhookEndpointResponse> = /*@__PURE__*/
-  messageDesc(file_tanvo_webhook_v1_webhook, 12);
+  messageDesc(file_tanvo_webhook_v1_webhook, 14);
 
 /**
  * ListWebhookEventTypesRequest is the request of WebhookService.ListWebhookEventTypes.
@@ -466,7 +525,7 @@ export type ListWebhookEventTypesRequest = Message<"tanvo.webhook.v1.ListWebhook
  * Use `create(ListWebhookEventTypesRequestSchema)` to create a new message.
  */
 export const ListWebhookEventTypesRequestSchema: GenMessage<ListWebhookEventTypesRequest> = /*@__PURE__*/
-  messageDesc(file_tanvo_webhook_v1_webhook, 13);
+  messageDesc(file_tanvo_webhook_v1_webhook, 15);
 
 /**
  * ListWebhookEventTypesResponse is the response of WebhookService.ListWebhookEventTypes.
@@ -487,7 +546,7 @@ export type ListWebhookEventTypesResponse = Message<"tanvo.webhook.v1.ListWebhoo
  * Use `create(ListWebhookEventTypesResponseSchema)` to create a new message.
  */
 export const ListWebhookEventTypesResponseSchema: GenMessage<ListWebhookEventTypesResponse> = /*@__PURE__*/
-  messageDesc(file_tanvo_webhook_v1_webhook, 14);
+  messageDesc(file_tanvo_webhook_v1_webhook, 16);
 
 /**
  * GetWebhookDeliveryRequest is the request of WebhookService.GetWebhookDelivery.
@@ -515,7 +574,7 @@ export type GetWebhookDeliveryRequest = Message<"tanvo.webhook.v1.GetWebhookDeli
  * Use `create(GetWebhookDeliveryRequestSchema)` to create a new message.
  */
 export const GetWebhookDeliveryRequestSchema: GenMessage<GetWebhookDeliveryRequest> = /*@__PURE__*/
-  messageDesc(file_tanvo_webhook_v1_webhook, 15);
+  messageDesc(file_tanvo_webhook_v1_webhook, 17);
 
 /**
  * GetWebhookDeliveryResponse is the response of WebhookService.GetWebhookDelivery.
@@ -536,7 +595,7 @@ export type GetWebhookDeliveryResponse = Message<"tanvo.webhook.v1.GetWebhookDel
  * Use `create(GetWebhookDeliveryResponseSchema)` to create a new message.
  */
 export const GetWebhookDeliveryResponseSchema: GenMessage<GetWebhookDeliveryResponse> = /*@__PURE__*/
-  messageDesc(file_tanvo_webhook_v1_webhook, 16);
+  messageDesc(file_tanvo_webhook_v1_webhook, 18);
 
 /**
  * ListWebhookDeliveriesRequest is the request of WebhookService.ListWebhookDeliveries.
@@ -589,7 +648,7 @@ export type ListWebhookDeliveriesRequest = Message<"tanvo.webhook.v1.ListWebhook
  * Use `create(ListWebhookDeliveriesRequestSchema)` to create a new message.
  */
 export const ListWebhookDeliveriesRequestSchema: GenMessage<ListWebhookDeliveriesRequest> = /*@__PURE__*/
-  messageDesc(file_tanvo_webhook_v1_webhook, 17);
+  messageDesc(file_tanvo_webhook_v1_webhook, 19);
 
 /**
  * ListWebhookDeliveriesResponse is the response of WebhookService.ListWebhookDeliveries.
@@ -617,7 +676,7 @@ export type ListWebhookDeliveriesResponse = Message<"tanvo.webhook.v1.ListWebhoo
  * Use `create(ListWebhookDeliveriesResponseSchema)` to create a new message.
  */
 export const ListWebhookDeliveriesResponseSchema: GenMessage<ListWebhookDeliveriesResponse> = /*@__PURE__*/
-  messageDesc(file_tanvo_webhook_v1_webhook, 18);
+  messageDesc(file_tanvo_webhook_v1_webhook, 20);
 
 /**
  * RetryWebhookDeliveryRequest is the request of WebhookService.RetryWebhookDelivery.
@@ -645,7 +704,7 @@ export type RetryWebhookDeliveryRequest = Message<"tanvo.webhook.v1.RetryWebhook
  * Use `create(RetryWebhookDeliveryRequestSchema)` to create a new message.
  */
 export const RetryWebhookDeliveryRequestSchema: GenMessage<RetryWebhookDeliveryRequest> = /*@__PURE__*/
-  messageDesc(file_tanvo_webhook_v1_webhook, 19);
+  messageDesc(file_tanvo_webhook_v1_webhook, 21);
 
 /**
  * RetryWebhookDeliveryResponse is the response of WebhookService.RetryWebhookDelivery.
@@ -666,7 +725,7 @@ export type RetryWebhookDeliveryResponse = Message<"tanvo.webhook.v1.RetryWebhoo
  * Use `create(RetryWebhookDeliveryResponseSchema)` to create a new message.
  */
 export const RetryWebhookDeliveryResponseSchema: GenMessage<RetryWebhookDeliveryResponse> = /*@__PURE__*/
-  messageDesc(file_tanvo_webhook_v1_webhook, 20);
+  messageDesc(file_tanvo_webhook_v1_webhook, 22);
 
 /**
  * DeliveryStatus is the state of a webhook delivery.
@@ -762,6 +821,19 @@ export const WebhookService: GenService<{
     methodKind: "unary";
     input: typeof UpdateWebhookEndpointRequestSchema;
     output: typeof UpdateWebhookEndpointResponseSchema;
+  },
+  /**
+   * Gives a webhook endpoint a new signing secret, returned once. The
+   * replaced secret keeps signing the deliveries for the overlap, each
+   * delivery then carrying both signatures, so that the receiver can
+   * switch without rejecting webhooks.
+   *
+   * @generated from rpc tanvo.webhook.v1.WebhookService.RotateWebhookEndpointSecret
+   */
+  rotateWebhookEndpointSecret: {
+    methodKind: "unary";
+    input: typeof RotateWebhookEndpointSecretRequestSchema;
+    output: typeof RotateWebhookEndpointSecretResponseSchema;
   },
   /**
    * Deletes a webhook endpoint.

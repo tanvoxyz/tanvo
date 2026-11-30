@@ -1369,8 +1369,12 @@ Anrok 和 Avalara 为发票和贷项通知单计税。计税待完成时，发�
 | `name` | `string(255)?` | |
 | `event_types` | `[]string?` | null = 全部 |
 | `secret` | `string` | Standard Webhooks 签名密钥（`whsec_…`），可轮换 |
+| `previous_secret` | `string?` | 被轮换替换的密钥；在 `previous_secret_expires_at` 之前与 `secret` 一起签名 |
+| `previous_secret_expires_at` | `timestamp?` | 当且仅当有 `previous_secret` 时设置；最晚为轮换后 7 天 |
 
 每个组织至多 10 个端点。
+
+**[变更]** 轮换（`RotateWebhookEndpointSecret`）为端点生成新的密钥，只显示一次，并让被替换的密钥在过渡期内继续签名：默认 24 小时，为零时立即停止，最长 7 天。过渡期内每次投递在 `webhook-signature` 中同时带有两个签名，接收端持有其中任一密钥即可验证通过。Lago 的组织 HMAC 密钥随时可读、从不轮换；Tanvo 的密钥只显示一次，因此遗失的密钥通过轮换来更换。
 
 ### 18.2 Webhook（投递）
 `endpoint_id`、`event_type`、`object_type`、`object_id`、`payload`（JSON，持久化）、`status WebhookStatus`、`attempts`、`last_attempt_at`、`http_status?`、`response?`（截断）。至多 3 次自动尝试，指数退避；可手动重试；保留 90 天。

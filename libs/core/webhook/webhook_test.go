@@ -230,3 +230,50 @@ func TestEventValidate(t *testing.T) {
 		t.Errorf("Validate() = %v, want = %v", got, want)
 	}
 }
+
+func TestRotate(t *testing.T) {
+	tests := []struct {
+		name    string
+		overlap time.Duration
+		at      time.Duration // after the rotation
+		signing int           // secrets signing at at
+		wantErr string
+	}{
+		{name: "overlap, within", overlap: DefaultSecretOverlap, at: time.Hour, signing: 2},
+		{name: "overlap, at its end", overlap: DefaultSecretOverlap, at: DefaultSecretOverlap, signing: 1},
+		{name: "no overlap", overlap: 0, at: 0, signing: 1},
+		{name: "longest overlap", overlap: MaxSecretOverlap, at: MaxSecretOverlap - time.Second, signing: 2},
+		{name: "overlap too long", overlap: MaxSecretOverlap + time.Second, wantErr: "previous_secret_expires_in: value_is_out_of_range"},
+		{name: "negative overlap", overlap: -time.Second, wantErr: "previous_secret_expires_in: value_is_out_of_range"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			old := testSecret(t)
+			next, err := NewSecret(bytes.NewReader(bytes.Repeat([]byte{9}, 32)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			e := &Endpoint{URL: "https://example.com/hook", Secret: old}
+			err = e.Rotate(next, tt.overlap, testNow)
+			if tt.wantErr != "" {
+				if got := fieldErrors(err); !slices.Equal(got, []string{tt.wantErr}) {
+					t.Fatalf("Rotate() errors got = %v, want = [%s]", got, tt.wantErr)
+				}
+				if e.Secret != old {
+					t.Error("a failed rotation changed the secret")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("Rotate() error = %v", err)
+			}
+			if err := e.Validate(); err != nil {
+				t.Errorf("Validate() after Rotate() error = %v", err)
+			}
+			want := []string{next, old}[:tt.signing]
+			if got := e.SigningSecrets(testNow.Add(tt.at)); !slices.Equal(got, want) {
+				t.Errorf("SigningSecrets() got = %d secrets, want = %d", len(got), len(want))
+			}
+		})
+	}
+}

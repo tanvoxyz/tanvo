@@ -41,6 +41,9 @@ const (
 	// WebhookServiceUpdateWebhookEndpointProcedure is the procedure name of the WebhookService's
 	// UpdateWebhookEndpoint RPC.
 	WebhookServiceUpdateWebhookEndpointProcedure = "/tanvo.webhook.v1.WebhookService/UpdateWebhookEndpoint"
+	// WebhookServiceRotateWebhookEndpointSecretProcedure is the procedure name of the WebhookService's
+	// RotateWebhookEndpointSecret RPC.
+	WebhookServiceRotateWebhookEndpointSecretProcedure = "/tanvo.webhook.v1.WebhookService/RotateWebhookEndpointSecret"
 	// WebhookServiceDeleteWebhookEndpointProcedure is the procedure name of the WebhookService's
 	// DeleteWebhookEndpoint RPC.
 	WebhookServiceDeleteWebhookEndpointProcedure = "/tanvo.webhook.v1.WebhookService/DeleteWebhookEndpoint"
@@ -87,6 +90,13 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_tanvo_webhook_v1_webhook_proto.Services().ByName("WebhookService").Methods().ByName("UpdateWebhookEndpoint"),
 			Procedure:  WebhookServiceUpdateWebhookEndpointProcedure,
+		}
+	})
+	webhookServiceRotateWebhookEndpointSecretSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_tanvo_webhook_v1_webhook_proto.Services().ByName("WebhookService").Methods().ByName("RotateWebhookEndpointSecret"),
+			Procedure:  WebhookServiceRotateWebhookEndpointSecretProcedure,
 		}
 	})
 	webhookServiceDeleteWebhookEndpointSpec = sync.OnceValue(func() connect.Spec {
@@ -139,6 +149,11 @@ type WebhookServiceClient interface {
 	ListWebhookEndpoints(context.Context, *v1.ListWebhookEndpointsRequest) (*v1.ListWebhookEndpointsResponse, error)
 	// Updates a webhook endpoint's URL, name or event types.
 	UpdateWebhookEndpoint(context.Context, *v1.UpdateWebhookEndpointRequest) (*v1.UpdateWebhookEndpointResponse, error)
+	// Gives a webhook endpoint a new signing secret, returned once. The
+	// replaced secret keeps signing the deliveries for the overlap, each
+	// delivery then carrying both signatures, so that the receiver can
+	// switch without rejecting webhooks.
+	RotateWebhookEndpointSecret(context.Context, *v1.RotateWebhookEndpointSecretRequest) (*v1.RotateWebhookEndpointSecretResponse, error)
 	// Deletes a webhook endpoint.
 	DeleteWebhookEndpoint(context.Context, *v1.DeleteWebhookEndpointRequest) (*v1.DeleteWebhookEndpointResponse, error)
 	// Lists the event types endpoints can subscribe to.
@@ -168,6 +183,11 @@ type WebhookServiceHandler interface {
 	ListWebhookEndpoints(context.Context, *v1.ListWebhookEndpointsRequest) (*v1.ListWebhookEndpointsResponse, error)
 	// Updates a webhook endpoint's URL, name or event types.
 	UpdateWebhookEndpoint(context.Context, *v1.UpdateWebhookEndpointRequest) (*v1.UpdateWebhookEndpointResponse, error)
+	// Gives a webhook endpoint a new signing secret, returned once. The
+	// replaced secret keeps signing the deliveries for the overlap, each
+	// delivery then carrying both signatures, so that the receiver can
+	// switch without rejecting webhooks.
+	RotateWebhookEndpointSecret(context.Context, *v1.RotateWebhookEndpointSecretRequest) (*v1.RotateWebhookEndpointSecretResponse, error)
 	// Deletes a webhook endpoint.
 	DeleteWebhookEndpoint(context.Context, *v1.DeleteWebhookEndpointRequest) (*v1.DeleteWebhookEndpointResponse, error)
 	// Lists the event types endpoints can subscribe to.
@@ -190,6 +210,7 @@ func RegisterWebhookServiceHandler(server *connect.Server, svc WebhookServiceHan
 		connect.Method{Spec: webhookServiceGetWebhookEndpointSpec(), Handler: adapter.getWebhookEndpoint},
 		connect.Method{Spec: webhookServiceListWebhookEndpointsSpec(), Handler: adapter.listWebhookEndpoints},
 		connect.Method{Spec: webhookServiceUpdateWebhookEndpointSpec(), Handler: adapter.updateWebhookEndpoint},
+		connect.Method{Spec: webhookServiceRotateWebhookEndpointSecretSpec(), Handler: adapter.rotateWebhookEndpointSecret},
 		connect.Method{Spec: webhookServiceDeleteWebhookEndpointSpec(), Handler: adapter.deleteWebhookEndpoint},
 		connect.Method{Spec: webhookServiceListWebhookEventTypesSpec(), Handler: adapter.listWebhookEventTypes},
 		connect.Method{Spec: webhookServiceGetWebhookDeliverySpec(), Handler: adapter.getWebhookDelivery},
@@ -215,6 +236,10 @@ func (UnimplementedWebhookServiceHandler) ListWebhookEndpoints(context.Context, 
 
 func (UnimplementedWebhookServiceHandler) UpdateWebhookEndpoint(context.Context, *v1.UpdateWebhookEndpointRequest) (*v1.UpdateWebhookEndpointResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.webhook.v1.WebhookService.UpdateWebhookEndpoint is not implemented")
+}
+
+func (UnimplementedWebhookServiceHandler) RotateWebhookEndpointSecret(context.Context, *v1.RotateWebhookEndpointSecretRequest) (*v1.RotateWebhookEndpointSecretResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.webhook.v1.WebhookService.RotateWebhookEndpointSecret is not implemented")
 }
 
 func (UnimplementedWebhookServiceHandler) DeleteWebhookEndpoint(context.Context, *v1.DeleteWebhookEndpointRequest) (*v1.DeleteWebhookEndpointResponse, error) {
@@ -268,6 +293,14 @@ func (c *webhookServiceClient) ListWebhookEndpoints(ctx context.Context, req *v1
 func (c *webhookServiceClient) UpdateWebhookEndpoint(ctx context.Context, req *v1.UpdateWebhookEndpointRequest) (*v1.UpdateWebhookEndpointResponse, error) {
 	var res v1.UpdateWebhookEndpointResponse
 	if err := c.client.CallUnary(ctx, webhookServiceUpdateWebhookEndpointSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *webhookServiceClient) RotateWebhookEndpointSecret(ctx context.Context, req *v1.RotateWebhookEndpointSecretRequest) (*v1.RotateWebhookEndpointSecretResponse, error) {
+	var res v1.RotateWebhookEndpointSecretResponse
+	if err := c.client.CallUnary(ctx, webhookServiceRotateWebhookEndpointSecretSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -357,6 +390,18 @@ func (h webhookServiceHandler) updateWebhookEndpoint(ctx context.Context, _ conn
 		return err
 	}
 	res, err := h.svc.UpdateWebhookEndpoint(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h webhookServiceHandler) rotateWebhookEndpointSecret(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RotateWebhookEndpointSecretRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RotateWebhookEndpointSecret(ctx, &req)
 	if err != nil {
 		return err
 	}

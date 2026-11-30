@@ -5,6 +5,7 @@ import {
   DeliveryStatus,
   type ListWebhookDeliveriesResponse,
   type WebhookDelivery,
+  type WebhookEndpoint,
   WebhookService,
 } from "@tanvo/proto/tanvo/webhook/v1/webhook_pb";
 import { Badge, type Tone } from "@tanvo/ui/badge";
@@ -29,7 +30,7 @@ import { dateOf } from "~/lib/proto.ts";
 import { filterOf, quote } from "../../settings/-lib.ts";
 import { FilterSelect, type Period, PeriodFilter, periodFilter, periodOf, useNow } from "../-filters.tsx";
 import { JsonView } from "../-json.tsx";
-import { EndpointSheet } from "./-endpoint.tsx";
+import { EndpointSheet, RotateSecretDialog, SecretDialog } from "./-endpoint.tsx";
 
 const statuses = ["pending", "retrying", "succeeded", "failed"] as const;
 type Status = (typeof statuses)[number];
@@ -93,6 +94,7 @@ function Endpoint() {
   const [now, refresh] = useNow();
   const { data } = useSuspenseQuery(WebhookService.method.getWebhookEndpoint, { webhookEndpointId: endpointId });
   const endpoint = data.webhookEndpoint!;
+  const previousUntil = dateOf(endpoint.previousSecretExpiresAt);
   const types = useQuery(WebhookService.method.listWebhookEventTypes, {});
   const list = useList(
     WebhookService.method.listWebhookDeliveries,
@@ -111,6 +113,8 @@ function Endpoint() {
   const [shown, setShown] = useState<WebhookDelivery | null>(null);
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [rotating, setRotating] = useState(false);
+  const [rotated, setRotated] = useState<WebhookEndpoint | null>(null);
   const remove = useMutation(WebhookService.method.deleteWebhookEndpoint);
   const set = (patch: Partial<Search>) => void nav({ search: (s) => ({ ...s, ...patch }) });
   const col = columnsOf<WebhookDelivery>();
@@ -170,6 +174,11 @@ function Endpoint() {
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {endpoint.name && <span>{endpoint.name}</span>}
             <CopyValue value={endpoint.id} />
+            {previousUntil && previousUntil > now && (
+              <span>
+                {t("developers.previousSecretUntil")} <DateTime value={previousUntil} time />
+              </span>
+            )}
           </span>
         }
         actions={
@@ -179,7 +188,10 @@ function Endpoint() {
             </Button>
             <Menu
               trigger={<Button icon="more" aria-label={t("common.more")} />}
-              items={[{ label: t("common.delete"), icon: "delete", danger: true, onClick: () => setDeleting(true) }]}
+              items={[
+                { label: t("developers.rotateSecret"), icon: "refresh", onClick: () => setRotating(true) },
+                { label: t("common.delete"), icon: "delete", danger: true, onClick: () => setDeleting(true) },
+              ]}
             />
           </>
         }
@@ -246,6 +258,8 @@ function Endpoint() {
         />
       )}
       {editing && <EndpointSheet endpoint={endpoint} onClose={() => setEditing(false)} />}
+      {rotating && <RotateSecretDialog endpoint={endpoint} onClose={() => setRotating(false)} onRotated={setRotated} />}
+      {rotated && <SecretDialog endpoint={rotated} rotated onClose={() => setRotated(null)} />}
       <Confirm
         open={deleting}
         onOpenChange={setDeleting}

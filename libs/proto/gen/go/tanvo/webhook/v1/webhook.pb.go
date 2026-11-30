@@ -18,6 +18,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	durationpb "google.golang.org/protobuf/types/known/durationpb"
 	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
@@ -89,18 +90,19 @@ func (x DeliveryStatus) Number() protoreflect.EnumNumber {
 
 // WebhookEndpoint receives signed event payloads over HTTP.
 type WebhookEndpoint struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Id          *string                `protobuf:"bytes,1,opt,name=id"`
-	xxx_hidden_Url         *string                `protobuf:"bytes,2,opt,name=url"`
-	xxx_hidden_Name        *string                `protobuf:"bytes,3,opt,name=name"`
-	xxx_hidden_EventTypes  []string               `protobuf:"bytes,4,rep,name=event_types,json=eventTypes"`
-	xxx_hidden_Secret      *string                `protobuf:"bytes,5,opt,name=secret"`
-	xxx_hidden_CreatedAt   *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt"`
-	xxx_hidden_UpdatedAt   *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                              protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Id                      *string                `protobuf:"bytes,1,opt,name=id"`
+	xxx_hidden_Url                     *string                `protobuf:"bytes,2,opt,name=url"`
+	xxx_hidden_Name                    *string                `protobuf:"bytes,3,opt,name=name"`
+	xxx_hidden_EventTypes              []string               `protobuf:"bytes,4,rep,name=event_types,json=eventTypes"`
+	xxx_hidden_Secret                  *string                `protobuf:"bytes,5,opt,name=secret"`
+	xxx_hidden_CreatedAt               *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt"`
+	xxx_hidden_UpdatedAt               *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt"`
+	xxx_hidden_PreviousSecretExpiresAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=previous_secret_expires_at,json=previousSecretExpiresAt"`
+	XXX_raceDetectHookData             protoimpl.RaceDetectHookData
+	XXX_presence                       [1]uint32
+	unknownFields                      protoimpl.UnknownFields
+	sizeCache                          protoimpl.SizeCache
 }
 
 func (x *WebhookEndpoint) Reset() {
@@ -189,19 +191,26 @@ func (x *WebhookEndpoint) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *WebhookEndpoint) GetPreviousSecretExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_PreviousSecretExpiresAt
+	}
+	return nil
+}
+
 func (x *WebhookEndpoint) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 8)
 }
 
 func (x *WebhookEndpoint) SetUrl(v string) {
 	x.xxx_hidden_Url = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 8)
 }
 
 func (x *WebhookEndpoint) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
 }
 
 func (x *WebhookEndpoint) SetEventTypes(v []string) {
@@ -210,7 +219,7 @@ func (x *WebhookEndpoint) SetEventTypes(v []string) {
 
 func (x *WebhookEndpoint) SetSecret(v string) {
 	x.xxx_hidden_Secret = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 8)
 }
 
 func (x *WebhookEndpoint) SetCreatedAt(v *timestamppb.Timestamp) {
@@ -219,6 +228,10 @@ func (x *WebhookEndpoint) SetCreatedAt(v *timestamppb.Timestamp) {
 
 func (x *WebhookEndpoint) SetUpdatedAt(v *timestamppb.Timestamp) {
 	x.xxx_hidden_UpdatedAt = v
+}
+
+func (x *WebhookEndpoint) SetPreviousSecretExpiresAt(v *timestamppb.Timestamp) {
+	x.xxx_hidden_PreviousSecretExpiresAt = v
 }
 
 func (x *WebhookEndpoint) HasId() bool {
@@ -263,6 +276,13 @@ func (x *WebhookEndpoint) HasUpdatedAt() bool {
 	return x.xxx_hidden_UpdatedAt != nil
 }
 
+func (x *WebhookEndpoint) HasPreviousSecretExpiresAt() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_PreviousSecretExpiresAt != nil
+}
+
 func (x *WebhookEndpoint) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -291,6 +311,10 @@ func (x *WebhookEndpoint) ClearUpdatedAt() {
 	x.xxx_hidden_UpdatedAt = nil
 }
 
+func (x *WebhookEndpoint) ClearPreviousSecretExpiresAt() {
+	x.xxx_hidden_PreviousSecretExpiresAt = nil
+}
+
 type WebhookEndpoint_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -302,12 +326,15 @@ type WebhookEndpoint_builder struct {
 	Name *string
 	// The event types delivered; all by default.
 	EventTypes []string
-	// The signing secret (`whsec_…`); returned on create only.
+	// The signing secret (`whsec_…`); returned on create and rotation only.
 	Secret *string
 	// When the endpoint was created.
 	CreatedAt *timestamppb.Timestamp
 	// When the endpoint last changed.
 	UpdatedAt *timestamppb.Timestamp
+	// Until when the secret a rotation replaced still signs the deliveries;
+	// unset when none does.
+	PreviousSecretExpiresAt *timestamppb.Timestamp
 }
 
 func (b0 WebhookEndpoint_builder) Build() *WebhookEndpoint {
@@ -315,24 +342,25 @@ func (b0 WebhookEndpoint_builder) Build() *WebhookEndpoint {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 8)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.Url != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 8)
 		x.xxx_hidden_Url = b.Url
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
 		x.xxx_hidden_Name = b.Name
 	}
 	x.xxx_hidden_EventTypes = b.EventTypes
 	if b.Secret != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 8)
 		x.xxx_hidden_Secret = b.Secret
 	}
 	x.xxx_hidden_CreatedAt = b.CreatedAt
 	x.xxx_hidden_UpdatedAt = b.UpdatedAt
+	x.xxx_hidden_PreviousSecretExpiresAt = b.PreviousSecretExpiresAt
 	return m0
 }
 
@@ -1081,6 +1109,184 @@ func (b0 CreateWebhookEndpointResponse_builder) Build() *CreateWebhookEndpointRe
 	return m0
 }
 
+// RotateWebhookEndpointSecretRequest is the request of WebhookService.RotateWebhookEndpointSecret.
+type RotateWebhookEndpointSecretRequest struct {
+	state                        protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_WebhookEndpointId *string                `protobuf:"bytes,1,opt,name=webhook_endpoint_id,json=webhookEndpointId"`
+	xxx_hidden_Overlap           *durationpb.Duration   `protobuf:"bytes,2,opt,name=overlap"`
+	XXX_raceDetectHookData       protoimpl.RaceDetectHookData
+	XXX_presence                 [1]uint32
+	unknownFields                protoimpl.UnknownFields
+	sizeCache                    protoimpl.SizeCache
+}
+
+func (x *RotateWebhookEndpointSecretRequest) Reset() {
+	*x = RotateWebhookEndpointSecretRequest{}
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RotateWebhookEndpointSecretRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RotateWebhookEndpointSecretRequest) ProtoMessage() {}
+
+func (x *RotateWebhookEndpointSecretRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RotateWebhookEndpointSecretRequest) GetWebhookEndpointId() string {
+	if x != nil {
+		if x.xxx_hidden_WebhookEndpointId != nil {
+			return *x.xxx_hidden_WebhookEndpointId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RotateWebhookEndpointSecretRequest) GetOverlap() *durationpb.Duration {
+	if x != nil {
+		return x.xxx_hidden_Overlap
+	}
+	return nil
+}
+
+func (x *RotateWebhookEndpointSecretRequest) SetWebhookEndpointId(v string) {
+	x.xxx_hidden_WebhookEndpointId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *RotateWebhookEndpointSecretRequest) SetOverlap(v *durationpb.Duration) {
+	x.xxx_hidden_Overlap = v
+}
+
+func (x *RotateWebhookEndpointSecretRequest) HasWebhookEndpointId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *RotateWebhookEndpointSecretRequest) HasOverlap() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Overlap != nil
+}
+
+func (x *RotateWebhookEndpointSecretRequest) ClearWebhookEndpointId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_WebhookEndpointId = nil
+}
+
+func (x *RotateWebhookEndpointSecretRequest) ClearOverlap() {
+	x.xxx_hidden_Overlap = nil
+}
+
+type RotateWebhookEndpointSecretRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The endpoint's ID.
+	WebhookEndpointId *string
+	// How long the replaced secret keeps signing; 24 hours when unset, zero
+	// stops it at once, at most 7 days. A secret an earlier rotation kept
+	// stops at once.
+	Overlap *durationpb.Duration
+}
+
+func (b0 RotateWebhookEndpointSecretRequest_builder) Build() *RotateWebhookEndpointSecretRequest {
+	m0 := &RotateWebhookEndpointSecretRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.WebhookEndpointId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_WebhookEndpointId = b.WebhookEndpointId
+	}
+	x.xxx_hidden_Overlap = b.Overlap
+	return m0
+}
+
+// RotateWebhookEndpointSecretResponse is the response of WebhookService.RotateWebhookEndpointSecret.
+type RotateWebhookEndpointSecretResponse struct {
+	state                      protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_WebhookEndpoint *WebhookEndpoint       `protobuf:"bytes,1,opt,name=webhook_endpoint,json=webhookEndpoint"`
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *RotateWebhookEndpointSecretResponse) Reset() {
+	*x = RotateWebhookEndpointSecretResponse{}
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RotateWebhookEndpointSecretResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RotateWebhookEndpointSecretResponse) ProtoMessage() {}
+
+func (x *RotateWebhookEndpointSecretResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RotateWebhookEndpointSecretResponse) GetWebhookEndpoint() *WebhookEndpoint {
+	if x != nil {
+		return x.xxx_hidden_WebhookEndpoint
+	}
+	return nil
+}
+
+func (x *RotateWebhookEndpointSecretResponse) SetWebhookEndpoint(v *WebhookEndpoint) {
+	x.xxx_hidden_WebhookEndpoint = v
+}
+
+func (x *RotateWebhookEndpointSecretResponse) HasWebhookEndpoint() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_WebhookEndpoint != nil
+}
+
+func (x *RotateWebhookEndpointSecretResponse) ClearWebhookEndpoint() {
+	x.xxx_hidden_WebhookEndpoint = nil
+}
+
+type RotateWebhookEndpointSecretResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The endpoint, with its new secret.
+	WebhookEndpoint *WebhookEndpoint
+}
+
+func (b0 RotateWebhookEndpointSecretResponse_builder) Build() *RotateWebhookEndpointSecretResponse {
+	m0 := &RotateWebhookEndpointSecretResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_WebhookEndpoint = b.WebhookEndpoint
+	return m0
+}
+
 // GetWebhookEndpointRequest is the request of WebhookService.GetWebhookEndpoint.
 type GetWebhookEndpointRequest struct {
 	state                        protoimpl.MessageState `protogen:"opaque.v1"`
@@ -1093,7 +1299,7 @@ type GetWebhookEndpointRequest struct {
 
 func (x *GetWebhookEndpointRequest) Reset() {
 	*x = GetWebhookEndpointRequest{}
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[5]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1105,7 +1311,7 @@ func (x *GetWebhookEndpointRequest) String() string {
 func (*GetWebhookEndpointRequest) ProtoMessage() {}
 
 func (x *GetWebhookEndpointRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[5]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1171,7 +1377,7 @@ type GetWebhookEndpointResponse struct {
 
 func (x *GetWebhookEndpointResponse) Reset() {
 	*x = GetWebhookEndpointResponse{}
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[6]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1183,7 +1389,7 @@ func (x *GetWebhookEndpointResponse) String() string {
 func (*GetWebhookEndpointResponse) ProtoMessage() {}
 
 func (x *GetWebhookEndpointResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[6]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1244,7 +1450,7 @@ type ListWebhookEndpointsRequest struct {
 
 func (x *ListWebhookEndpointsRequest) Reset() {
 	*x = ListWebhookEndpointsRequest{}
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[7]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1256,7 +1462,7 @@ func (x *ListWebhookEndpointsRequest) String() string {
 func (*ListWebhookEndpointsRequest) ProtoMessage() {}
 
 func (x *ListWebhookEndpointsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[7]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1355,7 +1561,7 @@ type ListWebhookEndpointsResponse struct {
 
 func (x *ListWebhookEndpointsResponse) Reset() {
 	*x = ListWebhookEndpointsResponse{}
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[8]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1367,7 +1573,7 @@ func (x *ListWebhookEndpointsResponse) String() string {
 func (*ListWebhookEndpointsResponse) ProtoMessage() {}
 
 func (x *ListWebhookEndpointsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[8]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1450,7 +1656,7 @@ type UpdateWebhookEndpointRequest struct {
 
 func (x *UpdateWebhookEndpointRequest) Reset() {
 	*x = UpdateWebhookEndpointRequest{}
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[9]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1462,7 +1668,7 @@ func (x *UpdateWebhookEndpointRequest) String() string {
 func (*UpdateWebhookEndpointRequest) ProtoMessage() {}
 
 func (x *UpdateWebhookEndpointRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[9]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1545,7 +1751,7 @@ type UpdateWebhookEndpointResponse struct {
 
 func (x *UpdateWebhookEndpointResponse) Reset() {
 	*x = UpdateWebhookEndpointResponse{}
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[10]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1557,7 +1763,7 @@ func (x *UpdateWebhookEndpointResponse) String() string {
 func (*UpdateWebhookEndpointResponse) ProtoMessage() {}
 
 func (x *UpdateWebhookEndpointResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[10]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1617,7 +1823,7 @@ type DeleteWebhookEndpointRequest struct {
 
 func (x *DeleteWebhookEndpointRequest) Reset() {
 	*x = DeleteWebhookEndpointRequest{}
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[11]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1629,7 +1835,7 @@ func (x *DeleteWebhookEndpointRequest) String() string {
 func (*DeleteWebhookEndpointRequest) ProtoMessage() {}
 
 func (x *DeleteWebhookEndpointRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[11]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1694,7 +1900,7 @@ type DeleteWebhookEndpointResponse struct {
 
 func (x *DeleteWebhookEndpointResponse) Reset() {
 	*x = DeleteWebhookEndpointResponse{}
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[12]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1706,7 +1912,7 @@ func (x *DeleteWebhookEndpointResponse) String() string {
 func (*DeleteWebhookEndpointResponse) ProtoMessage() {}
 
 func (x *DeleteWebhookEndpointResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[12]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1738,7 +1944,7 @@ type ListWebhookEventTypesRequest struct {
 
 func (x *ListWebhookEventTypesRequest) Reset() {
 	*x = ListWebhookEventTypesRequest{}
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[13]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1750,7 +1956,7 @@ func (x *ListWebhookEventTypesRequest) String() string {
 func (*ListWebhookEventTypesRequest) ProtoMessage() {}
 
 func (x *ListWebhookEventTypesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[13]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1783,7 +1989,7 @@ type ListWebhookEventTypesResponse struct {
 
 func (x *ListWebhookEventTypesResponse) Reset() {
 	*x = ListWebhookEventTypesResponse{}
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[14]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1795,7 +2001,7 @@ func (x *ListWebhookEventTypesResponse) String() string {
 func (*ListWebhookEventTypesResponse) ProtoMessage() {}
 
 func (x *ListWebhookEventTypesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[14]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1847,7 +2053,7 @@ type GetWebhookDeliveryRequest struct {
 
 func (x *GetWebhookDeliveryRequest) Reset() {
 	*x = GetWebhookDeliveryRequest{}
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[15]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1859,7 +2065,7 @@ func (x *GetWebhookDeliveryRequest) String() string {
 func (*GetWebhookDeliveryRequest) ProtoMessage() {}
 
 func (x *GetWebhookDeliveryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[15]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1958,7 +2164,7 @@ type GetWebhookDeliveryResponse struct {
 
 func (x *GetWebhookDeliveryResponse) Reset() {
 	*x = GetWebhookDeliveryResponse{}
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[16]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1970,7 +2176,7 @@ func (x *GetWebhookDeliveryResponse) String() string {
 func (*GetWebhookDeliveryResponse) ProtoMessage() {}
 
 func (x *GetWebhookDeliveryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[16]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2034,7 +2240,7 @@ type ListWebhookDeliveriesRequest struct {
 
 func (x *ListWebhookDeliveriesRequest) Reset() {
 	*x = ListWebhookDeliveriesRequest{}
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[17]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2046,7 +2252,7 @@ func (x *ListWebhookDeliveriesRequest) String() string {
 func (*ListWebhookDeliveriesRequest) ProtoMessage() {}
 
 func (x *ListWebhookDeliveriesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[17]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2248,7 +2454,7 @@ type ListWebhookDeliveriesResponse struct {
 
 func (x *ListWebhookDeliveriesResponse) Reset() {
 	*x = ListWebhookDeliveriesResponse{}
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[18]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2260,7 +2466,7 @@ func (x *ListWebhookDeliveriesResponse) String() string {
 func (*ListWebhookDeliveriesResponse) ProtoMessage() {}
 
 func (x *ListWebhookDeliveriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[18]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2345,7 +2551,7 @@ type RetryWebhookDeliveryRequest struct {
 
 func (x *RetryWebhookDeliveryRequest) Reset() {
 	*x = RetryWebhookDeliveryRequest{}
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[19]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2357,7 +2563,7 @@ func (x *RetryWebhookDeliveryRequest) String() string {
 func (*RetryWebhookDeliveryRequest) ProtoMessage() {}
 
 func (x *RetryWebhookDeliveryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[19]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2456,7 +2662,7 @@ type RetryWebhookDeliveryResponse struct {
 
 func (x *RetryWebhookDeliveryResponse) Reset() {
 	*x = RetryWebhookDeliveryResponse{}
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[20]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2468,7 +2674,7 @@ func (x *RetryWebhookDeliveryResponse) String() string {
 func (*RetryWebhookDeliveryResponse) ProtoMessage() {}
 
 func (x *RetryWebhookDeliveryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[20]
+	mi := &file_tanvo_webhook_v1_webhook_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2520,7 +2726,7 @@ var File_tanvo_webhook_v1_webhook_proto protoreflect.FileDescriptor
 
 const file_tanvo_webhook_v1_webhook_proto_rawDesc = "" +
 	"\n" +
-	"\x1etanvo/webhook/v1/webhook.proto\x12\x10tanvo.webhook.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dtanvo/common/v1/options.proto\"\xc7\x03\n" +
+	"\x1etanvo/webhook/v1/webhook.proto\x12\x10tanvo.webhook.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dtanvo/common/v1/options.proto\"\xa6\x04\n" +
 	"\x0fWebhookEndpoint\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x12!\n" +
 	"\x03url\x18\x02 \x01(\tB\x0f\xe2A\x01\x02\xbaH\br\x06\x18\x80\x10\x88\x01\x01R\x03url\x12\x1c\n" +
@@ -2531,7 +2737,8 @@ const file_tanvo_webhook_v1_webhook_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tcreatedAt\x12?\n" +
 	"\n" +
-	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tupdatedAt:g\xeaAd\n" +
+	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tupdatedAt\x12]\n" +
+	"\x1aprevious_secret_expires_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x17previousSecretExpiresAt:g\xeaAd\n" +
 	"\x19tanvo.xyz/WebhookEndpoint\x12$webhook_endpoints/{webhook_endpoint}*\x10webhookEndpoints2\x0fwebhookEndpoint\"d\n" +
 	"\x10WebhookEventType\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n" +
@@ -2561,6 +2768,11 @@ const file_tanvo_webhook_v1_webhook_proto_rawDesc = "" +
 	"\xe2A\x01\x02\xbaH\x03\xc8\x01\x01R\x0fwebhookEndpoint:L\xbaHI\x1aG\n" +
 	"\x14webhook_endpoint.url\x12\x0furl is required\x1a\x1ehas(this.webhook_endpoint.url)\"m\n" +
 	"\x1dCreateWebhookEndpointResponse\x12L\n" +
+	"\x10webhook_endpoint\x18\x01 \x01(\v2!.tanvo.webhook.v1.WebhookEndpointR\x0fwebhookEndpoint\"\xaa\x01\n" +
+	"\"RotateWebhookEndpointSecretRequest\x12?\n" +
+	"\x13webhook_endpoint_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x11webhookEndpointId\x12C\n" +
+	"\aoverlap\x18\x02 \x01(\v2\x19.google.protobuf.DurationB\x0e\xbaH\v\xaa\x01\b\"\x04\b\x80\xf5$2\x00R\aoverlap\"s\n" +
+	"#RotateWebhookEndpointSecretResponse\x12L\n" +
 	"\x10webhook_endpoint\x18\x01 \x01(\v2!.tanvo.webhook.v1.WebhookEndpointR\x0fwebhookEndpoint\"\\\n" +
 	"\x19GetWebhookEndpointRequest\x12?\n" +
 	"\x13webhook_endpoint_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x11webhookEndpointId\"j\n" +
@@ -2619,7 +2831,7 @@ const file_tanvo_webhook_v1_webhook_proto_rawDesc = "" +
 	"\x17DELIVERY_STATUS_PENDING\x10\x01\x12\x1c\n" +
 	"\x18DELIVERY_STATUS_RETRYING\x10\x02\x12\x1d\n" +
 	"\x19DELIVERY_STATUS_SUCCEEDED\x10\x03\x12\x1a\n" +
-	"\x16DELIVERY_STATUS_FAILED\x10\x042\xd2\x0f\n" +
+	"\x16DELIVERY_STATUS_FAILED\x10\x042\xce\x11\n" +
 	"\x0eWebhookService\x12\xd2\x01\n" +
 	"\x15CreateWebhookEndpoint\x12..tanvo.webhook.v1.CreateWebhookEndpointRequest\x1a/.tanvo.webhook.v1.CreateWebhookEndpointResponse\"X\xca\xf3\x18%\n" +
 	"\x11developers:manage*\x10webhook_endpoint\x82\xd3\xe4\x93\x02):\x10webhook_endpoint\"\x15/v1/webhook_endpoints\x12\xd0\x01\n" +
@@ -2628,7 +2840,9 @@ const file_tanvo_webhook_v1_webhook_proto_rawDesc = "" +
 	"\x14ListWebhookEndpoints\x12-.tanvo.webhook.v1.ListWebhookEndpointsRequest\x1a..tanvo.webhook.v1.ListWebhookEndpointsResponse\"I\xca\xf3\x18%\n" +
 	"\x11developers:manage*\x10webhook_endpoint\x82\xd3\xe4\x93\x02\x17\x12\x15/v1/webhook_endpoints\x90\x02\x01\x12\xe8\x01\n" +
 	"\x15UpdateWebhookEndpoint\x12..tanvo.webhook.v1.UpdateWebhookEndpointRequest\x1a/.tanvo.webhook.v1.UpdateWebhookEndpointResponse\"n\xca\xf3\x18%\n" +
-	"\x11developers:manage*\x10webhook_endpoint\x82\xd3\xe4\x93\x02?:\x10webhook_endpoint2+/v1/webhook_endpoints/{webhook_endpoint.id}\x12\xd6\x01\n" +
+	"\x11developers:manage*\x10webhook_endpoint\x82\xd3\xe4\x93\x02?:\x10webhook_endpoint2+/v1/webhook_endpoints/{webhook_endpoint.id}\x12\xf9\x01\n" +
+	"\x1bRotateWebhookEndpointSecret\x124.tanvo.webhook.v1.RotateWebhookEndpointSecretRequest\x1a5.tanvo.webhook.v1.RotateWebhookEndpointSecretResponse\"m\xca\xf3\x18%\n" +
+	"\x11developers:manage*\x10webhook_endpoint\x82\xd3\xe4\x93\x02>:\x01*\"9/v1/webhook_endpoints/{webhook_endpoint_id}:rotate_secret\x12\xd6\x01\n" +
 	"\x15DeleteWebhookEndpoint\x12..tanvo.webhook.v1.DeleteWebhookEndpointRequest\x1a/.tanvo.webhook.v1.DeleteWebhookEndpointResponse\"\\\xca\xf3\x18%\n" +
 	"\x11developers:manage*\x10webhook_endpoint\x82\xd3\xe4\x93\x02-*+/v1/webhook_endpoints/{webhook_endpoint_id}\x12\xc5\x01\n" +
 	"\x15ListWebhookEventTypes\x12..tanvo.webhook.v1.ListWebhookEventTypesRequest\x1a/.tanvo.webhook.v1.ListWebhookEventTypesResponse\"K\xca\xf3\x18%\n" +
@@ -2642,74 +2856,82 @@ const file_tanvo_webhook_v1_webhook_proto_rawDesc = "" +
 	"\x14com.tanvo.webhook.v1B\fWebhookProtoP\x01ZFgithub.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/webhook/v1;webhookv1\xa2\x02\x03TWX\xaa\x02\x10Tanvo.Webhook.V1\xca\x02\x10Tanvo\\Webhook\\V1\xe2\x02\x1cTanvo\\Webhook\\V1\\GPBMetadata\xea\x02\x12Tanvo::Webhook::V1b\beditionsp\xe8\a"
 
 var file_tanvo_webhook_v1_webhook_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_tanvo_webhook_v1_webhook_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_tanvo_webhook_v1_webhook_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_tanvo_webhook_v1_webhook_proto_goTypes = []any{
-	(DeliveryStatus)(0),                   // 0: tanvo.webhook.v1.DeliveryStatus
-	(*WebhookEndpoint)(nil),               // 1: tanvo.webhook.v1.WebhookEndpoint
-	(*WebhookEventType)(nil),              // 2: tanvo.webhook.v1.WebhookEventType
-	(*WebhookDelivery)(nil),               // 3: tanvo.webhook.v1.WebhookDelivery
-	(*CreateWebhookEndpointRequest)(nil),  // 4: tanvo.webhook.v1.CreateWebhookEndpointRequest
-	(*CreateWebhookEndpointResponse)(nil), // 5: tanvo.webhook.v1.CreateWebhookEndpointResponse
-	(*GetWebhookEndpointRequest)(nil),     // 6: tanvo.webhook.v1.GetWebhookEndpointRequest
-	(*GetWebhookEndpointResponse)(nil),    // 7: tanvo.webhook.v1.GetWebhookEndpointResponse
-	(*ListWebhookEndpointsRequest)(nil),   // 8: tanvo.webhook.v1.ListWebhookEndpointsRequest
-	(*ListWebhookEndpointsResponse)(nil),  // 9: tanvo.webhook.v1.ListWebhookEndpointsResponse
-	(*UpdateWebhookEndpointRequest)(nil),  // 10: tanvo.webhook.v1.UpdateWebhookEndpointRequest
-	(*UpdateWebhookEndpointResponse)(nil), // 11: tanvo.webhook.v1.UpdateWebhookEndpointResponse
-	(*DeleteWebhookEndpointRequest)(nil),  // 12: tanvo.webhook.v1.DeleteWebhookEndpointRequest
-	(*DeleteWebhookEndpointResponse)(nil), // 13: tanvo.webhook.v1.DeleteWebhookEndpointResponse
-	(*ListWebhookEventTypesRequest)(nil),  // 14: tanvo.webhook.v1.ListWebhookEventTypesRequest
-	(*ListWebhookEventTypesResponse)(nil), // 15: tanvo.webhook.v1.ListWebhookEventTypesResponse
-	(*GetWebhookDeliveryRequest)(nil),     // 16: tanvo.webhook.v1.GetWebhookDeliveryRequest
-	(*GetWebhookDeliveryResponse)(nil),    // 17: tanvo.webhook.v1.GetWebhookDeliveryResponse
-	(*ListWebhookDeliveriesRequest)(nil),  // 18: tanvo.webhook.v1.ListWebhookDeliveriesRequest
-	(*ListWebhookDeliveriesResponse)(nil), // 19: tanvo.webhook.v1.ListWebhookDeliveriesResponse
-	(*RetryWebhookDeliveryRequest)(nil),   // 20: tanvo.webhook.v1.RetryWebhookDeliveryRequest
-	(*RetryWebhookDeliveryResponse)(nil),  // 21: tanvo.webhook.v1.RetryWebhookDeliveryResponse
-	(*timestamppb.Timestamp)(nil),         // 22: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),         // 23: google.protobuf.FieldMask
+	(DeliveryStatus)(0),                         // 0: tanvo.webhook.v1.DeliveryStatus
+	(*WebhookEndpoint)(nil),                     // 1: tanvo.webhook.v1.WebhookEndpoint
+	(*WebhookEventType)(nil),                    // 2: tanvo.webhook.v1.WebhookEventType
+	(*WebhookDelivery)(nil),                     // 3: tanvo.webhook.v1.WebhookDelivery
+	(*CreateWebhookEndpointRequest)(nil),        // 4: tanvo.webhook.v1.CreateWebhookEndpointRequest
+	(*CreateWebhookEndpointResponse)(nil),       // 5: tanvo.webhook.v1.CreateWebhookEndpointResponse
+	(*RotateWebhookEndpointSecretRequest)(nil),  // 6: tanvo.webhook.v1.RotateWebhookEndpointSecretRequest
+	(*RotateWebhookEndpointSecretResponse)(nil), // 7: tanvo.webhook.v1.RotateWebhookEndpointSecretResponse
+	(*GetWebhookEndpointRequest)(nil),           // 8: tanvo.webhook.v1.GetWebhookEndpointRequest
+	(*GetWebhookEndpointResponse)(nil),          // 9: tanvo.webhook.v1.GetWebhookEndpointResponse
+	(*ListWebhookEndpointsRequest)(nil),         // 10: tanvo.webhook.v1.ListWebhookEndpointsRequest
+	(*ListWebhookEndpointsResponse)(nil),        // 11: tanvo.webhook.v1.ListWebhookEndpointsResponse
+	(*UpdateWebhookEndpointRequest)(nil),        // 12: tanvo.webhook.v1.UpdateWebhookEndpointRequest
+	(*UpdateWebhookEndpointResponse)(nil),       // 13: tanvo.webhook.v1.UpdateWebhookEndpointResponse
+	(*DeleteWebhookEndpointRequest)(nil),        // 14: tanvo.webhook.v1.DeleteWebhookEndpointRequest
+	(*DeleteWebhookEndpointResponse)(nil),       // 15: tanvo.webhook.v1.DeleteWebhookEndpointResponse
+	(*ListWebhookEventTypesRequest)(nil),        // 16: tanvo.webhook.v1.ListWebhookEventTypesRequest
+	(*ListWebhookEventTypesResponse)(nil),       // 17: tanvo.webhook.v1.ListWebhookEventTypesResponse
+	(*GetWebhookDeliveryRequest)(nil),           // 18: tanvo.webhook.v1.GetWebhookDeliveryRequest
+	(*GetWebhookDeliveryResponse)(nil),          // 19: tanvo.webhook.v1.GetWebhookDeliveryResponse
+	(*ListWebhookDeliveriesRequest)(nil),        // 20: tanvo.webhook.v1.ListWebhookDeliveriesRequest
+	(*ListWebhookDeliveriesResponse)(nil),       // 21: tanvo.webhook.v1.ListWebhookDeliveriesResponse
+	(*RetryWebhookDeliveryRequest)(nil),         // 22: tanvo.webhook.v1.RetryWebhookDeliveryRequest
+	(*RetryWebhookDeliveryResponse)(nil),        // 23: tanvo.webhook.v1.RetryWebhookDeliveryResponse
+	(*timestamppb.Timestamp)(nil),               // 24: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),                 // 25: google.protobuf.Duration
+	(*fieldmaskpb.FieldMask)(nil),               // 26: google.protobuf.FieldMask
 }
 var file_tanvo_webhook_v1_webhook_proto_depIdxs = []int32{
-	22, // 0: tanvo.webhook.v1.WebhookEndpoint.created_at:type_name -> google.protobuf.Timestamp
-	22, // 1: tanvo.webhook.v1.WebhookEndpoint.updated_at:type_name -> google.protobuf.Timestamp
-	0,  // 2: tanvo.webhook.v1.WebhookDelivery.status:type_name -> tanvo.webhook.v1.DeliveryStatus
-	22, // 3: tanvo.webhook.v1.WebhookDelivery.last_attempt_at:type_name -> google.protobuf.Timestamp
-	22, // 4: tanvo.webhook.v1.WebhookDelivery.next_attempt_at:type_name -> google.protobuf.Timestamp
-	22, // 5: tanvo.webhook.v1.WebhookDelivery.created_at:type_name -> google.protobuf.Timestamp
-	1,  // 6: tanvo.webhook.v1.CreateWebhookEndpointRequest.webhook_endpoint:type_name -> tanvo.webhook.v1.WebhookEndpoint
-	1,  // 7: tanvo.webhook.v1.CreateWebhookEndpointResponse.webhook_endpoint:type_name -> tanvo.webhook.v1.WebhookEndpoint
-	1,  // 8: tanvo.webhook.v1.GetWebhookEndpointResponse.webhook_endpoint:type_name -> tanvo.webhook.v1.WebhookEndpoint
-	1,  // 9: tanvo.webhook.v1.ListWebhookEndpointsResponse.webhook_endpoints:type_name -> tanvo.webhook.v1.WebhookEndpoint
-	1,  // 10: tanvo.webhook.v1.UpdateWebhookEndpointRequest.webhook_endpoint:type_name -> tanvo.webhook.v1.WebhookEndpoint
-	23, // 11: tanvo.webhook.v1.UpdateWebhookEndpointRequest.update_mask:type_name -> google.protobuf.FieldMask
-	1,  // 12: tanvo.webhook.v1.UpdateWebhookEndpointResponse.webhook_endpoint:type_name -> tanvo.webhook.v1.WebhookEndpoint
-	2,  // 13: tanvo.webhook.v1.ListWebhookEventTypesResponse.event_types:type_name -> tanvo.webhook.v1.WebhookEventType
-	3,  // 14: tanvo.webhook.v1.GetWebhookDeliveryResponse.delivery:type_name -> tanvo.webhook.v1.WebhookDelivery
-	3,  // 15: tanvo.webhook.v1.ListWebhookDeliveriesResponse.deliveries:type_name -> tanvo.webhook.v1.WebhookDelivery
-	3,  // 16: tanvo.webhook.v1.RetryWebhookDeliveryResponse.delivery:type_name -> tanvo.webhook.v1.WebhookDelivery
-	4,  // 17: tanvo.webhook.v1.WebhookService.CreateWebhookEndpoint:input_type -> tanvo.webhook.v1.CreateWebhookEndpointRequest
-	6,  // 18: tanvo.webhook.v1.WebhookService.GetWebhookEndpoint:input_type -> tanvo.webhook.v1.GetWebhookEndpointRequest
-	8,  // 19: tanvo.webhook.v1.WebhookService.ListWebhookEndpoints:input_type -> tanvo.webhook.v1.ListWebhookEndpointsRequest
-	10, // 20: tanvo.webhook.v1.WebhookService.UpdateWebhookEndpoint:input_type -> tanvo.webhook.v1.UpdateWebhookEndpointRequest
-	12, // 21: tanvo.webhook.v1.WebhookService.DeleteWebhookEndpoint:input_type -> tanvo.webhook.v1.DeleteWebhookEndpointRequest
-	14, // 22: tanvo.webhook.v1.WebhookService.ListWebhookEventTypes:input_type -> tanvo.webhook.v1.ListWebhookEventTypesRequest
-	16, // 23: tanvo.webhook.v1.WebhookService.GetWebhookDelivery:input_type -> tanvo.webhook.v1.GetWebhookDeliveryRequest
-	18, // 24: tanvo.webhook.v1.WebhookService.ListWebhookDeliveries:input_type -> tanvo.webhook.v1.ListWebhookDeliveriesRequest
-	20, // 25: tanvo.webhook.v1.WebhookService.RetryWebhookDelivery:input_type -> tanvo.webhook.v1.RetryWebhookDeliveryRequest
-	5,  // 26: tanvo.webhook.v1.WebhookService.CreateWebhookEndpoint:output_type -> tanvo.webhook.v1.CreateWebhookEndpointResponse
-	7,  // 27: tanvo.webhook.v1.WebhookService.GetWebhookEndpoint:output_type -> tanvo.webhook.v1.GetWebhookEndpointResponse
-	9,  // 28: tanvo.webhook.v1.WebhookService.ListWebhookEndpoints:output_type -> tanvo.webhook.v1.ListWebhookEndpointsResponse
-	11, // 29: tanvo.webhook.v1.WebhookService.UpdateWebhookEndpoint:output_type -> tanvo.webhook.v1.UpdateWebhookEndpointResponse
-	13, // 30: tanvo.webhook.v1.WebhookService.DeleteWebhookEndpoint:output_type -> tanvo.webhook.v1.DeleteWebhookEndpointResponse
-	15, // 31: tanvo.webhook.v1.WebhookService.ListWebhookEventTypes:output_type -> tanvo.webhook.v1.ListWebhookEventTypesResponse
-	17, // 32: tanvo.webhook.v1.WebhookService.GetWebhookDelivery:output_type -> tanvo.webhook.v1.GetWebhookDeliveryResponse
-	19, // 33: tanvo.webhook.v1.WebhookService.ListWebhookDeliveries:output_type -> tanvo.webhook.v1.ListWebhookDeliveriesResponse
-	21, // 34: tanvo.webhook.v1.WebhookService.RetryWebhookDelivery:output_type -> tanvo.webhook.v1.RetryWebhookDeliveryResponse
-	26, // [26:35] is the sub-list for method output_type
-	17, // [17:26] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	24, // 0: tanvo.webhook.v1.WebhookEndpoint.created_at:type_name -> google.protobuf.Timestamp
+	24, // 1: tanvo.webhook.v1.WebhookEndpoint.updated_at:type_name -> google.protobuf.Timestamp
+	24, // 2: tanvo.webhook.v1.WebhookEndpoint.previous_secret_expires_at:type_name -> google.protobuf.Timestamp
+	0,  // 3: tanvo.webhook.v1.WebhookDelivery.status:type_name -> tanvo.webhook.v1.DeliveryStatus
+	24, // 4: tanvo.webhook.v1.WebhookDelivery.last_attempt_at:type_name -> google.protobuf.Timestamp
+	24, // 5: tanvo.webhook.v1.WebhookDelivery.next_attempt_at:type_name -> google.protobuf.Timestamp
+	24, // 6: tanvo.webhook.v1.WebhookDelivery.created_at:type_name -> google.protobuf.Timestamp
+	1,  // 7: tanvo.webhook.v1.CreateWebhookEndpointRequest.webhook_endpoint:type_name -> tanvo.webhook.v1.WebhookEndpoint
+	1,  // 8: tanvo.webhook.v1.CreateWebhookEndpointResponse.webhook_endpoint:type_name -> tanvo.webhook.v1.WebhookEndpoint
+	25, // 9: tanvo.webhook.v1.RotateWebhookEndpointSecretRequest.overlap:type_name -> google.protobuf.Duration
+	1,  // 10: tanvo.webhook.v1.RotateWebhookEndpointSecretResponse.webhook_endpoint:type_name -> tanvo.webhook.v1.WebhookEndpoint
+	1,  // 11: tanvo.webhook.v1.GetWebhookEndpointResponse.webhook_endpoint:type_name -> tanvo.webhook.v1.WebhookEndpoint
+	1,  // 12: tanvo.webhook.v1.ListWebhookEndpointsResponse.webhook_endpoints:type_name -> tanvo.webhook.v1.WebhookEndpoint
+	1,  // 13: tanvo.webhook.v1.UpdateWebhookEndpointRequest.webhook_endpoint:type_name -> tanvo.webhook.v1.WebhookEndpoint
+	26, // 14: tanvo.webhook.v1.UpdateWebhookEndpointRequest.update_mask:type_name -> google.protobuf.FieldMask
+	1,  // 15: tanvo.webhook.v1.UpdateWebhookEndpointResponse.webhook_endpoint:type_name -> tanvo.webhook.v1.WebhookEndpoint
+	2,  // 16: tanvo.webhook.v1.ListWebhookEventTypesResponse.event_types:type_name -> tanvo.webhook.v1.WebhookEventType
+	3,  // 17: tanvo.webhook.v1.GetWebhookDeliveryResponse.delivery:type_name -> tanvo.webhook.v1.WebhookDelivery
+	3,  // 18: tanvo.webhook.v1.ListWebhookDeliveriesResponse.deliveries:type_name -> tanvo.webhook.v1.WebhookDelivery
+	3,  // 19: tanvo.webhook.v1.RetryWebhookDeliveryResponse.delivery:type_name -> tanvo.webhook.v1.WebhookDelivery
+	4,  // 20: tanvo.webhook.v1.WebhookService.CreateWebhookEndpoint:input_type -> tanvo.webhook.v1.CreateWebhookEndpointRequest
+	8,  // 21: tanvo.webhook.v1.WebhookService.GetWebhookEndpoint:input_type -> tanvo.webhook.v1.GetWebhookEndpointRequest
+	10, // 22: tanvo.webhook.v1.WebhookService.ListWebhookEndpoints:input_type -> tanvo.webhook.v1.ListWebhookEndpointsRequest
+	12, // 23: tanvo.webhook.v1.WebhookService.UpdateWebhookEndpoint:input_type -> tanvo.webhook.v1.UpdateWebhookEndpointRequest
+	6,  // 24: tanvo.webhook.v1.WebhookService.RotateWebhookEndpointSecret:input_type -> tanvo.webhook.v1.RotateWebhookEndpointSecretRequest
+	14, // 25: tanvo.webhook.v1.WebhookService.DeleteWebhookEndpoint:input_type -> tanvo.webhook.v1.DeleteWebhookEndpointRequest
+	16, // 26: tanvo.webhook.v1.WebhookService.ListWebhookEventTypes:input_type -> tanvo.webhook.v1.ListWebhookEventTypesRequest
+	18, // 27: tanvo.webhook.v1.WebhookService.GetWebhookDelivery:input_type -> tanvo.webhook.v1.GetWebhookDeliveryRequest
+	20, // 28: tanvo.webhook.v1.WebhookService.ListWebhookDeliveries:input_type -> tanvo.webhook.v1.ListWebhookDeliveriesRequest
+	22, // 29: tanvo.webhook.v1.WebhookService.RetryWebhookDelivery:input_type -> tanvo.webhook.v1.RetryWebhookDeliveryRequest
+	5,  // 30: tanvo.webhook.v1.WebhookService.CreateWebhookEndpoint:output_type -> tanvo.webhook.v1.CreateWebhookEndpointResponse
+	9,  // 31: tanvo.webhook.v1.WebhookService.GetWebhookEndpoint:output_type -> tanvo.webhook.v1.GetWebhookEndpointResponse
+	11, // 32: tanvo.webhook.v1.WebhookService.ListWebhookEndpoints:output_type -> tanvo.webhook.v1.ListWebhookEndpointsResponse
+	13, // 33: tanvo.webhook.v1.WebhookService.UpdateWebhookEndpoint:output_type -> tanvo.webhook.v1.UpdateWebhookEndpointResponse
+	7,  // 34: tanvo.webhook.v1.WebhookService.RotateWebhookEndpointSecret:output_type -> tanvo.webhook.v1.RotateWebhookEndpointSecretResponse
+	15, // 35: tanvo.webhook.v1.WebhookService.DeleteWebhookEndpoint:output_type -> tanvo.webhook.v1.DeleteWebhookEndpointResponse
+	17, // 36: tanvo.webhook.v1.WebhookService.ListWebhookEventTypes:output_type -> tanvo.webhook.v1.ListWebhookEventTypesResponse
+	19, // 37: tanvo.webhook.v1.WebhookService.GetWebhookDelivery:output_type -> tanvo.webhook.v1.GetWebhookDeliveryResponse
+	21, // 38: tanvo.webhook.v1.WebhookService.ListWebhookDeliveries:output_type -> tanvo.webhook.v1.ListWebhookDeliveriesResponse
+	23, // 39: tanvo.webhook.v1.WebhookService.RetryWebhookDelivery:output_type -> tanvo.webhook.v1.RetryWebhookDeliveryResponse
+	30, // [30:40] is the sub-list for method output_type
+	20, // [20:30] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_tanvo_webhook_v1_webhook_proto_init() }
@@ -2723,7 +2945,7 @@ func file_tanvo_webhook_v1_webhook_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tanvo_webhook_v1_webhook_proto_rawDesc), len(file_tanvo_webhook_v1_webhook_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   21,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

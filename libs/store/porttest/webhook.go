@@ -122,6 +122,9 @@ func testWebhook(t *testing.T, h Harness) {
 			invoices.Name = ptr("Invoices")
 			invoices.EventTypes = nil
 			invoices.Secret = "whsec_" + "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+			// A rotation keeps the previous secret until it expires.
+			invoices.PreviousSecret = webhookFixtureSecret
+			invoices.PreviousSecretExpiresAt = ptr(at(24 * time.Hour))
 			invoices.UpdatedAt = at(time.Minute)
 			noErr(t, "Update() after conflicts", r.WebhookEndpoints.Update(ctx, invoices))
 			got, err = r.WebhookEndpoints.Get(ctx, org, invoices.ID)

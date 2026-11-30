@@ -177,6 +177,30 @@ func (s *Webhooks) DeleteWebhookEndpoint(ctx context.Context, req *webhookv1.Del
 	return webhookv1.DeleteWebhookEndpointResponse_builder{}.Build(), nil
 }
 
+// RotateWebhookEndpointSecret implements
+// WebhookService.RotateWebhookEndpointSecret.
+func (s *Webhooks) RotateWebhookEndpointSecret(ctx context.Context, req *webhookv1.RotateWebhookEndpointSecretRequest) (*webhookv1.RotateWebhookEndpointSecretResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	id, err := ParseID[core.WebhookEndpointID]("webhook_endpoint_id", req.GetWebhookEndpointId())
+	if err != nil {
+		return nil, err
+	}
+	overlap := webhook.DefaultSecretOverlap
+	if req.HasOverlap() {
+		overlap = req.GetOverlap().AsDuration()
+	}
+	e, err := s.svc.RotateSecret(ctx, p.OrganizationID, id, overlap)
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	out := webhookEndpoint(e)
+	out.SetSecret(e.Secret)
+	return webhookv1.RotateWebhookEndpointSecretResponse_builder{WebhookEndpoint: out}.Build(), nil
+}
+
 // ListWebhookEventTypes implements WebhookService.ListWebhookEventTypes
 // (lago Resolvers::EventTypesResolver).
 func (s *Webhooks) ListWebhookEventTypes(ctx context.Context, _ *webhookv1.ListWebhookEventTypesRequest) (*webhookv1.ListWebhookEventTypesResponse, error) {
@@ -370,6 +394,9 @@ func webhookEndpoint(e *webhook.Endpoint) *webhookv1.WebhookEndpoint {
 		Name:      e.Name,
 		CreatedAt: Timestamp(e.CreatedAt),
 		UpdatedAt: Timestamp(e.UpdatedAt),
+	}
+	if e.PreviousSecretExpiresAt != nil {
+		b.PreviousSecretExpiresAt = Timestamp(*e.PreviousSecretExpiresAt)
 	}
 	for _, t := range e.EventTypes {
 		b.EventTypes = append(b.EventTypes, string(t))

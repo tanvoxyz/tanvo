@@ -273,6 +273,75 @@ func TestEndpointsDelete(t *testing.T) {
 	}
 }
 
+func TestEndpointsRotateSecret(t *testing.T) {
+	t.Parallel()
+	svc, _, org := newEndpoints(t)
+	log := &securityLog{}
+	svc.SecurityLog = log
+	ctx := t.Context()
+	e, err := svc.Create(ctx, org, EndpointInput{URL: "https://a.test"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := svc.Clock.Now()
+	tests := []struct {
+		name     string
+		id       core.WebhookEndpointID
+		overlap  time.Duration
+		previous bool
+		wantErr  error
+		wantCode string
+	}{
+		{name: "with overlap", id: e.ID, overlap: time.Hour, previous: true},
+		{name: "at once", id: e.ID},
+		{name: "overlap too long", id: e.ID, overlap: webhook.MaxSecretOverlap + time.Hour, wantCode: core.CodeOutOfRange},
+		{name: "unknown endpoint", id: core.NewID[core.WebhookEndpointID](ids), wantErr: core.ErrNotFound},
+	}
+	for _, tt := range tests {
+		before, err := svc.Get(ctx, org, e.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := svc.RotateSecret(ctx, org, tt.id, tt.overlap)
+		switch {
+		case tt.wantErr != nil:
+			if !errors.Is(err, tt.wantErr) {
+				t.Errorf("%s: RotateSecret() error got = %v, want = %v", tt.name, err, tt.wantErr)
+			}
+			continue
+		case tt.wantCode != "":
+			if c := fieldCodes(err)["previous_secret_expires_in"]; c != tt.wantCode {
+				t.Errorf("%s: RotateSecret() error got = %v, want = %s", tt.name, err, tt.wantCode)
+			}
+			continue
+		case err != nil:
+			t.Fatalf("%s: RotateSecret() error = %v", tt.name, err)
+		}
+		if got.Secret == before.Secret || !webhook.ValidSecret(got.Secret) {
+			t.Errorf("%s: secret not replaced by a valid one", tt.name)
+		}
+		stored, _ := svc.Get(ctx, org, e.ID)
+		var want []string
+		if tt.previous {
+			want = []string{got.Secret, before.Secret}
+		} else {
+			want = []string{got.Secret}
+		}
+		if s := stored.SigningSecrets(now); !slices.Equal(s, want) {
+			t.Errorf("%s: signing secrets got = %d, want = %d", tt.name, len(s), len(want))
+		}
+	}
+	at := now.Add(time.Hour).Format(time.RFC3339)
+	want := []securityEntry{
+		{EventEndpointCreated, map[string]any{"webhook_url": "https://a.test"}},
+		{EventEndpointSecretRotated, map[string]any{"webhook_url": "https://a.test", "previous_secret_expires_at": at}},
+		{EventEndpointSecretRotated, map[string]any{"webhook_url": "https://a.test"}},
+	}
+	if got := fmt.Sprint(log.entries); got != fmt.Sprint(want) {
+		t.Errorf("got entries = %s, want = %s", got, fmt.Sprint(want))
+	}
+}
+
 func TestEndpointsList(t *testing.T) {
 	t.Parallel()
 	t.Log("source: app/queries/webhook_endpoints_query.rb:9-12")

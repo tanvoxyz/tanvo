@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"slices"
+	"time"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
@@ -36,6 +37,10 @@ const (
 	// EventEndpointDeleted: an endpoint was deleted; the resources hold its
 	// webhook_url.
 	EventEndpointDeleted = "webhook_endpoint.deleted"
+	// EventEndpointSecretRotated: an endpoint's signing secret was
+	// replaced; the resources hold its webhook_url and, when the previous
+	// secret still signs, previous_secret_expires_at.
+	EventEndpointSecretRotated = "webhook_endpoint.secret_rotated"
 )
 
 // SecurityLogger records the security log entries of endpoint changes;
@@ -174,6 +179,43 @@ func (s *Endpoints) Update(ctx context.Context, org core.OrganizationID, id core
 	})
 	if err != nil {
 		return nil, fmt.Errorf("update webhook endpoint %s: %w", id, err)
+	}
+	return out, nil
+}
+
+// RotateSecret gives the endpoint id a fresh signing secret and returns
+// the endpoint with it. The replaced secret keeps signing the deliveries
+// for overlap, at most [webhook.MaxSecretOverlap] (previous_secret_expires_in
+// value_is_out_of_range otherwise), so that the receiver can switch
+// without rejecting webhooks; zero stops it at once. A secret a previous
+// rotation kept is dropped. Beyond lago, whose organization HMAC key is
+// never rotated.
+func (s *Endpoints) RotateSecret(ctx context.Context, org core.OrganizationID, id core.WebhookEndpointID, overlap time.Duration) (*webhook.Endpoint, error) {
+	secret, err := webhook.NewSecret(s.Rand)
+	if err != nil {
+		return nil, err
+	}
+	var out *webhook.Endpoint
+	err = s.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
+		e, err := r.WebhookEndpoints.Get(ctx, org, id)
+		if err != nil {
+			return endpointNotFound(err)
+		}
+		if err := e.Rotate(secret, overlap, s.Clock.Now()); err != nil {
+			return err
+		}
+		if err := r.WebhookEndpoints.Update(ctx, e); err != nil {
+			return endpointNotFound(err)
+		}
+		out = e
+		resources := map[string]any{"webhook_url": e.URL}
+		if e.PreviousSecretExpiresAt != nil {
+			resources["previous_secret_expires_at"] = e.PreviousSecretExpiresAt.Format(time.RFC3339)
+		}
+		return s.record(ctx, org, EventEndpointSecretRotated, resources)
+	})
+	if err != nil {
+		return nil, fmt.Errorf("rotate webhook endpoint secret %s: %w", id, err)
 	}
 	return out, nil
 }

@@ -122,8 +122,8 @@ type Sender struct {
 	AllowPrivate bool
 }
 
-// Send POSTs the delivery's payload to the endpoint, signed with the
-// endpoint's secret at now. It returns an error only when ctx ends (the
+// Send POSTs the delivery's payload to the endpoint, signed at now with
+// the endpoint's secret and, after a rotation, its previous one. It returns an error only when ctx ends (the
 // worker stops), in which case the attempt does not count.
 func (s *Sender) Send(ctx context.Context, e *webhook.Endpoint, d *webhook.Delivery, now time.Time) (Attempt, error) {
 	u, err := url.Parse(e.URL)
@@ -139,7 +139,7 @@ func (s *Sender) Send(ctx context.Context, e *webhook.Endpoint, d *webhook.Deliv
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("User-Agent", UserAgent)
-	if err := SetHeaders(req.Header, []string{e.Secret}, d.EventID.String(), now, d.Payload); err != nil {
+	if err := SetHeaders(req.Header, e.SigningSecrets(now), d.EventID.String(), now, d.Payload); err != nil {
 		return Attempt{}, fmt.Errorf("sign webhook %s: %w", d.ID, err)
 	}
 	resp, err := s.Client.Do(req)

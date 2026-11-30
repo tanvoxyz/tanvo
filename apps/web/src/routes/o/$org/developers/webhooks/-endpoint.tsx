@@ -1,19 +1,24 @@
 // The sheet creating a webhook endpoint or editing one: its URL, name and
-// the event types it receives.
+// the event types it receives; the rotation of its signing secret, and the
+// dialog showing a new secret once.
 import { useMutation, useQuery } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { type WebhookEndpoint, WebhookService } from "@tanvo/proto/tanvo/webhook/v1/webhook_pb";
 import { Button } from "@tanvo/ui/button";
 import { Checkbox, RadioGroup } from "@tanvo/ui/checkbox";
-import { Sheet } from "@tanvo/ui/dialog";
+import { SecretValue } from "@tanvo/ui/copy";
+import { Dialog, DialogClose, Sheet } from "@tanvo/ui/dialog";
+import { Callout } from "@tanvo/ui/empty";
 import { Field } from "@tanvo/ui/field";
 import { useT } from "@tanvo/ui/i18n";
 import { Input } from "@tanvo/ui/input";
+import { Select } from "@tanvo/ui/select";
 import { Skeleton } from "@tanvo/ui/skeleton";
 import { toast } from "@tanvo/ui/toast";
 import { useMemo, useState } from "react";
 import { z } from "zod";
 import { ServerErrors, useAppForm, useServerErrors } from "~/components/form.tsx";
+import { durationOf, overlaps } from "../-keys.ts";
 
 /** The sheet of an endpoint; onCreated receives the new endpoint with its secret. */
 export function EndpointSheet({
@@ -203,5 +208,93 @@ function EventTypePicker({
         })}
       </div>
     </div>
+  );
+}
+
+/** The signing secret of a new or rotated endpoint, shown once. */
+export function SecretDialog({
+  endpoint,
+  rotated,
+  onClose,
+}: {
+  endpoint: WebhookEndpoint;
+  rotated?: boolean;
+  onClose: () => void;
+}) {
+  const t = useT();
+  return (
+    <Dialog
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={rotated ? t("developers.secretRotated") : t("developers.endpointCreated")}
+      description={endpoint.url}
+      footer={<DialogClose>{t("developers.secretSaved")}</DialogClose>}
+    >
+      <div className="flex flex-col gap-4">
+        <Callout tone="warning">{t("developers.signingSecretOnce")}</Callout>
+        <SecretValue value={endpoint.secret} />
+      </div>
+    </Dialog>
+  );
+}
+
+/** A webhook's rotation overlap is at most 7 days. */
+const secretOverlaps = overlaps.filter((o) => o.seconds <= 604_800);
+
+/** The dialog rotating an endpoint's signing secret: how long the old one keeps signing. */
+export function RotateSecretDialog({
+  endpoint,
+  onClose,
+  onRotated,
+}: {
+  endpoint: WebhookEndpoint;
+  onClose: () => void;
+  onRotated: (e: WebhookEndpoint) => void;
+}) {
+  const t = useT();
+  const queryClient = useQueryClient();
+  const errors = useServerErrors();
+  const rotate = useMutation(WebhookService.method.rotateWebhookEndpointSecret, { meta: { silent: true } });
+  const [overlap, setOverlap] = useState<string>("86400");
+  return (
+    <Dialog
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={t("developers.rotateSecretTitle")}
+      description={t("developers.rotateSecretHint")}
+      footer={
+        <>
+          <DialogClose />
+          <Button
+            variant="primary"
+            loading={rotate.isPending}
+            onClick={async () => {
+              try {
+                const seconds = secretOverlaps.find((o) => o.value === overlap)?.seconds ?? 0;
+                const r = await rotate.mutateAsync({ webhookEndpointId: endpoint.id, overlap: durationOf(seconds) });
+                await queryClient.invalidateQueries();
+                onRotated(r.webhookEndpoint!);
+                onClose();
+              } catch (err) {
+                errors.capture(err);
+              }
+            }}
+          >
+            {t("developers.rotate")}
+          </Button>
+        </>
+      }
+    >
+      <ServerErrors value={errors.value}>
+        <Field label={t("developers.secretOverlap")} description={t("developers.secretOverlapHint")} name="overlap">
+          <Select
+            aria-label={t("developers.secretOverlap")}
+            value={overlap}
+            onValueChange={setOverlap}
+            options={secretOverlaps.map((o) => ({ value: o.value, label: t(o.label) }))}
+          />
+        </Field>
+      </ServerErrors>
+    </Dialog>
   );
 }

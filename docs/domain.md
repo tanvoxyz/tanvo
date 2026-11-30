@@ -1369,8 +1369,12 @@ Anrok and Avalara compute taxes for invoices and credit notes. While pending, th
 | `name` | `string(255)?` | |
 | `event_types` | `[]string?` | null = all |
 | `secret` | `string` | Standard Webhooks signing secret (`whsec_…`), rotatable |
+| `previous_secret` | `string?` | The secret a rotation replaced; signs alongside `secret` until `previous_secret_expires_at` |
+| `previous_secret_expires_at` | `timestamp?` | Set exactly when `previous_secret` is; at most 7 days after the rotation |
 
 At most 10 endpoints per organization.
+
+**[Change]** A rotation (`RotateWebhookEndpointSecret`) gives the endpoint a new secret, shown once, and keeps the replaced one signing for an overlap: 24 hours by default, zero to stop it at once, at most 7 days. During the overlap each delivery carries both signatures in `webhook-signature`, so a receiver holding either secret accepts it. Lago's organization HMAC key is readable at any time and never rotated; Tanvo shows a secret only once, so rotation is how a lost secret is replaced.
 
 ### 18.2 Webhook (Delivery)
 `endpoint_id`, `event_type`, `object_type`, `object_id`, `payload` (JSON, stored), `status WebhookStatus`, `attempts`, `last_attempt_at`, `http_status?`, `response?` (truncated). Up to 3 automatic attempts with exponential backoff; manual retry; kept 90 days.

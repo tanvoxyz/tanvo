@@ -17109,6 +17109,53 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.webhook.v1.RetryWebhookDeliveryResponse'
+  /v1/webhook_endpoints/{webhook_endpoint_id}:rotate_secret:
+    post:
+      tags:
+        - WebhookService
+      summary: RotateWebhookEndpointSecret
+      description: |-
+        Gives a webhook endpoint a new signing secret, returned once. The
+         replaced secret keeps signing the deliveries for the overlap, each
+         delivery then carrying both signatures, so that the receiver can
+         switch without rejecting webhooks.
+      operationId: tanvo.webhook.v1.WebhookService.RotateWebhookEndpointSecret
+      parameters:
+        - name: webhook_endpoint_id
+          in: path
+          description: The endpoint's ID.
+          required: true
+          schema:
+            type: string
+            title: webhook_endpoint_id
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                overlap:
+                  allOf:
+                    - $ref: '#/components/schemas/google.protobuf.Duration'
+                  title: overlap
+                  description: |
+                    How long the replaced secret keeps signing; 24 hours when unset, zero
+                     stops it at once, at most 7 days. A secret an earlier rotation kept
+                     stops at once.
+                    duration.gte = 0s
+                    duration.lte = 168h0m0s
+              title: RotateWebhookEndpointSecretRequest
+              additionalProperties: false
+              description: RotateWebhookEndpointSecretRequest is the request of WebhookService.RotateWebhookEndpointSecret.
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.webhook.v1.RotateWebhookEndpointSecretResponse'
   /v1/webhook_event_types:
     get:
       tags:
@@ -42547,6 +42594,40 @@ components:
       title: RetryWebhookDeliveryResponse
       additionalProperties: false
       description: RetryWebhookDeliveryResponse is the response of WebhookService.RetryWebhookDelivery.
+    tanvo.webhook.v1.RotateWebhookEndpointSecretRequest:
+      type: object
+      properties:
+        webhook_endpoint_id:
+          type: string
+          title: webhook_endpoint_id
+          format: uuid
+          description: The endpoint's ID.
+        overlap:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Duration'
+          title: overlap
+          description: |
+            How long the replaced secret keeps signing; 24 hours when unset, zero
+             stops it at once, at most 7 days. A secret an earlier rotation kept
+             stops at once.
+            duration.gte = 0s
+            duration.lte = 168h0m0s
+      title: RotateWebhookEndpointSecretRequest
+      required:
+        - webhook_endpoint_id
+      additionalProperties: false
+      description: RotateWebhookEndpointSecretRequest is the request of WebhookService.RotateWebhookEndpointSecret.
+    tanvo.webhook.v1.RotateWebhookEndpointSecretResponse:
+      type: object
+      properties:
+        webhook_endpoint:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.webhook.v1.WebhookEndpoint'
+          title: webhook_endpoint
+          description: The endpoint, with its new secret.
+      title: RotateWebhookEndpointSecretResponse
+      additionalProperties: false
+      description: RotateWebhookEndpointSecretResponse is the response of WebhookService.RotateWebhookEndpointSecret.
     tanvo.webhook.v1.UpdateWebhookEndpointRequest:
       type: object
       properties:
@@ -42673,7 +42754,7 @@ components:
         secret:
           type: string
           title: secret
-          description: The signing secret (`whsec_…`); returned on create only.
+          description: The signing secret (`whsec_…`); returned on create and rotation only.
           readOnly: true
         created_at:
           allOf:
@@ -42686,6 +42767,14 @@ components:
             - $ref: '#/components/schemas/google.protobuf.Timestamp'
           title: updated_at
           description: When the endpoint last changed.
+          readOnly: true
+        previous_secret_expires_at:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: previous_secret_expires_at
+          description: |-
+            Until when the secret a rotation replaced still signs the deliveries;
+             unset when none does.
           readOnly: true
       title: WebhookEndpoint
       required:

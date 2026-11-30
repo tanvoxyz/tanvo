@@ -11,6 +11,7 @@ import "buf/validate/validate.proto";
 import "google/api/annotations.proto";
 import "google/api/field_behavior.proto";
 import "google/api/resource.proto";
+import "google/protobuf/duration.proto";
 import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
 import "tanvo/common/v1/options.proto";
@@ -55,6 +56,21 @@ service WebhookService {
     option (google.api.http) = {
       patch: "/v1/webhook_endpoints/{webhook_endpoint.id}"
       body: "webhook_endpoint"
+    };
+    option (tanvo.common.v1.access) = {
+      permission: "developers:manage"
+      api_resource: "webhook_endpoint"
+    };
+  }
+
+  // Gives a webhook endpoint a new signing secret, returned once. The
+  // replaced secret keeps signing the deliveries for the overlap, each
+  // delivery then carrying both signatures, so that the receiver can
+  // switch without rejecting webhooks.
+  rpc RotateWebhookEndpointSecret(RotateWebhookEndpointSecretRequest) returns (RotateWebhookEndpointSecretResponse) {
+    option (google.api.http) = {
+      post: "/v1/webhook_endpoints/{webhook_endpoint_id}:rotate_secret"
+      body: "*"
     };
     option (tanvo.common.v1.access) = {
       permission: "developers:manage"
@@ -158,12 +174,15 @@ message WebhookEndpoint {
       string: {pattern: "^[a-z][a-z_]*(\\.[a-z][a-z_0-9]*)+$"}
     }
   }];
-  // The signing secret (`whsec_…`); returned on create only.
+  // The signing secret (`whsec_…`); returned on create and rotation only.
   string secret = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
   // When the endpoint was created.
   google.protobuf.Timestamp created_at = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
   // When the endpoint last changed.
   google.protobuf.Timestamp updated_at = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Until when the secret a rotation replaced still signs the deliveries;
+  // unset when none does.
+  google.protobuf.Timestamp previous_secret_expires_at = 8 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // WebhookEventType describes an event type.
@@ -224,6 +243,29 @@ message CreateWebhookEndpointRequest {
 // CreateWebhookEndpointResponse is the response of WebhookService.CreateWebhookEndpoint.
 message CreateWebhookEndpointResponse {
   // The created endpoint, with its secret.
+  WebhookEndpoint webhook_endpoint = 1;
+}
+
+// RotateWebhookEndpointSecretRequest is the request of WebhookService.RotateWebhookEndpointSecret.
+message RotateWebhookEndpointSecretRequest {
+  // The endpoint's ID.
+  string webhook_endpoint_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  // How long the replaced secret keeps signing; 24 hours when unset, zero
+  // stops it at once, at most 7 days. A secret an earlier rotation kept
+  // stops at once.
+  google.protobuf.Duration overlap = 2 [(buf.validate.field).duration = {
+    gte: {}
+    lte: {seconds: 604800}
+  }];
+}
+
+// RotateWebhookEndpointSecretResponse is the response of WebhookService.RotateWebhookEndpointSecret.
+message RotateWebhookEndpointSecretResponse {
+  // The endpoint, with its new secret.
   WebhookEndpoint webhook_endpoint = 1;
 }
 

@@ -55,6 +55,13 @@ type Endpoint struct {
 	// Secret is the Standard Webhooks signing secret ("whsec_" + base64
 	// key); rotatable.
 	Secret string
+	// PreviousSecret is the secret a rotation replaced, which still signs
+	// the deliveries until PreviousSecretExpiresAt, so that receivers can
+	// switch without rejecting webhooks; empty when none.
+	PreviousSecret string
+	// PreviousSecretExpiresAt is the instant PreviousSecret stops
+	// signing; nil when there is none.
+	PreviousSecretExpiresAt *time.Time
 	// CreatedAt is the creation instant.
 	CreatedAt time.Time
 	// UpdatedAt is the instant of the last change.
@@ -95,7 +102,45 @@ func (e *Endpoint) Validate() error {
 		}
 	}
 	v.Check(ValidSecret(e.Secret), "secret", core.CodeInvalidFormat)
+	v.Check(e.PreviousSecret == "" || ValidSecret(e.PreviousSecret), "previous_secret", core.CodeInvalidFormat)
+	v.Check((e.PreviousSecret == "") == (e.PreviousSecretExpiresAt == nil), "previous_secret_expires_at", core.CodeInvalid)
 	return v.Err()
+}
+
+// SigningSecrets returns the secrets signing a delivery at now: the
+// current one, then the previous one while it has not expired. A
+// receiver accepts a delivery when one of the signatures matches.
+func (e *Endpoint) SigningSecrets(now time.Time) []string {
+	if e.PreviousSecret != "" && e.PreviousSecretExpiresAt != nil && now.Before(*e.PreviousSecretExpiresAt) {
+		return []string{e.Secret, e.PreviousSecret}
+	}
+	return []string{e.Secret}
+}
+
+// MaxSecretOverlap is the longest a rotated secret keeps signing.
+const MaxSecretOverlap = 7 * 24 * time.Hour
+
+// DefaultSecretOverlap is how long a rotated secret keeps signing when
+// the rotation does not say.
+const DefaultSecretOverlap = 24 * time.Hour
+
+// Rotate replaces the secret with next; the current secret keeps signing
+// for overlap (none when zero), which must be at most [MaxSecretOverlap].
+func (e *Endpoint) Rotate(next string, overlap time.Duration, now time.Time) error {
+	var v core.Validator
+	v.Check(overlap >= 0 && overlap <= MaxSecretOverlap, "previous_secret_expires_in", core.CodeOutOfRange)
+	v.Check(ValidSecret(next), "secret", core.CodeInvalidFormat)
+	if err := v.Err(); err != nil {
+		return err
+	}
+	e.PreviousSecret, e.PreviousSecretExpiresAt = "", nil
+	if overlap > 0 {
+		at := now.Add(overlap).UTC()
+		e.PreviousSecret, e.PreviousSecretExpiresAt = e.Secret, &at
+	}
+	e.Secret = next
+	e.UpdatedAt = now.UTC()
+	return nil
 }
 
 // Subscribes reports whether the endpoint receives events of type t.

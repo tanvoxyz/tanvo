@@ -2,16 +2,19 @@
 
 -- name: CreateWebhookEndpoint :execrows
 INSERT INTO webhook_endpoints (
-  organization_id, id, url, name, event_types, secret, created_at, updated_at
+  organization_id, id, url, name, event_types, secret, created_at, updated_at,
+  previous_secret, previous_secret_expires_at
 ) VALUES (
-  @organization_id, @id, @url, @name, @event_types, @secret, @created_at, @updated_at
+  @organization_id, @id, @url, @name, @event_types, @secret, @created_at, @updated_at,
+  @previous_secret, @previous_secret_expires_at
 )
 ON CONFLICT DO NOTHING;
 
 -- name: UpdateWebhookEndpoint :execrows
 UPDATE webhook_endpoints SET
   organization_id = @organization_id, id = @id, url = @url, name = @name, event_types = @event_types,
-  secret = @secret, created_at = @created_at, updated_at = @updated_at
+  secret = @secret, created_at = @created_at, updated_at = @updated_at,
+  previous_secret = @previous_secret, previous_secret_expires_at = @previous_secret_expires_at
 WHERE organization_id = @organization_id AND id = @id;
 
 -- name: GetWebhookEndpoint :one

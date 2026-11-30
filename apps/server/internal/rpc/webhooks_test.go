@@ -32,6 +32,8 @@ type restEndpoint struct {
 	Name       string   `json:"name"`
 	EventTypes []string `json:"event_types"`
 	Secret     string   `json:"secret"`
+
+	PreviousSecretExpiresAt string `json:"previous_secret_expires_at"`
 }
 
 // allowPrivate lets the tests use plain-HTTP endpoints as lago's specs do.
@@ -175,6 +177,49 @@ func TestGetWebhookEndpoint(t *testing.T) {
 				if got := endpointBody(t, body); got.ID != e.ID || got.Secret != "" {
 					t.Errorf("got id = %q, secret = %q, want = %q without a secret", got.ID, got.Secret, e.ID)
 				}
+			}
+		})
+	}
+}
+
+func TestRotateWebhookEndpointSecret(t *testing.T) {
+	t.Parallel()
+	s := rpctest.New(t, allowPrivate)
+	e := createEndpoint(t, s, `{"url":"http://foo.bar/hook"}`)
+	now := s.Clock.Now().UTC()
+	tests := []struct {
+		name, id, body string
+		status         int
+		wantExpires    string // previous_secret_expires_at; empty when none
+	}{
+		{"default overlap", e.ID, `{}`, http.StatusOK, now.Add(24 * time.Hour).Format(time.RFC3339)},
+		{"an hour", e.ID, `{"overlap":"3600s"}`, http.StatusOK, now.Add(time.Hour).Format(time.RFC3339)},
+		{"at once", e.ID, `{"overlap":"0s"}`, http.StatusOK, ""},
+		{"too long", e.ID, `{"overlap":"691200s"}`, http.StatusBadRequest, ""},
+		{"not existing", uuid.NewString(), `{}`, http.StatusNotFound, ""},
+	}
+	previous := e.Secret
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			status, body := s.REST(t, s.APIKey, http.MethodPost, "/v1/webhook_endpoints/"+tt.id+":rotate_secret", tt.body)
+			if status != tt.status {
+				t.Fatalf("got status = %d (%s), want = %d", status, body, tt.status)
+			}
+			if status != http.StatusOK {
+				return
+			}
+			got := endpointBody(t, body)
+			if !strings.HasPrefix(got.Secret, "whsec_") || got.Secret == previous {
+				t.Errorf("got secret = %q, want a new whsec_ secret", got.Secret)
+			}
+			previous = got.Secret
+			if got.PreviousSecretExpiresAt != tt.wantExpires {
+				t.Errorf("got previous_secret_expires_at = %q, want = %q", got.PreviousSecretExpiresAt, tt.wantExpires)
+			}
+			// The secret is not readable afterwards.
+			_, body = s.REST(t, s.APIKey, http.MethodGet, "/v1/webhook_endpoints/"+tt.id, nil)
+			if got := endpointBody(t, body); got.Secret != "" || got.PreviousSecretExpiresAt != tt.wantExpires {
+				t.Errorf("get: got secret = %q, previous_secret_expires_at = %q, want none and %q", got.Secret, got.PreviousSecretExpiresAt, tt.wantExpires)
 			}
 		})
 	}
