@@ -200,8 +200,10 @@ type Input struct {
 	// value_is_immutable.
 	X402AgentAddress core.Optional[*string]
 
-	// quiet sends no customer webhook (the customer portal's updates).
-	quiet bool
+	// portal marks the customer portal's updates: no customer webhook is
+	// sent and the changed free text values are checked
+	// ([checkPortalCharacters]).
+	portal bool
 }
 
 // Create creates the customer externalID in org with the set attributes
@@ -286,6 +288,11 @@ func (s *Service) Update(ctx context.Context, org core.OrganizationID, id core.C
 		if cur.Deleted() {
 			return core.NotFound(Resource)
 		}
+		if in.portal {
+			if err := checkPortalCharacters(cur, in); err != nil {
+				return err
+			}
+		}
 		c, err := s.write(ctx, r, org, cur, cur.ExternalID, in, true)
 		out = c
 		return err
@@ -301,7 +308,9 @@ func (s *Service) Update(ctx context.Context, org core.OrganizationID, id core.C
 // number, the email, the document locale and the addresses of in are
 // assigned. The EU taxes follow the tax identification number and the
 // billing address as on [Service.Update], flagging the draft invoices for
-// refresh when they change, but no webhook is sent.
+// refresh when they change, but no webhook is sent. A changed free text
+// value holding a control, format or separator character is refused
+// ([CodeInvalidCharacters]).
 //
 // source: app/services/customer_portal/customer_update_service.rb:14-74
 func (s *Service) UpdateFromPortal(ctx context.Context, org core.OrganizationID, id core.CustomerID, in Input) (*customer.Customer, error) {
@@ -316,7 +325,7 @@ func (s *Service) UpdateFromPortal(ctx context.Context, org core.OrganizationID,
 		DocumentLocale:          in.DocumentLocale,
 		BillingAddress:          in.BillingAddress,
 		ShippingAddress:         in.ShippingAddress,
-		quiet:                   true,
+		portal:                  true,
 	})
 }
 
@@ -476,7 +485,7 @@ func (s *Service) write(ctx context.Context, r port.Repos, org core.Organization
 		// stopped the wallet refresh (update_service.rb:154,
 		// upsert_from_api_service.rb:100); the portal keeps it
 		// (customer_portal/customer_update_service.rb).
-		if !in.quiet && (c.BillingAddress != prev.BillingAddress || c.ShippingAddress != prev.ShippingAddress) {
+		if !in.portal && (c.BillingAddress != prev.BillingAddress || c.ShippingAddress != prev.ShippingAddress) {
 			if err := r.CustomerErrorDetails.DeleteByCustomer(ctx, org, c.ID, customer.ErrorCodeTaxError); err != nil {
 				return nil, fmt.Errorf("delete tax errors of customer %s: %w", c.ID, err)
 			}
@@ -492,12 +501,12 @@ func (s *Service) write(ctx context.Context, r port.Repos, org core.Organization
 	}
 	// The customer portal's updates push nothing
 	// (customer_portal/customer_update_service.rb).
-	if !created && !in.quiet {
+	if !created && !in.portal {
 		if err := pushToIntegrations(ctx, r, c); err != nil {
 			return nil, err
 		}
 	}
-	if in.quiet {
+	if in.portal {
 		return c, nil
 	}
 	t, a := webhook.EventTypeCustomerUpdated, auditlog.ActivityCustomerUpdated

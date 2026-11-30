@@ -25992,12 +25992,12 @@ components:
         line1:
           type: string
           title: line1
-          maxLength: 255
+          maxLength: 500
           description: The first address line.
         line2:
           type: string
           title: line2
-          maxLength: 255
+          maxLength: 500
           description: The second address line.
         city:
           type: string

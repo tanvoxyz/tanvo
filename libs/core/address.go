@@ -39,11 +39,16 @@ func (a Address) Normalize() Address {
 // IsZero reports whether every field of a is empty.
 func (a Address) IsZero() bool { return a == Address{} }
 
-// Validate checks the country code and the length of each line (255).
+// AddressLineMaxLen is the longest address line: real addresses can carry
+// more detail than the other fields (lago v1.57.0, app/models/customer.rb).
+const AddressLineMaxLen = 500
+
+// Validate checks the country code and the length of each field: the
+// address lines up to [AddressLineMaxLen], the others up to 255.
 func (a Address) Validate() error {
 	var v Validator
-	v.MaxLen("line1", a.Line1, 255)
-	v.MaxLen("line2", a.Line2, 255)
+	v.MaxLen("line1", a.Line1, AddressLineMaxLen)
+	v.MaxLen("line2", a.Line2, AddressLineMaxLen)
 	v.MaxLen("city", a.City, 255)
 	v.MaxLen("state", a.State, 255)
 	v.MaxLen("zipcode", a.Zipcode, 255)

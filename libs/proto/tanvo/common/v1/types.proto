@@ -32,9 +32,9 @@ message Money {
 // validated.
 message Address {
   // The first address line.
-  string line1 = 1 [(buf.validate.field).string.max_len = 255];
+  string line1 = 1 [(buf.validate.field).string.max_len = 500];
   // The second address line.
-  string line2 = 2 [(buf.validate.field).string.max_len = 255];
+  string line2 = 2 [(buf.validate.field).string.max_len = 500];
   // The city or locality.
   string city = 3 [(buf.validate.field).string.max_len = 255];
   // The state, province or region.
