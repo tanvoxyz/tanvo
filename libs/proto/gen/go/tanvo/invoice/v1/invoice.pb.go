@@ -7707,7 +7707,8 @@ type ListInvoicesRequest_builder struct {
 	// The next_page_token of the previous page.
 	PageToken *string
 	// An AIP-160 filter over `status`, `payment_status`, `invoice_type`,
-	// `currency`, `billing_entity_id`, `issuing_date`, `amount`,
+	// `currency`, `billing_entity_id`, `subscription_id` (the invoices
+	// billing that subscription), `issuing_date`, `amount`,
 	// `payment_overdue`, `payment_dispute_lost`, `self_billed`,
 	// `partially_paid`, `purchase_order_number` and `metadata.<key>`.
 	// `created_at` takes >=, <= or = against a quoted RFC 3339 time or a

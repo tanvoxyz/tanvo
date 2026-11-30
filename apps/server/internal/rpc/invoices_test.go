@@ -2,6 +2,7 @@ package rpc_test
 
 import (
 	"net/http"
+	"net/url"
 	"slices"
 	"strings"
 	"testing"
@@ -12,6 +13,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
+	"github.com/tanvoxyz/tanvo/libs/period"
 )
 
 // restInvoice is the JSON of an invoice in a REST response.
@@ -172,6 +174,33 @@ func TestListInvoices(t *testing.T) {
 	if len(all.Invoices) != 1 || all.Invoices[0].Status != "INVOICE_STATUS_DRAFT" {
 		t.Errorf("drafts got = %+v, want = one draft", all.Invoices)
 	}
+}
+
+// source: spec/queries/invoices_query_spec.rb:897
+func TestListInvoicesBySubscription(t *testing.T) {
+	t.Parallel()
+	f := newInvoiceFixture(t)
+	h := f.s.Fixtures
+	plan := h.Plan(period.Monthly, 1000)
+	sub, other := h.Subscription(f.cust, plan), h.Subscription(f.cust, plan)
+	now := h.Now()
+	billed := f.stored(invoice.StatusFinalized)
+	h.LinkSubscription(billed, sub, invoice.InvoicingReasonSubscriptionPeriodic, now.AddDate(0, -1, 0), now)
+	h.LinkSubscription(f.stored(invoice.StatusFinalized), other, invoice.InvoicingReasonSubscriptionPeriodic, now.AddDate(0, -1, 0), now)
+	f.stored(invoice.StatusFinalized)
+	list := func(filter string) []restInvoice {
+		t.Helper()
+		return decode[struct {
+			Invoices []restInvoice `json:"invoices"`
+		}](t, f.call(t, http.MethodGet, "/v1/invoices?filter="+url.QueryEscape(filter), "", http.StatusOK, "")).Invoices
+	}
+	if got := list(`subscription_id = "` + sub.ID.String() + `"`); len(got) != 1 || got[0].ID != billed.ID.String() {
+		t.Errorf("invoices got = %+v, want = %s", got, billed.ID)
+	}
+	if got := list(`subscription_id = "` + sub.ID.String() + `" OR subscription_id = "` + other.ID.String() + `"`); len(got) != 2 {
+		t.Errorf("invoices got = %d, want = 2", len(got))
+	}
+	f.call(t, http.MethodGet, "/v1/invoices?filter="+url.QueryEscape(`subscription_id = "nope"`), "", http.StatusBadRequest, "subscription_id")
 }
 
 func TestUpdateInvoice(t *testing.T) {

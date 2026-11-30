@@ -141,7 +141,7 @@ export function InvoiceTable({
   label,
 }: {
   customerId?: string;
-  /** Keeps the invoices of one subscription, filtered in the browser: the API has no such filter. */
+  /** Keeps the invoices billing one subscription. */
   subscriptionId?: string;
   filter?: string;
   search?: string;
@@ -152,18 +152,17 @@ export function InvoiceTable({
   const t = useT();
   const org = useOrg();
   const navigate = useNavigate();
+  const bySubscription = subscriptionId ? `subscription_id = "${subscriptionId}"` : "";
   const list = useList(
     InvoiceService.method.listInvoices,
-    { customerId: customerId || undefined, filter: filter || undefined, search: search || undefined },
+    {
+      customerId: customerId || undefined,
+      filter: bySubscription && filter ? `${bySubscription} AND (${filter})` : bySubscription || filter || undefined,
+      search: search || undefined,
+    },
     rows,
   );
-  const data = useMemo(
-    () =>
-      subscriptionId
-        ? list.rows.filter((i) => i.subscriptions.some((s) => s.subscriptionId === subscriptionId))
-        : list.rows,
-    [list.rows, subscriptionId],
-  );
+  const data = list.rows;
   const col = columnsOf<Invoice>();
   const columns = useMemo(
     () => [

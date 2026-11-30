@@ -1054,7 +1054,7 @@ Lago 前端（`front/src/pages/`）的管理控制台与客户门户，在 `apps
 | 注册、登录（密码、Google、OIDC）、邀请、重置密码 | `pages/auth/`、`Invitation.tsx`、`InvitationInit.tsx` | apps/web | 已完成 | 会话令牌保存在控制台服务器设置的 httpOnly Cookie 中，从不进入浏览器存储（web §5）。在一个标签页退出登录会立即使其他标签页退出，以其他用户登录会重新加载它们（v1.57.0，`crossTabAuth.ts`）：标签页通过 `BroadcastChannel` 互相通知，并在重新可见时再次检查会话（`lib/session-sync.ts`） |
 | 首页与组织切换 | `pages/home/` | apps/web | 已完成 | |
 | 客户：列表、创建、编辑、概览、订阅、发票、付款、贷记单、用量、钱包、报价、合同、设置、逾期付款请求 | `CustomersList.tsx`、`CustomerDetails.tsx`、`pages/createCustomers/`、`CustomerRequestOverduePayment/`、`pages/wallet/` | apps/web | 已完成 | 偏差：其他资源的列表响应不带客户名称，因此显示客户名称的页面另行获取；日期以 UTC 日期输入 |
-| 订阅：列表、创建、编辑、变更套餐、概览、用量、发票、功能权益、用量告警 | `SubscriptionsPage.tsx`、`pages/subscriptions/`、`AlertForm.tsx`、`pages/alertForm/` | apps/web | 已完成 | 周期结束显示为其最后一刻（周期为半开区间）。缺口：`ListInvoices` 没有订阅过滤，因此订阅的发票是其客户的发票在页面上过滤所得 |
+| 订阅：列表、创建、编辑、变更套餐、概览、用量、发票、功能权益、用量告警 | `SubscriptionsPage.tsx`、`pages/subscriptions/`、`AlertForm.tsx`、`pages/alertForm/` | apps/web | 已完成 | 周期结束显示为其最后一刻（周期为半开区间）。订阅的发票来自 `ListInvoices` 的 `subscription_id` 过滤 |
 | 发票：列表、一次性发票、详情（费用、抵扣、税）、重新生成、作废、付款、贷记单 | `InvoicesPage.tsx`、`CustomerInvoiceDetails.tsx`、`CreateInvoice.tsx`、`CustomerInvoiceRegenerate.tsx`、`CustomerInvoiceVoid.tsx`、`pages/invoiceDetails/` | apps/web | 已完成 | 费用显示服务器解析出的名称（`Fee.invoice_display_name`），与 PDF 一致 |
 | 付款：列表、手动付款、详情 | `PaymentsPage.tsx`、`CreatePayment.tsx`、`PaymentDetails.tsx` | apps/web | 已完成 | 手动付款的日期是日期，显示时不带时间 |
 | 贷记单：列表、创建、详情 | `CreditNotesPage.tsx`、`pages/createCreditNote/`、`pages/creditNoteDetails/` | apps/web | 已完成 | |

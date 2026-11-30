@@ -69,7 +69,7 @@ func NewInvoices(svc *invoicing.Service, pay *payments.Service) *Invoices {
 var invFilterFields = []string{
 	"status", "payment_status", "invoice_type", "currency", "billing_entity_id",
 	"payment_overdue", "payment_dispute_lost", "self_billed", "partially_paid",
-	"purchase_order_number", "settlement",
+	"purchase_order_number", "settlement", "subscription_id",
 }
 
 // CreateInvoice implements InvoiceService.CreateInvoice: a one-off invoice
@@ -702,6 +702,13 @@ func invListFilter(s string, created *core.TimeRange) (invoice.Filter, error) {
 			return f, filterError(fmt.Sprintf("field \"billing_entity_id\": invalid ID %q", v))
 		}
 		f.BillingEntityIDs = append(f.BillingEntityIDs, id)
+	}
+	for _, v := range eq["subscription_id"] {
+		id, err := core.ParseID[core.SubscriptionID](v)
+		if err != nil {
+			return f, filterError(fmt.Sprintf("field \"subscription_id\": invalid ID %q", v))
+		}
+		f.SubscriptionIDs = append(f.SubscriptionIDs, id)
 	}
 	for _, b := range []struct {
 		field string
