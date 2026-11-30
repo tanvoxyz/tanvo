@@ -11,6 +11,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/billing/billingtest"
 	"github.com/tanvoxyz/tanvo/libs/billing/customers"
 	"github.com/tanvoxyz/tanvo/libs/billing/deduct"
+	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
 	"github.com/tanvoxyz/tanvo/libs/billing/lifecycle"
 	"github.com/tanvoxyz/tanvo/libs/billing/refs"
 	"github.com/tanvoxyz/tanvo/libs/billing/wallets"
@@ -430,17 +431,86 @@ func TestVIESCheckFailure(t *testing.T) {
 		}
 	})
 
-	t.Run("an unknown fault fails the job", func(t *testing.T) {
+	t.Run("an unknown fault is retried", func(t *testing.T) {
+		t.Log("source: spec/services/customers/vies_check_service_spec.rb:318 (v1.57.0)")
 		h, svc, v, _ := viesSetup(t, true)
 		c := h.Customer(func(c *customer.Customer) { c.TaxIdentificationNumber = new("IT12345678901") })
 		v.err = &tax.VIESError{Type: tax.VIESErrorUnknown, Message: "unknown"}
-		if err := runVIESJob(t, h, svc, c.ID); err == nil {
-			t.Fatalf("CheckVIES = nil, want = the VIES error")
+		if err := runVIESJob(t, h, svc, c.ID); err != nil {
+			t.Fatalf("CheckVIES: got = %v, want = nil", err)
+		}
+		p := pendingVIES(h, c.ID)
+		if p == nil || p.AttemptsCount != 1 || *p.LastErrorType != "unknown" || len(viesChecks(t, h)) != 1 {
+			t.Errorf("got = %+v, want = the attempt recorded and a webhook", p)
+		}
+		if js := jobs(h, customers.JobVIESCheck); len(js) != 1 || !js[0].RunAt.Equal(h.Now().Add(5*time.Minute)) {
+			t.Errorf("got = %+v, want = one retry in 5m", js)
+		}
+	})
+
+	t.Run("an error other than a VIES failure fails the job", func(t *testing.T) {
+		h, svc, v, _ := viesSetup(t, true)
+		c := h.Customer(func(c *customer.Customer) { c.TaxIdentificationNumber = new("IT12345678901") })
+		v.err = context.Canceled
+		if err := runVIESJob(t, h, svc, c.ID); !errors.Is(err, context.Canceled) {
+			t.Fatalf("CheckVIES: got = %v, want = context.Canceled", err)
 		}
 		if pendingVIES(h, c.ID) != nil || len(viesChecks(t, h)) != 0 {
 			t.Errorf("got = a pending check or a webhook, want = neither")
 		}
 	})
+}
+
+func TestRetryPendingVIESChecks(t *testing.T) {
+	t.Log("source: spec/jobs/clock/retry_pending_vies_checks_job_spec.rb (v1.57.0)")
+	tests := []struct {
+		name       string
+		source     string
+		age        time.Duration
+		euTaxes    bool
+		deleted    bool
+		wantQueued bool
+	}{
+		{name: "stale check", source: "spec/jobs/clock/retry_pending_vies_checks_job_spec.rb:27", age: 3 * time.Hour, euTaxes: true, wantQueued: true},
+		{name: "recent check", source: "spec/jobs/clock/retry_pending_vies_checks_job_spec.rb:49", age: 90 * time.Minute, euTaxes: true},
+		{name: "exactly stale", age: 2 * time.Hour, euTaxes: true},
+		{name: "deleted customer", source: "spec/jobs/clock/retry_pending_vies_checks_job_spec.rb:81", age: 3 * time.Hour, euTaxes: true, deleted: true},
+		{name: "EU taxes no longer managed", source: "spec/jobs/clock/retry_pending_vies_checks_job_spec.rb:59", age: 3 * time.Hour},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Logf("source: %s", tt.source)
+			h, svc, _, _ := viesSetup(t, true)
+			c := h.Customer(func(c *customer.Customer) { c.TaxIdentificationNumber = new("IT12345678901") })
+			savePendingVIES(h, c, 1)
+			h.Clock.Advance(tt.age)
+			if tt.deleted {
+				h.UpdateCustomer(c, func(c *customer.Customer) { c.DeletedAt = new(h.Now()) })
+			}
+			if !tt.euTaxes {
+				h.UpdateBillingEntity(func(be *organization.BillingEntity) { be.EUTaxManagement = false })
+			}
+			var orgs []core.OrganizationID
+			h.Do(func(ctx context.Context, r port.Repos) (err error) {
+				orgs, err = r.Organizations.WithWork(ctx, organization.WorkStalePendingVIESChecks, h.Now())
+				return err
+			})
+			if got := len(orgs) == 1; got != tt.wantQueued {
+				t.Errorf("organizations with work: got = %v, want = %v", got, tt.wantQueued)
+			}
+			args, _ := json.Marshal(kernel.InstantArgs{At: h.Now()})
+			if ok, err := svc.HandleJob(h.Ctx, port.Job{Kind: customers.JobRetryPendingVIESChecks, OrganizationID: h.OrgID(), Args: args}); !ok || err != nil {
+				t.Fatalf("HandleJob: got = %v, %v, want = true, nil", ok, err)
+			}
+			js := jobs(h, customers.JobVIESCheck)
+			if got := len(js) == 1; got != tt.wantQueued || len(js) > 1 {
+				t.Fatalf("got = %+v, want queued = %v", js, tt.wantQueued)
+			}
+			if tt.wantQueued && (js[0].UniqueKey != "customer:"+c.ID.String() || !js[0].RunAt.IsZero()) {
+				t.Errorf("got = %+v, want = the first check's key, run at once", js[0])
+			}
+		})
+	}
 }
 
 func mapsEqual(a, b map[string]any) bool {

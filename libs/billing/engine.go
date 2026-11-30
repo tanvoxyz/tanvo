@@ -146,9 +146,10 @@ func (e *Engine) Events() metering.Store { return e.d.Events }
 
 // JobKinds returns every job kind [Engine.HandleJob] runs: those of
 // [kernel.JobKinds], [customers.JobTerminateRelations],
-// [customers.JobVIESCheck] and [invoicing.JobFinalizePendingVIES].
+// [customers.JobVIESCheck], [customers.JobRetryPendingVIESChecks] and
+// [invoicing.JobFinalizePendingVIES].
 func (e *Engine) JobKinds() []string {
-	return append(kernel.JobKinds(), customers.JobTerminateRelations, customers.JobVIESCheck, invoicing.JobFinalizePendingVIES)
+	return append(kernel.JobKinds(), customers.JobTerminateRelations, customers.JobVIESCheck, customers.JobRetryPendingVIESChecks, invoicing.JobFinalizePendingVIES)
 }
 
 // BillSubscriptions runs the periodic billing of organization org at

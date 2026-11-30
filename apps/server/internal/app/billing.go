@@ -169,6 +169,8 @@ func billingSchedule() []clockDispatch {
 		{jobs.KindCreateBillingSegments, organization.WorkActiveSubscriptions, kernel.JobCreateBillingSegments, instant, false},
 		// process_billing_segments_job.rb
 		{jobs.KindProcessBillingSegments, organization.WorkAwaitingBillingSegments, kernel.JobProcessBillingSegmentsAll, instant, false},
+		// retry_pending_vies_checks_job.rb (v1.57.0)
+		{jobs.KindRetryPendingVIESChecks, organization.WorkStalePendingVIESChecks, customers.JobRetryPendingVIESChecks, instant, false},
 		// process_dunning_campaigns_job.rb
 		{jobs.KindProcessDunningCampaigns, organization.WorkDunningCustomers, kernel.JobProcessDunningCampaigns, instant, false},
 	}

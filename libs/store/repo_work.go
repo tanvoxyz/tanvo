@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
+	"github.com/tanvoxyz/tanvo/libs/core/customer"
 	"github.com/tanvoxyz/tanvo/libs/core/event"
 	"github.com/tanvoxyz/tanvo/libs/core/export"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
@@ -83,6 +84,8 @@ func (r organizationRepo) WithWork(ctx context.Context, w organization.Work, at 
 	case organization.WorkAbandonedPayments:
 		from, to := payment.AbandonedRange(at)
 		rows, err = q.ListOrganizationsWithAbandonedPayments(ctx, db.ListOrganizationsWithAbandonedPaymentsParams{FromAt: from, ToAt: to})
+	case organization.WorkStalePendingVIESChecks:
+		rows, err = q.ListOrganizationsWithStalePendingViesChecks(ctx, at.Add(-customer.PendingVIESCheckStaleAfter))
 	case organization.WorkExpiredX402SignInNonces:
 		rows, err = q.ListOrganizationsWithExpiredX402SignInNonces(ctx, at.Add(-x402.SignInNonceRetention))
 	case organization.WorkX402Reconciliation:

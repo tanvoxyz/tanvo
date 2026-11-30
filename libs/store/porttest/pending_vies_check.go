@@ -7,6 +7,7 @@ import (
 
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
+	"github.com/tanvoxyz/tanvo/libs/core/organization"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 )
 
@@ -64,6 +65,45 @@ func testPendingVIESCheck(t *testing.T, h Harness) {
 		equal(t, "Delete() twice", deleted, false)
 		_, err = r.PendingVIESChecks.Get(ctx, org, c.ID)
 		wantErr(t, "Get() after Delete()", err, core.ErrNotFound)
+		return nil
+	})
+
+	// Stale checks: unchanged for PendingVIESCheckStaleAfter, of a live
+	// customer whose billing entity manages EU taxes.
+	e.tx(func(ctx context.Context, r port.Repos) error {
+		a.EUTaxManagement = true
+		noErr(t, "BillingEntities.Update()", r.BillingEntities.Update(ctx, a))
+		save := func(id string, updated time.Time) *customer.Customer {
+			c := customer.New(org, core.NewID[core.CustomerID](e.ids), id, a.ID, now)
+			noErr(t, "Customers.Create()", r.Customers.Create(ctx, c))
+			noErr(t, "Save()", r.PendingVIESChecks.Save(ctx, &customer.PendingVIESCheck{
+				OrganizationID: org, CustomerID: c.ID, BillingEntityID: a.ID, CreatedAt: now, UpdatedAt: updated,
+			}))
+			return c
+		}
+		stale := save("vies-stale", now)
+		save("vies-recent", at(time.Hour))
+		gone := save("vies-deleted", now)
+		noErr(t, "Archive()", gone.Archive(at(time.Hour)))
+		noErr(t, "Customers.Update()", r.Customers.Update(ctx, gone))
+		cutoff := at(2*time.Hour + time.Second).Add(-customer.PendingVIESCheckStaleAfter)
+		got, err := r.PendingVIESChecks.ListStale(ctx, org, cutoff)
+		noErr(t, "ListStale()", err)
+		if len(got) != 1 || got[0].CustomerID != stale.ID {
+			t.Errorf("ListStale(): got = %+v, want = the stale check of %s", got, stale.ID)
+		}
+		orgs, err := r.Organizations.WithWork(ctx, organization.WorkStalePendingVIESChecks, at(2*time.Hour+time.Second))
+		noErr(t, "WithWork()", err)
+		equal(t, "WithWork()", orgs, []core.OrganizationID{org})
+		got, err = r.PendingVIESChecks.ListStale(ctx, b.OrganizationID, cutoff)
+		noErr(t, "ListStale() of another organization", err)
+		equal(t, "ListStale() of another organization", len(got), 0)
+
+		a.EUTaxManagement = false
+		noErr(t, "BillingEntities.Update() without EU taxes", r.BillingEntities.Update(ctx, a))
+		got, err = r.PendingVIESChecks.ListStale(ctx, org, cutoff)
+		noErr(t, "ListStale() without EU taxes", err)
+		equal(t, "ListStale() without EU taxes", len(got), 0)
 		return nil
 	})
 }

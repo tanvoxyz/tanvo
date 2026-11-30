@@ -223,6 +223,14 @@ func (r organizationRepo) WithWork(_ context.Context, w organization.Work, at ti
 			}
 			return false
 		})
+	case organization.WorkStalePendingVIESChecks:
+		before := at.Add(-customer.PendingVIESCheckStaleAfter)
+		st.customer.pendingVIES.find(func(p *customer.PendingVIESCheck) bool {
+			if staleVIESCheck(st, p, before) {
+				return add(p.OrganizationID)
+			}
+			return false
+		})
 	case organization.WorkExpiredX402SignInNonces:
 		before := at.Add(-x402.SignInNonceRetention)
 		st.x402.nonces.find(func(n *x402.SignInNonce) bool {

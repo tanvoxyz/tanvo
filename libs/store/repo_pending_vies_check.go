@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
@@ -79,4 +80,20 @@ func (r pendingVIESCheckRepo) Delete(ctx context.Context, org core.OrganizationI
 		return false, fmt.Errorf("delete pending_vies_check %s: %w", c, mapErr(err))
 	}
 	return n > 0, nil
+}
+
+func (r pendingVIESCheckRepo) ListStale(ctx context.Context, org core.OrganizationID, before time.Time) ([]*customer.PendingVIESCheck, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := q.ListStalePendingViesChecks(ctx, db.ListStalePendingViesChecksParams{OrganizationID: org.UUID(), Before: before.UTC()})
+	if err != nil {
+		return nil, fmt.Errorf("list stale pending_vies_checks: %w", mapErr(err))
+	}
+	out := make([]*customer.PendingVIESCheck, len(rows))
+	for i, row := range rows {
+		out[i] = pendingVIESCheckOf(row)
+	}
+	return out, nil
 }

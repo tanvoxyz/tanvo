@@ -58,6 +58,51 @@ func (q *Queries) GetPendingViesCheck(ctx context.Context, arg GetPendingViesChe
 	return i, err
 }
 
+const listStalePendingViesChecks = `-- name: ListStalePendingViesChecks :many
+SELECT p.organization_id, p.customer_id, p.billing_entity_id, p.tax_identification_number, p.attempts_count, p.last_attempt_at, p.last_error_type, p.last_error_message, p.created_at, p.updated_at FROM pending_vies_checks p
+JOIN customers c ON c.organization_id = p.organization_id AND c.id = p.customer_id
+JOIN billing_entities b ON b.organization_id = c.organization_id AND b.id = c.billing_entity_id
+WHERE p.organization_id = $1 AND p.updated_at < $2::timestamptz
+  AND c.deleted_at IS NULL AND b.eu_tax_management
+ORDER BY p.customer_id
+`
+
+type ListStalePendingViesChecksParams struct {
+	OrganizationID uuid.UUID
+	Before         time.Time
+}
+
+func (q *Queries) ListStalePendingViesChecks(ctx context.Context, arg ListStalePendingViesChecksParams) ([]PendingViesCheck, error) {
+	rows, err := q.db.Query(ctx, listStalePendingViesChecks, arg.OrganizationID, arg.Before)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []PendingViesCheck{}
+	for rows.Next() {
+		var i PendingViesCheck
+		if err := rows.Scan(
+			&i.OrganizationID,
+			&i.CustomerID,
+			&i.BillingEntityID,
+			&i.TaxIdentificationNumber,
+			&i.AttemptsCount,
+			&i.LastAttemptAt,
+			&i.LastErrorType,
+			&i.LastErrorMessage,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const upsertPendingViesCheck = `-- name: UpsertPendingViesCheck :exec
 INSERT INTO pending_vies_checks (
   organization_id, customer_id, billing_entity_id, tax_identification_number, attempts_count,

@@ -131,6 +131,45 @@ func enqueueVIESCheck(ctx context.Context, r port.Repos, c *customer.Customer, a
 	return nil
 }
 
+// JobRetryPendingVIESChecks is the per-organization job queueing again the
+// stale pending VIES checks of an organization (lago
+// Clock::RetryPendingViesChecksJob, v1.57.0). Its arguments are
+// [kernel.InstantArgs].
+const JobRetryPendingVIESChecks = "customers.retry_pending_vies_checks"
+
+// RetryPendingVIESChecks queues the [JobVIESCheck] of every pending check
+// of org unchanged for customer.PendingVIESCheckStaleAfter at at, of a
+// customer not deleted whose billing entity manages EU taxes, and returns
+// their number. Every attempt updates the check, so such a check has no
+// job left to retry it; a check already queued keeps its job (its unique
+// key).
+//
+// source: app/jobs/clock/retry_pending_vies_checks_job.rb:11-20 (v1.57.0)
+func (s *Service) RetryPendingVIESChecks(ctx context.Context, org core.OrganizationID, at time.Time) (int, error) {
+	n := 0
+	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
+		ps, err := r.PendingVIESChecks.ListStale(ctx, org, at.Add(-customer.PendingVIESCheckStaleAfter))
+		if err != nil {
+			return fmt.Errorf("list stale pending vies checks: %w", err)
+		}
+		for _, p := range ps {
+			c, err := r.Customers.Get(ctx, org, p.CustomerID)
+			if err != nil {
+				return fmt.Errorf("load customer %s: %w", p.CustomerID, err)
+			}
+			if err := enqueueVIESCheck(ctx, r, c, 0, time.Time{}); err != nil {
+				return err
+			}
+		}
+		n = len(ps)
+		return nil
+	})
+	if err != nil {
+		return 0, fmt.Errorf("retry pending vies checks: %w", err)
+	}
+	return n, nil
+}
+
 // CheckVIES checks the VAT number of customer id with VIES, for a billing
 // entity managing EU VAT (otherwise it does nothing), and sends
 // customer.vies_check:
@@ -139,9 +178,11 @@ func enqueueVIESCheck(ctx context.Context, r port.Repos, c *customer.Customer, a
 //     answer decides (left as they are when that tax does not exist), its
 //     draft invoices are flagged for refresh, its pending check is deleted
 //     and its open invoices waiting for taxes are finalized;
-//   - when VIES fails, the pending check records the failure and the check
-//     is retried after 5, 5, 10, 20 and 40 minutes, then hourly;
-//   - an unknown VIES fault, or VIES out of reach, fails the job.
+//   - when VIES fails or cannot be reached, the pending check records the
+//     failure and the check is retried after 5, 5, 10, 20 and 40 minutes,
+//     then hourly; an unknown fault, which may never clear, is also logged
+//     as an error;
+//   - any other error (the context ending) fails the job.
 //
 // source: app/jobs/customers/vies_check_job.rb:22-62
 // source: app/services/customers/vies_check_service.rb:15-91
@@ -177,7 +218,7 @@ func (s *Service) CheckVIES(ctx context.Context, org core.OrganizationID, id cor
 		lookup, err = s.vies.CheckVAT(ctx, tin)
 	}
 	var ve *tax.VIESError
-	if err != nil && (!errors.As(err, &ve) || ve.Type == tax.VIESErrorUnknown) {
+	if err != nil && !errors.As(err, &ve) {
 		return fmt.Errorf("vies check of customer %s: %w", id, err)
 	}
 	err = s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
@@ -215,6 +256,10 @@ func (s *Service) viesFailed(ctx context.Context, r port.Repos, c *customer.Cust
 	p.UpdatedAt = now
 	if err := r.PendingVIESChecks.Save(ctx, p); err != nil {
 		return fmt.Errorf("save pending vies check of %s: %w", c.ID, err)
+	}
+	if ve.Type == tax.VIESErrorUnknown {
+		// vies_check_service.rb:49-51 reports unknown faults to Sentry.
+		s.d.Logger.ErrorContext(ctx, "vies: unknown failure, retrying", "organization_id", c.OrganizationID.String(), "customer_id", c.ID.String(), "attempts_count", p.AttemptsCount, "error", ve.Message)
 	}
 	failure := VIESCheckFailure{ValidFormat: tax.ValidVATNumberSyntax(tin), Error: ve.Message}
 	if err := s.emitVIESCheck(ctx, c, failure); err != nil {

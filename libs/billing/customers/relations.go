@@ -331,6 +331,17 @@ const finalizeDelay = 5 * time.Minute
 // HandleJob runs a job of this service and reports whether it handled
 // its kind.
 func (s *Service) HandleJob(ctx context.Context, j port.Job) (bool, error) {
+	if j.Kind == JobRetryPendingVIESChecks {
+		var a kernel.InstantArgs
+		if err := json.Unmarshal(j.Args, &a); err != nil {
+			return true, fmt.Errorf("%s: %w", j.Kind, err)
+		}
+		if a.At.IsZero() {
+			return true, fmt.Errorf("%s: %w: no instant", j.Kind, core.ErrInvalidValue)
+		}
+		_, err := s.RetryPendingVIESChecks(ctx, j.OrganizationID, a.At)
+		return true, err
+	}
 	if j.Kind == JobVIESCheck {
 		var a VIESCheckArgs
 		if err := json.Unmarshal(j.Args, &a); err != nil {

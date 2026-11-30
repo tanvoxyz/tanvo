@@ -45,7 +45,7 @@ func TestTimingNext(t *testing.T) {
 	}
 }
 
-// lagoClock is lago-api's clockwork schedule at 25b8b7b09 (clock.rb) with v1.57.0 reconcile_x402_settlements and clean_x402_sign_in_nonces, as
+// lagoClock is lago-api's clockwork schedule at 25b8b7b09 (clock.rb) with v1.57.0 reconcile_x402_settlements, clean_x402_sign_in_nonces and retry_pending_vies_checks, as
 // (clockwork name, timing), less the entries Tanvo leaves out.
 var lagoClock = map[string]string{
 	"activate_subscriptions":                     "every 5m0s",
@@ -83,6 +83,7 @@ var lagoClock = map[string]string{
 	"retry_failed_invoices":                      "every 15m0s",
 	"retry_inbound_webhooks":                     "every 15m0s",
 	"reconcile_x402_settlements":                 "every 1m0s",
+	"retry_pending_vies_checks":                  "hourly at :35",
 }
 
 // tanvoClock is the schedule of Tanvo's own entries, without a lago-api

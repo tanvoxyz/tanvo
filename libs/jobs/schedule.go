@@ -129,6 +129,7 @@ const (
 	KindCleanWebhooks                    = "clock.clean_webhooks"
 	KindCleanInboundWebhooks             = "clock.clean_inbound_webhooks"
 	KindCleanRecordDeletions             = "clock.clean_record_deletions"
+	KindRetryPendingVIESChecks           = "clock.retry_pending_vies_checks"
 )
 
 // Periodic job kinds of Tanvo's own, without a lago-api clock entry.
@@ -156,7 +157,7 @@ const (
 	KindPurgeIdempotencyKeys = "clock.purge_idempotency_keys"
 )
 
-// Schedule returns lago-api's clock schedule (clock.rb at 25b8b7b09, with the v1.57.0 reconcile_x402_settlements and clean_x402_sign_in_nonces) as
+// Schedule returns lago-api's clock schedule (clock.rb at 25b8b7b09, with the v1.57.0 reconcile_x402_settlements, clean_x402_sign_in_nonces and retry_pending_vies_checks) as
 // periodic jobs, in the order of clock.rb. Differences:
 //
 //   - Intervals ("every 5.minutes") are aligned on the clock instead of
@@ -215,6 +216,7 @@ func Schedule() []Periodic {
 		{KindComputeDailyUsages, port.QueueBilling, HourlyAt(15), rb + "compute_daily_usage", dir + "compute_all_daily_usages_job.rb"},
 		{KindCancelAbandonedPayments, port.QueuePayments, HourlyAt(40), rb + "cancel_abandoned_payments", dir + "cancel_abandoned_payments_job.rb"},
 		{KindProcessDunningCampaigns, port.QueuePayments, HourlyAt(45), rb + "process_dunning_campaigns", dir + "process_dunning_campaigns_job.rb"},
+		{KindRetryPendingVIESChecks, port.QueueDefault, HourlyAt(35), rb + "retry_pending_vies_checks", dir + "retry_pending_vies_checks_job.rb"},
 		{KindRetryFailedInvoices, port.QueueBilling, Every(15 * time.Minute), rb + "retry_failed_invoices", dir + "retry_failed_invoices_job.rb"},
 		{KindRetryInboundWebhooks, port.QueuePayments, Every(15 * time.Minute), rb + "retry_inbound_webhooks", dir + "inbound_webhooks_retry_job.rb"},
 		{KindReconcileX402Settlements, port.QueuePayments, Every(time.Minute), rb + "reconcile_x402_settlements", dir + "reconcile_x402_settlements_job.rb"},

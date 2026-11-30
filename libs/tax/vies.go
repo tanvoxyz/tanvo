@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"regexp"
 	"strings"
@@ -38,18 +39,24 @@ type VIESLookup struct {
 	Address *string `json:"address"`
 }
 
-// VIESError is a VIES check that failed: a VIES fault, or an HTTP status
-// other than 2xx ([VIESErrorServiceUnavailable]). An unknown fault is
-// [VIESErrorUnknown].
+// VIESError is a VIES check that failed: a VIES fault, an HTTP status
+// other than 2xx ([VIESErrorServiceUnavailable]), a network failure
+// ([VIESErrorTimeout] or [VIESErrorServiceUnavailable]) or an answer that
+// cannot be read. An unknown fault is [VIESErrorUnknown].
 type VIESError struct {
 	// Type classifies the failure.
 	Type VIESErrorType
 	// Message describes it: "The VIES web service returned the error:
-	// <fault or HTTP status>".
+	// <fault or HTTP status>", or the network or parsing error.
 	Message string
+	// Err is the network or parsing error, nil for a fault or a status.
+	Err error
 }
 
 func (e *VIESError) Error() string { return e.Message }
+
+// Unwrap returns [VIESError.Err].
+func (e *VIESError) Unwrap() error { return e.Err }
 
 func newVIESError(t VIESErrorType, cause string) *VIESError {
 	return &VIESError{Type: t, Message: "The VIES web service returned the error: " + cause}
@@ -60,8 +67,8 @@ type VIESChecker interface {
 	// CheckVAT returns VIES's lookup of vat when VIES knows it. It returns
 	// nil without error when vat is malformed ([ValidVATNumberSyntax]),
 	// is a United Kingdom (GB) number, or is unknown to VIES; a
-	// [*VIESError] when VIES failed; another error when VIES could not be
-	// reached.
+	// [*VIESError] when VIES failed or could not be reached; another
+	// error only when ctx ended or the request could not be built.
 	CheckVAT(ctx context.Context, vat string) (*VIESLookup, error)
 }
 
@@ -96,7 +103,9 @@ func (c *VIESClient) CheckVAT(ctx context.Context, vat string) (*VIESLookup, err
 	}
 	fields, err := parseVIES(body)
 	if err != nil {
-		return nil, err
+		// An answer that is not SOAP is an unknown fault, retried as
+		// valvat's lookup errors are (vies_check_service.rb:35).
+		return nil, &VIESError{Type: VIESErrorUnknown, Message: err.Error(), Err: err}
 	}
 	if fault, ok := fields["faultstring"]; ok {
 		t, failed := VIESFault(value(fault))
@@ -146,17 +155,34 @@ func (c *VIESClient) post(ctx context.Context, country, number string) ([]byte, 
 	req.Header.Set("SOAPAction", "")
 	resp, err := hc.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("vies: %w", err)
+		return nil, transportError(ctx, err)
 	}
 	defer resp.Body.Close()
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, fmt.Errorf("vies: read response: %w", err)
+		return nil, transportError(ctx, err)
 	}
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
 		return nil, newVIESError(VIESErrorServiceUnavailable, fmt.Sprint(resp.StatusCode))
 	}
 	return body, nil
+}
+
+// transportError classifies a failure to reach VIES or to read its
+// answer: a timeout is [VIESErrorTimeout], any other network failure
+// [VIESErrorServiceUnavailable], so that the check is retried. A canceled
+// or expired ctx is returned as it is: the caller stopped waiting.
+//
+// source: app/models/pending_vies_check.rb:14-37 (v1.57.0)
+func transportError(ctx context.Context, err error) error {
+	if ctx.Err() != nil {
+		return fmt.Errorf("vies: %w", err)
+	}
+	t := VIESErrorServiceUnavailable
+	if ne, ok := errors.AsType[net.Error](err); ok && ne.Timeout() {
+		t = VIESErrorTimeout
+	}
+	return &VIESError{Type: t, Message: err.Error(), Err: err}
 }
 
 // parseVIES returns the children of the first element of the SOAP body,

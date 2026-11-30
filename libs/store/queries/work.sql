@@ -159,3 +159,10 @@ ORDER BY organization_id;
 SELECT DISTINCT organization_id FROM x402_sign_in_nonces
 WHERE created_at < @before::timestamptz
 ORDER BY organization_id;
+
+-- name: ListOrganizationsWithStalePendingViesChecks :many
+SELECT DISTINCT p.organization_id FROM pending_vies_checks p
+JOIN customers c ON c.organization_id = p.organization_id AND c.id = p.customer_id
+JOIN billing_entities b ON b.organization_id = c.organization_id AND b.id = c.billing_entity_id
+WHERE p.updated_at < @before::timestamptz AND c.deleted_at IS NULL AND b.eu_tax_management
+ORDER BY p.organization_id;

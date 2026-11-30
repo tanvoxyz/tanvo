@@ -640,6 +640,34 @@ func (q *Queries) ListOrganizationsWithPendingSubscriptions(ctx context.Context,
 	return items, nil
 }
 
+const listOrganizationsWithStalePendingViesChecks = `-- name: ListOrganizationsWithStalePendingViesChecks :many
+SELECT DISTINCT p.organization_id FROM pending_vies_checks p
+JOIN customers c ON c.organization_id = p.organization_id AND c.id = p.customer_id
+JOIN billing_entities b ON b.organization_id = c.organization_id AND b.id = c.billing_entity_id
+WHERE p.updated_at < $1::timestamptz AND c.deleted_at IS NULL AND b.eu_tax_management
+ORDER BY p.organization_id
+`
+
+func (q *Queries) ListOrganizationsWithStalePendingViesChecks(ctx context.Context, before time.Time) ([]uuid.UUID, error) {
+	rows, err := q.db.Query(ctx, listOrganizationsWithStalePendingViesChecks, before)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []uuid.UUID{}
+	for rows.Next() {
+		var organization_id uuid.UUID
+		if err := rows.Scan(&organization_id); err != nil {
+			return nil, err
+		}
+		items = append(items, organization_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listOrganizationsWithStuckGeneratingInvoices = `-- name: ListOrganizationsWithStuckGeneratingInvoices :many
 SELECT DISTINCT i.organization_id FROM invoices i
 WHERE i.status = 'generating' AND i.invoice_type = 'subscription' AND i.created_at < $1::timestamptz

@@ -108,6 +108,10 @@ const (
 	// WorkExpiredX402SignInNonces: Sign-In-with-X nonces created
 	// x402.SignInNonceRetention before the instant (their cleanup).
 	WorkExpiredX402SignInNonces Work = "expired_x402_sign_in_nonces"
+	// WorkStalePendingVIESChecks: pending VIES checks of customers not
+	// deleted, whose billing entity manages EU taxes, unchanged for
+	// customer.PendingVIESCheckStaleAfter at the instant (their retry).
+	WorkStalePendingVIESChecks Work = "stale_pending_vies_checks"
 )
 
 // ScanDayMargin is how far past the instant a scan of local dates looks:
@@ -128,7 +132,7 @@ func WorkValues() []Work {
 		WorkExpiringOrderForms, WorkDailyUsages, WorkDunningCustomers, WorkEventsToValidate,
 		WorkExpiredRecordDeletions, WorkStuckGeneratingInvoices, WorkExecutableOrders, WorkTaxRetriedInvoices,
 		WorkAwaitingBillingSegments, WorkInboundWebhooks, WorkExpiredInboundWebhooks, WorkAbandonedPayments,
-		WorkX402Reconciliation, WorkExpiredX402SignInNonces,
+		WorkX402Reconciliation, WorkExpiredX402SignInNonces, WorkStalePendingVIESChecks,
 	}
 }
 

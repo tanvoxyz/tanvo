@@ -202,6 +202,10 @@ func dispatchQueue(kind string) port.Queue {
 	switch kind {
 	case webhooks.KindRetryInbound, webhooks.KindCleanInbound:
 		return port.QueuePayments
+	case customers.JobRetryPendingVIESChecks:
+		// lago runs the VIES checks on the default queue
+		// (app/jobs/customers/vies_check_job.rb:8).
+		return port.QueueDefault
 	}
 	return kernel.QueueOf(kind)
 }

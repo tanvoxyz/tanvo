@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/tanvoxyz/tanvo/libs/tax"
 )
@@ -154,5 +155,60 @@ func TestVIESClientRequest(t *testing.T) {
 	want := `<urn:checkVat><urn:countryCode>EL</urn:countryCode><urn:vatNumber>123456789</urn:vatNumber></urn:checkVat>`
 	if !strings.Contains(got, want) {
 		t.Errorf("request = %s, want it to contain %s", got, want)
+	}
+}
+
+// A VIES that cannot be reached, or whose answer cannot be read, is a
+// *VIESError the check retries; only a canceled context is not.
+func TestVIESClientTransport(t *testing.T) {
+	stop := make(chan struct{})
+	slow := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { <-stop }))
+	defer slow.Close()
+	defer close(stop)
+	garbled := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, "<env:Envelope><env:Body>")
+	}))
+	defer garbled.Close()
+	closed := httptest.NewServer(http.NotFoundHandler())
+	closedURL := closed.URL
+	closed.Close()
+	canceled, cancel := context.WithCancel(context.Background())
+	cancel()
+	tests := []struct {
+		name     string
+		source   string
+		ctx      context.Context
+		client   *tax.VIESClient
+		wantType tax.VIESErrorType
+	}{
+		{
+			name: "timeout", source: "spec/models/pending_vies_check_spec.rb:38 (v1.57.0)", ctx: context.Background(),
+			client: &tax.VIESClient{HTTP: &http.Client{Timeout: 50 * time.Millisecond}, Endpoint: slow.URL}, wantType: tax.VIESErrorTimeout,
+		},
+		{
+			name: "connection refused", source: "spec/models/pending_vies_check_spec.rb:44 (v1.57.0)", ctx: context.Background(),
+			client: &tax.VIESClient{Endpoint: closedURL}, wantType: tax.VIESErrorServiceUnavailable,
+		},
+		{
+			name: "unreadable answer", source: "spec/services/customers/vies_check_service_spec.rb:321 (v1.57.0)", ctx: context.Background(),
+			client: &tax.VIESClient{HTTP: garbled.Client(), Endpoint: garbled.URL}, wantType: tax.VIESErrorUnknown,
+		},
+		{name: "canceled context", ctx: canceled, client: &tax.VIESClient{HTTP: slow.Client(), Endpoint: slow.URL}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Logf("source: %s", tt.source)
+			_, err := tt.client.CheckVAT(tt.ctx, "IT12345678901")
+			ve, ok := errors.AsType[*tax.VIESError](err)
+			if tt.wantType == "" {
+				if err == nil || ok {
+					t.Fatalf("err = %v, want = a plain error", err)
+				}
+				return
+			}
+			if !ok || ve.Type != tt.wantType || ve.Message == "" {
+				t.Fatalf("err = %v, want = a *VIESError of type %s", err, tt.wantType)
+			}
+		})
 	}
 }
