@@ -44,8 +44,19 @@ func Migrate(ctx context.Context, pool *pgxpool.Pool, log *slog.Logger) error {
 		return fmt.Errorf("store: migrate: lock: %w", err)
 	}
 	defer func() { _, _ = conn.Exec(context.WithoutCancel(ctx), "SELECT pg_advisory_unlock($1)", migrateLockKey) }()
+	// CREATE SCHEMA IF NOT EXISTS needs the CREATE privilege on the
+	// database even when the schema exists, which the analytics role,
+	// owning the schema tanvo admin grant-analytics created, lacks.
+	var exists bool
+	if err := conn.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'analytics')").Scan(&exists); err != nil {
+		return fmt.Errorf("store: migrate: %w", err)
+	}
+	if !exists {
+		if _, err := conn.Exec(ctx, "CREATE SCHEMA analytics"); err != nil {
+			return fmt.Errorf("store: migrate: %w", err)
+		}
+	}
 	for _, stmt := range []string{
-		"CREATE SCHEMA IF NOT EXISTS analytics",
 		`CREATE TABLE IF NOT EXISTS analytics.schema_revisions (
 			version text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())`,
 	} {

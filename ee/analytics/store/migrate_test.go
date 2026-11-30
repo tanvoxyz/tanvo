@@ -85,3 +85,17 @@ func TestMigrateRejects(t *testing.T) {
 		})
 	}
 }
+
+// TestMigrateAsGrantedRole migrates as the role tanvo admin
+// grant-analytics prepares: it owns the analytics schema but may not
+// create schemas in the database.
+func TestMigrateAsGrantedRole(t *testing.T) {
+	e := newDB(t)
+	e.exec("CREATE SCHEMA analytics AUTHORIZATION " + readerRole)
+	reader := e.openPool(server.DSN(e.db, readerRole, readerRole))
+	for i := range 2 {
+		if err := store.Migrate(e.ctx, reader, quietLog()); err != nil {
+			t.Fatalf("Migrate() run %d error = %v", i+1, err)
+		}
+	}
+}
