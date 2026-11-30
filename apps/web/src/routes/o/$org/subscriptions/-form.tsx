@@ -107,7 +107,7 @@ const editable = new Set([
 ]);
 
 /** The properties of a charge with its edits applied. */
-function editedProperties(c: Charge, e: ChargeEdit): ChargeProperties | undefined {
+export function editedProperties(c: Charge, e: ChargeEdit): ChargeProperties | undefined {
   if (!c.properties) return undefined;
   const p = clone(ChargePropertiesSchema, c.properties);
   const m = p.model;
@@ -144,13 +144,15 @@ function editedProperties(c: Charge, e: ChargeEdit): ChargeProperties | undefine
   return p;
 }
 
-const changed = (e: ChargeEdit | undefined) =>
+/** True when a charge's edits change anything. */
+export const changed = (e: ChargeEdit | undefined) =>
   !!e &&
   Object.values(e).some((v) =>
     Array.isArray(v) ? v.some((r) => r.perUnit.trim() || r.flat.trim()) : typeof v === "string" && v.trim() !== "",
   );
 
-const propertiesEdited = (e: ChargeEdit) =>
+/** True when a charge's edits change its price. */
+export const propertiesEdited = (e: ChargeEdit) =>
   [e.amount, e.packageSize, e.freeUnits, e.rate, e.fixedAmount].some((v) => v?.trim()) ||
   !!e.ranges?.some((r) => r.perUnit.trim() || r.flat.trim());
 
@@ -310,7 +312,8 @@ function Dec({
   );
 }
 
-function ChargeOverride({
+/** The edits of one charge: its invoice name, minimum and price. */
+export function ChargeOverride({
   c,
   currency,
   edit,
@@ -350,13 +353,15 @@ function ChargeOverride({
               maxLength={255}
             />
           </Field>
-          <Dec
-            label={t("subscriptions.minAmount")}
-            value={edit.minAmount}
-            placeholder={c.minAmount || "0"}
-            onChange={(v) => set({ minAmount: v })}
-            suffix={currency}
-          />
+          {!c.payInAdvance && (
+            <Dec
+              label={t("subscriptions.minAmount")}
+              value={edit.minAmount}
+              placeholder={c.minAmount || "0"}
+              onChange={(v) => set({ minAmount: v })}
+              suffix={currency}
+            />
+          )}
         </div>
         {editable.has(c.chargeModel) && (
           <div className="grid gap-3 sm:grid-cols-3">
@@ -462,7 +467,8 @@ function ChargeOverride({
   );
 }
 
-function FixedChargeOverride({
+/** The edits of one fixed charge: its invoice name and units. */
+export function FixedChargeOverride({
   c,
   edit,
   onChange,

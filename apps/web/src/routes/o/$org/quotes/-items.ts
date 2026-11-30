@@ -3,6 +3,7 @@
 // minor unit), and the conversions between them and the form's text.
 import type { JsonObject } from "@bufbuild/protobuf";
 import { OrderType } from "@tanvo/proto/tanvo/quote/v1/quote_pb";
+import type { ChargeOverrideJson, ChargeSnapshot, FixedChargeOverrideJson, FixedChargeSnapshot } from "./-charges.ts";
 
 /** A quoted plan: the subscription it creates or the plan an amendment moves to. */
 export type PlanItem = {
@@ -16,6 +17,10 @@ export type PlanItem = {
     billingTime?: "calendar" | "anniversary";
     startDate?: string;
     endDate?: string;
+    /** The plan's charges when the quote was written, which the overrides name. */
+    charges?: ChargeSnapshot[];
+    /** The plan's fixed charges when the quote was written. */
+    fixedCharges?: FixedChargeSnapshot[];
   };
   overrides?: {
     amountCents?: number;
@@ -23,6 +28,8 @@ export type PlanItem = {
     invoiceDisplayName?: string;
     trialPeriod?: number;
     minimumCommitment?: { amountCents?: number; invoiceDisplayName?: string };
+    charges?: ChargeOverrideJson[];
+    fixedCharges?: FixedChargeOverrideJson[];
   };
 };
 

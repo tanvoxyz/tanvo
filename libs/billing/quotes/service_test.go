@@ -584,6 +584,80 @@ func TestExecuteSubscriptionCreation(t *testing.T) {
 	}
 }
 
+func TestExecuteChargeOverrides(t *testing.T) {
+	t.Parallel()
+	t.Log("source: spec/services/orders/subscription_creation/execute_service_spec.rb")
+	// The plan item as the console's quote editor writes it
+	// (apps/web/src/routes/o/$org/quotes/-billing.tsx): snapshots of the
+	// plan's charges, and overrides naming them by code with the whole
+	// edited properties in camelCase.
+	f := newFix(t)
+	p := f.h.Plan(period.Monthly, 100)
+	m := f.h.Metric("api_calls", catalog.AggregationTypeCount, "")
+	c := f.h.Charge(p, m, catalog.ChargeModelGraduated, `{"graduated_ranges":[`+
+		`{"from_value":0,"to_value":100,"per_unit_amount":"1","flat_amount":"0"},`+
+		`{"from_value":101,"to_value":null,"per_unit_amount":"0.5","flat_amount":"0"}]}`)
+	a := f.h.AddOn(1_000)
+	fc := f.h.FixedCharge(p, a, catalog.FixedChargeModelStandard, `{"amount":"10"}`, "1")
+	items := mustJSON(t, map[string]any{"plans": []any{map[string]any{
+		"id": p.ID.String(), "localId": "6c2b1f0e-5a0e-4f53-9a43-6d1f4f0d2b7a", "type": "plan",
+		"payload": map[string]any{
+			"code": p.Code, "startDate": f.h.Now().Format(time.DateOnly),
+			"charges":      []any{map[string]any{"id": c.ID.String(), "billableMetric": map[string]any{"code": m.Code}, "chargeModel": "graduated"}},
+			"fixedCharges": []any{map[string]any{"id": fc.ID.String(), "addOn": map[string]any{"code": a.Code}, "chargeModel": "standard"}},
+		},
+		"overrides": map[string]any{
+			"charges": []any{map[string]any{
+				"billableMetricCode": m.Code, "chargeModel": "graduated",
+				"properties": map[string]any{"graduatedRanges": []any{
+					map[string]any{"fromValue": 0, "toValue": 100, "perUnitAmount": "0.8", "flatAmount": "0"},
+					map[string]any{"fromValue": 101, "toValue": nil, "perUnitAmount": "0.5", "flatAmount": "0"},
+				}},
+				"minAmountCents": 5_000, "invoiceDisplayName": "API calls",
+			}},
+			"fixedCharges": []any{map[string]any{"addOnCode": a.Code, "units": "3", "invoiceDisplayName": "Seats"}},
+		},
+	}}})
+	q := f.quote(t, quote.OrderTypeSubscriptionCreation, items)
+	ap, err := f.svc.ApproveVersion(f.h.Ctx, f.h.OrgID(), q.Quote.ID, q.Current.Version.ID, nil)
+	if err != nil {
+		t.Fatalf("ApproveVersion() error = %v", err)
+	}
+	sig, err := f.svc.SignOrderForm(f.h.Ctx, f.h.OrgID(), ap.OrderForm.OrderForm.ID, quotes.SignInput{ExecutionMode: quote.ExecutionModeExecute})
+	if err != nil {
+		t.Fatalf("SignOrderForm() error = %v", err)
+	}
+	got, err := f.svc.Execute(f.h.Ctx, f.h.OrgID(), sig.Order.Order.ID)
+	if err != nil {
+		t.Fatalf("Execute() error = %v", err)
+	}
+	s := billingtest.Read(f.h, func(ctx context.Context, r port.Repos) (*subscription.Subscription, error) {
+		return r.Subscriptions.Get(ctx, f.h.OrgID(), got.Record.SubscriptionIDs[0])
+	})
+	if s.PlanID == p.ID {
+		t.Fatalf("got plan = %s, want = an overridden plan", s.PlanID)
+	}
+	charges := billingtest.Read(f.h, func(ctx context.Context, r port.Repos) ([]*catalog.Charge, error) {
+		return r.Charges.ListByPlan(ctx, f.h.OrgID(), s.PlanID)
+	})
+	want := catalog.MustProperties(`{"graduated_ranges":[` +
+		`{"from_value":0,"to_value":100,"per_unit_amount":"0.8","flat_amount":"0"},` +
+		`{"from_value":101,"to_value":null,"per_unit_amount":"0.5","flat_amount":"0"}]}`)
+	if len(charges) != 1 {
+		t.Fatalf("got %d charges, want = 1", len(charges))
+	}
+	oc := charges[0]
+	if !oc.Properties.Equal(want) || oc.MinAmount != 5_000 || oc.InvoiceDisplayName == nil || *oc.InvoiceDisplayName != "API calls" {
+		t.Errorf("got charge = %s, min %d, name %v, want = the negotiated ranges, min 5000, API calls", oc.Properties.Raw(), oc.MinAmount, oc.InvoiceDisplayName)
+	}
+	fixed := billingtest.Read(f.h, func(ctx context.Context, r port.Repos) ([]*catalog.FixedCharge, error) {
+		return r.FixedCharges.ListByPlan(ctx, f.h.OrgID(), s.PlanID)
+	})
+	if len(fixed) != 1 || fixed[0].Units.Cmp(money.MustParse("3")) != 0 {
+		t.Errorf("got fixed charges = %+v, want = one of 3 units", fixed)
+	}
+}
+
 func TestExecuteScheduledOrders(t *testing.T) {
 	t.Parallel()
 	t.Log("source: spec/jobs/clock/execute_scheduled_orders_job_spec.rb:15")

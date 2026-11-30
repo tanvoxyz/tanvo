@@ -2,8 +2,11 @@
 // coupons and wallet credits of a subscription order, the add-ons of a
 // one-off order. Each item is edited in a sheet; amounts are typed as
 // decimals in the quote's currency and stored in its minor unit.
-import { useQuery } from "@connectrpc/connect-query";
-import type { AddOn } from "@tanvo/proto/tanvo/catalog/v1/add_on_pb";
+import { createQueryOptions, useQuery, useTransport } from "@connectrpc/connect-query";
+import { useQueries } from "@tanstack/react-query";
+import { type AddOn, AddOnService } from "@tanvo/proto/tanvo/catalog/v1/add_on_pb";
+import type { Charge } from "@tanvo/proto/tanvo/catalog/v1/charge_pb";
+import { BillableMetricService } from "@tanvo/proto/tanvo/catalog/v1/metric_pb";
 import type { Plan } from "@tanvo/proto/tanvo/catalog/v1/plan_pb";
 import { type Coupon, CouponFrequency, CouponService, CouponType } from "@tanvo/proto/tanvo/coupon/v1/coupon_pb";
 import { OrderType } from "@tanvo/proto/tanvo/quote/v1/quote_pb";
@@ -20,8 +23,28 @@ import { Select } from "@tanvo/ui/select";
 import { type ReactNode, useDeferredValue, useState } from "react";
 import { FieldRow } from "~/components/page.tsx";
 import { AddOnPicker } from "../invoices/-pickers.tsx";
-import { PlanPicker, usePlan } from "../subscriptions/-form.tsx";
+import {
+  type ChargeEdit,
+  ChargeOverride,
+  changed,
+  editedProperties,
+  FixedChargeOverride,
+  noOverrides,
+  overridesValid,
+  PlanPicker,
+  propertiesEdited,
+  usePlan,
+} from "../subscriptions/-form.tsx";
 import { PlanName } from "../subscriptions/-lib.tsx";
+import {
+  type ChargeOverrideJson,
+  chargeModelName,
+  editsOf,
+  type FixedChargeOverrideJson,
+  type FixedEdit,
+  fixedChargeModelName,
+  propertiesJson,
+} from "./-charges.ts";
 import {
   type AddOnItem,
   addOnTotal,
@@ -256,14 +279,50 @@ function PlanMeta({ item }: { item: PlanItem }) {
   const t = useT();
   const f = useFormat();
   const p = item.payload;
+  const negotiated = (item.overrides?.charges?.length ?? 0) + (item.overrides?.fixedCharges?.length ?? 0);
   const parts = [
     p.code,
     p.subscriptionName,
     p.startDate && t("quotes.items.startsOn", { date: f.date(new Date(p.startDate)) }),
     p.endDate && t("quotes.items.endsOn", { date: f.date(new Date(p.endDate)) }),
     item.overrides?.trialPeriod !== undefined && t("quotes.items.trialDays", { count: item.overrides.trialPeriod }),
+    negotiated > 0 && t("quotes.items.chargesOverridden", { count: negotiated }),
   ].filter(Boolean);
   return <>{parts.join(" · ")}</>;
+}
+
+/**
+ * The codes of a plan's billable metrics and add-ons by ID, which name its
+ * charges in a quote, and the metrics more than one charge uses, whose
+ * overrides would be ambiguous.
+ */
+function useCodes(plan: Plan | undefined) {
+  const transport = useTransport();
+  const metricIds = [...new Set(plan?.charges.map((c) => c.billableMetricId) ?? [])];
+  const addOnIds = [...new Set(plan?.fixedCharges.map((c) => c.addOnId) ?? [])];
+  const metrics = useQueries({
+    queries: metricIds.map((id) =>
+      createQueryOptions(BillableMetricService.method.getBillableMetric, { billableMetricId: id }, { transport }),
+    ),
+  });
+  const addOns = useQueries({
+    queries: addOnIds.map((id) => createQueryOptions(AddOnService.method.getAddOn, { addOnId: id }, { transport })),
+  });
+  const byId = (ids: string[], codes: (string | undefined)[]) =>
+    Object.fromEntries(ids.flatMap((id, i) => (codes[i] ? [[id, codes[i]]] : []))) as Record<string, string>;
+  const counts = new Map<string, number>();
+  for (const c of plan?.charges ?? []) counts.set(c.billableMetricId, (counts.get(c.billableMetricId) ?? 0) + 1);
+  return {
+    metrics: byId(
+      metricIds,
+      metrics.map((q) => q.data?.billableMetric?.code),
+    ),
+    addOns: byId(
+      addOnIds,
+      addOns.map((q) => q.data?.addOn?.code),
+    ),
+    shared: new Set([...counts].filter(([, n]) => n > 1).map(([id]) => id)),
+  };
 }
 
 function PlanSheet({
@@ -280,9 +339,22 @@ function PlanSheet({
   onSave: (item: PlanItem) => void;
 }) {
   const t = useT();
-  const [picked, setPlan] = useState<Plan>();
-  const quoted = usePlan(picked ? undefined : item?.id);
-  const plan = picked ?? quoted;
+  const [picked, setPicked] = useState<Plan>();
+  const full = usePlan(picked?.id ?? item?.id);
+  const plan = picked ?? full;
+  // The plan with its charges: the picked plan once loaded.
+  const charged = full && (!picked || full.id === picked.id) ? full : undefined;
+  const codes = useCodes(charged);
+  const [chargeEdits, setChargeEdits] = useState<Record<string, ChargeEdit>>();
+  const [fixedEdits, setFixedEdits] = useState<Record<string, FixedEdit>>();
+  const quotedEdits = !picked && charged && item ? editsOf(charged, item, currency) : undefined;
+  const edits = chargeEdits ?? quotedEdits?.charges ?? {};
+  const fixed = fixedEdits ?? quotedEdits?.fixedCharges ?? {};
+  const setPlan = (p: Plan | undefined) => {
+    setPicked(p);
+    setChargeEdits({});
+    setFixedEdits({});
+  };
   const planId = plan?.id ?? item?.id ?? "";
   const planCode = plan?.code ?? item?.payload.code ?? "";
   const o = item?.overrides;
@@ -308,16 +380,69 @@ function PlanSheet({
         : undefined,
     trial: v.trial.trim() && !/^\d+$/.test(v.trial.trim()) ? t("quotes.items.invalidNumber") : undefined,
     endDate: v.startDate && v.endDate && v.endDate < v.startDate ? t("quotes.items.endBeforeStart") : undefined,
+    charges:
+      !overridesValid({ ...noOverrides(), charges: edits, fixedCharges: fixed }) ||
+      Object.values(edits).some((e) => !centsValid(e.minAmount ?? "", currency))
+        ? t("quotes.items.invalidAmount")
+        : undefined,
   };
+  const negotiable = (c: Charge) => !!codes.metrics[c.billableMetricId] && !codes.shared.has(c.billableMetricId);
   const save = () => {
     setTried(true);
     if (Object.values(errors).some(Boolean)) return;
+    const cs = charged?.charges ?? [];
+    const fcs = charged?.fixedCharges ?? [];
+    const edited = cs.filter((c) => changed(edits[c.id]) && !codes.shared.has(c.billableMetricId));
+    const editedFixed = fcs.filter((c) => fixed[c.id]?.units?.trim() || fixed[c.id]?.name?.trim());
+    // The codes name the charges at execution; wait for them.
+    if (edited.some((c) => !codes.metrics[c.billableMetricId]) || editedFixed.some((c) => !codes.addOns[c.addOnId]))
+      return;
+    const charges = edited.map((c): ChargeOverrideJson => {
+      const e = edits[c.id]!;
+      const p = propertiesEdited(e) ? editedProperties(c, e) : undefined;
+      return {
+        billableMetricCode: codes.metrics[c.billableMetricId]!,
+        chargeModel: chargeModelName(c.chargeModel),
+        properties: p && propertiesJson(p),
+        minAmountCents: e.minAmount?.trim() ? toCents(e.minAmount, currency) : undefined,
+        invoiceDisplayName: opt(e.name ?? ""),
+      };
+    });
+    const fixedCharges = editedFixed.map(
+      (c): FixedChargeOverrideJson => ({
+        addOnCode: codes.addOns[c.addOnId]!,
+        units: opt(fixed[c.id]?.units ?? ""),
+        invoiceDisplayName: opt(fixed[c.id]?.name ?? ""),
+      }),
+    );
     const overrides: NonNullable<PlanItem["overrides"]> = {
       amountCents: v.amount.trim() ? toCents(v.amount, currency) : undefined,
       trialPeriod: v.trial.trim() ? Number(v.trial) : undefined,
       invoiceDisplayName: opt(v.invoiceDisplayName),
       minimumCommitment: v.commitment.trim() ? { amountCents: toCents(v.commitment, currency) } : undefined,
+      charges: charges.length ? charges : undefined,
+      fixedCharges: fixedCharges.length ? fixedCharges : undefined,
     };
+    // The plan's charges as they are now: the overrides name them by code,
+    // and the execution checks they are still the plan's.
+    const snapshots = charged
+      ? {
+          charges: cs
+            .filter((c) => codes.metrics[c.billableMetricId])
+            .map((c) => ({
+              id: c.id,
+              billableMetric: { code: codes.metrics[c.billableMetricId]! },
+              chargeModel: chargeModelName(c.chargeModel),
+            })),
+          fixedCharges: fcs
+            .filter((c) => codes.addOns[c.addOnId])
+            .map((c) => ({
+              id: c.id,
+              addOn: { code: codes.addOns[c.addOnId]! },
+              chargeModel: fixedChargeModelName(c.chargeModel),
+            })),
+        }
+      : { charges: item?.payload.charges, fixedCharges: item?.payload.fixedCharges };
     const hasOverrides = Object.values(overrides).some((x) => x !== undefined);
     onSave({
       id: planId,
@@ -330,6 +455,8 @@ function PlanSheet({
         billingTime: amending ? undefined : (v.billingTime as "calendar" | "anniversary") || undefined,
         startDate: amending ? undefined : v.startDate || undefined,
         endDate: v.endDate || undefined,
+        charges: snapshots.charges?.length ? snapshots.charges : undefined,
+        fixedCharges: snapshots.fixedCharges?.length ? snapshots.fixedCharges : undefined,
       },
       overrides: hasOverrides ? overrides : undefined,
     });
@@ -421,6 +548,36 @@ function PlanSheet({
           />
         </Field>
       </FieldRow>
+      {charged && charged.charges.length > 0 && (
+        <>
+          <h4 className="mt-2 text-headline text-fg">{t("quotes.items.charges")}</h4>
+          <p className="-mt-3 text-caption text-fg-muted">{t("quotes.items.chargesHint")}</p>
+          {tried && errors.charges && <p className="-mt-2 text-caption text-danger">{errors.charges}</p>}
+          {charged.charges.filter(negotiable).map((c) => (
+            <ChargeOverride
+              key={c.id}
+              c={c}
+              currency={currency}
+              edit={edits[c.id] ?? {}}
+              onChange={(e) => setChargeEdits({ ...edits, [c.id]: e })}
+            />
+          ))}
+          {codes.shared.size > 0 && <p className="text-caption text-fg-muted">{t("quotes.items.sharedMetric")}</p>}
+        </>
+      )}
+      {charged && charged.fixedCharges.length > 0 && (
+        <>
+          <h4 className="mt-2 text-headline text-fg">{t("quotes.items.fixedCharges")}</h4>
+          {charged.fixedCharges.map((c) => (
+            <FixedChargeOverride
+              key={c.id}
+              c={c}
+              edit={fixed[c.id] ?? {}}
+              onChange={(e) => setFixedEdits({ ...fixed, [c.id]: e })}
+            />
+          ))}
+        </>
+      )}
     </ItemSheet>
   );
 }
