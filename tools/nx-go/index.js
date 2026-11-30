@@ -34,9 +34,9 @@ function goTargets(root, workspaceRoot) {
     }),
   };
   if (existsSync(join(workspaceRoot, root, 'buf.yaml'))) {
-    targets.generate = run('buf generate', root, {
+    targets.generate = run('buf generate && buf build -o descriptor/tanvo.binpb', root, {
       cache: false,
-      outputs: ['{projectRoot}/gen'],
+      outputs: ['{projectRoot}/gen', '{projectRoot}/descriptor/tanvo.binpb'],
     });
     targets['buf-lint'] = run('buf lint && buf format --diff --exit-code', root, {
       cache: true,

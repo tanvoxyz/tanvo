@@ -79,7 +79,7 @@ Every Go module also works without Nx: `cd libs/money && mise exec -- go test ./
 - Sources in `libs/proto/tanvo/<domain>/v1/`, `edition = "2023"`, package `tanvo.<domain>.v1`.
 - Go code with the Opaque API; Connect handlers with simple signatures.
 - Public RPCs carry `google.api.http` annotations (AIP resource style) for Vanguard; JSON uses proto names (snake_case).
-- After changing a `.proto`, run `pnpm nx run proto:generate` and commit `gen/`; never edit `gen/` by hand. `buf lint` and `buf breaking` must pass.
+- After changing a `.proto`, run `pnpm nx run proto:generate` and commit `gen/` and `descriptor/tanvo.binpb`; never edit `gen/` by hand. `buf lint` and `buf breaking` must pass.
 - Validate requests with protovalidate; mark mandatory fields `(buf.validate.field).required = true`.
 
 ## Storage Conventions (libs/store)

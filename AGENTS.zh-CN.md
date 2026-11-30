@@ -79,7 +79,7 @@ pnpm nx show projects                              # 列出项目（名称 = 目
 - 源文件在 `libs/proto/tanvo/<domain>/v1/`，使用 `edition = "2023"`，包名为 `tanvo.<domain>.v1`。
 - Go 代码使用 Opaque API；Connect handler 使用 simple 签名。
 - 公开 RPC 带有供 Vanguard 使用的 `google.api.http` 注解（AIP 资源风格）；JSON 使用 proto 字段名（snake_case）。
-- 修改 `.proto` 后运行 `pnpm nx run proto:generate` 并提交 `gen/`；不要手动编辑 `gen/`。`buf lint` 与 `buf breaking` 必须通过。
+- 修改 `.proto` 后运行 `pnpm nx run proto:generate` 并提交 `gen/` 与 `descriptor/tanvo.binpb`；不要手动编辑 `gen/`。`buf lint` 与 `buf breaking` 必须通过。
 - 用 protovalidate 校验请求；必填字段标注 `(buf.validate.field).required = true`。
 
 ## 存储约定（libs/store）

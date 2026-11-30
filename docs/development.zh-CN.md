@@ -82,7 +82,7 @@ pnpm nx graph                                       # 依赖图
 
 | 源 | 生成器 | 输出 | 命令 |
 | :--- | :--- | :--- | :--- |
-| `libs/proto/tanvo/**/*.proto` | buf 远程插件（版本固定在 `buf.gen.yaml` 中）：protoc-gen-go（Opaque API）、connect-go v2、connect-openapi（`sudorandom/protoc-gen-connect-openapi`，OpenAPI 3.1）、protoc-gen-es v2 | `libs/proto/gen/` | `pnpm nx run proto:generate` |
+| `libs/proto/tanvo/**/*.proto` | buf 远程插件（版本固定在 `buf.gen.yaml` 中）：protoc-gen-go（Opaque API）、connect-go v2、connect-openapi（`sudorandom/protoc-gen-connect-openapi`，OpenAPI 3.1）、protoc-gen-es v2；`buf build` 生成带文档注释的描述符集，由 `libs/proto/descriptor` 嵌入（MCP 服务器的工具） | `libs/proto/gen/`、`libs/proto/descriptor/tanvo.binpb` | `pnpm nx run proto:generate` |
 | `libs/store/schema/*.sql` | Atlas（以库的形式） | `libs/store/migrations/` | `pnpm nx run store:migrate-diff` |
 | `libs/store/queries/*.sql` | sqlc | `libs/store/internal/db/` | `pnpm nx run store:sqlc` |
 | `libs/expression/crates/**` | cargo（wasm32-unknown-unknown，release） | `libs/expression/go/expression.wasm` | `pnpm nx run expression:wasm` |
