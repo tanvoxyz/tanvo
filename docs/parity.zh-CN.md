@@ -912,7 +912,7 @@ v1.55.0 中只有准入检查可达（`config/routes/shared_api.rb:174`），结
 | 导出文件 7 天后过期 | `app/models/data_export.rb` | libs/billing | 已完成 | 文件在过期前由服务器提供（cli `TestScenarioAdminEmails`） |
 | 导出完成邮件 | `app/mailers/data_export_mailer.rb` | libs/mail | 已完成 | 在 cli `TestScenarioAdminEmails` 中端到端运行：分片、合并、就绪邮件与文件下载 |
 | 发票、费用、贷项通知单、钱包、订阅、告警、每日用量及其他业务表的导出视图（`exports_*`） | `db/views/exports_*.sql` | libs/store | 已完成 | libs/store/schema/30_export_views.sql 中的 29 个只读视图：计费指标、开票主体、套餐、费用项（charges）、税、用量阈值、功能、权益、优惠券、客户、集成客户、已应用优惠券、订阅、发票、发票订阅、发票应用税、发票结算、费用、贷项通知单、贷项通知单应用税、钱包、钱包交易、钱包交易消耗、付款请求、付款、每日用量、告警阈值、已触发告警以及删除记录（§1.49）。行的选取与 lago 相同：发票不含 generating、open 与 closed，已删除的发票带着其状态导出（`exports_invoices_v04.sql:77-82`）；已删除发票的费用、发票订阅与发票税不导出；已删除的贷项通知单、已删除的计费指标及其已删除的过滤器、已删除的套餐不导出；告警只导出已触发的。视图为 `security_invoker`，因此读取者的行级安全生效；从不更新的行以其 created_at 或父对象的时间作为增量同步的 `updated_at`。migrate-diff 会比较视图（开源 Atlas 规划器忽略视图）：变更过的视图，或读取了某表而会阻止该表计划变更的视图，在表变更前删除、之后重建。偏差（采用 Tanvo 的命名：无 `lago_` 前缀，使用 Tanvo 的列名与最小货币单位金额）：没有 `exports_fees_taxes` 与 `exports_item_metadata`，因为费用税（`fees.applied_taxes`）与条目元数据是其所属对象的列，随所属对象导出并在每次更新时重新导出，因此不需要删除记录；lago 的三个权益视图按存储方式合为 `exports_features`（含特权）与 `exports_entitlements`（含 `privilege_values`）；lago 的 `pending` 发票即 `tax_status = pending` 的 `open` 发票（领域 §11）；税列出其 `billing_entity_ids` 而非 `applied_to_organization`，客户的时区与宽限期回落到开票主体的，因为计费设置位于开票主体上（领域 §4）；Tanvo 未建模的遗留字段不导出（`version_number`、客户的 `vat_rate`、`external_salesforce_id`、提供者 `settings`）。不重现 lago 视图的缺陷（§4）。测试：porttest `RunExportViews`（`TestExportViewsPostgres`：每个视图、组织隔离、发票状态与应付金额、费用的客户与条目、已删除发票的子行、已删除的贷项通知单、付款的发票、删除记录） |
-| 导出视图的数据仓库同步 | Lago 私有的数据管道 | ee/pipeline | 计划中 | 读取视图的独立进程（架构 §14） |
+| 导出视图的数据仓库同步 | Lago 私有的数据管道 | ee/pipeline | 已完成 | `tanvo-pipeline` 服务（[架构 §14.4](architecture.zh-CN.md#144-数据管道服务的部署)）按 `(updated_at, id)` 增量复制一个组织的视图，截至数据库时钟减去延迟（5 分钟），写入 S3（Parquet）、BigQuery（加载作业）、Snowflake（SQL API，密钥对认证）或 ClickHouse（`ReplacingMergeTree`），作为只追加的变更日志，至少投递一次。核心的删除记录（§1.49）随之复制；离开视图而没有删除记录的行（已删除的套餐、计费指标）由每日对已复制 ID 的对账写入删除记录。十进制数须放入 `Decimal(38, 15)`（BigQuery 中为 `BIGNUMERIC`），否则运行失败。Lago 的数据管道是私有的，因此目的地、布局与对账均为 Tanvo 自己的设计。测试：ee/pipeline 的 `syncer.TestRun`、`TestRunFailure` 与基于 PostgreSQL 的 `store` 测试；每个目的地针对模拟 API 测试（S3 SigV4 向量、读回 Parquet） |
 
 ### 1.44 分析
 
@@ -1039,7 +1039,7 @@ Lago 的每个时钟任务都成为一个 River 周期任务，或一个在到�
 | Data API、Superset | 私有云服务 | ee/analytics | |
 | 财务助手、AI 对话 | 私有云服务 | ee/assistant | 带 MCP 服务器 |
 | CS 管理工具 | 私有云服务 | ee | 组织开关改为 `tanvo admin` 命令 |
-| 数据管道（`exports_*` 视图的数据仓库同步） | 私有云服务 | ee/pipeline | 视图（§1.43）和删除记录（§1.49）在核心中 |
+| 数据管道（`exports_*` 视图的数据仓库同步） | 私有云服务 | ee/pipeline | 视图（§1.43）和删除记录（§1.49）在核心中；由 `tanvo-pipeline` 复制（[架构 §14.4](architecture.zh-CN.md#144-数据管道服务的部署)） |
 | 功能开关 `postgres_enriched_events`、`multi_connection`、`product_catalog`、`realtime_usage`、`account_tree`、`x402_payments`、`stripe_shared_payment_token`、`skip_credit_invoice_auto_payment_delay` | 功能开关 | 核心 | 不带开关直接提供；最后一个成为计费主体设置。v1.57.0 的开关 `x402_mainnet` 成为组织设置 `x402_mainnet`（默认测试网）：连接必须使用组织环境的网络，准入检查拒绝环境之外的连接 |
 | 组织列 `custom_aggregation` | 列开关 | 不移植 | 控制已废弃的 `custom_agg`（§2） |
 

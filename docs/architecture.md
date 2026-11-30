@@ -578,7 +578,7 @@ Features behind Lago's premium license (progressive billing, wallets' advanced r
 * Analytics and dashboards (MRR movements, revenue streams, prepaid credits, usage, revenue recognition), replacing Lago's private Data API and Superset.
 * An MCP server exposing Tanvo's API as tools, generated from the `libs/proto` descriptors (§14.2).
 * The billing assistant: an AI agent over a pluggable model provider, calling the API through the MCP server's tools and tokens, replacing Lago's finance assistant and AI conversations (§14.3).
-* Warehouse sync: copying the core's read-only export views, with their deletion tombstones, to customer data warehouses, replacing Lago's private data pipeline ([Feature Parity §1.43](parity.md#143-data-exports)).
+* Warehouse sync: copying the core's read-only export views, with their deletion tombstones, to customer data warehouses, replacing Lago's private data pipeline (§14.4, [Feature Parity §1.43](parity.md#143-data-exports)).
 * Customer-success tooling and the other private services listed in [Feature Parity §1.50](parity.md#150-lago-gates-and-their-tanvo-placement).
 
 Self-hosted installations enable them with an offline-verifiable license key (Ed25519-signed); Tanvo Cloud enables them per plan. The AGPL core contains no license checks; it only issues the short-lived tokens these services accept. The order and design of each service are planned in [Roadmap §5](roadmap.md#5-phase-7-plan-what-lago-keeps-closed).
@@ -672,6 +672,51 @@ console ─▶ ingress ─┬─ /v1/*            ─▶ tanvo serve (api)    is
 | `TANVO_LICENSE_KEY` | The license key |
 | `TANVO_ASSISTANT_LISTEN` | The listen address, `:8092` by default |
 | `TANVO_LOG_LEVEL` | `debug`, `info` (default), `warn` or `error` |
+
+### 14.4 Pipeline Deployment
+
+`ee/pipeline` builds the `tanvo-pipeline` binary, which copies the core's export views and their deletion records to an organization's data warehouse: S3 (or an S3-compatible store) as Parquet files, BigQuery, Snowflake or ClickHouse. It runs as one process beside `tanvo serve`; a second replica is safe, as each sync runs under a PostgreSQL advisory lock.
+
+```
+tanvo-pipeline ──┬─ reads exports_* views as its role, one organization per sync
+                 ├─ reads and writes the pipeline schema (syncs, cursors, copied IDs)
+                 └─ writes ─▶ S3 (Parquet) │ BigQuery (load jobs) │ Snowflake (SQL API) │ ClickHouse (HTTP)
+```
+
+* **Syncs.** `TANVO_PIPELINE_CONFIG` names a JSON file of syncs. A sync copies one organization's views (all by default, or the tables it lists, such as `invoices`) to one destination every `interval` (1 hour by default, at least 1 minute), in batches of `batch_size` rows (10,000 by default). `${VAR}` in the file is replaced by the environment variable, for secrets. A destination table is named after its view without `exports_`, after an optional `table_prefix`; every sync copies `record_deletions`.
+* **Reading the core.** The pipeline connects as a dedicated role prepared like the analytics role (§14.1): `tanvo admin grant-analytics <role> --schema pipeline`. Every read sets `tanvo.organization_id` in a read-only transaction, so row-level security applies.
+* **Incremental copies.** Each run reads every view by `(updated_at, id)` after the sync's cursor, up to the database's clock less `lag` (5 minutes by default), writes each batch, then advances the cursor in the `pipeline` schema. Delivery is at least once: a run that fails between a write and its cursor writes the batch again. A destination table is therefore a change log: a row is written again each time it changes, and a reader keeps the copy with the latest `updated_at` for each `id` and leaves out the IDs of `record_deletions` for that table. The lag leaves transactions in progress the time to commit; a transaction that commits later than the lag with an older `updated_at` is missed until the row changes again, or until `tanvo-pipeline reset` copies everything again.
+* **Deletions.** The core writes deletion records for fees, invoice subscriptions and applied taxes ([Feature Parity §1.49](parity.md#149-platform-services)); they are copied like any view. Other rows leave the views without one, such as deleted plans and billable metrics. The pipeline keeps the IDs each sync copied, and every `reconcile_interval` (24 hours by default) writes a deletion record to the destination's `record_deletions` for each ID a view no longer has, with the view's table name and the record's ID, as the core does.
+* **Types.** Strings, integers, floats, booleans, timestamps (UTC, microseconds) and dates keep their types. Decimals are `Decimal(38, 15)` in Parquet, ClickHouse and Snowflake and `BIGNUMERIC` in BigQuery; a value that does not fit fails the run instead of being rounded. JSON and arrays are JSON in BigQuery, `VARIANT` in Snowflake and strings elsewhere. New view columns are added to the destination tables; dropped ones stay.
+* **Destinations.** S3 writes one zstd Parquet file per batch under `<prefix>/<table>/date=<day>/`, signed with SigV4 and a key pair from the file. BigQuery appends each batch with a load job that creates the table (partitioned by the day of `updated_at`, clustered by organization and ID) and adds missing columns; it authenticates with a service account key file or the application default credentials. Snowflake inserts with the SQL API, authenticated with an RSA key pair (an unencrypted PKCS #8 key file); the user needs a warehouse and a schema it may create tables in. ClickHouse creates `ReplacingMergeTree(updated_at)` tables ordered by organization and ID, which merge the copies of a row.
+* **Commands.** `serve` runs every sync on its interval and answers `/healthz`; `sync -name S` runs one sync once; `reset -sync S [-view T]…` forgets the cursors and copied IDs of a sync (or of some tables) so the next run copies them again; `migrate` applies the schema's migrations under `ee/pipeline/store/migrations`, which `serve` also applies. A sync whose organization or destination changed refuses to run until it is reset.
+* **Self-hosted.** Without a license nothing changes. With one, the deployment adds `tanvo-pipeline` with `TANVO_LICENSE_KEY`, checked by `ee/license` at start-up and daily; once the key expires, runs stop and `/healthz` answers `503`.
+* **Telemetry.** §15: a span per run, the `tanvo.pipeline.rows` counter by sync and table, `tanvo.pipeline.runs` by sync and outcome, the `tanvo.pipeline.run.duration` histogram, HTTP spans to the destinations, and JSON logs bridged to OTel. Organization IDs go on spans and logs only.
+
+| Variable | Use |
+| :--- | :--- |
+| `TANVO_PIPELINE_DATABASE_URL` | The core database, as the pipeline's role (required) |
+| `TANVO_PIPELINE_CONFIG` | The JSON file of the syncs (`serve`, `sync`) |
+| `TANVO_LICENSE_KEY` | The license key (`serve`, `sync`) |
+| `TANVO_PIPELINE_LISTEN` | The health check's listen address, `:8093` by default |
+| `TANVO_LOG_LEVEL` | `debug`, `info` (default), `warn` or `error` |
+
+The file holds `lag` and `reconcile_interval` (durations such as `"5m"`) and the `syncs`:
+
+```json
+{
+  "syncs": [{
+    "name": "acme-bigquery",
+    "organization_id": "0b5f…",
+    "interval": "30m",
+    "views": ["invoices", "fees", "credit_notes"],
+    "destination": {"bigquery": {"project": "acme-data", "dataset": "billing", "location": "EU",
+                                 "credentials_file": "/secrets/bigquery.json"}}
+  }]
+}
+```
+
+A destination is one of `s3` (`bucket`, `prefix`, `region`, `endpoint`, `access_key_id`, `secret_access_key`, `session_token`, `path_style`), `bigquery` (`project`, `dataset`, `location`, `credentials_file`), `snowflake` (`account`, `user`, `private_key_file`, `role`, `warehouse`, `database`, `schema`) and `clickhouse` (`url`, `database`, `user`, `password`).
 
 ---
 

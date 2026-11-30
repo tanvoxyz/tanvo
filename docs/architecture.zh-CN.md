@@ -578,7 +578,7 @@ Lago 高级许可证之下的功能（渐进式计费、钱包的高级规则、
 * 分析与仪表盘（MRR 变动、收入流、预付额度、用量、收入确认），取代 Lago 私有的 Data API 与 Superset。
 * 把 Tanvo API 暴露为工具的 MCP 服务器，由 `libs/proto` 描述符生成（§14.2）。
 * 计费助手：基于可插拔模型提供方、通过 MCP 服务器的工具与令牌调用 API 的 AI 智能体，取代 Lago 的财务助手与 AI 对话（§14.3）。
-* 数据仓库同步：把核心的只读导出视图连同其删除墓碑复制到客户的数据仓库，取代 Lago 私有的数据管道（[功能对齐 §1.43](parity.zh-CN.md#143-数据导出)）。
+* 数据仓库同步：把核心的只读导出视图连同其删除墓碑复制到客户的数据仓库，取代 Lago 私有的数据管道（§14.4，[功能对齐 §1.43](parity.zh-CN.md#143-数据导出)）。
 * 客户成功工具，以及[功能对齐 §1.50](parity.zh-CN.md#150-lago-的开关及其在-tanvo-中的归属)列出的其他私有服务。
 
 自托管安装通过可离线验证的许可证密钥（Ed25519 签名）启用它们；Tanvo Cloud 按套餐启用。AGPL 核心不包含任何许可证检查，只签发这些服务所接受的短期令牌。各服务的顺序与设计见[路线图 §5](roadmap.zh-CN.md#5-阶段-7-计划lago-未开源的部分)。
@@ -672,6 +672,51 @@ MCP 客户端 ─▶ ingress ─┬─ /v1/*  ─▶ tanvo serve (api)   签发 
 | `TANVO_LICENSE_KEY` | 许可证密钥 |
 | `TANVO_ASSISTANT_LISTEN` | 监听地址，默认 `:8092` |
 | `TANVO_LOG_LEVEL` | `debug`、`info`（默认）、`warn` 或 `error` |
+
+### 14.4 数据管道服务的部署
+
+`ee/pipeline` 构建 `tanvo-pipeline` 二进制，把核心的导出视图及其删除记录复制到组织的数据仓库：S3（或兼容 S3 的存储）上的 Parquet 文件、BigQuery、Snowflake 或 ClickHouse。它作为一个进程运行在 `tanvo serve` 旁边；再运行一个副本也是安全的，因为每个同步都在 PostgreSQL 咨询锁下运行。
+
+```
+tanvo-pipeline ──┬─ 以其角色读取 exports_* 视图，每个同步一个组织
+                 ├─ 读写 pipeline 模式（同步、游标、已复制的 ID）
+                 └─ 写入 ─▶ S3（Parquet）│ BigQuery（加载作业）│ Snowflake（SQL API）│ ClickHouse（HTTP）
+```
+
+* **同步。** `TANVO_PIPELINE_CONFIG` 指向一个 JSON 同步配置文件。一个同步每隔 `interval`（默认 1 小时，至少 1 分钟）把一个组织的视图（默认全部，或其列出的表，如 `invoices`）复制到一个目的地，每批 `batch_size` 行（默认 10,000）。文件中的 `${VAR}` 替换为环境变量，用于密钥。目的地的表以视图名去掉 `exports_` 命名，前面可加 `table_prefix`；每个同步都复制 `record_deletions`。
+* **读取核心。** 数据管道以专用角色连接，该角色的准备方式与分析服务的角色相同（§14.1）：`tanvo admin grant-analytics <role> --schema pipeline`。每次读取都在只读事务中设置 `tanvo.organization_id`，因此行级安全生效。
+* **增量复制。** 每次运行按 `(updated_at, id)` 读取每个视图中同步游标之后、截至数据库时钟减去 `lag`（默认 5 分钟）的行，写入每一批，再在 `pipeline` 模式 中推进游标。投递至少一次：在写入与推进游标之间失败的运行会再次写入该批。因此目的地的表是变更日志：一行每次变更都再写一次，读者对每个 `id` 保留 `updated_at` 最新的副本，并排除 `record_deletions` 中该表的 ID。`lag` 给进行中的事务留出提交时间；晚于 `lag` 才提交、且 `updated_at` 更早的事务会被漏掉，直到该行再次变更，或 `tanvo-pipeline reset` 重新复制全部数据。
+* **删除。** 核心为费用、发票订阅与适用税写入删除记录（[功能对齐 §1.49](parity.zh-CN.md#149-平台服务)），它们和其他视图一样被复制。其他行离开视图时没有删除记录，例如已删除的套餐与计费指标。数据管道记录每个同步复制过的 ID，每隔 `reconcile_interval`（默认 24 小时）为视图中已不存在的每个 ID 向目的地的 `record_deletions` 写一条删除记录，带视图的表名与记录 ID，与核心的做法相同。
+* **类型。** 字符串、整数、浮点数、布尔值、时间戳（UTC，微秒）与日期保持其类型。十进制数在 Parquet、ClickHouse 与 Snowflake 中为 `Decimal(38, 15)`，在 BigQuery 中为 `BIGNUMERIC`；放不下的值使运行失败，而不是被舍入。JSON 与数组在 BigQuery 中为 JSON，在 Snowflake 中为 `VARIANT`，其他目的地为字符串。视图新增的列会加到目的地的表中；删除的列保留。
+* **目的地。** S3 为每批写一个 zstd 压缩的 Parquet 文件，位于 `<prefix>/<table>/date=<day>/` 下，以 SigV4 和文件中的密钥对签名。BigQuery 用加载作业追加每一批，作业会创建表（按 `updated_at` 的日期分区，按组织与 ID 聚簇）并添加缺少的列；它以服务账号密钥文件或应用默认凭据认证。Snowflake 通过 SQL API 插入，以 RSA 密钥对认证（未加密的 PKCS #8 密钥文件）；该用户需要一个仓库和一个可在其中建表的模式。ClickHouse 创建按组织与 ID 排序的 `ReplacingMergeTree(updated_at)` 表，合并一行的多个副本。
+* **命令。** `serve` 按各自的间隔运行每个同步并响应 `/healthz`；`sync -name S` 运行一次某个同步；`reset -sync S [-view T]…` 忘掉某个同步（或其中某些表）的游标与已复制的 ID，使下次运行重新复制；`migrate` 应用 `ee/pipeline/store/migrations` 下的 模式迁移，`serve` 启动时也会应用。组织或目的地已改变的同步拒绝运行，直到被重置。
+* **自托管。** 没有许可证时一切照旧。有许可证时，部署增加带 `TANVO_LICENSE_KEY` 的 `tanvo-pipeline`，由 `ee/license` 在启动时和每天检查；密钥过期后，运行停止，`/healthz` 返回 `503`。
+* **遥测。** §15：每次运行一个 span，按同步与表计数的 `tanvo.pipeline.rows`，按同步与结果计数的 `tanvo.pipeline.runs`，`tanvo.pipeline.run.duration` 直方图，发往目的地的 HTTP span，以及桥接到 OTel 的 JSON 日志。组织 ID 只出现在 span 与日志中。
+
+| 变量 | 用途 |
+| :--- | :--- |
+| `TANVO_PIPELINE_DATABASE_URL` | 核心数据库，以数据管道的角色连接（必需） |
+| `TANVO_PIPELINE_CONFIG` | 同步的 JSON 配置文件（`serve`、`sync`） |
+| `TANVO_LICENSE_KEY` | 许可证密钥（`serve`、`sync`） |
+| `TANVO_PIPELINE_LISTEN` | 健康检查的监听地址，默认 `:8093` |
+| `TANVO_LOG_LEVEL` | `debug`、`info`（默认）、`warn` 或 `error` |
+
+文件包含 `lag` 与 `reconcile_interval`（如 `"5m"` 这样的时长）以及 `syncs`：
+
+```json
+{
+  "syncs": [{
+    "name": "acme-bigquery",
+    "organization_id": "0b5f…",
+    "interval": "30m",
+    "views": ["invoices", "fees", "credit_notes"],
+    "destination": {"bigquery": {"project": "acme-data", "dataset": "billing", "location": "EU",
+                                 "credentials_file": "/secrets/bigquery.json"}}
+  }]
+}
+```
+
+目的地为以下之一：`s3`（`bucket`、`prefix`、`region`、`endpoint`、`access_key_id`、`secret_access_key`、`session_token`、`path_style`）、`bigquery`（`project`、`dataset`、`location`、`credentials_file`）、`snowflake`（`account`、`user`、`private_key_file`、`role`、`warehouse`、`database`、`schema`）与 `clickhouse`（`url`、`database`、`user`、`password`）。
 
 ---
 
