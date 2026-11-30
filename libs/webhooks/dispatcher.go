@@ -72,7 +72,7 @@ func (m *Emitter) Emit(ctx context.Context, e webhook.Event) error {
 		if err := r.DomainEvents.Record(ctx, &e); err != nil {
 			return fmt.Errorf("emit %s: %w", e.Type, err)
 		}
-		job, err := newJob(KindFanOut, QueueFor(e.Type, 0), e.OrganizationID, EventArgs{EventID: e.ID}, time.Time{}, e.ID.String())
+		job, err := newJob(KindFanOut, QueueFor(e.Type), e.OrganizationID, EventArgs{EventID: e.ID}, time.Time{}, e.ID.String())
 		if err != nil {
 			return fmt.Errorf("emit %s: %w", e.Type, err)
 		}
@@ -80,7 +80,7 @@ func (m *Emitter) Emit(ctx context.Context, e webhook.Event) error {
 	})
 }
 
-// highPriority are the event types whose fan-out and first attempt run on
+// highPriority are the event types whose jobs run on
 // [port.QueueWebhooksHighPriority].
 //
 // source: app/jobs/send_webhook_job.rb:131-136
@@ -91,14 +91,16 @@ var highPriority = []webhook.EventType{
 	webhook.EventTypeWalletDepletedOngoingBalance,
 }
 
-// QueueFor returns the queue of the job of an event of type t whose
-// delivery made attempts attempts: the fan-out (0) and first attempt of a
+// QueueFor returns the queue of the jobs of an event of type t: the
+// fan-out and every attempt, retries and manual retries included, of a
 // high-priority type run on [port.QueueWebhooksHighPriority], everything
-// else, retries included, on [port.QueueWebhooks].
+// else on [port.QueueWebhooks]. Since v1.57.0 lago picks the queue of a
+// delivery from its type, so that a retry does not wait behind the other
+// webhooks (34df7eed4).
 //
-// source: app/jobs/send_webhook_job.rb:91-99, app/services/webhooks/base_service.rb:29, app/jobs/send_http_webhook_job.rb:4
-func QueueFor(t webhook.EventType, attempts int) port.Queue {
-	if attempts == 0 && slices.Contains(highPriority, t) {
+// source: app/jobs/send_webhook_job.rb:91-99, app/jobs/send_http_webhook_job.rb:4
+func QueueFor(t webhook.EventType) port.Queue {
+	if slices.Contains(highPriority, t) {
 		return port.QueueWebhooksHighPriority
 	}
 	return port.QueueWebhooks
@@ -121,7 +123,7 @@ func deliverJob(d *webhook.Delivery) (port.Job, error) {
 	if d.NextAttemptAt != nil {
 		runAt = *d.NextAttemptAt
 	}
-	return newJob(KindDeliver, QueueFor(d.EventType, d.Attempts), d.OrganizationID, DeliveryArgs{DeliveryID: d.ID}, runAt, fmt.Sprintf("%s/%d", d.ID, d.Attempts))
+	return newJob(KindDeliver, QueueFor(d.EventType), d.OrganizationID, DeliveryArgs{DeliveryID: d.ID}, runAt, fmt.Sprintf("%s/%d", d.ID, d.Attempts))
 }
 
 // Envelope is the JSON body of every delivery.

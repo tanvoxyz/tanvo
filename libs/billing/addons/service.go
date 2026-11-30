@@ -10,14 +10,16 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/core/webhook"
 	"github.com/tanvoxyz/tanvo/libs/money"
 )
 
 // Resource is the resource name of the not-found errors.
 const Resource = "add_on"
 
-// Service manages add-ons. It uses d.Tx, d.Clock and d.IDs only: lago
-// emits no webhook for add-ons.
+// Service manages add-ons. It uses d.Tx, d.Clock, d.IDs and d.Webhooks
+// only: creating, updating and deleting an add-on send add_on.created,
+// add_on.updated and add_on.deleted (v1.57.0).
 type Service struct {
 	d *kernel.Deps
 }
@@ -32,6 +34,8 @@ func New(d *kernel.Deps) (*Service, error) {
 		return nil, fmt.Errorf("%w: Clock", kernel.ErrMissingDependency)
 	case d.IDs == nil:
 		return nil, fmt.Errorf("%w: IDs", kernel.ErrMissingDependency)
+	case d.Webhooks == nil:
+		return nil, fmt.Errorf("%w: Webhooks", kernel.ErrMissingDependency)
 	}
 	return &Service{d: d}, nil
 }
@@ -87,7 +91,7 @@ func (s *Service) Create(ctx context.Context, org core.OrganizationID, in Create
 		if err := r.AddOns.Create(ctx, a); err != nil {
 			return codeConflict(err)
 		}
-		return nil
+		return s.emit(ctx, webhook.EventTypeAddOnCreated, a)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("create add-on: %w", err)
@@ -146,7 +150,7 @@ func (s *Service) Update(ctx context.Context, org core.OrganizationID, id core.A
 			return codeConflict(err)
 		}
 		out = a
-		return nil
+		return s.emit(ctx, webhook.EventTypeAddOnUpdated, a)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("update add-on %s: %w", id, err)
@@ -175,12 +179,19 @@ func (s *Service) Delete(ctx context.Context, org core.OrganizationID, id core.A
 		}
 		a.DeletedAt, a.UpdatedAt = &now, now
 		out = a
-		return nil
+		return s.emit(ctx, webhook.EventTypeAddOnDeleted, a)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("delete add-on %s: %w", id, err)
 	}
 	return out, nil
+}
+
+// emit sends the webhook t of add-on a, in the transaction of the change.
+//
+// source: app/services/add_ons/create_service.rb, update_service.rb, destroy_service.rb (f6c0f2fcb)
+func (s *Service) emit(ctx context.Context, t webhook.EventType, a *catalog.AddOn) error {
+	return kernel.Emit(ctx, s.d, a.OrganizationID, t, Resource, a.ID.UUID(), a)
 }
 
 // Get returns the add-on id.

@@ -13,6 +13,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/coupon"
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/core/webhook"
 )
 
 // CreateCoupon validates and stores a new coupon (lago
@@ -39,6 +40,9 @@ func (s *Service) CreateCoupon(ctx context.Context, c *coupon.Coupon) error {
 		}
 		if err := r.Coupons.Create(ctx, c); err != nil {
 			return couponCodeConflict(fmt.Errorf("create coupon: %w", err))
+		}
+		if err := s.emitCoupon(ctx, webhook.EventTypeCouponCreated, c); err != nil {
+			return err
 		}
 		return s.logCoupon(ctx, r, auditlog.ActivityCouponCreated, nil, c)
 	})
@@ -116,6 +120,9 @@ func (s *Service) UpdateCoupon(ctx context.Context, org core.OrganizationID, id 
 			return couponCodeConflict(fmt.Errorf("update coupon %s: %w", id, err))
 		}
 		out = &next
+		if err := s.emitCoupon(ctx, webhook.EventTypeCouponUpdated, &next); err != nil {
+			return err
+		}
 		return s.logCoupon(ctx, r, auditlog.ActivityCouponUpdated, old, &next)
 	})
 	return out, err
@@ -136,6 +143,9 @@ func (s *Service) TerminateCoupon(ctx context.Context, org core.OrganizationID, 
 			}
 			if err := r.Coupons.Update(ctx, c); err != nil {
 				return fmt.Errorf("update coupon %s: %w", id, err)
+			}
+			if err := s.emitCoupon(ctx, webhook.EventTypeCouponTerminated, c); err != nil {
+				return err
 			}
 		}
 		out = c
@@ -177,6 +187,9 @@ func (s *Service) DestroyCoupon(ctx context.Context, org core.OrganizationID, id
 			}
 		}
 		out = c
+		if err := s.emitCoupon(ctx, webhook.EventTypeCouponDeleted, c); err != nil {
+			return err
+		}
 		return s.logCoupon(ctx, r, auditlog.ActivityCouponDeleted, nil, c)
 	})
 	return out, err
@@ -211,11 +224,23 @@ func (s *Service) TerminateExpiredCoupons(ctx context.Context, org core.Organiza
 			if err := r.Coupons.Update(ctx, c); err != nil {
 				return fmt.Errorf("update coupon %s: %w", c.ID, err)
 			}
+			if err := s.emitCoupon(ctx, webhook.EventTypeCouponTerminated, c); err != nil {
+				return err
+			}
 			n++
 		}
 		return nil
 	})
 	return n, err
+}
+
+// emitCoupon sends the webhook t of coupon c, in the transaction of the
+// change. A coupon terminated by hand or on expiry is coupon.terminated,
+// once.
+//
+// source: app/services/coupons/create_service.rb, update_service.rb, destroy_service.rb, terminate_service.rb:12-26 (3d70855e3)
+func (s *Service) emitCoupon(ctx context.Context, t webhook.EventType, c *coupon.Coupon) error {
+	return kernel.Emit(ctx, s.d, c.OrganizationID, t, "coupon", c.ID.UUID(), c)
 }
 
 // ApplyCouponInput is the input of [Service.ApplyCoupon].

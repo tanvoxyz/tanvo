@@ -18,6 +18,9 @@ type EventTypeInfo struct {
 // source: config/webhook_event_types.yml, app/graphql/resolvers/event_types_resolver.rb:13-22
 func EventTypes() []EventTypeInfo {
 	return []EventTypeInfo{
+		{Type: "add_on.created", Category: "Add Ons", Description: "A new add-on has been created"},
+		{Type: "add_on.updated", Category: "Add Ons", Description: "An add-on has been updated"},
+		{Type: "add_on.deleted", Category: "Add Ons", Description: "An add-on has been deleted"},
 		{Type: "alert.resolved", Category: "Alerts", Description: "One or more thresholds defined in the alert are no longer crossed"},
 		{Type: "alert.triggered", Category: "Alerts", Description: "One or more thresholds defined in the alert were crossed"},
 		{Type: "billable_metric.created", Category: "Billable Metrics", Description: "A new billable metric has been created"},
@@ -37,13 +40,16 @@ func EventTypes() []EventTypeInfo {
 		{Type: "credit_note.created", Category: "Credit Notes", Description: "A new credit note has been created"},
 		{Type: "credit_note.generated", Category: "Credit Notes", Description: "A new credit note PDF has been generated"},
 		{Type: "credit_note.refund_failure", Category: "Credit Notes", Description: "The refund of a credit note has failed on a payment provider"},
+		{Type: "coupon.created", Category: "Coupons", Description: "A new coupon has been created"},
+		{Type: "coupon.updated", Category: "Coupons", Description: "A coupon has been updated"},
+		{Type: "coupon.deleted", Category: "Coupons", Description: "A coupon has been deleted"},
+		{Type: "coupon.terminated", Category: "Coupons", Description: "A coupon has been terminated, manually or because it expired"},
 		{Type: "dunning_campaign.finished", Category: "Dunning Campaigns", Description: "The dunning campaign has been completed for a customer"},
 		{Type: "events.errors", Category: "Event Ingestion", Description: "Errors were encountered while post-processing some events"},
 		{Type: "feature.created", Category: "Features", Description: "A new feature has been created"},
 		{Type: "feature.updated", Category: "Features", Description: "A feature has been updated"},
 		{Type: "feature.deleted", Category: "Features", Description: "A feature has been deleted"},
 		{Type: "fee.created", Category: "Subscriptions and Fees", Description: "A pay in advance fee has been created"},
-		{Type: "fee.tax_provider_error", Category: "Subscriptions and Fees", Description: "An error was encountered while fetching taxes for a fee on a tax provider"},
 		{Type: "invoice.created", Category: "Invoices", Description: "A new invoice has been emitted"},
 		{Type: "invoice.one_off_created", Category: "Invoices", Description: "A new one off invoice has been emitted"},
 		{Type: "invoice.paid_credit_added", Category: "Invoices", Description: "A new prepaid credit invoice has been emitted"},

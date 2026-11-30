@@ -1381,7 +1381,9 @@ Anrok 和 Avalara 为发票和贷项通知单计税。计税待完成时，发�
 | 分组 | 事件类型 |
 | :--- | :--- |
 | 告警 | `alert.triggered`、`alert.resolved` |
+| 附加项 | `add_on.created`、`add_on.updated`、`add_on.deleted` |
 | 计费指标 | `billable_metric.created`、`billable_metric.updated`、`billable_metric.deleted` |
+| 优惠券 | `coupon.created`、`coupon.updated`、`coupon.deleted`、`coupon.terminated` |
 | 套餐 | `plan.created`、`plan.updated`、`plan.deleted`、`plan_rate_card.created`、`plan_rate_card.updated`、`plan_rate_card.deleted` |
 | 产品目录 | `product_category.created`、`product_category.updated`、`product_category.deleted`、`product.created`、`product.updated`、`product.deleted`、`product_filter.created`、`product_filter.updated`、`product_filter.deleted`、`rate_card.created`、`rate_card.updated`、`rate_card.deleted`、`rate_card_rate.created`、`rate_card_rate.updated`、`rate_card_rate.deleted` |
 | 合同 | `contract.created`、`contract.updated`、`contract.started`、`contract.terminated`、`contract.canceled`、`contract_rate_card.created`、`contract_rate_card.updated`、`contract_rate_card.deleted` |
@@ -1389,7 +1391,7 @@ Anrok 和 Avalara 为发票和贷项通知单计税。计税待完成时，发�
 | 客户 | `customer.created`、`customer.updated`、`customer.vies_check`、`customer.accounting_provider_created`、`customer.accounting_provider_error`、`customer.crm_provider_created`、`customer.crm_provider_error`、`customer.payment_provider_created`、`customer.payment_provider_error`、`customer.checkout_url_generated`、`customer.tax_provider_error` |
 | 订阅 | `subscription.started`、`subscription.incomplete`、`subscription.updated`、`subscription.trial_ended`、`subscription.termination_alert`、`subscription.terminated`、`subscription.canceled`、`subscription.usage_threshold_reached` |
 | 事件 | `events.errors` |
-| 费用 | `fee.created`、`fee.tax_provider_error` |
+| 费用 | `fee.created`、`fee.tax_provider_error`（已弃用：从不发送，不列入目录，订阅时仍被接受） |
 | 发票 | `invoice.created`、`invoice.drafted`、`invoice.one_off_created`、`invoice.paid_credit_added`、`invoice.generated`、`invoice.ready_to_finalize`、`invoice.voided`、`invoice.deleted`、`invoice.payment_status_updated`、`invoice.payment_overdue`、`invoice.payment_failure`、`invoice.payment_dispute_lost`、`invoice.resynced` |
 | 贷项通知单 | `credit_note.created`、`credit_note.generated`、`credit_note.refund_failure` |
 | 支付 | `payment.succeeded`、`payment.requires_action`、`payment_provider.error`、`payment_receipt.created`、`payment_receipt.generated` |

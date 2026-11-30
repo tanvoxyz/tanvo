@@ -1381,7 +1381,9 @@ At most 10 endpoints per organization.
 | Group | Event types |
 | :--- | :--- |
 | Alerts | `alert.triggered`, `alert.resolved` |
+| Add-ons | `add_on.created`, `add_on.updated`, `add_on.deleted` |
 | Billable metrics | `billable_metric.created`, `billable_metric.updated`, `billable_metric.deleted` |
+| Coupons | `coupon.created`, `coupon.updated`, `coupon.deleted`, `coupon.terminated` |
 | Plans | `plan.created`, `plan.updated`, `plan.deleted`, `plan_rate_card.created`, `plan_rate_card.updated`, `plan_rate_card.deleted` |
 | Product catalog | `product_category.created`, `product_category.updated`, `product_category.deleted`, `product.created`, `product.updated`, `product.deleted`, `product_filter.created`, `product_filter.updated`, `product_filter.deleted`, `rate_card.created`, `rate_card.updated`, `rate_card.deleted`, `rate_card_rate.created`, `rate_card_rate.updated`, `rate_card_rate.deleted` |
 | Contracts | `contract.created`, `contract.updated`, `contract.started`, `contract.terminated`, `contract.canceled`, `contract_rate_card.created`, `contract_rate_card.updated`, `contract_rate_card.deleted` |
@@ -1389,7 +1391,7 @@ At most 10 endpoints per organization.
 | Customers | `customer.created`, `customer.updated`, `customer.vies_check`, `customer.accounting_provider_created`, `customer.accounting_provider_error`, `customer.crm_provider_created`, `customer.crm_provider_error`, `customer.payment_provider_created`, `customer.payment_provider_error`, `customer.checkout_url_generated`, `customer.tax_provider_error` |
 | Subscriptions | `subscription.started`, `subscription.incomplete`, `subscription.updated`, `subscription.trial_ended`, `subscription.termination_alert`, `subscription.terminated`, `subscription.canceled`, `subscription.usage_threshold_reached` |
 | Events | `events.errors` |
-| Fees | `fee.created`, `fee.tax_provider_error` |
+| Fees | `fee.created`, `fee.tax_provider_error` (deprecated: never sent and not listed in the catalog, still accepted in subscriptions) |
 | Invoices | `invoice.created`, `invoice.drafted`, `invoice.one_off_created`, `invoice.paid_credit_added`, `invoice.generated`, `invoice.ready_to_finalize`, `invoice.voided`, `invoice.deleted`, `invoice.payment_status_updated`, `invoice.payment_overdue`, `invoice.payment_failure`, `invoice.payment_dispute_lost`, `invoice.resynced` |
 | Credit notes | `credit_note.created`, `credit_note.generated`, `credit_note.refund_failure` |
 | Payments | `payment.succeeded`, `payment.requires_action`, `payment_provider.error`, `payment_receipt.created`, `payment_receipt.generated` |
