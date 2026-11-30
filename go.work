@@ -6,6 +6,7 @@ use (
 	./ee/assistant
 	./ee/license
 	./ee/mcp
+	./ee/pipeline
 	./ee/servicetoken
 	./libs/auth
 	./libs/billing
