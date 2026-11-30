@@ -577,7 +577,7 @@ Lago 高级许可证之下的功能（渐进式计费、钱包的高级规则、
 
 * 分析与仪表盘（MRR 变动、收入流、预付额度、用量、收入确认），取代 Lago 私有的 Data API 与 Superset。
 * 把 Tanvo API 暴露为工具的 MCP 服务器，由 `libs/proto` 描述符生成（§14.2）。
-* 计费助手：基于可插拔模型提供方、使用该 MCP 服务器的 AI 智能体，取代 Lago 的财务助手与 AI 对话。
+* 计费助手：基于可插拔模型提供方、通过 MCP 服务器的工具与令牌调用 API 的 AI 智能体，取代 Lago 的财务助手与 AI 对话（§14.3）。
 * 数据仓库同步：把核心的只读导出视图连同其删除墓碑复制到客户的数据仓库，取代 Lago 私有的数据管道（[功能对齐 §1.43](parity.zh-CN.md#143-数据导出)）。
 * 客户成功工具，以及[功能对齐 §1.50](parity.zh-CN.md#150-lago-的开关及其在-tanvo-中的归属)列出的其他私有服务。
 
@@ -635,6 +635,42 @@ MCP 客户端 ─▶ ingress ─┬─ /v1/*  ─▶ tanvo serve (api)   签发 
 | `TANVO_MCP_DOMAINS` | 提供的 API 领域，逗号分隔；默认全部 |
 | `TANVO_LICENSE_KEY` | 许可证密钥 |
 | `TANVO_MCP_LISTEN` | 监听地址，默认 `:8091`（`serve`） |
+| `TANVO_LOG_LEVEL` | `debug`、`info`（默认）、`warn` 或 `error` |
+
+### 14.3 助手服务的部署
+
+`ee/assistant` 构建 `tanvo-assistant` 二进制，提供计费助手（`tanvo.assistant.v1.AssistantService`，经 Connect、gRPC 与 gRPC-Web；一元 RPC 也经 REST）。它以一个或多个副本运行在 `tanvo serve` 旁，把对话保存在自有的 PostgreSQL 模式中，并通过 Go 智能体运行时 [PiG](https://pi-in-go.dev) 调用模型提供方。
+
+```
+控制台 ─▶ ingress ─┬─ /v1/*            ─▶ tanvo serve（api）   签发 MCP 与 Data API 令牌，授权每次调用
+                   ├─ /v1/data_api/*   ─▶ tanvo-analytics
+                   └─ /v1/assistant/*  ─▶ tanvo-assistant ──▶ 模型提供方（Anthropic、OpenAI、Mistral、OpenAI 兼容）
+                                              │ 以成员的令牌调用核心与 tanvo-analytics
+                                              └ 读写 assistant 模式
+```
+
+* **认证。** 请求以成员的 MCP 令牌（§14.2）作为 bearer 令牌，并可在 `X-Tanvo-Data-Api-Token` 中附带同一成员的 Data API 令牌（§14.1）。`tanvo-assistant` 用 `TANVO_ASSISTANT_TOKEN_KEYS` 离线校验二者，只接受带 `mcp:read` 的成员令牌（`user:<id>`），并拒绝属于其他成员或组织的 Data API 令牌。控制台在打开助手时为成员签发这两个令牌。对话归其成员所有：其他人（包括管理员）都无法读取。
+* **工具。** 智能体只得到三个工具，而不是数百个：`find_tools` 按关键词搜索 MCP 目录（§14.2）中的 RPC，`describe_tool` 返回某个 RPC 的描述与输入 schema，`call_tool` 以成员的令牌调用它。带有 Data API 令牌时，再加入 Data API 的 RPC，名称带前缀 `data_api_`（`data_api_get_mrr`）。只有 MCP 令牌带 `mcp:write` 时才提供写工具；与 `tanvo-mcp` 一样，每次调用都由核心裁决。超过 48 KiB 的结果在交给模型时被截断，并告知模型成员可以导出完整结果。
+* **对话。** `SendMessage` 以流式返回回答：先是对话，然后是逐步写出的文本、每次工具调用及其结果，以及保存后的每条消息。每条消息（成员的、助手的、工具结果）在结束时即以 PiG 的 JSON 形式保存，因此关闭流不会丢失已说的内容，下一条消息会重放历史。一个对话同时只回答一条消息：15 分钟的占用使第二条消息被拒绝（`failed_precondition`），直到第一条结束。一次回答在 `TANVO_ASSISTANT_MAX_TURNS` 次模型轮次后停止（默认 24，`resource_exhausted`），一个对话最多 600 条消息。模型提供方失败时，回答以一条保存在对话中的错误消息结束。
+* **导出。** `ExportResult` 把只读工具调用背后的完整结果导出为 CSV：助手以成员身份、用同样的参数和最大的分页大小再次调用该 RPC，沿 `next_page_token` 翻页，最多 100,000 行；响应列表的每个元素写为一行，嵌套字段写为以点分隔的列；电子表格会当作公式的单元格加上前缀 `'`。文件保存在 assistant 模式中，经 `/v1/assistant/exports/<token>` 提供 7 天，与 Lago 相同；只保存 256 位令牌的 SHA-256，每小时的任务删除过期文件。与 Lago 不同，文件不在核心的 blob 存储中，因为企业版服务无权访问它。
+* **模型提供方。** `TANVO_ASSISTANT_PROVIDER` 选择 Anthropic（Messages API）、OpenAI（Responses API）、Mistral（Conversations API），或任何 OpenAI 兼容的 Chat Completions 端点（`TANVO_ASSISTANT_BASE_URL`，例如自托管模型）。除最后一种外都有默认模型。提示缓存为短期；调用之间不在提供方保留状态，因此副本之间只共享数据库。
+* **自托管。** 没有许可证时一切不变。有许可证时，部署中增加 `tanvo-assistant` 及 `TANVO_LICENSE_KEY`，由 `ee/license` 在启动时及每天校验。没有有效密钥时服务拒绝启动，密钥过期后以 `Unavailable` 应答。该模式在 `ee/assistant/store/migrations` 下有自己的迁移，由 `tanvo-assistant migrate` 及启动时执行；数据库可以是核心的，也可以是另一个。
+* **遥测。** 遵循 §15：RPC span 与 `rpc.server.call.duration` 直方图，发往核心、`tanvo-analytics` 与提供方的 HTTP span 并传播 trace，按提供方、模型与令牌类型统计的 `gen_ai.client.token.usage` 直方图，JSON 日志并桥接到 OTel。提示与回答从不写入日志。
+
+| 变量 | 用途 |
+| :--- | :--- |
+| `TANVO_ASSISTANT_DATABASE_URL` | assistant 模式所在的 PostgreSQL 数据库（必填） |
+| `TANVO_ASSISTANT_CORE_URL` | 核心的 API URL，如 `https://api.tanvo.example`（必填） |
+| `TANVO_ASSISTANT_ANALYTICS_URL` | `tanvo-analytics` 的 URL，用于以 Data API 回答（可选） |
+| `TANVO_ASSISTANT_PUBLIC_URL` | 导出链接的源；默认是核心的 API URL |
+| `TANVO_ASSISTANT_TOKEN_KEYS` | 核心服务令牌的公钥，`<key_id>:<base64url 公钥>,…`（必填） |
+| `TANVO_ASSISTANT_PROVIDER` | `anthropic`、`openai`、`mistral` 或 `openai-compatible`（必填） |
+| `TANVO_ASSISTANT_MODEL` | 提供方的模型；除 `openai-compatible` 外都有默认值 |
+| `TANVO_ASSISTANT_API_KEY` | 提供方的 API 密钥（除 `openai-compatible` 外必填） |
+| `TANVO_ASSISTANT_BASE_URL` | 提供方的 API URL；`openai-compatible` 必填 |
+| `TANVO_ASSISTANT_MAX_TURNS` | 每条消息的模型轮次，默认 `24` |
+| `TANVO_LICENSE_KEY` | 许可证密钥 |
+| `TANVO_ASSISTANT_LISTEN` | 监听地址，默认 `:8092` |
 | `TANVO_LOG_LEVEL` | `debug`、`info`（默认）、`warn` 或 `error` |
 
 ---

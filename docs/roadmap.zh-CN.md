@@ -23,7 +23,7 @@
 | 4. 服务端（L4） | `apps/server`：Connect + REST（Vanguard）、OpenAPI、角色 api/worker/consumer/all、配置、健康检查、指标、迁移 | 覆盖每个 API 资源及完整计费周期的端到端测试 | 已完成 |
 | 5. 提供者 | 支付提供者（Stripe、Adyen、GoCardless、Cashfree、Flutterwave、Moneyhash），会计/CRM/税务集成，流式目的地 | 每个提供者基于录制 fixture 的测试；端到端的 webhook | 已完成 |
 | 6. 控制台 | `apps/web`：基于 Connect API 的管理控制台、客户门户 | 功能覆盖与 API 一致 | 已完成（§3） |
-| 7. 企业版与云服务 | `ee/*` 服务（分析、助手、MCP、收入确认等）、cell、RLS 加固、Helm chart | 云部署运行端到端测试套件 | 进行中：`ee/license`、Data API 契约与令牌、`ee/analytics` 与 `ee/mcp` 已完成（§5） |
+| 7. 企业版与云服务 | `ee/*` 服务（分析、助手、MCP、收入确认等）、cell、RLS 加固、Helm chart | 云部署运行端到端测试套件 | 进行中：`ee/license`、Data API 契约与令牌、`ee/analytics`、`ee/mcp` 与 `ee/assistant` 已完成（§5） |
 | 8. 超越功能对齐 | §4 中借鉴自 OpenMeter 与 Flexprice 的改进 | 每项都有自己的设计决定、测试与功能对齐行（标为 Tanvo 新增） | 进行中：判定为必要的各项已完成（§4） |
 
 ## 3. 当前进度
@@ -90,10 +90,10 @@
 | 顺序 | 服务 | 取代 Lago 的 | 计划 |
 | :--- | :--- | :--- | :--- |
 | 1 | `ee/license`（库） | `LAGO_LICENSE` 与许可证服务器 | **已完成。** 离线校验的 Ed25519 签名密钥（`tanvo1.<载荷>.<签名>`），以编译进 `ee/license` 的公钥校验，载有被许可方、到期时间与所启用的服务。每个 `ee/*` 服务在启动时及每天校验一次（`license.Checker`），没有有效密钥时拒绝启动。`tanvo-license` 生成签名密钥、签发与查看许可证；生产签名密钥保存在仓库之外。Tanvo Cloud 按套餐签发密钥 |
-| 2 | `libs/proto` 中的契约 | Data API 的 REST 接口，以及 GraphQL 中的 `FinanceAssistant*` 与 `AiConversation*` | `tanvo.dataapi.v1`（**已完成**）与 `tanvo.assistant.v1` 两个包，采用 Apache-2.0。核心签发短期签名的服务令牌（Data API 部分**已完成**：`AnalyticsService.CreateDataApiToken`，Ed25519，`tanvo.access.v1.ServiceTokenClaims`，[架构 §14.1](architecture.zh-CN.md#141-分析服务的部署)；MCP 部分**已完成**：`ServiceTokenService.CreateMcpToken`，[架构 §14.2](architecture.zh-CN.md#142-mcp-服务的部署)）。令牌载明组织、成员或 API 密钥及其权限（`data_api:read`、`ai_conversations:create`）。服务用核心的公钥校验令牌，从不接收 API 密钥 |
+| 2 | `libs/proto` 中的契约 | Data API 的 REST 接口，以及 GraphQL 中的 `FinanceAssistant*` 与 `AiConversation*` | `tanvo.dataapi.v1` 与 `tanvo.assistant.v1` 两个包（**已完成**），采用 Apache-2.0。核心签发短期签名的服务令牌（Data API 部分**已完成**：`AnalyticsService.CreateDataApiToken`，Ed25519，`tanvo.access.v1.ServiceTokenClaims`，[架构 §14.1](architecture.zh-CN.md#141-分析服务的部署)；MCP 部分**已完成**：`ServiceTokenService.CreateMcpToken`，[架构 §14.2](architecture.zh-CN.md#142-mcp-服务的部署)）。令牌载明组织、成员或 API 密钥及其权限（`data_api:read`、`ai_conversations:create`）。服务用核心的公钥校验令牌，从不接收 API 密钥 |
 | 3 | `ee/mcp` | `LAGO_MCP_SERVER_URL` 所指的 MCP 服务器 | **已完成。** `tanvo-mcp` 服务（[架构 §14.2](architecture.zh-CN.md#142-mcp-服务的部署)），启动时由 `libs/proto` 内嵌的描述符集生成：每个公开 RPC 一个工具，输入模式取自请求消息，描述取自文档注释。除非令牌授予写权限，否则隐藏写操作工具；核心对所有 MCP 令牌拒绝访问管理操作。支持 Streamable HTTP 与 stdio，以调用者的令牌调用核心的 Connect API。测试用 MCP SDK 的客户端对接模拟核心驱动它 |
 | 4 | `ee/analytics` | Data API（`LAGO_DATA_API_URL`）、Superset 与收入确认仪表盘 | **已完成**；图表由控制台绘制（[功能对齐 §1.51](parity.zh-CN.md#151-控制台)）。即 `tanvo-analytics` 服务，由 ingress 在 `/v1/data_api/` 下提供（[架构 §14.1](architecture.zh-CN.md#141-分析服务的部署)）。它以专用的 PostgreSQL 角色（`tanvo admin grant-analytics`）读取核心的导出视图（`exports_*`，[功能对齐 §1.43](parity.zh-CN.md#143-数据导出)），配置了副本时读副本；只写入自己的 `analytics` 模式：每个订阅的 MRR 区间、每笔费用的确认计划与套餐目录，组织数据变化时按组织重建。它以 lago 的过滤条件与时间粒度回答 Data API 报表：MRR 及其变动、按套餐的 MRR、收入流及按客户与按套餐的收入、预付额度、用量、用量金额与已开票用量，另有收入确认（按期间的已开票、已确认与递延收入）。定义见[领域 §25](domain.zh-CN.md#25-data-api-报表)。金额保持精确。图表由控制台绘制，不嵌入 Superset。测试在 PostgreSQL 中基于预置数据的组织运行各报表 |
-| 5 | `ee/assistant` | 财务助手（`LAGO_FINANCE_ASSISTANT_URL`）与 AI 对话（Mistral 与 `lib/lago_mcp_client`） | 基于可插拔模型提供方的智能体循环：Anthropic、OpenAI、Mistral，或任何兼容 OpenAI 的端点。工具来自 `ee/mcp`，数值问题由 `ee/analytics` 回答。会话与消息按成员存于它自己的模式中，回答通过 Connect 服务端流式推送。结果可导出为 CSV，存入对象存储，链接 7 天有效，与 lago 相同。测试回放录制的模型响应 |
+| 5 | `ee/assistant` | 财务助手（`LAGO_FINANCE_ASSISTANT_URL`）与 AI 对话（Mistral 与 `lib/lago_mcp_client`） | **已完成。** 即 `tanvo-assistant` 服务（[架构 §14.3](architecture.zh-CN.md#143-助手服务的部署)）：用 PiG 构建、基于可插拔模型提供方的智能体循环：Anthropic、OpenAI、Mistral，或任何兼容 OpenAI 的端点。工具来自 `ee/mcp` 的目录，以三个元工具（查找、描述、调用）提供，数值问题由 `ee/analytics` 经 Data API 回答。会话与消息按成员存于它自己的模式中，回答通过 Connect 服务端流式推送。结果可导出为 CSV，链接 7 天有效，与 lago 相同；由于企业版服务无法访问对象存储，文件保存在它自己的模式中。测试用 PiG 的 faux 提供方驱动智能体；控制台的助手页面使用它 |
 | 6 | `ee/pipeline` | Lago 的数据管道 | 把导出视图及其删除记录增量复制到客户的数据仓库：S3（Parquet）、BigQuery、Snowflake 与 ClickHouse（[功能对齐 §1.43](parity.zh-CN.md#143-数据导出)） |
 
 核心只需要第 1、2 项：令牌签发与契约。服务 3 至 6 互不依赖，只有助手要用 MCP 服务器。它们可以按上述顺序交给不同的代理分别实现。

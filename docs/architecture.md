@@ -577,7 +577,7 @@ Features behind Lago's premium license (progressive billing, wallets' advanced r
 
 * Analytics and dashboards (MRR movements, revenue streams, prepaid credits, usage, revenue recognition), replacing Lago's private Data API and Superset.
 * An MCP server exposing Tanvo's API as tools, generated from the `libs/proto` descriptors (§14.2).
-* The billing assistant: an AI agent over a pluggable model provider, using the MCP server, replacing Lago's finance assistant and AI conversations.
+* The billing assistant: an AI agent over a pluggable model provider, calling the API through the MCP server's tools and tokens, replacing Lago's finance assistant and AI conversations (§14.3).
 * Warehouse sync: copying the core's read-only export views, with their deletion tombstones, to customer data warehouses, replacing Lago's private data pipeline ([Feature Parity §1.43](parity.md#143-data-exports)).
 * Customer-success tooling and the other private services listed in [Feature Parity §1.50](parity.md#150-lago-gates-and-their-tanvo-placement).
 
@@ -635,6 +635,42 @@ MCP client ─▶ ingress ─┬─ /v1/*  ─▶ tanvo serve (api)   issues MCP
 | `TANVO_MCP_DOMAINS` | The API domains offered, comma-separated; all by default |
 | `TANVO_LICENSE_KEY` | The license key |
 | `TANVO_MCP_LISTEN` | The listen address, `:8091` by default (`serve`) |
+| `TANVO_LOG_LEVEL` | `debug`, `info` (default), `warn` or `error` |
+
+### 14.3 Assistant Deployment
+
+`ee/assistant` builds the `tanvo-assistant` binary, which serves the billing assistant (`tanvo.assistant.v1.AssistantService`, over Connect, gRPC and gRPC-Web; the unary RPCs also over REST). It runs as one or more replicas beside `tanvo serve`, keeps its conversations in a PostgreSQL schema of its own, and calls a model provider through [PiG](https://pi-in-go.dev), a Go agent runtime.
+
+```
+console ─▶ ingress ─┬─ /v1/*            ─▶ tanvo serve (api)    issues MCP and Data API tokens, authorizes every call
+                    ├─ /v1/data_api/*   ─▶ tanvo-analytics
+                    └─ /v1/assistant/*  ─▶ tanvo-assistant ──▶ model provider (Anthropic, OpenAI, Mistral, OpenAI-compatible)
+                                               │ calls the core and tanvo-analytics with the member's tokens
+                                               └ reads and writes the assistant schema
+```
+
+* **Authentication.** A request carries the member's MCP token (§14.2) as its bearer token, and optionally a Data API token (§14.1) of the same member in `X-Tanvo-Data-Api-Token`. `tanvo-assistant` verifies both offline with `TANVO_ASSISTANT_TOKEN_KEYS`, accepts only a member's token (`user:<id>`) with `mcp:read`, and refuses a Data API token of another member or organization. The console mints both tokens for the member when it opens the assistant. A conversation belongs to its member: no one else reads it, not even an admin.
+* **Tools.** The agent gets three tools, not hundreds: `find_tools` searches the RPCs of the MCP catalog (§14.2) by keywords, `describe_tool` returns one's description and input schema, and `call_tool` calls it with the member's token. With a Data API token the Data API's RPCs are added, named with the prefix `data_api_` (`data_api_get_mrr`). The tools that write are offered only when the MCP token carries `mcp:write`; the core decides every call as for `tanvo-mcp`. A result longer than 48 KiB is cut for the model, which is told the member can export it.
+* **Conversations.** `SendMessage` streams the answer: the conversation, the text as it is written, each tool call and result, and each message once saved. Every message (the member's, the assistant's, the tool results) is saved as it ends, in PiG's JSON form, so a closed stream keeps what was said and the next message replays the history. A conversation answers one message at a time: a claim of 15 minutes refuses a second one (`failed_precondition`) until the first ends. An answer stops after `TANVO_ASSISTANT_MAX_TURNS` model turns (24 by default, `resource_exhausted`), and a conversation after 600 messages. A provider's failure ends the answer with an error message saved in the conversation.
+* **Exports.** `ExportResult` exports the full result behind a read-only tool call as CSV: the assistant calls the RPC again with the same arguments as the member, at the largest page size, follows `next_page_token` up to 100,000 rows, and writes one row per element of the response's list, nested fields as dotted columns; cells that a spreadsheet would read as formulas are prefixed with `'`. The file is stored in the assistant schema and served at `/v1/assistant/exports/<token>` for 7 days, as in Lago; only the SHA-256 of the 256-bit token is stored, and an hourly job deletes expired files. Unlike Lago, the file is not in the core's blob store, since an enterprise service has no access to it.
+* **Model providers.** `TANVO_ASSISTANT_PROVIDER` selects Anthropic (Messages API), OpenAI (Responses API), Mistral (Conversations API) or any OpenAI-compatible Chat Completions endpoint (`TANVO_ASSISTANT_BASE_URL`, such as a self-hosted model). Each but the last has a default model. Prompt caching is short-lived; no state is kept at the provider between calls, so replicas share nothing but the database.
+* **Self-hosted.** Without a license nothing changes. With one, the deployment adds `tanvo-assistant` with `TANVO_LICENSE_KEY`, checked by `ee/license` at start-up and daily. It refuses to start without a valid key, and answers `Unavailable` once the key expires. The schema has its own migrations under `ee/assistant/store/migrations`, applied by `tanvo-assistant migrate` and at start-up; the database may be the core's or another.
+* **Telemetry.** §15: RPC spans and the `rpc.server.call.duration` histogram, HTTP spans out to the core, `tanvo-analytics` and the provider with trace propagation, the `gen_ai.client.token.usage` histogram by provider, model and token type, and JSON logs bridged to OTel. Prompts and answers are never logged.
+
+| Variable | Use |
+| :--- | :--- |
+| `TANVO_ASSISTANT_DATABASE_URL` | The PostgreSQL database of the assistant schema (required) |
+| `TANVO_ASSISTANT_CORE_URL` | The core's API URL, such as `https://api.tanvo.example` (required) |
+| `TANVO_ASSISTANT_ANALYTICS_URL` | `tanvo-analytics`' URL, to answer with the Data API (optional) |
+| `TANVO_ASSISTANT_PUBLIC_URL` | The origin of the export links; the core's API URL by default |
+| `TANVO_ASSISTANT_TOKEN_KEYS` | The core's service token public keys, `<key_id>:<base64url key>,…` (required) |
+| `TANVO_ASSISTANT_PROVIDER` | `anthropic`, `openai`, `mistral` or `openai-compatible` (required) |
+| `TANVO_ASSISTANT_MODEL` | The provider's model; each provider but `openai-compatible` has a default |
+| `TANVO_ASSISTANT_API_KEY` | The provider's API key (required but for `openai-compatible`) |
+| `TANVO_ASSISTANT_BASE_URL` | The provider's API URL; required by `openai-compatible` |
+| `TANVO_ASSISTANT_MAX_TURNS` | The model's turns per message, `24` by default |
+| `TANVO_LICENSE_KEY` | The license key |
+| `TANVO_ASSISTANT_LISTEN` | The listen address, `:8092` by default |
 | `TANVO_LOG_LEVEL` | `debug`, `info` (default), `warn` or `error` |
 
 ---
