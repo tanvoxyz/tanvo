@@ -2674,6 +2674,7 @@ export const messages: Messages = {
   "subscriptions.thresholdValue": "数值",
   "subscriptions.addThreshold": "添加阈值",
   "subscriptions.recurring": "循环",
+  "subscriptions.notifyResolved": "恢复时通知",
   "subscriptions.oneRecurring": "只能有一个循环阈值。",
   "subscriptions.changePlan": "更换套餐",
   "subscriptions.changePlanHint": "升级立即生效；降级在周期结束时生效。",

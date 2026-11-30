@@ -131,6 +131,7 @@
   "subscriptions.thresholdValue": {"message": "Value", "description": "Field."},
   "subscriptions.addThreshold": {"message": "Add threshold", "description": "Button."},
   "subscriptions.recurring": {"message": "Recurring", "description": "Switch/badge: repeats past the last threshold."},
+  "subscriptions.notifyResolved": {"message": "Notify when resolved", "description": "Switch on an alert threshold: also send alert.resolved when the value comes back to the safe side."},
   "subscriptions.oneRecurring": {"message": "Only one threshold can be recurring.", "description": "Validation."},
   "subscriptions.changePlan": {"message": "Change plan", "description": "Button and page title."},
   "subscriptions.changePlanHint": {"message": "An upgrade applies now; a downgrade applies at the end of the period.", "description": "Form section hint."},

@@ -2674,6 +2674,7 @@ export const messages: Messages = {
   "subscriptions.thresholdValue": "數值",
   "subscriptions.addThreshold": "新增門檻",
   "subscriptions.recurring": "循環",
+  "subscriptions.notifyResolved": "恢復時通知",
   "subscriptions.oneRecurring": "只能有一個循環門檻。",
   "subscriptions.changePlan": "變更方案",
   "subscriptions.changePlanHint": "升級立即生效；降級在週期結束時生效。",

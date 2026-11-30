@@ -2684,6 +2684,7 @@ export type MessageKey =
   | 'subscriptions.thresholdValue'
   | 'subscriptions.addThreshold'
   | 'subscriptions.recurring'
+  | 'subscriptions.notifyResolved'
   | 'subscriptions.oneRecurring'
   | 'subscriptions.changePlan'
   | 'subscriptions.changePlanHint'

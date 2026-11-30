@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   type Alert,
   AlertDirection,
+  AlertNotifyOn,
   AlertService,
   AlertType,
   type ListAlertsResponse,
@@ -91,7 +92,7 @@ export function MetricPicker({ value, onChange }: { value: string; onChange: (id
   );
 }
 
-type ThresholdRow = { key: number; value: string; code: string; recurring: boolean };
+type ThresholdRow = { key: number; value: string; code: string; recurring: boolean; resolved: boolean };
 
 function AlertDialog({
   o,
@@ -118,8 +119,9 @@ function AlertDialog({
           value: th.value,
           code: th.code,
           recurring: th.recurring,
+          resolved: th.notifyOn.includes(AlertNotifyOn.RESOLVED),
         }))
-      : [{ key: nextKey.current++, value: "", code: "", recurring: false }],
+      : [{ key: nextKey.current++, value: "", code: "", recurring: false, resolved: false }],
   );
   const [tried, setTried] = useState(false);
   const create = useMutation(AlertService.method.createAlert);
@@ -148,6 +150,8 @@ function AlertDialog({
         value: r.value.trim(),
         code: r.code.trim() || undefined,
         recurring: r.recurring,
+        notifyOn:
+          r.resolved && !r.recurring ? [AlertNotifyOn.TRIGGERED, AlertNotifyOn.RESOLVED] : [AlertNotifyOn.TRIGGERED],
       })),
     };
     if (alert) await update.mutateAsync({ ...owner(o), alert: body });
@@ -241,8 +245,16 @@ function AlertDialog({
                 className="pb-2"
                 label={t("subscriptions.recurring")}
                 checked={r.recurring}
-                onCheckedChange={(c) => set(i, { recurring: c })}
+                onCheckedChange={(c) => set(i, { recurring: c, resolved: c ? false : r.resolved })}
               />
+              {!r.recurring && (
+                <Switch
+                  className="pb-2"
+                  label={t("subscriptions.notifyResolved")}
+                  checked={r.resolved}
+                  onCheckedChange={(c) => set(i, { resolved: c })}
+                />
+              )}
               <Button
                 icon="delete"
                 variant="ghost"
@@ -259,7 +271,9 @@ function AlertDialog({
             <Button
               size="sm"
               icon="add"
-              onClick={() => setRows([...rows, { key: nextKey.current++, value: "", code: "", recurring: false }])}
+              onClick={() =>
+                setRows([...rows, { key: nextKey.current++, value: "", code: "", recurring: false, resolved: false }])
+              }
             >
               {t("subscriptions.addThreshold")}
             </Button>
@@ -344,6 +358,9 @@ export function AlertsPanel({ o, canEdit }: { o: AlertOwner; canEdit: boolean })
               <Badge key={`${th.value}-${th.code}`} tone={th.recurring ? "accent" : "neutral"}>
                 {f.number(th.value)}
                 {th.recurring ? " ↻" : ""}
+                {th.notifyOn.includes(AlertNotifyOn.RESOLVED) && (
+                  <span title={t("subscriptions.notifyResolved")}> ✓</span>
+                )}
               </Badge>
             ))}
           </span>

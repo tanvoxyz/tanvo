@@ -2674,6 +2674,7 @@ export const messages: Messages = {
   "subscriptions.thresholdValue": "Value",
   "subscriptions.addThreshold": "Add threshold",
   "subscriptions.recurring": "Recurring",
+  "subscriptions.notifyResolved": "Notify when resolved",
   "subscriptions.oneRecurring": "Only one threshold can be recurring.",
   "subscriptions.changePlan": "Change plan",
   "subscriptions.changePlanHint": "An upgrade applies now; a downgrade applies at the end of the period.",
