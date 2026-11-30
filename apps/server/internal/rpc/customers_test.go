@@ -430,6 +430,7 @@ func TestListCustomers(t *testing.T) {
 		{name: "no tax identification number", source: "spec/requests/api/v1/customers_controller_spec.rb:765", filter: "has_tax_identification_number = false", want: want(partner, plain)},
 		{name: "metadata", source: "spec/requests/api/v1/customers_controller_spec.rb:798", filter: "metadata.tier = gold", want: want(company)},
 		{name: "search", source: "spec/requests/api/v1/customers_controller_spec.rb:826", search: "acme", want: want(company)},
+		{name: "search with a null byte", source: "spec/requests/api/v1/customers_controller_spec.rb:952", search: "ac\x00me", want: want(company)},
 		{name: "deleted", filter: "deleted = true", want: nil},
 	}
 	for _, tt := range tests {

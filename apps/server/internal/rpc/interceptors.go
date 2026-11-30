@@ -106,8 +106,9 @@ func idempotencyLevel(md protoreflect.MethodDescriptor) descriptorpb.MethodOptio
 	return descriptorpb.MethodOptions_IDEMPOTENCY_UNKNOWN
 }
 
-// Validate checks every request message with protovalidate and rejects
-// an invalid one with InvalidArgument and a BadRequest detail.
+// Validate removes the null bytes of every string of a request message,
+// then checks it with protovalidate and rejects an invalid one with
+// InvalidArgument and a BadRequest detail.
 func Validate(v protovalidate.Validator) connect.ServerInterceptor {
 	return func(next connect.ServerFunc) connect.ServerFunc {
 		return func(ctx context.Context, spec connect.Spec, stream connect.ServerStream) error {
@@ -129,6 +130,7 @@ func (s *validatingStream) Receive(msg any) error {
 	if !ok {
 		return nil
 	}
+	stripNullBytes(m.ProtoReflect())
 	err := s.v.Validate(m)
 	if err == nil {
 		return nil

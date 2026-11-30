@@ -21,6 +21,8 @@ const (
 	pgInvalidText         = "22P02"
 	pgStringTooLong       = "22001"
 	pgNumericOutOfRange   = "22003"
+	pgUntranslatable      = "22P05"
+	pgBadEncoding         = "22021"
 	pgSerialization       = "40001"
 	pgDeadlock            = "40P01"
 	pgLockNotAvailable    = "55P03"
@@ -34,7 +36,8 @@ const (
 //   - a foreign key violation is core.ErrConflict when the row is still
 //     referenced (a delete) and core.ErrNotFound when the referenced row is
 //     missing (an insert or update);
-//   - check, not-null and invalid-input violations are core.ErrInvalidValue;
+//   - check, not-null, invalid-input, out-of-range and encoding
+//     violations (a null byte in text) are core.ErrInvalidValue;
 //   - serialization failures, deadlocks, lock timeouts and statement
 //     timeouts are core.ErrRetryable;
 //   - pgx.ErrNoRows is core.ErrNotFound.
@@ -57,7 +60,7 @@ func mapErr(err error) error {
 			return fmt.Errorf("%s: still referenced: %w: %w", pgErr.ConstraintName, core.ErrConflict, err)
 		}
 		return fmt.Errorf("%s: referenced row missing: %w: %w", pgErr.ConstraintName, core.ErrNotFound, err)
-	case pgCheckViolation, pgNotNullViolation, pgInvalidText, pgStringTooLong, pgNumericOutOfRange:
+	case pgCheckViolation, pgNotNullViolation, pgInvalidText, pgStringTooLong, pgNumericOutOfRange, pgUntranslatable, pgBadEncoding:
 		return fmt.Errorf("%w: %w", core.ErrInvalidValue, err)
 	case pgSerialization, pgDeadlock, pgLockNotAvailable, pgQueryCanceled:
 		return fmt.Errorf("%w: %w", core.ErrRetryable, err)

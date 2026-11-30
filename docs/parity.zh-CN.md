@@ -1014,6 +1014,7 @@ Lago 的每个时钟任务都成为一个 River 周期任务，或一个在到�
 | 流式推送到控制台的 AI 对话，智能体的会话按成员保存 | `app/models/ai_conversation.rb`、`app/services/ai_conversations/`、`lib/lago_mcp_client/`（`MISTRAL_API_KEY`、`MISTRAL_AGENT_ID`、`LAGO_MCP_SERVER_URL`） | ee/assistant | 计划中 | Lago 的智能体配置在 Mistral 内部，工具来自 lago-api 之外的 MCP 服务器；Tanvo 接受任意模型提供方，并使用自己的 MCP 服务器（下一行） |
 | 把 API 暴露为工具的 MCP 服务器 | lago-api 之外（`LAGO_MCP_SERVER_URL`） | ee/mcp | 计划中 | 由 `libs/proto` 描述符生成：每个公开 RPC 一个工具，除非令牌授予写权限，否则只读 |
 | 带超时、重试与 SSRF 防护的出站 HTTP 客户端 | `lib/lago_http_client/` | libs/webhooks | 已完成 | `webhooks.NewClient`（地址防护、不跟随重定向、超时），由 `apps/server` 注入 webhook 发送器、OIDC 与提供者；重试由各调用方负责（webhook 任务、x402 的 `providers/x402/rpc.go`）。Kinesis 生产者只访问 AWS 端点，使用自己的客户端，带有 `lib/lago/kinesis/producer.rb` 的超时与重试（`kinesis.NewHTTPClient`） |
+| 空字节、超范围数字与缺失的付款对象不再导致服务器错误（v1.57.0） | `app/controllers/concerns/null_byte_guard.rb`、`config/initializers/graphql_null_bytes.rb`、`app/controllers/api/base_controller.rb`、`app/serializers/v1/payment_serializer.rb` | apps/server、libs/store | 已完成 | 请求消息的每个字符串（包括 map 的键以及 `google.protobuf.Struct` 的键与值）在校验前移除空字节（rpc `Validate`、`stripNullBytes`），因此 REST 与 Connect API 与 lago 的 REST、GraphQL 一样去除空字节；上传等 bytes 字段保持不变。仍到达 PostgreSQL 的空字节或无法转换的字符为 `ErrInvalidValue`（错误码 22021、22P05），与此前超范围数字（22003）一致。超出字段范围的数字在进入处理程序前就被 JSON 编解码器以 `invalid_argument` 拒绝，lago 则捕获范围错误并返回 `value_is_out_of_range`。付款通过外键引用其发票或付款请求，因此付款不会比其付款对象存活更久，lago 的回退无需对应。测试：rpc `TestStripNullBytes`、`TestListCustomers`（含空字节的搜索，`customers_controller_spec.rb:952`） |
 
 ### 1.50 Lago 的开关及其在 Tanvo 中的归属
 
