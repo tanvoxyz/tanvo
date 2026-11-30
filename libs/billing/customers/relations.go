@@ -99,6 +99,8 @@ func taxCodes(ctx context.Context, r port.Repos, c *customer.Customer) ([]string
 //     EU tax, or one whose country, zipcode or tax identification number
 //     changed (or whose billing entity changed) gets the decided EU tax
 //     added to the requested taxes, which are otherwise empty;
+//   - a customer outside the EU without a tax identification number keeps
+//     its custom (non-EU) taxes instead of the EU ones ([customTaxes]);
 //   - a billing entity change without requested taxes keeps the non-EU
 //     taxes only;
 //   - an unknown tax is not found (tax).
@@ -108,6 +110,7 @@ func taxCodes(ctx context.Context, r port.Repos, c *customer.Customer) ([]string
 // pending check.
 //
 // source: app/services/customers/eu_auto_taxes_service.rb:19-35
+// source: app/services/customers/eu_auto_taxes_service.rb:24-36 (v1.57.0)
 // source: app/services/customers/upsert_from_api_service.rb:110-137
 // source: app/services/customers/apply_taxes_service.rb:14-30
 func (s *Service) taxes(ctx context.Context, r port.Repos, c, prev *customer.Customer, in Input, created bool) (bool, viesAction, error) {
@@ -132,7 +135,17 @@ func (s *Service) taxes(ctx context.Context, r port.Repos, c, prev *customer.Cus
 			(in.TaxIdentificationNumber.Set && value(c.TaxIdentificationNumber) != value(prev.TaxIdentificationNumber)) ||
 			(in.BillingAddress.Zipcode.Set && c.BillingAddress.Zipcode != prev.BillingAddress.Zipcode) ||
 			(in.BillingAddress.Country.Set && c.BillingAddress.Country != prev.BillingAddress.Country)
-		if tax.EUTaxesApplicable(created, hasEU, changed) {
+		kept, custom, err := customTaxes(ctx, r, c, in, codes)
+		if err != nil {
+			return false, viesKeep, err
+		}
+		switch {
+		case custom && kept == nil:
+			// The custom taxes the customer has stay as they are.
+			return false, viesCancel, nil
+		case custom:
+			requested, set, vies = kept, true, viesCancel
+		case tax.EUTaxesApplicable(created, hasEU, changed):
 			d := tax.ResolveEUTax(tax.EUTaxInput{
 				BillingCountry: be.Address.Country,
 				Customer: tax.EUCustomer{
@@ -172,6 +185,55 @@ func (s *Service) taxes(ctx context.Context, r port.Repos, c, prev *customer.Cus
 	}
 	c.TaxIDs = ids
 	return !created, vies, nil
+}
+
+// customTaxes reports whether c, outside the EU without a tax
+// identification number, keeps custom (non-EU) taxes instead of the EU
+// ones, and which: the requested taxes other than the EU ones when some
+// are requested, else, without requested taxes, its current taxes when,
+// leaving out the exemption, they are custom ones only. kept is nil when
+// those are exactly the taxes c has: nothing is applied again. Removing
+// the last custom tax, or a customer whose last EU tax is a country's
+// rate, falls back to the EU taxes.
+//
+// source: app/services/customers/eu_auto_taxes_service.rb:65-87 (v1.57.0)
+func customTaxes(ctx context.Context, r port.Repos, c *customer.Customer, in Input, codes []string) (kept []refs.Ref, custom bool, err error) {
+	country := strings.ToUpper(c.BillingAddress.Country)
+	if value(c.TaxIdentificationNumber) != "" || country == "" || tax.IsEUCountry(country) {
+		return nil, false, nil
+	}
+	if !in.Taxes.Set {
+		var current []string
+		for _, code := range codes {
+			if code != tax.EUTaxCodeExempt {
+				current = append(current, code)
+			}
+		}
+		if len(current) == 0 || slices.ContainsFunc(current, isEUTax) {
+			return nil, false, nil
+		}
+		if len(current) == len(codes) {
+			return nil, true, nil
+		}
+		for _, code := range current {
+			kept = append(kept, refs.ByCode(code))
+		}
+		return kept, true, nil
+	}
+	ids, err := refs.Taxes(r, c.OrganizationID).IDs(ctx, in.Taxes.Value)
+	if err != nil {
+		return nil, false, err
+	}
+	for _, id := range ids {
+		t, err := r.Taxes.Get(ctx, c.OrganizationID, id)
+		if err != nil {
+			return nil, false, fmt.Errorf("load tax %s: %w", id, err)
+		}
+		if !isEUTax(t.Code) {
+			kept = append(kept, refs.ByID(id))
+		}
+	}
+	return kept, len(kept) > 0, nil
 }
 
 func isEUTax(code string) bool { return strings.HasPrefix(code, tax.EUTaxCodePrefix) }

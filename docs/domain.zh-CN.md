@@ -1641,7 +1641,7 @@ Tanvo 统一两套目录，并把合同建模为订阅（§24，第 2–3 条）
   * VIES 号码有效，且国家与计费主体不同 → `eu_reverse_charge`；
   * VIES 号码有效，且国家相同 → 该国标准税，邮编匹配时为例外税；
   * 没有 VIES 号码、欧盟国家 → 该国的标准（或例外）税；没有国家 → 计费主体所在国的标准税；
-  * 非欧盟国家 → `eu_tax_exempt`。
+  * 自定义税（v1.57.0）：位于非欧盟国家且没有税号的客户改为保留其自定义（非欧盟）税：有请求的税时，取其中欧盟税以外的税；否则，若其现有的税在去掉 `eu_tax_exempt`（随之移除）后均为自定义税，则保留现有的税；税集合不变时不重新应用。请求不设任何税，或客户的税中仍有某国的欧盟税率时，得到 `eu_tax_exempt`。客户若有待定 VIES 校验则将其删除。
   * 有税号且不在特殊地区的客户在 VIES 答复前不分配欧盟税。该校验是一条**待定 VIES 校验**（每个客户一条：税号、计费主体、尝试次数、最近尝试时间、最近错误类型 `rate_limit` | `timeout` | `blocked` | `invalid_requester` | `service_unavailable` | `member_state_unavailable` | `unknown`、最近错误信息）及任务 `customers.vies_check`。重新安排会重置尝试次数；无需 VIES 即决定税时删除该校验。VIES 答复后，客户的税变为所决定的欧盟税，其草稿刷新，校验删除；VIES 失败（包括无法连接 VIES：超时为 `timeout`，其他网络故障为 `service_unavailable`，以及未知故障）计一次尝试，并在 5、5、10、20、40 分钟后重试，之后每小时一次。每小时，未删除且其计费主体管理欧盟税的客户中，两小时未变动的校验会重新排队，因为它已没有待执行的重试（v1.57.0）。每次答复或失败都以 `customer.vies_check` 发出，其 `vies_check` 为 VIES 查询结果，或 `valid: false` 加 `valid_format`，失败时还有 `error`。
   * VIES 校验待完成期间，客户的发票不计税并以 `tax_status = pending` 等待：定稿时停在 `open`，否则停在 `draft`。校验完成后，每张 open 发票由任务 `billing.finalize_pending_vies_invoice` 按已决定的税定稿；门控发票保持 `open` 并发起付款。
 * **服务商计税**：§17.4。

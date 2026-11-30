@@ -713,3 +713,74 @@ func TestAddressChangeClearsTaxErrors(t *testing.T) {
 		})
 	}
 }
+
+// A customer outside the EU without a tax identification number keeps
+// its custom taxes instead of the EU ones (v1.57.0).
+func TestCustomTaxesOutsideEU(t *testing.T) {
+	const spec = "spec/services/customers/eu_auto_taxes_service_spec.rb"
+	tests := []struct {
+		name   string
+		source string
+		// prev are the codes of the customer's taxes before the update.
+		prev    []string
+		country string
+		tin     string
+		// taxes are the requested codes; nil when not requested.
+		taxes []string
+		// moveTo is the country the update sets; empty keeps it.
+		moveTo string
+		want   []string
+	}{
+		{name: "custom tax kept on an update without taxes", source: spec + ":116 (v1.57.0)", prev: []string{"uk_vat"}, country: "GB", want: []string{"uk_vat"}},
+		{name: "exemption removed beside a custom tax", source: spec + ":126 (v1.57.0)", prev: []string{"uk_vat", tax.EUTaxCodeExempt}, country: "GB", want: []string{"uk_vat"}},
+		{name: "EU codes requested with a custom tax", source: spec + ":137 (v1.57.0)", prev: []string{tax.EUTaxCodeExempt}, country: "GB", taxes: []string{"uk_vat", tax.EUTaxCodeExempt, tax.EUStandardTaxCode("FR")}, want: []string{"uk_vat"}},
+		{name: "last custom tax removed", source: spec + ":148 (v1.57.0)", prev: []string{"uk_vat"}, country: "GB", taxes: []string{}, want: []string{tax.EUTaxCodeExempt}},
+		{name: "with a tax identification number", source: spec + ":159 (v1.57.0)", prev: []string{"uk_vat"}, country: "GB", tin: "GB123456789", taxes: []string{"uk_vat"}, want: []string{"uk_vat"}},
+		{name: "leaving the EU with an EU rate left", source: spec + ":170 (v1.57.0)", prev: []string{"uk_vat", tax.EUStandardTaxCode("FR")}, country: "FR", moveTo: "GB", want: []string{tax.EUTaxCodeExempt}},
+		{name: "moving to an EU country", source: spec + ":181 (v1.57.0)", prev: []string{"uk_vat"}, country: "GB", moveTo: "DE", want: []string{tax.EUStandardTaxCode("DE")}},
+		{name: "a custom tax requested", source: "spec/services/customers/create_service_spec.rb (v1.57.0)", prev: []string{tax.EUTaxCodeExempt}, country: "GB", taxes: []string{"uk_vat"}, want: []string{"uk_vat"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Logf("source: %s", tt.source)
+			h, svc := setup(t)
+			h.UpdateBillingEntity(func(be *organization.BillingEntity) { be.EUTaxManagement = true; be.Address.Country = "FR" })
+			ids := map[string]core.TaxID{}
+			for _, code := range []string{"uk_vat", tax.EUTaxCodeExempt, tax.EUStandardTaxCode("FR"), tax.EUStandardTaxCode("DE")} {
+				ids[code] = h.Tax(code, "20").ID
+			}
+			c := h.Customer(func(c *customer.Customer) {
+				c.BillingAddress.Country = tt.country
+				if tt.tin != "" {
+					c.TaxIdentificationNumber = &tt.tin
+				}
+				c.TaxIDs = nil
+				for _, code := range tt.prev {
+					c.TaxIDs = append(c.TaxIDs, ids[code])
+				}
+			})
+			in := customers.Input{Name: core.Some(new("Renamed"))}
+			if tt.moveTo != "" {
+				in.BillingAddress.Country = core.Some(tt.moveTo)
+			}
+			if tt.taxes != nil {
+				rs := []refs.Ref{}
+				for _, code := range tt.taxes {
+					rs = append(rs, refs.ByCode(code))
+				}
+				in.Taxes = core.Some(rs)
+			}
+			got, err := svc.Update(h.Ctx, h.OrgID(), c.ID, in)
+			if err != nil {
+				t.Fatalf("Update: %v", err)
+			}
+			var want []core.TaxID
+			for _, code := range tt.want {
+				want = append(want, ids[code])
+			}
+			if !slices.Equal(got.TaxIDs, want) {
+				t.Errorf("taxes: got = %v, want = %v (%v)", got.TaxIDs, want, tt.want)
+			}
+		})
+	}
+}
