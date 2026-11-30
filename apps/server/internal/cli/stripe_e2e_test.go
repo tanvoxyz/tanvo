@@ -115,6 +115,28 @@ func (f *fakeStripe) serve(w http.ResponseWriter, r *http.Request) {
 		reply(http.StatusOK, f.intent(id, "processing"))
 	case r.Method == http.MethodPost && p == "/v1/checkout/sessions":
 		reply(http.StatusOK, map[string]any{"id": "cs_test_123", "object": "checkout.session", "url": "https://stripe.com/checkout/session/cs_test_123"})
+	case r.Method == http.MethodGet && p == "/v1/charges":
+		// The succeeded charge of the intent, less what was refunded on it.
+		pi := r.URL.Query().Get("payment_intent")
+		form, ok := f.intents[pi]
+		if !ok {
+			reply(http.StatusOK, map[string]any{"object": "list", "data": []any{}, "has_more": false, "url": p})
+			return
+		}
+		amount, _ := strconv.ParseInt(form.Get("amount"), 10, 64)
+		var refunded int64
+		for _, rf := range f.refunds {
+			if rf.Get("payment_intent") == pi {
+				n, _ := strconv.ParseInt(rf.Get("amount"), 10, 64)
+				refunded += n
+			}
+		}
+		reply(http.StatusOK, map[string]any{"object": "list", "has_more": false, "url": p, "data": []any{map[string]any{
+			"id": "ch_" + pi, "object": "charge", "status": "succeeded", "payment_intent": pi,
+			"amount": amount, "amount_captured": amount, "amount_refunded": refunded, "currency": "eur",
+		}}})
+	case r.Method == http.MethodGet && p == "/v1/refunds":
+		reply(http.StatusOK, map[string]any{"object": "list", "data": []any{}, "has_more": false, "url": p})
 	case r.Method == http.MethodPost && p == "/v1/refunds":
 		f.refunds = append(f.refunds, form)
 		amount, _ := strconv.ParseInt(form.Get("amount"), 10, 64)
