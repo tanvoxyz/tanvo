@@ -74,6 +74,10 @@ func parseRecord(raw json.RawMessage) *ExecutionRecord {
 type OrderView struct {
 	// Order is the order.
 	Order *quote.Order
+	// QuoteID is the quote of its order form.
+	QuoteID core.QuoteID
+	// QuoteNumber is that quote's number.
+	QuoteNumber string
 	// OrderType is the order type of the quote.
 	OrderType quote.OrderType
 	// Currency is the deal currency.
@@ -85,19 +89,14 @@ type OrderView struct {
 }
 
 func orderView(ctx context.Context, r port.Repos, o *quote.Order) (*OrderView, error) {
-	f, err := r.OrderForms.Get(ctx, o.OrganizationID, o.OrderFormID)
+	q, v, err := orderDeal(ctx, r, o)
 	if err != nil {
-		return nil, fmt.Errorf("load order form %s: %w", o.OrderFormID, err)
+		return nil, err
 	}
-	v, err := r.QuoteVersions.Get(ctx, o.OrganizationID, f.QuoteVersionID)
-	if err != nil {
-		return nil, fmt.Errorf("load quote version %s: %w", f.QuoteVersionID, err)
-	}
-	q, err := r.Quotes.Get(ctx, o.OrganizationID, v.QuoteID)
-	if err != nil {
-		return nil, fmt.Errorf("load quote %s: %w", v.QuoteID, err)
-	}
-	return &OrderView{Order: o, OrderType: q.OrderType, Currency: v.Currency, BillingSnapshot: v.BillingItems, Record: parseRecord(o.ExecutionRecord)}, nil
+	return &OrderView{
+		Order: o, QuoteID: q.ID, QuoteNumber: q.Number, OrderType: q.OrderType, Currency: v.Currency,
+		BillingSnapshot: v.BillingItems, Record: parseRecord(o.ExecutionRecord),
+	}, nil
 }
 
 // orderDeal loads the order form, quote version and quote of order o.

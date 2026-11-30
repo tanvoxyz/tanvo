@@ -23,6 +23,8 @@ type OrderFormView struct {
 	OrderForm *quote.OrderForm
 	// QuoteID is the quote of its version.
 	QuoteID core.QuoteID
+	// QuoteNumber is that quote's number.
+	QuoteNumber string
 	// SignedDocumentURL downloads the signed document; empty without one.
 	SignedDocumentURL string
 	// BillingSnapshot are the billing items of its version.
@@ -70,11 +72,17 @@ func (s *Service) orderFormView(ctx context.Context, r port.Repos, f *quote.Orde
 	if err != nil {
 		return nil, fmt.Errorf("load quote version %s: %w", f.QuoteVersionID, err)
 	}
+	q, err := r.Quotes.Get(ctx, f.OrganizationID, v.QuoteID)
+	if err != nil {
+		return nil, fmt.Errorf("load quote %s: %w", v.QuoteID, err)
+	}
 	u, err := s.blobURL(ctx, f.OrganizationID, f.SignedDocument)
 	if err != nil {
 		return nil, err
 	}
-	return &OrderFormView{OrderForm: f, QuoteID: v.QuoteID, SignedDocumentURL: u, BillingSnapshot: v.BillingItems}, nil
+	return &OrderFormView{
+		OrderForm: f, QuoteID: q.ID, QuoteNumber: q.Number, SignedDocumentURL: u, BillingSnapshot: v.BillingItems,
+	}, nil
 }
 
 // SignInput marks an order form signed (lago OrderForms::MarkAsSignedService).

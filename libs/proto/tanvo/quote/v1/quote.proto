@@ -456,6 +456,8 @@ message OrderForm {
   google.protobuf.Timestamp created_at = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
   // When it last changed.
   google.protobuf.Timestamp updated_at = 14 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The quote's number.
+  string quote_number = 15 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // Order is a signed order form to execute.
@@ -496,6 +498,10 @@ message Order {
   google.protobuf.Timestamp created_at = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
   // When the order last changed.
   google.protobuf.Timestamp updated_at = 14 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The quote of the order form.
+  string quote_id = 15 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The quote's number.
+  string quote_number = 16 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // OrderExecutionRecord is what the last execution of an order did.

@@ -37832,6 +37832,16 @@ components:
           title: updated_at
           description: When the order last changed.
           readOnly: true
+        quote_id:
+          type: string
+          title: quote_id
+          description: The quote of the order form.
+          readOnly: true
+        quote_number:
+          type: string
+          title: quote_number
+          description: The quote's number.
+          readOnly: true
       title: Order
       additionalProperties: false
       description: Order is a signed order form to execute.
@@ -37964,6 +37974,11 @@ components:
             - $ref: '#/components/schemas/google.protobuf.Timestamp'
           title: updated_at
           description: When it last changed.
+          readOnly: true
+        quote_number:
+          type: string
+          title: quote_number
+          description: The quote's number.
           readOnly: true
       title: OrderForm
       additionalProperties: false

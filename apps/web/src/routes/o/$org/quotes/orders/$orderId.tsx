@@ -138,7 +138,7 @@ function OrderDetail() {
                       params={{ org: org.id, quoteId: form.quoteId, versionId: form.quoteVersionId }}
                       className="hover:underline"
                     >
-                      <QuoteRef quoteId={form.quoteId} versionId={form.quoteVersionId} />
+                      <QuoteRef quoteId={form.quoteId} versionId={form.quoteVersionId} number={form.quoteNumber} />
                     </Link>
                   ) : (
                     "—"

@@ -1252,6 +1252,7 @@ type OrderForm struct {
 	xxx_hidden_BillingSnapshot   *structpb.Struct       `protobuf:"bytes,12,opt,name=billing_snapshot,json=billingSnapshot"`
 	xxx_hidden_CreatedAt         *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=created_at,json=createdAt"`
 	xxx_hidden_UpdatedAt         *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=updated_at,json=updatedAt"`
+	xxx_hidden_QuoteNumber       *string                `protobuf:"bytes,15,opt,name=quote_number,json=quoteNumber"`
 	XXX_raceDetectHookData       protoimpl.RaceDetectHookData
 	XXX_presence                 [1]uint32
 	unknownFields                protoimpl.UnknownFields
@@ -1403,39 +1404,49 @@ func (x *OrderForm) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *OrderForm) GetQuoteNumber() string {
+	if x != nil {
+		if x.xxx_hidden_QuoteNumber != nil {
+			return *x.xxx_hidden_QuoteNumber
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *OrderForm) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 15)
 }
 
 func (x *OrderForm) SetNumber(v string) {
 	x.xxx_hidden_Number = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 15)
 }
 
 func (x *OrderForm) SetCustomerId(v string) {
 	x.xxx_hidden_CustomerId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 15)
 }
 
 func (x *OrderForm) SetQuoteId(v string) {
 	x.xxx_hidden_QuoteId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 15)
 }
 
 func (x *OrderForm) SetQuoteVersionId(v string) {
 	x.xxx_hidden_QuoteVersionId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 15)
 }
 
 func (x *OrderForm) SetStatus(v OrderFormStatus) {
 	x.xxx_hidden_Status = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 15)
 }
 
 func (x *OrderForm) SetVoidReason(v OrderFormVoidReason) {
 	x.xxx_hidden_VoidReason = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 15)
 }
 
 func (x *OrderForm) SetExpiresAt(v *timestamppb.Timestamp) {
@@ -1452,7 +1463,7 @@ func (x *OrderForm) SetVoidedAt(v *timestamppb.Timestamp) {
 
 func (x *OrderForm) SetSignedDocumentUrl(v string) {
 	x.xxx_hidden_SignedDocumentUrl = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 15)
 }
 
 func (x *OrderForm) SetBillingSnapshot(v *structpb.Struct) {
@@ -1465,6 +1476,11 @@ func (x *OrderForm) SetCreatedAt(v *timestamppb.Timestamp) {
 
 func (x *OrderForm) SetUpdatedAt(v *timestamppb.Timestamp) {
 	x.xxx_hidden_UpdatedAt = v
+}
+
+func (x *OrderForm) SetQuoteNumber(v string) {
+	x.xxx_hidden_QuoteNumber = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 15)
 }
 
 func (x *OrderForm) HasId() bool {
@@ -1565,6 +1581,13 @@ func (x *OrderForm) HasUpdatedAt() bool {
 	return x.xxx_hidden_UpdatedAt != nil
 }
 
+func (x *OrderForm) HasQuoteNumber() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 14)
+}
+
 func (x *OrderForm) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -1629,6 +1652,11 @@ func (x *OrderForm) ClearUpdatedAt() {
 	x.xxx_hidden_UpdatedAt = nil
 }
 
+func (x *OrderForm) ClearQuoteNumber() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 14)
+	x.xxx_hidden_QuoteNumber = nil
+}
+
 type OrderForm_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -1660,6 +1688,8 @@ type OrderForm_builder struct {
 	CreatedAt *timestamppb.Timestamp
 	// When it last changed.
 	UpdatedAt *timestamppb.Timestamp
+	// The quote's number.
+	QuoteNumber *string
 }
 
 func (b0 OrderForm_builder) Build() *OrderForm {
@@ -1667,43 +1697,47 @@ func (b0 OrderForm_builder) Build() *OrderForm {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 15)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.Number != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 15)
 		x.xxx_hidden_Number = b.Number
 	}
 	if b.CustomerId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 15)
 		x.xxx_hidden_CustomerId = b.CustomerId
 	}
 	if b.QuoteId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 15)
 		x.xxx_hidden_QuoteId = b.QuoteId
 	}
 	if b.QuoteVersionId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 15)
 		x.xxx_hidden_QuoteVersionId = b.QuoteVersionId
 	}
 	if b.Status != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 15)
 		x.xxx_hidden_Status = *b.Status
 	}
 	if b.VoidReason != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 15)
 		x.xxx_hidden_VoidReason = *b.VoidReason
 	}
 	x.xxx_hidden_ExpiresAt = b.ExpiresAt
 	x.xxx_hidden_SignedAt = b.SignedAt
 	x.xxx_hidden_VoidedAt = b.VoidedAt
 	if b.SignedDocumentUrl != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 15)
 		x.xxx_hidden_SignedDocumentUrl = b.SignedDocumentUrl
 	}
 	x.xxx_hidden_BillingSnapshot = b.BillingSnapshot
 	x.xxx_hidden_CreatedAt = b.CreatedAt
 	x.xxx_hidden_UpdatedAt = b.UpdatedAt
+	if b.QuoteNumber != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 15)
+		x.xxx_hidden_QuoteNumber = b.QuoteNumber
+	}
 	return m0
 }
 
@@ -1724,6 +1758,8 @@ type Order struct {
 	xxx_hidden_BillingSnapshot *structpb.Struct       `protobuf:"bytes,12,opt,name=billing_snapshot,json=billingSnapshot"`
 	xxx_hidden_CreatedAt       *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=created_at,json=createdAt"`
 	xxx_hidden_UpdatedAt       *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=updated_at,json=updatedAt"`
+	xxx_hidden_QuoteId         *string                `protobuf:"bytes,15,opt,name=quote_id,json=quoteId"`
+	xxx_hidden_QuoteNumber     *string                `protobuf:"bytes,16,opt,name=quote_number,json=quoteNumber"`
 	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
 	XXX_presence               [1]uint32
 	unknownFields              protoimpl.UnknownFields
@@ -1874,44 +1910,64 @@ func (x *Order) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Order) GetQuoteId() string {
+	if x != nil {
+		if x.xxx_hidden_QuoteId != nil {
+			return *x.xxx_hidden_QuoteId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *Order) GetQuoteNumber() string {
+	if x != nil {
+		if x.xxx_hidden_QuoteNumber != nil {
+			return *x.xxx_hidden_QuoteNumber
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *Order) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 16)
 }
 
 func (x *Order) SetNumber(v string) {
 	x.xxx_hidden_Number = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 16)
 }
 
 func (x *Order) SetCustomerId(v string) {
 	x.xxx_hidden_CustomerId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 16)
 }
 
 func (x *Order) SetOrderFormId(v string) {
 	x.xxx_hidden_OrderFormId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 16)
 }
 
 func (x *Order) SetStatus(v OrderStatus) {
 	x.xxx_hidden_Status = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 16)
 }
 
 func (x *Order) SetOrderType(v OrderType) {
 	x.xxx_hidden_OrderType = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 16)
 }
 
 func (x *Order) SetCurrency(v string) {
 	x.xxx_hidden_Currency = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 16)
 }
 
 func (x *Order) SetExecutionMode(v ExecutionMode) {
 	x.xxx_hidden_ExecutionMode = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 14)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 16)
 }
 
 func (x *Order) SetExecuteAt(v *timestamppb.Timestamp) {
@@ -1936,6 +1992,16 @@ func (x *Order) SetCreatedAt(v *timestamppb.Timestamp) {
 
 func (x *Order) SetUpdatedAt(v *timestamppb.Timestamp) {
 	x.xxx_hidden_UpdatedAt = v
+}
+
+func (x *Order) SetQuoteId(v string) {
+	x.xxx_hidden_QuoteId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 16)
+}
+
+func (x *Order) SetQuoteNumber(v string) {
+	x.xxx_hidden_QuoteNumber = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 16)
 }
 
 func (x *Order) HasId() bool {
@@ -2036,6 +2102,20 @@ func (x *Order) HasUpdatedAt() bool {
 	return x.xxx_hidden_UpdatedAt != nil
 }
 
+func (x *Order) HasQuoteId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 14)
+}
+
+func (x *Order) HasQuoteNumber() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 15)
+}
+
 func (x *Order) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -2100,6 +2180,16 @@ func (x *Order) ClearUpdatedAt() {
 	x.xxx_hidden_UpdatedAt = nil
 }
 
+func (x *Order) ClearQuoteId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 14)
+	x.xxx_hidden_QuoteId = nil
+}
+
+func (x *Order) ClearQuoteNumber() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 15)
+	x.xxx_hidden_QuoteNumber = nil
+}
+
 type Order_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -2132,6 +2222,10 @@ type Order_builder struct {
 	CreatedAt *timestamppb.Timestamp
 	// When the order last changed.
 	UpdatedAt *timestamppb.Timestamp
+	// The quote of the order form.
+	QuoteId *string
+	// The quote's number.
+	QuoteNumber *string
 }
 
 func (b0 Order_builder) Build() *Order {
@@ -2139,35 +2233,35 @@ func (b0 Order_builder) Build() *Order {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 16)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.Number != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 16)
 		x.xxx_hidden_Number = b.Number
 	}
 	if b.CustomerId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 16)
 		x.xxx_hidden_CustomerId = b.CustomerId
 	}
 	if b.OrderFormId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 16)
 		x.xxx_hidden_OrderFormId = b.OrderFormId
 	}
 	if b.Status != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 16)
 		x.xxx_hidden_Status = *b.Status
 	}
 	if b.OrderType != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 16)
 		x.xxx_hidden_OrderType = *b.OrderType
 	}
 	if b.Currency != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 16)
 		x.xxx_hidden_Currency = b.Currency
 	}
 	if b.ExecutionMode != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 14)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 16)
 		x.xxx_hidden_ExecutionMode = *b.ExecutionMode
 	}
 	x.xxx_hidden_ExecuteAt = b.ExecuteAt
@@ -2176,6 +2270,14 @@ func (b0 Order_builder) Build() *Order {
 	x.xxx_hidden_BillingSnapshot = b.BillingSnapshot
 	x.xxx_hidden_CreatedAt = b.CreatedAt
 	x.xxx_hidden_UpdatedAt = b.UpdatedAt
+	if b.QuoteId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 16)
+		x.xxx_hidden_QuoteId = b.QuoteId
+	}
+	if b.QuoteNumber != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 16)
+		x.xxx_hidden_QuoteNumber = b.QuoteNumber
+	}
 	return m0
 }
 
@@ -6228,7 +6330,7 @@ const file_tanvo_quote_v1_quote_proto_rawDesc = "" +
 	"\vImagesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:3\xeaA0\n" +
-	"\x0ftanvo.xyz/Quote\x12\x0equotes/{quote}*\x06quotes2\x05quote\"\xce\x06\n" +
+	"\x0ftanvo.xyz/Quote\x12\x0equotes/{quote}*\x06quotes2\x05quote\"\xf7\x06\n" +
 	"\tOrderForm\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x12\x1c\n" +
 	"\x06number\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x06number\x12%\n" +
@@ -6249,9 +6351,10 @@ const file_tanvo_quote_v1_quote_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tcreatedAt\x12?\n" +
 	"\n" +
-	"updated_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tupdatedAt:I\xeaAF\n" +
+	"updated_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tupdatedAt\x12'\n" +
+	"\fquote_number\x18\x0f \x01(\tB\x04\xe2A\x01\x03R\vquoteNumber:I\xeaAF\n" +
 	"\x13tanvo.xyz/OrderForm\x12\x18order_forms/{order_form}*\n" +
-	"orderForms2\torderForm\"\xcf\x06\n" +
+	"orderForms2\torderForm\"\x99\a\n" +
 	"\x05Order\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x12\x1c\n" +
 	"\x06number\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x06number\x12%\n" +
@@ -6273,7 +6376,9 @@ const file_tanvo_quote_v1_quote_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tcreatedAt\x12?\n" +
 	"\n" +
-	"updated_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tupdatedAt:3\xeaA0\n" +
+	"updated_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tupdatedAt\x12\x1f\n" +
+	"\bquote_id\x18\x0f \x01(\tB\x04\xe2A\x01\x03R\aquoteId\x12'\n" +
+	"\fquote_number\x18\x10 \x01(\tB\x04\xe2A\x01\x03R\vquoteNumber:3\xeaA0\n" +
 	"\x0ftanvo.xyz/Order\x12\x0eorders/{order}*\x06orders2\x05order\"\x88\x03\n" +
 	"\x14OrderExecutionRecord\x12;\n" +
 	"\vexecuted_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\n" +

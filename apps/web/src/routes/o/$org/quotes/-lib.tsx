@@ -138,18 +138,18 @@ export function QuotesTabs() {
 /** A quote's number with a version: Q-0001 · v2. */
 export const versionLabel = (number: string, version: number) => (version ? `${number} · v${version}` : number);
 
-/** The number of a quote and version, fetched by their IDs. */
-export function QuoteRef({ quoteId, versionId }: { quoteId: string; versionId?: string }) {
-  const q = useQuery(QuoteService.method.getQuote, { quoteId }, { enabled: !!quoteId });
+/** The number of a quote and version: the quote number when given (order forms and orders carry it), else fetched. */
+export function QuoteRef({ quoteId, versionId, number }: { quoteId: string; versionId?: string; number?: string }) {
+  const q = useQuery(QuoteService.method.getQuote, { quoteId }, { enabled: !!quoteId && !number });
   const v = useQuery(
     QuoteService.method.getQuoteVersion,
     { quoteId, versionId: versionId ?? "" },
     { enabled: !!quoteId && !!versionId },
   );
   if (!quoteId) return <span className="text-fg-subtle">—</span>;
-  if (q.isPending) return <Skeleton className="h-4 w-20" />;
-  const number = q.data?.quote?.number ?? quoteId.slice(0, 8);
-  return <span className="font-mono">{versionLabel(number, v.data?.version?.version ?? 0)}</span>;
+  const n = number || q.data?.quote?.number;
+  if (!n && q.isPending) return <Skeleton className="h-4 w-20" />;
+  return <span className="font-mono">{versionLabel(n ?? quoteId.slice(0, 8), v.data?.version?.version ?? 0)}</span>;
 }
 
 /** The number of an order form, fetched by its ID. */
@@ -323,7 +323,9 @@ export function OrderFormTable({
         id: "quote",
         header: t("quotes.sourceQuote"),
         meta: { width: "11rem" },
-        cell: ({ row: { original: f } }) => <QuoteRef quoteId={f.quoteId} versionId={f.quoteVersionId} />,
+        cell: ({ row: { original: f } }) => (
+          <QuoteRef quoteId={f.quoteId} versionId={f.quoteVersionId} number={f.quoteNumber} />
+        ),
       }),
       col.accessor((f) => dateOf(f.expiresAt), {
         id: "expiresAt",

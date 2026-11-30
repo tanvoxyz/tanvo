@@ -233,6 +233,9 @@ func TestApproveVersion(t *testing.T) {
 		if of.OrderForm.Status != quote.OrderFormStatusGenerated || of.OrderForm.QuoteVersionID != q.Current.Version.ID || of.QuoteID != q.Quote.ID {
 			t.Errorf("got order form = %+v, want a generated form of the version", of.OrderForm)
 		}
+		if of.QuoteNumber == "" || of.QuoteNumber != q.Quote.Number {
+			t.Errorf("got quote number = %q, want = %q", of.QuoteNumber, q.Quote.Number)
+		}
 		t.Log("source: spec/services/quote_versions/approve_service_spec.rb:43")
 		wantWebhooks(t, f.h, webhook.EventTypeQuoteApproved, webhook.EventTypeOrderFormCreated)
 
@@ -537,6 +540,10 @@ func TestExecuteOneOff(t *testing.T) {
 		got, err := f.svc.GetOrder(f.h.Ctx, f.h.OrgID(), o.Order.ID)
 		if err != nil || got.Order.Status != quote.OrderStatusCreated {
 			t.Errorf("got order = %+v, %v, want it untouched", got, err)
+		}
+		// The order carries its quote (lago Orders::Object order_form.quote).
+		if got.QuoteID.IsZero() || got.QuoteID != o.QuoteID || got.QuoteNumber == "" {
+			t.Errorf("got quote = %s %q, want = %s and its number", got.QuoteID, got.QuoteNumber, o.QuoteID)
 		}
 	})
 	t.Run("not found", func(t *testing.T) {
