@@ -10,6 +10,7 @@ require (
 	github.com/cockroachdb/apd/v3 v3.2.3
 	github.com/jackc/pgx/v5 v5.11.0
 	github.com/tanvoxyz/tanvo/ee/license v0.0.0
+	github.com/tanvoxyz/tanvo/ee/servicetoken v0.0.0
 	github.com/tanvoxyz/tanvo/libs/proto v0.0.0
 	go.opentelemetry.io/contrib/bridges/otelslog v0.21.0
 	go.opentelemetry.io/contrib/exporters/autoexport v0.72.0
@@ -75,3 +76,5 @@ require (
 replace github.com/tanvoxyz/tanvo/libs/proto => ../../libs/proto
 
 replace github.com/tanvoxyz/tanvo/ee/license => ../license
+
+replace github.com/tanvoxyz/tanvo/ee/servicetoken => ../servicetoken

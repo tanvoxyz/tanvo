@@ -21,8 +21,8 @@ import (
 	tracenoop "go.opentelemetry.io/otel/trace/noop"
 
 	"github.com/tanvoxyz/tanvo/ee/analytics/period"
-	"github.com/tanvoxyz/tanvo/ee/analytics/servicetoken"
 	"github.com/tanvoxyz/tanvo/ee/analytics/store"
+	"github.com/tanvoxyz/tanvo/ee/servicetoken"
 )
 
 const org = "0193b1d2-7f00-7000-8000-000000000001"
@@ -110,7 +110,7 @@ func newFixture(t *testing.T) *fixture {
 	}
 	h, err := Handler(NewService(f.reports, func() time.Time { return now }),
 		tel, Recover(log), Licensed(f.license),
-		Auth(servicetoken.NewVerifier(servicetoken.Keys{"k1": pub}, func() time.Time { return now })), Validate(v))
+		Auth(servicetoken.NewVerifier(servicetoken.Keys{"k1": pub}, servicetoken.AudienceDataAPI, func() time.Time { return now })), Validate(v))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,6 +123,9 @@ func (f *fixture) token(t *testing.T, c servicetoken.Claims) string {
 	t.Helper()
 	if c.ExpiresAt.IsZero() {
 		c.ExpiresAt = now.Add(15 * time.Minute)
+	}
+	if c.Audience == "" {
+		c.Audience = servicetoken.AudienceDataAPI
 	}
 	tok, err := servicetoken.Sign(f.priv, "k1", c, now)
 	if err != nil {

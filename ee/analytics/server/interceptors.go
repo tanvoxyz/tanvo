@@ -21,7 +21,7 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 
-	"github.com/tanvoxyz/tanvo/ee/analytics/servicetoken"
+	"github.com/tanvoxyz/tanvo/ee/servicetoken"
 	commonv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/common/v1"
 )
 

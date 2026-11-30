@@ -16,8 +16,8 @@ func TestVerify(t *testing.T) {
 	pub, priv, _ := ed25519.GenerateKey(nil)
 	_, other, _ := ed25519.GenerateKey(nil)
 	now := time.Date(2026, 10, 27, 12, 0, 0, 0, time.UTC)
-	v := NewVerifier(Keys{"k1": pub}, func() time.Time { return now })
-	claims := Claims{OrganizationID: "org", Subject: "user:u", Permissions: []string{"data_api:read"}, ExpiresAt: now.Add(15 * time.Minute)}
+	v := NewVerifier(Keys{"k1": pub}, AudienceDataAPI, func() time.Time { return now })
+	claims := Claims{Audience: AudienceDataAPI, OrganizationID: "org", Subject: "user:u", Permissions: []string{"data_api:read"}, ExpiresAt: now.Add(15 * time.Minute)}
 	sign := func(priv ed25519.PrivateKey, kid string, c Claims, iat time.Time) string {
 		tok, err := Sign(priv, kid, c, iat)
 		if err != nil {
@@ -29,6 +29,8 @@ func TestVerify(t *testing.T) {
 	payload, sig, _ := strings.Cut(good, ".")
 	expired := claims
 	expired.ExpiresAt = now.Add(-2 * time.Minute)
+	mcp := claims
+	mcp.Audience = AudienceMCP
 	for _, tt := range []struct {
 		name  string
 		token string
@@ -42,6 +44,7 @@ func TestVerify(t *testing.T) {
 		{name: "tampered", token: payload + "A." + sig, want: ErrMalformed},
 		{name: "expired", token: sign(priv, "k1", expired, now.Add(-time.Hour)), want: ErrExpired},
 		{name: "issued in the future", token: sign(priv, "k1", claims, now.Add(time.Hour)), want: ErrExpired},
+		{name: "other audience", token: sign(priv, "k1", mcp, now), want: ErrAudience},
 		{name: "signature swapped", token: payload + "." + base64.RawURLEncoding.EncodeToString(make([]byte, 64)), want: ErrSignature},
 	} {
 		got, err := v.Verify(tt.token)
@@ -49,7 +52,7 @@ func TestVerify(t *testing.T) {
 			t.Errorf("%s: Verify() error got = %v, want = %v", tt.name, err, tt.want)
 			continue
 		}
-		if err == nil && (got.OrganizationID != "org" || got.Subject != "user:u" || !got.Has("data_api:read") || !got.ExpiresAt.Equal(claims.ExpiresAt)) {
+		if err == nil && (got.Audience != AudienceDataAPI || got.OrganizationID != "org" || got.Subject != "user:u" || !got.Has("data_api:read") || !got.ExpiresAt.Equal(claims.ExpiresAt)) {
 			t.Errorf("%s: Verify() got = %+v, want = %+v", tt.name, got, claims)
 		}
 	}

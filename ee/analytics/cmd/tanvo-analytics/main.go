@@ -39,9 +39,9 @@ import (
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 
 	"github.com/tanvoxyz/tanvo/ee/analytics/server"
-	"github.com/tanvoxyz/tanvo/ee/analytics/servicetoken"
 	"github.com/tanvoxyz/tanvo/ee/analytics/store"
 	"github.com/tanvoxyz/tanvo/ee/license"
+	"github.com/tanvoxyz/tanvo/ee/servicetoken"
 )
 
 const usage = `usage: tanvo-analytics <command>
@@ -192,7 +192,7 @@ func serve(ctx context.Context, tel *telemetry) error {
 	}
 	handler, err := server.Handler(server.NewService(st, time.Now),
 		telemetry, server.Recover(log), server.Licensed(checker),
-		server.Auth(servicetoken.NewVerifier(keys, time.Now)), server.Validate(validator))
+		server.Auth(servicetoken.NewVerifier(keys, servicetoken.AudienceDataAPI, time.Now)), server.Validate(validator))
 	if err != nil {
 		return err
 	}

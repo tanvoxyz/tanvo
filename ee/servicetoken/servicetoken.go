@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Elastic-2.0
 
 // Package servicetoken verifies the service tokens the core issues to the
-// callers of the Data API (tanvo.access.v1.ServiceTokenClaims): offline,
-// with the core's Ed25519 public keys.
+// callers of the enterprise services (tanvo.access.v1.ServiceTokenClaims):
+// offline, with the core's Ed25519 public keys.
 package servicetoken
 
 import (
@@ -22,8 +22,14 @@ import (
 	accessv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/access/v1"
 )
 
-// Audience is the audience of the Data API's tokens.
-const Audience = "data_api"
+// The audiences of the services' tokens.
+const (
+	// AudienceDataAPI is the audience of the Data API's tokens.
+	AudienceDataAPI = "data_api"
+	// AudienceMCP is the audience of the MCP tokens, which the MCP server
+	// and the billing assistant send back to the core.
+	AudienceMCP = "mcp"
+)
 
 // Version is the claims version this package reads.
 const Version = 1
@@ -47,6 +53,8 @@ var (
 
 // Claims are the verified claims of a token.
 type Claims struct {
+	// Audience is the service the token is for.
+	Audience string
 	// OrganizationID is the organization the caller acts in.
 	OrganizationID string
 	// Subject is the caller: "user:<id>" or "api_key:<id>".
@@ -94,17 +102,19 @@ func ParseKeys(s string) (Keys, error) {
 	return keys, nil
 }
 
-// Verifier verifies tokens.
+// Verifier verifies the tokens of one audience.
 type Verifier struct {
-	keys   Keys
-	now    func() time.Time
-	leeway time.Duration
+	keys     Keys
+	audience string
+	now      func() time.Time
+	leeway   time.Duration
 }
 
-// NewVerifier returns a verifier trusting keys; now is the clock. Times
-// are compared with a leeway of a minute for clock skew.
-func NewVerifier(keys Keys, now func() time.Time) *Verifier {
-	return &Verifier{keys: keys, now: now, leeway: time.Minute}
+// NewVerifier returns a verifier of the tokens for audience trusting
+// keys; now is the clock. Times are compared with a leeway of a minute for
+// clock skew.
+func NewVerifier(keys Keys, audience string, now func() time.Time) *Verifier {
+	return &Verifier{keys: keys, audience: audience, now: now, leeway: time.Minute}
 }
 
 // Verify checks token and returns its claims.
@@ -132,7 +142,7 @@ func (v *Verifier) Verify(token string) (Claims, error) {
 	if !ed25519.Verify(key, signed(payload), sig) {
 		return Claims{}, ErrSignature
 	}
-	if c.GetVersion() != Version || c.GetAudience() != Audience {
+	if c.GetVersion() != Version || c.GetAudience() != v.audience {
 		return Claims{}, ErrAudience
 	}
 	now := v.now()
@@ -144,6 +154,7 @@ func (v *Verifier) Verify(token string) (Claims, error) {
 		return Claims{}, ErrMalformed
 	}
 	return Claims{
+		Audience:       c.GetAudience(),
 		OrganizationID: c.GetOrganizationId(),
 		Subject:        c.GetSubject(),
 		Permissions:    c.GetPermissions(),
@@ -155,13 +166,13 @@ func signed(payload []byte) []byte {
 	return bytes.Join([][]byte{[]byte(signingPrefix), payload}, nil)
 }
 
-// Sign returns the token of claims signed with priv under keyID, for
-// tests and tools; the core issues the real ones.
+// Sign returns the token of claims, for their audience, signed with priv
+// under keyID, for tests and tools; the core issues the real ones.
 func Sign(priv ed25519.PrivateKey, keyID string, c Claims, issuedAt time.Time) (string, error) {
 	var m accessv1.ServiceTokenClaims
 	m.SetVersion(Version)
 	m.SetKeyId(keyID)
-	m.SetAudience(Audience)
+	m.SetAudience(c.Audience)
 	m.SetOrganizationId(c.OrganizationID)
 	m.SetSubject(c.Subject)
 	m.SetPermissions(c.Permissions)
