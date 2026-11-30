@@ -3,6 +3,7 @@ go 1.27.1
 use (
 	./apps/server
 	./ee/analytics
+	./ee/assistant
 	./ee/license
 	./ee/mcp
 	./ee/servicetoken
