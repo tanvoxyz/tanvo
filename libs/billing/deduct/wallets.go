@@ -28,6 +28,10 @@ type WalletAmount struct {
 	// Amount is the amount paid, in minor units (possibly fractional
 	// before the transaction rounds it).
 	Amount money.Decimal
+	// MetricAmounts is what the wallet paid for charge usage, excluding
+	// taxes, per subscription and [wallet.MetricAmountKey]; empty, never
+	// nil, when it paid no charge fee.
+	MetricAmounts wallet.BillableMetricAmounts
 }
 
 // bucketKey groups fees as wallets may pay them: by fee type and billable
@@ -58,6 +62,48 @@ func (k bucketKey) paidBy(w *wallet.Wallet) bool {
 type bucket struct {
 	key  bucketKey
 	left money.Decimal
+	// shares are the bucket's fees per subscription, in the order of
+	// their first fee.
+	shares []*feeShare
+}
+
+// feeShare is what the fees of one subscription in a bucket cap at, their
+// amount before tax and their tax (lago fee_shares).
+type feeShare struct {
+	subscription core.SubscriptionID
+	capAmount    money.Decimal
+	subTotal     money.Decimal
+	taxes        money.Decimal
+}
+
+// share returns the share of subscription sub, added when missing.
+func (b *bucket) share(sub core.SubscriptionID) *feeShare {
+	for _, s := range b.shares {
+		if s.subscription == sub {
+			return s
+		}
+	}
+	s := &feeShare{subscription: sub}
+	b.shares = append(b.shares, s)
+	return s
+}
+
+// taxExclusive returns amount without the share's taxes: a fee's cap
+// covers its taxes too, so what a wallet paid for a subscription's fees is
+// split the same way.
+//
+// source: app/services/credits/allocate_prepaid_credits_by_wallets_service.rb:110-118
+func (s *feeShare) taxExclusive(amount money.Decimal) money.Decimal {
+	if s.taxes.IsZero() {
+		return amount
+	}
+	return amount.Mul(s.subTotal).Div(s.subTotal.Add(s.taxes))
+}
+
+// paidPart is what one wallet took from one bucket.
+type paidPart struct {
+	bucket *bucket
+	amount money.Decimal
 }
 
 // walletsForApplication returns the customer's active wallets in the
@@ -108,10 +154,15 @@ func AllocatePrepaidCredits(ctx context.Context, r port.Repos, inv *invoice.Invo
 		}
 		i := slices.IndexFunc(buckets, func(b *bucket) bool { return b.key == k })
 		if i < 0 {
-			buckets = append(buckets, &bucket{key: k, left: capAmount})
-			continue
+			buckets = append(buckets, &bucket{key: k})
+			i = len(buckets) - 1
 		}
-		buckets[i].left = buckets[i].left.Add(capAmount)
+		b := buckets[i]
+		b.left = b.left.Add(capAmount)
+		sh := b.share(f.SubscriptionID)
+		sh.capAmount = sh.capAmount.Add(capAmount)
+		sh.subTotal = sh.subTotal.Add(net)
+		sh.taxes = sh.taxes.Add(kernel.Cents(booked[f.ID]))
 	}
 	slices.SortStableFunc(buckets, func(a, b *bucket) int { return b.left.Cmp(a.left) })
 	if len(buckets) > 0 {
@@ -129,6 +180,7 @@ func AllocatePrepaidCredits(ctx context.Context, r port.Repos, inv *invoice.Invo
 	var out []WalletAmount
 	for _, w := range wallets {
 		used := money.Zero
+		var parts []paidPart
 		for _, b := range buckets {
 			if !b.left.IsPositive() || !b.key.paidBy(w) {
 				continue
@@ -144,12 +196,67 @@ func AllocatePrepaidCredits(ctx context.Context, r port.Repos, inv *invoice.Invo
 			b.left = b.left.Sub(n)
 			invoiceLeft = invoiceLeft.Sub(n)
 			used = used.Add(n)
+			parts = append(parts, paidPart{bucket: b, amount: n})
 		}
 		if used.IsPositive() {
-			out = append(out, WalletAmount{Wallet: w, Amount: used})
+			out = append(out, WalletAmount{Wallet: w, Amount: used, MetricAmounts: chargeAmountsBySubscription(parts)})
 		}
 	}
 	return out, nil
+}
+
+// chargeAmountsBySubscription returns what a wallet paid for charge
+// usage, excluding taxes, per subscription and billable metric, targeted
+// usage apart, so that usage can later be attributed to the wallets that
+// paid for it. A bucket can span several subscriptions of the invoice, so
+// what the wallet paid for it is split between them by their caps; the
+// parts are rounded on the running total, so that they never add up to
+// more than the wallet transaction.
+//
+// source: app/services/credits/allocate_prepaid_credits_by_wallets_service.rb:70-108
+func chargeAmountsBySubscription(parts []paidPart) wallet.BillableMetricAmounts {
+	type entry struct {
+		sub    core.SubscriptionID
+		key    string
+		amount money.Decimal
+	}
+	var entries []*entry
+	find := func(sub core.SubscriptionID, key string) *entry {
+		for _, e := range entries {
+			if e.sub == sub && e.key == key {
+				return e
+			}
+		}
+		e := &entry{sub: sub, key: key}
+		entries = append(entries, e)
+		return e
+	}
+	for _, p := range parts {
+		k := p.bucket.key
+		if k.feeType != core.FeeTypeCharge {
+			continue
+		}
+		total := money.Zero
+		for _, sh := range p.bucket.shares {
+			total = total.Add(sh.capAmount)
+		}
+		key := wallet.MetricAmountKey(k.metric, k.targetWalletCode)
+		for _, sh := range p.bucket.shares {
+			e := find(sh.subscription, key)
+			e.amount = e.amount.Add(sh.taxExclusive(p.amount.Mul(sh.capAmount).Div(total)))
+		}
+	}
+	out := wallet.BillableMetricAmounts{}
+	running := money.Zero
+	for _, e := range entries {
+		rounded := kernel.RoundCents(running.Add(e.amount)) - kernel.RoundCents(running)
+		running = running.Add(e.amount)
+		if out[e.sub] == nil {
+			out[e.sub] = wallet.MetricAmounts{}
+		}
+		out[e.sub][e.key] = rounded
+	}
+	return out
 }
 
 // bookedTaxes returns the share of the invoice's tax booked on each fee.
@@ -246,7 +353,7 @@ func (s *Service) applyPrepaidCredits(ctx context.Context, r port.Repos, inv *in
 			TransactionType: wallet.TransactionTypeOutbound, TransactionStatus: wallet.TransactionStatusInvoiced,
 			Status: wallet.SettlementStatusSettled, Source: wallet.TransactionSourceManual, Currency: w.Currency,
 			Amount: credit.Amount, CreditAmount: credit.Credits, Priority: wallet.MaxPriority, InvoiceID: inv.ID,
-			BillingEntityID: be, SettledAt: &now, CreatedAt: now, UpdatedAt: now,
+			BillingEntityID: be, BillableMetricAmounts: wa.MetricAmounts, SettledAt: &now, CreatedAt: now, UpdatedAt: now,
 		}
 		if !opts.Preview {
 			if err := s.consumeWallet(ctx, r, w, t); err != nil {

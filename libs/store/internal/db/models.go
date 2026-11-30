@@ -2447,6 +2447,7 @@ type Wallet struct {
 	CreditsOngoingBalance            money.Decimal
 	OngoingUsageBalanceAmount        int64
 	CreditsOngoingUsageBalance       money.Decimal
+	OngoingBillableMetricAmounts     json.RawMessage
 	ConsumedAmount                   int64
 	ConsumedCredits                  money.Decimal
 	PaidTopUpMinAmount               *int64
@@ -2503,6 +2504,7 @@ type WalletTransaction struct {
 	BillingEntityID                  *uuid.UUID
 	SkipInvoiceCustomSections        bool
 	InvoiceCustomSectionIds          []uuid.UUID
+	BillableMetricAmounts            json.RawMessage
 	SettledAt                        *time.Time
 	FailedAt                         *time.Time
 	CreatedAt                        time.Time

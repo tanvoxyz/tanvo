@@ -76,6 +76,10 @@ type Wallet struct {
 	OngoingUsageBalanceAmount int64
 	// CreditsOngoingUsageBalance is the ongoing usage in credits.
 	CreditsOngoingUsageBalance money.Decimal
+	// OngoingBillableMetricAmounts is what the ongoing usage covers per
+	// subscription, period and billable metric; empty unless the
+	// organization streams usage.
+	OngoingBillableMetricAmounts OngoingBillableMetricAmounts
 	// ConsumedAmount is the lifetime consumption, in minor units of
 	// Currency.
 	ConsumedAmount int64

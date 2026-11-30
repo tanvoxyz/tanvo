@@ -3,6 +3,9 @@ package deduct_test
 import (
 	"context"
 	"errors"
+	"fmt"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -31,6 +34,7 @@ type walletSpec struct {
 	ccy       string
 	traceable bool
 	inbound   []inboundSpec
+	code      string
 }
 
 type feeSpec struct {
@@ -40,6 +44,13 @@ type feeSpec struct {
 	tax    int64  // fee tax, booked as one tax row
 	exact  string // precise tax, defaults to tax
 	cn     int64  // credit-note share already applied
+	// cnExact is a fractional credit-note share, instead of cn.
+	cnExact string
+	// sub is the index of the fee's subscription.
+	sub int
+	// target is the wallet code the fee's group targets; the fee is then
+	// of the charge accepting a target wallet.
+	target string
 }
 
 // Wallets of the lago specs: priority 49 is consumed before the default
@@ -73,6 +84,11 @@ type prepaidScene struct {
 	wallets map[string]*wallet.Wallet
 	inbound map[string][]*wallet.Transaction
 	applied []*invoice.AppliedTax
+	// metrics are the scene's metrics by index; the last one is the
+	// metric of the charge accepting a target wallet.
+	metrics []core.BillableMetricID
+	// subs are the scene's subscriptions by index.
+	subs []core.SubscriptionID
 }
 
 func newPrepaidScene(t *testing.T, tt prepaidCase) *prepaidScene {
@@ -85,7 +101,14 @@ func newPrepaidScene(t *testing.T, tt prepaidCase) *prepaidScene {
 		m := h.Metric("m"+string(rune('a'+i)), catalog.AggregationTypeCount, "")
 		charges = append(charges, h.Charge(p, m, catalog.ChargeModelStandard, `{"amount":"1"}`))
 	}
+	targeted := h.Charge(p, h.Metric("mt", catalog.AggregationTypeCount, ""), catalog.ChargeModelStandard, `{"amount":"1"}`,
+		func(c *catalog.Charge) { c.AcceptsTargetWallet = true })
 	sc := &prepaidScene{f: f, wallets: map[string]*wallet.Wallet{}, inbound: map[string][]*wallet.Transaction{}}
+	for _, c := range charges {
+		sc.metrics = append(sc.metrics, c.BillableMetricID)
+	}
+	sc.metrics = append(sc.metrics, targeted.BillableMetricID)
+	sc.subs = []core.SubscriptionID{core.NewID[core.SubscriptionID](h.IDs), core.NewID[core.SubscriptionID](h.IDs)}
 	for _, ws := range tt.wallets {
 		w := h.Wallet(f.cust, ws.balance, func(w *wallet.Wallet) {
 			w.Name = &ws.name
@@ -100,6 +123,9 @@ func newPrepaidScene(t *testing.T, tt prepaidCase) *prepaidScene {
 				w.Currency = money.MustCurrency(ws.ccy)
 			}
 			w.Traceable = ws.traceable
+			if ws.code != "" {
+				w.Code = &ws.code
+			}
 		})
 		for _, in := range ws.inbound {
 			sc.inbound[ws.name] = append(sc.inbound[ws.name], h.InboundTransaction(w, in.status, in.credits))
@@ -115,6 +141,11 @@ func newPrepaidScene(t *testing.T, tt prepaidCase) *prepaidScene {
 			if fs.typ == core.FeeTypeCharge {
 				fe.ChargeID = charges[fs.metric].ID
 			}
+			if fs.target != "" {
+				fe.ChargeID = targeted.ID
+				fe.GroupedBy = map[string]string{catalog.EventTargetWalletCode: fs.target}
+			}
+			fe.SubscriptionID = sc.subs[fs.sub]
 			if fs.tax > 0 || fs.exact != "" {
 				exact := money.NewFromInt(fs.tax)
 				if fs.exact != "" {
@@ -131,6 +162,9 @@ func newPrepaidScene(t *testing.T, tt prepaidCase) *prepaidScene {
 				fe.TaxesAmount, fe.TaxesPreciseAmount = fs.tax, exact
 			}
 			fe.PreciseCreditNotesAmount = money.NewFromInt(fs.cn)
+			if fs.cnExact != "" {
+				fe.PreciseCreditNotesAmount = money.MustParse(fs.cnExact)
+			}
 		})
 		h.Clock.Advance(time.Second)
 	}
@@ -173,7 +207,35 @@ func (sc *prepaidScene) apply(opts deduct.Options) (deduct.AfterTaxes, error) {
 // allocate runs AllocatePrepaidCredits over the scene's wallets.
 func (sc *prepaidScene) allocate(t *testing.T) map[string]int64 {
 	t.Helper()
+	got, _ := sc.allocateSplit(t)
+	return got
+}
+
+// metricAmounts names the subscriptions and metrics of a billing split by
+// their indexes in the scene ("s0", "m1", "m10/target").
+func (sc *prepaidScene) metricAmounts(a wallet.BillableMetricAmounts) map[string]map[string]int64 {
+	out := map[string]map[string]int64{}
+	for sub, byKey := range a {
+		s := fmt.Sprintf("s%d", slices.Index(sc.subs, sub))
+		out[s] = map[string]int64{}
+		for k, cents := range byKey {
+			id, code, _ := strings.Cut(k, "/")
+			name := fmt.Sprintf("m%d", slices.Index(sc.metrics, core.MustParseID[core.BillableMetricID](id)))
+			if code != "" {
+				name += "/" + code
+			}
+			out[s][name] = cents
+		}
+	}
+	return out
+}
+
+// allocateSplit runs AllocatePrepaidCredits over the scene's wallets and
+// returns each wallet's amount and billing split.
+func (sc *prepaidScene) allocateSplit(t *testing.T) (map[string]int64, map[string]map[string]map[string]int64) {
+	t.Helper()
 	got := map[string]int64{}
+	split := map[string]map[string]map[string]int64{}
 	sc.f.h.Do(func(ctx context.Context, r port.Repos) error {
 		fees, err := r.Fees.ListByInvoice(ctx, sc.inv.OrganizationID, sc.inv.ID)
 		if err != nil {
@@ -196,10 +258,11 @@ func (sc *prepaidScene) allocate(t *testing.T) map[string]int64 {
 		for _, wa := range out {
 			n, _ := wa.Amount.Round(0, money.HalfUp).Int64()
 			got[*wa.Wallet.Name] = n
+			split[*wa.Wallet.Name] = sc.metricAmounts(wa.MetricAmounts)
 		}
 		return nil
 	})
-	return got
+	return got, split
 }
 
 func prepaidCases() []prepaidCase {
@@ -228,7 +291,7 @@ func prepaidCases() []prepaidCase {
 			name: "priority wallet drained first", wallets: sixWallets, fees: []feeSpec{{typ: charge, metric: 1, amount: 1500}},
 			total: 1500, want: map[string]int64{"priority": 1000, "priority limited charge": 500},
 		},
-		// source: spec/services/credits/allocate_prepaid_credits_by_wallets_service_spec.rb:122
+		// source: spec/services/credits/allocate_prepaid_credits_by_wallets_service_spec.rb:130
 		// source: spec/services/credits/applied_prepaid_credits_service_spec.rb:186
 		// source: spec/services/credits/applied_prepaid_credits_service_spec.rb:196
 		{
@@ -531,6 +594,124 @@ func TestApplyPrepaidCreditsTraceable(t *testing.T) {
 				want = 1
 			}
 			eq(t, "consumptions", consumptions, want)
+		})
+	}
+}
+
+// split is a billing split in the names of [prepaidScene.metricAmounts]:
+// per wallet name, subscription and metric.
+type split = map[string]map[string]map[string]int64
+
+func TestAllocatePrepaidCreditsMetricAmounts(t *testing.T) {
+	charge := core.FeeTypeCharge
+	targetWallet := walletSpec{name: "target", balance: "10", code: "target"}
+	tests := []struct {
+		prepaidCase
+		split split
+	}{
+		{
+			// source: spec/services/credits/allocate_prepaid_credits_by_wallets_service_spec.rb:106
+			prepaidCase: prepaidCase{
+				name: "what each wallet paid for each metric", wallets: sixWallets,
+				fees: []feeSpec{{typ: charge, amount: 100}}, total: 100, want: map[string]int64{"priority": 100},
+			},
+			split: split{"priority": {"s0": {"m0": 100}}},
+		},
+		{
+			// source: spec/services/credits/allocate_prepaid_credits_by_wallets_service_spec.rb:114
+			prepaidCase: prepaidCase{
+				name: "each wallet's part when the first runs out", wallets: sixWallets,
+				fees: []feeSpec{{typ: charge, amount: 1500}}, total: 1500,
+				want: map[string]int64{"priority": 1000, "priority limited charge": 500},
+			},
+			split: split{"priority": {"s0": {"m0": 1000}}, "priority limited charge": {"s0": {"m0": 500}}},
+		},
+		{
+			// source: spec/services/credits/allocate_prepaid_credits_by_wallets_service_spec.rb:130
+			prepaidCase: prepaidCase{
+				name: "only the charge usage, without its tax", wallets: []walletSpec{priorityWallet},
+				fees:  []feeSpec{{typ: charge, amount: 40, tax: 4}, {typ: core.FeeTypeSubscription, amount: 60, tax: 6}},
+				total: 110, taxes: 10, want: map[string]int64{"priority": 110},
+			},
+			split: split{"priority": {"s0": {"m0": 40}}},
+		},
+		{
+			// source: spec/services/credits/allocate_prepaid_credits_by_wallets_service_spec.rb:144
+			prepaidCase: prepaidCase{
+				name: "whole cents of a fractional cap", wallets: []walletSpec{priorityWallet},
+				fees: []feeSpec{{typ: charge, amount: 44, cnExact: "0.6"}}, total: 50, want: map[string]int64{"priority": 43},
+			},
+			split: split{"priority": {"s0": {"m0": 43}}},
+		},
+		{
+			// source: spec/services/credits/allocate_prepaid_credits_by_wallets_service_spec.rb:163
+			prepaidCase: prepaidCase{
+				name: "never more than the transaction", wallets: []walletSpec{priorityWallet},
+				fees:  []feeSpec{{typ: charge, amount: 21, cnExact: "0.5"}, {typ: charge, metric: 1, amount: 11, cnExact: "0.5"}},
+				total: 40, want: map[string]int64{"priority": 31},
+			},
+			split: split{"priority": {"s0": {"m0": 21, "m1": 10}}},
+		},
+		{
+			// source: spec/services/credits/allocate_prepaid_credits_by_wallets_service_spec.rb:182
+			prepaidCase: prepaidCase{
+				name: "two subscriptions sharing a metric", wallets: []walletSpec{priorityWallet},
+				fees: []feeSpec{{typ: charge, amount: 300}, {typ: charge, amount: 100, sub: 1}}, total: 400,
+				want: map[string]int64{"priority": 400},
+			},
+			split: split{"priority": {"s0": {"m0": 300}, "s1": {"m0": 100}}},
+		},
+		{
+			// source: spec/services/credits/allocate_prepaid_credits_by_wallets_service_spec.rb:204
+			prepaidCase: prepaidCase{
+				name: "each subscription's own tax removed", wallets: []walletSpec{priorityWallet},
+				fees: []feeSpec{{typ: charge, amount: 100}, {typ: charge, amount: 100, tax: 100, sub: 1}}, total: 300, taxes: 100,
+				want: map[string]int64{"priority": 300},
+			},
+			split: split{"priority": {"s0": {"m0": 100}, "s1": {"m0": 100}}},
+		},
+		{
+			// source: spec/services/credits/allocate_prepaid_credits_by_wallets_service_spec.rb:227
+			prepaidCase: prepaidCase{
+				name: "targeted usage on the targeted wallet", wallets: []walletSpec{priorityWallet, targetWallet},
+				fees: []feeSpec{{typ: charge, amount: 100, target: "target"}}, total: 100, want: map[string]int64{"target": 100},
+			},
+			split: split{"target": {"s0": {"m10/target": 100}}},
+		},
+		{
+			prepaidCase: prepaidCase{
+				name: "no charge fee", wallets: []walletSpec{priorityWallet},
+				fees: []feeSpec{{typ: core.FeeTypeSubscription, amount: 100}}, total: 100, want: map[string]int64{"priority": 100},
+			},
+			split: split{"priority": {}},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			sc := newPrepaidScene(t, tt.prepaidCase)
+			got, gotSplit := sc.allocateSplit(t)
+			eq(t, "allocation", fmt.Sprint(got), fmt.Sprint(tt.want))
+			eq(t, "billing split", fmt.Sprint(gotSplit), fmt.Sprint(tt.split))
+
+			// The transactions record it.
+			//
+			// source: spec/services/credits/applied_prepaid_credits_service_spec.rb:96
+			// source: spec/services/credits/applied_prepaid_credits_service_spec.rb:148
+			out, err := sc.apply(deduct.Options{})
+			mustOK(t, err)
+			stored := split{}
+			for _, tx := range sc.f.h.WalletTransactions(sc.inv.ID) {
+				if tx.BillableMetricAmounts == nil {
+					t.Errorf("billable metric amounts of transaction %s: got = nil, want = a split", tx.ID)
+				}
+				for name, w := range sc.wallets {
+					if w.ID == tx.WalletID {
+						stored[name] = sc.metricAmounts(tx.BillableMetricAmounts)
+					}
+				}
+			}
+			eq(t, "stored billing split", fmt.Sprint(stored), fmt.Sprint(tt.split))
+			eq(t, "transactions", len(out.WalletTransactions), len(tt.want))
 		})
 	}
 }

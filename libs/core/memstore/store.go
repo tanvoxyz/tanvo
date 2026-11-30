@@ -266,7 +266,7 @@ func (tx *storeTx) bind() port.Repos {
 		CreditNoteErrorDetails: creditNoteErrorDetailRepo{st.creditNote},
 
 		Wallets:                   walletRepo{st.wallet},
-		WalletTransactions:        walletTransactionRepo{st.wallet},
+		WalletTransactions:        walletTransactionRepo{st.wallet, st},
 		RecurringTransactionRules: recurringRuleRepo{st.wallet, st},
 
 		Payments:                 paymentRepo{st.payment, st},

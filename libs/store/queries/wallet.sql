@@ -4,7 +4,7 @@
 INSERT INTO wallets (
   organization_id, id, customer_id, code, name, status, currency, rate_amount, priority, expiration_at,
   balance_amount, credits_balance, ongoing_balance_amount, credits_ongoing_balance,
-  ongoing_usage_balance_amount, credits_ongoing_usage_balance, consumed_amount, consumed_credits,
+  ongoing_usage_balance_amount, credits_ongoing_usage_balance, ongoing_billable_metric_amounts, consumed_amount, consumed_credits,
   paid_top_up_min_amount, paid_top_up_max_amount, invoice_requires_successful_payment, allowed_fee_types,
   traceable, purchase_order_number, x402_enabled, billing_entity_id, payment_method_type, payment_method_id,
   last_balance_sync_at, last_consumed_credit_at, depleted_ongoing_balance, metadata,
@@ -12,7 +12,7 @@ INSERT INTO wallets (
 ) VALUES (
   @organization_id, @id, @customer_id, @code, @name, @status, @currency, @rate_amount, @priority, @expiration_at,
   @balance_amount, @credits_balance, @ongoing_balance_amount, @credits_ongoing_balance,
-  @ongoing_usage_balance_amount, @credits_ongoing_usage_balance, @consumed_amount, @consumed_credits,
+  @ongoing_usage_balance_amount, @credits_ongoing_usage_balance, @ongoing_billable_metric_amounts, @consumed_amount, @consumed_credits,
   @paid_top_up_min_amount, @paid_top_up_max_amount, @invoice_requires_successful_payment, @allowed_fee_types,
   @traceable, @purchase_order_number, @x402_enabled, @billing_entity_id, @payment_method_type, @payment_method_id,
   @last_balance_sync_at, @last_consumed_credit_at, @depleted_ongoing_balance, @metadata,
@@ -27,6 +27,7 @@ UPDATE wallets SET
   balance_amount = @balance_amount, credits_balance = @credits_balance,
   ongoing_balance_amount = @ongoing_balance_amount, credits_ongoing_balance = @credits_ongoing_balance,
   ongoing_usage_balance_amount = @ongoing_usage_balance_amount, credits_ongoing_usage_balance = @credits_ongoing_usage_balance,
+  ongoing_billable_metric_amounts = @ongoing_billable_metric_amounts,
   consumed_amount = @consumed_amount, consumed_credits = @consumed_credits,
   paid_top_up_min_amount = @paid_top_up_min_amount, paid_top_up_max_amount = @paid_top_up_max_amount,
   invoice_requires_successful_payment = @invoice_requires_successful_payment, allowed_fee_types = @allowed_fee_types,
@@ -115,13 +116,13 @@ INSERT INTO wallet_transactions (
   amount, credit_amount, remaining_amount, priority, name, invoice_id, credit_note_id,
   recurring_transaction_rule_id, metadata, payment_method_type, payment_method_id,
   invoice_requires_successful_payment, purchase_order_number, voided_invoice_id, billing_entity_id,
-  skip_invoice_custom_sections, invoice_custom_section_ids, settled_at, failed_at, created_at, updated_at
+  skip_invoice_custom_sections, invoice_custom_section_ids, billable_metric_amounts, settled_at, failed_at, created_at, updated_at
 ) VALUES (
   @organization_id, @id, @wallet_id, @transaction_type, @transaction_status, @status, @source, @currency,
   @amount, @credit_amount, @remaining_amount, @priority, @name, @invoice_id, @credit_note_id,
   @recurring_transaction_rule_id, @metadata, @payment_method_type, @payment_method_id,
   @invoice_requires_successful_payment, @purchase_order_number, @voided_invoice_id, @billing_entity_id,
-  @skip_invoice_custom_sections, @invoice_custom_section_ids, @settled_at, @failed_at, @created_at, @updated_at
+  @skip_invoice_custom_sections, @invoice_custom_section_ids, @billable_metric_amounts, @settled_at, @failed_at, @created_at, @updated_at
 )
 ON CONFLICT DO NOTHING;
 
@@ -136,6 +137,7 @@ UPDATE wallet_transactions SET
   invoice_requires_successful_payment = @invoice_requires_successful_payment,
   purchase_order_number = @purchase_order_number, voided_invoice_id = @voided_invoice_id, billing_entity_id = @billing_entity_id,
   skip_invoice_custom_sections = @skip_invoice_custom_sections, invoice_custom_section_ids = @invoice_custom_section_ids,
+  billable_metric_amounts = @billable_metric_amounts,
   settled_at = @settled_at, failed_at = @failed_at, created_at = @created_at, updated_at = @updated_at
 WHERE organization_id = @organization_id AND id = @id;
 
@@ -266,3 +268,28 @@ ORDER BY id;
 SELECT * FROM recurring_transaction_rules
 WHERE organization_id = @organization_id AND status = 'active' AND expiration_at <= @now
 ORDER BY id;
+
+-- name: SumBilledMetricAmounts :many
+-- The billable_metric_amounts of a subscription recorded by the outbound
+-- transactions of a customer's wallets on its invoices that are not voided
+-- and bill its charges since @from_at, per metric key and wallet
+-- (lago EventDestinations::WalletAmountsService#billed_amounts).
+SELECT amounts.metric_key::text AS metric_key, t.wallet_id, SUM(amounts.cents::bigint)::bigint AS amount
+FROM wallet_transactions t
+JOIN wallets w ON w.organization_id = t.organization_id AND w.id = t.wallet_id
+JOIN invoices i ON i.organization_id = t.organization_id AND i.id = t.invoice_id
+CROSS JOIN LATERAL jsonb_each_text(t.billable_metric_amounts -> @subscription_key::text) AS amounts(metric_key, cents)
+WHERE t.organization_id = @organization_id
+  AND t.transaction_type = 'outbound'
+  AND t.billable_metric_amounts IS NOT NULL
+  AND w.customer_id = @customer_id
+  AND i.status <> 'voided'
+  AND EXISTS (
+    SELECT 1 FROM invoice_subscriptions s
+    WHERE s.organization_id = t.organization_id AND s.invoice_id = t.invoice_id
+      AND s.subscription_id = @subscription_id::uuid
+      AND (s.charges_from_datetime >= @from_at
+           OR (s.invoicing_reason = 'in_advance_charge' AND s.billing_timestamp >= @from_at))
+  )
+GROUP BY amounts.metric_key, t.wallet_id
+ORDER BY amounts.metric_key, t.wallet_id;

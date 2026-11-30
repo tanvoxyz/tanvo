@@ -2,6 +2,7 @@ package memstore
 
 import (
 	"context"
+	"maps"
 	"slices"
 	"time"
 
@@ -9,6 +10,7 @@ import (
 
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/integration"
+	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/wallet"
 )
 
@@ -26,11 +28,13 @@ func newWalletData() *walletData {
 			w.AllowedFeeTypes = slices.Clone(w.AllowedFeeTypes)
 			w.BillableMetricIDs = slices.Clone(w.BillableMetricIDs)
 			w.Metadata = w.Metadata.Clone()
+			w.OngoingBillableMetricAmounts = cloneOngoingMetricAmounts(w.OngoingBillableMetricAmounts)
 			w.InvoiceCustomSections.IDs = slices.Clone(w.InvoiceCustomSections.IDs)
 			return w
 		}),
 		transactions: newTable[core.WalletTransactionID](func(t wallet.Transaction) wallet.Transaction {
 			t.Metadata = slices.Clone(t.Metadata)
+			t.BillableMetricAmounts = cloneBillableMetricAmounts(t.BillableMetricAmounts)
 			t.InvoiceCustomSections.IDs = slices.Clone(t.InvoiceCustomSections.IDs)
 			if t.RemainingAmount != nil {
 				r := *t.RemainingAmount
@@ -148,7 +152,10 @@ func (r walletRepo) ListExpired(_ context.Context, org core.OrganizationID, now 
 }
 
 // walletTransactionRepo implements wallet.TransactionRepository.
-type walletTransactionRepo struct{ d *walletData }
+type walletTransactionRepo struct {
+	d  *walletData
+	st *state
+}
 
 var _ wallet.TransactionRepository = walletTransactionRepo{}
 
@@ -309,4 +316,61 @@ func (r recurringRuleRepo) ListEligibleForTermination(_ context.Context, org cor
 	return r.d.rules.find(func(x *wallet.RecurringTransactionRule) bool {
 		return x.OrganizationID == org && x.EligibleForTermination(now)
 	}), nil
+}
+
+func (r walletTransactionRepo) BilledMetricAmounts(_ context.Context, org core.OrganizationID, c core.CustomerID, sub core.SubscriptionID, from time.Time) (map[string]map[core.WalletID]int64, error) {
+	out := map[string]map[core.WalletID]int64{}
+	invoices := map[core.InvoiceID]bool{}
+	for _, is := range r.st.invoice.subscriptions.find(func(x *invoice.Subscription) bool {
+		if x.OrganizationID != org || x.SubscriptionID != sub {
+			return false
+		}
+		if x.Reason == invoice.InvoicingReasonInAdvanceCharge && !x.Timestamp.Before(from) {
+			return true
+		}
+		return !x.ChargesPeriod.From.Before(from)
+	}) {
+		if inv, ok := r.st.invoice.invoices.get(is.InvoiceID); ok && inv.Status != invoice.StatusVoided {
+			invoices[is.InvoiceID] = true
+		}
+	}
+	for _, t := range r.d.transactions.find(func(x *wallet.Transaction) bool {
+		return x.OrganizationID == org && x.TransactionType == wallet.TransactionTypeOutbound && invoices[x.InvoiceID] && x.BillableMetricAmounts != nil
+	}) {
+		if w, ok := r.d.wallets.get(t.WalletID); !ok || w.CustomerID != c {
+			continue
+		}
+		for k, cents := range t.BillableMetricAmounts[sub] {
+			if out[k] == nil {
+				out[k] = map[core.WalletID]int64{}
+			}
+			out[k][t.WalletID] += cents
+		}
+	}
+	return out, nil
+}
+
+func cloneBillableMetricAmounts(a wallet.BillableMetricAmounts) wallet.BillableMetricAmounts {
+	if a == nil {
+		return nil
+	}
+	out := make(wallet.BillableMetricAmounts, len(a))
+	for s, m := range a {
+		out[s] = maps.Clone(m)
+	}
+	return out
+}
+
+func cloneOngoingMetricAmounts(a wallet.OngoingBillableMetricAmounts) wallet.OngoingBillableMetricAmounts {
+	if a == nil {
+		return nil
+	}
+	out := make(wallet.OngoingBillableMetricAmounts, len(a))
+	for s, byPeriod := range a {
+		out[s] = make(map[string]wallet.MetricAmounts, len(byPeriod))
+		for p, m := range byPeriod {
+			out[s][p] = maps.Clone(m)
+		}
+	}
+	return out
 }

@@ -94,6 +94,14 @@ type TransactionRepository interface {
 	// ListConsumptionsByInbound returns the consumptions of an inbound
 	// transaction, oldest first.
 	ListConsumptionsByInbound(ctx context.Context, org core.OrganizationID, inbound core.WalletTransactionID) ([]*Consumption, error)
+	// BilledMetricAmounts sums, per [MetricAmountKey] and wallet, the
+	// [BillableMetricAmounts] of subscription sub recorded by the outbound
+	// transactions of the wallets of customer c (terminated ones included)
+	// on the invoices of sub that are not voided and bill its charges
+	// since from: whose charges period starts at or after from, or, for
+	// the in_advance_charge ones, whose billing timestamp is at or after
+	// from.
+	BilledMetricAmounts(ctx context.Context, org core.OrganizationID, c core.CustomerID, sub core.SubscriptionID, from time.Time) (map[string]map[core.WalletID]int64, error)
 }
 
 // RecurringTransactionRuleRepository stores recurring transaction rules.

@@ -117,7 +117,7 @@ const createWallet = `-- name: CreateWallet :execrows
 INSERT INTO wallets (
   organization_id, id, customer_id, code, name, status, currency, rate_amount, priority, expiration_at,
   balance_amount, credits_balance, ongoing_balance_amount, credits_ongoing_balance,
-  ongoing_usage_balance_amount, credits_ongoing_usage_balance, consumed_amount, consumed_credits,
+  ongoing_usage_balance_amount, credits_ongoing_usage_balance, ongoing_billable_metric_amounts, consumed_amount, consumed_credits,
   paid_top_up_min_amount, paid_top_up_max_amount, invoice_requires_successful_payment, allowed_fee_types,
   traceable, purchase_order_number, x402_enabled, billing_entity_id, payment_method_type, payment_method_id,
   last_balance_sync_at, last_consumed_credit_at, depleted_ongoing_balance, metadata,
@@ -125,11 +125,11 @@ INSERT INTO wallets (
 ) VALUES (
   $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
   $11, $12, $13, $14,
-  $15, $16, $17, $18,
-  $19, $20, $21, $22,
-  $23, $24, $25, $26, $27, $28,
-  $29, $30, $31, $32,
-  $33, $34, $35, $36, $37
+  $15, $16, $17, $18, $19,
+  $20, $21, $22, $23,
+  $24, $25, $26, $27, $28, $29,
+  $30, $31, $32, $33,
+  $34, $35, $36, $37, $38
 )
 ON CONFLICT DO NOTHING
 `
@@ -151,6 +151,7 @@ type CreateWalletParams struct {
 	CreditsOngoingBalance            money.Decimal
 	OngoingUsageBalanceAmount        int64
 	CreditsOngoingUsageBalance       money.Decimal
+	OngoingBillableMetricAmounts     json.RawMessage
 	ConsumedAmount                   int64
 	ConsumedCredits                  money.Decimal
 	PaidTopUpMinAmount               *int64
@@ -193,6 +194,7 @@ func (q *Queries) CreateWallet(ctx context.Context, arg CreateWalletParams) (int
 		arg.CreditsOngoingBalance,
 		arg.OngoingUsageBalanceAmount,
 		arg.CreditsOngoingUsageBalance,
+		arg.OngoingBillableMetricAmounts,
 		arg.ConsumedAmount,
 		arg.ConsumedCredits,
 		arg.PaidTopUpMinAmount,
@@ -227,13 +229,13 @@ INSERT INTO wallet_transactions (
   amount, credit_amount, remaining_amount, priority, name, invoice_id, credit_note_id,
   recurring_transaction_rule_id, metadata, payment_method_type, payment_method_id,
   invoice_requires_successful_payment, purchase_order_number, voided_invoice_id, billing_entity_id,
-  skip_invoice_custom_sections, invoice_custom_section_ids, settled_at, failed_at, created_at, updated_at
+  skip_invoice_custom_sections, invoice_custom_section_ids, billable_metric_amounts, settled_at, failed_at, created_at, updated_at
 ) VALUES (
   $1, $2, $3, $4, $5, $6, $7, $8,
   $9, $10, $11, $12, $13, $14, $15,
   $16, $17, $18, $19,
   $20, $21, $22, $23,
-  $24, $25, $26, $27, $28, $29
+  $24, $25, $26, $27, $28, $29, $30
 )
 ON CONFLICT DO NOTHING
 `
@@ -264,6 +266,7 @@ type CreateWalletTransactionParams struct {
 	BillingEntityID                  *uuid.UUID
 	SkipInvoiceCustomSections        bool
 	InvoiceCustomSectionIds          []uuid.UUID
+	BillableMetricAmounts            json.RawMessage
 	SettledAt                        *time.Time
 	FailedAt                         *time.Time
 	CreatedAt                        time.Time
@@ -297,6 +300,7 @@ func (q *Queries) CreateWalletTransaction(ctx context.Context, arg CreateWalletT
 		arg.BillingEntityID,
 		arg.SkipInvoiceCustomSections,
 		arg.InvoiceCustomSectionIds,
+		arg.BillableMetricAmounts,
 		arg.SettledAt,
 		arg.FailedAt,
 		arg.CreatedAt,
@@ -375,7 +379,7 @@ func (q *Queries) DeleteWalletBillableMetrics(ctx context.Context, arg DeleteWal
 }
 
 const getPendingPurchaseWalletTransaction = `-- name: GetPendingPurchaseWalletTransaction :one
-SELECT organization_id, id, wallet_id, transaction_type, transaction_status, status, source, currency, amount, credit_amount, remaining_amount, priority, name, invoice_id, credit_note_id, recurring_transaction_rule_id, metadata, payment_method_type, payment_method_id, invoice_requires_successful_payment, purchase_order_number, voided_invoice_id, billing_entity_id, skip_invoice_custom_sections, invoice_custom_section_ids, settled_at, failed_at, created_at, updated_at FROM wallet_transactions
+SELECT organization_id, id, wallet_id, transaction_type, transaction_status, status, source, currency, amount, credit_amount, remaining_amount, priority, name, invoice_id, credit_note_id, recurring_transaction_rule_id, metadata, payment_method_type, payment_method_id, invoice_requires_successful_payment, purchase_order_number, voided_invoice_id, billing_entity_id, skip_invoice_custom_sections, invoice_custom_section_ids, billable_metric_amounts, settled_at, failed_at, created_at, updated_at FROM wallet_transactions
 WHERE organization_id = $1 AND recurring_transaction_rule_id = $2
   AND transaction_status = 'purchased' AND status = 'pending'
 ORDER BY id
@@ -416,6 +420,7 @@ func (q *Queries) GetPendingPurchaseWalletTransaction(ctx context.Context, arg G
 		&i.BillingEntityID,
 		&i.SkipInvoiceCustomSections,
 		&i.InvoiceCustomSectionIds,
+		&i.BillableMetricAmounts,
 		&i.SettledAt,
 		&i.FailedAt,
 		&i.CreatedAt,
@@ -468,7 +473,7 @@ func (q *Queries) GetRecurringTransactionRule(ctx context.Context, arg GetRecurr
 }
 
 const getWallet = `-- name: GetWallet :one
-SELECT w.organization_id, w.id, w.customer_id, w.code, w.name, w.status, w.currency, w.rate_amount, w.priority, w.expiration_at, w.balance_amount, w.credits_balance, w.ongoing_balance_amount, w.credits_ongoing_balance, w.ongoing_usage_balance_amount, w.credits_ongoing_usage_balance, w.consumed_amount, w.consumed_credits, w.paid_top_up_min_amount, w.paid_top_up_max_amount, w.invoice_requires_successful_payment, w.allowed_fee_types, w.traceable, w.purchase_order_number, w.x402_enabled, w.billing_entity_id, w.payment_method_type, w.payment_method_id, w.last_balance_sync_at, w.last_consumed_credit_at, w.depleted_ongoing_balance, w.metadata, w.skip_invoice_custom_sections, w.invoice_custom_section_ids, w.terminated_at, w.created_at, w.updated_at,
+SELECT w.organization_id, w.id, w.customer_id, w.code, w.name, w.status, w.currency, w.rate_amount, w.priority, w.expiration_at, w.balance_amount, w.credits_balance, w.ongoing_balance_amount, w.credits_ongoing_balance, w.ongoing_usage_balance_amount, w.credits_ongoing_usage_balance, w.ongoing_billable_metric_amounts, w.consumed_amount, w.consumed_credits, w.paid_top_up_min_amount, w.paid_top_up_max_amount, w.invoice_requires_successful_payment, w.allowed_fee_types, w.traceable, w.purchase_order_number, w.x402_enabled, w.billing_entity_id, w.payment_method_type, w.payment_method_id, w.last_balance_sync_at, w.last_consumed_credit_at, w.depleted_ongoing_balance, w.metadata, w.skip_invoice_custom_sections, w.invoice_custom_section_ids, w.terminated_at, w.created_at, w.updated_at,
   ARRAY(SELECT m.billable_metric_id FROM wallet_billable_metrics m
         WHERE m.organization_id = w.organization_id AND m.wallet_id = w.id ORDER BY m.position)::uuid[] AS billable_metric_ids
 FROM wallets w
@@ -505,6 +510,7 @@ func (q *Queries) GetWallet(ctx context.Context, arg GetWalletParams) (GetWallet
 		&i.Wallet.CreditsOngoingBalance,
 		&i.Wallet.OngoingUsageBalanceAmount,
 		&i.Wallet.CreditsOngoingUsageBalance,
+		&i.Wallet.OngoingBillableMetricAmounts,
 		&i.Wallet.ConsumedAmount,
 		&i.Wallet.ConsumedCredits,
 		&i.Wallet.PaidTopUpMinAmount,
@@ -532,7 +538,7 @@ func (q *Queries) GetWallet(ctx context.Context, arg GetWalletParams) (GetWallet
 }
 
 const getWalletByCode = `-- name: GetWalletByCode :one
-SELECT w.organization_id, w.id, w.customer_id, w.code, w.name, w.status, w.currency, w.rate_amount, w.priority, w.expiration_at, w.balance_amount, w.credits_balance, w.ongoing_balance_amount, w.credits_ongoing_balance, w.ongoing_usage_balance_amount, w.credits_ongoing_usage_balance, w.consumed_amount, w.consumed_credits, w.paid_top_up_min_amount, w.paid_top_up_max_amount, w.invoice_requires_successful_payment, w.allowed_fee_types, w.traceable, w.purchase_order_number, w.x402_enabled, w.billing_entity_id, w.payment_method_type, w.payment_method_id, w.last_balance_sync_at, w.last_consumed_credit_at, w.depleted_ongoing_balance, w.metadata, w.skip_invoice_custom_sections, w.invoice_custom_section_ids, w.terminated_at, w.created_at, w.updated_at,
+SELECT w.organization_id, w.id, w.customer_id, w.code, w.name, w.status, w.currency, w.rate_amount, w.priority, w.expiration_at, w.balance_amount, w.credits_balance, w.ongoing_balance_amount, w.credits_ongoing_balance, w.ongoing_usage_balance_amount, w.credits_ongoing_usage_balance, w.ongoing_billable_metric_amounts, w.consumed_amount, w.consumed_credits, w.paid_top_up_min_amount, w.paid_top_up_max_amount, w.invoice_requires_successful_payment, w.allowed_fee_types, w.traceable, w.purchase_order_number, w.x402_enabled, w.billing_entity_id, w.payment_method_type, w.payment_method_id, w.last_balance_sync_at, w.last_consumed_credit_at, w.depleted_ongoing_balance, w.metadata, w.skip_invoice_custom_sections, w.invoice_custom_section_ids, w.terminated_at, w.created_at, w.updated_at,
   ARRAY(SELECT m.billable_metric_id FROM wallet_billable_metrics m
         WHERE m.organization_id = w.organization_id AND m.wallet_id = w.id ORDER BY m.position)::uuid[] AS billable_metric_ids
 FROM wallets w
@@ -570,6 +576,7 @@ func (q *Queries) GetWalletByCode(ctx context.Context, arg GetWalletByCodeParams
 		&i.Wallet.CreditsOngoingBalance,
 		&i.Wallet.OngoingUsageBalanceAmount,
 		&i.Wallet.CreditsOngoingUsageBalance,
+		&i.Wallet.OngoingBillableMetricAmounts,
 		&i.Wallet.ConsumedAmount,
 		&i.Wallet.ConsumedCredits,
 		&i.Wallet.PaidTopUpMinAmount,
@@ -597,7 +604,7 @@ func (q *Queries) GetWalletByCode(ctx context.Context, arg GetWalletByCodeParams
 }
 
 const getWalletTransaction = `-- name: GetWalletTransaction :one
-SELECT organization_id, id, wallet_id, transaction_type, transaction_status, status, source, currency, amount, credit_amount, remaining_amount, priority, name, invoice_id, credit_note_id, recurring_transaction_rule_id, metadata, payment_method_type, payment_method_id, invoice_requires_successful_payment, purchase_order_number, voided_invoice_id, billing_entity_id, skip_invoice_custom_sections, invoice_custom_section_ids, settled_at, failed_at, created_at, updated_at FROM wallet_transactions WHERE organization_id = $1 AND id = $2
+SELECT organization_id, id, wallet_id, transaction_type, transaction_status, status, source, currency, amount, credit_amount, remaining_amount, priority, name, invoice_id, credit_note_id, recurring_transaction_rule_id, metadata, payment_method_type, payment_method_id, invoice_requires_successful_payment, purchase_order_number, voided_invoice_id, billing_entity_id, skip_invoice_custom_sections, invoice_custom_section_ids, billable_metric_amounts, settled_at, failed_at, created_at, updated_at FROM wallet_transactions WHERE organization_id = $1 AND id = $2
 `
 
 type GetWalletTransactionParams struct {
@@ -634,6 +641,7 @@ func (q *Queries) GetWalletTransaction(ctx context.Context, arg GetWalletTransac
 		&i.BillingEntityID,
 		&i.SkipInvoiceCustomSections,
 		&i.InvoiceCustomSectionIds,
+		&i.BillableMetricAmounts,
 		&i.SettledAt,
 		&i.FailedAt,
 		&i.CreatedAt,
@@ -779,7 +787,7 @@ func (q *Queries) ListActiveThresholdRecurringTransactionRules(ctx context.Conte
 }
 
 const listAvailableInboundWalletTransactions = `-- name: ListAvailableInboundWalletTransactions :many
-SELECT organization_id, id, wallet_id, transaction_type, transaction_status, status, source, currency, amount, credit_amount, remaining_amount, priority, name, invoice_id, credit_note_id, recurring_transaction_rule_id, metadata, payment_method_type, payment_method_id, invoice_requires_successful_payment, purchase_order_number, voided_invoice_id, billing_entity_id, skip_invoice_custom_sections, invoice_custom_section_ids, settled_at, failed_at, created_at, updated_at FROM wallet_transactions
+SELECT organization_id, id, wallet_id, transaction_type, transaction_status, status, source, currency, amount, credit_amount, remaining_amount, priority, name, invoice_id, credit_note_id, recurring_transaction_rule_id, metadata, payment_method_type, payment_method_id, invoice_requires_successful_payment, purchase_order_number, voided_invoice_id, billing_entity_id, skip_invoice_custom_sections, invoice_custom_section_ids, billable_metric_amounts, settled_at, failed_at, created_at, updated_at FROM wallet_transactions
 WHERE organization_id = $1 AND wallet_id = $2
   AND transaction_type = 'inbound' AND status = 'settled' AND remaining_amount > 0
 ORDER BY priority,
@@ -827,6 +835,7 @@ func (q *Queries) ListAvailableInboundWalletTransactions(ctx context.Context, ar
 			&i.BillingEntityID,
 			&i.SkipInvoiceCustomSections,
 			&i.InvoiceCustomSectionIds,
+			&i.BillableMetricAmounts,
 			&i.SettledAt,
 			&i.FailedAt,
 			&i.CreatedAt,
@@ -843,7 +852,7 @@ func (q *Queries) ListAvailableInboundWalletTransactions(ctx context.Context, ar
 }
 
 const listExpiredWallets = `-- name: ListExpiredWallets :many
-SELECT w.organization_id, w.id, w.customer_id, w.code, w.name, w.status, w.currency, w.rate_amount, w.priority, w.expiration_at, w.balance_amount, w.credits_balance, w.ongoing_balance_amount, w.credits_ongoing_balance, w.ongoing_usage_balance_amount, w.credits_ongoing_usage_balance, w.consumed_amount, w.consumed_credits, w.paid_top_up_min_amount, w.paid_top_up_max_amount, w.invoice_requires_successful_payment, w.allowed_fee_types, w.traceable, w.purchase_order_number, w.x402_enabled, w.billing_entity_id, w.payment_method_type, w.payment_method_id, w.last_balance_sync_at, w.last_consumed_credit_at, w.depleted_ongoing_balance, w.metadata, w.skip_invoice_custom_sections, w.invoice_custom_section_ids, w.terminated_at, w.created_at, w.updated_at,
+SELECT w.organization_id, w.id, w.customer_id, w.code, w.name, w.status, w.currency, w.rate_amount, w.priority, w.expiration_at, w.balance_amount, w.credits_balance, w.ongoing_balance_amount, w.credits_ongoing_balance, w.ongoing_usage_balance_amount, w.credits_ongoing_usage_balance, w.ongoing_billable_metric_amounts, w.consumed_amount, w.consumed_credits, w.paid_top_up_min_amount, w.paid_top_up_max_amount, w.invoice_requires_successful_payment, w.allowed_fee_types, w.traceable, w.purchase_order_number, w.x402_enabled, w.billing_entity_id, w.payment_method_type, w.payment_method_id, w.last_balance_sync_at, w.last_consumed_credit_at, w.depleted_ongoing_balance, w.metadata, w.skip_invoice_custom_sections, w.invoice_custom_section_ids, w.terminated_at, w.created_at, w.updated_at,
   ARRAY(SELECT m.billable_metric_id FROM wallet_billable_metrics m
         WHERE m.organization_id = w.organization_id AND m.wallet_id = w.id ORDER BY m.position)::uuid[] AS billable_metric_ids
 FROM wallets w
@@ -887,6 +896,7 @@ func (q *Queries) ListExpiredWallets(ctx context.Context, arg ListExpiredWallets
 			&i.Wallet.CreditsOngoingBalance,
 			&i.Wallet.OngoingUsageBalanceAmount,
 			&i.Wallet.CreditsOngoingUsageBalance,
+			&i.Wallet.OngoingBillableMetricAmounts,
 			&i.Wallet.ConsumedAmount,
 			&i.Wallet.ConsumedCredits,
 			&i.Wallet.PaidTopUpMinAmount,
@@ -1115,7 +1125,7 @@ func (q *Queries) ListWalletTransactionConsumptionsByOutbound(ctx context.Contex
 }
 
 const listWalletTransactions = `-- name: ListWalletTransactions :many
-SELECT organization_id, id, wallet_id, transaction_type, transaction_status, status, source, currency, amount, credit_amount, remaining_amount, priority, name, invoice_id, credit_note_id, recurring_transaction_rule_id, metadata, payment_method_type, payment_method_id, invoice_requires_successful_payment, purchase_order_number, voided_invoice_id, billing_entity_id, skip_invoice_custom_sections, invoice_custom_section_ids, settled_at, failed_at, created_at, updated_at FROM wallet_transactions
+SELECT organization_id, id, wallet_id, transaction_type, transaction_status, status, source, currency, amount, credit_amount, remaining_amount, priority, name, invoice_id, credit_note_id, recurring_transaction_rule_id, metadata, payment_method_type, payment_method_id, invoice_requires_successful_payment, purchase_order_number, voided_invoice_id, billing_entity_id, skip_invoice_custom_sections, invoice_custom_section_ids, billable_metric_amounts, settled_at, failed_at, created_at, updated_at FROM wallet_transactions
 WHERE organization_id = $1
   AND ($2::uuid IS NULL OR wallet_id = $2)
   AND ($3::uuid IS NULL OR invoice_id = $3)
@@ -1182,6 +1192,7 @@ func (q *Queries) ListWalletTransactions(ctx context.Context, arg ListWalletTran
 			&i.BillingEntityID,
 			&i.SkipInvoiceCustomSections,
 			&i.InvoiceCustomSectionIds,
+			&i.BillableMetricAmounts,
 			&i.SettledAt,
 			&i.FailedAt,
 			&i.CreatedAt,
@@ -1198,7 +1209,7 @@ func (q *Queries) ListWalletTransactions(ctx context.Context, arg ListWalletTran
 }
 
 const listWalletTransactionsByInvoice = `-- name: ListWalletTransactionsByInvoice :many
-SELECT organization_id, id, wallet_id, transaction_type, transaction_status, status, source, currency, amount, credit_amount, remaining_amount, priority, name, invoice_id, credit_note_id, recurring_transaction_rule_id, metadata, payment_method_type, payment_method_id, invoice_requires_successful_payment, purchase_order_number, voided_invoice_id, billing_entity_id, skip_invoice_custom_sections, invoice_custom_section_ids, settled_at, failed_at, created_at, updated_at FROM wallet_transactions
+SELECT organization_id, id, wallet_id, transaction_type, transaction_status, status, source, currency, amount, credit_amount, remaining_amount, priority, name, invoice_id, credit_note_id, recurring_transaction_rule_id, metadata, payment_method_type, payment_method_id, invoice_requires_successful_payment, purchase_order_number, voided_invoice_id, billing_entity_id, skip_invoice_custom_sections, invoice_custom_section_ids, billable_metric_amounts, settled_at, failed_at, created_at, updated_at FROM wallet_transactions
 WHERE organization_id = $1 AND invoice_id = $2
 ORDER BY id
 `
@@ -1243,6 +1254,7 @@ func (q *Queries) ListWalletTransactionsByInvoice(ctx context.Context, arg ListW
 			&i.BillingEntityID,
 			&i.SkipInvoiceCustomSections,
 			&i.InvoiceCustomSectionIds,
+			&i.BillableMetricAmounts,
 			&i.SettledAt,
 			&i.FailedAt,
 			&i.CreatedAt,
@@ -1259,7 +1271,7 @@ func (q *Queries) ListWalletTransactionsByInvoice(ctx context.Context, arg ListW
 }
 
 const listWalletTransactionsRecent = `-- name: ListWalletTransactionsRecent :many
-SELECT organization_id, id, wallet_id, transaction_type, transaction_status, status, source, currency, amount, credit_amount, remaining_amount, priority, name, invoice_id, credit_note_id, recurring_transaction_rule_id, metadata, payment_method_type, payment_method_id, invoice_requires_successful_payment, purchase_order_number, voided_invoice_id, billing_entity_id, skip_invoice_custom_sections, invoice_custom_section_ids, settled_at, failed_at, created_at, updated_at FROM wallet_transactions
+SELECT organization_id, id, wallet_id, transaction_type, transaction_status, status, source, currency, amount, credit_amount, remaining_amount, priority, name, invoice_id, credit_note_id, recurring_transaction_rule_id, metadata, payment_method_type, payment_method_id, invoice_requires_successful_payment, purchase_order_number, voided_invoice_id, billing_entity_id, skip_invoice_custom_sections, invoice_custom_section_ids, billable_metric_amounts, settled_at, failed_at, created_at, updated_at FROM wallet_transactions
 WHERE organization_id = $1
   AND ($2::uuid IS NULL OR wallet_id = $2)
   AND ($3::uuid IS NULL OR invoice_id = $3)
@@ -1332,6 +1344,7 @@ func (q *Queries) ListWalletTransactionsRecent(ctx context.Context, arg ListWall
 			&i.BillingEntityID,
 			&i.SkipInvoiceCustomSections,
 			&i.InvoiceCustomSectionIds,
+			&i.BillableMetricAmounts,
 			&i.SettledAt,
 			&i.FailedAt,
 			&i.CreatedAt,
@@ -1348,7 +1361,7 @@ func (q *Queries) ListWalletTransactionsRecent(ctx context.Context, arg ListWall
 }
 
 const listWallets = `-- name: ListWallets :many
-SELECT w.organization_id, w.id, w.customer_id, w.code, w.name, w.status, w.currency, w.rate_amount, w.priority, w.expiration_at, w.balance_amount, w.credits_balance, w.ongoing_balance_amount, w.credits_ongoing_balance, w.ongoing_usage_balance_amount, w.credits_ongoing_usage_balance, w.consumed_amount, w.consumed_credits, w.paid_top_up_min_amount, w.paid_top_up_max_amount, w.invoice_requires_successful_payment, w.allowed_fee_types, w.traceable, w.purchase_order_number, w.x402_enabled, w.billing_entity_id, w.payment_method_type, w.payment_method_id, w.last_balance_sync_at, w.last_consumed_credit_at, w.depleted_ongoing_balance, w.metadata, w.skip_invoice_custom_sections, w.invoice_custom_section_ids, w.terminated_at, w.created_at, w.updated_at,
+SELECT w.organization_id, w.id, w.customer_id, w.code, w.name, w.status, w.currency, w.rate_amount, w.priority, w.expiration_at, w.balance_amount, w.credits_balance, w.ongoing_balance_amount, w.credits_ongoing_balance, w.ongoing_usage_balance_amount, w.credits_ongoing_usage_balance, w.ongoing_billable_metric_amounts, w.consumed_amount, w.consumed_credits, w.paid_top_up_min_amount, w.paid_top_up_max_amount, w.invoice_requires_successful_payment, w.allowed_fee_types, w.traceable, w.purchase_order_number, w.x402_enabled, w.billing_entity_id, w.payment_method_type, w.payment_method_id, w.last_balance_sync_at, w.last_consumed_credit_at, w.depleted_ongoing_balance, w.metadata, w.skip_invoice_custom_sections, w.invoice_custom_section_ids, w.terminated_at, w.created_at, w.updated_at,
   ARRAY(SELECT m.billable_metric_id FROM wallet_billable_metrics m
         WHERE m.organization_id = w.organization_id AND m.wallet_id = w.id ORDER BY m.position)::uuid[] AS billable_metric_ids
 FROM wallets w
@@ -1405,6 +1418,7 @@ func (q *Queries) ListWallets(ctx context.Context, arg ListWalletsParams) ([]Lis
 			&i.Wallet.CreditsOngoingBalance,
 			&i.Wallet.OngoingUsageBalanceAmount,
 			&i.Wallet.CreditsOngoingUsageBalance,
+			&i.Wallet.OngoingBillableMetricAmounts,
 			&i.Wallet.ConsumedAmount,
 			&i.Wallet.ConsumedCredits,
 			&i.Wallet.PaidTopUpMinAmount,
@@ -1439,7 +1453,7 @@ func (q *Queries) ListWallets(ctx context.Context, arg ListWalletsParams) ([]Lis
 }
 
 const listWalletsActiveForApplication = `-- name: ListWalletsActiveForApplication :many
-SELECT w.organization_id, w.id, w.customer_id, w.code, w.name, w.status, w.currency, w.rate_amount, w.priority, w.expiration_at, w.balance_amount, w.credits_balance, w.ongoing_balance_amount, w.credits_ongoing_balance, w.ongoing_usage_balance_amount, w.credits_ongoing_usage_balance, w.consumed_amount, w.consumed_credits, w.paid_top_up_min_amount, w.paid_top_up_max_amount, w.invoice_requires_successful_payment, w.allowed_fee_types, w.traceable, w.purchase_order_number, w.x402_enabled, w.billing_entity_id, w.payment_method_type, w.payment_method_id, w.last_balance_sync_at, w.last_consumed_credit_at, w.depleted_ongoing_balance, w.metadata, w.skip_invoice_custom_sections, w.invoice_custom_section_ids, w.terminated_at, w.created_at, w.updated_at,
+SELECT w.organization_id, w.id, w.customer_id, w.code, w.name, w.status, w.currency, w.rate_amount, w.priority, w.expiration_at, w.balance_amount, w.credits_balance, w.ongoing_balance_amount, w.credits_ongoing_balance, w.ongoing_usage_balance_amount, w.credits_ongoing_usage_balance, w.ongoing_billable_metric_amounts, w.consumed_amount, w.consumed_credits, w.paid_top_up_min_amount, w.paid_top_up_max_amount, w.invoice_requires_successful_payment, w.allowed_fee_types, w.traceable, w.purchase_order_number, w.x402_enabled, w.billing_entity_id, w.payment_method_type, w.payment_method_id, w.last_balance_sync_at, w.last_consumed_credit_at, w.depleted_ongoing_balance, w.metadata, w.skip_invoice_custom_sections, w.invoice_custom_section_ids, w.terminated_at, w.created_at, w.updated_at,
   ARRAY(SELECT m.billable_metric_id FROM wallet_billable_metrics m
         WHERE m.organization_id = w.organization_id AND m.wallet_id = w.id ORDER BY m.position)::uuid[] AS billable_metric_ids
 FROM wallets w
@@ -1483,6 +1497,7 @@ func (q *Queries) ListWalletsActiveForApplication(ctx context.Context, arg ListW
 			&i.Wallet.CreditsOngoingBalance,
 			&i.Wallet.OngoingUsageBalanceAmount,
 			&i.Wallet.CreditsOngoingUsageBalance,
+			&i.Wallet.OngoingBillableMetricAmounts,
 			&i.Wallet.ConsumedAmount,
 			&i.Wallet.ConsumedCredits,
 			&i.Wallet.PaidTopUpMinAmount,
@@ -1517,7 +1532,7 @@ func (q *Queries) ListWalletsActiveForApplication(ctx context.Context, arg ListW
 }
 
 const listWalletsRecent = `-- name: ListWalletsRecent :many
-SELECT w.organization_id, w.id, w.customer_id, w.code, w.name, w.status, w.currency, w.rate_amount, w.priority, w.expiration_at, w.balance_amount, w.credits_balance, w.ongoing_balance_amount, w.credits_ongoing_balance, w.ongoing_usage_balance_amount, w.credits_ongoing_usage_balance, w.consumed_amount, w.consumed_credits, w.paid_top_up_min_amount, w.paid_top_up_max_amount, w.invoice_requires_successful_payment, w.allowed_fee_types, w.traceable, w.purchase_order_number, w.x402_enabled, w.billing_entity_id, w.payment_method_type, w.payment_method_id, w.last_balance_sync_at, w.last_consumed_credit_at, w.depleted_ongoing_balance, w.metadata, w.skip_invoice_custom_sections, w.invoice_custom_section_ids, w.terminated_at, w.created_at, w.updated_at,
+SELECT w.organization_id, w.id, w.customer_id, w.code, w.name, w.status, w.currency, w.rate_amount, w.priority, w.expiration_at, w.balance_amount, w.credits_balance, w.ongoing_balance_amount, w.credits_ongoing_balance, w.ongoing_usage_balance_amount, w.credits_ongoing_usage_balance, w.ongoing_billable_metric_amounts, w.consumed_amount, w.consumed_credits, w.paid_top_up_min_amount, w.paid_top_up_max_amount, w.invoice_requires_successful_payment, w.allowed_fee_types, w.traceable, w.purchase_order_number, w.x402_enabled, w.billing_entity_id, w.payment_method_type, w.payment_method_id, w.last_balance_sync_at, w.last_consumed_credit_at, w.depleted_ongoing_balance, w.metadata, w.skip_invoice_custom_sections, w.invoice_custom_section_ids, w.terminated_at, w.created_at, w.updated_at,
   ARRAY(SELECT m.billable_metric_id FROM wallet_billable_metrics m
         WHERE m.organization_id = w.organization_id AND m.wallet_id = w.id ORDER BY m.position)::uuid[] AS billable_metric_ids
 FROM wallets w
@@ -1580,6 +1595,7 @@ func (q *Queries) ListWalletsRecent(ctx context.Context, arg ListWalletsRecentPa
 			&i.Wallet.CreditsOngoingBalance,
 			&i.Wallet.OngoingUsageBalanceAmount,
 			&i.Wallet.CreditsOngoingUsageBalance,
+			&i.Wallet.OngoingBillableMetricAmounts,
 			&i.Wallet.ConsumedAmount,
 			&i.Wallet.ConsumedCredits,
 			&i.Wallet.PaidTopUpMinAmount,
@@ -1603,6 +1619,72 @@ func (q *Queries) ListWalletsRecent(ctx context.Context, arg ListWalletsRecentPa
 			&i.Wallet.UpdatedAt,
 			&i.BillableMetricIds,
 		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const sumBilledMetricAmounts = `-- name: SumBilledMetricAmounts :many
+SELECT amounts.metric_key::text AS metric_key, t.wallet_id, SUM(amounts.cents::bigint)::bigint AS amount
+FROM wallet_transactions t
+JOIN wallets w ON w.organization_id = t.organization_id AND w.id = t.wallet_id
+JOIN invoices i ON i.organization_id = t.organization_id AND i.id = t.invoice_id
+CROSS JOIN LATERAL jsonb_each_text(t.billable_metric_amounts -> $1::text) AS amounts(metric_key, cents)
+WHERE t.organization_id = $2
+  AND t.transaction_type = 'outbound'
+  AND t.billable_metric_amounts IS NOT NULL
+  AND w.customer_id = $3
+  AND i.status <> 'voided'
+  AND EXISTS (
+    SELECT 1 FROM invoice_subscriptions s
+    WHERE s.organization_id = t.organization_id AND s.invoice_id = t.invoice_id
+      AND s.subscription_id = $4::uuid
+      AND (s.charges_from_datetime >= $5
+           OR (s.invoicing_reason = 'in_advance_charge' AND s.billing_timestamp >= $5))
+  )
+GROUP BY amounts.metric_key, t.wallet_id
+ORDER BY amounts.metric_key, t.wallet_id
+`
+
+type SumBilledMetricAmountsParams struct {
+	SubscriptionKey string
+	OrganizationID  uuid.UUID
+	CustomerID      uuid.UUID
+	SubscriptionID  uuid.UUID
+	FromAt          time.Time
+}
+
+type SumBilledMetricAmountsRow struct {
+	MetricKey string
+	WalletID  uuid.UUID
+	Amount    int64
+}
+
+// The billable_metric_amounts of a subscription recorded by the outbound
+// transactions of a customer's wallets on its invoices that are not voided
+// and bill its charges since @from_at, per metric key and wallet
+// (lago EventDestinations::WalletAmountsService#billed_amounts).
+func (q *Queries) SumBilledMetricAmounts(ctx context.Context, arg SumBilledMetricAmountsParams) ([]SumBilledMetricAmountsRow, error) {
+	rows, err := q.db.Query(ctx, sumBilledMetricAmounts,
+		arg.SubscriptionKey,
+		arg.OrganizationID,
+		arg.CustomerID,
+		arg.SubscriptionID,
+		arg.FromAt,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []SumBilledMetricAmountsRow{}
+	for rows.Next() {
+		var i SumBilledMetricAmountsRow
+		if err := rows.Scan(&i.MetricKey, &i.WalletID, &i.Amount); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -1700,16 +1782,17 @@ UPDATE wallets SET
   balance_amount = $11, credits_balance = $12,
   ongoing_balance_amount = $13, credits_ongoing_balance = $14,
   ongoing_usage_balance_amount = $15, credits_ongoing_usage_balance = $16,
-  consumed_amount = $17, consumed_credits = $18,
-  paid_top_up_min_amount = $19, paid_top_up_max_amount = $20,
-  invoice_requires_successful_payment = $21, allowed_fee_types = $22,
-  traceable = $23, purchase_order_number = $24, x402_enabled = $25,
-  billing_entity_id = $26, payment_method_type = $27,
-  payment_method_id = $28, last_balance_sync_at = $29,
-  last_consumed_credit_at = $30, depleted_ongoing_balance = $31,
-  metadata = $32, skip_invoice_custom_sections = $33,
-  invoice_custom_section_ids = $34,
-  terminated_at = $35, created_at = $36, updated_at = $37
+  ongoing_billable_metric_amounts = $17,
+  consumed_amount = $18, consumed_credits = $19,
+  paid_top_up_min_amount = $20, paid_top_up_max_amount = $21,
+  invoice_requires_successful_payment = $22, allowed_fee_types = $23,
+  traceable = $24, purchase_order_number = $25, x402_enabled = $26,
+  billing_entity_id = $27, payment_method_type = $28,
+  payment_method_id = $29, last_balance_sync_at = $30,
+  last_consumed_credit_at = $31, depleted_ongoing_balance = $32,
+  metadata = $33, skip_invoice_custom_sections = $34,
+  invoice_custom_section_ids = $35,
+  terminated_at = $36, created_at = $37, updated_at = $38
 WHERE organization_id = $1 AND id = $2
 `
 
@@ -1730,6 +1813,7 @@ type UpdateWalletParams struct {
 	CreditsOngoingBalance            money.Decimal
 	OngoingUsageBalanceAmount        int64
 	CreditsOngoingUsageBalance       money.Decimal
+	OngoingBillableMetricAmounts     json.RawMessage
 	ConsumedAmount                   int64
 	ConsumedCredits                  money.Decimal
 	PaidTopUpMinAmount               *int64
@@ -1771,6 +1855,7 @@ func (q *Queries) UpdateWallet(ctx context.Context, arg UpdateWalletParams) (int
 		arg.CreditsOngoingBalance,
 		arg.OngoingUsageBalanceAmount,
 		arg.CreditsOngoingUsageBalance,
+		arg.OngoingBillableMetricAmounts,
 		arg.ConsumedAmount,
 		arg.ConsumedCredits,
 		arg.PaidTopUpMinAmount,
@@ -1810,7 +1895,8 @@ UPDATE wallet_transactions SET
   invoice_requires_successful_payment = $20,
   purchase_order_number = $21, voided_invoice_id = $22, billing_entity_id = $23,
   skip_invoice_custom_sections = $24, invoice_custom_section_ids = $25,
-  settled_at = $26, failed_at = $27, created_at = $28, updated_at = $29
+  billable_metric_amounts = $26,
+  settled_at = $27, failed_at = $28, created_at = $29, updated_at = $30
 WHERE organization_id = $1 AND id = $2
 `
 
@@ -1840,6 +1926,7 @@ type UpdateWalletTransactionParams struct {
 	BillingEntityID                  *uuid.UUID
 	SkipInvoiceCustomSections        bool
 	InvoiceCustomSectionIds          []uuid.UUID
+	BillableMetricAmounts            json.RawMessage
 	SettledAt                        *time.Time
 	FailedAt                         *time.Time
 	CreatedAt                        time.Time
@@ -1873,6 +1960,7 @@ func (q *Queries) UpdateWalletTransaction(ctx context.Context, arg UpdateWalletT
 		arg.BillingEntityID,
 		arg.SkipInvoiceCustomSections,
 		arg.InvoiceCustomSectionIds,
+		arg.BillableMetricAmounts,
 		arg.SettledAt,
 		arg.FailedAt,
 		arg.CreatedAt,

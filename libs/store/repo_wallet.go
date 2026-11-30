@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -48,6 +49,7 @@ func walletParams(w *wallet.Wallet) db.CreateWalletParams {
 		CreditsOngoingBalance:            w.CreditsOngoingBalance,
 		OngoingUsageBalanceAmount:        w.OngoingUsageBalanceAmount,
 		CreditsOngoingUsageBalance:       w.CreditsOngoingUsageBalance,
+		OngoingBillableMetricAmounts:     encodeOngoingMetricAmounts(w.OngoingBillableMetricAmounts),
 		ConsumedAmount:                   w.ConsumedAmount,
 		ConsumedCredits:                  w.ConsumedCredits,
 		PaidTopUpMinAmount:               w.PaidTopUpMinAmount,
@@ -89,6 +91,10 @@ func walletOf(row walletRow) (*wallet.Wallet, error) {
 	if err != nil {
 		return nil, fmt.Errorf("wallet %s: %w", r.ID, err)
 	}
+	var ongoing wallet.OngoingBillableMetricAmounts
+	if err := json.Unmarshal(r.OngoingBillableMetricAmounts, &ongoing); err != nil {
+		return nil, fmt.Errorf("wallet %s: decode ongoing billable metric amounts: %w", r.ID, err)
+	}
 	return &wallet.Wallet{
 		ID:                               idOf[core.WalletID](r.ID),
 		OrganizationID:                   idOf[core.OrganizationID](r.OrganizationID),
@@ -106,6 +112,7 @@ func walletOf(row walletRow) (*wallet.Wallet, error) {
 		CreditsOngoingBalance:            r.CreditsOngoingBalance,
 		OngoingUsageBalanceAmount:        r.OngoingUsageBalanceAmount,
 		CreditsOngoingUsageBalance:       r.CreditsOngoingUsageBalance,
+		OngoingBillableMetricAmounts:     ongoing,
 		ConsumedAmount:                   r.ConsumedAmount,
 		ConsumedCredits:                  r.ConsumedCredits,
 		PaidTopUpMinAmount:               r.PaidTopUpMinAmount,
@@ -318,6 +325,7 @@ func walletTransactionParams(t *wallet.Transaction) db.CreateWalletTransactionPa
 		BillingEntityID:                  optUUID(t.BillingEntityID),
 		SkipInvoiceCustomSections:        t.InvoiceCustomSections.Skip,
 		InvoiceCustomSectionIds:          uuids(t.InvoiceCustomSections.IDs),
+		BillableMetricAmounts:            encodeBillableMetricAmounts(t.BillableMetricAmounts),
 		SettledAt:                        optUTC(t.SettledAt),
 		FailedAt:                         optUTC(t.FailedAt),
 		CreatedAt:                        utc(t.CreatedAt),
@@ -333,6 +341,12 @@ func walletTransactionOf(r db.WalletTransaction) (*wallet.Transaction, error) {
 	md, err := decodeMetadata(r.Metadata)
 	if err != nil {
 		return nil, fmt.Errorf("wallet transaction %s: %w", r.ID, err)
+	}
+	var amounts wallet.BillableMetricAmounts
+	if r.BillableMetricAmounts != nil {
+		if err := json.Unmarshal(r.BillableMetricAmounts, &amounts); err != nil {
+			return nil, fmt.Errorf("wallet transaction %s: decode billable metric amounts: %w", r.ID, err)
+		}
 	}
 	return &wallet.Transaction{
 		ID:                               idOf[core.WalletTransactionID](r.ID),
@@ -359,6 +373,7 @@ func walletTransactionOf(r db.WalletTransaction) (*wallet.Transaction, error) {
 		VoidedInvoiceID:                  optIDOf[core.InvoiceID](r.VoidedInvoiceID),
 		BillingEntityID:                  optIDOf[core.BillingEntityID](r.BillingEntityID),
 		InvoiceCustomSections:            sectionsOf(r.SkipInvoiceCustomSections, r.InvoiceCustomSectionIds),
+		BillableMetricAmounts:            amounts,
 		SettledAt:                        optUTC(r.SettledAt),
 		FailedAt:                         optUTC(r.FailedAt),
 		CreatedAt:                        utc(r.CreatedAt),
@@ -711,4 +726,45 @@ func (r recurringTransactionRuleRepo) ListEligibleForTermination(ctx context.Con
 		return nil, fmt.Errorf("list rules eligible for termination: %w", mapErr(err))
 	}
 	return convAll(rows, recurringTransactionRuleOf)
+}
+
+// encodeOngoingMetricAmounts encodes the ongoing split of a wallet; an
+// empty one is {}.
+func encodeOngoingMetricAmounts(a wallet.OngoingBillableMetricAmounts) json.RawMessage {
+	if len(a) == 0 {
+		return json.RawMessage("{}")
+	}
+	b, _ := json.Marshal(a) // maps of strings and integers always encode
+	return b
+}
+
+// encodeBillableMetricAmounts encodes the billing split of a transaction;
+// nil is NULL.
+func encodeBillableMetricAmounts(a wallet.BillableMetricAmounts) json.RawMessage {
+	if a == nil {
+		return nil
+	}
+	b, _ := json.Marshal(a) // maps of strings and integers always encode
+	return b
+}
+
+func (r walletTransactionRepo) BilledMetricAmounts(ctx context.Context, org core.OrganizationID, c core.CustomerID, sub core.SubscriptionID, from time.Time) (map[string]map[core.WalletID]int64, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := q.SumBilledMetricAmounts(ctx, db.SumBilledMetricAmountsParams{
+		SubscriptionKey: sub.String(), OrganizationID: org.UUID(), CustomerID: c.UUID(), SubscriptionID: sub.UUID(), FromAt: utc(from),
+	})
+	if err != nil {
+		return nil, fmt.Errorf("sum billed metric amounts of subscription %s: %w", sub, mapErr(err))
+	}
+	out := map[string]map[core.WalletID]int64{}
+	for _, row := range rows {
+		if out[row.MetricKey] == nil {
+			out[row.MetricKey] = map[core.WalletID]int64{}
+		}
+		out[row.MetricKey][idOf[core.WalletID](row.WalletID)] += row.Amount
+	}
+	return out, nil
 }

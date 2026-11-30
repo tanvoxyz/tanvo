@@ -75,6 +75,7 @@ func groups() []group {
 		{"creditnote_list", testCreditNoteList},
 		{"creditnote_detach", testCreditNoteDetachFees},
 		{"wallet", testWallet},
+		{"wallet billed metric amounts", testWalletBilledMetricAmounts},
 		{"wallet_refresh", testWalletRefresh},
 		{"payment", testPayment},
 		{"integration", testIntegration},

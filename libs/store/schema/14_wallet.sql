@@ -17,6 +17,11 @@ CREATE TABLE wallets (
   credits_ongoing_balance numeric NOT NULL DEFAULT 0,
   ongoing_usage_balance_amount bigint NOT NULL DEFAULT 0,
   credits_ongoing_usage_balance numeric NOT NULL DEFAULT 0,
+  -- What the ongoing usage covers per subscription, start of its billing
+  -- period and billable metric (lago ongoing_billable_metric_amounts):
+  -- {subscription_id: {period_start: {metric_key: amount}}}; empty unless
+  -- the organization streams usage.
+  ongoing_billable_metric_amounts jsonb NOT NULL DEFAULT '{}',
   consumed_amount bigint NOT NULL DEFAULT 0,
   consumed_credits numeric NOT NULL DEFAULT 0,
   paid_top_up_min_amount bigint,
@@ -177,6 +182,10 @@ CREATE TABLE wallet_transactions (
   -- the IDs have no foreign key and deleted ones are ignored.
   skip_invoice_custom_sections boolean NOT NULL DEFAULT false,
   invoice_custom_section_ids uuid[] NOT NULL DEFAULT '{}',
+  -- What an outbound transaction of prepaid credits paid for charge usage,
+  -- excluding taxes (lago billable_metric_amounts):
+  -- {subscription_id: {metric_key: amount}}; NULL when it records none.
+  billable_metric_amounts jsonb,
   settled_at timestamptz,
   failed_at timestamptz,
   created_at timestamptz NOT NULL,

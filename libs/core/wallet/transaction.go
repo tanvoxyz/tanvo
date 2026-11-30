@@ -74,6 +74,10 @@ type Transaction struct {
 	// invoice; when it neither skips nor selects live sections, the
 	// wallet's apply.
 	InvoiceCustomSections CustomSections
+	// BillableMetricAmounts is, on the outbound transactions of prepaid
+	// credits, what they paid for charge usage per subscription and
+	// billable metric; nil otherwise.
+	BillableMetricAmounts BillableMetricAmounts
 	// SettledAt is set once settled.
 	SettledAt *time.Time
 	// FailedAt is set once failed.
