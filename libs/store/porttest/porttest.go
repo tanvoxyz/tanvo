@@ -64,6 +64,7 @@ func groups() []group {
 		{"fixed_charge_units_override", testFixedChargeUnitsOverride},
 		{"daily_usage", testDailyUsage},
 		{"billing_retry", testBillingRetry},
+		{"invoice_step", testInvoiceStep},
 		{"event", testEvent},
 		{"event_validation", testEventValidation},
 		{"record_deletion", testRecordDeletion},

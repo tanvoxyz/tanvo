@@ -239,7 +239,7 @@ func New(ctx context.Context, o Options) (_ *App, err error) {
 	if err := (x402Jobs{svc: x402Svc, billing: bj, log: a.log}).register(reg); err != nil {
 		return nil, err
 	}
-	if a.jobs, err = newJobs(a.pool, a.direct, reg, cfg, o.Roles, o.ManualClockJobs, a.log, tp, mp); err != nil {
+	if a.jobs, err = newJobs(a.pool, a.direct, reg, cfg, o.Roles, o.ManualClockJobs, stepObserver(a.billing.Invoices, a.log), a.log, tp, mp); err != nil {
 		return nil, err
 	}
 

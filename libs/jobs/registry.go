@@ -111,10 +111,41 @@ func (f HandlerFunc[A]) Handle(ctx context.Context, job *Job[A]) error { return 
 // Registry maps job kinds to their handlers. It is sealed by [New] and
 // must not change afterwards.
 type Registry struct {
-	mu      sync.Mutex
-	sealed  bool
-	kinds   map[string]*entry
-	workers *river.Workers
+	mu       sync.Mutex
+	sealed   bool
+	kinds    map[string]*entry
+	workers  *river.Workers
+	observer Observer
+}
+
+// Outcome is how an attempt of a job ended, as an [Observer] sees it.
+type Outcome struct {
+	// Kind is the job kind.
+	Kind string
+	// OrganizationID is the tenant; zero for periodic jobs.
+	OrganizationID core.OrganizationID
+	// Args are the handler's JSON arguments.
+	Args json.RawMessage
+	// Attempt is the number of the attempt, 1 for the first run.
+	Attempt int
+	// Err is the attempt's error, or the failure the handler reported with
+	// [port.ReportJobFailure] while completing the job; nil on success.
+	Err error
+	// Final reports that no attempt follows: the job completed, was
+	// canceled, or used its last attempt.
+	Final bool
+}
+
+// Observer is told how each attempt of a job ended, after the attempt;
+// a snoozed attempt is not reported. It cannot change the outcome and
+// handles its own errors.
+type Observer func(ctx context.Context, o Outcome)
+
+// observe sets the observer of the attempts; it is called before sealing.
+func (r *Registry) observe(o Observer) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.observer = o
 }
 
 type entry struct {
@@ -163,7 +194,7 @@ func Register[A any](r *Registry, k Kind, h Handler[A]) error {
 		}
 		return h.Handle(ctx, job)
 	}
-	if err := addWorker(r.workers, k.Name, &worker{entry: e}); err != nil {
+	if err := addWorker(r.workers, k.Name, &worker{entry: e, reg: r}); err != nil {
 		return fmt.Errorf("jobs: register %q: %w", k.Name, err)
 	}
 	r.kinds[k.Name] = e
@@ -240,6 +271,7 @@ func (e envelope) Kind() string { return e.kind }
 type worker struct {
 	river.WorkerDefaults[envelope]
 	entry *entry
+	reg   *Registry
 }
 
 func (w *worker) Timeout(*river.Job[envelope]) time.Duration { return w.entry.kind.Timeout }
@@ -256,14 +288,35 @@ func (w *worker) NextRetry(job *river.Job[envelope]) time.Time {
 }
 
 func (w *worker) Work(ctx context.Context, job *river.Job[envelope]) error {
-	err := w.entry.run(ctx, job.JobRow, &job.Args)
+	runCtx, report := port.WithJobReport(ctx)
+	err := w.entry.run(runCtx, job.JobRow, &job.Args)
+	var snooze *rivertype.JobSnoozeError
+	if errors.As(err, &snooze) {
+		return err
+	}
+	final, out := w.outcome(job, err)
+	if o := w.reg.observer; o != nil {
+		failure := out
+		if err == nil {
+			failure = report.Failure()
+		}
+		o(ctx, Outcome{
+			Kind: job.Kind, OrganizationID: job.Args.Org, Args: job.Args.Args, Attempt: job.Attempt,
+			Err: failure, Final: final,
+		})
+	}
+	return out
+}
+
+// outcome returns whether no attempt follows the attempt's error err, and
+// what Work returns for it.
+func (w *worker) outcome(job *river.Job[envelope], err error) (bool, error) {
 	if err == nil {
-		return nil
+		return true, nil
 	}
 	var cancel *rivertype.JobCancelError
-	var snooze *rivertype.JobSnoozeError
-	if errors.As(err, &cancel) || errors.As(err, &snooze) {
-		return err
+	if errors.As(err, &cancel) {
+		return true, err
 	}
 	limit := job.Args.Max
 	if r, ok := w.entry.kind.rule(err); ok {
@@ -273,7 +326,7 @@ func (w *worker) Work(ctx context.Context, job *river.Job[envelope]) error {
 	if limit > 0 && job.Attempt >= limit && job.Attempt < job.MaxAttempts {
 		// River discards a job only at its row's bound, the largest of the
 		// kind's; a smaller bound of this error cancels it.
-		return river.JobCancel(fmt.Errorf("after %d attempts: %w", job.Attempt, err))
+		return true, river.JobCancel(fmt.Errorf("after %d attempts: %w", job.Attempt, err))
 	}
-	return err
+	return job.Attempt >= job.MaxAttempts, err
 }

@@ -96,6 +96,7 @@ func (s *Service) crmFailure(ctx context.Context, e *crmEnv, association bool, e
 	if association {
 		return fmt.Errorf("%w: %w", ErrSyncRetryable, err)
 	}
+	port.ReportJobFailure(ctx, err)
 	return nil
 }
 

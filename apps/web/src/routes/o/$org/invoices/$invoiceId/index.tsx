@@ -21,6 +21,7 @@ import { useOrg } from "~/lib/org.tsx";
 import { dateOf, dayOf } from "~/lib/proto.ts";
 import { AdjustFeeDialog } from "../-dialogs.tsx";
 import { feeTypeKey, isZero, MoneyOf } from "../-lib.tsx";
+import { InvoiceSteps } from "./-steps.tsx";
 
 export const Route = createFileRoute("/o/$org/invoices/$invoiceId/")({
   component: InvoiceOverview,
@@ -344,6 +345,7 @@ function InvoiceOverview() {
             />
           </Card>
         </Section>
+        <InvoiceSteps invoice={inv} />
         {inv.metadata.length > 0 && (
           <Section title={t("common.metadata")}>
             <Card>

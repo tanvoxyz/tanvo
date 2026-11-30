@@ -494,6 +494,118 @@ func (x FeeAdjustmentMode) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
+// InvoiceStepKind is an external step of an invoice.
+type InvoiceStepKind int32
+
+const (
+	// Not set.
+	InvoiceStepKind_INVOICE_STEP_KIND_UNSPECIFIED InvoiceStepKind = 0
+	// Computing or reporting the taxes with the tax provider.
+	InvoiceStepKind_INVOICE_STEP_KIND_TAX InvoiceStepKind = 1
+	// Rendering the PDF.
+	InvoiceStepKind_INVOICE_STEP_KIND_RENDERING InvoiceStepKind = 2
+	// Syncing to the accounting integration.
+	InvoiceStepKind_INVOICE_STEP_KIND_ACCOUNTING_SYNC InvoiceStepKind = 3
+	// Syncing to the CRM integration.
+	InvoiceStepKind_INVOICE_STEP_KIND_CRM_SYNC InvoiceStepKind = 4
+	// Charging the payment provider.
+	InvoiceStepKind_INVOICE_STEP_KIND_PAYMENT InvoiceStepKind = 5
+)
+
+// Enum value maps for InvoiceStepKind.
+var (
+	InvoiceStepKind_name = map[int32]string{
+		0: "INVOICE_STEP_KIND_UNSPECIFIED",
+		1: "INVOICE_STEP_KIND_TAX",
+		2: "INVOICE_STEP_KIND_RENDERING",
+		3: "INVOICE_STEP_KIND_ACCOUNTING_SYNC",
+		4: "INVOICE_STEP_KIND_CRM_SYNC",
+		5: "INVOICE_STEP_KIND_PAYMENT",
+	}
+	InvoiceStepKind_value = map[string]int32{
+		"INVOICE_STEP_KIND_UNSPECIFIED":     0,
+		"INVOICE_STEP_KIND_TAX":             1,
+		"INVOICE_STEP_KIND_RENDERING":       2,
+		"INVOICE_STEP_KIND_ACCOUNTING_SYNC": 3,
+		"INVOICE_STEP_KIND_CRM_SYNC":        4,
+		"INVOICE_STEP_KIND_PAYMENT":         5,
+	}
+)
+
+func (x InvoiceStepKind) Enum() *InvoiceStepKind {
+	p := new(InvoiceStepKind)
+	*p = x
+	return p
+}
+
+func (x InvoiceStepKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (InvoiceStepKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_tanvo_invoice_v1_invoice_proto_enumTypes[8].Descriptor()
+}
+
+func (InvoiceStepKind) Type() protoreflect.EnumType {
+	return &file_tanvo_invoice_v1_invoice_proto_enumTypes[8]
+}
+
+func (x InvoiceStepKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// InvoiceStepStatus is the state of an invoice step after its last attempt.
+type InvoiceStepStatus int32
+
+const (
+	// Not set.
+	InvoiceStepStatus_INVOICE_STEP_STATUS_UNSPECIFIED InvoiceStepStatus = 0
+	// The last attempt succeeded.
+	InvoiceStepStatus_INVOICE_STEP_STATUS_SUCCEEDED InvoiceStepStatus = 1
+	// The last attempt failed and another will follow.
+	InvoiceStepStatus_INVOICE_STEP_STATUS_RETRYING InvoiceStepStatus = 2
+	// The last attempt failed and none follows.
+	InvoiceStepStatus_INVOICE_STEP_STATUS_FAILED InvoiceStepStatus = 3
+)
+
+// Enum value maps for InvoiceStepStatus.
+var (
+	InvoiceStepStatus_name = map[int32]string{
+		0: "INVOICE_STEP_STATUS_UNSPECIFIED",
+		1: "INVOICE_STEP_STATUS_SUCCEEDED",
+		2: "INVOICE_STEP_STATUS_RETRYING",
+		3: "INVOICE_STEP_STATUS_FAILED",
+	}
+	InvoiceStepStatus_value = map[string]int32{
+		"INVOICE_STEP_STATUS_UNSPECIFIED": 0,
+		"INVOICE_STEP_STATUS_SUCCEEDED":   1,
+		"INVOICE_STEP_STATUS_RETRYING":    2,
+		"INVOICE_STEP_STATUS_FAILED":      3,
+	}
+)
+
+func (x InvoiceStepStatus) Enum() *InvoiceStepStatus {
+	p := new(InvoiceStepStatus)
+	*p = x
+	return p
+}
+
+func (x InvoiceStepStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (InvoiceStepStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_tanvo_invoice_v1_invoice_proto_enumTypes[9].Descriptor()
+}
+
+func (InvoiceStepStatus) Type() protoreflect.EnumType {
+	return &file_tanvo_invoice_v1_invoice_proto_enumTypes[9]
+}
+
+func (x InvoiceStepStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
 // InvoiceErrorCode is the kind of error of a failed invoice.
 type InvoiceErrorCode int32
 
@@ -539,15 +651,218 @@ func (x InvoiceErrorCode) String() string {
 }
 
 func (InvoiceErrorCode) Descriptor() protoreflect.EnumDescriptor {
-	return file_tanvo_invoice_v1_invoice_proto_enumTypes[8].Descriptor()
+	return file_tanvo_invoice_v1_invoice_proto_enumTypes[10].Descriptor()
 }
 
 func (InvoiceErrorCode) Type() protoreflect.EnumType {
-	return &file_tanvo_invoice_v1_invoice_proto_enumTypes[8]
+	return &file_tanvo_invoice_v1_invoice_proto_enumTypes[10]
 }
 
 func (x InvoiceErrorCode) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
+}
+
+// InvoiceStep is the state of an external step of an invoice.
+type InvoiceStep struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Kind        InvoiceStepKind        `protobuf:"varint,1,opt,name=kind,enum=tanvo.invoice.v1.InvoiceStepKind"`
+	xxx_hidden_Status      InvoiceStepStatus      `protobuf:"varint,2,opt,name=status,enum=tanvo.invoice.v1.InvoiceStepStatus"`
+	xxx_hidden_Attempt     int32                  `protobuf:"varint,3,opt,name=attempt"`
+	xxx_hidden_Error       *string                `protobuf:"bytes,4,opt,name=error"`
+	xxx_hidden_UpdatedAt   *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=updated_at,json=updatedAt"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *InvoiceStep) Reset() {
+	*x = InvoiceStep{}
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InvoiceStep) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InvoiceStep) ProtoMessage() {}
+
+func (x *InvoiceStep) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *InvoiceStep) GetKind() InvoiceStepKind {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 0) {
+			return x.xxx_hidden_Kind
+		}
+	}
+	return InvoiceStepKind_INVOICE_STEP_KIND_UNSPECIFIED
+}
+
+func (x *InvoiceStep) GetStatus() InvoiceStepStatus {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 1) {
+			return x.xxx_hidden_Status
+		}
+	}
+	return InvoiceStepStatus_INVOICE_STEP_STATUS_UNSPECIFIED
+}
+
+func (x *InvoiceStep) GetAttempt() int32 {
+	if x != nil {
+		return x.xxx_hidden_Attempt
+	}
+	return 0
+}
+
+func (x *InvoiceStep) GetError() string {
+	if x != nil {
+		if x.xxx_hidden_Error != nil {
+			return *x.xxx_hidden_Error
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *InvoiceStep) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_UpdatedAt
+	}
+	return nil
+}
+
+func (x *InvoiceStep) SetKind(v InvoiceStepKind) {
+	x.xxx_hidden_Kind = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+}
+
+func (x *InvoiceStep) SetStatus(v InvoiceStepStatus) {
+	x.xxx_hidden_Status = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+}
+
+func (x *InvoiceStep) SetAttempt(v int32) {
+	x.xxx_hidden_Attempt = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+}
+
+func (x *InvoiceStep) SetError(v string) {
+	x.xxx_hidden_Error = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *InvoiceStep) SetUpdatedAt(v *timestamppb.Timestamp) {
+	x.xxx_hidden_UpdatedAt = v
+}
+
+func (x *InvoiceStep) HasKind() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *InvoiceStep) HasStatus() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *InvoiceStep) HasAttempt() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *InvoiceStep) HasError() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *InvoiceStep) HasUpdatedAt() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_UpdatedAt != nil
+}
+
+func (x *InvoiceStep) ClearKind() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Kind = InvoiceStepKind_INVOICE_STEP_KIND_UNSPECIFIED
+}
+
+func (x *InvoiceStep) ClearStatus() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Status = InvoiceStepStatus_INVOICE_STEP_STATUS_UNSPECIFIED
+}
+
+func (x *InvoiceStep) ClearAttempt() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Attempt = 0
+}
+
+func (x *InvoiceStep) ClearError() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Error = nil
+}
+
+func (x *InvoiceStep) ClearUpdatedAt() {
+	x.xxx_hidden_UpdatedAt = nil
+}
+
+type InvoiceStep_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The step.
+	Kind *InvoiceStepKind
+	// Its state.
+	Status *InvoiceStepStatus
+	// The number of the last attempt, from 1.
+	Attempt *int32
+	// The failure of the last attempt; empty when it succeeded.
+	Error *string
+	// When the last attempt ended.
+	UpdatedAt *timestamppb.Timestamp
+}
+
+func (b0 InvoiceStep_builder) Build() *InvoiceStep {
+	m0 := &InvoiceStep{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Kind != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		x.xxx_hidden_Kind = *b.Kind
+	}
+	if b.Status != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		x.xxx_hidden_Status = *b.Status
+	}
+	if b.Attempt != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		x.xxx_hidden_Attempt = *b.Attempt
+	}
+	if b.Error != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		x.xxx_hidden_Error = b.Error
+	}
+	x.xxx_hidden_UpdatedAt = b.UpdatedAt
+	return m0
 }
 
 // AppliedTax is a tax applied to fees or an invoice.
@@ -569,7 +884,7 @@ type AppliedTax struct {
 
 func (x *AppliedTax) Reset() {
 	*x = AppliedTax{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[0]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -581,7 +896,7 @@ func (x *AppliedTax) String() string {
 func (*AppliedTax) ProtoMessage() {}
 
 func (x *AppliedTax) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[0]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -868,7 +1183,7 @@ type PricingUnitUsage struct {
 
 func (x *PricingUnitUsage) Reset() {
 	*x = PricingUnitUsage{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[1]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -880,7 +1195,7 @@ func (x *PricingUnitUsage) String() string {
 func (*PricingUnitUsage) ProtoMessage() {}
 
 func (x *PricingUnitUsage) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[1]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1124,7 +1439,7 @@ type Fee struct {
 
 func (x *Fee) Reset() {
 	*x = Fee{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[2]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1136,7 +1451,7 @@ func (x *Fee) String() string {
 func (*Fee) ProtoMessage() {}
 
 func (x *Fee) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[2]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2504,7 +2819,7 @@ type FeeProduct struct {
 
 func (x *FeeProduct) Reset() {
 	*x = FeeProduct{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[3]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2516,7 +2831,7 @@ func (x *FeeProduct) String() string {
 func (*FeeProduct) ProtoMessage() {}
 
 func (x *FeeProduct) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[3]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3071,7 +3386,7 @@ type FeeTier struct {
 
 func (x *FeeTier) Reset() {
 	*x = FeeTier{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[4]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3083,7 +3398,7 @@ func (x *FeeTier) String() string {
 func (*FeeTier) ProtoMessage() {}
 
 func (x *FeeTier) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[4]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3322,7 +3637,7 @@ type InvoiceSubscription struct {
 
 func (x *InvoiceSubscription) Reset() {
 	*x = InvoiceSubscription{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[5]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3334,7 +3649,7 @@ func (x *InvoiceSubscription) String() string {
 func (*InvoiceSubscription) ProtoMessage() {}
 
 func (x *InvoiceSubscription) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[5]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3561,7 +3876,7 @@ type InvoiceSettlement struct {
 
 func (x *InvoiceSettlement) Reset() {
 	*x = InvoiceSettlement{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[6]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3573,7 +3888,7 @@ func (x *InvoiceSettlement) String() string {
 func (*InvoiceSettlement) ProtoMessage() {}
 
 func (x *InvoiceSettlement) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[6]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3760,7 +4075,7 @@ type InvoiceCredit struct {
 
 func (x *InvoiceCredit) Reset() {
 	*x = InvoiceCredit{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[7]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3772,7 +4087,7 @@ func (x *InvoiceCredit) String() string {
 func (*InvoiceCredit) ProtoMessage() {}
 
 func (x *InvoiceCredit) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[7]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3966,7 +4281,7 @@ type InvoiceError struct {
 
 func (x *InvoiceError) Reset() {
 	*x = InvoiceError{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[8]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3978,7 +4293,7 @@ func (x *InvoiceError) String() string {
 func (*InvoiceError) ProtoMessage() {}
 
 func (x *InvoiceError) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[8]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4156,7 +4471,7 @@ type Invoice struct {
 
 func (x *Invoice) Reset() {
 	*x = Invoice{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[9]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4168,7 +4483,7 @@ func (x *Invoice) String() string {
 func (*Invoice) ProtoMessage() {}
 
 func (x *Invoice) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[9]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5619,7 +5934,7 @@ type AppliedInvoiceCustomSection struct {
 
 func (x *AppliedInvoiceCustomSection) Reset() {
 	*x = AppliedInvoiceCustomSection{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[10]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5631,7 +5946,7 @@ func (x *AppliedInvoiceCustomSection) String() string {
 func (*AppliedInvoiceCustomSection) ProtoMessage() {}
 
 func (x *AppliedInvoiceCustomSection) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[10]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5864,7 +6179,7 @@ type InvoiceCustomSection struct {
 
 func (x *InvoiceCustomSection) Reset() {
 	*x = InvoiceCustomSection{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[11]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5876,7 +6191,7 @@ func (x *InvoiceCustomSection) String() string {
 func (*InvoiceCustomSection) ProtoMessage() {}
 
 func (x *InvoiceCustomSection) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[11]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6197,7 +6512,7 @@ type OneOffFee struct {
 
 func (x *OneOffFee) Reset() {
 	*x = OneOffFee{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[12]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6209,7 +6524,7 @@ func (x *OneOffFee) String() string {
 func (*OneOffFee) ProtoMessage() {}
 
 func (x *OneOffFee) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[12]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6461,7 +6776,7 @@ type RegeneratedFee struct {
 
 func (x *RegeneratedFee) Reset() {
 	*x = RegeneratedFee{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[13]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6473,7 +6788,7 @@ func (x *RegeneratedFee) String() string {
 func (*RegeneratedFee) ProtoMessage() {}
 
 func (x *RegeneratedFee) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[13]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6840,7 +7155,7 @@ type PreviewSubscription struct {
 
 func (x *PreviewSubscription) Reset() {
 	*x = PreviewSubscription{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[14]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6852,7 +7167,7 @@ func (x *PreviewSubscription) String() string {
 func (*PreviewSubscription) ProtoMessage() {}
 
 func (x *PreviewSubscription) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[14]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6984,7 +7299,7 @@ type CreateInvoiceRequest struct {
 
 func (x *CreateInvoiceRequest) Reset() {
 	*x = CreateInvoiceRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[15]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6996,7 +7311,7 @@ func (x *CreateInvoiceRequest) String() string {
 func (*CreateInvoiceRequest) ProtoMessage() {}
 
 func (x *CreateInvoiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[15]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7316,7 +7631,7 @@ type CreateInvoiceResponse struct {
 
 func (x *CreateInvoiceResponse) Reset() {
 	*x = CreateInvoiceResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[16]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7328,7 +7643,7 @@ func (x *CreateInvoiceResponse) String() string {
 func (*CreateInvoiceResponse) ProtoMessage() {}
 
 func (x *CreateInvoiceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[16]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7388,7 +7703,7 @@ type GetInvoiceRequest struct {
 
 func (x *GetInvoiceRequest) Reset() {
 	*x = GetInvoiceRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[17]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7400,7 +7715,7 @@ func (x *GetInvoiceRequest) String() string {
 func (*GetInvoiceRequest) ProtoMessage() {}
 
 func (x *GetInvoiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[17]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7466,7 +7781,7 @@ type GetInvoiceResponse struct {
 
 func (x *GetInvoiceResponse) Reset() {
 	*x = GetInvoiceResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[18]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7478,7 +7793,7 @@ func (x *GetInvoiceResponse) String() string {
 func (*GetInvoiceResponse) ProtoMessage() {}
 
 func (x *GetInvoiceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[18]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7542,7 +7857,7 @@ type ListInvoicesRequest struct {
 
 func (x *ListInvoicesRequest) Reset() {
 	*x = ListInvoicesRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[19]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7554,7 +7869,7 @@ func (x *ListInvoicesRequest) String() string {
 func (*ListInvoicesRequest) ProtoMessage() {}
 
 func (x *ListInvoicesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[19]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7758,7 +8073,7 @@ type ListInvoicesResponse struct {
 
 func (x *ListInvoicesResponse) Reset() {
 	*x = ListInvoicesResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[20]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7770,7 +8085,7 @@ func (x *ListInvoicesResponse) String() string {
 func (*ListInvoicesResponse) ProtoMessage() {}
 
 func (x *ListInvoicesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[20]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7853,7 +8168,7 @@ type UpdateInvoiceRequest struct {
 
 func (x *UpdateInvoiceRequest) Reset() {
 	*x = UpdateInvoiceRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[21]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7865,7 +8180,7 @@ func (x *UpdateInvoiceRequest) String() string {
 func (*UpdateInvoiceRequest) ProtoMessage() {}
 
 func (x *UpdateInvoiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[21]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7948,7 +8263,7 @@ type UpdateInvoiceResponse struct {
 
 func (x *UpdateInvoiceResponse) Reset() {
 	*x = UpdateInvoiceResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[22]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7960,7 +8275,7 @@ func (x *UpdateInvoiceResponse) String() string {
 func (*UpdateInvoiceResponse) ProtoMessage() {}
 
 func (x *UpdateInvoiceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[22]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8020,7 +8335,7 @@ type DeleteInvoiceRequest struct {
 
 func (x *DeleteInvoiceRequest) Reset() {
 	*x = DeleteInvoiceRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[23]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8032,7 +8347,7 @@ func (x *DeleteInvoiceRequest) String() string {
 func (*DeleteInvoiceRequest) ProtoMessage() {}
 
 func (x *DeleteInvoiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[23]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8097,7 +8412,7 @@ type DeleteInvoiceResponse struct {
 
 func (x *DeleteInvoiceResponse) Reset() {
 	*x = DeleteInvoiceResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[24]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8109,7 +8424,7 @@ func (x *DeleteInvoiceResponse) String() string {
 func (*DeleteInvoiceResponse) ProtoMessage() {}
 
 func (x *DeleteInvoiceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[24]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8144,7 +8459,7 @@ type RefreshInvoiceRequest struct {
 
 func (x *RefreshInvoiceRequest) Reset() {
 	*x = RefreshInvoiceRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[25]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8156,7 +8471,7 @@ func (x *RefreshInvoiceRequest) String() string {
 func (*RefreshInvoiceRequest) ProtoMessage() {}
 
 func (x *RefreshInvoiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[25]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8222,7 +8537,7 @@ type RefreshInvoiceResponse struct {
 
 func (x *RefreshInvoiceResponse) Reset() {
 	*x = RefreshInvoiceResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[26]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8234,7 +8549,7 @@ func (x *RefreshInvoiceResponse) String() string {
 func (*RefreshInvoiceResponse) ProtoMessage() {}
 
 func (x *RefreshInvoiceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[26]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8294,7 +8609,7 @@ type FinalizeInvoiceRequest struct {
 
 func (x *FinalizeInvoiceRequest) Reset() {
 	*x = FinalizeInvoiceRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[27]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8306,7 +8621,7 @@ func (x *FinalizeInvoiceRequest) String() string {
 func (*FinalizeInvoiceRequest) ProtoMessage() {}
 
 func (x *FinalizeInvoiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[27]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8372,7 +8687,7 @@ type FinalizeInvoiceResponse struct {
 
 func (x *FinalizeInvoiceResponse) Reset() {
 	*x = FinalizeInvoiceResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[28]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8384,7 +8699,7 @@ func (x *FinalizeInvoiceResponse) String() string {
 func (*FinalizeInvoiceResponse) ProtoMessage() {}
 
 func (x *FinalizeInvoiceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[28]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8441,7 +8756,7 @@ type FinalizeAllInvoicesRequest struct {
 
 func (x *FinalizeAllInvoicesRequest) Reset() {
 	*x = FinalizeAllInvoicesRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[29]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8453,7 +8768,7 @@ func (x *FinalizeAllInvoicesRequest) String() string {
 func (*FinalizeAllInvoicesRequest) ProtoMessage() {}
 
 func (x *FinalizeAllInvoicesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[29]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8488,7 +8803,7 @@ type FinalizeAllInvoicesResponse struct {
 
 func (x *FinalizeAllInvoicesResponse) Reset() {
 	*x = FinalizeAllInvoicesResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[30]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8500,7 +8815,7 @@ func (x *FinalizeAllInvoicesResponse) String() string {
 func (*FinalizeAllInvoicesResponse) ProtoMessage() {}
 
 func (x *FinalizeAllInvoicesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[30]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8568,7 +8883,7 @@ type VoidInvoiceRequest struct {
 
 func (x *VoidInvoiceRequest) Reset() {
 	*x = VoidInvoiceRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[31]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8580,7 +8895,7 @@ func (x *VoidInvoiceRequest) String() string {
 func (*VoidInvoiceRequest) ProtoMessage() {}
 
 func (x *VoidInvoiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[31]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8742,7 +9057,7 @@ type VoidInvoiceResponse struct {
 
 func (x *VoidInvoiceResponse) Reset() {
 	*x = VoidInvoiceResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[32]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8754,7 +9069,7 @@ func (x *VoidInvoiceResponse) String() string {
 func (*VoidInvoiceResponse) ProtoMessage() {}
 
 func (x *VoidInvoiceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[32]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8817,7 +9132,7 @@ type RegenerateInvoiceRequest struct {
 
 func (x *RegenerateInvoiceRequest) Reset() {
 	*x = RegenerateInvoiceRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[33]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8829,7 +9144,7 @@ func (x *RegenerateInvoiceRequest) String() string {
 func (*RegenerateInvoiceRequest) ProtoMessage() {}
 
 func (x *RegenerateInvoiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[33]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8977,7 +9292,7 @@ type RegenerateInvoiceResponse struct {
 
 func (x *RegenerateInvoiceResponse) Reset() {
 	*x = RegenerateInvoiceResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[34]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8989,7 +9304,7 @@ func (x *RegenerateInvoiceResponse) String() string {
 func (*RegenerateInvoiceResponse) ProtoMessage() {}
 
 func (x *RegenerateInvoiceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[34]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9049,7 +9364,7 @@ type RetryInvoiceRequest struct {
 
 func (x *RetryInvoiceRequest) Reset() {
 	*x = RetryInvoiceRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[35]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9061,7 +9376,7 @@ func (x *RetryInvoiceRequest) String() string {
 func (*RetryInvoiceRequest) ProtoMessage() {}
 
 func (x *RetryInvoiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[35]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9127,7 +9442,7 @@ type RetryInvoiceResponse struct {
 
 func (x *RetryInvoiceResponse) Reset() {
 	*x = RetryInvoiceResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[36]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9139,7 +9454,7 @@ func (x *RetryInvoiceResponse) String() string {
 func (*RetryInvoiceResponse) ProtoMessage() {}
 
 func (x *RetryInvoiceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[36]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9201,7 +9516,7 @@ type RetryInvoicePaymentRequest struct {
 
 func (x *RetryInvoicePaymentRequest) Reset() {
 	*x = RetryInvoicePaymentRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[37]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9213,7 +9528,7 @@ func (x *RetryInvoicePaymentRequest) String() string {
 func (*RetryInvoicePaymentRequest) ProtoMessage() {}
 
 func (x *RetryInvoicePaymentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[37]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9343,7 +9658,7 @@ type RetryInvoicePaymentResponse struct {
 
 func (x *RetryInvoicePaymentResponse) Reset() {
 	*x = RetryInvoicePaymentResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[38]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9355,7 +9670,7 @@ func (x *RetryInvoicePaymentResponse) String() string {
 func (*RetryInvoicePaymentResponse) ProtoMessage() {}
 
 func (x *RetryInvoicePaymentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[38]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9387,7 +9702,7 @@ type RetryAllInvoicesRequest struct {
 
 func (x *RetryAllInvoicesRequest) Reset() {
 	*x = RetryAllInvoicesRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[39]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9399,7 +9714,7 @@ func (x *RetryAllInvoicesRequest) String() string {
 func (*RetryAllInvoicesRequest) ProtoMessage() {}
 
 func (x *RetryAllInvoicesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[39]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9434,7 +9749,7 @@ type RetryAllInvoicesResponse struct {
 
 func (x *RetryAllInvoicesResponse) Reset() {
 	*x = RetryAllInvoicesResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[40]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9446,7 +9761,7 @@ func (x *RetryAllInvoicesResponse) String() string {
 func (*RetryAllInvoicesResponse) ProtoMessage() {}
 
 func (x *RetryAllInvoicesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[40]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9508,7 +9823,7 @@ type RetryAllInvoicePaymentsRequest struct {
 
 func (x *RetryAllInvoicePaymentsRequest) Reset() {
 	*x = RetryAllInvoicePaymentsRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[41]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9520,7 +9835,7 @@ func (x *RetryAllInvoicePaymentsRequest) String() string {
 func (*RetryAllInvoicePaymentsRequest) ProtoMessage() {}
 
 func (x *RetryAllInvoicePaymentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[41]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9555,7 +9870,7 @@ type RetryAllInvoicePaymentsResponse struct {
 
 func (x *RetryAllInvoicePaymentsResponse) Reset() {
 	*x = RetryAllInvoicePaymentsResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[42]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9567,7 +9882,7 @@ func (x *RetryAllInvoicePaymentsResponse) String() string {
 func (*RetryAllInvoicePaymentsResponse) ProtoMessage() {}
 
 func (x *RetryAllInvoicePaymentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[42]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9632,7 +9947,7 @@ type RetryInvoiceSyncRequest struct {
 
 func (x *RetryInvoiceSyncRequest) Reset() {
 	*x = RetryInvoiceSyncRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[43]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9644,7 +9959,7 @@ func (x *RetryInvoiceSyncRequest) String() string {
 func (*RetryInvoiceSyncRequest) ProtoMessage() {}
 
 func (x *RetryInvoiceSyncRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[43]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9709,7 +10024,7 @@ type RetryInvoiceSyncResponse struct {
 
 func (x *RetryInvoiceSyncResponse) Reset() {
 	*x = RetryInvoiceSyncResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[44]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9721,7 +10036,7 @@ func (x *RetryInvoiceSyncResponse) String() string {
 func (*RetryInvoiceSyncResponse) ProtoMessage() {}
 
 func (x *RetryInvoiceSyncResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[44]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9756,7 +10071,7 @@ type RetryInvoiceTaxVoidingRequest struct {
 
 func (x *RetryInvoiceTaxVoidingRequest) Reset() {
 	*x = RetryInvoiceTaxVoidingRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[45]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9768,7 +10083,7 @@ func (x *RetryInvoiceTaxVoidingRequest) String() string {
 func (*RetryInvoiceTaxVoidingRequest) ProtoMessage() {}
 
 func (x *RetryInvoiceTaxVoidingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[45]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9834,7 +10149,7 @@ type RetryInvoiceTaxVoidingResponse struct {
 
 func (x *RetryInvoiceTaxVoidingResponse) Reset() {
 	*x = RetryInvoiceTaxVoidingResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[46]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9846,7 +10161,7 @@ func (x *RetryInvoiceTaxVoidingResponse) String() string {
 func (*RetryInvoiceTaxVoidingResponse) ProtoMessage() {}
 
 func (x *RetryInvoiceTaxVoidingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[46]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9906,7 +10221,7 @@ type LoseInvoiceDisputeRequest struct {
 
 func (x *LoseInvoiceDisputeRequest) Reset() {
 	*x = LoseInvoiceDisputeRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[47]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9918,7 +10233,7 @@ func (x *LoseInvoiceDisputeRequest) String() string {
 func (*LoseInvoiceDisputeRequest) ProtoMessage() {}
 
 func (x *LoseInvoiceDisputeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[47]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9984,7 +10299,7 @@ type LoseInvoiceDisputeResponse struct {
 
 func (x *LoseInvoiceDisputeResponse) Reset() {
 	*x = LoseInvoiceDisputeResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[48]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9996,7 +10311,7 @@ func (x *LoseInvoiceDisputeResponse) String() string {
 func (*LoseInvoiceDisputeResponse) ProtoMessage() {}
 
 func (x *LoseInvoiceDisputeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[48]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10056,7 +10371,7 @@ type DownloadInvoiceRequest struct {
 
 func (x *DownloadInvoiceRequest) Reset() {
 	*x = DownloadInvoiceRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[49]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10068,7 +10383,7 @@ func (x *DownloadInvoiceRequest) String() string {
 func (*DownloadInvoiceRequest) ProtoMessage() {}
 
 func (x *DownloadInvoiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[49]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10135,7 +10450,7 @@ type DownloadInvoiceResponse struct {
 
 func (x *DownloadInvoiceResponse) Reset() {
 	*x = DownloadInvoiceResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[50]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10147,7 +10462,7 @@ func (x *DownloadInvoiceResponse) String() string {
 func (*DownloadInvoiceResponse) ProtoMessage() {}
 
 func (x *DownloadInvoiceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[50]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10235,7 +10550,7 @@ type ResendInvoiceRequest struct {
 
 func (x *ResendInvoiceRequest) Reset() {
 	*x = ResendInvoiceRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[51]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10247,7 +10562,7 @@ func (x *ResendInvoiceRequest) String() string {
 func (*ResendInvoiceRequest) ProtoMessage() {}
 
 func (x *ResendInvoiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[51]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10354,7 +10669,7 @@ type ResendInvoiceResponse struct {
 
 func (x *ResendInvoiceResponse) Reset() {
 	*x = ResendInvoiceResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[52]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10366,7 +10681,7 @@ func (x *ResendInvoiceResponse) String() string {
 func (*ResendInvoiceResponse) ProtoMessage() {}
 
 func (x *ResendInvoiceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[52]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10401,7 +10716,7 @@ type GenerateInvoicePaymentUrlRequest struct {
 
 func (x *GenerateInvoicePaymentUrlRequest) Reset() {
 	*x = GenerateInvoicePaymentUrlRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[53]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10413,7 +10728,7 @@ func (x *GenerateInvoicePaymentUrlRequest) String() string {
 func (*GenerateInvoicePaymentUrlRequest) ProtoMessage() {}
 
 func (x *GenerateInvoicePaymentUrlRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[53]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10482,7 +10797,7 @@ type GenerateInvoiceX402PaymentUrlRequest struct {
 
 func (x *GenerateInvoiceX402PaymentUrlRequest) Reset() {
 	*x = GenerateInvoiceX402PaymentUrlRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[54]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10494,7 +10809,7 @@ func (x *GenerateInvoiceX402PaymentUrlRequest) String() string {
 func (*GenerateInvoiceX402PaymentUrlRequest) ProtoMessage() {}
 
 func (x *GenerateInvoiceX402PaymentUrlRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[54]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10598,7 +10913,7 @@ type GenerateInvoiceX402PaymentUrlResponse struct {
 
 func (x *GenerateInvoiceX402PaymentUrlResponse) Reset() {
 	*x = GenerateInvoiceX402PaymentUrlResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[55]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10610,7 +10925,7 @@ func (x *GenerateInvoiceX402PaymentUrlResponse) String() string {
 func (*GenerateInvoiceX402PaymentUrlResponse) ProtoMessage() {}
 
 func (x *GenerateInvoiceX402PaymentUrlResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[55]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10744,7 +11059,7 @@ type GenerateInvoicePaymentUrlResponse struct {
 
 func (x *GenerateInvoicePaymentUrlResponse) Reset() {
 	*x = GenerateInvoicePaymentUrlResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[56]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10756,7 +11071,7 @@ func (x *GenerateInvoicePaymentUrlResponse) String() string {
 func (*GenerateInvoicePaymentUrlResponse) ProtoMessage() {}
 
 func (x *GenerateInvoicePaymentUrlResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[56]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10832,7 +11147,7 @@ type PreviewInvoiceRequest struct {
 
 func (x *PreviewInvoiceRequest) Reset() {
 	*x = PreviewInvoiceRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[57]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10844,7 +11159,7 @@ func (x *PreviewInvoiceRequest) String() string {
 func (*PreviewInvoiceRequest) ProtoMessage() {}
 
 func (x *PreviewInvoiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[57]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11111,7 +11426,7 @@ type PreviewCustomer struct {
 
 func (x *PreviewCustomer) Reset() {
 	*x = PreviewCustomer{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[58]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11123,7 +11438,7 @@ func (x *PreviewCustomer) String() string {
 func (*PreviewCustomer) ProtoMessage() {}
 
 func (x *PreviewCustomer) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[58]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11358,7 +11673,7 @@ type PreviewIntegrationCustomer struct {
 
 func (x *PreviewIntegrationCustomer) Reset() {
 	*x = PreviewIntegrationCustomer{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[59]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11370,7 +11685,7 @@ func (x *PreviewIntegrationCustomer) String() string {
 func (*PreviewIntegrationCustomer) ProtoMessage() {}
 
 func (x *PreviewIntegrationCustomer) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[59]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11436,7 +11751,7 @@ type PreviewInvoiceResponse struct {
 
 func (x *PreviewInvoiceResponse) Reset() {
 	*x = PreviewInvoiceResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[60]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11448,7 +11763,7 @@ func (x *PreviewInvoiceResponse) String() string {
 func (*PreviewInvoiceResponse) ProtoMessage() {}
 
 func (x *PreviewInvoiceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[60]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11510,7 +11825,7 @@ type SetInvoiceSalesforceIdRequest struct {
 
 func (x *SetInvoiceSalesforceIdRequest) Reset() {
 	*x = SetInvoiceSalesforceIdRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[61]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11522,7 +11837,7 @@ func (x *SetInvoiceSalesforceIdRequest) String() string {
 func (*SetInvoiceSalesforceIdRequest) ProtoMessage() {}
 
 func (x *SetInvoiceSalesforceIdRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[61]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11644,6 +11959,147 @@ func (b0 SetInvoiceSalesforceIdRequest_builder) Build() *SetInvoiceSalesforceIdR
 	return m0
 }
 
+// ListInvoiceStepsRequest is the request of InvoiceService.ListInvoiceSteps.
+type ListInvoiceStepsRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_InvoiceId   *string                `protobuf:"bytes,1,opt,name=invoice_id,json=invoiceId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ListInvoiceStepsRequest) Reset() {
+	*x = ListInvoiceStepsRequest{}
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[63]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListInvoiceStepsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListInvoiceStepsRequest) ProtoMessage() {}
+
+func (x *ListInvoiceStepsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[63]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListInvoiceStepsRequest) GetInvoiceId() string {
+	if x != nil {
+		if x.xxx_hidden_InvoiceId != nil {
+			return *x.xxx_hidden_InvoiceId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListInvoiceStepsRequest) SetInvoiceId(v string) {
+	x.xxx_hidden_InvoiceId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *ListInvoiceStepsRequest) HasInvoiceId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ListInvoiceStepsRequest) ClearInvoiceId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_InvoiceId = nil
+}
+
+type ListInvoiceStepsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The invoice's ID.
+	InvoiceId *string
+}
+
+func (b0 ListInvoiceStepsRequest_builder) Build() *ListInvoiceStepsRequest {
+	m0 := &ListInvoiceStepsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.InvoiceId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_InvoiceId = b.InvoiceId
+	}
+	return m0
+}
+
+// ListInvoiceStepsResponse is the response of InvoiceService.ListInvoiceSteps.
+type ListInvoiceStepsResponse struct {
+	state            protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Steps *[]*InvoiceStep        `protobuf:"bytes,1,rep,name=steps"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *ListInvoiceStepsResponse) Reset() {
+	*x = ListInvoiceStepsResponse{}
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[64]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListInvoiceStepsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListInvoiceStepsResponse) ProtoMessage() {}
+
+func (x *ListInvoiceStepsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[64]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListInvoiceStepsResponse) GetSteps() []*InvoiceStep {
+	if x != nil {
+		if x.xxx_hidden_Steps != nil {
+			return *x.xxx_hidden_Steps
+		}
+	}
+	return nil
+}
+
+func (x *ListInvoiceStepsResponse) SetSteps(v []*InvoiceStep) {
+	x.xxx_hidden_Steps = &v
+}
+
+type ListInvoiceStepsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The steps run so far, in step order.
+	Steps []*InvoiceStep
+}
+
+func (b0 ListInvoiceStepsResponse_builder) Build() *ListInvoiceStepsResponse {
+	m0 := &ListInvoiceStepsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Steps = &b.Steps
+	return m0
+}
+
 // SetInvoiceSalesforceIdResponse is the response of InvoiceService.SetInvoiceSalesforceId.
 type SetInvoiceSalesforceIdResponse struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
@@ -11654,7 +12110,7 @@ type SetInvoiceSalesforceIdResponse struct {
 
 func (x *SetInvoiceSalesforceIdResponse) Reset() {
 	*x = SetInvoiceSalesforceIdResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[62]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11666,7 +12122,7 @@ func (x *SetInvoiceSalesforceIdResponse) String() string {
 func (*SetInvoiceSalesforceIdResponse) ProtoMessage() {}
 
 func (x *SetInvoiceSalesforceIdResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[62]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11726,7 +12182,7 @@ type GetFeeRequest struct {
 
 func (x *GetFeeRequest) Reset() {
 	*x = GetFeeRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[63]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11738,7 +12194,7 @@ func (x *GetFeeRequest) String() string {
 func (*GetFeeRequest) ProtoMessage() {}
 
 func (x *GetFeeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[63]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11804,7 +12260,7 @@ type GetFeeResponse struct {
 
 func (x *GetFeeResponse) Reset() {
 	*x = GetFeeResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[64]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11816,7 +12272,7 @@ func (x *GetFeeResponse) String() string {
 func (*GetFeeResponse) ProtoMessage() {}
 
 func (x *GetFeeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[64]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11878,7 +12334,7 @@ type ListFeesRequest struct {
 
 func (x *ListFeesRequest) Reset() {
 	*x = ListFeesRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[65]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11890,7 +12346,7 @@ func (x *ListFeesRequest) String() string {
 func (*ListFeesRequest) ProtoMessage() {}
 
 func (x *ListFeesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[65]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12026,7 +12482,7 @@ type ListFeesResponse struct {
 
 func (x *ListFeesResponse) Reset() {
 	*x = ListFeesResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[66]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12038,7 +12494,7 @@ func (x *ListFeesResponse) String() string {
 func (*ListFeesResponse) ProtoMessage() {}
 
 func (x *ListFeesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[66]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12121,7 +12577,7 @@ type UpdateFeeRequest struct {
 
 func (x *UpdateFeeRequest) Reset() {
 	*x = UpdateFeeRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[67]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12133,7 +12589,7 @@ func (x *UpdateFeeRequest) String() string {
 func (*UpdateFeeRequest) ProtoMessage() {}
 
 func (x *UpdateFeeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[67]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12216,7 +12672,7 @@ type UpdateFeeResponse struct {
 
 func (x *UpdateFeeResponse) Reset() {
 	*x = UpdateFeeResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[68]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12228,7 +12684,7 @@ func (x *UpdateFeeResponse) String() string {
 func (*UpdateFeeResponse) ProtoMessage() {}
 
 func (x *UpdateFeeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[68]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12288,7 +12744,7 @@ type DeleteFeeRequest struct {
 
 func (x *DeleteFeeRequest) Reset() {
 	*x = DeleteFeeRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[69]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12300,7 +12756,7 @@ func (x *DeleteFeeRequest) String() string {
 func (*DeleteFeeRequest) ProtoMessage() {}
 
 func (x *DeleteFeeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[69]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12366,7 +12822,7 @@ type DeleteFeeResponse struct {
 
 func (x *DeleteFeeResponse) Reset() {
 	*x = DeleteFeeResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[70]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12378,7 +12834,7 @@ func (x *DeleteFeeResponse) String() string {
 func (*DeleteFeeResponse) ProtoMessage() {}
 
 func (x *DeleteFeeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[70]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12447,7 +12903,7 @@ type AdjustFeeRequest struct {
 
 func (x *AdjustFeeRequest) Reset() {
 	*x = AdjustFeeRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[71]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12459,7 +12915,7 @@ func (x *AdjustFeeRequest) String() string {
 func (*AdjustFeeRequest) ProtoMessage() {}
 
 func (x *AdjustFeeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[71]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12821,7 +13277,7 @@ type AdjustFeeResponse struct {
 
 func (x *AdjustFeeResponse) Reset() {
 	*x = AdjustFeeResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[72]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12833,7 +13289,7 @@ func (x *AdjustFeeResponse) String() string {
 func (*AdjustFeeResponse) ProtoMessage() {}
 
 func (x *AdjustFeeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[72]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12893,7 +13349,7 @@ type DeleteFeeAdjustmentRequest struct {
 
 func (x *DeleteFeeAdjustmentRequest) Reset() {
 	*x = DeleteFeeAdjustmentRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[73]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12905,7 +13361,7 @@ func (x *DeleteFeeAdjustmentRequest) String() string {
 func (*DeleteFeeAdjustmentRequest) ProtoMessage() {}
 
 func (x *DeleteFeeAdjustmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[73]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12971,7 +13427,7 @@ type DeleteFeeAdjustmentResponse struct {
 
 func (x *DeleteFeeAdjustmentResponse) Reset() {
 	*x = DeleteFeeAdjustmentResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[74]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12983,7 +13439,7 @@ func (x *DeleteFeeAdjustmentResponse) String() string {
 func (*DeleteFeeAdjustmentResponse) ProtoMessage() {}
 
 func (x *DeleteFeeAdjustmentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[74]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13041,7 +13497,7 @@ type CreateInvoiceCustomSectionRequest struct {
 
 func (x *CreateInvoiceCustomSectionRequest) Reset() {
 	*x = CreateInvoiceCustomSectionRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[75]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13053,7 +13509,7 @@ func (x *CreateInvoiceCustomSectionRequest) String() string {
 func (*CreateInvoiceCustomSectionRequest) ProtoMessage() {}
 
 func (x *CreateInvoiceCustomSectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[75]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13111,7 +13567,7 @@ type CreateInvoiceCustomSectionResponse struct {
 
 func (x *CreateInvoiceCustomSectionResponse) Reset() {
 	*x = CreateInvoiceCustomSectionResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[76]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13123,7 +13579,7 @@ func (x *CreateInvoiceCustomSectionResponse) String() string {
 func (*CreateInvoiceCustomSectionResponse) ProtoMessage() {}
 
 func (x *CreateInvoiceCustomSectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[76]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13183,7 +13639,7 @@ type GetInvoiceCustomSectionRequest struct {
 
 func (x *GetInvoiceCustomSectionRequest) Reset() {
 	*x = GetInvoiceCustomSectionRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[77]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13195,7 +13651,7 @@ func (x *GetInvoiceCustomSectionRequest) String() string {
 func (*GetInvoiceCustomSectionRequest) ProtoMessage() {}
 
 func (x *GetInvoiceCustomSectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[77]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13261,7 +13717,7 @@ type GetInvoiceCustomSectionResponse struct {
 
 func (x *GetInvoiceCustomSectionResponse) Reset() {
 	*x = GetInvoiceCustomSectionResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[78]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13273,7 +13729,7 @@ func (x *GetInvoiceCustomSectionResponse) String() string {
 func (*GetInvoiceCustomSectionResponse) ProtoMessage() {}
 
 func (x *GetInvoiceCustomSectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[78]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13336,7 +13792,7 @@ type ListInvoiceCustomSectionsRequest struct {
 
 func (x *ListInvoiceCustomSectionsRequest) Reset() {
 	*x = ListInvoiceCustomSectionsRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[79]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13348,7 +13804,7 @@ func (x *ListInvoiceCustomSectionsRequest) String() string {
 func (*ListInvoiceCustomSectionsRequest) ProtoMessage() {}
 
 func (x *ListInvoiceCustomSectionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[79]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13513,7 +13969,7 @@ type ListInvoiceCustomSectionsResponse struct {
 
 func (x *ListInvoiceCustomSectionsResponse) Reset() {
 	*x = ListInvoiceCustomSectionsResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[80]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13525,7 +13981,7 @@ func (x *ListInvoiceCustomSectionsResponse) String() string {
 func (*ListInvoiceCustomSectionsResponse) ProtoMessage() {}
 
 func (x *ListInvoiceCustomSectionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[80]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13608,7 +14064,7 @@ type UpdateInvoiceCustomSectionRequest struct {
 
 func (x *UpdateInvoiceCustomSectionRequest) Reset() {
 	*x = UpdateInvoiceCustomSectionRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[81]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13620,7 +14076,7 @@ func (x *UpdateInvoiceCustomSectionRequest) String() string {
 func (*UpdateInvoiceCustomSectionRequest) ProtoMessage() {}
 
 func (x *UpdateInvoiceCustomSectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[81]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13704,7 +14160,7 @@ type UpdateInvoiceCustomSectionResponse struct {
 
 func (x *UpdateInvoiceCustomSectionResponse) Reset() {
 	*x = UpdateInvoiceCustomSectionResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[82]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13716,7 +14172,7 @@ func (x *UpdateInvoiceCustomSectionResponse) String() string {
 func (*UpdateInvoiceCustomSectionResponse) ProtoMessage() {}
 
 func (x *UpdateInvoiceCustomSectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[82]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13776,7 +14232,7 @@ type DeleteInvoiceCustomSectionRequest struct {
 
 func (x *DeleteInvoiceCustomSectionRequest) Reset() {
 	*x = DeleteInvoiceCustomSectionRequest{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[83]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13788,7 +14244,7 @@ func (x *DeleteInvoiceCustomSectionRequest) String() string {
 func (*DeleteInvoiceCustomSectionRequest) ProtoMessage() {}
 
 func (x *DeleteInvoiceCustomSectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[83]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13853,7 +14309,7 @@ type DeleteInvoiceCustomSectionResponse struct {
 
 func (x *DeleteInvoiceCustomSectionResponse) Reset() {
 	*x = DeleteInvoiceCustomSectionResponse{}
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[84]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13865,7 +14321,7 @@ func (x *DeleteInvoiceCustomSectionResponse) String() string {
 func (*DeleteInvoiceCustomSectionResponse) ProtoMessage() {}
 
 func (x *DeleteInvoiceCustomSectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[84]
+	mi := &file_tanvo_invoice_v1_invoice_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13892,7 +14348,14 @@ var File_tanvo_invoice_v1_invoice_proto protoreflect.FileDescriptor
 
 const file_tanvo_invoice_v1_invoice_proto_rawDesc = "" +
 	"\n" +
-	"\x1etanvo/invoice/v1/invoice.proto\x12\x10tanvo.invoice.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16google/type/date.proto\x1a\x1etanvo/catalog/v1/product.proto\x1a\x1btanvo/common/v1/enums.proto\x1a\x1dtanvo/common/v1/options.proto\x1a\x1btanvo/common/v1/types.proto\x1a\x1ctanvo/coupon/v1/coupon.proto\"\xb3\x02\n" +
+	"\x1etanvo/invoice/v1/invoice.proto\x12\x10tanvo.invoice.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16google/type/date.proto\x1a\x1etanvo/catalog/v1/product.proto\x1a\x1btanvo/common/v1/enums.proto\x1a\x1dtanvo/common/v1/options.proto\x1a\x1btanvo/common/v1/types.proto\x1a\x1ctanvo/coupon/v1/coupon.proto\"\x8a\x02\n" +
+	"\vInvoiceStep\x12;\n" +
+	"\x04kind\x18\x01 \x01(\x0e2!.tanvo.invoice.v1.InvoiceStepKindB\x04\xe2A\x01\x03R\x04kind\x12A\n" +
+	"\x06status\x18\x02 \x01(\x0e2#.tanvo.invoice.v1.InvoiceStepStatusB\x04\xe2A\x01\x03R\x06status\x12\x1e\n" +
+	"\aattempt\x18\x03 \x01(\x05B\x04\xe2A\x01\x03R\aattempt\x12\x1a\n" +
+	"\x05error\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x05error\x12?\n" +
+	"\n" +
+	"updated_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tupdatedAt\"\xb3\x02\n" +
 	"\n" +
 	"AppliedTax\x12\x15\n" +
 	"\x06tax_id\x18\x01 \x01(\tR\x05taxId\x12\x19\n" +
@@ -14320,7 +14783,12 @@ const file_tanvo_invoice_v1_invoice_proto_rawDesc = "" +
 	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\rintegrationId\x122\n" +
 	"\vexternal_id\x18\x03 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05\x10\x01\x18\xff\x01R\n" +
-	"externalId\"U\n" +
+	"externalId\"I\n" +
+	"\x17ListInvoiceStepsRequest\x12.\n" +
+	"\n" +
+	"invoice_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\tinvoiceId\"O\n" +
+	"\x18ListInvoiceStepsResponse\x123\n" +
+	"\x05steps\x18\x01 \x03(\v2\x1d.tanvo.invoice.v1.InvoiceStepR\x05steps\"U\n" +
 	"\x1eSetInvoiceSalesforceIdResponse\x123\n" +
 	"\ainvoice\x18\x01 \x01(\v2\x19.tanvo.invoice.v1.InvoiceR\ainvoice\"7\n" +
 	"\rGetFeeRequest\x12&\n" +
@@ -14455,13 +14923,25 @@ const file_tanvo_invoice_v1_invoice_proto_rawDesc = "" +
 	"\x1fFEE_ADJUSTMENT_MODE_UNSPECIFIED\x10\x00\x12$\n" +
 	" FEE_ADJUSTMENT_MODE_DISPLAY_NAME\x10\x01\x12\x1d\n" +
 	"\x19FEE_ADJUSTMENT_MODE_UNITS\x10\x02\x12,\n" +
-	"(FEE_ADJUSTMENT_MODE_UNITS_AND_UNIT_PRICE\x10\x03*\xd8\x01\n" +
+	"(FEE_ADJUSTMENT_MODE_UNITS_AND_UNIT_PRICE\x10\x03*\xd6\x01\n" +
+	"\x0fInvoiceStepKind\x12!\n" +
+	"\x1dINVOICE_STEP_KIND_UNSPECIFIED\x10\x00\x12\x19\n" +
+	"\x15INVOICE_STEP_KIND_TAX\x10\x01\x12\x1f\n" +
+	"\x1bINVOICE_STEP_KIND_RENDERING\x10\x02\x12%\n" +
+	"!INVOICE_STEP_KIND_ACCOUNTING_SYNC\x10\x03\x12\x1e\n" +
+	"\x1aINVOICE_STEP_KIND_CRM_SYNC\x10\x04\x12\x1d\n" +
+	"\x19INVOICE_STEP_KIND_PAYMENT\x10\x05*\x9d\x01\n" +
+	"\x11InvoiceStepStatus\x12#\n" +
+	"\x1fINVOICE_STEP_STATUS_UNSPECIFIED\x10\x00\x12!\n" +
+	"\x1dINVOICE_STEP_STATUS_SUCCEEDED\x10\x01\x12 \n" +
+	"\x1cINVOICE_STEP_STATUS_RETRYING\x10\x02\x12\x1e\n" +
+	"\x1aINVOICE_STEP_STATUS_FAILED\x10\x03*\xd8\x01\n" +
 	"\x10InvoiceErrorCode\x12\"\n" +
 	"\x1eINVOICE_ERROR_CODE_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1fINVOICE_ERROR_CODE_NOT_PROVIDED\x10\x01\x12 \n" +
 	"\x1cINVOICE_ERROR_CODE_TAX_ERROR\x10\x02\x12(\n" +
 	"$INVOICE_ERROR_CODE_TAX_VOIDING_ERROR\x10\x03\x12/\n" +
-	"+INVOICE_ERROR_CODE_INVOICE_GENERATION_ERROR\x10\x042\xbb!\n" +
+	"+INVOICE_ERROR_CODE_INVOICE_GENERATION_ERROR\x10\x042\xef\"\n" +
 	"\x0eInvoiceService\x12\x97\x01\n" +
 	"\rCreateInvoice\x12&.tanvo.invoice.v1.CreateInvoiceRequest\x1a'.tanvo.invoice.v1.CreateInvoiceResponse\"5\xca\xf3\x18\x1a\n" +
 	"\x0finvoices:create*\ainvoice\x82\xd3\xe4\x93\x02\x11:\x01*\"\f/v1/invoices\x12\x99\x01\n" +
@@ -14507,7 +14987,9 @@ const file_tanvo_invoice_v1_invoice_proto_rawDesc = "" +
 	"\x1dGenerateInvoiceX402PaymentUrl\x126.tanvo.invoice.v1.GenerateInvoiceX402PaymentUrlRequest\x1a7.tanvo.invoice.v1.GenerateInvoiceX402PaymentUrlResponse\"\\\xca\xf3\x18\x1a\n" +
 	"\x0finvoices:update*\ainvoice\x82\xd3\xe4\x93\x028:\x01*\"3/v1/invoices/{invoice_id}:generate_x402_payment_url\x12\xa0\x01\n" +
 	"\x0ePreviewInvoice\x12'.tanvo.invoice.v1.PreviewInvoiceRequest\x1a(.tanvo.invoice.v1.PreviewInvoiceResponse\";\xca\xf3\x18\x18\n" +
-	"\rinvoices:read*\ainvoice\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/invoices:preview\x12\xd4\x01\n" +
+	"\rinvoices:read*\ainvoice\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/invoices:preview\x12\xb1\x01\n" +
+	"\x10ListInvoiceSteps\x12).tanvo.invoice.v1.ListInvoiceStepsRequest\x1a*.tanvo.invoice.v1.ListInvoiceStepsResponse\"F\xca\xf3\x18\x18\n" +
+	"\rinvoices:read*\ainvoice\x82\xd3\xe4\x93\x02!\x12\x1f/v1/invoices/{invoice_id}/steps\x90\x02\x01\x12\xd4\x01\n" +
 	"\x16SetInvoiceSalesforceId\x12/.tanvo.invoice.v1.SetInvoiceSalesforceIdRequest\x1a0.tanvo.invoice.v1.SetInvoiceSalesforceIdResponse\"W\xca\xf3\x18\x1a\n" +
 	"\x0finvoices:update*\ainvoice\x82\xd3\xe4\x93\x020:\x01*\"+/v1/invoices/{invoice_id}:set_salesforce_id\x90\x02\x022\x8f\a\n" +
 	"\n" +
@@ -14539,8 +15021,8 @@ const file_tanvo_invoice_v1_invoice_proto_rawDesc = "" +
 	"\x1einvoice_custom_sections:delete*\x16invoice_custom_section\x82\xd3\xe4\x93\x029*7/v1/invoice_custom_sections/{invoice_custom_section_id}B\xce\x01\n" +
 	"\x14com.tanvo.invoice.v1B\fInvoiceProtoP\x01ZFgithub.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/invoice/v1;invoicev1\xa2\x02\x03TIX\xaa\x02\x10Tanvo.Invoice.V1\xca\x02\x10Tanvo\\Invoice\\V1\xe2\x02\x1cTanvo\\Invoice\\V1\\GPBMetadata\xea\x02\x12Tanvo::Invoice::V1b\beditionsp\xe8\a"
 
-var file_tanvo_invoice_v1_invoice_proto_enumTypes = make([]protoimpl.EnumInfo, 9)
-var file_tanvo_invoice_v1_invoice_proto_msgTypes = make([]protoimpl.MessageInfo, 86)
+var file_tanvo_invoice_v1_invoice_proto_enumTypes = make([]protoimpl.EnumInfo, 11)
+var file_tanvo_invoice_v1_invoice_proto_msgTypes = make([]protoimpl.MessageInfo, 89)
 var file_tanvo_invoice_v1_invoice_proto_goTypes = []any{
 	(InvoiceType)(0),                              // 0: tanvo.invoice.v1.InvoiceType
 	(InvoiceStatus)(0),                            // 1: tanvo.invoice.v1.InvoiceStatus
@@ -14550,297 +15032,308 @@ var file_tanvo_invoice_v1_invoice_proto_goTypes = []any{
 	(SettlementType)(0),                           // 5: tanvo.invoice.v1.SettlementType
 	(InvoiceCustomSectionType)(0),                 // 6: tanvo.invoice.v1.InvoiceCustomSectionType
 	(FeeAdjustmentMode)(0),                        // 7: tanvo.invoice.v1.FeeAdjustmentMode
-	(InvoiceErrorCode)(0),                         // 8: tanvo.invoice.v1.InvoiceErrorCode
-	(*AppliedTax)(nil),                            // 9: tanvo.invoice.v1.AppliedTax
-	(*PricingUnitUsage)(nil),                      // 10: tanvo.invoice.v1.PricingUnitUsage
-	(*Fee)(nil),                                   // 11: tanvo.invoice.v1.Fee
-	(*FeeProduct)(nil),                            // 12: tanvo.invoice.v1.FeeProduct
-	(*FeeTier)(nil),                               // 13: tanvo.invoice.v1.FeeTier
-	(*InvoiceSubscription)(nil),                   // 14: tanvo.invoice.v1.InvoiceSubscription
-	(*InvoiceSettlement)(nil),                     // 15: tanvo.invoice.v1.InvoiceSettlement
-	(*InvoiceCredit)(nil),                         // 16: tanvo.invoice.v1.InvoiceCredit
-	(*InvoiceError)(nil),                          // 17: tanvo.invoice.v1.InvoiceError
-	(*Invoice)(nil),                               // 18: tanvo.invoice.v1.Invoice
-	(*AppliedInvoiceCustomSection)(nil),           // 19: tanvo.invoice.v1.AppliedInvoiceCustomSection
-	(*InvoiceCustomSection)(nil),                  // 20: tanvo.invoice.v1.InvoiceCustomSection
-	(*OneOffFee)(nil),                             // 21: tanvo.invoice.v1.OneOffFee
-	(*RegeneratedFee)(nil),                        // 22: tanvo.invoice.v1.RegeneratedFee
-	(*PreviewSubscription)(nil),                   // 23: tanvo.invoice.v1.PreviewSubscription
-	(*CreateInvoiceRequest)(nil),                  // 24: tanvo.invoice.v1.CreateInvoiceRequest
-	(*CreateInvoiceResponse)(nil),                 // 25: tanvo.invoice.v1.CreateInvoiceResponse
-	(*GetInvoiceRequest)(nil),                     // 26: tanvo.invoice.v1.GetInvoiceRequest
-	(*GetInvoiceResponse)(nil),                    // 27: tanvo.invoice.v1.GetInvoiceResponse
-	(*ListInvoicesRequest)(nil),                   // 28: tanvo.invoice.v1.ListInvoicesRequest
-	(*ListInvoicesResponse)(nil),                  // 29: tanvo.invoice.v1.ListInvoicesResponse
-	(*UpdateInvoiceRequest)(nil),                  // 30: tanvo.invoice.v1.UpdateInvoiceRequest
-	(*UpdateInvoiceResponse)(nil),                 // 31: tanvo.invoice.v1.UpdateInvoiceResponse
-	(*DeleteInvoiceRequest)(nil),                  // 32: tanvo.invoice.v1.DeleteInvoiceRequest
-	(*DeleteInvoiceResponse)(nil),                 // 33: tanvo.invoice.v1.DeleteInvoiceResponse
-	(*RefreshInvoiceRequest)(nil),                 // 34: tanvo.invoice.v1.RefreshInvoiceRequest
-	(*RefreshInvoiceResponse)(nil),                // 35: tanvo.invoice.v1.RefreshInvoiceResponse
-	(*FinalizeInvoiceRequest)(nil),                // 36: tanvo.invoice.v1.FinalizeInvoiceRequest
-	(*FinalizeInvoiceResponse)(nil),               // 37: tanvo.invoice.v1.FinalizeInvoiceResponse
-	(*FinalizeAllInvoicesRequest)(nil),            // 38: tanvo.invoice.v1.FinalizeAllInvoicesRequest
-	(*FinalizeAllInvoicesResponse)(nil),           // 39: tanvo.invoice.v1.FinalizeAllInvoicesResponse
-	(*VoidInvoiceRequest)(nil),                    // 40: tanvo.invoice.v1.VoidInvoiceRequest
-	(*VoidInvoiceResponse)(nil),                   // 41: tanvo.invoice.v1.VoidInvoiceResponse
-	(*RegenerateInvoiceRequest)(nil),              // 42: tanvo.invoice.v1.RegenerateInvoiceRequest
-	(*RegenerateInvoiceResponse)(nil),             // 43: tanvo.invoice.v1.RegenerateInvoiceResponse
-	(*RetryInvoiceRequest)(nil),                   // 44: tanvo.invoice.v1.RetryInvoiceRequest
-	(*RetryInvoiceResponse)(nil),                  // 45: tanvo.invoice.v1.RetryInvoiceResponse
-	(*RetryInvoicePaymentRequest)(nil),            // 46: tanvo.invoice.v1.RetryInvoicePaymentRequest
-	(*RetryInvoicePaymentResponse)(nil),           // 47: tanvo.invoice.v1.RetryInvoicePaymentResponse
-	(*RetryAllInvoicesRequest)(nil),               // 48: tanvo.invoice.v1.RetryAllInvoicesRequest
-	(*RetryAllInvoicesResponse)(nil),              // 49: tanvo.invoice.v1.RetryAllInvoicesResponse
-	(*RetryAllInvoicePaymentsRequest)(nil),        // 50: tanvo.invoice.v1.RetryAllInvoicePaymentsRequest
-	(*RetryAllInvoicePaymentsResponse)(nil),       // 51: tanvo.invoice.v1.RetryAllInvoicePaymentsResponse
-	(*RetryInvoiceSyncRequest)(nil),               // 52: tanvo.invoice.v1.RetryInvoiceSyncRequest
-	(*RetryInvoiceSyncResponse)(nil),              // 53: tanvo.invoice.v1.RetryInvoiceSyncResponse
-	(*RetryInvoiceTaxVoidingRequest)(nil),         // 54: tanvo.invoice.v1.RetryInvoiceTaxVoidingRequest
-	(*RetryInvoiceTaxVoidingResponse)(nil),        // 55: tanvo.invoice.v1.RetryInvoiceTaxVoidingResponse
-	(*LoseInvoiceDisputeRequest)(nil),             // 56: tanvo.invoice.v1.LoseInvoiceDisputeRequest
-	(*LoseInvoiceDisputeResponse)(nil),            // 57: tanvo.invoice.v1.LoseInvoiceDisputeResponse
-	(*DownloadInvoiceRequest)(nil),                // 58: tanvo.invoice.v1.DownloadInvoiceRequest
-	(*DownloadInvoiceResponse)(nil),               // 59: tanvo.invoice.v1.DownloadInvoiceResponse
-	(*ResendInvoiceRequest)(nil),                  // 60: tanvo.invoice.v1.ResendInvoiceRequest
-	(*ResendInvoiceResponse)(nil),                 // 61: tanvo.invoice.v1.ResendInvoiceResponse
-	(*GenerateInvoicePaymentUrlRequest)(nil),      // 62: tanvo.invoice.v1.GenerateInvoicePaymentUrlRequest
-	(*GenerateInvoiceX402PaymentUrlRequest)(nil),  // 63: tanvo.invoice.v1.GenerateInvoiceX402PaymentUrlRequest
-	(*GenerateInvoiceX402PaymentUrlResponse)(nil), // 64: tanvo.invoice.v1.GenerateInvoiceX402PaymentUrlResponse
-	(*GenerateInvoicePaymentUrlResponse)(nil),     // 65: tanvo.invoice.v1.GenerateInvoicePaymentUrlResponse
-	(*PreviewInvoiceRequest)(nil),                 // 66: tanvo.invoice.v1.PreviewInvoiceRequest
-	(*PreviewCustomer)(nil),                       // 67: tanvo.invoice.v1.PreviewCustomer
-	(*PreviewIntegrationCustomer)(nil),            // 68: tanvo.invoice.v1.PreviewIntegrationCustomer
-	(*PreviewInvoiceResponse)(nil),                // 69: tanvo.invoice.v1.PreviewInvoiceResponse
-	(*SetInvoiceSalesforceIdRequest)(nil),         // 70: tanvo.invoice.v1.SetInvoiceSalesforceIdRequest
-	(*SetInvoiceSalesforceIdResponse)(nil),        // 71: tanvo.invoice.v1.SetInvoiceSalesforceIdResponse
-	(*GetFeeRequest)(nil),                         // 72: tanvo.invoice.v1.GetFeeRequest
-	(*GetFeeResponse)(nil),                        // 73: tanvo.invoice.v1.GetFeeResponse
-	(*ListFeesRequest)(nil),                       // 74: tanvo.invoice.v1.ListFeesRequest
-	(*ListFeesResponse)(nil),                      // 75: tanvo.invoice.v1.ListFeesResponse
-	(*UpdateFeeRequest)(nil),                      // 76: tanvo.invoice.v1.UpdateFeeRequest
-	(*UpdateFeeResponse)(nil),                     // 77: tanvo.invoice.v1.UpdateFeeResponse
-	(*DeleteFeeRequest)(nil),                      // 78: tanvo.invoice.v1.DeleteFeeRequest
-	(*DeleteFeeResponse)(nil),                     // 79: tanvo.invoice.v1.DeleteFeeResponse
-	(*AdjustFeeRequest)(nil),                      // 80: tanvo.invoice.v1.AdjustFeeRequest
-	(*AdjustFeeResponse)(nil),                     // 81: tanvo.invoice.v1.AdjustFeeResponse
-	(*DeleteFeeAdjustmentRequest)(nil),            // 82: tanvo.invoice.v1.DeleteFeeAdjustmentRequest
-	(*DeleteFeeAdjustmentResponse)(nil),           // 83: tanvo.invoice.v1.DeleteFeeAdjustmentResponse
-	(*CreateInvoiceCustomSectionRequest)(nil),     // 84: tanvo.invoice.v1.CreateInvoiceCustomSectionRequest
-	(*CreateInvoiceCustomSectionResponse)(nil),    // 85: tanvo.invoice.v1.CreateInvoiceCustomSectionResponse
-	(*GetInvoiceCustomSectionRequest)(nil),        // 86: tanvo.invoice.v1.GetInvoiceCustomSectionRequest
-	(*GetInvoiceCustomSectionResponse)(nil),       // 87: tanvo.invoice.v1.GetInvoiceCustomSectionResponse
-	(*ListInvoiceCustomSectionsRequest)(nil),      // 88: tanvo.invoice.v1.ListInvoiceCustomSectionsRequest
-	(*ListInvoiceCustomSectionsResponse)(nil),     // 89: tanvo.invoice.v1.ListInvoiceCustomSectionsResponse
-	(*UpdateInvoiceCustomSectionRequest)(nil),     // 90: tanvo.invoice.v1.UpdateInvoiceCustomSectionRequest
-	(*UpdateInvoiceCustomSectionResponse)(nil),    // 91: tanvo.invoice.v1.UpdateInvoiceCustomSectionResponse
-	(*DeleteInvoiceCustomSectionRequest)(nil),     // 92: tanvo.invoice.v1.DeleteInvoiceCustomSectionRequest
-	(*DeleteInvoiceCustomSectionResponse)(nil),    // 93: tanvo.invoice.v1.DeleteInvoiceCustomSectionResponse
-	nil,                              // 94: tanvo.invoice.v1.Fee.GroupedByEntry
-	(*v1.Money)(nil),                 // 95: tanvo.common.v1.Money
-	(v1.FeeType)(0),                  // 96: tanvo.common.v1.FeeType
-	(*v1.DateTimeRange)(nil),         // 97: tanvo.common.v1.DateTimeRange
-	(*timestamppb.Timestamp)(nil),    // 98: google.protobuf.Timestamp
-	(*v1.PresentationBreakdown)(nil), // 99: tanvo.common.v1.PresentationBreakdown
-	(*v11.ProductFilterValue)(nil),   // 100: tanvo.catalog.v1.ProductFilterValue
-	(v1.PaymentStatus)(0),            // 101: tanvo.common.v1.PaymentStatus
-	(*date.Date)(nil),                // 102: google.type.Date
-	(v1.PaymentMethodType)(0),        // 103: tanvo.common.v1.PaymentMethodType
-	(*v1.MetadataItem)(nil),          // 104: tanvo.common.v1.MetadataItem
-	(*fieldmaskpb.FieldMask)(nil),    // 105: google.protobuf.FieldMask
-	(*v1.Document)(nil),              // 106: tanvo.common.v1.Document
-	(*v12.Coupon)(nil),               // 107: tanvo.coupon.v1.Coupon
-	(*v1.Address)(nil),               // 108: tanvo.common.v1.Address
+	(InvoiceStepKind)(0),                          // 8: tanvo.invoice.v1.InvoiceStepKind
+	(InvoiceStepStatus)(0),                        // 9: tanvo.invoice.v1.InvoiceStepStatus
+	(InvoiceErrorCode)(0),                         // 10: tanvo.invoice.v1.InvoiceErrorCode
+	(*InvoiceStep)(nil),                           // 11: tanvo.invoice.v1.InvoiceStep
+	(*AppliedTax)(nil),                            // 12: tanvo.invoice.v1.AppliedTax
+	(*PricingUnitUsage)(nil),                      // 13: tanvo.invoice.v1.PricingUnitUsage
+	(*Fee)(nil),                                   // 14: tanvo.invoice.v1.Fee
+	(*FeeProduct)(nil),                            // 15: tanvo.invoice.v1.FeeProduct
+	(*FeeTier)(nil),                               // 16: tanvo.invoice.v1.FeeTier
+	(*InvoiceSubscription)(nil),                   // 17: tanvo.invoice.v1.InvoiceSubscription
+	(*InvoiceSettlement)(nil),                     // 18: tanvo.invoice.v1.InvoiceSettlement
+	(*InvoiceCredit)(nil),                         // 19: tanvo.invoice.v1.InvoiceCredit
+	(*InvoiceError)(nil),                          // 20: tanvo.invoice.v1.InvoiceError
+	(*Invoice)(nil),                               // 21: tanvo.invoice.v1.Invoice
+	(*AppliedInvoiceCustomSection)(nil),           // 22: tanvo.invoice.v1.AppliedInvoiceCustomSection
+	(*InvoiceCustomSection)(nil),                  // 23: tanvo.invoice.v1.InvoiceCustomSection
+	(*OneOffFee)(nil),                             // 24: tanvo.invoice.v1.OneOffFee
+	(*RegeneratedFee)(nil),                        // 25: tanvo.invoice.v1.RegeneratedFee
+	(*PreviewSubscription)(nil),                   // 26: tanvo.invoice.v1.PreviewSubscription
+	(*CreateInvoiceRequest)(nil),                  // 27: tanvo.invoice.v1.CreateInvoiceRequest
+	(*CreateInvoiceResponse)(nil),                 // 28: tanvo.invoice.v1.CreateInvoiceResponse
+	(*GetInvoiceRequest)(nil),                     // 29: tanvo.invoice.v1.GetInvoiceRequest
+	(*GetInvoiceResponse)(nil),                    // 30: tanvo.invoice.v1.GetInvoiceResponse
+	(*ListInvoicesRequest)(nil),                   // 31: tanvo.invoice.v1.ListInvoicesRequest
+	(*ListInvoicesResponse)(nil),                  // 32: tanvo.invoice.v1.ListInvoicesResponse
+	(*UpdateInvoiceRequest)(nil),                  // 33: tanvo.invoice.v1.UpdateInvoiceRequest
+	(*UpdateInvoiceResponse)(nil),                 // 34: tanvo.invoice.v1.UpdateInvoiceResponse
+	(*DeleteInvoiceRequest)(nil),                  // 35: tanvo.invoice.v1.DeleteInvoiceRequest
+	(*DeleteInvoiceResponse)(nil),                 // 36: tanvo.invoice.v1.DeleteInvoiceResponse
+	(*RefreshInvoiceRequest)(nil),                 // 37: tanvo.invoice.v1.RefreshInvoiceRequest
+	(*RefreshInvoiceResponse)(nil),                // 38: tanvo.invoice.v1.RefreshInvoiceResponse
+	(*FinalizeInvoiceRequest)(nil),                // 39: tanvo.invoice.v1.FinalizeInvoiceRequest
+	(*FinalizeInvoiceResponse)(nil),               // 40: tanvo.invoice.v1.FinalizeInvoiceResponse
+	(*FinalizeAllInvoicesRequest)(nil),            // 41: tanvo.invoice.v1.FinalizeAllInvoicesRequest
+	(*FinalizeAllInvoicesResponse)(nil),           // 42: tanvo.invoice.v1.FinalizeAllInvoicesResponse
+	(*VoidInvoiceRequest)(nil),                    // 43: tanvo.invoice.v1.VoidInvoiceRequest
+	(*VoidInvoiceResponse)(nil),                   // 44: tanvo.invoice.v1.VoidInvoiceResponse
+	(*RegenerateInvoiceRequest)(nil),              // 45: tanvo.invoice.v1.RegenerateInvoiceRequest
+	(*RegenerateInvoiceResponse)(nil),             // 46: tanvo.invoice.v1.RegenerateInvoiceResponse
+	(*RetryInvoiceRequest)(nil),                   // 47: tanvo.invoice.v1.RetryInvoiceRequest
+	(*RetryInvoiceResponse)(nil),                  // 48: tanvo.invoice.v1.RetryInvoiceResponse
+	(*RetryInvoicePaymentRequest)(nil),            // 49: tanvo.invoice.v1.RetryInvoicePaymentRequest
+	(*RetryInvoicePaymentResponse)(nil),           // 50: tanvo.invoice.v1.RetryInvoicePaymentResponse
+	(*RetryAllInvoicesRequest)(nil),               // 51: tanvo.invoice.v1.RetryAllInvoicesRequest
+	(*RetryAllInvoicesResponse)(nil),              // 52: tanvo.invoice.v1.RetryAllInvoicesResponse
+	(*RetryAllInvoicePaymentsRequest)(nil),        // 53: tanvo.invoice.v1.RetryAllInvoicePaymentsRequest
+	(*RetryAllInvoicePaymentsResponse)(nil),       // 54: tanvo.invoice.v1.RetryAllInvoicePaymentsResponse
+	(*RetryInvoiceSyncRequest)(nil),               // 55: tanvo.invoice.v1.RetryInvoiceSyncRequest
+	(*RetryInvoiceSyncResponse)(nil),              // 56: tanvo.invoice.v1.RetryInvoiceSyncResponse
+	(*RetryInvoiceTaxVoidingRequest)(nil),         // 57: tanvo.invoice.v1.RetryInvoiceTaxVoidingRequest
+	(*RetryInvoiceTaxVoidingResponse)(nil),        // 58: tanvo.invoice.v1.RetryInvoiceTaxVoidingResponse
+	(*LoseInvoiceDisputeRequest)(nil),             // 59: tanvo.invoice.v1.LoseInvoiceDisputeRequest
+	(*LoseInvoiceDisputeResponse)(nil),            // 60: tanvo.invoice.v1.LoseInvoiceDisputeResponse
+	(*DownloadInvoiceRequest)(nil),                // 61: tanvo.invoice.v1.DownloadInvoiceRequest
+	(*DownloadInvoiceResponse)(nil),               // 62: tanvo.invoice.v1.DownloadInvoiceResponse
+	(*ResendInvoiceRequest)(nil),                  // 63: tanvo.invoice.v1.ResendInvoiceRequest
+	(*ResendInvoiceResponse)(nil),                 // 64: tanvo.invoice.v1.ResendInvoiceResponse
+	(*GenerateInvoicePaymentUrlRequest)(nil),      // 65: tanvo.invoice.v1.GenerateInvoicePaymentUrlRequest
+	(*GenerateInvoiceX402PaymentUrlRequest)(nil),  // 66: tanvo.invoice.v1.GenerateInvoiceX402PaymentUrlRequest
+	(*GenerateInvoiceX402PaymentUrlResponse)(nil), // 67: tanvo.invoice.v1.GenerateInvoiceX402PaymentUrlResponse
+	(*GenerateInvoicePaymentUrlResponse)(nil),     // 68: tanvo.invoice.v1.GenerateInvoicePaymentUrlResponse
+	(*PreviewInvoiceRequest)(nil),                 // 69: tanvo.invoice.v1.PreviewInvoiceRequest
+	(*PreviewCustomer)(nil),                       // 70: tanvo.invoice.v1.PreviewCustomer
+	(*PreviewIntegrationCustomer)(nil),            // 71: tanvo.invoice.v1.PreviewIntegrationCustomer
+	(*PreviewInvoiceResponse)(nil),                // 72: tanvo.invoice.v1.PreviewInvoiceResponse
+	(*SetInvoiceSalesforceIdRequest)(nil),         // 73: tanvo.invoice.v1.SetInvoiceSalesforceIdRequest
+	(*ListInvoiceStepsRequest)(nil),               // 74: tanvo.invoice.v1.ListInvoiceStepsRequest
+	(*ListInvoiceStepsResponse)(nil),              // 75: tanvo.invoice.v1.ListInvoiceStepsResponse
+	(*SetInvoiceSalesforceIdResponse)(nil),        // 76: tanvo.invoice.v1.SetInvoiceSalesforceIdResponse
+	(*GetFeeRequest)(nil),                         // 77: tanvo.invoice.v1.GetFeeRequest
+	(*GetFeeResponse)(nil),                        // 78: tanvo.invoice.v1.GetFeeResponse
+	(*ListFeesRequest)(nil),                       // 79: tanvo.invoice.v1.ListFeesRequest
+	(*ListFeesResponse)(nil),                      // 80: tanvo.invoice.v1.ListFeesResponse
+	(*UpdateFeeRequest)(nil),                      // 81: tanvo.invoice.v1.UpdateFeeRequest
+	(*UpdateFeeResponse)(nil),                     // 82: tanvo.invoice.v1.UpdateFeeResponse
+	(*DeleteFeeRequest)(nil),                      // 83: tanvo.invoice.v1.DeleteFeeRequest
+	(*DeleteFeeResponse)(nil),                     // 84: tanvo.invoice.v1.DeleteFeeResponse
+	(*AdjustFeeRequest)(nil),                      // 85: tanvo.invoice.v1.AdjustFeeRequest
+	(*AdjustFeeResponse)(nil),                     // 86: tanvo.invoice.v1.AdjustFeeResponse
+	(*DeleteFeeAdjustmentRequest)(nil),            // 87: tanvo.invoice.v1.DeleteFeeAdjustmentRequest
+	(*DeleteFeeAdjustmentResponse)(nil),           // 88: tanvo.invoice.v1.DeleteFeeAdjustmentResponse
+	(*CreateInvoiceCustomSectionRequest)(nil),     // 89: tanvo.invoice.v1.CreateInvoiceCustomSectionRequest
+	(*CreateInvoiceCustomSectionResponse)(nil),    // 90: tanvo.invoice.v1.CreateInvoiceCustomSectionResponse
+	(*GetInvoiceCustomSectionRequest)(nil),        // 91: tanvo.invoice.v1.GetInvoiceCustomSectionRequest
+	(*GetInvoiceCustomSectionResponse)(nil),       // 92: tanvo.invoice.v1.GetInvoiceCustomSectionResponse
+	(*ListInvoiceCustomSectionsRequest)(nil),      // 93: tanvo.invoice.v1.ListInvoiceCustomSectionsRequest
+	(*ListInvoiceCustomSectionsResponse)(nil),     // 94: tanvo.invoice.v1.ListInvoiceCustomSectionsResponse
+	(*UpdateInvoiceCustomSectionRequest)(nil),     // 95: tanvo.invoice.v1.UpdateInvoiceCustomSectionRequest
+	(*UpdateInvoiceCustomSectionResponse)(nil),    // 96: tanvo.invoice.v1.UpdateInvoiceCustomSectionResponse
+	(*DeleteInvoiceCustomSectionRequest)(nil),     // 97: tanvo.invoice.v1.DeleteInvoiceCustomSectionRequest
+	(*DeleteInvoiceCustomSectionResponse)(nil),    // 98: tanvo.invoice.v1.DeleteInvoiceCustomSectionResponse
+	nil,                              // 99: tanvo.invoice.v1.Fee.GroupedByEntry
+	(*timestamppb.Timestamp)(nil),    // 100: google.protobuf.Timestamp
+	(*v1.Money)(nil),                 // 101: tanvo.common.v1.Money
+	(v1.FeeType)(0),                  // 102: tanvo.common.v1.FeeType
+	(*v1.DateTimeRange)(nil),         // 103: tanvo.common.v1.DateTimeRange
+	(*v1.PresentationBreakdown)(nil), // 104: tanvo.common.v1.PresentationBreakdown
+	(*v11.ProductFilterValue)(nil),   // 105: tanvo.catalog.v1.ProductFilterValue
+	(v1.PaymentStatus)(0),            // 106: tanvo.common.v1.PaymentStatus
+	(*date.Date)(nil),                // 107: google.type.Date
+	(v1.PaymentMethodType)(0),        // 108: tanvo.common.v1.PaymentMethodType
+	(*v1.MetadataItem)(nil),          // 109: tanvo.common.v1.MetadataItem
+	(*fieldmaskpb.FieldMask)(nil),    // 110: google.protobuf.FieldMask
+	(*v1.Document)(nil),              // 111: tanvo.common.v1.Document
+	(*v12.Coupon)(nil),               // 112: tanvo.coupon.v1.Coupon
+	(*v1.Address)(nil),               // 113: tanvo.common.v1.Address
 }
 var file_tanvo_invoice_v1_invoice_proto_depIdxs = []int32{
-	95,  // 0: tanvo.invoice.v1.AppliedTax.taxable_amount:type_name -> tanvo.common.v1.Money
-	95,  // 1: tanvo.invoice.v1.AppliedTax.amount:type_name -> tanvo.common.v1.Money
-	96,  // 2: tanvo.invoice.v1.Fee.fee_type:type_name -> tanvo.common.v1.FeeType
-	94,  // 3: tanvo.invoice.v1.Fee.grouped_by:type_name -> tanvo.invoice.v1.Fee.GroupedByEntry
-	95,  // 4: tanvo.invoice.v1.Fee.amount:type_name -> tanvo.common.v1.Money
-	95,  // 5: tanvo.invoice.v1.Fee.taxes_amount:type_name -> tanvo.common.v1.Money
-	95,  // 6: tanvo.invoice.v1.Fee.total_amount:type_name -> tanvo.common.v1.Money
-	4,   // 7: tanvo.invoice.v1.Fee.payment_status:type_name -> tanvo.invoice.v1.FeePaymentStatus
-	97,  // 8: tanvo.invoice.v1.Fee.period:type_name -> tanvo.common.v1.DateTimeRange
-	97,  // 9: tanvo.invoice.v1.Fee.charges_period:type_name -> tanvo.common.v1.DateTimeRange
-	10,  // 10: tanvo.invoice.v1.Fee.pricing_unit_usage:type_name -> tanvo.invoice.v1.PricingUnitUsage
-	9,   // 11: tanvo.invoice.v1.Fee.applied_taxes:type_name -> tanvo.invoice.v1.AppliedTax
-	13,  // 12: tanvo.invoice.v1.Fee.tiers:type_name -> tanvo.invoice.v1.FeeTier
-	98,  // 13: tanvo.invoice.v1.Fee.succeeded_at:type_name -> google.protobuf.Timestamp
-	98,  // 14: tanvo.invoice.v1.Fee.failed_at:type_name -> google.protobuf.Timestamp
-	98,  // 15: tanvo.invoice.v1.Fee.refunded_at:type_name -> google.protobuf.Timestamp
-	98,  // 16: tanvo.invoice.v1.Fee.created_at:type_name -> google.protobuf.Timestamp
-	99,  // 17: tanvo.invoice.v1.Fee.presentation_breakdowns:type_name -> tanvo.common.v1.PresentationBreakdown
-	12,  // 18: tanvo.invoice.v1.Fee.product:type_name -> tanvo.invoice.v1.FeeProduct
-	100, // 19: tanvo.invoice.v1.FeeProduct.product_filter_values:type_name -> tanvo.catalog.v1.ProductFilterValue
-	3,   // 20: tanvo.invoice.v1.InvoiceSubscription.invoicing_reason:type_name -> tanvo.invoice.v1.InvoicingReason
-	97,  // 21: tanvo.invoice.v1.InvoiceSubscription.period:type_name -> tanvo.common.v1.DateTimeRange
-	97,  // 22: tanvo.invoice.v1.InvoiceSubscription.charges_period:type_name -> tanvo.common.v1.DateTimeRange
-	97,  // 23: tanvo.invoice.v1.InvoiceSubscription.fixed_charges_period:type_name -> tanvo.common.v1.DateTimeRange
-	5,   // 24: tanvo.invoice.v1.InvoiceSettlement.settlement_type:type_name -> tanvo.invoice.v1.SettlementType
-	95,  // 25: tanvo.invoice.v1.InvoiceSettlement.amount:type_name -> tanvo.common.v1.Money
-	98,  // 26: tanvo.invoice.v1.InvoiceSettlement.created_at:type_name -> google.protobuf.Timestamp
-	95,  // 27: tanvo.invoice.v1.InvoiceCredit.amount:type_name -> tanvo.common.v1.Money
-	8,   // 28: tanvo.invoice.v1.InvoiceError.code:type_name -> tanvo.invoice.v1.InvoiceErrorCode
-	98,  // 29: tanvo.invoice.v1.InvoiceError.created_at:type_name -> google.protobuf.Timestamp
-	0,   // 30: tanvo.invoice.v1.Invoice.invoice_type:type_name -> tanvo.invoice.v1.InvoiceType
-	1,   // 31: tanvo.invoice.v1.Invoice.status:type_name -> tanvo.invoice.v1.InvoiceStatus
-	101, // 32: tanvo.invoice.v1.Invoice.payment_status:type_name -> tanvo.common.v1.PaymentStatus
-	2,   // 33: tanvo.invoice.v1.Invoice.tax_status:type_name -> tanvo.invoice.v1.TaxStatus
-	95,  // 34: tanvo.invoice.v1.Invoice.fees_amount:type_name -> tanvo.common.v1.Money
-	95,  // 35: tanvo.invoice.v1.Invoice.progressive_billing_credit_amount:type_name -> tanvo.common.v1.Money
-	95,  // 36: tanvo.invoice.v1.Invoice.coupons_amount:type_name -> tanvo.common.v1.Money
-	95,  // 37: tanvo.invoice.v1.Invoice.sub_total_excluding_taxes_amount:type_name -> tanvo.common.v1.Money
-	95,  // 38: tanvo.invoice.v1.Invoice.taxes_amount:type_name -> tanvo.common.v1.Money
-	95,  // 39: tanvo.invoice.v1.Invoice.sub_total_including_taxes_amount:type_name -> tanvo.common.v1.Money
-	95,  // 40: tanvo.invoice.v1.Invoice.credit_notes_amount:type_name -> tanvo.common.v1.Money
-	95,  // 41: tanvo.invoice.v1.Invoice.prepaid_credit_amount:type_name -> tanvo.common.v1.Money
-	95,  // 42: tanvo.invoice.v1.Invoice.prepaid_granted_credit_amount:type_name -> tanvo.common.v1.Money
-	95,  // 43: tanvo.invoice.v1.Invoice.prepaid_purchased_credit_amount:type_name -> tanvo.common.v1.Money
-	95,  // 44: tanvo.invoice.v1.Invoice.total_amount:type_name -> tanvo.common.v1.Money
-	95,  // 45: tanvo.invoice.v1.Invoice.total_paid_amount:type_name -> tanvo.common.v1.Money
-	95,  // 46: tanvo.invoice.v1.Invoice.offset_amount:type_name -> tanvo.common.v1.Money
-	95,  // 47: tanvo.invoice.v1.Invoice.total_due_amount:type_name -> tanvo.common.v1.Money
-	102, // 48: tanvo.invoice.v1.Invoice.issuing_date:type_name -> google.type.Date
-	102, // 49: tanvo.invoice.v1.Invoice.payment_due_date:type_name -> google.type.Date
-	102, // 50: tanvo.invoice.v1.Invoice.expected_finalization_date:type_name -> google.type.Date
-	98,  // 51: tanvo.invoice.v1.Invoice.payment_dispute_lost_at:type_name -> google.protobuf.Timestamp
-	103, // 52: tanvo.invoice.v1.Invoice.payment_method_type:type_name -> tanvo.common.v1.PaymentMethodType
-	104, // 53: tanvo.invoice.v1.Invoice.metadata:type_name -> tanvo.common.v1.MetadataItem
-	14,  // 54: tanvo.invoice.v1.Invoice.subscriptions:type_name -> tanvo.invoice.v1.InvoiceSubscription
-	11,  // 55: tanvo.invoice.v1.Invoice.fees:type_name -> tanvo.invoice.v1.Fee
-	16,  // 56: tanvo.invoice.v1.Invoice.credits:type_name -> tanvo.invoice.v1.InvoiceCredit
-	9,   // 57: tanvo.invoice.v1.Invoice.applied_taxes:type_name -> tanvo.invoice.v1.AppliedTax
-	15,  // 58: tanvo.invoice.v1.Invoice.settlements:type_name -> tanvo.invoice.v1.InvoiceSettlement
-	17,  // 59: tanvo.invoice.v1.Invoice.errors:type_name -> tanvo.invoice.v1.InvoiceError
-	98,  // 60: tanvo.invoice.v1.Invoice.finalized_at:type_name -> google.protobuf.Timestamp
-	98,  // 61: tanvo.invoice.v1.Invoice.voided_at:type_name -> google.protobuf.Timestamp
-	98,  // 62: tanvo.invoice.v1.Invoice.created_at:type_name -> google.protobuf.Timestamp
-	98,  // 63: tanvo.invoice.v1.Invoice.updated_at:type_name -> google.protobuf.Timestamp
-	19,  // 64: tanvo.invoice.v1.Invoice.applied_invoice_custom_sections:type_name -> tanvo.invoice.v1.AppliedInvoiceCustomSection
-	98,  // 65: tanvo.invoice.v1.AppliedInvoiceCustomSection.created_at:type_name -> google.protobuf.Timestamp
-	6,   // 66: tanvo.invoice.v1.InvoiceCustomSection.section_type:type_name -> tanvo.invoice.v1.InvoiceCustomSectionType
-	98,  // 67: tanvo.invoice.v1.InvoiceCustomSection.created_at:type_name -> google.protobuf.Timestamp
-	98,  // 68: tanvo.invoice.v1.InvoiceCustomSection.updated_at:type_name -> google.protobuf.Timestamp
-	97,  // 69: tanvo.invoice.v1.OneOffFee.period:type_name -> tanvo.common.v1.DateTimeRange
-	98,  // 70: tanvo.invoice.v1.PreviewSubscription.subscription_at:type_name -> google.protobuf.Timestamp
-	21,  // 71: tanvo.invoice.v1.CreateInvoiceRequest.fees:type_name -> tanvo.invoice.v1.OneOffFee
-	103, // 72: tanvo.invoice.v1.CreateInvoiceRequest.payment_method_type:type_name -> tanvo.common.v1.PaymentMethodType
-	18,  // 73: tanvo.invoice.v1.CreateInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
-	18,  // 74: tanvo.invoice.v1.GetInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
-	18,  // 75: tanvo.invoice.v1.ListInvoicesResponse.invoices:type_name -> tanvo.invoice.v1.Invoice
-	18,  // 76: tanvo.invoice.v1.UpdateInvoiceRequest.invoice:type_name -> tanvo.invoice.v1.Invoice
-	105, // 77: tanvo.invoice.v1.UpdateInvoiceRequest.update_mask:type_name -> google.protobuf.FieldMask
-	18,  // 78: tanvo.invoice.v1.UpdateInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
-	18,  // 79: tanvo.invoice.v1.RefreshInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
-	18,  // 80: tanvo.invoice.v1.FinalizeInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
-	18,  // 81: tanvo.invoice.v1.VoidInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
-	22,  // 82: tanvo.invoice.v1.RegenerateInvoiceRequest.fees:type_name -> tanvo.invoice.v1.RegeneratedFee
-	18,  // 83: tanvo.invoice.v1.RegenerateInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
-	18,  // 84: tanvo.invoice.v1.RetryInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
-	103, // 85: tanvo.invoice.v1.RetryInvoicePaymentRequest.payment_method_type:type_name -> tanvo.common.v1.PaymentMethodType
-	18,  // 86: tanvo.invoice.v1.RetryInvoiceTaxVoidingResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
-	18,  // 87: tanvo.invoice.v1.LoseInvoiceDisputeResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
-	106, // 88: tanvo.invoice.v1.DownloadInvoiceResponse.pdf:type_name -> tanvo.common.v1.Document
-	106, // 89: tanvo.invoice.v1.DownloadInvoiceResponse.xml:type_name -> tanvo.common.v1.Document
-	23,  // 90: tanvo.invoice.v1.PreviewInvoiceRequest.subscription:type_name -> tanvo.invoice.v1.PreviewSubscription
-	98,  // 91: tanvo.invoice.v1.PreviewInvoiceRequest.terminated_at:type_name -> google.protobuf.Timestamp
-	67,  // 92: tanvo.invoice.v1.PreviewInvoiceRequest.customer:type_name -> tanvo.invoice.v1.PreviewCustomer
-	107, // 93: tanvo.invoice.v1.PreviewInvoiceRequest.coupons:type_name -> tanvo.coupon.v1.Coupon
-	108, // 94: tanvo.invoice.v1.PreviewCustomer.billing_address:type_name -> tanvo.common.v1.Address
-	108, // 95: tanvo.invoice.v1.PreviewCustomer.shipping_address:type_name -> tanvo.common.v1.Address
-	68,  // 96: tanvo.invoice.v1.PreviewCustomer.integration_customers:type_name -> tanvo.invoice.v1.PreviewIntegrationCustomer
-	18,  // 97: tanvo.invoice.v1.PreviewInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
-	18,  // 98: tanvo.invoice.v1.SetInvoiceSalesforceIdResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
-	11,  // 99: tanvo.invoice.v1.GetFeeResponse.fee:type_name -> tanvo.invoice.v1.Fee
-	11,  // 100: tanvo.invoice.v1.ListFeesResponse.fees:type_name -> tanvo.invoice.v1.Fee
-	11,  // 101: tanvo.invoice.v1.UpdateFeeRequest.fee:type_name -> tanvo.invoice.v1.Fee
-	105, // 102: tanvo.invoice.v1.UpdateFeeRequest.update_mask:type_name -> google.protobuf.FieldMask
-	11,  // 103: tanvo.invoice.v1.UpdateFeeResponse.fee:type_name -> tanvo.invoice.v1.Fee
-	11,  // 104: tanvo.invoice.v1.DeleteFeeResponse.fee:type_name -> tanvo.invoice.v1.Fee
-	7,   // 105: tanvo.invoice.v1.AdjustFeeRequest.mode:type_name -> tanvo.invoice.v1.FeeAdjustmentMode
-	11,  // 106: tanvo.invoice.v1.AdjustFeeResponse.fee:type_name -> tanvo.invoice.v1.Fee
-	11,  // 107: tanvo.invoice.v1.DeleteFeeAdjustmentResponse.fee:type_name -> tanvo.invoice.v1.Fee
-	20,  // 108: tanvo.invoice.v1.CreateInvoiceCustomSectionRequest.invoice_custom_section:type_name -> tanvo.invoice.v1.InvoiceCustomSection
-	20,  // 109: tanvo.invoice.v1.CreateInvoiceCustomSectionResponse.invoice_custom_section:type_name -> tanvo.invoice.v1.InvoiceCustomSection
-	20,  // 110: tanvo.invoice.v1.GetInvoiceCustomSectionResponse.invoice_custom_section:type_name -> tanvo.invoice.v1.InvoiceCustomSection
-	20,  // 111: tanvo.invoice.v1.ListInvoiceCustomSectionsResponse.invoice_custom_sections:type_name -> tanvo.invoice.v1.InvoiceCustomSection
-	20,  // 112: tanvo.invoice.v1.UpdateInvoiceCustomSectionRequest.invoice_custom_section:type_name -> tanvo.invoice.v1.InvoiceCustomSection
-	105, // 113: tanvo.invoice.v1.UpdateInvoiceCustomSectionRequest.update_mask:type_name -> google.protobuf.FieldMask
-	20,  // 114: tanvo.invoice.v1.UpdateInvoiceCustomSectionResponse.invoice_custom_section:type_name -> tanvo.invoice.v1.InvoiceCustomSection
-	24,  // 115: tanvo.invoice.v1.InvoiceService.CreateInvoice:input_type -> tanvo.invoice.v1.CreateInvoiceRequest
-	26,  // 116: tanvo.invoice.v1.InvoiceService.GetInvoice:input_type -> tanvo.invoice.v1.GetInvoiceRequest
-	28,  // 117: tanvo.invoice.v1.InvoiceService.ListInvoices:input_type -> tanvo.invoice.v1.ListInvoicesRequest
-	30,  // 118: tanvo.invoice.v1.InvoiceService.UpdateInvoice:input_type -> tanvo.invoice.v1.UpdateInvoiceRequest
-	32,  // 119: tanvo.invoice.v1.InvoiceService.DeleteInvoice:input_type -> tanvo.invoice.v1.DeleteInvoiceRequest
-	34,  // 120: tanvo.invoice.v1.InvoiceService.RefreshInvoice:input_type -> tanvo.invoice.v1.RefreshInvoiceRequest
-	36,  // 121: tanvo.invoice.v1.InvoiceService.FinalizeInvoice:input_type -> tanvo.invoice.v1.FinalizeInvoiceRequest
-	38,  // 122: tanvo.invoice.v1.InvoiceService.FinalizeAllInvoices:input_type -> tanvo.invoice.v1.FinalizeAllInvoicesRequest
-	40,  // 123: tanvo.invoice.v1.InvoiceService.VoidInvoice:input_type -> tanvo.invoice.v1.VoidInvoiceRequest
-	42,  // 124: tanvo.invoice.v1.InvoiceService.RegenerateInvoice:input_type -> tanvo.invoice.v1.RegenerateInvoiceRequest
-	44,  // 125: tanvo.invoice.v1.InvoiceService.RetryInvoice:input_type -> tanvo.invoice.v1.RetryInvoiceRequest
-	46,  // 126: tanvo.invoice.v1.InvoiceService.RetryInvoicePayment:input_type -> tanvo.invoice.v1.RetryInvoicePaymentRequest
-	48,  // 127: tanvo.invoice.v1.InvoiceService.RetryAllInvoices:input_type -> tanvo.invoice.v1.RetryAllInvoicesRequest
-	50,  // 128: tanvo.invoice.v1.InvoiceService.RetryAllInvoicePayments:input_type -> tanvo.invoice.v1.RetryAllInvoicePaymentsRequest
-	52,  // 129: tanvo.invoice.v1.InvoiceService.RetryInvoiceSync:input_type -> tanvo.invoice.v1.RetryInvoiceSyncRequest
-	54,  // 130: tanvo.invoice.v1.InvoiceService.RetryInvoiceTaxVoiding:input_type -> tanvo.invoice.v1.RetryInvoiceTaxVoidingRequest
-	56,  // 131: tanvo.invoice.v1.InvoiceService.LoseInvoiceDispute:input_type -> tanvo.invoice.v1.LoseInvoiceDisputeRequest
-	58,  // 132: tanvo.invoice.v1.InvoiceService.DownloadInvoice:input_type -> tanvo.invoice.v1.DownloadInvoiceRequest
-	60,  // 133: tanvo.invoice.v1.InvoiceService.ResendInvoice:input_type -> tanvo.invoice.v1.ResendInvoiceRequest
-	62,  // 134: tanvo.invoice.v1.InvoiceService.GenerateInvoicePaymentUrl:input_type -> tanvo.invoice.v1.GenerateInvoicePaymentUrlRequest
-	63,  // 135: tanvo.invoice.v1.InvoiceService.GenerateInvoiceX402PaymentUrl:input_type -> tanvo.invoice.v1.GenerateInvoiceX402PaymentUrlRequest
-	66,  // 136: tanvo.invoice.v1.InvoiceService.PreviewInvoice:input_type -> tanvo.invoice.v1.PreviewInvoiceRequest
-	70,  // 137: tanvo.invoice.v1.InvoiceService.SetInvoiceSalesforceId:input_type -> tanvo.invoice.v1.SetInvoiceSalesforceIdRequest
-	72,  // 138: tanvo.invoice.v1.FeeService.GetFee:input_type -> tanvo.invoice.v1.GetFeeRequest
-	74,  // 139: tanvo.invoice.v1.FeeService.ListFees:input_type -> tanvo.invoice.v1.ListFeesRequest
-	76,  // 140: tanvo.invoice.v1.FeeService.UpdateFee:input_type -> tanvo.invoice.v1.UpdateFeeRequest
-	78,  // 141: tanvo.invoice.v1.FeeService.DeleteFee:input_type -> tanvo.invoice.v1.DeleteFeeRequest
-	80,  // 142: tanvo.invoice.v1.FeeService.AdjustFee:input_type -> tanvo.invoice.v1.AdjustFeeRequest
-	82,  // 143: tanvo.invoice.v1.FeeService.DeleteFeeAdjustment:input_type -> tanvo.invoice.v1.DeleteFeeAdjustmentRequest
-	84,  // 144: tanvo.invoice.v1.InvoiceCustomSectionService.CreateInvoiceCustomSection:input_type -> tanvo.invoice.v1.CreateInvoiceCustomSectionRequest
-	86,  // 145: tanvo.invoice.v1.InvoiceCustomSectionService.GetInvoiceCustomSection:input_type -> tanvo.invoice.v1.GetInvoiceCustomSectionRequest
-	88,  // 146: tanvo.invoice.v1.InvoiceCustomSectionService.ListInvoiceCustomSections:input_type -> tanvo.invoice.v1.ListInvoiceCustomSectionsRequest
-	90,  // 147: tanvo.invoice.v1.InvoiceCustomSectionService.UpdateInvoiceCustomSection:input_type -> tanvo.invoice.v1.UpdateInvoiceCustomSectionRequest
-	92,  // 148: tanvo.invoice.v1.InvoiceCustomSectionService.DeleteInvoiceCustomSection:input_type -> tanvo.invoice.v1.DeleteInvoiceCustomSectionRequest
-	25,  // 149: tanvo.invoice.v1.InvoiceService.CreateInvoice:output_type -> tanvo.invoice.v1.CreateInvoiceResponse
-	27,  // 150: tanvo.invoice.v1.InvoiceService.GetInvoice:output_type -> tanvo.invoice.v1.GetInvoiceResponse
-	29,  // 151: tanvo.invoice.v1.InvoiceService.ListInvoices:output_type -> tanvo.invoice.v1.ListInvoicesResponse
-	31,  // 152: tanvo.invoice.v1.InvoiceService.UpdateInvoice:output_type -> tanvo.invoice.v1.UpdateInvoiceResponse
-	33,  // 153: tanvo.invoice.v1.InvoiceService.DeleteInvoice:output_type -> tanvo.invoice.v1.DeleteInvoiceResponse
-	35,  // 154: tanvo.invoice.v1.InvoiceService.RefreshInvoice:output_type -> tanvo.invoice.v1.RefreshInvoiceResponse
-	37,  // 155: tanvo.invoice.v1.InvoiceService.FinalizeInvoice:output_type -> tanvo.invoice.v1.FinalizeInvoiceResponse
-	39,  // 156: tanvo.invoice.v1.InvoiceService.FinalizeAllInvoices:output_type -> tanvo.invoice.v1.FinalizeAllInvoicesResponse
-	41,  // 157: tanvo.invoice.v1.InvoiceService.VoidInvoice:output_type -> tanvo.invoice.v1.VoidInvoiceResponse
-	43,  // 158: tanvo.invoice.v1.InvoiceService.RegenerateInvoice:output_type -> tanvo.invoice.v1.RegenerateInvoiceResponse
-	45,  // 159: tanvo.invoice.v1.InvoiceService.RetryInvoice:output_type -> tanvo.invoice.v1.RetryInvoiceResponse
-	47,  // 160: tanvo.invoice.v1.InvoiceService.RetryInvoicePayment:output_type -> tanvo.invoice.v1.RetryInvoicePaymentResponse
-	49,  // 161: tanvo.invoice.v1.InvoiceService.RetryAllInvoices:output_type -> tanvo.invoice.v1.RetryAllInvoicesResponse
-	51,  // 162: tanvo.invoice.v1.InvoiceService.RetryAllInvoicePayments:output_type -> tanvo.invoice.v1.RetryAllInvoicePaymentsResponse
-	53,  // 163: tanvo.invoice.v1.InvoiceService.RetryInvoiceSync:output_type -> tanvo.invoice.v1.RetryInvoiceSyncResponse
-	55,  // 164: tanvo.invoice.v1.InvoiceService.RetryInvoiceTaxVoiding:output_type -> tanvo.invoice.v1.RetryInvoiceTaxVoidingResponse
-	57,  // 165: tanvo.invoice.v1.InvoiceService.LoseInvoiceDispute:output_type -> tanvo.invoice.v1.LoseInvoiceDisputeResponse
-	59,  // 166: tanvo.invoice.v1.InvoiceService.DownloadInvoice:output_type -> tanvo.invoice.v1.DownloadInvoiceResponse
-	61,  // 167: tanvo.invoice.v1.InvoiceService.ResendInvoice:output_type -> tanvo.invoice.v1.ResendInvoiceResponse
-	65,  // 168: tanvo.invoice.v1.InvoiceService.GenerateInvoicePaymentUrl:output_type -> tanvo.invoice.v1.GenerateInvoicePaymentUrlResponse
-	64,  // 169: tanvo.invoice.v1.InvoiceService.GenerateInvoiceX402PaymentUrl:output_type -> tanvo.invoice.v1.GenerateInvoiceX402PaymentUrlResponse
-	69,  // 170: tanvo.invoice.v1.InvoiceService.PreviewInvoice:output_type -> tanvo.invoice.v1.PreviewInvoiceResponse
-	71,  // 171: tanvo.invoice.v1.InvoiceService.SetInvoiceSalesforceId:output_type -> tanvo.invoice.v1.SetInvoiceSalesforceIdResponse
-	73,  // 172: tanvo.invoice.v1.FeeService.GetFee:output_type -> tanvo.invoice.v1.GetFeeResponse
-	75,  // 173: tanvo.invoice.v1.FeeService.ListFees:output_type -> tanvo.invoice.v1.ListFeesResponse
-	77,  // 174: tanvo.invoice.v1.FeeService.UpdateFee:output_type -> tanvo.invoice.v1.UpdateFeeResponse
-	79,  // 175: tanvo.invoice.v1.FeeService.DeleteFee:output_type -> tanvo.invoice.v1.DeleteFeeResponse
-	81,  // 176: tanvo.invoice.v1.FeeService.AdjustFee:output_type -> tanvo.invoice.v1.AdjustFeeResponse
-	83,  // 177: tanvo.invoice.v1.FeeService.DeleteFeeAdjustment:output_type -> tanvo.invoice.v1.DeleteFeeAdjustmentResponse
-	85,  // 178: tanvo.invoice.v1.InvoiceCustomSectionService.CreateInvoiceCustomSection:output_type -> tanvo.invoice.v1.CreateInvoiceCustomSectionResponse
-	87,  // 179: tanvo.invoice.v1.InvoiceCustomSectionService.GetInvoiceCustomSection:output_type -> tanvo.invoice.v1.GetInvoiceCustomSectionResponse
-	89,  // 180: tanvo.invoice.v1.InvoiceCustomSectionService.ListInvoiceCustomSections:output_type -> tanvo.invoice.v1.ListInvoiceCustomSectionsResponse
-	91,  // 181: tanvo.invoice.v1.InvoiceCustomSectionService.UpdateInvoiceCustomSection:output_type -> tanvo.invoice.v1.UpdateInvoiceCustomSectionResponse
-	93,  // 182: tanvo.invoice.v1.InvoiceCustomSectionService.DeleteInvoiceCustomSection:output_type -> tanvo.invoice.v1.DeleteInvoiceCustomSectionResponse
-	149, // [149:183] is the sub-list for method output_type
-	115, // [115:149] is the sub-list for method input_type
-	115, // [115:115] is the sub-list for extension type_name
-	115, // [115:115] is the sub-list for extension extendee
-	0,   // [0:115] is the sub-list for field type_name
+	8,   // 0: tanvo.invoice.v1.InvoiceStep.kind:type_name -> tanvo.invoice.v1.InvoiceStepKind
+	9,   // 1: tanvo.invoice.v1.InvoiceStep.status:type_name -> tanvo.invoice.v1.InvoiceStepStatus
+	100, // 2: tanvo.invoice.v1.InvoiceStep.updated_at:type_name -> google.protobuf.Timestamp
+	101, // 3: tanvo.invoice.v1.AppliedTax.taxable_amount:type_name -> tanvo.common.v1.Money
+	101, // 4: tanvo.invoice.v1.AppliedTax.amount:type_name -> tanvo.common.v1.Money
+	102, // 5: tanvo.invoice.v1.Fee.fee_type:type_name -> tanvo.common.v1.FeeType
+	99,  // 6: tanvo.invoice.v1.Fee.grouped_by:type_name -> tanvo.invoice.v1.Fee.GroupedByEntry
+	101, // 7: tanvo.invoice.v1.Fee.amount:type_name -> tanvo.common.v1.Money
+	101, // 8: tanvo.invoice.v1.Fee.taxes_amount:type_name -> tanvo.common.v1.Money
+	101, // 9: tanvo.invoice.v1.Fee.total_amount:type_name -> tanvo.common.v1.Money
+	4,   // 10: tanvo.invoice.v1.Fee.payment_status:type_name -> tanvo.invoice.v1.FeePaymentStatus
+	103, // 11: tanvo.invoice.v1.Fee.period:type_name -> tanvo.common.v1.DateTimeRange
+	103, // 12: tanvo.invoice.v1.Fee.charges_period:type_name -> tanvo.common.v1.DateTimeRange
+	13,  // 13: tanvo.invoice.v1.Fee.pricing_unit_usage:type_name -> tanvo.invoice.v1.PricingUnitUsage
+	12,  // 14: tanvo.invoice.v1.Fee.applied_taxes:type_name -> tanvo.invoice.v1.AppliedTax
+	16,  // 15: tanvo.invoice.v1.Fee.tiers:type_name -> tanvo.invoice.v1.FeeTier
+	100, // 16: tanvo.invoice.v1.Fee.succeeded_at:type_name -> google.protobuf.Timestamp
+	100, // 17: tanvo.invoice.v1.Fee.failed_at:type_name -> google.protobuf.Timestamp
+	100, // 18: tanvo.invoice.v1.Fee.refunded_at:type_name -> google.protobuf.Timestamp
+	100, // 19: tanvo.invoice.v1.Fee.created_at:type_name -> google.protobuf.Timestamp
+	104, // 20: tanvo.invoice.v1.Fee.presentation_breakdowns:type_name -> tanvo.common.v1.PresentationBreakdown
+	15,  // 21: tanvo.invoice.v1.Fee.product:type_name -> tanvo.invoice.v1.FeeProduct
+	105, // 22: tanvo.invoice.v1.FeeProduct.product_filter_values:type_name -> tanvo.catalog.v1.ProductFilterValue
+	3,   // 23: tanvo.invoice.v1.InvoiceSubscription.invoicing_reason:type_name -> tanvo.invoice.v1.InvoicingReason
+	103, // 24: tanvo.invoice.v1.InvoiceSubscription.period:type_name -> tanvo.common.v1.DateTimeRange
+	103, // 25: tanvo.invoice.v1.InvoiceSubscription.charges_period:type_name -> tanvo.common.v1.DateTimeRange
+	103, // 26: tanvo.invoice.v1.InvoiceSubscription.fixed_charges_period:type_name -> tanvo.common.v1.DateTimeRange
+	5,   // 27: tanvo.invoice.v1.InvoiceSettlement.settlement_type:type_name -> tanvo.invoice.v1.SettlementType
+	101, // 28: tanvo.invoice.v1.InvoiceSettlement.amount:type_name -> tanvo.common.v1.Money
+	100, // 29: tanvo.invoice.v1.InvoiceSettlement.created_at:type_name -> google.protobuf.Timestamp
+	101, // 30: tanvo.invoice.v1.InvoiceCredit.amount:type_name -> tanvo.common.v1.Money
+	10,  // 31: tanvo.invoice.v1.InvoiceError.code:type_name -> tanvo.invoice.v1.InvoiceErrorCode
+	100, // 32: tanvo.invoice.v1.InvoiceError.created_at:type_name -> google.protobuf.Timestamp
+	0,   // 33: tanvo.invoice.v1.Invoice.invoice_type:type_name -> tanvo.invoice.v1.InvoiceType
+	1,   // 34: tanvo.invoice.v1.Invoice.status:type_name -> tanvo.invoice.v1.InvoiceStatus
+	106, // 35: tanvo.invoice.v1.Invoice.payment_status:type_name -> tanvo.common.v1.PaymentStatus
+	2,   // 36: tanvo.invoice.v1.Invoice.tax_status:type_name -> tanvo.invoice.v1.TaxStatus
+	101, // 37: tanvo.invoice.v1.Invoice.fees_amount:type_name -> tanvo.common.v1.Money
+	101, // 38: tanvo.invoice.v1.Invoice.progressive_billing_credit_amount:type_name -> tanvo.common.v1.Money
+	101, // 39: tanvo.invoice.v1.Invoice.coupons_amount:type_name -> tanvo.common.v1.Money
+	101, // 40: tanvo.invoice.v1.Invoice.sub_total_excluding_taxes_amount:type_name -> tanvo.common.v1.Money
+	101, // 41: tanvo.invoice.v1.Invoice.taxes_amount:type_name -> tanvo.common.v1.Money
+	101, // 42: tanvo.invoice.v1.Invoice.sub_total_including_taxes_amount:type_name -> tanvo.common.v1.Money
+	101, // 43: tanvo.invoice.v1.Invoice.credit_notes_amount:type_name -> tanvo.common.v1.Money
+	101, // 44: tanvo.invoice.v1.Invoice.prepaid_credit_amount:type_name -> tanvo.common.v1.Money
+	101, // 45: tanvo.invoice.v1.Invoice.prepaid_granted_credit_amount:type_name -> tanvo.common.v1.Money
+	101, // 46: tanvo.invoice.v1.Invoice.prepaid_purchased_credit_amount:type_name -> tanvo.common.v1.Money
+	101, // 47: tanvo.invoice.v1.Invoice.total_amount:type_name -> tanvo.common.v1.Money
+	101, // 48: tanvo.invoice.v1.Invoice.total_paid_amount:type_name -> tanvo.common.v1.Money
+	101, // 49: tanvo.invoice.v1.Invoice.offset_amount:type_name -> tanvo.common.v1.Money
+	101, // 50: tanvo.invoice.v1.Invoice.total_due_amount:type_name -> tanvo.common.v1.Money
+	107, // 51: tanvo.invoice.v1.Invoice.issuing_date:type_name -> google.type.Date
+	107, // 52: tanvo.invoice.v1.Invoice.payment_due_date:type_name -> google.type.Date
+	107, // 53: tanvo.invoice.v1.Invoice.expected_finalization_date:type_name -> google.type.Date
+	100, // 54: tanvo.invoice.v1.Invoice.payment_dispute_lost_at:type_name -> google.protobuf.Timestamp
+	108, // 55: tanvo.invoice.v1.Invoice.payment_method_type:type_name -> tanvo.common.v1.PaymentMethodType
+	109, // 56: tanvo.invoice.v1.Invoice.metadata:type_name -> tanvo.common.v1.MetadataItem
+	17,  // 57: tanvo.invoice.v1.Invoice.subscriptions:type_name -> tanvo.invoice.v1.InvoiceSubscription
+	14,  // 58: tanvo.invoice.v1.Invoice.fees:type_name -> tanvo.invoice.v1.Fee
+	19,  // 59: tanvo.invoice.v1.Invoice.credits:type_name -> tanvo.invoice.v1.InvoiceCredit
+	12,  // 60: tanvo.invoice.v1.Invoice.applied_taxes:type_name -> tanvo.invoice.v1.AppliedTax
+	18,  // 61: tanvo.invoice.v1.Invoice.settlements:type_name -> tanvo.invoice.v1.InvoiceSettlement
+	20,  // 62: tanvo.invoice.v1.Invoice.errors:type_name -> tanvo.invoice.v1.InvoiceError
+	100, // 63: tanvo.invoice.v1.Invoice.finalized_at:type_name -> google.protobuf.Timestamp
+	100, // 64: tanvo.invoice.v1.Invoice.voided_at:type_name -> google.protobuf.Timestamp
+	100, // 65: tanvo.invoice.v1.Invoice.created_at:type_name -> google.protobuf.Timestamp
+	100, // 66: tanvo.invoice.v1.Invoice.updated_at:type_name -> google.protobuf.Timestamp
+	22,  // 67: tanvo.invoice.v1.Invoice.applied_invoice_custom_sections:type_name -> tanvo.invoice.v1.AppliedInvoiceCustomSection
+	100, // 68: tanvo.invoice.v1.AppliedInvoiceCustomSection.created_at:type_name -> google.protobuf.Timestamp
+	6,   // 69: tanvo.invoice.v1.InvoiceCustomSection.section_type:type_name -> tanvo.invoice.v1.InvoiceCustomSectionType
+	100, // 70: tanvo.invoice.v1.InvoiceCustomSection.created_at:type_name -> google.protobuf.Timestamp
+	100, // 71: tanvo.invoice.v1.InvoiceCustomSection.updated_at:type_name -> google.protobuf.Timestamp
+	103, // 72: tanvo.invoice.v1.OneOffFee.period:type_name -> tanvo.common.v1.DateTimeRange
+	100, // 73: tanvo.invoice.v1.PreviewSubscription.subscription_at:type_name -> google.protobuf.Timestamp
+	24,  // 74: tanvo.invoice.v1.CreateInvoiceRequest.fees:type_name -> tanvo.invoice.v1.OneOffFee
+	108, // 75: tanvo.invoice.v1.CreateInvoiceRequest.payment_method_type:type_name -> tanvo.common.v1.PaymentMethodType
+	21,  // 76: tanvo.invoice.v1.CreateInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
+	21,  // 77: tanvo.invoice.v1.GetInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
+	21,  // 78: tanvo.invoice.v1.ListInvoicesResponse.invoices:type_name -> tanvo.invoice.v1.Invoice
+	21,  // 79: tanvo.invoice.v1.UpdateInvoiceRequest.invoice:type_name -> tanvo.invoice.v1.Invoice
+	110, // 80: tanvo.invoice.v1.UpdateInvoiceRequest.update_mask:type_name -> google.protobuf.FieldMask
+	21,  // 81: tanvo.invoice.v1.UpdateInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
+	21,  // 82: tanvo.invoice.v1.RefreshInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
+	21,  // 83: tanvo.invoice.v1.FinalizeInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
+	21,  // 84: tanvo.invoice.v1.VoidInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
+	25,  // 85: tanvo.invoice.v1.RegenerateInvoiceRequest.fees:type_name -> tanvo.invoice.v1.RegeneratedFee
+	21,  // 86: tanvo.invoice.v1.RegenerateInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
+	21,  // 87: tanvo.invoice.v1.RetryInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
+	108, // 88: tanvo.invoice.v1.RetryInvoicePaymentRequest.payment_method_type:type_name -> tanvo.common.v1.PaymentMethodType
+	21,  // 89: tanvo.invoice.v1.RetryInvoiceTaxVoidingResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
+	21,  // 90: tanvo.invoice.v1.LoseInvoiceDisputeResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
+	111, // 91: tanvo.invoice.v1.DownloadInvoiceResponse.pdf:type_name -> tanvo.common.v1.Document
+	111, // 92: tanvo.invoice.v1.DownloadInvoiceResponse.xml:type_name -> tanvo.common.v1.Document
+	26,  // 93: tanvo.invoice.v1.PreviewInvoiceRequest.subscription:type_name -> tanvo.invoice.v1.PreviewSubscription
+	100, // 94: tanvo.invoice.v1.PreviewInvoiceRequest.terminated_at:type_name -> google.protobuf.Timestamp
+	70,  // 95: tanvo.invoice.v1.PreviewInvoiceRequest.customer:type_name -> tanvo.invoice.v1.PreviewCustomer
+	112, // 96: tanvo.invoice.v1.PreviewInvoiceRequest.coupons:type_name -> tanvo.coupon.v1.Coupon
+	113, // 97: tanvo.invoice.v1.PreviewCustomer.billing_address:type_name -> tanvo.common.v1.Address
+	113, // 98: tanvo.invoice.v1.PreviewCustomer.shipping_address:type_name -> tanvo.common.v1.Address
+	71,  // 99: tanvo.invoice.v1.PreviewCustomer.integration_customers:type_name -> tanvo.invoice.v1.PreviewIntegrationCustomer
+	21,  // 100: tanvo.invoice.v1.PreviewInvoiceResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
+	11,  // 101: tanvo.invoice.v1.ListInvoiceStepsResponse.steps:type_name -> tanvo.invoice.v1.InvoiceStep
+	21,  // 102: tanvo.invoice.v1.SetInvoiceSalesforceIdResponse.invoice:type_name -> tanvo.invoice.v1.Invoice
+	14,  // 103: tanvo.invoice.v1.GetFeeResponse.fee:type_name -> tanvo.invoice.v1.Fee
+	14,  // 104: tanvo.invoice.v1.ListFeesResponse.fees:type_name -> tanvo.invoice.v1.Fee
+	14,  // 105: tanvo.invoice.v1.UpdateFeeRequest.fee:type_name -> tanvo.invoice.v1.Fee
+	110, // 106: tanvo.invoice.v1.UpdateFeeRequest.update_mask:type_name -> google.protobuf.FieldMask
+	14,  // 107: tanvo.invoice.v1.UpdateFeeResponse.fee:type_name -> tanvo.invoice.v1.Fee
+	14,  // 108: tanvo.invoice.v1.DeleteFeeResponse.fee:type_name -> tanvo.invoice.v1.Fee
+	7,   // 109: tanvo.invoice.v1.AdjustFeeRequest.mode:type_name -> tanvo.invoice.v1.FeeAdjustmentMode
+	14,  // 110: tanvo.invoice.v1.AdjustFeeResponse.fee:type_name -> tanvo.invoice.v1.Fee
+	14,  // 111: tanvo.invoice.v1.DeleteFeeAdjustmentResponse.fee:type_name -> tanvo.invoice.v1.Fee
+	23,  // 112: tanvo.invoice.v1.CreateInvoiceCustomSectionRequest.invoice_custom_section:type_name -> tanvo.invoice.v1.InvoiceCustomSection
+	23,  // 113: tanvo.invoice.v1.CreateInvoiceCustomSectionResponse.invoice_custom_section:type_name -> tanvo.invoice.v1.InvoiceCustomSection
+	23,  // 114: tanvo.invoice.v1.GetInvoiceCustomSectionResponse.invoice_custom_section:type_name -> tanvo.invoice.v1.InvoiceCustomSection
+	23,  // 115: tanvo.invoice.v1.ListInvoiceCustomSectionsResponse.invoice_custom_sections:type_name -> tanvo.invoice.v1.InvoiceCustomSection
+	23,  // 116: tanvo.invoice.v1.UpdateInvoiceCustomSectionRequest.invoice_custom_section:type_name -> tanvo.invoice.v1.InvoiceCustomSection
+	110, // 117: tanvo.invoice.v1.UpdateInvoiceCustomSectionRequest.update_mask:type_name -> google.protobuf.FieldMask
+	23,  // 118: tanvo.invoice.v1.UpdateInvoiceCustomSectionResponse.invoice_custom_section:type_name -> tanvo.invoice.v1.InvoiceCustomSection
+	27,  // 119: tanvo.invoice.v1.InvoiceService.CreateInvoice:input_type -> tanvo.invoice.v1.CreateInvoiceRequest
+	29,  // 120: tanvo.invoice.v1.InvoiceService.GetInvoice:input_type -> tanvo.invoice.v1.GetInvoiceRequest
+	31,  // 121: tanvo.invoice.v1.InvoiceService.ListInvoices:input_type -> tanvo.invoice.v1.ListInvoicesRequest
+	33,  // 122: tanvo.invoice.v1.InvoiceService.UpdateInvoice:input_type -> tanvo.invoice.v1.UpdateInvoiceRequest
+	35,  // 123: tanvo.invoice.v1.InvoiceService.DeleteInvoice:input_type -> tanvo.invoice.v1.DeleteInvoiceRequest
+	37,  // 124: tanvo.invoice.v1.InvoiceService.RefreshInvoice:input_type -> tanvo.invoice.v1.RefreshInvoiceRequest
+	39,  // 125: tanvo.invoice.v1.InvoiceService.FinalizeInvoice:input_type -> tanvo.invoice.v1.FinalizeInvoiceRequest
+	41,  // 126: tanvo.invoice.v1.InvoiceService.FinalizeAllInvoices:input_type -> tanvo.invoice.v1.FinalizeAllInvoicesRequest
+	43,  // 127: tanvo.invoice.v1.InvoiceService.VoidInvoice:input_type -> tanvo.invoice.v1.VoidInvoiceRequest
+	45,  // 128: tanvo.invoice.v1.InvoiceService.RegenerateInvoice:input_type -> tanvo.invoice.v1.RegenerateInvoiceRequest
+	47,  // 129: tanvo.invoice.v1.InvoiceService.RetryInvoice:input_type -> tanvo.invoice.v1.RetryInvoiceRequest
+	49,  // 130: tanvo.invoice.v1.InvoiceService.RetryInvoicePayment:input_type -> tanvo.invoice.v1.RetryInvoicePaymentRequest
+	51,  // 131: tanvo.invoice.v1.InvoiceService.RetryAllInvoices:input_type -> tanvo.invoice.v1.RetryAllInvoicesRequest
+	53,  // 132: tanvo.invoice.v1.InvoiceService.RetryAllInvoicePayments:input_type -> tanvo.invoice.v1.RetryAllInvoicePaymentsRequest
+	55,  // 133: tanvo.invoice.v1.InvoiceService.RetryInvoiceSync:input_type -> tanvo.invoice.v1.RetryInvoiceSyncRequest
+	57,  // 134: tanvo.invoice.v1.InvoiceService.RetryInvoiceTaxVoiding:input_type -> tanvo.invoice.v1.RetryInvoiceTaxVoidingRequest
+	59,  // 135: tanvo.invoice.v1.InvoiceService.LoseInvoiceDispute:input_type -> tanvo.invoice.v1.LoseInvoiceDisputeRequest
+	61,  // 136: tanvo.invoice.v1.InvoiceService.DownloadInvoice:input_type -> tanvo.invoice.v1.DownloadInvoiceRequest
+	63,  // 137: tanvo.invoice.v1.InvoiceService.ResendInvoice:input_type -> tanvo.invoice.v1.ResendInvoiceRequest
+	65,  // 138: tanvo.invoice.v1.InvoiceService.GenerateInvoicePaymentUrl:input_type -> tanvo.invoice.v1.GenerateInvoicePaymentUrlRequest
+	66,  // 139: tanvo.invoice.v1.InvoiceService.GenerateInvoiceX402PaymentUrl:input_type -> tanvo.invoice.v1.GenerateInvoiceX402PaymentUrlRequest
+	69,  // 140: tanvo.invoice.v1.InvoiceService.PreviewInvoice:input_type -> tanvo.invoice.v1.PreviewInvoiceRequest
+	74,  // 141: tanvo.invoice.v1.InvoiceService.ListInvoiceSteps:input_type -> tanvo.invoice.v1.ListInvoiceStepsRequest
+	73,  // 142: tanvo.invoice.v1.InvoiceService.SetInvoiceSalesforceId:input_type -> tanvo.invoice.v1.SetInvoiceSalesforceIdRequest
+	77,  // 143: tanvo.invoice.v1.FeeService.GetFee:input_type -> tanvo.invoice.v1.GetFeeRequest
+	79,  // 144: tanvo.invoice.v1.FeeService.ListFees:input_type -> tanvo.invoice.v1.ListFeesRequest
+	81,  // 145: tanvo.invoice.v1.FeeService.UpdateFee:input_type -> tanvo.invoice.v1.UpdateFeeRequest
+	83,  // 146: tanvo.invoice.v1.FeeService.DeleteFee:input_type -> tanvo.invoice.v1.DeleteFeeRequest
+	85,  // 147: tanvo.invoice.v1.FeeService.AdjustFee:input_type -> tanvo.invoice.v1.AdjustFeeRequest
+	87,  // 148: tanvo.invoice.v1.FeeService.DeleteFeeAdjustment:input_type -> tanvo.invoice.v1.DeleteFeeAdjustmentRequest
+	89,  // 149: tanvo.invoice.v1.InvoiceCustomSectionService.CreateInvoiceCustomSection:input_type -> tanvo.invoice.v1.CreateInvoiceCustomSectionRequest
+	91,  // 150: tanvo.invoice.v1.InvoiceCustomSectionService.GetInvoiceCustomSection:input_type -> tanvo.invoice.v1.GetInvoiceCustomSectionRequest
+	93,  // 151: tanvo.invoice.v1.InvoiceCustomSectionService.ListInvoiceCustomSections:input_type -> tanvo.invoice.v1.ListInvoiceCustomSectionsRequest
+	95,  // 152: tanvo.invoice.v1.InvoiceCustomSectionService.UpdateInvoiceCustomSection:input_type -> tanvo.invoice.v1.UpdateInvoiceCustomSectionRequest
+	97,  // 153: tanvo.invoice.v1.InvoiceCustomSectionService.DeleteInvoiceCustomSection:input_type -> tanvo.invoice.v1.DeleteInvoiceCustomSectionRequest
+	28,  // 154: tanvo.invoice.v1.InvoiceService.CreateInvoice:output_type -> tanvo.invoice.v1.CreateInvoiceResponse
+	30,  // 155: tanvo.invoice.v1.InvoiceService.GetInvoice:output_type -> tanvo.invoice.v1.GetInvoiceResponse
+	32,  // 156: tanvo.invoice.v1.InvoiceService.ListInvoices:output_type -> tanvo.invoice.v1.ListInvoicesResponse
+	34,  // 157: tanvo.invoice.v1.InvoiceService.UpdateInvoice:output_type -> tanvo.invoice.v1.UpdateInvoiceResponse
+	36,  // 158: tanvo.invoice.v1.InvoiceService.DeleteInvoice:output_type -> tanvo.invoice.v1.DeleteInvoiceResponse
+	38,  // 159: tanvo.invoice.v1.InvoiceService.RefreshInvoice:output_type -> tanvo.invoice.v1.RefreshInvoiceResponse
+	40,  // 160: tanvo.invoice.v1.InvoiceService.FinalizeInvoice:output_type -> tanvo.invoice.v1.FinalizeInvoiceResponse
+	42,  // 161: tanvo.invoice.v1.InvoiceService.FinalizeAllInvoices:output_type -> tanvo.invoice.v1.FinalizeAllInvoicesResponse
+	44,  // 162: tanvo.invoice.v1.InvoiceService.VoidInvoice:output_type -> tanvo.invoice.v1.VoidInvoiceResponse
+	46,  // 163: tanvo.invoice.v1.InvoiceService.RegenerateInvoice:output_type -> tanvo.invoice.v1.RegenerateInvoiceResponse
+	48,  // 164: tanvo.invoice.v1.InvoiceService.RetryInvoice:output_type -> tanvo.invoice.v1.RetryInvoiceResponse
+	50,  // 165: tanvo.invoice.v1.InvoiceService.RetryInvoicePayment:output_type -> tanvo.invoice.v1.RetryInvoicePaymentResponse
+	52,  // 166: tanvo.invoice.v1.InvoiceService.RetryAllInvoices:output_type -> tanvo.invoice.v1.RetryAllInvoicesResponse
+	54,  // 167: tanvo.invoice.v1.InvoiceService.RetryAllInvoicePayments:output_type -> tanvo.invoice.v1.RetryAllInvoicePaymentsResponse
+	56,  // 168: tanvo.invoice.v1.InvoiceService.RetryInvoiceSync:output_type -> tanvo.invoice.v1.RetryInvoiceSyncResponse
+	58,  // 169: tanvo.invoice.v1.InvoiceService.RetryInvoiceTaxVoiding:output_type -> tanvo.invoice.v1.RetryInvoiceTaxVoidingResponse
+	60,  // 170: tanvo.invoice.v1.InvoiceService.LoseInvoiceDispute:output_type -> tanvo.invoice.v1.LoseInvoiceDisputeResponse
+	62,  // 171: tanvo.invoice.v1.InvoiceService.DownloadInvoice:output_type -> tanvo.invoice.v1.DownloadInvoiceResponse
+	64,  // 172: tanvo.invoice.v1.InvoiceService.ResendInvoice:output_type -> tanvo.invoice.v1.ResendInvoiceResponse
+	68,  // 173: tanvo.invoice.v1.InvoiceService.GenerateInvoicePaymentUrl:output_type -> tanvo.invoice.v1.GenerateInvoicePaymentUrlResponse
+	67,  // 174: tanvo.invoice.v1.InvoiceService.GenerateInvoiceX402PaymentUrl:output_type -> tanvo.invoice.v1.GenerateInvoiceX402PaymentUrlResponse
+	72,  // 175: tanvo.invoice.v1.InvoiceService.PreviewInvoice:output_type -> tanvo.invoice.v1.PreviewInvoiceResponse
+	75,  // 176: tanvo.invoice.v1.InvoiceService.ListInvoiceSteps:output_type -> tanvo.invoice.v1.ListInvoiceStepsResponse
+	76,  // 177: tanvo.invoice.v1.InvoiceService.SetInvoiceSalesforceId:output_type -> tanvo.invoice.v1.SetInvoiceSalesforceIdResponse
+	78,  // 178: tanvo.invoice.v1.FeeService.GetFee:output_type -> tanvo.invoice.v1.GetFeeResponse
+	80,  // 179: tanvo.invoice.v1.FeeService.ListFees:output_type -> tanvo.invoice.v1.ListFeesResponse
+	82,  // 180: tanvo.invoice.v1.FeeService.UpdateFee:output_type -> tanvo.invoice.v1.UpdateFeeResponse
+	84,  // 181: tanvo.invoice.v1.FeeService.DeleteFee:output_type -> tanvo.invoice.v1.DeleteFeeResponse
+	86,  // 182: tanvo.invoice.v1.FeeService.AdjustFee:output_type -> tanvo.invoice.v1.AdjustFeeResponse
+	88,  // 183: tanvo.invoice.v1.FeeService.DeleteFeeAdjustment:output_type -> tanvo.invoice.v1.DeleteFeeAdjustmentResponse
+	90,  // 184: tanvo.invoice.v1.InvoiceCustomSectionService.CreateInvoiceCustomSection:output_type -> tanvo.invoice.v1.CreateInvoiceCustomSectionResponse
+	92,  // 185: tanvo.invoice.v1.InvoiceCustomSectionService.GetInvoiceCustomSection:output_type -> tanvo.invoice.v1.GetInvoiceCustomSectionResponse
+	94,  // 186: tanvo.invoice.v1.InvoiceCustomSectionService.ListInvoiceCustomSections:output_type -> tanvo.invoice.v1.ListInvoiceCustomSectionsResponse
+	96,  // 187: tanvo.invoice.v1.InvoiceCustomSectionService.UpdateInvoiceCustomSection:output_type -> tanvo.invoice.v1.UpdateInvoiceCustomSectionResponse
+	98,  // 188: tanvo.invoice.v1.InvoiceCustomSectionService.DeleteInvoiceCustomSection:output_type -> tanvo.invoice.v1.DeleteInvoiceCustomSectionResponse
+	154, // [154:189] is the sub-list for method output_type
+	119, // [119:154] is the sub-list for method input_type
+	119, // [119:119] is the sub-list for extension type_name
+	119, // [119:119] is the sub-list for extension extendee
+	0,   // [0:119] is the sub-list for field type_name
 }
 
 func init() { file_tanvo_invoice_v1_invoice_proto_init() }
@@ -14853,8 +15346,8 @@ func file_tanvo_invoice_v1_invoice_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tanvo_invoice_v1_invoice_proto_rawDesc), len(file_tanvo_invoice_v1_invoice_proto_rawDesc)),
-			NumEnums:      9,
-			NumMessages:   86,
+			NumEnums:      11,
+			NumMessages:   89,
 			NumExtensions: 0,
 			NumServices:   3,
 		},

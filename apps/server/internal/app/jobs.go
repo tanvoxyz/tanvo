@@ -23,6 +23,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/auth"
 	"github.com/tanvoxyz/tanvo/libs/billing"
 	"github.com/tanvoxyz/tanvo/libs/billing/exports"
+	"github.com/tanvoxyz/tanvo/libs/billing/invoicing"
 	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/export"
@@ -257,15 +258,31 @@ func (h jobHandlers) registerUsageBuckets(reg *jobs.Registry) error {
 		}))
 }
 
+// stepObserver records the state of the invoice steps the jobs run
+// (tax, rendering, syncs, payment) after each attempt; a failure to
+// record is logged, never failing the job.
+func stepObserver(inv *invoicing.Service, log *slog.Logger) jobs.Observer {
+	return func(ctx context.Context, o jobs.Outcome) {
+		err := inv.RecordStep(ctx, invoicing.StepAttempt{
+			Kind: o.Kind, OrganizationID: o.OrganizationID, Args: o.Args,
+			Attempt: o.Attempt, Err: o.Err, Final: o.Final,
+		})
+		if err != nil {
+			log.ErrorContext(ctx, "jobs: record invoice step", "kind", o.Kind, "error", err)
+		}
+	}
+}
+
 // newJobs creates the River client of the roles: a working client on
 // the configured queues (with the periodic schedule unless disabled) for
 // the worker role, an insert-only client otherwise. manualClock works the
 // clock queue but schedules no periodic job ([Options.ManualClockJobs]).
 // River listens for its notifications on a connection of listener when it
 // is not nil (TANVO_DATABASE_DIRECT_URL), of pool otherwise.
-func newJobs(pool, listener *pgxpool.Pool, reg *jobs.Registry, cfg config.Config, roles config.Roles, manualClock bool, log *slog.Logger, tp trace.TracerProvider, mp metric.MeterProvider) (*jobs.Client, error) {
+func newJobs(pool, listener *pgxpool.Pool, reg *jobs.Registry, cfg config.Config, roles config.Roles, manualClock bool, observer jobs.Observer, log *slog.Logger, tp trace.TracerProvider, mp metric.MeterProvider) (*jobs.Client, error) {
 	jc := jobs.Config{
 		Schema:            cfg.JobsSchema,
+		Observer:          observer,
 		ListenerPool:      listener,
 		DisablePeriodic:   cfg.JobsDisablePeriodic,
 		FetchCooldown:     cfg.JobsFetchCooldown,

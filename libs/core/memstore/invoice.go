@@ -28,7 +28,25 @@ type invoiceData struct {
 	sectionCopies  *table[core.AppliedInvoiceCustomSectionID, invoice.AppliedCustomSection]
 	errorDetails   *table[core.ErrorDetailID, invoice.ErrorDetail]
 	credits        *table[core.InvoiceCreditID, invoice.Credit]
+	steps          *table[stepKey, invoice.Step]
 }
+
+// stepKey identifies the step of an invoice.
+type stepKey struct {
+	inv  core.InvoiceID
+	kind invoice.StepKind
+}
+
+// Compare orders the keys by invoice, then kind.
+func (k stepKey) Compare(o stepKey) int {
+	if c := k.inv.Compare(o.inv); c != 0 {
+		return c
+	}
+	return strings.Compare(string(k.kind), string(o.kind))
+}
+
+// String returns the key as invoice/kind.
+func (k stepKey) String() string { return k.inv.String() + "/" + string(k.kind) }
 
 func newInvoiceData() *invoiceData {
 	return &invoiceData{
@@ -69,6 +87,7 @@ func newInvoiceData() *invoiceData {
 			return e
 		}),
 		credits: newTable[core.InvoiceCreditID, invoice.Credit](nil),
+		steps:   newTable[stepKey, invoice.Step](nil),
 	}
 }
 
@@ -84,6 +103,7 @@ func (d *invoiceData) snapshot() *invoiceData {
 		sectionCopies:  d.sectionCopies.snapshot(),
 		errorDetails:   d.errorDetails.snapshot(),
 		credits:        d.credits.snapshot(),
+		steps:          d.steps.snapshot(),
 	}
 }
 
@@ -106,6 +126,7 @@ var (
 	_ invoice.CustomSectionRepository = invoiceCustomSectionRepo{}
 	_ invoice.ErrorDetailRepository   = errorDetailRepo{}
 	_ invoice.CreditRepository        = invoiceCreditRepo{}
+	_ invoice.StepRepository          = invoiceStepRepo{}
 )
 
 // invoiceRepo implements invoice.Repository.
@@ -849,6 +870,30 @@ func (r errorDetailRepo) DeleteByInvoice(_ context.Context, org core.Organizatio
 		return x.OrganizationID == org && x.InvoiceID == inv && (code == "" || x.Code == code)
 	})
 	return nil
+}
+
+// invoiceStepRepo implements invoice.StepRepository.
+type invoiceStepRepo struct{ d *invoiceData }
+
+func (r invoiceStepRepo) Save(_ context.Context, s *invoice.Step) error {
+	if err := s.Validate(); err != nil {
+		return err
+	}
+	if inv, ok := r.d.invoices.get(s.InvoiceID); !ok || inv.OrganizationID != s.OrganizationID {
+		return fmt.Errorf("invoice step of invoice %s: %w", s.InvoiceID, core.ErrNotFound)
+	}
+	r.d.steps.put(stepKey{s.InvoiceID, s.Kind}, *s)
+	return nil
+}
+
+func (r invoiceStepRepo) ListByInvoice(_ context.Context, org core.OrganizationID, inv core.InvoiceID) ([]*invoice.Step, error) {
+	var out []*invoice.Step
+	for _, k := range invoice.StepKindValues() {
+		if s, ok := r.d.steps.get(stepKey{inv, k}); ok && s.OrganizationID == org {
+			out = append(out, s)
+		}
+	}
+	return out, nil
 }
 
 // invoiceCreditRepo implements invoice.CreditRepository.

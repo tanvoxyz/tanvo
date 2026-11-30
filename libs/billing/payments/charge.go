@@ -115,6 +115,9 @@ func (s *Service) CreateInvoicePayment(ctx context.Context, org core.Organizatio
 		return err
 	}
 	s.settleCredit(ctx, settle)
+	if out == nil && cerr != nil {
+		port.ReportJobFailure(ctx, cerr)
+	}
 	return out
 }
 

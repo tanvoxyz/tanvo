@@ -151,6 +151,8 @@ type Repos struct {
 	AppliedInvoiceCustomSections invoice.AppliedCustomSectionRepository
 	// ErrorDetails stores invoice error details.
 	ErrorDetails invoice.ErrorDetailRepository
+	// InvoiceSteps stores the states of the invoices' external steps.
+	InvoiceSteps invoice.StepRepository
 	// Credits stores the coupon, credit-note and progressive-billing
 	// credits of invoices (domain §11.11).
 	Credits invoice.CreditRepository

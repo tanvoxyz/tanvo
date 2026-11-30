@@ -380,6 +380,29 @@ ALTER TABLE invoice_error_details ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON invoice_error_details
   USING (organization_id = NULLIF(NULLIF(current_setting('tanvo.organization_id', true), ''), '*')::uuid OR current_setting('tanvo.organization_id', true) = '*');
 
+-- The state of each external step of an invoice after its last job
+-- attempt (Tanvo addition, roadmap §4 item 5): at most one row per kind.
+CREATE TABLE invoice_steps (
+  organization_id uuid NOT NULL,
+  invoice_id uuid NOT NULL,
+  kind text NOT NULL,
+  status text NOT NULL,
+  attempt integer NOT NULL,
+  error text NOT NULL DEFAULT '',
+  updated_at timestamptz NOT NULL,
+  PRIMARY KEY (organization_id, invoice_id, kind),
+  CONSTRAINT invoice_steps_organization_fkey FOREIGN KEY (organization_id) REFERENCES organizations (id),
+  CONSTRAINT invoice_steps_invoice_fkey FOREIGN KEY (organization_id, invoice_id) REFERENCES invoices (organization_id, id) ON DELETE CASCADE,
+  CONSTRAINT invoice_steps_kind_check CHECK (kind IN ('tax', 'rendering', 'accounting_sync', 'crm_sync', 'payment')),
+  CONSTRAINT invoice_steps_status_check CHECK (status IN ('succeeded', 'retrying', 'failed')),
+  CONSTRAINT invoice_steps_attempt_check CHECK (attempt >= 1),
+  CONSTRAINT invoice_steps_error_check CHECK ((status = 'succeeded') = (error = ''))
+);
+
+ALTER TABLE invoice_steps ENABLE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON invoice_steps
+  USING (organization_id = NULLIF(NULLIF(current_setting('tanvo.organization_id', true), ''), '*')::uuid OR current_setting('tanvo.organization_id', true) = '*');
+
 -- Credits applied to invoices (§11.11): coupon applications, credit-note
 -- consumptions and progressive-billing deductions; exactly one source is
 -- set. The credit note foreign key is in 90_fk_invoice.sql.

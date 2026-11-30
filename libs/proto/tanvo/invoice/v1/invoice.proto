@@ -293,6 +293,17 @@ service InvoiceService {
     };
   }
 
+  // Lists the state of the invoice's external steps (tax, rendering,
+  // syncs, payment) as of their last attempt; a step never run is absent.
+  rpc ListInvoiceSteps(ListInvoiceStepsRequest) returns (ListInvoiceStepsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/invoices/{invoice_id}/steps"};
+    option (tanvo.common.v1.access) = {
+      permission: "invoices:read"
+      api_resource: "invoice"
+    };
+  }
+
   // Stores the Salesforce ID of an invoice.
   rpc SetInvoiceSalesforceId(SetInvoiceSalesforceIdRequest) returns (SetInvoiceSalesforceIdResponse) {
     option idempotency_level = IDEMPOTENT;
@@ -550,6 +561,48 @@ enum FeeAdjustmentMode {
   FEE_ADJUSTMENT_MODE_UNITS = 2;
   // The units and the unit price.
   FEE_ADJUSTMENT_MODE_UNITS_AND_UNIT_PRICE = 3;
+}
+
+// InvoiceStepKind is an external step of an invoice.
+enum InvoiceStepKind {
+  // Not set.
+  INVOICE_STEP_KIND_UNSPECIFIED = 0;
+  // Computing or reporting the taxes with the tax provider.
+  INVOICE_STEP_KIND_TAX = 1;
+  // Rendering the PDF.
+  INVOICE_STEP_KIND_RENDERING = 2;
+  // Syncing to the accounting integration.
+  INVOICE_STEP_KIND_ACCOUNTING_SYNC = 3;
+  // Syncing to the CRM integration.
+  INVOICE_STEP_KIND_CRM_SYNC = 4;
+  // Charging the payment provider.
+  INVOICE_STEP_KIND_PAYMENT = 5;
+}
+
+// InvoiceStepStatus is the state of an invoice step after its last attempt.
+enum InvoiceStepStatus {
+  // Not set.
+  INVOICE_STEP_STATUS_UNSPECIFIED = 0;
+  // The last attempt succeeded.
+  INVOICE_STEP_STATUS_SUCCEEDED = 1;
+  // The last attempt failed and another will follow.
+  INVOICE_STEP_STATUS_RETRYING = 2;
+  // The last attempt failed and none follows.
+  INVOICE_STEP_STATUS_FAILED = 3;
+}
+
+// InvoiceStep is the state of an external step of an invoice.
+message InvoiceStep {
+  // The step.
+  InvoiceStepKind kind = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Its state.
+  InvoiceStepStatus status = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The number of the last attempt, from 1.
+  int32 attempt = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The failure of the last attempt; empty when it succeeded.
+  string error = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When the last attempt ended.
+  google.protobuf.Timestamp updated_at = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // InvoiceErrorCode is the kind of error of a failed invoice.
@@ -1584,6 +1637,22 @@ message SetInvoiceSalesforceIdRequest {
       max_len: 255
     }
   ];
+}
+
+// ListInvoiceStepsRequest is the request of InvoiceService.ListInvoiceSteps.
+message ListInvoiceStepsRequest {
+  // The invoice's ID.
+  string invoice_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+// ListInvoiceStepsResponse is the response of InvoiceService.ListInvoiceSteps.
+message ListInvoiceStepsResponse {
+  // The steps run so far, in step order.
+  repeated InvoiceStep steps = 1;
 }
 
 // SetInvoiceSalesforceIdResponse is the response of InvoiceService.SetInvoiceSalesforceId.

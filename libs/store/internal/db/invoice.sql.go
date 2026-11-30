@@ -2340,6 +2340,43 @@ func (q *Queries) ListInvoiceSettlementsByInvoice(ctx context.Context, arg ListI
 	return items, nil
 }
 
+const listInvoiceSteps = `-- name: ListInvoiceSteps :many
+SELECT organization_id, invoice_id, kind, status, attempt, error, updated_at FROM invoice_steps WHERE organization_id = $1 AND invoice_id = $2
+`
+
+type ListInvoiceStepsParams struct {
+	OrganizationID uuid.UUID
+	InvoiceID      uuid.UUID
+}
+
+func (q *Queries) ListInvoiceSteps(ctx context.Context, arg ListInvoiceStepsParams) ([]InvoiceStep, error) {
+	rows, err := q.db.Query(ctx, listInvoiceSteps, arg.OrganizationID, arg.InvoiceID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []InvoiceStep{}
+	for rows.Next() {
+		var i InvoiceStep
+		if err := rows.Scan(
+			&i.OrganizationID,
+			&i.InvoiceID,
+			&i.Kind,
+			&i.Status,
+			&i.Attempt,
+			&i.Error,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listInvoiceSubscriptionsByInvoice = `-- name: ListInvoiceSubscriptionsByInvoice :many
 SELECT organization_id, id, invoice_id, subscription_id, invoicing_reason, from_datetime, to_datetime, charges_from_datetime, charges_to_datetime, fixed_charges_from_datetime, fixed_charges_to_datetime, billing_timestamp, recurring, regenerated_invoice_id, created_at FROM invoice_subscriptions WHERE organization_id = $1 AND invoice_id = $2 ORDER BY id
 `
@@ -2865,6 +2902,40 @@ type RequestInvoiceRefreshByMetricParams struct {
 // (lago Invoice.draft.joins(plans: :billable_metrics)).
 func (q *Queries) RequestInvoiceRefreshByMetric(ctx context.Context, arg RequestInvoiceRefreshByMetricParams) (int64, error) {
 	result, err := q.db.Exec(ctx, requestInvoiceRefreshByMetric, arg.OrganizationID, arg.BillableMetricID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const saveInvoiceStep = `-- name: SaveInvoiceStep :execrows
+INSERT INTO invoice_steps (organization_id, invoice_id, kind, status, attempt, error, updated_at)
+SELECT $1, $2, $3, $4, $5, $6, $7
+WHERE EXISTS (SELECT 1 FROM invoices i WHERE i.organization_id = $1 AND i.id = $2)
+ON CONFLICT (organization_id, invoice_id, kind) DO UPDATE
+SET status = EXCLUDED.status, attempt = EXCLUDED.attempt, error = EXCLUDED.error, updated_at = EXCLUDED.updated_at
+`
+
+type SaveInvoiceStepParams struct {
+	OrganizationID uuid.UUID
+	InvoiceID      uuid.UUID
+	Kind           string
+	Status         string
+	Attempt        int32
+	Error          string
+	UpdatedAt      time.Time
+}
+
+func (q *Queries) SaveInvoiceStep(ctx context.Context, arg SaveInvoiceStepParams) (int64, error) {
+	result, err := q.db.Exec(ctx, saveInvoiceStep,
+		arg.OrganizationID,
+		arg.InvoiceID,
+		arg.Kind,
+		arg.Status,
+		arg.Attempt,
+		arg.Error,
+		arg.UpdatedAt,
+	)
 	if err != nil {
 		return 0, err
 	}

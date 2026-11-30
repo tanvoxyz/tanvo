@@ -8360,6 +8360,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.invoice.v1.AdjustFeeResponse'
+  /v1/invoices/{invoice_id}/steps:
+    get:
+      tags:
+        - InvoiceService
+      summary: ListInvoiceSteps
+      description: |-
+        Lists the state of the invoice's external steps (tax, rendering,
+         syncs, payment) as of their last attempt; a step never run is absent.
+      operationId: tanvo.invoice.v1.InvoiceService.ListInvoiceSteps
+      parameters:
+        - name: invoice_id
+          in: path
+          description: The invoice's ID.
+          required: true
+          schema:
+            type: string
+            title: invoice_id
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.invoice.v1.ListInvoiceStepsResponse'
   /v1/invoices/{invoice_id}:download:
     post:
       tags:
@@ -33926,6 +33951,61 @@ components:
         - INVOICE_STATUS_PENDING
         - INVOICE_STATUS_DELETED
       description: InvoiceStatus is the state of an invoice.
+    tanvo.invoice.v1.InvoiceStep:
+      type: object
+      properties:
+        kind:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.invoice.v1.InvoiceStepKind'
+          title: kind
+          description: The step.
+          readOnly: true
+        status:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.invoice.v1.InvoiceStepStatus'
+          title: status
+          description: Its state.
+          readOnly: true
+        attempt:
+          type: integer
+          title: attempt
+          format: int32
+          description: The number of the last attempt, from 1.
+          readOnly: true
+        error:
+          type: string
+          title: error
+          description: The failure of the last attempt; empty when it succeeded.
+          readOnly: true
+        updated_at:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: updated_at
+          description: When the last attempt ended.
+          readOnly: true
+      title: InvoiceStep
+      additionalProperties: false
+      description: InvoiceStep is the state of an external step of an invoice.
+    tanvo.invoice.v1.InvoiceStepKind:
+      type: string
+      title: InvoiceStepKind
+      enum:
+        - INVOICE_STEP_KIND_UNSPECIFIED
+        - INVOICE_STEP_KIND_TAX
+        - INVOICE_STEP_KIND_RENDERING
+        - INVOICE_STEP_KIND_ACCOUNTING_SYNC
+        - INVOICE_STEP_KIND_CRM_SYNC
+        - INVOICE_STEP_KIND_PAYMENT
+      description: InvoiceStepKind is an external step of an invoice.
+    tanvo.invoice.v1.InvoiceStepStatus:
+      type: string
+      title: InvoiceStepStatus
+      enum:
+        - INVOICE_STEP_STATUS_UNSPECIFIED
+        - INVOICE_STEP_STATUS_SUCCEEDED
+        - INVOICE_STEP_STATUS_RETRYING
+        - INVOICE_STEP_STATUS_FAILED
+      description: InvoiceStepStatus is the state of an invoice step after its last attempt.
     tanvo.invoice.v1.InvoiceSubscription:
       type: object
       properties:
@@ -34078,6 +34158,31 @@ components:
       title: ListInvoiceCustomSectionsResponse
       additionalProperties: false
       description: ListInvoiceCustomSectionsResponse is the response of InvoiceCustomSectionService.ListInvoiceCustomSections.
+    tanvo.invoice.v1.ListInvoiceStepsRequest:
+      type: object
+      properties:
+        invoice_id:
+          type: string
+          title: invoice_id
+          format: uuid
+          description: The invoice's ID.
+      title: ListInvoiceStepsRequest
+      required:
+        - invoice_id
+      additionalProperties: false
+      description: ListInvoiceStepsRequest is the request of InvoiceService.ListInvoiceSteps.
+    tanvo.invoice.v1.ListInvoiceStepsResponse:
+      type: object
+      properties:
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.invoice.v1.InvoiceStep'
+          title: steps
+          description: The steps run so far, in step order.
+      title: ListInvoiceStepsResponse
+      additionalProperties: false
+      description: ListInvoiceStepsResponse is the response of InvoiceService.ListInvoiceSteps.
     tanvo.invoice.v1.ListInvoicesRequest:
       type: object
       properties:

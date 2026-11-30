@@ -311,6 +311,7 @@ func (s *Service) syncFailure(ctx context.Context, e *docEnv, d syncDoc, err err
 		if d.payloadFails {
 			return fmt.Errorf("integration %s: sync %s: %s", e.i.Code, d.rt, codeInvalidMapping)
 		}
+		port.ReportJobFailure(ctx, err)
 		return nil
 	}
 	pe, ok := integration.AsProviderError(err)
@@ -326,6 +327,7 @@ func (s *Service) syncFailure(ctx context.Context, e *docEnv, d syncDoc, err err
 		return err
 	}
 	if det.ErrorCode == codeValidationError {
+		port.ReportJobFailure(ctx, err)
 		return nil
 	}
 	retried := slices.Contains(d.failRaise, pe.HTTPStatus)

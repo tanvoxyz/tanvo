@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"time"
 
 	"github.com/google/uuid"
@@ -29,6 +30,7 @@ func (t *txState) bindInvoice(r *port.Repos) {
 	r.AdjustedFees = adjustedFeeRepo{t}
 	r.InvoiceSettlements = invoiceSettlementRepo{t}
 	r.ErrorDetails = invoiceErrorDetailRepo{t}
+	r.InvoiceSteps = invoiceStepRepo{t}
 	r.Credits = invoiceCreditRepo{t}
 	r.AppliedInvoiceCustomSections = appliedCustomSectionRepo{t}
 }
@@ -1489,4 +1491,75 @@ func (r invoiceCreditRepo) DeleteByInvoice(ctx context.Context, org core.Organiz
 		return fmt.Errorf("delete invoice credits: %w", mapErr(err))
 	}
 	return nil
+}
+
+// invoiceStepRepo implements invoice.StepRepository.
+type invoiceStepRepo struct{ t *txState }
+
+var _ invoice.StepRepository = invoiceStepRepo{}
+
+func (r invoiceStepRepo) Save(ctx context.Context, s *invoice.Step) error {
+	if err := s.Validate(); err != nil {
+		return err
+	}
+	q, err := r.t.queries(ctx, s.OrganizationID)
+	if err != nil {
+		return err
+	}
+	n, err := q.SaveInvoiceStep(ctx, db.SaveInvoiceStepParams{
+		OrganizationID: s.OrganizationID.UUID(),
+		InvoiceID:      s.InvoiceID.UUID(),
+		Kind:           string(s.Kind),
+		Status:         string(s.Status),
+		Attempt:        int32(min(s.Attempt, math.MaxInt32)), //nolint:gosec // bounded above
+		Error:          s.Error,
+		UpdatedAt:      utc(s.UpdatedAt),
+	})
+	if err != nil {
+		return fmt.Errorf("save invoice step: %w", mapErr(err))
+	}
+	if n == 0 {
+		return fmt.Errorf("invoice step of invoice %s: %w", s.InvoiceID, core.ErrNotFound)
+	}
+	return nil
+}
+
+func (r invoiceStepRepo) ListByInvoice(ctx context.Context, org core.OrganizationID, inv core.InvoiceID) ([]*invoice.Step, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := q.ListInvoiceSteps(ctx, db.ListInvoiceStepsParams{OrganizationID: org.UUID(), InvoiceID: inv.UUID()})
+	if err != nil {
+		return nil, fmt.Errorf("list invoice steps: %w", mapErr(err))
+	}
+	out, err := convAll(rows, invoiceStepOf)
+	if err != nil {
+		return nil, err
+	}
+	order := invoice.StepKindValues()
+	slices.SortFunc(out, func(a, b *invoice.Step) int {
+		return slices.Index(order, a.Kind) - slices.Index(order, b.Kind)
+	})
+	return out, nil
+}
+
+func invoiceStepOf(r db.InvoiceStep) (*invoice.Step, error) {
+	kind, err := invoice.ParseStepKind(r.Kind)
+	if err != nil {
+		return nil, err
+	}
+	status, err := invoice.ParseStepStatus(r.Status)
+	if err != nil {
+		return nil, err
+	}
+	return &invoice.Step{
+		OrganizationID: idOf[core.OrganizationID](r.OrganizationID),
+		InvoiceID:      idOf[core.InvoiceID](r.InvoiceID),
+		Kind:           kind,
+		Status:         status,
+		Attempt:        int(r.Attempt),
+		Error:          r.Error,
+		UpdatedAt:      utc(r.UpdatedAt),
+	}, nil
 }

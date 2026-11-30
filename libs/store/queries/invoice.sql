@@ -438,3 +438,13 @@ DELETE FROM invoice_credits WHERE organization_id = @organization_id AND invoice
 -- organizations.
 -- name: FindInvoiceByX402PaymentToken :one
 SELECT organization_id, id FROM invoices WHERE x402_payment_token = @x402_payment_token;
+
+-- name: SaveInvoiceStep :execrows
+INSERT INTO invoice_steps (organization_id, invoice_id, kind, status, attempt, error, updated_at)
+SELECT @organization_id, @invoice_id, @kind, @status, @attempt, @error, @updated_at
+WHERE EXISTS (SELECT 1 FROM invoices i WHERE i.organization_id = @organization_id AND i.id = @invoice_id)
+ON CONFLICT (organization_id, invoice_id, kind) DO UPDATE
+SET status = EXCLUDED.status, attempt = EXCLUDED.attempt, error = EXCLUDED.error, updated_at = EXCLUDED.updated_at;
+
+-- name: ListInvoiceSteps :many
+SELECT * FROM invoice_steps WHERE organization_id = @organization_id AND invoice_id = @invoice_id;

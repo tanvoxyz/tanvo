@@ -1,11 +1,16 @@
 package rpc_test
 
 import (
+	"context"
+	"encoding/json"
+	"errors"
 	"net/http"
 	"net/url"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/tanvoxyz/tanvo/apps/server/internal/rpctest"
 	"github.com/tanvoxyz/tanvo/libs/billing/invoicing"
@@ -13,6 +18,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
+	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/period"
 )
 
@@ -144,6 +150,61 @@ func TestGetInvoice(t *testing.T) {
 				if got := invoiceDecode(t, body); got.ID != tt.id || got.CustomerID != f.cust.ID.String() || got.Status != "INVOICE_STATUS_FINALIZED" {
 					t.Errorf("invoice got = %+v, want = finalized %s", got, tt.id)
 				}
+			}
+		})
+	}
+}
+
+// The state of an invoice's external steps is a Tanvo addition.
+func TestListInvoiceSteps(t *testing.T) {
+	t.Parallel()
+	f := newInvoiceFixture(t)
+	inv := f.stored(invoice.StatusFinalized)
+	at := time.Date(2026, time.March, 1, 10, 0, 0, 0, time.UTC)
+	err := f.s.Store.InTx(t.Context(), func(ctx context.Context, r port.Repos) error {
+		for _, st := range []*invoice.Step{
+			invoice.NewStep(inv.OrganizationID, inv.ID, invoice.StepPayment, 3, errors.New("card declined"), true, at),
+			invoice.NewStep(inv.OrganizationID, inv.ID, invoice.StepTax, 1, nil, true, at),
+		} {
+			if err := r.InvoiceSteps.Save(ctx, st); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	other := rpctest.New(t)
+	tests := []struct {
+		name   string
+		s      *rpctest.Server
+		id     string
+		status int
+		want   string
+	}{
+		{"lists the steps", f.s, inv.ID.String(), http.StatusOK, `{"steps":[{"kind":"INVOICE_STEP_KIND_TAX","status":"INVOICE_STEP_STATUS_SUCCEEDED","attempt":1,"error":null,"updated_at":"2026-03-01T10:00:00Z"},{"kind":"INVOICE_STEP_KIND_PAYMENT","status":"INVOICE_STEP_STATUS_FAILED","attempt":3,"error":"card declined","updated_at":"2026-03-01T10:00:00Z"}]}`},
+		{"not found", f.s, missingInvoice(), http.StatusNotFound, ""},
+		{"other organization", other, inv.ID.String(), http.StatusNotFound, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			status, body := tt.s.REST(t, tt.s.APIKey, http.MethodGet, "/v1/invoices/"+tt.id+"/steps", nil)
+			if status != tt.status {
+				t.Fatalf("status got = %d %s, want = %d", status, body, tt.status)
+			}
+			if tt.want == "" {
+				return
+			}
+			var got, want any
+			if err := json.Unmarshal(body, &got); err != nil {
+				t.Fatal(err)
+			}
+			if err := json.Unmarshal([]byte(tt.want), &want); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("body got = %s, want = %s", body, tt.want)
 			}
 		})
 	}

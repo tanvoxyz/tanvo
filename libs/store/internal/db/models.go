@@ -1679,6 +1679,16 @@ type InvoiceSettlement struct {
 	CreatedAt      time.Time
 }
 
+type InvoiceStep struct {
+	OrganizationID uuid.UUID
+	InvoiceID      uuid.UUID
+	Kind           string
+	Status         string
+	Attempt        int32
+	Error          string
+	UpdatedAt      time.Time
+}
+
 type InvoiceSubscription struct {
 	OrganizationID           uuid.UUID
 	ID                       uuid.UUID

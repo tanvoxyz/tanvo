@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"slices"
 	"strings"
 
@@ -535,6 +536,49 @@ func (s *Invoices) DownloadInvoice(ctx context.Context, req *invoicev1.DownloadI
 	}
 	return out.Build(), nil
 }
+
+// ListInvoiceSteps implements InvoiceService.ListInvoiceSteps: the state
+// of the invoice's external steps after their last attempt. Tanvo
+// addition.
+func (s *Invoices) ListInvoiceSteps(ctx context.Context, req *invoicev1.ListInvoiceStepsRequest) (*invoicev1.ListInvoiceStepsResponse, error) {
+	p, id, err := s.target(ctx, req.GetInvoiceId())
+	if err != nil {
+		return nil, err
+	}
+	steps, err := s.svc.Steps(ctx, p.OrganizationID, id)
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	out := make([]*invoicev1.InvoiceStep, 0, len(steps))
+	for _, st := range steps {
+		m := &invoicev1.InvoiceStep{}
+		m.SetKind(stepKinds.Proto(st.Kind))
+		m.SetStatus(stepStatuses.Proto(st.Status))
+		m.SetAttempt(int32(min(st.Attempt, math.MaxInt32))) //nolint:gosec // bounded above.
+		if st.Error != "" {
+			m.SetError(st.Error)
+		}
+		m.SetUpdatedAt(Timestamp(st.UpdatedAt))
+		out = append(out, m)
+	}
+	return invoicev1.ListInvoiceStepsResponse_builder{Steps: out}.Build(), nil
+}
+
+// stepKinds maps the invoice step kinds to the API's.
+var stepKinds = NewEnum(map[invoice.StepKind]invoicev1.InvoiceStepKind{
+	invoice.StepTax:            invoicev1.InvoiceStepKind_INVOICE_STEP_KIND_TAX,
+	invoice.StepRendering:      invoicev1.InvoiceStepKind_INVOICE_STEP_KIND_RENDERING,
+	invoice.StepAccountingSync: invoicev1.InvoiceStepKind_INVOICE_STEP_KIND_ACCOUNTING_SYNC,
+	invoice.StepCRMSync:        invoicev1.InvoiceStepKind_INVOICE_STEP_KIND_CRM_SYNC,
+	invoice.StepPayment:        invoicev1.InvoiceStepKind_INVOICE_STEP_KIND_PAYMENT,
+})
+
+// stepStatuses maps the invoice step statuses to the API's.
+var stepStatuses = NewEnum(map[invoice.StepStatus]invoicev1.InvoiceStepStatus{
+	invoice.StepStatusSucceeded: invoicev1.InvoiceStepStatus_INVOICE_STEP_STATUS_SUCCEEDED,
+	invoice.StepStatusRetrying:  invoicev1.InvoiceStepStatus_INVOICE_STEP_STATUS_RETRYING,
+	invoice.StepStatusFailed:    invoicev1.InvoiceStepStatus_INVOICE_STEP_STATUS_FAILED,
+})
 
 // ResendInvoice implements InvoiceService.ResendInvoice (lago
 // Api::V1::InvoicesController#resend_email and Emails::ResendService): the

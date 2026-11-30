@@ -258,6 +258,7 @@ func (tx *storeTx) bind() port.Repos {
 		InvoiceSettlements:    invoiceSettlementRepo{st.invoice},
 		InvoiceCustomSections: invoiceCustomSectionRepo{st.invoice},
 		ErrorDetails:          errorDetailRepo{st.invoice},
+		InvoiceSteps:          invoiceStepRepo{st.invoice},
 		Credits:               invoiceCreditRepo{st.invoice},
 
 		AppliedInvoiceCustomSections: appliedCustomSectionRepo{st.invoice},

@@ -98,6 +98,9 @@ const (
 	// InvoiceServicePreviewInvoiceProcedure is the procedure name of the InvoiceService's
 	// PreviewInvoice RPC.
 	InvoiceServicePreviewInvoiceProcedure = "/tanvo.invoice.v1.InvoiceService/PreviewInvoice"
+	// InvoiceServiceListInvoiceStepsProcedure is the procedure name of the InvoiceService's
+	// ListInvoiceSteps RPC.
+	InvoiceServiceListInvoiceStepsProcedure = "/tanvo.invoice.v1.InvoiceService/ListInvoiceSteps"
 	// InvoiceServiceSetInvoiceSalesforceIdProcedure is the procedure name of the InvoiceService's
 	// SetInvoiceSalesforceId RPC.
 	InvoiceServiceSetInvoiceSalesforceIdProcedure = "/tanvo.invoice.v1.InvoiceService/SetInvoiceSalesforceId"
@@ -288,6 +291,14 @@ var (
 			Procedure:  InvoiceServicePreviewInvoiceProcedure,
 		}
 	})
+	invoiceServiceListInvoiceStepsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_tanvo_invoice_v1_invoice_proto.Services().ByName("InvoiceService").Methods().ByName("ListInvoiceSteps"),
+			Procedure:        InvoiceServiceListInvoiceStepsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 	invoiceServiceSetInvoiceSalesforceIdSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType:       connect.StreamTypeUnary,
@@ -355,6 +366,9 @@ type InvoiceServiceClient interface {
 	// subscription, the projection of existing ones, a termination or a
 	// plan change. Nothing is stored.
 	PreviewInvoice(context.Context, *v1.PreviewInvoiceRequest) (*v1.PreviewInvoiceResponse, error)
+	// Lists the state of the invoice's external steps (tax, rendering,
+	// syncs, payment) as of their last attempt; a step never run is absent.
+	ListInvoiceSteps(context.Context, *v1.ListInvoiceStepsRequest) (*v1.ListInvoiceStepsResponse, error)
 	// Stores the Salesforce ID of an invoice.
 	SetInvoiceSalesforceId(context.Context, *v1.SetInvoiceSalesforceIdRequest) (*v1.SetInvoiceSalesforceIdResponse, error)
 }
@@ -422,6 +436,9 @@ type InvoiceServiceHandler interface {
 	// subscription, the projection of existing ones, a termination or a
 	// plan change. Nothing is stored.
 	PreviewInvoice(context.Context, *v1.PreviewInvoiceRequest) (*v1.PreviewInvoiceResponse, error)
+	// Lists the state of the invoice's external steps (tax, rendering,
+	// syncs, payment) as of their last attempt; a step never run is absent.
+	ListInvoiceSteps(context.Context, *v1.ListInvoiceStepsRequest) (*v1.ListInvoiceStepsResponse, error)
 	// Stores the Salesforce ID of an invoice.
 	SetInvoiceSalesforceId(context.Context, *v1.SetInvoiceSalesforceIdRequest) (*v1.SetInvoiceSalesforceIdResponse, error)
 }
@@ -453,6 +470,7 @@ func RegisterInvoiceServiceHandler(server *connect.Server, svc InvoiceServiceHan
 		connect.Method{Spec: invoiceServiceGenerateInvoicePaymentUrlSpec(), Handler: adapter.generateInvoicePaymentUrl},
 		connect.Method{Spec: invoiceServiceGenerateInvoiceX402PaymentUrlSpec(), Handler: adapter.generateInvoiceX402PaymentUrl},
 		connect.Method{Spec: invoiceServicePreviewInvoiceSpec(), Handler: adapter.previewInvoice},
+		connect.Method{Spec: invoiceServiceListInvoiceStepsSpec(), Handler: adapter.listInvoiceSteps},
 		connect.Method{Spec: invoiceServiceSetInvoiceSalesforceIdSpec(), Handler: adapter.setInvoiceSalesforceId},
 	)
 }
@@ -546,6 +564,10 @@ func (UnimplementedInvoiceServiceHandler) GenerateInvoiceX402PaymentUrl(context.
 
 func (UnimplementedInvoiceServiceHandler) PreviewInvoice(context.Context, *v1.PreviewInvoiceRequest) (*v1.PreviewInvoiceResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.invoice.v1.InvoiceService.PreviewInvoice is not implemented")
+}
+
+func (UnimplementedInvoiceServiceHandler) ListInvoiceSteps(context.Context, *v1.ListInvoiceStepsRequest) (*v1.ListInvoiceStepsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.invoice.v1.InvoiceService.ListInvoiceSteps is not implemented")
 }
 
 func (UnimplementedInvoiceServiceHandler) SetInvoiceSalesforceId(context.Context, *v1.SetInvoiceSalesforceIdRequest) (*v1.SetInvoiceSalesforceIdResponse, error) {
@@ -727,6 +749,14 @@ func (c *invoiceServiceClient) GenerateInvoiceX402PaymentUrl(ctx context.Context
 func (c *invoiceServiceClient) PreviewInvoice(ctx context.Context, req *v1.PreviewInvoiceRequest) (*v1.PreviewInvoiceResponse, error) {
 	var res v1.PreviewInvoiceResponse
 	if err := c.client.CallUnary(ctx, invoiceServicePreviewInvoiceSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *invoiceServiceClient) ListInvoiceSteps(ctx context.Context, req *v1.ListInvoiceStepsRequest) (*v1.ListInvoiceStepsResponse, error) {
+	var res v1.ListInvoiceStepsResponse
+	if err := c.client.CallUnary(ctx, invoiceServiceListInvoiceStepsSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -1000,6 +1030,18 @@ func (h invoiceServiceHandler) previewInvoice(ctx context.Context, _ connect.Spe
 		return err
 	}
 	res, err := h.svc.PreviewInvoice(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h invoiceServiceHandler) listInvoiceSteps(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListInvoiceStepsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListInvoiceSteps(ctx, &req)
 	if err != nil {
 		return err
 	}

@@ -3,6 +3,7 @@ package port
 import (
 	"context"
 	"encoding/json"
+	"sync"
 	"time"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
@@ -101,4 +102,39 @@ type QueueClock interface {
 type JobEnqueuer interface {
 	// Enqueue adds jobs to their queues.
 	Enqueue(ctx context.Context, jobs ...Job) error
+}
+
+// JobReport collects the failure a job handled itself: an attempt that
+// ends without error after recording that its external call failed (a
+// provider's validation error, a declined payment). The job runner puts
+// one in the context of each attempt, so that observers of the attempt
+// see the failure the handler returned nil for.
+type JobReport struct {
+	mu  sync.Mutex
+	err error
+}
+
+type jobReportKey struct{}
+
+// WithJobReport returns ctx carrying a new report, and the report.
+func WithJobReport(ctx context.Context) (context.Context, *JobReport) {
+	r := &JobReport{}
+	return context.WithValue(ctx, jobReportKey{}, r), r
+}
+
+// ReportJobFailure records err as the failure the job of ctx handled; the
+// last one reported wins. Without a report in ctx it does nothing.
+func ReportJobFailure(ctx context.Context, err error) {
+	if r, ok := ctx.Value(jobReportKey{}).(*JobReport); ok && err != nil {
+		r.mu.Lock()
+		r.err = err
+		r.mu.Unlock()
+	}
+}
+
+// Failure returns the failure reported last, nil when none.
+func (r *JobReport) Failure() error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.err
 }

@@ -76,6 +76,8 @@ type Config struct {
 	// and logging context. apps/server provides it, so that this library
 	// stays on the OpenTelemetry API.
 	Middleware []rivertype.Middleware
+	// Observer, when set, is told how each attempt of a job ended.
+	Observer Observer
 }
 
 // Client inserts jobs and, when configured to work queues, runs them.
@@ -106,6 +108,7 @@ func New(pool *pgxpool.Pool, reg *Registry, cfg Config) (*Client, error) {
 	if cfg.ClockConcurrency < 0 || cfg.ClockConcurrency > 10_000 {
 		return nil, fmt.Errorf("jobs: clock concurrency %d: %w", cfg.ClockConcurrency, core.ErrInvalidValue)
 	}
+	reg.observe(cfg.Observer)
 	reg.seal()
 	c := &Client{reg: reg, queues: queues, fair: newFairness(), clock: cfg.Clock}
 	if c.clock == nil {

@@ -232,6 +232,7 @@ func (s *Service) settle(ctx context.Context, r port.Repos, env *kernel.Customer
 		return settled{}, fmt.Errorf("clear tax errors of invoice %s: %w", inv.ID, err)
 	}
 	if out.taxFailure != nil {
+		port.ReportJobFailure(ctx, out.taxFailure)
 		if err := s.saveError(ctx, r, inv, invoice.ErrorCodeTaxError, out.taxFailure); err != nil {
 			return settled{}, err
 		}

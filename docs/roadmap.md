@@ -64,7 +64,7 @@ Decisions of October 2026. An item is done only where measurements or a concrete
 | 2 | **Not adopted.** It would change amounts that lago computes over the whole period |
 | 3 | **Not needed.** Invoices already have unique keys and fees are replaced atomically; lago's unique indexes of in-advance fees were added instead, scoped by subscription ([Parity §4](parity.md)) |
 | 4 | **Already the case.** A preview runs the billing code in a transaction that is rolled back |
-| 5 | **Deferred** to the console (phase 6), which would show the sub-states |
+| 5 | **Done:** each external step of an invoice (tax, rendering, accounting sync, CRM sync, payment) keeps the state of its last attempt (succeeded, retrying, failed) with its error, recorded after every job attempt; the API lists them and the console shows them with a retry ([Parity §5](parity.md#5-tanvo-additions)). **Already the case:** validation issues are stored on the invoice as its error details |
 | 6 | **Not needed now.** If profiling shows these balances slow, the usage buckets gain weighted-sum and unique-count states first |
 | 7 | **Not needed.** Lago expires whole wallets, and its consumption order is ported |
 | 8 | **Done:** consumer metrics (records by outcome, lag, retry age), isolation of rejected events and dead letter replay. **Already the case:** declared topics, partition key equal to the deduplication key. **Not adopted:** a dead-letter topic per consumer group (the dead letter records its source topic). **Deferred:** lanes for backfills and noisy tenants, per-topic configurations |
