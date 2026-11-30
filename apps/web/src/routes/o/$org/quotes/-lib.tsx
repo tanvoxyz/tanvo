@@ -198,11 +198,14 @@ const quoteRows = (r: ListQuotesResponse) => r.quotes;
 /** The quotes matching a filter, newest first; a click opens one. */
 export function QuoteTable({
   filter,
+  search,
   hideCustomer,
   empty,
   label,
 }: {
   filter?: string;
+  /** Keeps the quotes whose number or customer contains it. */
+  search?: string;
   hideCustomer?: boolean;
   empty: ReactNode;
   label: string;
@@ -210,7 +213,11 @@ export function QuoteTable({
   const t = useT();
   const org = useOrg();
   const navigate = useNavigate();
-  const list = useList(QuoteService.method.listQuotes, { filter: filter || undefined }, quoteRows);
+  const list = useList(
+    QuoteService.method.listQuotes,
+    { filter: filter || undefined, search: search || undefined },
+    quoteRows,
+  );
   const col = columnsOf<Quote>();
   const columns = useMemo(
     () => [

@@ -2791,6 +2791,7 @@ type ListQuotesRequest struct {
 	xxx_hidden_PageSize    int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize"`
 	xxx_hidden_PageToken   *string                `protobuf:"bytes,2,opt,name=page_token,json=pageToken"`
 	xxx_hidden_Filter      *string                `protobuf:"bytes,3,opt,name=filter"`
+	xxx_hidden_Search      *string                `protobuf:"bytes,4,opt,name=search"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -2849,19 +2850,34 @@ func (x *ListQuotesRequest) GetFilter() string {
 	return ""
 }
 
+func (x *ListQuotesRequest) GetSearch() string {
+	if x != nil {
+		if x.xxx_hidden_Search != nil {
+			return *x.xxx_hidden_Search
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *ListQuotesRequest) SetPageSize(v int32) {
 	x.xxx_hidden_PageSize = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
 }
 
 func (x *ListQuotesRequest) SetPageToken(v string) {
 	x.xxx_hidden_PageToken = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
 }
 
 func (x *ListQuotesRequest) SetFilter(v string) {
 	x.xxx_hidden_Filter = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *ListQuotesRequest) SetSearch(v string) {
+	x.xxx_hidden_Search = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
 }
 
 func (x *ListQuotesRequest) HasPageSize() bool {
@@ -2885,6 +2901,13 @@ func (x *ListQuotesRequest) HasFilter() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
 }
 
+func (x *ListQuotesRequest) HasSearch() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
 func (x *ListQuotesRequest) ClearPageSize() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_PageSize = 0
@@ -2900,6 +2923,11 @@ func (x *ListQuotesRequest) ClearFilter() {
 	x.xxx_hidden_Filter = nil
 }
 
+func (x *ListQuotesRequest) ClearSearch() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Search = nil
+}
+
 type ListQuotesRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -2912,6 +2940,9 @@ type ListQuotesRequest_builder struct {
 	// (of the current version), and `create_time` compared with =, >= or <=
 	// (a date, `YYYY-MM-DD`).
 	Filter *string
+	// Keeps the quotes whose number, or customer's name, first name, last
+	// name, legal name, external ID or email, contains it, ignoring case.
+	Search *string
 }
 
 func (b0 ListQuotesRequest_builder) Build() *ListQuotesRequest {
@@ -2919,16 +2950,20 @@ func (b0 ListQuotesRequest_builder) Build() *ListQuotesRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.PageSize != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
 		x.xxx_hidden_PageSize = *b.PageSize
 	}
 	if b.PageToken != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
 		x.xxx_hidden_PageToken = b.PageToken
 	}
 	if b.Filter != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
 		x.xxx_hidden_Filter = b.Filter
+	}
+	if b.Search != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_Search = b.Search
 	}
 	return m0
 }
@@ -6402,13 +6437,14 @@ const file_tanvo_quote_v1_quote_proto_rawDesc = "" +
 	"\x0fGetQuoteRequest\x12*\n" +
 	"\bquote_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\aquoteId\"?\n" +
 	"\x10GetQuoteResponse\x12+\n" +
-	"\x05quote\x18\x01 \x01(\v2\x15.tanvo.quote.v1.QuoteR\x05quote\"\x87\x01\n" +
+	"\x05quote\x18\x01 \x01(\v2\x15.tanvo.quote.v1.QuoteR\x05quote\"\xa9\x01\n" +
 	"\x11ListQuotesRequest\x12'\n" +
 	"\tpage_size\x18\x01 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xe8\a(\x00R\bpageSize\x12'\n" +
 	"\n" +
 	"page_token\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\tpageToken\x12 \n" +
-	"\x06filter\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x10R\x06filter\"k\n" +
+	"\x06filter\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x10R\x06filter\x12 \n" +
+	"\x06search\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\x06search\"k\n" +
 	"\x12ListQuotesResponse\x12-\n" +
 	"\x06quotes\x18\x01 \x03(\v2\x15.tanvo.quote.v1.QuoteR\x06quotes\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc5\x01\n" +

@@ -13,6 +13,7 @@
   "quotes.emptyHint": {"message": "Write a quote to propose a plan, coupons, wallets or one-off charges to a customer.", "description": "Description of the empty quotes list."},
   "quotes.customerEmptyHint": {"message": "Quotes written for this customer appear here.", "description": "Description of the empty quotes tab of a customer."},
   "quotes.searchNumber": {"message": "Search by number", "description": "Placeholder of the number search of order forms and orders."},
+  "quotes.searchQuotes": {"message": "Search by number or customer", "description": "Placeholder of the search of the quote list."},
   "quotes.allStatuses": {"message": "All statuses", "description": "Filter option matching every status."},
   "quotes.allOrderTypes": {"message": "All order types", "description": "Filter option matching every order type."},
   "quotes.allExecutionModes": {"message": "All modes", "description": "Filter option matching every execution mode."},

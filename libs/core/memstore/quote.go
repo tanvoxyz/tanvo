@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -145,6 +146,19 @@ func (r quoteRepo) List(_ context.Context, org core.OrganizationID, f quote.Filt
 		if len(f.Statuses) > 0 {
 			cur := currentVersion(r.d, x.ID)
 			if cur == nil || !slices.Contains(f.Statuses, cur.Status) {
+				return false
+			}
+		}
+		if term := core.SearchTerm(f.Search); term != "" {
+			parts := []string{x.Number}
+			if c, ok := r.st.customer.customers.get(x.CustomerID); ok {
+				for _, p := range []*string{c.Name, c.Firstname, c.Lastname, c.LegalName, &c.ExternalID, c.Email} {
+					if p != nil {
+						parts = append(parts, *p)
+					}
+				}
+			}
+			if !containsFold(strings.Join(parts, " "), term) {
 				return false
 			}
 		}

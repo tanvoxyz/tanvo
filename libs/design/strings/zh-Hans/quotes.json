@@ -13,6 +13,7 @@
   "quotes.emptyHint": "编写报价，向客户提议方案、优惠券、钱包或一次性费用。",
   "quotes.customerEmptyHint": "为该客户编写的报价会显示在这里。",
   "quotes.searchNumber": "按编号搜索",
+  "quotes.searchQuotes": "按编号或客户搜索",
   "quotes.allStatuses": "所有状态",
   "quotes.allOrderTypes": "所有订单类型",
   "quotes.allExecutionModes": "所有模式",

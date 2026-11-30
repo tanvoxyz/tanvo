@@ -2175,6 +2175,7 @@ export const messages: Messages = {
   "quotes.emptyHint": "Write a quote to propose a plan, coupons, wallets or one-off charges to a customer.",
   "quotes.customerEmptyHint": "Quotes written for this customer appear here.",
   "quotes.searchNumber": "Search by number",
+  "quotes.searchQuotes": "Search by number or customer",
   "quotes.allStatuses": "All statuses",
   "quotes.allOrderTypes": "All order types",
   "quotes.allExecutionModes": "All modes",

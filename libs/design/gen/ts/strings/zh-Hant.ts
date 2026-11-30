@@ -2175,6 +2175,7 @@ export const messages: Messages = {
   "quotes.emptyHint": "編寫報價，向客戶提議方案、優惠券、錢包或一次性費用。",
   "quotes.customerEmptyHint": "為此客戶編寫的報價會顯示在這裡。",
   "quotes.searchNumber": "依編號搜尋",
+  "quotes.searchQuotes": "依編號或客戶搜尋",
   "quotes.allStatuses": "所有狀態",
   "quotes.allOrderTypes": "所有訂單類型",
   "quotes.allExecutionModes": "所有模式",

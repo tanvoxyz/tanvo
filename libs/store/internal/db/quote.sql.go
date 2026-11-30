@@ -890,11 +890,14 @@ WHERE q.organization_id = $1
         SELECT 1 FROM quote_owners o
         WHERE o.organization_id = q.organization_id AND o.quote_id = q.id AND o.membership_id = ANY($8::uuid[])))
   AND (cardinality($9::text[]) = 0 OR q.order_type = ANY($9::text[]))
-  AND ($10::uuid IS NULL
-       OR q.created_at < $11::timestamptz
-       OR (q.created_at = $11::timestamptz AND q.id > $10))
+  AND ($10::text IS NULL OR concat_ws(' ', q.number,
+        (SELECT concat_ws(' ', c.name, c.firstname, c.lastname, c.legal_name, c.external_id, c.email)
+         FROM customers c WHERE c.organization_id = q.organization_id AND c.id = q.customer_id)) ILIKE $10)
+  AND ($11::uuid IS NULL
+       OR q.created_at < $12::timestamptz
+       OR (q.created_at = $12::timestamptz AND q.id > $11))
 ORDER BY q.created_at DESC, q.id
-LIMIT $12
+LIMIT $13
 `
 
 type ListQuotesParams struct {
@@ -907,6 +910,7 @@ type ListQuotesParams struct {
 	ToAt                *time.Time
 	OwnerIds            []uuid.UUID
 	OrderTypes          []string
+	Search              *string
 	After               *uuid.UUID
 	AfterAt             *time.Time
 	Lim                 int32
@@ -930,6 +934,7 @@ func (q *Queries) ListQuotes(ctx context.Context, arg ListQuotesParams) ([]ListQ
 		arg.ToAt,
 		arg.OwnerIds,
 		arg.OrderTypes,
+		arg.Search,
 		arg.After,
 		arg.AfterAt,
 		arg.Lim,

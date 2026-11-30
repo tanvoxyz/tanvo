@@ -26,6 +26,10 @@ type Filter struct {
 	OwnerIDs []core.MembershipID
 	// OrderTypes keeps quotes of these order types.
 	OrderTypes []OrderType
+	// Search keeps the quotes whose number, or customer's name, first
+	// name, last name, legal name, external ID or email, contains the
+	// trimmed term, ignoring case (a Tanvo addition).
+	Search string
 }
 
 // Repository stores quotes.

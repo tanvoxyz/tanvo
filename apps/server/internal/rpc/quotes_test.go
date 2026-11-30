@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -126,23 +127,23 @@ func TestQuotesREST(t *testing.T) {
 
 	other := f.createQuote(t)
 	tests := []struct {
-		name, source, filter string
-		want                 []string
+		name, source, filter, search string
+		want                         []string
 	}{
-		{"all", "spec/requests/api/v1/quotes_controller_spec.rb:18", "", []string{other.ID, f.quote.ID}},
-		{"by status", "spec/requests/api/v1/quotes_controller_spec.rb:90", "status = QUOTE_VERSION_STATUS_DRAFT", []string{other.ID}},
-		{"by number", "spec/requests/api/v1/quotes_controller_spec.rb:118", fmt.Sprintf("number = %q", f.quote.Number), []string{f.quote.ID}},
-		{"by external customer", "spec/requests/api/v1/quotes_controller_spec.rb:132", fmt.Sprintf("external_customer_id = %q", f.cust.ExternalID), []string{other.ID, f.quote.ID}},
-		{"by unknown external customer", "spec/requests/api/v1/quotes_controller_spec.rb:144", `external_customer_id = "unknown"`, nil},
-		{"by order type", "spec/requests/api/v1/quotes_controller_spec.rb:104", "order_type = ORDER_TYPE_SUBSCRIPTION_CREATION", nil},
+		{"all", "spec/requests/api/v1/quotes_controller_spec.rb:18", "", "", []string{other.ID, f.quote.ID}},
+		{"by status", "spec/requests/api/v1/quotes_controller_spec.rb:90", "status = QUOTE_VERSION_STATUS_DRAFT", "", []string{other.ID}},
+		{"by number", "spec/requests/api/v1/quotes_controller_spec.rb:118", fmt.Sprintf("number = %q", f.quote.Number), "", []string{f.quote.ID}},
+		{"by external customer", "spec/requests/api/v1/quotes_controller_spec.rb:132", fmt.Sprintf("external_customer_id = %q", f.cust.ExternalID), "", []string{other.ID, f.quote.ID}},
+		{"by unknown external customer", "spec/requests/api/v1/quotes_controller_spec.rb:144", `external_customer_id = "unknown"`, "", nil},
+		{"by order type", "spec/requests/api/v1/quotes_controller_spec.rb:104", "order_type = ORDER_TYPE_SUBSCRIPTION_CREATION", "", nil},
+		{"search by number", "Tanvo addition", "", strings.ToLower(f.quote.Number), []string{f.quote.ID}},
+		{"search by customer", "Tanvo addition", "", f.cust.ExternalID, []string{other.ID, f.quote.ID}},
+		{"search without match", "Tanvo addition", "", "nobody", nil},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Logf("source: %s", tt.source)
-			path := "/v1/quotes"
-			if tt.filter != "" {
-				path += "?filter=" + url.QueryEscape(tt.filter)
-			}
+			path := "/v1/quotes?" + url.Values{"filter": {tt.filter}, "search": {tt.search}}.Encode()
 			list := decode[struct {
 				Quotes []restQuote `json:"quotes"`
 			}](t, f.do(t, http.MethodGet, path, nil, http.StatusOK)).Quotes

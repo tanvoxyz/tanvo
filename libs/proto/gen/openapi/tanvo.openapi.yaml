@@ -12665,6 +12665,15 @@ paths:
             type: string
             title: filter
             maxLength: 2048
+        - name: search
+          in: query
+          description: |-
+            Keeps the quotes whose number, or customer's name, first name, last
+             name, legal name, external ID or email, contains it, ignoring case.
+          schema:
+            type: string
+            title: search
+            maxLength: 255
       responses:
         "200":
           description: Success
@@ -37730,6 +37739,13 @@ components:
              `external_customer_id`, `number`, `order_type`, `owner_id` and `status`
              (of the current version), and `create_time` compared with =, >= or <=
              (a date, `YYYY-MM-DD`).
+        search:
+          type: string
+          title: search
+          maxLength: 255
+          description: |-
+            Keeps the quotes whose number, or customer's name, first name, last
+             name, legal name, external ID or email, contains it, ignoring case.
       title: ListQuotesRequest
       additionalProperties: false
       description: ListQuotesRequest is the request of QuoteService.ListQuotes.

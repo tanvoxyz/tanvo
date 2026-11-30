@@ -2185,6 +2185,7 @@ export type MessageKey =
   | 'quotes.emptyHint'
   | 'quotes.customerEmptyHint'
   | 'quotes.searchNumber'
+  | 'quotes.searchQuotes'
   | 'quotes.allStatuses'
   | 'quotes.allOrderTypes'
   | 'quotes.allExecutionModes'

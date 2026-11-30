@@ -331,6 +331,9 @@ func testQuote(t *testing.T, h Harness) {
 			{"owner of another organization", quote.Filter{OwnerIDs: []core.MembershipID{pb.owners[0]}}, nil},
 			{"numbers", quote.Filter{Numbers: []string{qs[2].Number}}, []*quote.Quote{qs[2]}},
 			{"created range", quote.Filter{From: &lastYear, To: &lastYear}, []*quote.Quote{qs[2]}},
+			{"search by customer", quote.Filter{Search: " CUST-B "}, []*quote.Quote{qs[1], qs[3]}},
+			{"search by number", quote.Filter{Search: strings.ToLower(qs[2].Number)}, []*quote.Quote{qs[2]}},
+			{"search with a wildcard", quote.Filter{Search: "cust%"}, nil},
 		} {
 			e.tx(func(ctx context.Context, r port.Repos) error {
 				got := listAll(t, 1, func(pr core.PageRequest) (core.Page[*quote.Quote], error) {

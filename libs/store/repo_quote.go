@@ -203,6 +203,7 @@ func (r quoteRepo) List(ctx context.Context, org core.OrganizationID, f quote.Fi
 		ToAt:                optUTC(f.To),
 		OwnerIds:            uuids(f.OwnerIDs),
 		OrderTypes:          enumStrings(f.OrderTypes),
+		Search:              searchArg(f.Search),
 		After:               after,
 		AfterAt:             afterAt,
 		Lim:                 lim,

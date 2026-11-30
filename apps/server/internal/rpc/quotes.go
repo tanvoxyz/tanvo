@@ -164,6 +164,7 @@ func (s *Quotes) ListQuotes(ctx context.Context, req *quotev1.ListQuotesRequest)
 	if err != nil {
 		return nil, err
 	}
+	f.Search = req.GetSearch()
 	page, err := s.svc.List(ctx, p.OrganizationID, f, Page(req.GetPageSize(), req.GetPageToken()))
 	if err != nil {
 		return nil, Error(ctx, err)

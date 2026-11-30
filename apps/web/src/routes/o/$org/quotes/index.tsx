@@ -5,6 +5,7 @@ import { type MessageKey, useT } from "@tanvo/ui/i18n";
 import { PageHeader, Toolbar } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
 import { ButtonLink } from "~/components/link.tsx";
+import { SearchField, useListSearch } from "~/components/search.tsx";
 import { useOrg } from "~/lib/org.tsx";
 import { enumKey, enumValues } from "~/lib/proto.ts";
 import { FilteredEmpty } from "../invoices/-lib.tsx";
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/o/$org/quotes/")({
 function Quotes() {
   const t = useT();
   const org = useOrg();
+  const q = useListSearch();
   const status = useFilter("status");
   const type = useFilter("type");
   const filter = filterOf({ status, order_type: type });
@@ -32,6 +34,7 @@ function Quotes() {
       <PageHeader title={t("quotes.title")} description={t("quotes.description")} actions={create} />
       <QuotesTabs />
       <Toolbar className="pt-4">
+        <SearchField placeholder={t("quotes.searchQuotes")} />
         <FilterSelect
           name="status"
           label={t("common.status")}
@@ -54,8 +57,9 @@ function Quotes() {
       <QuoteTable
         label={t("quotes.title")}
         filter={filter}
+        search={q}
         empty={
-          filter ? (
+          filter || q ? (
             <FilteredEmpty />
           ) : (
             <EmptyState

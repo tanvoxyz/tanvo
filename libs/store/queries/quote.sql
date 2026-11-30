@@ -58,6 +58,9 @@ WHERE q.organization_id = @organization_id
         SELECT 1 FROM quote_owners o
         WHERE o.organization_id = q.organization_id AND o.quote_id = q.id AND o.membership_id = ANY(@owner_ids::uuid[])))
   AND (cardinality(@order_types::text[]) = 0 OR q.order_type = ANY(@order_types::text[]))
+  AND (sqlc.narg(search)::text IS NULL OR concat_ws(' ', q.number,
+        (SELECT concat_ws(' ', c.name, c.firstname, c.lastname, c.legal_name, c.external_id, c.email)
+         FROM customers c WHERE c.organization_id = q.organization_id AND c.id = q.customer_id)) ILIKE sqlc.narg(search))
   AND (sqlc.narg(after)::uuid IS NULL
        OR q.created_at < sqlc.narg(after_at)::timestamptz
        OR (q.created_at = sqlc.narg(after_at)::timestamptz AND q.id > sqlc.narg(after)))
