@@ -81,6 +81,8 @@ const (
 	// ReasonNotConfigured: the installation is not configured for the
 	// operation, such as the Data API without service token keys.
 	ReasonNotConfigured = "not_configured"
+	// ReasonTooManyRequests: a rate limit refused the request.
+	ReasonTooManyRequests = "too_many_requests"
 )
 
 // withReason adds a google.rpc.ErrorInfo detail with the stable reason.

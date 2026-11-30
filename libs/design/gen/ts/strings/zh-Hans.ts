@@ -1012,6 +1012,7 @@ export const messages: Messages = {
   "errors.valueAlreadyExist": "已被其他记录使用",
   "errors.duplicatedValue": "重复出现",
   "errors.tooManyItems": "项目过多",
+  "errors.tooManyRequests": "尝试次数过多，请几分钟后再试。",
   "errors.valueNotAllowed": "不允许",
   "errors.valueIsImmutable": "已无法修改",
   "errors.invalidDate": "请选择将来的日期",

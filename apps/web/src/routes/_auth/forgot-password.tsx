@@ -1,21 +1,30 @@
 // The request of a password reset link.
+import { Code } from "@connectrpc/connect";
 import { useMutation } from "@connectrpc/connect-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AuthService } from "@tanvo/proto/tanvo/access/v1/auth_pb";
 import { Callout } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
+import { useState } from "react";
 import { z } from "zod";
 import { useAppForm } from "~/components/form.tsx";
+import { errorMessage, isCode } from "~/lib/query.ts";
 
 export const Route = createFileRoute("/_auth/forgot-password")({ component: ForgotPassword });
 
 function ForgotPassword() {
   const t = useT();
-  const request = useMutation(AuthService.method.requestPasswordReset);
+  const request = useMutation(AuthService.method.requestPasswordReset, { meta: { silent: true } });
+  const [error, setError] = useState<string>();
   const form = useAppForm({
     defaultValues: { email: "" },
     onSubmit: async ({ value }) => {
-      await request.mutateAsync(value);
+      setError(undefined);
+      try {
+        await request.mutateAsync(value);
+      } catch (err) {
+        setError(isCode(err, Code.ResourceExhausted) ? t("errors.tooManyRequests") : errorMessage(err));
+      }
     },
   });
   return (
@@ -24,6 +33,7 @@ function ForgotPassword() {
         <h1 className="text-title-1 text-fg">{t("auth.resetPassword")}</h1>
         <p className="text-callout text-fg-muted">{t("auth.resetPasswordHint")}</p>
       </div>
+      {error && <Callout tone="danger">{error}</Callout>}
       {request.isSuccess ? (
         <Callout tone="success">{t("auth.resetLinkSent")}</Callout>
       ) : (

@@ -30,6 +30,9 @@ type AuthDeps struct {
 	Sessions *auth.Sessions
 	// IPs resolves the client address recorded with a session.
 	IPs *clientip.Resolver
+	// Throttle limits the attempts of the sign-in, sign-up, invite and
+	// password reset RPCs; nil allows every attempt.
+	Throttle *auth.Throttle
 	// RedirectURLs are the callback URLs of the OpenID Connect methods
 	// (Google: AppURL + "/auth/google/callback"); a start request's
 	// redirect_uri must be the one of a method of its provider.
@@ -66,7 +69,11 @@ var oidcIntents = NewEnum(map[access.OIDCIntent]accessv1.OidcIntent{
 
 // SignUp implements AuthService.SignUp (lago RegisterUser).
 func (s *AuthService) SignUp(ctx context.Context, req *accessv1.SignUpRequest) (*accessv1.SignUpResponse, error) {
-	in, err := s.d.Users.Register(ctx, req.GetEmail(), req.GetPassword(), req.GetOrganizationName(), s.meta(ctx))
+	meta := s.meta(ctx)
+	if s.d.Throttle.Hit(ctx, auth.RuleCredentialsPerIP, meta.IP) {
+		return nil, tooManyAttempts()
+	}
+	in, err := s.d.Users.Register(ctx, req.GetEmail(), req.GetPassword(), req.GetOrganizationName(), meta)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -78,12 +85,27 @@ func (s *AuthService) SignUp(ctx context.Context, req *accessv1.SignUpRequest) (
 }
 
 // SignInWithPassword implements AuthService.SignInWithPassword (lago
-// LoginUser).
+// LoginUser). The attempt is counted before the password check, so that
+// concurrent requests cannot all pass under the limit; one refused by the
+// address limit is not counted against the email, and a successful
+// sign-in clears the email's counters.
+//
+// source: app/graphql/mutations/login_user.rb:15-31
 func (s *AuthService) SignInWithPassword(ctx context.Context, req *accessv1.SignInWithPasswordRequest) (*accessv1.SignInWithPasswordResponse, error) {
-	in, err := s.d.Users.Login(ctx, req.GetEmail(), req.GetPassword(), s.meta(ctx))
+	meta, email := s.meta(ctx), req.GetEmail()
+	if s.d.Throttle.Hit(ctx, auth.RuleLoginPerIP, meta.IP) {
+		return nil, tooManyAttempts()
+	}
+	overPair := s.d.Throttle.Hit(ctx, auth.RuleLoginPerEmailAndIP, email, meta.IP)
+	if s.d.Throttle.Hit(ctx, auth.RuleLoginPerEmail, email) || overPair {
+		return nil, tooManyAttempts()
+	}
+	in, err := s.d.Users.Login(ctx, email, req.GetPassword(), meta)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
+	s.d.Throttle.Reset(ctx, auth.RuleLoginPerEmailAndIP, email, meta.IP)
+	s.d.Throttle.Reset(ctx, auth.RuleLoginPerEmail, email)
 	orgs, err := s.organizations(ctx, in.User.ID, organization.AuthenticationMethodEmailPassword)
 	if err != nil {
 		return nil, err
@@ -166,7 +188,11 @@ func (s *AuthService) LookupInvite(ctx context.Context, req *accessv1.LookupInvi
 
 // AcceptInvite implements AuthService.AcceptInvite (lago AcceptInvite).
 func (s *AuthService) AcceptInvite(ctx context.Context, req *accessv1.AcceptInviteRequest) (*accessv1.AcceptInviteResponse, error) {
-	in, err := s.d.Invites.Accept(ctx, req.GetToken(), req.GetPassword(), s.meta(ctx))
+	meta := s.meta(ctx)
+	if s.d.Throttle.Hit(ctx, auth.RuleCredentialsPerIP, meta.IP) {
+		return nil, tooManyAttempts()
+	}
+	in, err := s.d.Invites.Accept(ctx, req.GetToken(), req.GetPassword(), meta)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -182,6 +208,10 @@ func (s *AuthService) AcceptInvite(ctx context.Context, req *accessv1.AcceptInvi
 // tell which addresses have accounts; lago fails with user not_found, which
 // lets anyone enumerate the accounts.
 func (s *AuthService) RequestPasswordReset(ctx context.Context, req *accessv1.RequestPasswordResetRequest) (*accessv1.RequestPasswordResetResponse, error) {
+	overIP := s.d.Throttle.Hit(ctx, auth.RulePasswordResetPerIP, s.meta(ctx).IP)
+	if s.d.Throttle.Hit(ctx, auth.RulePasswordResetPerEmail, req.GetEmail()) || overIP {
+		return nil, tooManyAttempts()
+	}
 	if _, err := s.d.Resets.Request(ctx, req.GetEmail()); err != nil && !errors.Is(err, core.ErrNotFound) {
 		return nil, Error(ctx, err)
 	}
@@ -190,7 +220,11 @@ func (s *AuthService) RequestPasswordReset(ctx context.Context, req *accessv1.Re
 
 // ResetPassword implements AuthService.ResetPassword (lago ResetPassword).
 func (s *AuthService) ResetPassword(ctx context.Context, req *accessv1.ResetPasswordRequest) (*accessv1.ResetPasswordResponse, error) {
-	in, err := s.d.Resets.Reset(ctx, req.GetToken(), req.GetPassword(), s.meta(ctx))
+	meta := s.meta(ctx)
+	if s.d.Throttle.Hit(ctx, auth.RuleCredentialsPerIP, meta.IP) {
+		return nil, tooManyAttempts()
+	}
+	in, err := s.d.Resets.Reset(ctx, req.GetToken(), req.GetPassword(), meta)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -228,6 +262,12 @@ func (s *AuthService) SignOut(ctx context.Context, _ *accessv1.SignOutRequest) (
 		return nil, Error(ctx, err)
 	}
 	return &accessv1.SignOutResponse{}, nil
+}
+
+// tooManyAttempts is the error of an attempt over a [auth.Throttle]
+// limit (lago too_many_requests, HTTP 429).
+func tooManyAttempts() error {
+	return newError(connect.CodeResourceExhausted, ReasonTooManyRequests, "too many attempts, try again later")
 }
 
 // userSession returns the session of a user principal.

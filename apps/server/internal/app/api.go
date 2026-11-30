@@ -155,6 +155,10 @@ type APIOptions struct {
 	APIKeyCache port.Cache
 	// APIKeyCacheTTL is how long APIKeyCache keeps a key.
 	APIKeyCacheTTL time.Duration
+	// AuthAttempts counts the attempts of the public authentication RPCs;
+	// it should be shared by every server process. Nil counts them in the
+	// process.
+	AuthAttempts auth.AttemptCounter
 	// GoogleClientID and GoogleClientSecret enable Google sign-in.
 	GoogleClientID string
 	// GoogleClientSecret is the OAuth client secret of Google sign-in.
@@ -401,9 +405,14 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 		}
 		eventv1connect.RegisterEventServiceHandler(server, events)
 	}
+	attempts := o.AuthAttempts
+	if attempts == nil {
+		attempts = auth.NewMemoryAttempts(o.Clock, 0)
+	}
 	accessv1connect.RegisterAuthServiceHandler(server, rpc.NewAuthService(rpc.AuthDeps{
 		Users: users, Invites: invites, Resets: auth.NewPasswordResets(ad, users, sessions),
 		OIDC: oidcSvc, Sessions: sessions, IPs: ips, RedirectURLs: redirects,
+		Throttle: auth.NewThrottle(attempts, o.Log),
 	}))
 	if sso != nil {
 		accessv1connect.RegisterSsoConnectionServiceHandler(server, rpc.NewSsoConnections(sso))

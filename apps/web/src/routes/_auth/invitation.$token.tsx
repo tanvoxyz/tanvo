@@ -1,4 +1,5 @@
 // An invitation to join an organization.
+import { Code } from "@connectrpc/connect";
 import { useMutation, useQuery } from "@connectrpc/connect-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AuthService } from "@tanvo/proto/tanvo/access/v1/auth_pb";
@@ -9,7 +10,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { useAppForm } from "~/components/form.tsx";
 import { GoogleButton, OidcIntent } from "~/components/oidc.tsx";
-import { errorMessage } from "~/lib/query.ts";
+import { errorMessage, isCode } from "~/lib/query.ts";
 
 export const Route = createFileRoute("/_auth/invitation/$token")({ component: Invitation });
 
@@ -27,7 +28,7 @@ function Invitation() {
         const res = await accept.mutateAsync({ token, password: value.password });
         await navigate({ to: "/o/$org", params: { org: res.organization?.organizationId ?? "" } });
       } catch (err) {
-        setError(errorMessage(err));
+        setError(isCode(err, Code.ResourceExhausted) ? t("errors.tooManyRequests") : errorMessage(err));
       }
     },
   });

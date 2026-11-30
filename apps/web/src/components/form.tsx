@@ -11,7 +11,7 @@ import { Input, type InputProps, Textarea } from "@tanvo/ui/input";
 import { type Option, Select } from "@tanvo/ui/select";
 import { toast } from "@tanvo/ui/toast";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { fieldViolations } from "~/lib/errors.ts";
+import { errorReason, fieldViolations } from "~/lib/errors.ts";
 import { errorMessage } from "~/lib/query.ts";
 
 export const { fieldContext, formContext, useFieldContext, useFormContext } = createFormHookContexts();
@@ -99,7 +99,14 @@ export function useServerErrors(rename?: (path: string) => string | undefined) {
         else unmapped = true;
       }
       setErrors(fields);
-      if (unmapped || Object.keys(fields).length === 0) toast(errorMessage(err), { type: "error" });
+      if (unmapped || Object.keys(fields).length === 0) {
+        // An error without fields shows its reason's string when there is one.
+        const reason = errorReason(err);
+        const key = `errors.${reason?.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase())}` as MessageKey;
+        toast(Object.keys(fields).length === 0 && reason && key in messages ? t(key) : errorMessage(err), {
+          type: "error",
+        });
+      }
     },
     [rename, t, messages],
   );

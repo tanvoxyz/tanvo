@@ -1012,6 +1012,7 @@ export const messages: Messages = {
   "errors.valueAlreadyExist": "Already used by another record",
   "errors.duplicatedValue": "Listed more than once",
   "errors.tooManyItems": "Too many items",
+  "errors.tooManyRequests": "Too many attempts. Try again in a few minutes.",
   "errors.valueNotAllowed": "Not allowed",
   "errors.valueIsImmutable": "Cannot be changed any more",
   "errors.invalidDate": "Choose a date in the future",

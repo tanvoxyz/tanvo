@@ -1022,6 +1022,7 @@ export type MessageKey =
   | 'errors.valueAlreadyExist'
   | 'errors.duplicatedValue'
   | 'errors.tooManyItems'
+  | 'errors.tooManyRequests'
   | 'errors.valueNotAllowed'
   | 'errors.valueIsImmutable'
   | 'errors.invalidDate'

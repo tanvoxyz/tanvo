@@ -39,9 +39,11 @@ function SignIn() {
         await navigate({ href: safeRedirect(search.redirect), replace: true });
       } catch (err) {
         setError(
-          isCode(err, Code.Unauthenticated) || isCode(err, Code.InvalidArgument)
-            ? t("auth.invalidCredentials")
-            : errorMessage(err),
+          isCode(err, Code.ResourceExhausted)
+            ? t("errors.tooManyRequests")
+            : isCode(err, Code.Unauthenticated) || isCode(err, Code.InvalidArgument)
+              ? t("auth.invalidCredentials")
+              : errorMessage(err),
         );
       }
     },

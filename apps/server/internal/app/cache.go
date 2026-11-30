@@ -10,6 +10,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/tanvoxyz/tanvo/apps/server/internal/config"
+	"github.com/tanvoxyz/tanvo/libs/auth"
 	"github.com/tanvoxyz/tanvo/libs/cache"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/providers/apiclient"
@@ -24,6 +25,9 @@ const (
 	cacheAPIKeys   = "api-keys"
 	// counterRateLimits is the namespace of the provider rate limits.
 	counterRateLimits = "rate-limits"
+	// counterAuthAttempts is the namespace of the authentication attempt
+	// limits.
+	counterAuthAttempts = "auth-attempts"
 )
 
 // memoryCacheEntries bounds the in-process caches whose size is not
@@ -112,6 +116,23 @@ type namedCounter struct {
 
 func (n namedCounter) Incr(ctx context.Context, key string, ttl time.Duration) (int64, error) {
 	return n.v.Incr(ctx, n.prefix+key, ttl)
+}
+
+func (n namedCounter) Delete(ctx context.Context, keys ...string) error {
+	full := make([]string, len(keys))
+	for i, k := range keys {
+		full[i] = n.prefix + k
+	}
+	return n.v.Delete(ctx, full...)
+}
+
+// attempts returns the authentication attempt counters on the shared
+// server; nil without one, which leaves them to each process.
+func (c *caches) attempts() auth.AttemptCounter {
+	if c == nil || c.shared == nil {
+		return nil
+	}
+	return namedCounter{v: c.shared, prefix: counterAuthAttempts + ":"}
 }
 
 // close disconnects from the shared server.

@@ -1,6 +1,7 @@
 package rpc_test
 
 import (
+	"slices"
 	"testing"
 
 	"connectrpc.com/connect/v2"
@@ -112,5 +113,100 @@ func TestRequestPasswordResetHidesUnknownEmails(t *testing.T) {
 			accessv1.RequestPasswordResetRequest_builder{Email: new(email)}.Build()); err != nil {
 			t.Errorf("RequestPasswordReset(%s): got %v, want = nil", email, err)
 		}
+	}
+}
+
+// signUpUser registers foo@bar.com with password ILoveLago!.
+func signUpUser(t *testing.T, anon accessv1connect.AuthServiceClient) {
+	t.Helper()
+	if _, err := anon.SignUp(t.Context(), accessv1.SignUpRequest_builder{
+		Email: new("foo@bar.com"), Password: new("ILoveLago!"), OrganizationName: new("FooBar"),
+	}.Build()); err != nil {
+		t.Fatalf("SignUp: %v", err)
+	}
+}
+
+func signIn(t *testing.T, anon accessv1connect.AuthServiceClient, password string) error {
+	t.Helper()
+	_, err := anon.SignInWithPassword(t.Context(), accessv1.SignInWithPasswordRequest_builder{
+		Email: new("foo@bar.com"), Password: new(password),
+	}.Build())
+	return err
+}
+
+func TestSignInThrottled(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name     string
+		source   string
+		failures int
+		success  bool // sign in with the right password after the failures
+		more     int  // failures after that
+		wantCode connect.Code
+	}{
+		{
+			name:     "locked after 10 failures, even with the right password",
+			source:   "spec/graphql/mutations/login_user_spec.rb:92",
+			failures: 10,
+			wantCode: connect.CodeResourceExhausted,
+		},
+		{
+			name:     "a success resets the failures",
+			source:   "spec/graphql/mutations/login_user_spec.rb:164",
+			failures: 9,
+			success:  true,
+			more:     9,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			t.Log("source: " + tt.source)
+			s := rpctest.New(t)
+			anon := authClient(s, rpctest.Anonymous)
+			signUpUser(t, anon)
+			for range tt.failures {
+				if err := signIn(t, anon, "wrong-password"); rpc.ErrorReason(err) != "incorrect_login_or_password" {
+					t.Fatalf("failure got = %v, want = incorrect_login_or_password", err)
+				}
+			}
+			if tt.success {
+				if err := signIn(t, anon, "ILoveLago!"); err != nil {
+					t.Fatalf("success got = %v, want = nil", err)
+				}
+				for range tt.more {
+					if err := signIn(t, anon, "wrong-password"); rpc.ErrorReason(err) != "incorrect_login_or_password" {
+						t.Fatalf("failure got = %v, want = incorrect_login_or_password", err)
+					}
+				}
+			}
+			err := signIn(t, anon, "ILoveLago!")
+			if got := connect.CodeOf(err); err == nil && tt.wantCode != 0 || err != nil && got != tt.wantCode {
+				t.Errorf("last sign-in got = %v, want code = %v", err, tt.wantCode)
+			}
+			if tt.wantCode != 0 && rpc.ErrorReason(err) != rpc.ReasonTooManyRequests {
+				t.Errorf("reason got = %q, want = %q", rpc.ErrorReason(err), rpc.ReasonTooManyRequests)
+			}
+		})
+	}
+}
+
+func TestRequestPasswordResetThrottled(t *testing.T) {
+	t.Parallel()
+	t.Log("source: spec/graphql/mutations/password_resets/create_spec.rb:77")
+	s := rpctest.New(t)
+	anon := authClient(s, rpctest.Anonymous)
+	var got []connect.Code
+	for range 4 {
+		_, err := anon.RequestPasswordReset(t.Context(), accessv1.RequestPasswordResetRequest_builder{Email: new(s.User.Email)}.Build())
+		var code connect.Code
+		if err != nil {
+			code = connect.CodeOf(err)
+		}
+		got = append(got, code)
+	}
+	want := []connect.Code{0, 0, 0, connect.CodeResourceExhausted}
+	if !slices.Equal(got, want) {
+		t.Errorf("codes got = %v, want = %v", got, want)
 	}
 }

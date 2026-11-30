@@ -86,6 +86,7 @@ Lago 用 `License.premium?`、`organization.premium_integrations` 或 `organizat
 | 成员资格规则：不能撤销自己的成员资格、不能移除最后一个管理员、只有管理员能授予管理员 | `app/services/memberships/` | libs/auth、apps/server | 已完成 | `auth.Memberships`（UpdateRoles、Revoke），记录 `user.role_edited` 与 `user.deleted` 安全日志，由 `MemberService.UpdateMembership` 与 `RevokeMembership` 提供；撤销已撤销的成员会成功且不改变成员 |
 | 带令牌与角色的邀请，支持接受、撤销、更新 | `app/models/invite.rb`、`app/services/invites/` | libs/auth、apps/server | 已完成 | 每个邀请可带多个角色（`role_ids`），以 ID 而非代码存储。`MemberService` 创建（仅此一次返回接受链接）、列出、更新与撤销邀请；`AuthService` 接受邀请 |
 | 通过邮件重置密码（30 分钟令牌） | `app/services/password_resets/` | libs/auth、apps/server | 已完成 | `AuthService.RequestPasswordReset` 与 `ResetPassword`；未知邮箱也返回成功且不发邮件，而不是以 `user` `not_found` 失败（`app/services/password_resets/create_service.rb:14`），因此该 RPC 不会暴露账户是否存在 |
+| 认证尝试次数限制（v1.57.0） | `app/services/auth/attempts_throttle.rb`、`app/graphql/mutations/login_user.rb` | libs/auth、apps/server、apps/web | 已完成 | `auth.Throttle` 使用共享缓存服务器（`TANVO_CACHE_URL`）上的固定窗口计数器，没有时在每个进程内计数；密码登录每个地址每分钟 30 次、每个邮箱与地址组合 15 分钟 10 次、每个邮箱 15 分钟 100 次，登录成功后清零；重置请求每个地址每小时 10 次、每个邮箱 3 次；注册、接受邀请与重置密码每个地址 10 分钟 20 次。超出限制时 RPC 以 `ResourceExhausted` `too_many_requests` 失败；标识经过哈希，存储故障时放行 |
 | 自托管安装的注册开关 | `LAGO_DISABLE_SIGNUP`、`app/services/users_service.rb` | apps/server | 已完成 | `TANVO_DISABLE_SIGNUP` |
 
 ### 1.5 认证与会话
