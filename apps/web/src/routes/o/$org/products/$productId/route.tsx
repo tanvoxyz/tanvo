@@ -85,6 +85,12 @@ function ProductLayout() {
             hidden: !org.can("rate_cards:read"),
           },
           {
+            to: "/o/$org/products/$productId/plans",
+            params,
+            label: t("products.tabs.plans"),
+            hidden: !org.can("plans:read"),
+          },
+          {
             to: "/o/$org/products/$productId/activity",
             params,
             label: t("plans.activity.title"),

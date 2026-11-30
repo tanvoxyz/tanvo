@@ -131,6 +131,7 @@ import { Route as OOrgPlansPlanIdSubscriptionsRouteImport } from './routes/o/$or
 import { Route as OOrgPlansPlanIdEditRouteImport } from './routes/o/$org/plans/$planId_.edit'
 import { Route as OOrgProductsProductIdIndexRouteImport } from './routes/o/$org/products/$productId/index'
 import { Route as OOrgProductsProductIdActivityRouteImport } from './routes/o/$org/products/$productId/activity'
+import { Route as OOrgProductsProductIdPlansRouteImport } from './routes/o/$org/products/$productId/plans'
 import { Route as OOrgProductsProductIdRateCardsRouteImport } from './routes/o/$org/products/$productId/rate-cards'
 import { Route as OOrgProductsRateCardsIndexRouteImport } from './routes/o/$org/products/rate-cards/index'
 import { Route as OOrgProductsRateCardsRateCardIdRouteRouteImport } from './routes/o/$org/products/rate-cards/$rateCardId/route'
@@ -174,6 +175,7 @@ import { Route as OOrgCustomersCustomerIdWalletsWalletIdRouteImport } from './ro
 import { Route as OOrgCustomersCustomerIdWalletsNewRouteImport } from './routes/o/$org/customers/$customerId_.wallets.new'
 import { Route as OOrgProductsRateCardsRateCardIdIndexRouteImport } from './routes/o/$org/products/rate-cards/$rateCardId/index'
 import { Route as OOrgProductsRateCardsRateCardIdActivityRouteImport } from './routes/o/$org/products/rate-cards/$rateCardId/activity'
+import { Route as OOrgProductsRateCardsRateCardIdPlansRouteImport } from './routes/o/$org/products/rate-cards/$rateCardId/plans'
 import { Route as OOrgProductsRateCardsRateCardIdEditRouteImport } from './routes/o/$org/products/rate-cards/$rateCardId_.edit'
 import { Route as OOrgQuotesQuoteIdVersionsVersionIdRouteImport } from './routes/o/$org/quotes/$quoteId_.versions.$versionId'
 import { Route as OOrgQuotesOrderFormsOrderFormIdSignRouteImport } from './routes/o/$org/quotes/order-forms/$orderFormId_.sign'
@@ -859,6 +861,12 @@ const OOrgProductsProductIdActivityRoute =
     path: '/activity',
     getParentRoute: () => OOrgProductsProductIdRouteRoute,
   } as any)
+const OOrgProductsProductIdPlansRoute =
+  OOrgProductsProductIdPlansRouteImport.update({
+    id: '/plans',
+    path: '/plans',
+    getParentRoute: () => OOrgProductsProductIdRouteRoute,
+  } as any)
 const OOrgProductsProductIdRateCardsRoute =
   OOrgProductsProductIdRateCardsRouteImport.update({
     id: '/rate-cards',
@@ -1110,6 +1118,12 @@ const OOrgProductsRateCardsRateCardIdActivityRoute =
     path: '/activity',
     getParentRoute: () => OOrgProductsRateCardsRateCardIdRouteRoute,
   } as any)
+const OOrgProductsRateCardsRateCardIdPlansRoute =
+  OOrgProductsRateCardsRateCardIdPlansRouteImport.update({
+    id: '/plans',
+    path: '/plans',
+    getParentRoute: () => OOrgProductsRateCardsRateCardIdRouteRoute,
+  } as any)
 const OOrgProductsRateCardsRateCardIdEditRoute =
   OOrgProductsRateCardsRateCardIdEditRouteImport.update({
     id: '/products/rate-cards/$rateCardId_/edit',
@@ -1321,6 +1335,7 @@ export interface FileRoutesByFullPath {
   '/o/$org/plans/$planId/subscriptions': typeof OOrgPlansPlanIdSubscriptionsRoute
   '/o/$org/plans/$planId/edit': typeof OOrgPlansPlanIdEditRoute
   '/o/$org/products/$productId/activity': typeof OOrgProductsProductIdActivityRoute
+  '/o/$org/products/$productId/plans': typeof OOrgProductsProductIdPlansRoute
   '/o/$org/products/$productId/rate-cards': typeof OOrgProductsProductIdRateCardsRoute
   '/o/$org/products/rate-cards/new': typeof OOrgProductsRateCardsNewRoute
   '/o/$org/quotes/$quoteId/activity': typeof OOrgQuotesQuoteIdActivityRoute
@@ -1370,6 +1385,7 @@ export interface FileRoutesByFullPath {
   '/o/$org/customers/$customerId/wallets/$walletId': typeof OOrgCustomersCustomerIdWalletsWalletIdRoute
   '/o/$org/customers/$customerId/wallets/new': typeof OOrgCustomersCustomerIdWalletsNewRoute
   '/o/$org/products/rate-cards/$rateCardId/activity': typeof OOrgProductsRateCardsRateCardIdActivityRoute
+  '/o/$org/products/rate-cards/$rateCardId/plans': typeof OOrgProductsRateCardsRateCardIdPlansRoute
   '/o/$org/products/rate-cards/$rateCardId/edit': typeof OOrgProductsRateCardsRateCardIdEditRoute
   '/o/$org/quotes/$quoteId/versions/$versionId': typeof OOrgQuotesQuoteIdVersionsVersionIdRoute
   '/o/$org/quotes/order-forms/$orderFormId/sign': typeof OOrgQuotesOrderFormsOrderFormIdSignRoute
@@ -1483,6 +1499,7 @@ export interface FileRoutesByTo {
   '/o/$org/plans/$planId/subscriptions': typeof OOrgPlansPlanIdSubscriptionsRoute
   '/o/$org/plans/$planId/edit': typeof OOrgPlansPlanIdEditRoute
   '/o/$org/products/$productId/activity': typeof OOrgProductsProductIdActivityRoute
+  '/o/$org/products/$productId/plans': typeof OOrgProductsProductIdPlansRoute
   '/o/$org/products/$productId/rate-cards': typeof OOrgProductsProductIdRateCardsRoute
   '/o/$org/products/rate-cards/new': typeof OOrgProductsRateCardsNewRoute
   '/o/$org/quotes/$quoteId/activity': typeof OOrgQuotesQuoteIdActivityRoute
@@ -1532,6 +1549,7 @@ export interface FileRoutesByTo {
   '/o/$org/customers/$customerId/wallets/$walletId': typeof OOrgCustomersCustomerIdWalletsWalletIdRoute
   '/o/$org/customers/$customerId/wallets/new': typeof OOrgCustomersCustomerIdWalletsNewRoute
   '/o/$org/products/rate-cards/$rateCardId/activity': typeof OOrgProductsRateCardsRateCardIdActivityRoute
+  '/o/$org/products/rate-cards/$rateCardId/plans': typeof OOrgProductsRateCardsRateCardIdPlansRoute
   '/o/$org/products/rate-cards/$rateCardId/edit': typeof OOrgProductsRateCardsRateCardIdEditRoute
   '/o/$org/quotes/$quoteId/versions/$versionId': typeof OOrgQuotesQuoteIdVersionsVersionIdRoute
   '/o/$org/quotes/order-forms/$orderFormId/sign': typeof OOrgQuotesOrderFormsOrderFormIdSignRoute
@@ -1667,6 +1685,7 @@ export interface FileRoutesById {
   '/o/$org/plans/$planId/subscriptions': typeof OOrgPlansPlanIdSubscriptionsRoute
   '/o/$org/plans/$planId_/edit': typeof OOrgPlansPlanIdEditRoute
   '/o/$org/products/$productId/activity': typeof OOrgProductsProductIdActivityRoute
+  '/o/$org/products/$productId/plans': typeof OOrgProductsProductIdPlansRoute
   '/o/$org/products/$productId/rate-cards': typeof OOrgProductsProductIdRateCardsRoute
   '/o/$org/products/rate-cards/new': typeof OOrgProductsRateCardsNewRoute
   '/o/$org/quotes/$quoteId/activity': typeof OOrgQuotesQuoteIdActivityRoute
@@ -1716,6 +1735,7 @@ export interface FileRoutesById {
   '/o/$org/customers/$customerId/wallets/$walletId': typeof OOrgCustomersCustomerIdWalletsWalletIdRoute
   '/o/$org/customers/$customerId_/wallets/new': typeof OOrgCustomersCustomerIdWalletsNewRoute
   '/o/$org/products/rate-cards/$rateCardId/activity': typeof OOrgProductsRateCardsRateCardIdActivityRoute
+  '/o/$org/products/rate-cards/$rateCardId/plans': typeof OOrgProductsRateCardsRateCardIdPlansRoute
   '/o/$org/products/rate-cards/$rateCardId_/edit': typeof OOrgProductsRateCardsRateCardIdEditRoute
   '/o/$org/quotes/$quoteId_/versions/$versionId': typeof OOrgQuotesQuoteIdVersionsVersionIdRoute
   '/o/$org/quotes/order-forms/$orderFormId_/sign': typeof OOrgQuotesOrderFormsOrderFormIdSignRoute
@@ -1851,6 +1871,7 @@ export interface FileRouteTypes {
     | '/o/$org/plans/$planId/subscriptions'
     | '/o/$org/plans/$planId/edit'
     | '/o/$org/products/$productId/activity'
+    | '/o/$org/products/$productId/plans'
     | '/o/$org/products/$productId/rate-cards'
     | '/o/$org/products/rate-cards/new'
     | '/o/$org/quotes/$quoteId/activity'
@@ -1900,6 +1921,7 @@ export interface FileRouteTypes {
     | '/o/$org/customers/$customerId/wallets/$walletId'
     | '/o/$org/customers/$customerId/wallets/new'
     | '/o/$org/products/rate-cards/$rateCardId/activity'
+    | '/o/$org/products/rate-cards/$rateCardId/plans'
     | '/o/$org/products/rate-cards/$rateCardId/edit'
     | '/o/$org/quotes/$quoteId/versions/$versionId'
     | '/o/$org/quotes/order-forms/$orderFormId/sign'
@@ -2013,6 +2035,7 @@ export interface FileRouteTypes {
     | '/o/$org/plans/$planId/subscriptions'
     | '/o/$org/plans/$planId/edit'
     | '/o/$org/products/$productId/activity'
+    | '/o/$org/products/$productId/plans'
     | '/o/$org/products/$productId/rate-cards'
     | '/o/$org/products/rate-cards/new'
     | '/o/$org/quotes/$quoteId/activity'
@@ -2062,6 +2085,7 @@ export interface FileRouteTypes {
     | '/o/$org/customers/$customerId/wallets/$walletId'
     | '/o/$org/customers/$customerId/wallets/new'
     | '/o/$org/products/rate-cards/$rateCardId/activity'
+    | '/o/$org/products/rate-cards/$rateCardId/plans'
     | '/o/$org/products/rate-cards/$rateCardId/edit'
     | '/o/$org/quotes/$quoteId/versions/$versionId'
     | '/o/$org/quotes/order-forms/$orderFormId/sign'
@@ -2196,6 +2220,7 @@ export interface FileRouteTypes {
     | '/o/$org/plans/$planId/subscriptions'
     | '/o/$org/plans/$planId_/edit'
     | '/o/$org/products/$productId/activity'
+    | '/o/$org/products/$productId/plans'
     | '/o/$org/products/$productId/rate-cards'
     | '/o/$org/products/rate-cards/new'
     | '/o/$org/quotes/$quoteId/activity'
@@ -2245,6 +2270,7 @@ export interface FileRouteTypes {
     | '/o/$org/customers/$customerId/wallets/$walletId'
     | '/o/$org/customers/$customerId_/wallets/new'
     | '/o/$org/products/rate-cards/$rateCardId/activity'
+    | '/o/$org/products/rate-cards/$rateCardId/plans'
     | '/o/$org/products/rate-cards/$rateCardId_/edit'
     | '/o/$org/quotes/$quoteId_/versions/$versionId'
     | '/o/$org/quotes/order-forms/$orderFormId_/sign'
@@ -3133,6 +3159,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OOrgProductsProductIdActivityRouteImport
       parentRoute: typeof OOrgProductsProductIdRouteRoute
     }
+    '/o/$org/products/$productId/plans': {
+      id: '/o/$org/products/$productId/plans'
+      path: '/plans'
+      fullPath: '/o/$org/products/$productId/plans'
+      preLoaderRoute: typeof OOrgProductsProductIdPlansRouteImport
+      parentRoute: typeof OOrgProductsProductIdRouteRoute
+    }
     '/o/$org/products/$productId/rate-cards': {
       id: '/o/$org/products/$productId/rate-cards'
       path: '/rate-cards'
@@ -3432,6 +3465,13 @@ declare module '@tanstack/react-router' {
       path: '/activity'
       fullPath: '/o/$org/products/rate-cards/$rateCardId/activity'
       preLoaderRoute: typeof OOrgProductsRateCardsRateCardIdActivityRouteImport
+      parentRoute: typeof OOrgProductsRateCardsRateCardIdRouteRoute
+    }
+    '/o/$org/products/rate-cards/$rateCardId/plans': {
+      id: '/o/$org/products/rate-cards/$rateCardId/plans'
+      path: '/plans'
+      fullPath: '/o/$org/products/rate-cards/$rateCardId/plans'
+      preLoaderRoute: typeof OOrgProductsRateCardsRateCardIdPlansRouteImport
       parentRoute: typeof OOrgProductsRateCardsRateCardIdRouteRoute
     }
     '/o/$org/products/rate-cards/$rateCardId_/edit': {
@@ -3929,6 +3969,7 @@ const OOrgPlansPlanIdRouteRouteWithChildren =
 
 interface OOrgProductsProductIdRouteRouteChildren {
   OOrgProductsProductIdActivityRoute: typeof OOrgProductsProductIdActivityRoute
+  OOrgProductsProductIdPlansRoute: typeof OOrgProductsProductIdPlansRoute
   OOrgProductsProductIdRateCardsRoute: typeof OOrgProductsProductIdRateCardsRoute
   OOrgProductsProductIdIndexRoute: typeof OOrgProductsProductIdIndexRoute
 }
@@ -3936,6 +3977,7 @@ interface OOrgProductsProductIdRouteRouteChildren {
 const OOrgProductsProductIdRouteRouteChildren: OOrgProductsProductIdRouteRouteChildren =
   {
     OOrgProductsProductIdActivityRoute: OOrgProductsProductIdActivityRoute,
+    OOrgProductsProductIdPlansRoute: OOrgProductsProductIdPlansRoute,
     OOrgProductsProductIdRateCardsRoute: OOrgProductsProductIdRateCardsRoute,
     OOrgProductsProductIdIndexRoute: OOrgProductsProductIdIndexRoute,
   }
@@ -3997,6 +4039,7 @@ const OOrgSubscriptionsSubscriptionIdRouteRouteWithChildren =
 
 interface OOrgProductsRateCardsRateCardIdRouteRouteChildren {
   OOrgProductsRateCardsRateCardIdActivityRoute: typeof OOrgProductsRateCardsRateCardIdActivityRoute
+  OOrgProductsRateCardsRateCardIdPlansRoute: typeof OOrgProductsRateCardsRateCardIdPlansRoute
   OOrgProductsRateCardsRateCardIdIndexRoute: typeof OOrgProductsRateCardsRateCardIdIndexRoute
 }
 
@@ -4004,6 +4047,8 @@ const OOrgProductsRateCardsRateCardIdRouteRouteChildren: OOrgProductsRateCardsRa
   {
     OOrgProductsRateCardsRateCardIdActivityRoute:
       OOrgProductsRateCardsRateCardIdActivityRoute,
+    OOrgProductsRateCardsRateCardIdPlansRoute:
+      OOrgProductsRateCardsRateCardIdPlansRoute,
     OOrgProductsRateCardsRateCardIdIndexRoute:
       OOrgProductsRateCardsRateCardIdIndexRoute,
   }

@@ -99,6 +99,12 @@ function RateCardLayout() {
         tabs={[
           { to: "/o/$org/products/rate-cards/$rateCardId", params, label: t("common.overview"), exact: true },
           {
+            to: "/o/$org/products/rate-cards/$rateCardId/plans",
+            params,
+            label: t("products.tabs.plans"),
+            hidden: !org.can("plans:read"),
+          },
+          {
             to: "/o/$org/products/rate-cards/$rateCardId/activity",
             params,
             label: t("plans.activity.title"),
