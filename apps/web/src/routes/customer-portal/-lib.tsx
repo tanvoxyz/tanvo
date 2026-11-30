@@ -9,9 +9,9 @@ import { notFound, useParams } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { type Locale, locales } from "@tanvo/design/strings";
-import { PaymentStatus } from "@tanvo/proto/tanvo/common/v1/enums_pb";
+import { Interval, PaymentStatus } from "@tanvo/proto/tanvo/common/v1/enums_pb";
 import { type Invoice, InvoiceType } from "@tanvo/proto/tanvo/invoice/v1/invoice_pb";
-import { CustomerPortalService, type PortalCustomer } from "@tanvo/proto/tanvo/portal/v1/portal_pb";
+import { CustomerPortalService, type PortalCustomer, type PortalPlan } from "@tanvo/proto/tanvo/portal/v1/portal_pb";
 import { SubscriptionStatus } from "@tanvo/proto/tanvo/subscription/v1/subscription_pb";
 import { Badge, type Tone } from "@tanvo/ui/badge";
 import { EmptyState } from "@tanvo/ui/empty";
@@ -20,6 +20,7 @@ import { toast } from "@tanvo/ui/toast";
 import type { ReactNode } from "react";
 import { ButtonLink } from "~/components/link.tsx";
 import { matchLocale } from "~/lib/prefs.ts";
+import { enumKey } from "~/lib/proto.ts";
 import { isCode } from "~/lib/query.ts";
 import { createPortalTransport } from "~/lib/transport.ts";
 
@@ -201,8 +202,21 @@ export function SubscriptionBadge({ status }: { status: SubscriptionStatus }) {
   );
 }
 
-/** The name of a subscription. */
-export const subscriptionName = (s: { name: string; externalId: string }) => s.name || s.externalId;
+/**
+ * The name of a subscription: its own, else its plan's invoice line name or
+ * name, else its external ID (lago UsageSubscriptionItem).
+ */
+export const subscriptionName = (s: { name: string; externalId: string }, plan?: PortalPlan) =>
+  s.name || plan?.invoiceDisplayName || plan?.name || s.externalId;
+
+/** A plan's subscription fee per interval, without taxes. */
+export function PlanPrice({ plan, className }: { plan: PortalPlan; className?: string }) {
+  const t = useT();
+  const f = useFormat();
+  if (!plan.amount) return null;
+  const key = `portal.price.${enumKey(Interval, plan.interval)}` as MessageKey;
+  return <span className={className}>{t(key, { amount: f.money(plan.amount.amount, plan.amount.currency) })}</span>;
+}
 
 /**
  * Downloads an invoice's PDF or XML in a new tab. The tab opens before the

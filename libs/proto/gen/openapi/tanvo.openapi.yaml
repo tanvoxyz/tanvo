@@ -36711,6 +36711,11 @@ components:
             - $ref: '#/components/schemas/tanvo.subscription.v1.Subscription'
           title: subscription
           description: The subscription.
+        plan:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.portal.v1.PortalPlan'
+          title: plan
+          description: Its plan.
       title: GetPortalSubscriptionResponse
       additionalProperties: false
       description: GetPortalSubscriptionResponse is the response of CustomerPortalService.GetPortalSubscription.
@@ -36820,6 +36825,12 @@ components:
           type: string
           title: next_page_token
           description: The token of the next page; empty on the last page.
+        plans:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.portal.v1.PortalPlan'
+          title: plans
+          description: The plans of this page's subscriptions, each once.
       title: ListPortalSubscriptionsResponse
       additionalProperties: false
       description: ListPortalSubscriptionsResponse is the response of CustomerPortalService.ListPortalSubscriptions.
@@ -36990,6 +37001,36 @@ components:
         PortalOrganization is what the portal shows of the organization; the
          currency, time zone and document settings are its default billing
          entity's.
+    tanvo.portal.v1.PortalPlan:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          description: The plan's ID, a subscription's plan_id.
+        name:
+          type: string
+          title: name
+          description: The plan's name.
+        invoice_display_name:
+          type: string
+          title: invoice_display_name
+          description: The invoice line name of the subscription fee; the name when empty.
+        interval:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.common.v1.Interval'
+          title: interval
+          description: The billing interval.
+        amount:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.common.v1.Money'
+          title: amount
+          description: The subscription fee per interval.
+      title: PortalPlan
+      additionalProperties: false
+      description: |-
+        PortalPlan is what the portal shows of a subscription's plan (lago
+         CustomerPortal subscription's plan): its names, interval and amount.
     tanvo.portal.v1.PortalProfile:
       type: object
       properties:

@@ -419,11 +419,36 @@ func TestPortalSubscriptions(t *testing.T) {
 		}
 	}
 
+	t.Run("plans", func(t *testing.T) {
+		// The portal shows the plan's names, amount and interval (lago
+		// front components/customerPortal/usage/UsageSubscriptionItem.tsx).
+		res, err := f.c.ListPortalSubscriptions(t.Context(), portalv1.ListPortalSubscriptionsRequest_builder{}.Build())
+		if err != nil {
+			t.Fatal(err)
+		}
+		type shown struct{ id, name, currency string }
+		var got []shown
+		for _, p := range res.GetPlans() {
+			if p.GetInterval() != commonv1.Interval_INTERVAL_MONTHLY {
+				t.Errorf("plan %s interval got = %s, want = monthly", p.GetId(), p.GetInterval())
+			}
+			got = append(got, shown{p.GetId(), p.GetName(), p.GetAmount().GetCurrency()})
+		}
+		// One entry per plan, though two subscriptions share basic.
+		want := []shown{{plan.ID.String(), plan.Name, "USD"}, {brl.ID.String(), brl.Name, "BRL"}}
+		if !slices.Equal(got, want) {
+			t.Errorf("plans got = %v, want = %v", got, want)
+		}
+	})
+
 	t.Run("get", func(t *testing.T) {
 		t.Log("source: spec/graphql/resolvers/customer_portal/subscription_resolver_spec.rb:34-53")
 		res, err := f.c.GetPortalSubscription(t.Context(), portalv1.GetPortalSubscriptionRequest_builder{SubscriptionId: new(terminated.ID.String())}.Build())
 		if err != nil || res.GetSubscription().GetId() != terminated.ID.String() {
 			t.Errorf("got = %v, %v, want = subscription %s", res.GetSubscription(), err, terminated.ID)
+		}
+		if p := res.GetPlan(); p.GetId() != plan.ID.String() || p.GetName() != plan.Name {
+			t.Errorf("plan got = %s %q, want = %s %q", p.GetId(), p.GetName(), plan.ID, plan.Name)
 		}
 		t.Log("source: spec/graphql/resolvers/customer_portal/subscription_resolver_spec.rb:127-137")
 		for _, id := range []core.SubscriptionID{other.ID, core.NewID[core.SubscriptionID](core.UUIDv7Generator{})} {

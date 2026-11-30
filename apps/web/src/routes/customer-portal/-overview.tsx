@@ -8,6 +8,7 @@ import type { Invoice } from "@tanvo/proto/tanvo/invoice/v1/invoice_pb";
 import {
   CustomerPortalService,
   type ListPortalInvoicesResponse,
+  type PortalPlan,
   type PortalWallet,
 } from "@tanvo/proto/tanvo/portal/v1/portal_pb";
 import type { Subscription } from "@tanvo/proto/tanvo/subscription/v1/subscription_pb";
@@ -30,6 +31,7 @@ import {
   cmp,
   invoiceTypeKey,
   PaymentBadge,
+  PlanPrice,
   subscriptionName,
   useCredits,
   useInvoiceDownload,
@@ -153,7 +155,7 @@ export function UsageSection() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {subs.map((s) => (
-            <UsageCard key={s.id} subscription={s} />
+            <UsageCard key={s.id} subscription={s} plan={q.data?.plans.find((p) => p.id === s.planId)} />
           ))}
         </div>
       )}
@@ -161,7 +163,7 @@ export function UsageSection() {
   );
 }
 
-function UsageCard({ subscription: s }: { subscription: Subscription }) {
+function UsageCard({ subscription: s, plan }: { subscription: Subscription; plan?: PortalPlan }) {
   const t = useT();
   const f = useFormat();
   const token = usePortalToken();
@@ -171,7 +173,8 @@ function UsageCard({ subscription: s }: { subscription: Subscription }) {
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate text-headline text-fg">{subscriptionName(s)}</span>
+        <span className="truncate text-headline text-fg">{subscriptionName(s, plan)}</span>
+        {plan && <PlanPrice plan={plan} className="text-callout text-fg" />}
         {end && <span className="text-caption text-fg-muted">{t("portal.renews", { date: f.date(end) })}</span>}
       </div>
       <div className="flex flex-col gap-0.5">

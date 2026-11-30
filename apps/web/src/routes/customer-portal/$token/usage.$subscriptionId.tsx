@@ -17,7 +17,14 @@ import { QueryError } from "~/components/page.tsx";
 import { dateOf } from "~/lib/proto.ts";
 import { isCode } from "~/lib/query.ts";
 import { lastInstant, nextBilling } from "~/lib/subscription.ts";
-import { ensurePortal, PortalNotFound, PortalPageTitle, SubscriptionBadge, subscriptionName } from "../-lib.tsx";
+import {
+  ensurePortal,
+  PlanPrice,
+  PortalNotFound,
+  PortalPageTitle,
+  SubscriptionBadge,
+  subscriptionName,
+} from "../-lib.tsx";
 
 export const Route = createFileRoute("/customer-portal/$token/usage/$subscriptionId")({
   loader: ({ context, params }) =>
@@ -32,7 +39,9 @@ function UsagePage() {
   const t = useT();
   const f = useFormat();
   const { subscriptionId } = Route.useParams();
-  const s = useSuspenseQuery(CustomerPortalService.method.getPortalSubscription, { subscriptionId }).data.subscription;
+  const { subscription: s, plan } = useSuspenseQuery(CustomerPortalService.method.getPortalSubscription, {
+    subscriptionId,
+  }).data;
   const started = dateOf(s?.startedAt);
   const next = s && nextBilling(s);
   const active = s?.status === SubscriptionStatus.ACTIVE;
@@ -40,13 +49,14 @@ function UsagePage() {
     <>
       <PortalPageTitle
         title={t("portal.usageDetails")}
-        description={s ? subscriptionName(s) : undefined}
+        description={s ? subscriptionName(s, plan) : undefined}
         badges={s && <SubscriptionBadge status={s.status} />}
       />
       <Card>
         <DescriptionList
           columns={3}
           items={[
+            plan && { label: t("portal.plan"), value: <PlanPrice plan={plan} /> },
             started && { label: t("portal.startedOn"), value: f.date(started) },
             active && next && { label: t("portal.nextInvoice"), value: f.date(next) },
           ]}

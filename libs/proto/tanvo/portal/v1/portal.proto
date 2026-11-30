@@ -13,6 +13,7 @@ import "google/api/field_behavior.proto";
 import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
 import "tanvo/analytics/v1/analytics.proto";
+import "tanvo/common/v1/enums.proto";
 import "tanvo/common/v1/options.proto";
 import "tanvo/common/v1/types.proto";
 import "tanvo/customer/v1/customer.proto";
@@ -392,6 +393,8 @@ message ListPortalSubscriptionsResponse {
   repeated tanvo.subscription.v1.Subscription subscriptions = 1;
   // The token of the next page; empty on the last page.
   string next_page_token = 2;
+  // The plans of this page's subscriptions, each once.
+  repeated PortalPlan plans = 3;
 }
 
 // GetPortalSubscriptionRequest is the request of CustomerPortalService.GetPortalSubscription.
@@ -408,6 +411,23 @@ message GetPortalSubscriptionRequest {
 message GetPortalSubscriptionResponse {
   // The subscription.
   tanvo.subscription.v1.Subscription subscription = 1;
+  // Its plan.
+  PortalPlan plan = 2;
+}
+
+// PortalPlan is what the portal shows of a subscription's plan (lago
+// CustomerPortal subscription's plan): its names, interval and amount.
+message PortalPlan {
+  // The plan's ID, a subscription's plan_id.
+  string id = 1;
+  // The plan's name.
+  string name = 2;
+  // The invoice line name of the subscription fee; the name when empty.
+  string invoice_display_name = 3;
+  // The billing interval.
+  tanvo.common.v1.Interval interval = 4;
+  // The subscription fee per interval.
+  tanvo.common.v1.Money amount = 5;
 }
 
 // GetPortalCurrentUsageRequest is the request of CustomerPortalService.GetPortalCurrentUsage.

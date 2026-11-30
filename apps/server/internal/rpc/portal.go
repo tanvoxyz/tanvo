@@ -18,6 +18,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/billing/subscriptions"
 	"github.com/tanvoxyz/tanvo/libs/billing/wallets"
 	"github.com/tanvoxyz/tanvo/libs/core"
+	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/organization"
@@ -291,9 +292,18 @@ func (s *Portal) ListPortalSubscriptions(ctx context.Context, req *portalv1.List
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
+	var plans []*portalv1.PortalPlan
+	seen := map[core.PlanID]bool{}
+	for _, v := range page.Items {
+		if v.Plan != nil && !seen[v.Plan.ID] {
+			seen[v.Plan.ID] = true
+			plans = append(plans, portalPlanProto(v.Plan))
+		}
+	}
 	return portalv1.ListPortalSubscriptionsResponse_builder{
 		Subscriptions: Items(page, subscriptionProto),
 		NextPageToken: new(page.NextToken),
+		Plans:         plans,
 	}.Build(), nil
 }
 
@@ -317,7 +327,26 @@ func (s *Portal) GetPortalSubscription(ctx context.Context, req *portalv1.GetPor
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
-	return portalv1.GetPortalSubscriptionResponse_builder{Subscription: subscriptionProto(v)}.Build(), nil
+	out := portalv1.GetPortalSubscriptionResponse_builder{Subscription: subscriptionProto(v)}
+	if v.Plan != nil {
+		out.Plan = portalPlanProto(v.Plan)
+	}
+	return out.Build(), nil
+}
+
+// portalPlanProto converts what the portal shows of a plan (lago
+// UsageSubscriptionItem: the names, amount and interval).
+func portalPlanProto(p *catalog.Plan) *portalv1.PortalPlan {
+	b := portalv1.PortalPlan_builder{
+		Id:                 new(p.ID.String()),
+		Name:               new(p.Name),
+		InvoiceDisplayName: p.InvoiceDisplayName,
+		Amount:             Money(p.Amount, p.Currency),
+	}
+	if iv := planIntervals.Proto(p.Interval); iv != 0 {
+		b.Interval = &iv
+	}
+	return b.Build()
 }
 
 // GetPortalCurrentUsage implements
