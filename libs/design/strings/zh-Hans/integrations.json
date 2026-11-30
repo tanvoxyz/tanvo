@@ -141,6 +141,8 @@
   "integrations.addOnsHint": "附加项一次性费用所用的条目。",
   "integrations.billableMetrics": "计费指标",
   "integrations.billableMetricsHint": "计费指标用量费用所用的条目。",
+  "integrations.products": "产品",
+  "integrations.productsHint": "产品的产品费用所用的条目。",
   "integrations.noObjects": "暂无可映射的项",
   "integrations.mappedTo": "映射到",
   "integrations.notMapped": "未映射",

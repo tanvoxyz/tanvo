@@ -1250,6 +1250,8 @@ export type MessageKey =
   | 'integrations.addOnsHint'
   | 'integrations.billableMetrics'
   | 'integrations.billableMetricsHint'
+  | 'integrations.products'
+  | 'integrations.productsHint'
   | 'integrations.noObjects'
   | 'integrations.mappedTo'
   | 'integrations.notMapped'

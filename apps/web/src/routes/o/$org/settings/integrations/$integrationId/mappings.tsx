@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { AddOnService, type ListAddOnsResponse } from "@tanvo/proto/tanvo/catalog/v1/add_on_pb";
 import { BillableMetricService, type ListBillableMetricsResponse } from "@tanvo/proto/tanvo/catalog/v1/metric_pb";
+import { type ListProductsResponse, ProductService } from "@tanvo/proto/tanvo/catalog/v1/product_pb";
 import {
   type CollectionMapping,
   CollectionMappingType,
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/o/$org/settings/integrations/$integration
   component: Mappings,
 });
 
-/** An object of the catalog mapped: an add-on or a billable metric. */
+/** An object of the catalog mapped: an add-on, a billable metric or a product. */
 type Mappable = { type: MappableType; id: string; name: string; code: string };
 
 type Editing =
@@ -60,6 +61,8 @@ const metricRows = (r: ListBillableMetricsResponse) =>
   r.billableMetrics.map(
     (m): Mappable => ({ type: MappableType.BILLABLE_METRIC, id: m.id, name: m.name, code: m.code }),
   );
+const productRows = (r: ListProductsResponse) =>
+  r.products.map((x): Mappable => ({ type: MappableType.PRODUCT, id: x.id, name: x.name, code: x.code }));
 
 function Mappings() {
   const t = useT();
@@ -232,6 +235,16 @@ function Mappings() {
         onEdit={(object, mapping) => setEditing({ kind: "object", object, mapping })}
         onRemove={(mapping) => setRemoving({ kind: "object", mapping })}
       />
+      <ObjectMappings
+        title={t("integrations.products")}
+        description={t("integrations.productsHint")}
+        mappings={objectMappings}
+        method="products"
+        provider={p}
+        canUpdate={canUpdate}
+        onEdit={(object, mapping) => setEditing({ kind: "object", object, mapping })}
+        onRemove={(mapping) => setRemoving({ kind: "object", mapping })}
+      />
 
       {editing && (
         <EditDialog
@@ -315,7 +328,7 @@ function EditDialog({
   );
 }
 
-/** The add-ons or billable metrics and the items they are mapped to. */
+/** The add-ons, billable metrics or products and the items they are mapped to. */
 function ObjectMappings({
   title,
   description,
@@ -329,7 +342,7 @@ function ObjectMappings({
   title: string;
   description: string;
   mappings: IntegrationMapping[];
-  method: "addOns" | "metrics";
+  method: "addOns" | "metrics" | "products";
   provider: ProviderInfo;
   canUpdate: boolean;
   onEdit: (o: Mappable, m?: IntegrationMapping) => void;
@@ -340,7 +353,8 @@ function ObjectMappings({
   const metrics = useList(BillableMetricService.method.listBillableMetrics, {}, metricRows, {
     enabled: method === "metrics",
   });
-  const list = method === "addOns" ? addOns : metrics;
+  const products = useList(ProductService.method.listProducts, {}, productRows, { enabled: method === "products" });
+  const list = method === "addOns" ? addOns : method === "metrics" ? metrics : products;
   const mappingOf = (o: Mappable) => mappings.find((m) => m.mappableType === o.type && m.mappableId === o.id);
   const col = columnsOf<Mappable>();
   const columns = [
@@ -398,7 +412,7 @@ function ObjectMappings({
           empty={
             <EmptyState
               compact
-              icon={method === "addOns" ? "addOns" : "billableMetrics"}
+              icon={method === "addOns" ? "addOns" : method === "metrics" ? "billableMetrics" : "productCatalog"}
               title={t("integrations.noObjects")}
             />
           }

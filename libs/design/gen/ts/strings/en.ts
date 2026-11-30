@@ -1240,6 +1240,8 @@ export const messages: Messages = {
   "integrations.addOnsHint": "The items of one-off fees of add-ons.",
   "integrations.billableMetrics": "Billable metrics",
   "integrations.billableMetricsHint": "The items of usage fees of billable metrics.",
+  "integrations.products": "Products",
+  "integrations.productsHint": "The items of product fees of products.",
   "integrations.noObjects": "Nothing to map yet",
   "integrations.mappedTo": "Mapped to",
   "integrations.notMapped": "Not mapped",

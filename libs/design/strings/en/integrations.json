@@ -141,6 +141,8 @@
   "integrations.addOnsHint": {"message": "The items of one-off fees of add-ons.", "description": "Section description."},
   "integrations.billableMetrics": {"message": "Billable metrics", "description": "Section title."},
   "integrations.billableMetricsHint": {"message": "The items of usage fees of billable metrics.", "description": "Section description."},
+  "integrations.products": {"message": "Products", "description": "Section title."},
+  "integrations.productsHint": {"message": "The items of product fees of products.", "description": "Section description."},
   "integrations.noObjects": {"message": "Nothing to map yet", "description": "Empty state."},
   "integrations.mappedTo": {"message": "Mapped to", "description": "Column header."},
   "integrations.notMapped": {"message": "Not mapped", "description": "Badge."},

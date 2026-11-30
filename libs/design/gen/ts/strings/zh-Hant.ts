@@ -1240,6 +1240,8 @@ export const messages: Messages = {
   "integrations.addOnsHint": "附加項目一次性費用所用的項目。",
   "integrations.billableMetrics": "計費指標",
   "integrations.billableMetricsHint": "計費指標用量費用所用的項目。",
+  "integrations.products": "產品",
+  "integrations.productsHint": "產品的產品費用所用的項目。",
   "integrations.noObjects": "尚無可對應的項目",
   "integrations.mappedTo": "對應至",
   "integrations.notMapped": "未對應",
