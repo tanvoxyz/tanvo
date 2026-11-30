@@ -546,4 +546,67 @@ func testProductCatalog(t *testing.T, h Harness) {
 			return nil
 		})
 	})
+	// source: spec/queries/catalog_plans_query_spec.rb:32
+	t.Run("plans_by_rate_cards", func(t *testing.T) {
+		t.Parallel()
+		e := newEnv(t, h)
+		a, b := e.twoOrgs()
+		f := newProductCatalogFixture(t, e, a.OrganizationID)
+		org := f.org
+		pro := catalogFixturePlan(e, org, "pro")
+		seats := catalogFixturePlan(e, org, "seats")
+		seat := &catalog.RateCard{
+			ID: core.NewID[core.RateCardID](e.ids), OrganizationID: org, ProductID: f.fixed.ID, Code: "seat_eur",
+			Name: "Seat EUR", Currency: money.MustCurrency("EUR"), BillingTiming: catalog.BillingTimingAdvance,
+			DisplayOnInvoice: true, CreatedAt: now, UpdatedAt: now,
+		}
+		apply := func(plan core.PlanID, card core.RateCardID) *catalog.PlanRateCard {
+			return &catalog.PlanRateCard{
+				ID: core.NewID[core.PlanRateCardID](e.ids), OrganizationID: org, PlanID: plan, RateCardID: card,
+				CreatedAt: now, UpdatedAt: now,
+			}
+		}
+		onPro := apply(pro.ID, f.card.ID)
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			noErr(t, "Plans.Create(pro)", r.Plans.Create(ctx, pro))
+			noErr(t, "Plans.Create(seats)", r.Plans.Create(ctx, seats))
+			noErr(t, "RateCards.Create(seat)", r.RateCards.Create(ctx, seat))
+			noErr(t, "PlanRateCards.Create(starter)", r.PlanRateCards.Create(ctx, apply(f.plan.ID, f.filtered.ID), nil))
+			noErr(t, "PlanRateCards.Create(pro)", r.PlanRateCards.Create(ctx, onPro, nil))
+			return r.PlanRateCards.Create(ctx, apply(seats.ID, seat.ID), nil)
+		})
+		list := func(r port.Repos, ctx context.Context, o core.OrganizationID, q catalog.PlanListFilter) []core.PlanID {
+			return ids(listAll(t, 1, func(p core.PageRequest) (core.Page[*catalog.Plan], error) {
+				return r.Plans.List(ctx, o, q, p)
+			}), catalogPlanID)
+		}
+		tests := []struct {
+			name   string
+			source string
+			filter catalog.PlanListFilter
+			want   []core.PlanID
+		}{
+			{"product", "spec/queries/catalog_plans_query_spec.rb:44", catalog.PlanListFilter{Products: []core.ProductID{f.fixed.ID}}, []core.PlanID{seats.ID}},
+			{"several products", "spec/queries/catalog_plans_query_spec.rb:52", catalog.PlanListFilter{Products: []core.ProductID{f.product.ID, f.fixed.ID}}, []core.PlanID{f.plan.ID, pro.ID, seats.ID}},
+			{"product filter", "spec/queries/catalog_plans_query_spec.rb:69", catalog.PlanListFilter{ProductFilters: []core.ProductFilterID{f.filter.ID}}, []core.PlanID{f.plan.ID}},
+			{"product category", "spec/queries/catalog_plans_query_spec.rb:77", catalog.PlanListFilter{ProductCategories: []core.ProductCategoryID{f.category.ID}}, []core.PlanID{f.plan.ID, pro.ID}},
+			{"rate card", "spec/queries/catalog_plans_query_spec.rb:91", catalog.PlanListFilter{RateCards: []core.RateCardID{seat.ID}}, []core.PlanID{seats.ID}},
+			{"filters only different cards match", "spec/queries/catalog_plans_query_spec.rb:99", catalog.PlanListFilter{ProductFilters: []core.ProductFilterID{f.filter.ID}, RateCards: []core.RateCardID{seat.ID}}, []core.PlanID{}},
+		}
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			for _, tt := range tests {
+				t.Log("source: " + tt.source)
+				equal(t, "Plans.List("+tt.name+")", list(r, ctx, org, tt.filter), tt.want)
+			}
+			// source: spec/queries/catalog_plans_query_spec.rb:60
+			equal(t, "Plans.List(other organization)", list(r, ctx, b.OrganizationID, catalog.PlanListFilter{RateCards: []core.RateCardID{seat.ID}}), []core.PlanID{})
+			return nil
+		})
+		// source: spec/queries/catalog_plans_query_spec.rb:109
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			noErr(t, "PlanRateCards.Discard", r.PlanRateCards.Discard(ctx, org, onPro.ID, at(time.Minute)))
+			equal(t, "Plans.List(removed card)", list(r, ctx, org, catalog.PlanListFilter{RateCards: []core.RateCardID{f.card.ID}}), []core.PlanID{})
+			return nil
+		})
+	})
 }

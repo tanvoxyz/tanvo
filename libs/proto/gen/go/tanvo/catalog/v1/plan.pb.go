@@ -1765,7 +1765,9 @@ type ListPlansRequest_builder struct {
 	PageToken *string
 	// An AIP-160 filter over `status`, `interval`, `amount.currency`,
 	// `parent_id` and `has_parent` (child plans are excluded unless the
-	// filter names them).
+	// filter names them), and `rate_card_id`, `product_id`,
+	// `product_filter_id` and `product_category_id` (each an OR of IDs): the
+	// plans with an applied rate card that matches every one given.
 	// `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
 	// date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
 	Filter *string

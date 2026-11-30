@@ -2,6 +2,7 @@ package rpc_test
 
 import (
 	"net/http"
+	"net/url"
 	"slices"
 	"testing"
 
@@ -209,4 +210,39 @@ func TestRatePhasesREST(t *testing.T) {
 	}
 	t.Log("source: spec/requests/api/v2/plan_rate_cards/rate_phases_controller_spec.rb:310")
 	f.fail(t, http.MethodDelete, path+"/code%3Adefault", nil, http.StatusBadRequest, "indefinite_phase_not_deletable")
+}
+
+func TestListPlansByRateCard(t *testing.T) {
+	t.Parallel()
+	f := newPlanRateCardFixture(t)
+	f.do(t, http.MethodPost, f.path, `{"rate_card_id":"code:api_usd"}`, http.StatusOK)
+	other := f.s.Fixtures.Plan(period.Monthly, 0)
+	t.Log("source: spec/queries/catalog_plans_query_spec.rb:44")
+	for _, c := range []struct {
+		filter string
+		want   []string
+	}{
+		{`rate_card_id = "` + f.card.ID + `"`, []string{f.plan.ID.String()}},
+		{`product_id = "` + f.product.ID + `"`, []string{f.plan.ID.String()}},
+		{`product_category_id = "` + f.category.ID + `"`, []string{f.plan.ID.String()}},
+		{`rate_card_id = "` + f.card.ID + `" AND product_id = "` + f.product.ID + `"`, []string{f.plan.ID.String()}},
+		{`rate_card_id = "` + unknownID[core.RateCardID]() + `"`, nil},
+		{`product_filter_id = "` + unknownID[core.ProductFilterID]() + `"`, nil},
+	} {
+		var got []string
+		for _, p := range decode[struct {
+			Plans []restPlan `json:"plans"`
+		}](t, f.do(t, http.MethodGet, "/v1/plans?filter="+url.QueryEscape(c.filter), nil, http.StatusOK)).Plans {
+			if p.ID == other.ID.String() {
+				t.Errorf("filter %s: got plan %s, want only plans priced by the card", c.filter, p.ID)
+			}
+			got = append(got, p.ID)
+		}
+		if !slices.Equal(got, c.want) {
+			t.Errorf("filter %s: got plans = %v, want = %v", c.filter, got, c.want)
+		}
+	}
+	for _, filter := range []string{`rate_card_id = "nope"`, `product_id = "nope"`, `product_filter_id = "nope"`, `product_category_id = "nope"`} {
+		f.do(t, http.MethodGet, "/v1/plans?filter="+url.QueryEscape(filter), nil, http.StatusBadRequest)
+	}
 }

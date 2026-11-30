@@ -221,7 +221,7 @@ func (tx *storeTx) bind() port.Repos {
 		CustomerErrorDetails: customerErrorDetailRepo{st.customer},
 
 		Metrics:         metricRepo{st.catalog},
-		Plans:           planRepo{st.catalog},
+		Plans:           planRepo{st.catalog, st.productCatalog},
 		Charges:         chargeRepo{st.catalog},
 		FixedCharges:    fixedChargeRepo{st.catalog},
 		AddOns:          addOnRepo{st.catalog},

@@ -506,7 +506,10 @@ func planIDStrings[I fmt.Stringer](ids []I) []string {
 	return out
 }
 
-var planFilterFields = []string{"status", "interval", "amount.currency", "parent_id", "has_parent"}
+var planFilterFields = []string{
+	"status", "interval", "amount.currency", "parent_id", "has_parent",
+	"rate_card_id", "product_id", "product_filter_id", "product_category_id",
+}
 
 // planListFilter parses the filter of ListPlans.
 func planListFilter(s string, created *core.TimeRange) (catalog.PlanListFilter, error) {
@@ -548,6 +551,18 @@ func planListFilter(s string, created *core.TimeRange) (catalog.PlanListFilter, 
 		return f, err
 	}
 	if f.HasParent, err = FilterBool("has_parent", eq["has_parent"]); err != nil {
+		return f, err
+	}
+	if f.RateCards, err = filterIDs[core.RateCardID]("rate_card_id", eq["rate_card_id"]); err != nil {
+		return f, err
+	}
+	if f.Products, err = filterIDs[core.ProductID]("product_id", eq["product_id"]); err != nil {
+		return f, err
+	}
+	if f.ProductFilters, err = filterIDs[core.ProductFilterID]("product_filter_id", eq["product_filter_id"]); err != nil {
+		return f, err
+	}
+	if f.ProductCategories, err = filterIDs[core.ProductCategoryID]("product_category_id", eq["product_category_id"]); err != nil {
 		return f, err
 	}
 	return f, nil

@@ -196,6 +196,20 @@ WHERE p.organization_id = @organization_id
   AND (sqlc.narg(currency)::text IS NULL OR p.currency = sqlc.narg(currency))
   AND (sqlc.narg(parent_id)::uuid IS NULL OR p.parent_id = sqlc.narg(parent_id))
   AND (sqlc.narg(has_parent)::boolean IS NULL OR (p.parent_id IS NOT NULL) = sqlc.narg(has_parent))
+  -- One kept applied rate card must match every rate card filter given
+  -- (catalog_plans_query.rb:46-60).
+  AND (NOT @rate_card_scoped::boolean OR EXISTS (
+    SELECT 1 FROM plan_rate_cards prc
+    JOIN rate_cards rc ON rc.organization_id = prc.organization_id AND rc.id = prc.rate_card_id
+    WHERE prc.organization_id = p.organization_id AND prc.plan_id = p.id
+      AND prc.deleted_at IS NULL AND rc.deleted_at IS NULL
+      AND (cardinality(@rate_card_ids::uuid[]) = 0 OR rc.id = ANY(@rate_card_ids::uuid[]))
+      AND (cardinality(@product_ids::uuid[]) = 0 OR rc.product_id = ANY(@product_ids::uuid[]))
+      AND (cardinality(@product_filter_ids::uuid[]) = 0 OR rc.product_filter_id = ANY(@product_filter_ids::uuid[]))
+      AND (cardinality(@product_category_ids::uuid[]) = 0 OR EXISTS (
+        SELECT 1 FROM products pr
+        WHERE pr.organization_id = rc.organization_id AND pr.id = rc.product_id
+          AND pr.product_category_id = ANY(@product_category_ids::uuid[])))))
   AND (sqlc.narg(search)::text IS NULL OR p.name ILIKE sqlc.narg(search) OR p.code ILIKE sqlc.narg(search))
   AND (sqlc.narg(created_from)::timestamptz IS NULL OR p.created_at >= sqlc.narg(created_from))
   AND (sqlc.narg(created_to)::timestamptz IS NULL OR p.created_at <= sqlc.narg(created_to))

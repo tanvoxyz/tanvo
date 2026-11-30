@@ -88,6 +88,18 @@ type PlanListFilter struct {
 	// HasParent, when set, keeps only override plans (true) or only
 	// original plans (false).
 	HasParent *bool
+	// RateCards, Products, ProductFilters and ProductCategories, when any
+	// is not empty, keep only plans with an applied rate card matching
+	// every one that is not empty: the card is one of RateCards, prices
+	// one of Products or ProductFilters, or prices a product in one of
+	// ProductCategories (lago CatalogPlansQuery).
+	RateCards []core.RateCardID
+	// Products: see RateCards.
+	Products []core.ProductID
+	// ProductFilters: see RateCards.
+	ProductFilters []core.ProductFilterID
+	// ProductCategories: see RateCards.
+	ProductCategories []core.ProductCategoryID
 	// Search keeps plans whose name or code contains the trimmed term
 	// (case-insensitive, with LIKE wildcards matched literally).
 	Search string

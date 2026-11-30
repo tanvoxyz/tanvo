@@ -249,7 +249,10 @@ func (r metricRepo) List(_ context.Context, org core.OrganizationID, f catalog.M
 }
 
 // planRepo implements catalog.PlanRepository.
-type planRepo struct{ d *catalogData }
+type planRepo struct {
+	d  *catalogData
+	pc *productCatalogData
+}
 
 func (r planRepo) check(p *catalog.Plan) error {
 	if p.IsChild() || p.Deleted() {
@@ -325,6 +328,7 @@ func (r planRepo) List(_ context.Context, org core.OrganizationID, f catalog.Pla
 			(f.Currency.IsZero() || p.Currency == f.Currency) &&
 			(f.ParentID.IsZero() || p.ParentID == f.ParentID) &&
 			(f.HasParent == nil || *f.HasParent == !p.IsParent()) &&
+			r.pricedBy(p, f) &&
 			matchesNameOrCode(f.Search, p.Name, p.Code)
 	})
 	rows = createdWithin(rows, page.Created, func(x *catalog.Plan) time.Time { return x.CreatedAt })
@@ -332,6 +336,35 @@ func (r planRepo) List(_ context.Context, org core.OrganizationID, f catalog.Pla
 		return paginateByName(rows, func(p *catalog.Plan) nameKey { return nameKey{p.Name, p.CreatedAt, p.ID.UUID()} }, page)
 	}
 	return paginate(rows, func(p *catalog.Plan) core.PlanID { return p.ID }, page)
+}
+
+// pricedBy reports whether a kept rate card applied to p matches every
+// rate card filter of f, or f has none.
+func (r planRepo) pricedBy(p *catalog.Plan, f catalog.PlanListFilter) bool {
+	if len(f.RateCards)+len(f.Products)+len(f.ProductFilters)+len(f.ProductCategories) == 0 {
+		return true
+	}
+	return r.pc.planRateCards.any(func(a *catalog.PlanRateCard) bool {
+		if a.OrganizationID != p.OrganizationID || a.PlanID != p.ID || !kept(a.DeletedAt) {
+			return false
+		}
+		c, ok := r.pc.rateCards.get(a.RateCardID)
+		if !ok || c.OrganizationID != p.OrganizationID || !kept(c.DeletedAt) {
+			return false
+		}
+		if len(f.RateCards) > 0 && !slices.Contains(f.RateCards, c.ID) ||
+			len(f.Products) > 0 && !slices.Contains(f.Products, c.ProductID) ||
+			len(f.ProductFilters) > 0 && !slices.Contains(f.ProductFilters, c.ProductFilterID) {
+			return false
+		}
+		if len(f.ProductCategories) > 0 {
+			prod, ok := r.pc.products.get(c.ProductID)
+			if !ok || !slices.Contains(f.ProductCategories, prod.ProductCategoryID) {
+				return false
+			}
+		}
+		return true
+	})
 }
 
 // chargeRepo implements catalog.ChargeRepository. A stored charge holds

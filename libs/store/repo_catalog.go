@@ -681,7 +681,10 @@ func (r planRepo) List(ctx context.Context, org core.OrganizationID, f catalog.P
 		CreatedFrom: page.Created.FromPtr(), CreatedTo: page.Created.ToPtr(),
 		OrganizationID: org.UUID(), IncludeChildren: f.IncludeChildren, Statuses: enumStrings(f.Statuses),
 		Intervals: intervalStrings(f.Intervals), Currency: optString(f.Currency.Code()), ParentID: optUUID(f.ParentID), HasParent: f.HasParent,
-		Search: searchArg(f.Search), After: after, ByName: byName, AfterName: afterName, AfterAt: afterAt, Lim: lim,
+		RateCardScoped: len(f.RateCards) > 0 || len(f.Products) > 0 || len(f.ProductFilters) > 0 || len(f.ProductCategories) > 0,
+		RateCardIds:    uuids(f.RateCards), ProductIds: uuids(f.Products), ProductFilterIds: uuids(f.ProductFilters),
+		ProductCategoryIds: uuids(f.ProductCategories),
+		Search:             searchArg(f.Search), After: after, ByName: byName, AfterName: afterName, AfterAt: afterAt, Lim: lim,
 	})
 	if err != nil {
 		return core.Page[*catalog.Plan]{}, fmt.Errorf("list plans: %w", mapErr(err))

@@ -2042,36 +2042,55 @@ WHERE p.organization_id = $1
   AND ($5::text IS NULL OR p.currency = $5)
   AND ($6::uuid IS NULL OR p.parent_id = $6)
   AND ($7::boolean IS NULL OR (p.parent_id IS NOT NULL) = $7)
-  AND ($8::text IS NULL OR p.name ILIKE $8 OR p.code ILIKE $8)
-  AND ($9::timestamptz IS NULL OR p.created_at >= $9)
-  AND ($10::timestamptz IS NULL OR p.created_at <= $10)
-  AND ($11::uuid IS NULL
-       OR ($12::boolean AND (p.name COLLATE "C" > $13::text COLLATE "C"
-                                  OR (p.name = $13::text
-                                      AND (p.created_at < $14::timestamptz
-                                           OR (p.created_at = $14::timestamptz AND p.id > $11)))))
-       OR (NOT $12::boolean AND p.id > $11))
-ORDER BY CASE WHEN $12::boolean THEN p.name COLLATE "C" END,
-  CASE WHEN $12::boolean THEN p.created_at END DESC, p.id
-LIMIT $15
+  -- One kept applied rate card must match every rate card filter given
+  -- (catalog_plans_query.rb:46-60).
+  AND (NOT $8::boolean OR EXISTS (
+    SELECT 1 FROM plan_rate_cards prc
+    JOIN rate_cards rc ON rc.organization_id = prc.organization_id AND rc.id = prc.rate_card_id
+    WHERE prc.organization_id = p.organization_id AND prc.plan_id = p.id
+      AND prc.deleted_at IS NULL AND rc.deleted_at IS NULL
+      AND (cardinality($9::uuid[]) = 0 OR rc.id = ANY($9::uuid[]))
+      AND (cardinality($10::uuid[]) = 0 OR rc.product_id = ANY($10::uuid[]))
+      AND (cardinality($11::uuid[]) = 0 OR rc.product_filter_id = ANY($11::uuid[]))
+      AND (cardinality($12::uuid[]) = 0 OR EXISTS (
+        SELECT 1 FROM products pr
+        WHERE pr.organization_id = rc.organization_id AND pr.id = rc.product_id
+          AND pr.product_category_id = ANY($12::uuid[])))))
+  AND ($13::text IS NULL OR p.name ILIKE $13 OR p.code ILIKE $13)
+  AND ($14::timestamptz IS NULL OR p.created_at >= $14)
+  AND ($15::timestamptz IS NULL OR p.created_at <= $15)
+  AND ($16::uuid IS NULL
+       OR ($17::boolean AND (p.name COLLATE "C" > $18::text COLLATE "C"
+                                  OR (p.name = $18::text
+                                      AND (p.created_at < $19::timestamptz
+                                           OR (p.created_at = $19::timestamptz AND p.id > $16)))))
+       OR (NOT $17::boolean AND p.id > $16))
+ORDER BY CASE WHEN $17::boolean THEN p.name COLLATE "C" END,
+  CASE WHEN $17::boolean THEN p.created_at END DESC, p.id
+LIMIT $20
 `
 
 type ListPlansParams struct {
-	OrganizationID  uuid.UUID
-	IncludeChildren bool
-	Statuses        []string
-	Intervals       []string
-	Currency        *string
-	ParentID        *uuid.UUID
-	HasParent       *bool
-	Search          *string
-	CreatedFrom     *time.Time
-	CreatedTo       *time.Time
-	After           *uuid.UUID
-	ByName          bool
-	AfterName       *string
-	AfterAt         *time.Time
-	Lim             int32
+	OrganizationID     uuid.UUID
+	IncludeChildren    bool
+	Statuses           []string
+	Intervals          []string
+	Currency           *string
+	ParentID           *uuid.UUID
+	HasParent          *bool
+	RateCardScoped     bool
+	RateCardIds        []uuid.UUID
+	ProductIds         []uuid.UUID
+	ProductFilterIds   []uuid.UUID
+	ProductCategoryIds []uuid.UUID
+	Search             *string
+	CreatedFrom        *time.Time
+	CreatedTo          *time.Time
+	After              *uuid.UUID
+	ByName             bool
+	AfterName          *string
+	AfterAt            *time.Time
+	Lim                int32
 }
 
 type ListPlansRow struct {
@@ -2091,6 +2110,11 @@ func (q *Queries) ListPlans(ctx context.Context, arg ListPlansParams) ([]ListPla
 		arg.Currency,
 		arg.ParentID,
 		arg.HasParent,
+		arg.RateCardScoped,
+		arg.RateCardIds,
+		arg.ProductIds,
+		arg.ProductFilterIds,
+		arg.ProductCategoryIds,
 		arg.Search,
 		arg.CreatedFrom,
 		arg.CreatedTo,
