@@ -104,6 +104,7 @@ function NewWallet() {
         onChange={setValue}
         currency={c.currency}
         creating
+        privileged={org.can("wallets:update")}
         tried={tried}
         nextKey={() => keys.current++}
       />

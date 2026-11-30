@@ -34,6 +34,9 @@ function TopUp() {
   const queryClient = useQueryClient();
   const { customerId, walletId } = Route.useParams();
   const w = useSuspenseQuery(WalletService.method.getWallet, { walletId }).data.wallet!;
+  // Granting and voiding credits and ignoring the paid top-up limits need
+  // wallets:update besides wallets:top_up.
+  const privileged = org.can("wallets:update");
   const [mode, setMode] = useState<"add" | "void">("add");
   const [paid, setPaid] = useState("");
   const [granted, setGranted] = useState("");
@@ -120,15 +123,17 @@ function TopUp() {
         />
       </Card>
       <FormSection title={t("wallets.transaction")}>
-        <Segmented
-          aria-label={t("wallets.transaction")}
-          value={mode}
-          onValueChange={setMode}
-          options={[
-            { value: "add", label: t("wallets.addCredits") },
-            { value: "void", label: t("wallets.voidCredits") },
-          ]}
-        />
+        {privileged && (
+          <Segmented
+            aria-label={t("wallets.transaction")}
+            value={mode}
+            onValueChange={setMode}
+            options={[
+              { value: "add", label: t("wallets.addCredits") },
+              { value: "void", label: t("wallets.voidCredits") },
+            ]}
+          />
+        )}
         {mode === "add" ? (
           <>
             <FieldRow>
@@ -140,14 +145,16 @@ function TopUp() {
               >
                 <Input value={paid} onChange={(e) => setPaid(e.target.value)} inputMode="decimal" mono />
               </Field>
-              <Field
-                label={t("wallets.grantedCredits")}
-                optional
-                description={t("wallets.worth", { amount: worth(granted || "0") })}
-                error={tried && !opt(granted) ? t("wallets.invalid") : undefined}
-              >
-                <Input value={granted} onChange={(e) => setGranted(e.target.value)} inputMode="decimal" mono />
-              </Field>
+              {privileged && (
+                <Field
+                  label={t("wallets.grantedCredits")}
+                  optional
+                  description={t("wallets.worth", { amount: worth(granted || "0") })}
+                  error={tried && !opt(granted) ? t("wallets.invalid") : undefined}
+                >
+                  <Input value={granted} onChange={(e) => setGranted(e.target.value)} inputMode="decimal" mono />
+                </Field>
+              )}
             </FieldRow>
             {tried && !paid.trim() && !granted.trim() && (
               <p className="text-callout text-danger-fg">{t("wallets.topUpEmpty")}</p>
@@ -169,7 +176,9 @@ function TopUp() {
               checked={requiresPayment}
               onCheckedChange={setRequiresPayment}
             />
-            <Switch label={t("wallets.ignoreLimits")} checked={ignoreLimits} onCheckedChange={setIgnoreLimits} />
+            {privileged && (
+              <Switch label={t("wallets.ignoreLimits")} checked={ignoreLimits} onCheckedChange={setIgnoreLimits} />
+            )}
           </>
         ) : (
           <>

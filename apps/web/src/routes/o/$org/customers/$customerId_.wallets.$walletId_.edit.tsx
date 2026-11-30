@@ -121,6 +121,7 @@ function EditWallet() {
         onChange={setValue}
         currency={w.currency}
         creating={false}
+        privileged
         tried={tried}
         nextKey={() => keys.current++}
       />

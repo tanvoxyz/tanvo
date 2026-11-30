@@ -116,12 +116,17 @@ function MetricBadge({ id, onRemove }: { id: string; onRemove: () => void }) {
   );
 }
 
-/** The fields of a wallet. */
+/**
+ * The fields of a wallet. Without privileged (`wallets:update`), the
+ * granted credits, the paid top-up limit override and the recurring rules
+ * are left out, as the server refuses them.
+ */
 export function WalletFields({
   value,
   onChange,
   currency,
   creating,
+  privileged,
   tried,
   nextKey,
 }: {
@@ -129,6 +134,7 @@ export function WalletFields({
   onChange: (v: WalletEdit) => void;
   currency: string;
   creating: boolean;
+  privileged: boolean;
   tried: boolean;
   nextKey: () => number;
 }) {
@@ -212,14 +218,16 @@ export function WalletFields({
                 mono
               />
             </Field>
-            <Field label={t("wallets.grantedCredits")} optional error={err(opt(value.grantedCredits))}>
-              <Input
-                value={value.grantedCredits}
-                onChange={(e) => set({ grantedCredits: e.target.value })}
-                inputMode="decimal"
-                mono
-              />
-            </Field>
+            {privileged && (
+              <Field label={t("wallets.grantedCredits")} optional error={err(opt(value.grantedCredits))}>
+                <Input
+                  value={value.grantedCredits}
+                  onChange={(e) => set({ grantedCredits: e.target.value })}
+                  inputMode="decimal"
+                  mono
+                />
+              </Field>
+            )}
           </FieldRow>
           <Field label={t("wallets.transactionName")} optional>
             <Input
@@ -228,11 +236,13 @@ export function WalletFields({
               maxLength={255}
             />
           </Field>
-          <Switch
-            label={t("wallets.ignoreLimits")}
-            checked={value.ignoreLimits}
-            onCheckedChange={(c) => set({ ignoreLimits: c })}
-          />
+          {privileged && (
+            <Switch
+              label={t("wallets.ignoreLimits")}
+              checked={value.ignoreLimits}
+              onCheckedChange={(c) => set({ ignoreLimits: c })}
+            />
+          )}
         </FormSection>
       )}
       <FormSection title={t("wallets.topUps")} description={t("wallets.topUpsHint")}>
@@ -317,9 +327,11 @@ export function WalletFields({
           </div>
         </Field>
       </FormSection>
-      <FormSection title={t("wallets.rules")} description={t("wallets.rulesHint")}>
-        <RulesEditor rules={value.rules} onChange={(rules) => set({ rules })} nextKey={nextKey} tried={tried} />
-      </FormSection>
+      {privileged && (
+        <FormSection title={t("wallets.rules")} description={t("wallets.rulesHint")}>
+          <RulesEditor rules={value.rules} onChange={(rules) => set({ rules })} nextKey={nextKey} tried={tried} />
+        </FormSection>
+      )}
     </>
   );
 }
