@@ -112,6 +112,11 @@ const (
 	ActivityOrderFormVoided                ActivityType = "order_form.voided"
 	ActivityOrderCreated                   ActivityType = "order.created"
 	ActivityOrderExecuted                  ActivityType = "order.executed"
+	// The add-on types are a Tanvo addition: lago-api logs no activity
+	// of add-ons.
+	ActivityAddOnCreated ActivityType = "add_on.created"
+	ActivityAddOnUpdated ActivityType = "add_on.updated"
+	ActivityAddOnDeleted ActivityType = "add_on.deleted"
 )
 
 // ActivityTypes returns every [ActivityType], in declaration order.
@@ -148,6 +153,7 @@ func ActivityTypes() []ActivityType {
 		ActivityOrderFormCreated, ActivityOrderFormSigned, ActivityOrderFormFileUploaded,
 		ActivityOrderFormExpired, ActivityOrderFormVoided,
 		ActivityOrderCreated, ActivityOrderExecuted,
+		ActivityAddOnCreated, ActivityAddOnUpdated, ActivityAddOnDeleted,
 	}
 }
 
@@ -191,6 +197,8 @@ const (
 	ResourceQuote            ResourceType = "quote"
 	ResourceOrderForm        ResourceType = "order_form"
 	ResourceOrder            ResourceType = "order"
+	// ResourceAddOn is a Tanvo addition, as are the add-on activity types.
+	ResourceAddOn ResourceType = "add_on"
 )
 
 // ResourceTypes returns every [ResourceType], in declaration order.
@@ -201,6 +209,7 @@ func ResourceTypes() []ResourceType {
 		ResourcePaymentReceipt, ResourcePaymentRequest, ResourceFeature, ResourceProduct, ResourceProductCategory,
 		ResourceProductFilter, ResourceRateCard, ResourceQuote, ResourceOrderForm, ResourceOrder,
 		ResourceRateCardRate, ResourcePlanRateCard, ResourceContractRateCard, ResourceContract,
+		ResourceAddOn,
 	}
 }
 

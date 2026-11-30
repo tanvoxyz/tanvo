@@ -28,9 +28,10 @@ func (r *captureRepo) Create(_ context.Context, l *auditlog.ActivityLog) error {
 func TestActivityTypes(t *testing.T) {
 	t.Parallel()
 	t.Log("source: app/models/clickhouse/activity_log.rb:57 (ACTIVITY_TYPES, 89 types) and :30 (RESOURCE_TYPES, 24 kinds)")
+	// Tanvo addition: the three add-on types and their resource.
 	types, resources := auditlog.ActivityTypes(), auditlog.ResourceTypes()
-	if len(types) != 89 || len(resources) != 24 {
-		t.Errorf("types got = %d, %d, want = 89, 24", len(types), len(resources))
+	if len(types) != 89+3 || len(resources) != 24+1 {
+		t.Errorf("types got = %d, %d, want = 92, 25", len(types), len(resources))
 	}
 	seen := map[auditlog.ActivityType]bool{}
 	for _, ty := range types {

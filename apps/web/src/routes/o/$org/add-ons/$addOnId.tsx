@@ -19,7 +19,7 @@ import { ButtonLink } from "~/components/link.tsx";
 import { ensure } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
-import { orDash, useTaxItems } from "../plans/-kit.tsx";
+import { ActivityLogs, orDash, useTaxItems } from "../plans/-kit.tsx";
 
 export const Route = createFileRoute("/o/$org/add-ons/$addOnId")({
   loader: ({ context, params }) =>
@@ -123,6 +123,11 @@ function AddOnPage() {
             ]}
           />
         </Card>
+        {org.can("audit_logs:read") && (
+          <Section title={t("plans.activity.title")} className="lg:col-span-2">
+            <ActivityLogs resourceType="add_on" resourceId={a.id} />
+          </Section>
+        )}
       </div>
       <Confirm
         open={deleting}

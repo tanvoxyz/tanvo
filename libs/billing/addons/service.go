@@ -8,6 +8,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
 	"github.com/tanvoxyz/tanvo/libs/billing/refs"
 	"github.com/tanvoxyz/tanvo/libs/core"
+	"github.com/tanvoxyz/tanvo/libs/core/auditlog"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/core/webhook"
@@ -17,9 +18,10 @@ import (
 // Resource is the resource name of the not-found errors.
 const Resource = "add_on"
 
-// Service manages add-ons. It uses d.Tx, d.Clock, d.IDs and d.Webhooks
-// only: creating, updating and deleting an add-on send add_on.created,
-// add_on.updated and add_on.deleted (v1.57.0).
+// Service manages add-ons. It uses d.Tx, d.Clock, d.IDs, d.Webhooks and
+// the activity log only: creating, updating and deleting an add-on send
+// add_on.created, add_on.updated and add_on.deleted (v1.57.0), and log
+// the activity of the same names (a Tanvo addition).
 type Service struct {
 	d *kernel.Deps
 }
@@ -91,6 +93,9 @@ func (s *Service) Create(ctx context.Context, org core.OrganizationID, in Create
 		if err := r.AddOns.Create(ctx, a); err != nil {
 			return codeConflict(err)
 		}
+		if err := s.log(ctx, r, auditlog.ActivityAddOnCreated, nil, a); err != nil {
+			return err
+		}
 		return s.emit(ctx, webhook.EventTypeAddOnCreated, a)
 	})
 	if err != nil {
@@ -129,6 +134,10 @@ func (s *Service) Update(ctx context.Context, org core.OrganizationID, id core.A
 		if err != nil {
 			return err
 		}
+		before, err := auditlog.ObjectOf(a)
+		if err != nil {
+			return fmt.Errorf("log add-on: %w", err)
+		}
 		in.Name.Apply(&a.Name)
 		in.InvoiceDisplayName.Apply(&a.InvoiceDisplayName)
 		in.Description.Apply(&a.Description)
@@ -150,6 +159,9 @@ func (s *Service) Update(ctx context.Context, org core.OrganizationID, id core.A
 			return codeConflict(err)
 		}
 		out = a
+		if err := s.log(ctx, r, auditlog.ActivityAddOnUpdated, before, a); err != nil {
+			return err
+		}
 		return s.emit(ctx, webhook.EventTypeAddOnUpdated, a)
 	})
 	if err != nil {
@@ -179,6 +191,9 @@ func (s *Service) Delete(ctx context.Context, org core.OrganizationID, id core.A
 		}
 		a.DeletedAt, a.UpdatedAt = &now, now
 		out = a
+		if err := s.log(ctx, r, auditlog.ActivityAddOnDeleted, nil, a); err != nil {
+			return err
+		}
 		return s.emit(ctx, webhook.EventTypeAddOnDeleted, a)
 	})
 	if err != nil {
@@ -192,6 +207,16 @@ func (s *Service) Delete(ctx context.Context, org core.OrganizationID, id core.A
 // source: app/services/add_ons/create_service.rb, update_service.rb, destroy_service.rb (f6c0f2fcb)
 func (s *Service) emit(ctx context.Context, t webhook.EventType, a *catalog.AddOn) error {
 	return kernel.Emit(ctx, s.d, a.OrganizationID, t, Resource, a.ID.UUID(), a)
+}
+
+// log records the activity log t of add-on a, whose attributes before an
+// update are before. lago-api logs no activity of add-ons; Tanvo
+// addition, as for plans and coupons.
+func (s *Service) log(ctx context.Context, r port.Repos, t auditlog.ActivityType, before map[string]any, a *catalog.AddOn) error {
+	return s.d.LogChange(ctx, r, kernel.Change{
+		Type: t, OrganizationID: a.OrganizationID, ResourceType: auditlog.ResourceAddOn, ResourceID: a.ID.UUID(),
+		Object: a, Before: before,
+	})
 }
 
 // Get returns the add-on id.
