@@ -30,6 +30,54 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// RateSource is what prices a rate card's billing window.
+type RateSource int32
+
+const (
+	// Unspecified.
+	RateSource_RATE_SOURCE_UNSPECIFIED RateSource = 0
+	// The rate card's rate in force.
+	RateSource_RATE_SOURCE_RATE RateSource = 1
+	// The override of the phase in force.
+	RateSource_RATE_SOURCE_PHASE_OVERRIDE RateSource = 2
+)
+
+// Enum value maps for RateSource.
+var (
+	RateSource_name = map[int32]string{
+		0: "RATE_SOURCE_UNSPECIFIED",
+		1: "RATE_SOURCE_RATE",
+		2: "RATE_SOURCE_PHASE_OVERRIDE",
+	}
+	RateSource_value = map[string]int32{
+		"RATE_SOURCE_UNSPECIFIED":    0,
+		"RATE_SOURCE_RATE":           1,
+		"RATE_SOURCE_PHASE_OVERRIDE": 2,
+	}
+)
+
+func (x RateSource) Enum() *RateSource {
+	p := new(RateSource)
+	*p = x
+	return p
+}
+
+func (x RateSource) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (RateSource) Descriptor() protoreflect.EnumDescriptor {
+	return file_tanvo_subscription_v1_contract_proto_enumTypes[0].Descriptor()
+}
+
+func (RateSource) Type() protoreflect.EnumType {
+	return &file_tanvo_subscription_v1_contract_proto_enumTypes[0]
+}
+
+func (x RateSource) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
 // Contract is a subscription priced by the rate cards applied to it.
 type Contract struct {
 	state                                 protoimpl.MessageState `protogen:"opaque.v1"`
@@ -4002,11 +4050,1319 @@ func (b0 DeleteContractRatePhaseResponse_builder) Build() *DeleteContractRatePha
 	return m0
 }
 
+// GetContractUsageRequest is the request of ContractService.GetContractUsage.
+type GetContractUsageRequest struct {
+	state                        protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ExternalId        *string                `protobuf:"bytes,1,opt,name=external_id,json=externalId"`
+	xxx_hidden_ApplyTaxes        bool                   `protobuf:"varint,2,opt,name=apply_taxes,json=applyTaxes"`
+	xxx_hidden_RateCardCode      *string                `protobuf:"bytes,3,opt,name=rate_card_code,json=rateCardCode"`
+	xxx_hidden_ProductCode       *string                `protobuf:"bytes,4,opt,name=product_code,json=productCode"`
+	xxx_hidden_ProductFilterCode *string                `protobuf:"bytes,5,opt,name=product_filter_code,json=productFilterCode"`
+	xxx_hidden_ProductType       v11.ProductType        `protobuf:"varint,6,opt,name=product_type,json=productType,enum=tanvo.catalog.v1.ProductType"`
+	XXX_raceDetectHookData       protoimpl.RaceDetectHookData
+	XXX_presence                 [1]uint32
+	unknownFields                protoimpl.UnknownFields
+	sizeCache                    protoimpl.SizeCache
+}
+
+func (x *GetContractUsageRequest) Reset() {
+	*x = GetContractUsageRequest{}
+	mi := &file_tanvo_subscription_v1_contract_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetContractUsageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetContractUsageRequest) ProtoMessage() {}
+
+func (x *GetContractUsageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_subscription_v1_contract_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetContractUsageRequest) GetExternalId() string {
+	if x != nil {
+		if x.xxx_hidden_ExternalId != nil {
+			return *x.xxx_hidden_ExternalId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetContractUsageRequest) GetApplyTaxes() bool {
+	if x != nil {
+		return x.xxx_hidden_ApplyTaxes
+	}
+	return false
+}
+
+func (x *GetContractUsageRequest) GetRateCardCode() string {
+	if x != nil {
+		if x.xxx_hidden_RateCardCode != nil {
+			return *x.xxx_hidden_RateCardCode
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetContractUsageRequest) GetProductCode() string {
+	if x != nil {
+		if x.xxx_hidden_ProductCode != nil {
+			return *x.xxx_hidden_ProductCode
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetContractUsageRequest) GetProductFilterCode() string {
+	if x != nil {
+		if x.xxx_hidden_ProductFilterCode != nil {
+			return *x.xxx_hidden_ProductFilterCode
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetContractUsageRequest) GetProductType() v11.ProductType {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 5) {
+			return x.xxx_hidden_ProductType
+		}
+	}
+	return v11.ProductType(0)
+}
+
+func (x *GetContractUsageRequest) SetExternalId(v string) {
+	x.xxx_hidden_ExternalId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
+}
+
+func (x *GetContractUsageRequest) SetApplyTaxes(v bool) {
+	x.xxx_hidden_ApplyTaxes = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
+}
+
+func (x *GetContractUsageRequest) SetRateCardCode(v string) {
+	x.xxx_hidden_RateCardCode = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
+}
+
+func (x *GetContractUsageRequest) SetProductCode(v string) {
+	x.xxx_hidden_ProductCode = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+}
+
+func (x *GetContractUsageRequest) SetProductFilterCode(v string) {
+	x.xxx_hidden_ProductFilterCode = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+}
+
+func (x *GetContractUsageRequest) SetProductType(v v11.ProductType) {
+	x.xxx_hidden_ProductType = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
+}
+
+func (x *GetContractUsageRequest) HasExternalId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *GetContractUsageRequest) HasApplyTaxes() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *GetContractUsageRequest) HasRateCardCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *GetContractUsageRequest) HasProductCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *GetContractUsageRequest) HasProductFilterCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *GetContractUsageRequest) HasProductType() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *GetContractUsageRequest) ClearExternalId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ExternalId = nil
+}
+
+func (x *GetContractUsageRequest) ClearApplyTaxes() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_ApplyTaxes = false
+}
+
+func (x *GetContractUsageRequest) ClearRateCardCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_RateCardCode = nil
+}
+
+func (x *GetContractUsageRequest) ClearProductCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_ProductCode = nil
+}
+
+func (x *GetContractUsageRequest) ClearProductFilterCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_ProductFilterCode = nil
+}
+
+func (x *GetContractUsageRequest) ClearProductType() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_ProductType = v11.ProductType_PRODUCT_TYPE_UNSPECIFIED
+}
+
+type GetContractUsageRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The contract's external ID.
+	ExternalId *string
+	// Applies the customer's taxes; true by default.
+	ApplyTaxes *bool
+	// Restricts the usage to the rate card of this code.
+	RateCardCode *string
+	// Restricts the usage to the rate cards of the product of this code.
+	ProductCode *string
+	// Restricts the usage to the rate cards of the product filter of this
+	// code.
+	ProductFilterCode *string
+	// Restricts the usage to the rate cards of products of this type.
+	ProductType *v11.ProductType
+}
+
+func (b0 GetContractUsageRequest_builder) Build() *GetContractUsageRequest {
+	m0 := &GetContractUsageRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ExternalId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
+		x.xxx_hidden_ExternalId = b.ExternalId
+	}
+	if b.ApplyTaxes != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
+		x.xxx_hidden_ApplyTaxes = *b.ApplyTaxes
+	}
+	if b.RateCardCode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
+		x.xxx_hidden_RateCardCode = b.RateCardCode
+	}
+	if b.ProductCode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
+		x.xxx_hidden_ProductCode = b.ProductCode
+	}
+	if b.ProductFilterCode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
+		x.xxx_hidden_ProductFilterCode = b.ProductFilterCode
+	}
+	if b.ProductType != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		x.xxx_hidden_ProductType = *b.ProductType
+	}
+	return m0
+}
+
+// GetContractUsageResponse is the response of ContractService.GetContractUsage.
+type GetContractUsageResponse struct {
+	state            protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Usage *ContractUsage         `protobuf:"bytes,1,opt,name=usage"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *GetContractUsageResponse) Reset() {
+	*x = GetContractUsageResponse{}
+	mi := &file_tanvo_subscription_v1_contract_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetContractUsageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetContractUsageResponse) ProtoMessage() {}
+
+func (x *GetContractUsageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_subscription_v1_contract_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetContractUsageResponse) GetUsage() *ContractUsage {
+	if x != nil {
+		return x.xxx_hidden_Usage
+	}
+	return nil
+}
+
+func (x *GetContractUsageResponse) SetUsage(v *ContractUsage) {
+	x.xxx_hidden_Usage = v
+}
+
+func (x *GetContractUsageResponse) HasUsage() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Usage != nil
+}
+
+func (x *GetContractUsageResponse) ClearUsage() {
+	x.xxx_hidden_Usage = nil
+}
+
+type GetContractUsageResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The usage.
+	Usage *ContractUsage
+}
+
+func (b0 GetContractUsageResponse_builder) Build() *GetContractUsageResponse {
+	m0 := &GetContractUsageResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Usage = b.Usage
+	return m0
+}
+
+// ContractUsage is a contract's usage on the billing windows open now.
+type ContractUsage struct {
+	state                         protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ExternalContractId *string                `protobuf:"bytes,1,opt,name=external_contract_id,json=externalContractId"`
+	xxx_hidden_ExternalCustomerId *string                `protobuf:"bytes,2,opt,name=external_customer_id,json=externalCustomerId"`
+	xxx_hidden_Amount             *v1.Money              `protobuf:"bytes,3,opt,name=amount"`
+	xxx_hidden_TaxesAmount        *v1.Money              `protobuf:"bytes,4,opt,name=taxes_amount,json=taxesAmount"`
+	xxx_hidden_TotalAmount        *v1.Money              `protobuf:"bytes,5,opt,name=total_amount,json=totalAmount"`
+	xxx_hidden_RateCards          *[]*RateCardUsage      `protobuf:"bytes,6,rep,name=rate_cards,json=rateCards"`
+	XXX_raceDetectHookData        protoimpl.RaceDetectHookData
+	XXX_presence                  [1]uint32
+	unknownFields                 protoimpl.UnknownFields
+	sizeCache                     protoimpl.SizeCache
+}
+
+func (x *ContractUsage) Reset() {
+	*x = ContractUsage{}
+	mi := &file_tanvo_subscription_v1_contract_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ContractUsage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ContractUsage) ProtoMessage() {}
+
+func (x *ContractUsage) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_subscription_v1_contract_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ContractUsage) GetExternalContractId() string {
+	if x != nil {
+		if x.xxx_hidden_ExternalContractId != nil {
+			return *x.xxx_hidden_ExternalContractId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ContractUsage) GetExternalCustomerId() string {
+	if x != nil {
+		if x.xxx_hidden_ExternalCustomerId != nil {
+			return *x.xxx_hidden_ExternalCustomerId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ContractUsage) GetAmount() *v1.Money {
+	if x != nil {
+		return x.xxx_hidden_Amount
+	}
+	return nil
+}
+
+func (x *ContractUsage) GetTaxesAmount() *v1.Money {
+	if x != nil {
+		return x.xxx_hidden_TaxesAmount
+	}
+	return nil
+}
+
+func (x *ContractUsage) GetTotalAmount() *v1.Money {
+	if x != nil {
+		return x.xxx_hidden_TotalAmount
+	}
+	return nil
+}
+
+func (x *ContractUsage) GetRateCards() []*RateCardUsage {
+	if x != nil {
+		if x.xxx_hidden_RateCards != nil {
+			return *x.xxx_hidden_RateCards
+		}
+	}
+	return nil
+}
+
+func (x *ContractUsage) SetExternalContractId(v string) {
+	x.xxx_hidden_ExternalContractId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
+}
+
+func (x *ContractUsage) SetExternalCustomerId(v string) {
+	x.xxx_hidden_ExternalCustomerId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
+}
+
+func (x *ContractUsage) SetAmount(v *v1.Money) {
+	x.xxx_hidden_Amount = v
+}
+
+func (x *ContractUsage) SetTaxesAmount(v *v1.Money) {
+	x.xxx_hidden_TaxesAmount = v
+}
+
+func (x *ContractUsage) SetTotalAmount(v *v1.Money) {
+	x.xxx_hidden_TotalAmount = v
+}
+
+func (x *ContractUsage) SetRateCards(v []*RateCardUsage) {
+	x.xxx_hidden_RateCards = &v
+}
+
+func (x *ContractUsage) HasExternalContractId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ContractUsage) HasExternalCustomerId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *ContractUsage) HasAmount() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Amount != nil
+}
+
+func (x *ContractUsage) HasTaxesAmount() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_TaxesAmount != nil
+}
+
+func (x *ContractUsage) HasTotalAmount() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_TotalAmount != nil
+}
+
+func (x *ContractUsage) ClearExternalContractId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ExternalContractId = nil
+}
+
+func (x *ContractUsage) ClearExternalCustomerId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_ExternalCustomerId = nil
+}
+
+func (x *ContractUsage) ClearAmount() {
+	x.xxx_hidden_Amount = nil
+}
+
+func (x *ContractUsage) ClearTaxesAmount() {
+	x.xxx_hidden_TaxesAmount = nil
+}
+
+func (x *ContractUsage) ClearTotalAmount() {
+	x.xxx_hidden_TotalAmount = nil
+}
+
+type ContractUsage_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The contract's external ID.
+	ExternalContractId *string
+	// The customer's external ID.
+	ExternalCustomerId *string
+	// The usage amount before taxes.
+	Amount *v1.Money
+	// The taxes.
+	TaxesAmount *v1.Money
+	// The total.
+	TotalAmount *v1.Money
+	// The usage per rate card, the oldest window first, then the one
+	// closing first, then by rate card code.
+	RateCards []*RateCardUsage
+}
+
+func (b0 ContractUsage_builder) Build() *ContractUsage {
+	m0 := &ContractUsage{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ExternalContractId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
+		x.xxx_hidden_ExternalContractId = b.ExternalContractId
+	}
+	if b.ExternalCustomerId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
+		x.xxx_hidden_ExternalCustomerId = b.ExternalCustomerId
+	}
+	x.xxx_hidden_Amount = b.Amount
+	x.xxx_hidden_TaxesAmount = b.TaxesAmount
+	x.xxx_hidden_TotalAmount = b.TotalAmount
+	x.xxx_hidden_RateCards = &b.RateCards
+	return m0
+}
+
+// RateCardUsage is one rate card's usage on its open billing window.
+type RateCardUsage struct {
+	state                          protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_RateCardCode        *string                `protobuf:"bytes,1,opt,name=rate_card_code,json=rateCardCode"`
+	xxx_hidden_RateCardName        *string                `protobuf:"bytes,2,opt,name=rate_card_name,json=rateCardName"`
+	xxx_hidden_ProductCode         *string                `protobuf:"bytes,3,opt,name=product_code,json=productCode"`
+	xxx_hidden_ProductName         *string                `protobuf:"bytes,4,opt,name=product_name,json=productName"`
+	xxx_hidden_ProductCategoryCode *string                `protobuf:"bytes,5,opt,name=product_category_code,json=productCategoryCode"`
+	xxx_hidden_ProductCategoryName *string                `protobuf:"bytes,6,opt,name=product_category_name,json=productCategoryName"`
+	xxx_hidden_ProductFilterCode   *string                `protobuf:"bytes,7,opt,name=product_filter_code,json=productFilterCode"`
+	xxx_hidden_ProductFilterName   *string                `protobuf:"bytes,8,opt,name=product_filter_name,json=productFilterName"`
+	xxx_hidden_InvoiceDisplayName  *string                `protobuf:"bytes,9,opt,name=invoice_display_name,json=invoiceDisplayName"`
+	xxx_hidden_ProductType         v11.ProductType        `protobuf:"varint,10,opt,name=product_type,json=productType,enum=tanvo.catalog.v1.ProductType"`
+	xxx_hidden_BillableMetricCode  *string                `protobuf:"bytes,11,opt,name=billable_metric_code,json=billableMetricCode"`
+	xxx_hidden_BillingTiming       v11.BillingTiming      `protobuf:"varint,12,opt,name=billing_timing,json=billingTiming,enum=tanvo.catalog.v1.BillingTiming"`
+	xxx_hidden_RatePhaseCode       *string                `protobuf:"bytes,13,opt,name=rate_phase_code,json=ratePhaseCode"`
+	xxx_hidden_RatePhaseName       *string                `protobuf:"bytes,14,opt,name=rate_phase_name,json=ratePhaseName"`
+	xxx_hidden_RateSource          RateSource             `protobuf:"varint,15,opt,name=rate_source,json=rateSource,enum=tanvo.subscription.v1.RateSource"`
+	xxx_hidden_RateModel           v11.ChargeModel        `protobuf:"varint,16,opt,name=rate_model,json=rateModel,enum=tanvo.catalog.v1.ChargeModel"`
+	xxx_hidden_RateProperties      *v11.ChargeProperties  `protobuf:"bytes,17,opt,name=rate_properties,json=rateProperties"`
+	xxx_hidden_Units               *string                `protobuf:"bytes,18,opt,name=units"`
+	xxx_hidden_EventsCount         int64                  `protobuf:"varint,19,opt,name=events_count,json=eventsCount"`
+	xxx_hidden_Amount              *v1.Money              `protobuf:"bytes,20,opt,name=amount"`
+	xxx_hidden_TaxesAmount         *v1.Money              `protobuf:"bytes,21,opt,name=taxes_amount,json=taxesAmount"`
+	xxx_hidden_From                *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=from"`
+	xxx_hidden_To                  *timestamppb.Timestamp `protobuf:"bytes,23,opt,name=to"`
+	XXX_raceDetectHookData         protoimpl.RaceDetectHookData
+	XXX_presence                   [1]uint32
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
+}
+
+func (x *RateCardUsage) Reset() {
+	*x = RateCardUsage{}
+	mi := &file_tanvo_subscription_v1_contract_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RateCardUsage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RateCardUsage) ProtoMessage() {}
+
+func (x *RateCardUsage) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_subscription_v1_contract_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RateCardUsage) GetRateCardCode() string {
+	if x != nil {
+		if x.xxx_hidden_RateCardCode != nil {
+			return *x.xxx_hidden_RateCardCode
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RateCardUsage) GetRateCardName() string {
+	if x != nil {
+		if x.xxx_hidden_RateCardName != nil {
+			return *x.xxx_hidden_RateCardName
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RateCardUsage) GetProductCode() string {
+	if x != nil {
+		if x.xxx_hidden_ProductCode != nil {
+			return *x.xxx_hidden_ProductCode
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RateCardUsage) GetProductName() string {
+	if x != nil {
+		if x.xxx_hidden_ProductName != nil {
+			return *x.xxx_hidden_ProductName
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RateCardUsage) GetProductCategoryCode() string {
+	if x != nil {
+		if x.xxx_hidden_ProductCategoryCode != nil {
+			return *x.xxx_hidden_ProductCategoryCode
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RateCardUsage) GetProductCategoryName() string {
+	if x != nil {
+		if x.xxx_hidden_ProductCategoryName != nil {
+			return *x.xxx_hidden_ProductCategoryName
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RateCardUsage) GetProductFilterCode() string {
+	if x != nil {
+		if x.xxx_hidden_ProductFilterCode != nil {
+			return *x.xxx_hidden_ProductFilterCode
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RateCardUsage) GetProductFilterName() string {
+	if x != nil {
+		if x.xxx_hidden_ProductFilterName != nil {
+			return *x.xxx_hidden_ProductFilterName
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RateCardUsage) GetInvoiceDisplayName() string {
+	if x != nil {
+		if x.xxx_hidden_InvoiceDisplayName != nil {
+			return *x.xxx_hidden_InvoiceDisplayName
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RateCardUsage) GetProductType() v11.ProductType {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 9) {
+			return x.xxx_hidden_ProductType
+		}
+	}
+	return v11.ProductType(0)
+}
+
+func (x *RateCardUsage) GetBillableMetricCode() string {
+	if x != nil {
+		if x.xxx_hidden_BillableMetricCode != nil {
+			return *x.xxx_hidden_BillableMetricCode
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RateCardUsage) GetBillingTiming() v11.BillingTiming {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 11) {
+			return x.xxx_hidden_BillingTiming
+		}
+	}
+	return v11.BillingTiming(0)
+}
+
+func (x *RateCardUsage) GetRatePhaseCode() string {
+	if x != nil {
+		if x.xxx_hidden_RatePhaseCode != nil {
+			return *x.xxx_hidden_RatePhaseCode
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RateCardUsage) GetRatePhaseName() string {
+	if x != nil {
+		if x.xxx_hidden_RatePhaseName != nil {
+			return *x.xxx_hidden_RatePhaseName
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RateCardUsage) GetRateSource() RateSource {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 14) {
+			return x.xxx_hidden_RateSource
+		}
+	}
+	return RateSource_RATE_SOURCE_UNSPECIFIED
+}
+
+func (x *RateCardUsage) GetRateModel() v11.ChargeModel {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 15) {
+			return x.xxx_hidden_RateModel
+		}
+	}
+	return v11.ChargeModel(0)
+}
+
+func (x *RateCardUsage) GetRateProperties() *v11.ChargeProperties {
+	if x != nil {
+		return x.xxx_hidden_RateProperties
+	}
+	return nil
+}
+
+func (x *RateCardUsage) GetUnits() string {
+	if x != nil {
+		if x.xxx_hidden_Units != nil {
+			return *x.xxx_hidden_Units
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RateCardUsage) GetEventsCount() int64 {
+	if x != nil {
+		return x.xxx_hidden_EventsCount
+	}
+	return 0
+}
+
+func (x *RateCardUsage) GetAmount() *v1.Money {
+	if x != nil {
+		return x.xxx_hidden_Amount
+	}
+	return nil
+}
+
+func (x *RateCardUsage) GetTaxesAmount() *v1.Money {
+	if x != nil {
+		return x.xxx_hidden_TaxesAmount
+	}
+	return nil
+}
+
+func (x *RateCardUsage) GetFrom() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_From
+	}
+	return nil
+}
+
+func (x *RateCardUsage) GetTo() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_To
+	}
+	return nil
+}
+
+func (x *RateCardUsage) SetRateCardCode(v string) {
+	x.xxx_hidden_RateCardCode = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 23)
+}
+
+func (x *RateCardUsage) SetRateCardName(v string) {
+	x.xxx_hidden_RateCardName = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 23)
+}
+
+func (x *RateCardUsage) SetProductCode(v string) {
+	x.xxx_hidden_ProductCode = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 23)
+}
+
+func (x *RateCardUsage) SetProductName(v string) {
+	x.xxx_hidden_ProductName = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 23)
+}
+
+func (x *RateCardUsage) SetProductCategoryCode(v string) {
+	x.xxx_hidden_ProductCategoryCode = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 23)
+}
+
+func (x *RateCardUsage) SetProductCategoryName(v string) {
+	x.xxx_hidden_ProductCategoryName = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 23)
+}
+
+func (x *RateCardUsage) SetProductFilterCode(v string) {
+	x.xxx_hidden_ProductFilterCode = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 23)
+}
+
+func (x *RateCardUsage) SetProductFilterName(v string) {
+	x.xxx_hidden_ProductFilterName = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 23)
+}
+
+func (x *RateCardUsage) SetInvoiceDisplayName(v string) {
+	x.xxx_hidden_InvoiceDisplayName = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 23)
+}
+
+func (x *RateCardUsage) SetProductType(v v11.ProductType) {
+	x.xxx_hidden_ProductType = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 23)
+}
+
+func (x *RateCardUsage) SetBillableMetricCode(v string) {
+	x.xxx_hidden_BillableMetricCode = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 23)
+}
+
+func (x *RateCardUsage) SetBillingTiming(v v11.BillingTiming) {
+	x.xxx_hidden_BillingTiming = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 23)
+}
+
+func (x *RateCardUsage) SetRatePhaseCode(v string) {
+	x.xxx_hidden_RatePhaseCode = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 23)
+}
+
+func (x *RateCardUsage) SetRatePhaseName(v string) {
+	x.xxx_hidden_RatePhaseName = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 23)
+}
+
+func (x *RateCardUsage) SetRateSource(v RateSource) {
+	x.xxx_hidden_RateSource = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 23)
+}
+
+func (x *RateCardUsage) SetRateModel(v v11.ChargeModel) {
+	x.xxx_hidden_RateModel = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 23)
+}
+
+func (x *RateCardUsage) SetRateProperties(v *v11.ChargeProperties) {
+	x.xxx_hidden_RateProperties = v
+}
+
+func (x *RateCardUsage) SetUnits(v string) {
+	x.xxx_hidden_Units = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 23)
+}
+
+func (x *RateCardUsage) SetEventsCount(v int64) {
+	x.xxx_hidden_EventsCount = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 23)
+}
+
+func (x *RateCardUsage) SetAmount(v *v1.Money) {
+	x.xxx_hidden_Amount = v
+}
+
+func (x *RateCardUsage) SetTaxesAmount(v *v1.Money) {
+	x.xxx_hidden_TaxesAmount = v
+}
+
+func (x *RateCardUsage) SetFrom(v *timestamppb.Timestamp) {
+	x.xxx_hidden_From = v
+}
+
+func (x *RateCardUsage) SetTo(v *timestamppb.Timestamp) {
+	x.xxx_hidden_To = v
+}
+
+func (x *RateCardUsage) HasRateCardCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *RateCardUsage) HasRateCardName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *RateCardUsage) HasProductCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *RateCardUsage) HasProductName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *RateCardUsage) HasProductCategoryCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *RateCardUsage) HasProductCategoryName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *RateCardUsage) HasProductFilterCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *RateCardUsage) HasProductFilterName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
+func (x *RateCardUsage) HasInvoiceDisplayName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
+}
+
+func (x *RateCardUsage) HasProductType() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
+}
+
+func (x *RateCardUsage) HasBillableMetricCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
+}
+
+func (x *RateCardUsage) HasBillingTiming() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
+}
+
+func (x *RateCardUsage) HasRatePhaseCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 12)
+}
+
+func (x *RateCardUsage) HasRatePhaseName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 13)
+}
+
+func (x *RateCardUsage) HasRateSource() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 14)
+}
+
+func (x *RateCardUsage) HasRateModel() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 15)
+}
+
+func (x *RateCardUsage) HasRateProperties() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_RateProperties != nil
+}
+
+func (x *RateCardUsage) HasUnits() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 17)
+}
+
+func (x *RateCardUsage) HasEventsCount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 18)
+}
+
+func (x *RateCardUsage) HasAmount() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Amount != nil
+}
+
+func (x *RateCardUsage) HasTaxesAmount() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_TaxesAmount != nil
+}
+
+func (x *RateCardUsage) HasFrom() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_From != nil
+}
+
+func (x *RateCardUsage) HasTo() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_To != nil
+}
+
+func (x *RateCardUsage) ClearRateCardCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_RateCardCode = nil
+}
+
+func (x *RateCardUsage) ClearRateCardName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_RateCardName = nil
+}
+
+func (x *RateCardUsage) ClearProductCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_ProductCode = nil
+}
+
+func (x *RateCardUsage) ClearProductName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_ProductName = nil
+}
+
+func (x *RateCardUsage) ClearProductCategoryCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_ProductCategoryCode = nil
+}
+
+func (x *RateCardUsage) ClearProductCategoryName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_ProductCategoryName = nil
+}
+
+func (x *RateCardUsage) ClearProductFilterCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_ProductFilterCode = nil
+}
+
+func (x *RateCardUsage) ClearProductFilterName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_ProductFilterName = nil
+}
+
+func (x *RateCardUsage) ClearInvoiceDisplayName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
+	x.xxx_hidden_InvoiceDisplayName = nil
+}
+
+func (x *RateCardUsage) ClearProductType() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
+	x.xxx_hidden_ProductType = v11.ProductType_PRODUCT_TYPE_UNSPECIFIED
+}
+
+func (x *RateCardUsage) ClearBillableMetricCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 10)
+	x.xxx_hidden_BillableMetricCode = nil
+}
+
+func (x *RateCardUsage) ClearBillingTiming() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 11)
+	x.xxx_hidden_BillingTiming = v11.BillingTiming_BILLING_TIMING_UNSPECIFIED
+}
+
+func (x *RateCardUsage) ClearRatePhaseCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 12)
+	x.xxx_hidden_RatePhaseCode = nil
+}
+
+func (x *RateCardUsage) ClearRatePhaseName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 13)
+	x.xxx_hidden_RatePhaseName = nil
+}
+
+func (x *RateCardUsage) ClearRateSource() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 14)
+	x.xxx_hidden_RateSource = RateSource_RATE_SOURCE_UNSPECIFIED
+}
+
+func (x *RateCardUsage) ClearRateModel() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 15)
+	x.xxx_hidden_RateModel = v11.ChargeModel_CHARGE_MODEL_UNSPECIFIED
+}
+
+func (x *RateCardUsage) ClearRateProperties() {
+	x.xxx_hidden_RateProperties = nil
+}
+
+func (x *RateCardUsage) ClearUnits() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 17)
+	x.xxx_hidden_Units = nil
+}
+
+func (x *RateCardUsage) ClearEventsCount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 18)
+	x.xxx_hidden_EventsCount = 0
+}
+
+func (x *RateCardUsage) ClearAmount() {
+	x.xxx_hidden_Amount = nil
+}
+
+func (x *RateCardUsage) ClearTaxesAmount() {
+	x.xxx_hidden_TaxesAmount = nil
+}
+
+func (x *RateCardUsage) ClearFrom() {
+	x.xxx_hidden_From = nil
+}
+
+func (x *RateCardUsage) ClearTo() {
+	x.xxx_hidden_To = nil
+}
+
+type RateCardUsage_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The rate card's code.
+	RateCardCode *string
+	// The rate card's name.
+	RateCardName *string
+	// The product's code.
+	ProductCode *string
+	// The product's name.
+	ProductName *string
+	// The product category's code; empty without a category.
+	ProductCategoryCode *string
+	// The product category's name.
+	ProductCategoryName *string
+	// The product filter's code; empty without a filter.
+	ProductFilterCode *string
+	// The product filter's name.
+	ProductFilterName *string
+	// The name the fees print: the product filter's, else the product's.
+	InvoiceDisplayName *string
+	// The product's type.
+	ProductType *v11.ProductType
+	// The code of the metered product's billable metric.
+	BillableMetricCode *string
+	// When the rate card bills.
+	BillingTiming *v11.BillingTiming
+	// The code of the phase pricing the window; empty for the default phase.
+	RatePhaseCode *string
+	// The phase's name.
+	RatePhaseName *string
+	// What prices the window.
+	RateSource *RateSource
+	// The pricing model in force.
+	RateModel *v11.ChargeModel
+	// The prices in force.
+	RateProperties *v11.ChargeProperties
+	// The units.
+	Units *string
+	// The number of events.
+	EventsCount *int64
+	// The amount before taxes.
+	Amount *v1.Money
+	// The taxes.
+	TaxesAmount *v1.Money
+	// The start of the window.
+	From *timestamppb.Timestamp
+	// The end of the window, exclusive.
+	To *timestamppb.Timestamp
+}
+
+func (b0 RateCardUsage_builder) Build() *RateCardUsage {
+	m0 := &RateCardUsage{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.RateCardCode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 23)
+		x.xxx_hidden_RateCardCode = b.RateCardCode
+	}
+	if b.RateCardName != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 23)
+		x.xxx_hidden_RateCardName = b.RateCardName
+	}
+	if b.ProductCode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 23)
+		x.xxx_hidden_ProductCode = b.ProductCode
+	}
+	if b.ProductName != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 23)
+		x.xxx_hidden_ProductName = b.ProductName
+	}
+	if b.ProductCategoryCode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 23)
+		x.xxx_hidden_ProductCategoryCode = b.ProductCategoryCode
+	}
+	if b.ProductCategoryName != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 23)
+		x.xxx_hidden_ProductCategoryName = b.ProductCategoryName
+	}
+	if b.ProductFilterCode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 23)
+		x.xxx_hidden_ProductFilterCode = b.ProductFilterCode
+	}
+	if b.ProductFilterName != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 23)
+		x.xxx_hidden_ProductFilterName = b.ProductFilterName
+	}
+	if b.InvoiceDisplayName != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 23)
+		x.xxx_hidden_InvoiceDisplayName = b.InvoiceDisplayName
+	}
+	if b.ProductType != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 23)
+		x.xxx_hidden_ProductType = *b.ProductType
+	}
+	if b.BillableMetricCode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 23)
+		x.xxx_hidden_BillableMetricCode = b.BillableMetricCode
+	}
+	if b.BillingTiming != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 23)
+		x.xxx_hidden_BillingTiming = *b.BillingTiming
+	}
+	if b.RatePhaseCode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 23)
+		x.xxx_hidden_RatePhaseCode = b.RatePhaseCode
+	}
+	if b.RatePhaseName != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 23)
+		x.xxx_hidden_RatePhaseName = b.RatePhaseName
+	}
+	if b.RateSource != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 23)
+		x.xxx_hidden_RateSource = *b.RateSource
+	}
+	if b.RateModel != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 23)
+		x.xxx_hidden_RateModel = *b.RateModel
+	}
+	x.xxx_hidden_RateProperties = b.RateProperties
+	if b.Units != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 23)
+		x.xxx_hidden_Units = b.Units
+	}
+	if b.EventsCount != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 23)
+		x.xxx_hidden_EventsCount = *b.EventsCount
+	}
+	x.xxx_hidden_Amount = b.Amount
+	x.xxx_hidden_TaxesAmount = b.TaxesAmount
+	x.xxx_hidden_From = b.From
+	x.xxx_hidden_To = b.To
+	return m0
+}
+
 var File_tanvo_subscription_v1_contract_proto protoreflect.FileDescriptor
 
 const file_tanvo_subscription_v1_contract_proto_rawDesc = "" +
 	"\n" +
-	"$tanvo/subscription/v1/contract.proto\x12\x15tanvo.subscription.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16google/type/date.proto\x1a tanvo/catalog/v1/rate_card.proto\x1a\x1btanvo/common/v1/enums.proto\x1a\x1dtanvo/common/v1/options.proto\x1a(tanvo/subscription/v1/subscription.proto\"\x85\r\n" +
+	"$tanvo/subscription/v1/contract.proto\x12\x15tanvo.subscription.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16google/type/date.proto\x1a\x1dtanvo/catalog/v1/charge.proto\x1a\x1etanvo/catalog/v1/product.proto\x1a tanvo/catalog/v1/rate_card.proto\x1a\x1btanvo/common/v1/enums.proto\x1a\x1dtanvo/common/v1/options.proto\x1a\x1btanvo/common/v1/types.proto\x1a(tanvo/subscription/v1/subscription.proto\"\x85\r\n" +
 	"\bContract\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x02id\x12/\n" +
 	"\vexternal_id\x18\x02 \x01(\tB\x0e\xe2A\x01\b\xbaH\ar\x05\xe8\xa4\xca\x06\x01R\n" +
@@ -4176,7 +5532,59 @@ const file_tanvo_subscription_v1_contract_proto_rawDesc = "" +
 	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\vratePhaseId\"]\n" +
 	"\x1fDeleteContractRatePhaseResponse\x12:\n" +
 	"\n" +
-	"rate_phase\x18\x01 \x01(\v2\x1b.tanvo.catalog.v1.RatePhaseR\tratePhase2\x91\x19\n" +
+	"rate_phase\x18\x01 \x01(\v2\x1b.tanvo.catalog.v1.RatePhaseR\tratePhase\"\xd1\x02\n" +
+	"\x17GetContractUsageRequest\x122\n" +
+	"\vexternal_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
+	"\xc8\x01\x01r\x05\xe8\xa4\xca\x06\x01R\n" +
+	"externalId\x12\x1f\n" +
+	"\vapply_taxes\x18\x02 \x01(\bR\n" +
+	"applyTaxes\x12.\n" +
+	"\x0erate_card_code\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\frateCardCode\x12+\n" +
+	"\fproduct_code\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\vproductCode\x128\n" +
+	"\x13product_filter_code\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\x11productFilterCode\x12J\n" +
+	"\fproduct_type\x18\x06 \x01(\x0e2\x1d.tanvo.catalog.v1.ProductTypeB\b\xbaH\x05\x82\x01\x02\x10\x01R\vproductType\"V\n" +
+	"\x18GetContractUsageResponse\x12:\n" +
+	"\x05usage\x18\x01 \x01(\v2$.tanvo.subscription.v1.ContractUsageR\x05usage\"\xde\x02\n" +
+	"\rContractUsage\x120\n" +
+	"\x14external_contract_id\x18\x01 \x01(\tR\x12externalContractId\x120\n" +
+	"\x14external_customer_id\x18\x02 \x01(\tR\x12externalCustomerId\x12.\n" +
+	"\x06amount\x18\x03 \x01(\v2\x16.tanvo.common.v1.MoneyR\x06amount\x129\n" +
+	"\ftaxes_amount\x18\x04 \x01(\v2\x16.tanvo.common.v1.MoneyR\vtaxesAmount\x129\n" +
+	"\ftotal_amount\x18\x05 \x01(\v2\x16.tanvo.common.v1.MoneyR\vtotalAmount\x12C\n" +
+	"\n" +
+	"rate_cards\x18\x06 \x03(\v2$.tanvo.subscription.v1.RateCardUsageR\trateCards\"\xf6\b\n" +
+	"\rRateCardUsage\x12$\n" +
+	"\x0erate_card_code\x18\x01 \x01(\tR\frateCardCode\x12$\n" +
+	"\x0erate_card_name\x18\x02 \x01(\tR\frateCardName\x12!\n" +
+	"\fproduct_code\x18\x03 \x01(\tR\vproductCode\x12!\n" +
+	"\fproduct_name\x18\x04 \x01(\tR\vproductName\x122\n" +
+	"\x15product_category_code\x18\x05 \x01(\tR\x13productCategoryCode\x122\n" +
+	"\x15product_category_name\x18\x06 \x01(\tR\x13productCategoryName\x12.\n" +
+	"\x13product_filter_code\x18\a \x01(\tR\x11productFilterCode\x12.\n" +
+	"\x13product_filter_name\x18\b \x01(\tR\x11productFilterName\x120\n" +
+	"\x14invoice_display_name\x18\t \x01(\tR\x12invoiceDisplayName\x12@\n" +
+	"\fproduct_type\x18\n" +
+	" \x01(\x0e2\x1d.tanvo.catalog.v1.ProductTypeR\vproductType\x120\n" +
+	"\x14billable_metric_code\x18\v \x01(\tR\x12billableMetricCode\x12F\n" +
+	"\x0ebilling_timing\x18\f \x01(\x0e2\x1f.tanvo.catalog.v1.BillingTimingR\rbillingTiming\x12&\n" +
+	"\x0frate_phase_code\x18\r \x01(\tR\rratePhaseCode\x12&\n" +
+	"\x0frate_phase_name\x18\x0e \x01(\tR\rratePhaseName\x12B\n" +
+	"\vrate_source\x18\x0f \x01(\x0e2!.tanvo.subscription.v1.RateSourceR\n" +
+	"rateSource\x12<\n" +
+	"\n" +
+	"rate_model\x18\x10 \x01(\x0e2\x1d.tanvo.catalog.v1.ChargeModelR\trateModel\x12K\n" +
+	"\x0frate_properties\x18\x11 \x01(\v2\".tanvo.catalog.v1.ChargePropertiesR\x0erateProperties\x12\x14\n" +
+	"\x05units\x18\x12 \x01(\tR\x05units\x12!\n" +
+	"\fevents_count\x18\x13 \x01(\x03R\veventsCount\x12.\n" +
+	"\x06amount\x18\x14 \x01(\v2\x16.tanvo.common.v1.MoneyR\x06amount\x129\n" +
+	"\ftaxes_amount\x18\x15 \x01(\v2\x16.tanvo.common.v1.MoneyR\vtaxesAmount\x12.\n" +
+	"\x04from\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\x04from\x12*\n" +
+	"\x02to\x18\x17 \x01(\v2\x1a.google.protobuf.TimestampR\x02to*_\n" +
+	"\n" +
+	"RateSource\x12\x1b\n" +
+	"\x17RATE_SOURCE_UNSPECIFIED\x10\x00\x12\x14\n" +
+	"\x10RATE_SOURCE_RATE\x10\x01\x12\x1e\n" +
+	"\x1aRATE_SOURCE_PHASE_OVERRIDE\x10\x022\xd9\x1a\n" +
 	"\x0fContractService\x12\xae\x01\n" +
 	"\x0eCreateContract\x12,.tanvo.subscription.v1.CreateContractRequest\x1a-.tanvo.subscription.v1.CreateContractResponse\"?\xca\xf3\x18\x1c\n" +
 	"\x10contracts:create*\bcontract\x82\xd3\xe4\x93\x02\x19:\bcontract\"\r/v1/contracts\x12\xaa\x01\n" +
@@ -4187,7 +5595,9 @@ const file_tanvo_subscription_v1_contract_proto_rawDesc = "" +
 	"\x0eUpdateContract\x12,.tanvo.subscription.v1.UpdateContractRequest\x1a-.tanvo.subscription.v1.UpdateContractResponse\"V\xca\xf3\x18\x1c\n" +
 	"\x10contracts:update*\bcontract\x82\xd3\xe4\x93\x020:\bcontract2$/v1/contracts/{contract.external_id}\x12\xbe\x01\n" +
 	"\x11TerminateContract\x12/.tanvo.subscription.v1.TerminateContractRequest\x1a0.tanvo.subscription.v1.TerminateContractResponse\"F\xca\xf3\x18\x1f\n" +
-	"\x13contracts:terminate*\bcontract\x82\xd3\xe4\x93\x02\x1d*\x1b/v1/contracts/{external_id}\x12\xea\x01\n" +
+	"\x13contracts:terminate*\bcontract\x82\xd3\xe4\x93\x02\x1d*\x1b/v1/contracts/{external_id}\x12\xc5\x01\n" +
+	"\x10GetContractUsage\x12..tanvo.subscription.v1.GetContractUsageRequest\x1a/.tanvo.subscription.v1.GetContractUsageResponse\"P\xca\xf3\x18 \n" +
+	"\x0ecustomers:read*\x0ecustomer_usage\x82\xd3\xe4\x93\x02#\x12!/v1/contracts/{external_id}/usage\x90\x02\x01\x12\xea\x01\n" +
 	"\x16CreateContractRateCard\x124.tanvo.subscription.v1.CreateContractRateCardRequest\x1a5.tanvo.subscription.v1.CreateContractRateCardResponse\"c\xca\xf3\x18&\n" +
 	"\x10contracts:update*\x12contract_rate_card\x82\xd3\xe4\x93\x023:\trate_card\"&/v1/contracts/{external_id}/rate_cards\x12\xe8\x01\n" +
 	"\x13GetContractRateCard\x121.tanvo.subscription.v1.GetContractRateCardRequest\x1a2.tanvo.subscription.v1.GetContractRateCardResponse\"j\xca\xf3\x18$\n" +
@@ -4210,122 +5620,150 @@ const file_tanvo_subscription_v1_contract_proto_rawDesc = "" +
 	"\x10contracts:update*\x12contract_rate_card\x82\xd3\xe4\x93\x02U*S/v1/contracts/{external_id}/rate_cards/{rate_card_code}/rate_phases/{rate_phase_id}B\xf2\x01\n" +
 	"\x19com.tanvo.subscription.v1B\rContractProtoP\x01ZPgithub.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/subscription/v1;subscriptionv1\xa2\x02\x03TSX\xaa\x02\x15Tanvo.Subscription.V1\xca\x02\x15Tanvo\\Subscription\\V1\xe2\x02!Tanvo\\Subscription\\V1\\GPBMetadata\xea\x02\x17Tanvo::Subscription::V1b\beditionsp\xe8\a"
 
-var file_tanvo_subscription_v1_contract_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
+var file_tanvo_subscription_v1_contract_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_tanvo_subscription_v1_contract_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_tanvo_subscription_v1_contract_proto_goTypes = []any{
-	(*Contract)(nil),                        // 0: tanvo.subscription.v1.Contract
-	(*ContractRateCard)(nil),                // 1: tanvo.subscription.v1.ContractRateCard
-	(*CreateContractRequest)(nil),           // 2: tanvo.subscription.v1.CreateContractRequest
-	(*CreateContractResponse)(nil),          // 3: tanvo.subscription.v1.CreateContractResponse
-	(*GetContractRequest)(nil),              // 4: tanvo.subscription.v1.GetContractRequest
-	(*GetContractResponse)(nil),             // 5: tanvo.subscription.v1.GetContractResponse
-	(*ListContractsRequest)(nil),            // 6: tanvo.subscription.v1.ListContractsRequest
-	(*ListContractsResponse)(nil),           // 7: tanvo.subscription.v1.ListContractsResponse
-	(*UpdateContractRequest)(nil),           // 8: tanvo.subscription.v1.UpdateContractRequest
-	(*UpdateContractResponse)(nil),          // 9: tanvo.subscription.v1.UpdateContractResponse
-	(*TerminateContractRequest)(nil),        // 10: tanvo.subscription.v1.TerminateContractRequest
-	(*TerminateContractResponse)(nil),       // 11: tanvo.subscription.v1.TerminateContractResponse
-	(*CreateContractRateCardRequest)(nil),   // 12: tanvo.subscription.v1.CreateContractRateCardRequest
-	(*CreateContractRateCardResponse)(nil),  // 13: tanvo.subscription.v1.CreateContractRateCardResponse
-	(*GetContractRateCardRequest)(nil),      // 14: tanvo.subscription.v1.GetContractRateCardRequest
-	(*GetContractRateCardResponse)(nil),     // 15: tanvo.subscription.v1.GetContractRateCardResponse
-	(*ListContractRateCardsRequest)(nil),    // 16: tanvo.subscription.v1.ListContractRateCardsRequest
-	(*ListContractRateCardsResponse)(nil),   // 17: tanvo.subscription.v1.ListContractRateCardsResponse
-	(*UpdateContractRateCardRequest)(nil),   // 18: tanvo.subscription.v1.UpdateContractRateCardRequest
-	(*UpdateContractRateCardResponse)(nil),  // 19: tanvo.subscription.v1.UpdateContractRateCardResponse
-	(*DeleteContractRateCardRequest)(nil),   // 20: tanvo.subscription.v1.DeleteContractRateCardRequest
-	(*DeleteContractRateCardResponse)(nil),  // 21: tanvo.subscription.v1.DeleteContractRateCardResponse
-	(*ListContractRatePhasesRequest)(nil),   // 22: tanvo.subscription.v1.ListContractRatePhasesRequest
-	(*ListContractRatePhasesResponse)(nil),  // 23: tanvo.subscription.v1.ListContractRatePhasesResponse
-	(*CreateContractRatePhaseRequest)(nil),  // 24: tanvo.subscription.v1.CreateContractRatePhaseRequest
-	(*CreateContractRatePhaseResponse)(nil), // 25: tanvo.subscription.v1.CreateContractRatePhaseResponse
-	(*UpdateContractRatePhaseRequest)(nil),  // 26: tanvo.subscription.v1.UpdateContractRatePhaseRequest
-	(*UpdateContractRatePhaseResponse)(nil), // 27: tanvo.subscription.v1.UpdateContractRatePhaseResponse
-	(*DeleteContractRatePhaseRequest)(nil),  // 28: tanvo.subscription.v1.DeleteContractRatePhaseRequest
-	(*DeleteContractRatePhaseResponse)(nil), // 29: tanvo.subscription.v1.DeleteContractRatePhaseResponse
-	(SubscriptionStatus)(0),                 // 30: tanvo.subscription.v1.SubscriptionStatus
-	(BillingTime)(0),                        // 31: tanvo.subscription.v1.BillingTime
-	(*date.Date)(nil),                       // 32: google.type.Date
-	(*timestamppb.Timestamp)(nil),           // 33: google.protobuf.Timestamp
-	(v1.PaymentMethodType)(0),               // 34: tanvo.common.v1.PaymentMethodType
-	(*v11.RatePhase)(nil),                   // 35: tanvo.catalog.v1.RatePhase
-	(*fieldmaskpb.FieldMask)(nil),           // 36: google.protobuf.FieldMask
+	(RateSource)(0),                         // 0: tanvo.subscription.v1.RateSource
+	(*Contract)(nil),                        // 1: tanvo.subscription.v1.Contract
+	(*ContractRateCard)(nil),                // 2: tanvo.subscription.v1.ContractRateCard
+	(*CreateContractRequest)(nil),           // 3: tanvo.subscription.v1.CreateContractRequest
+	(*CreateContractResponse)(nil),          // 4: tanvo.subscription.v1.CreateContractResponse
+	(*GetContractRequest)(nil),              // 5: tanvo.subscription.v1.GetContractRequest
+	(*GetContractResponse)(nil),             // 6: tanvo.subscription.v1.GetContractResponse
+	(*ListContractsRequest)(nil),            // 7: tanvo.subscription.v1.ListContractsRequest
+	(*ListContractsResponse)(nil),           // 8: tanvo.subscription.v1.ListContractsResponse
+	(*UpdateContractRequest)(nil),           // 9: tanvo.subscription.v1.UpdateContractRequest
+	(*UpdateContractResponse)(nil),          // 10: tanvo.subscription.v1.UpdateContractResponse
+	(*TerminateContractRequest)(nil),        // 11: tanvo.subscription.v1.TerminateContractRequest
+	(*TerminateContractResponse)(nil),       // 12: tanvo.subscription.v1.TerminateContractResponse
+	(*CreateContractRateCardRequest)(nil),   // 13: tanvo.subscription.v1.CreateContractRateCardRequest
+	(*CreateContractRateCardResponse)(nil),  // 14: tanvo.subscription.v1.CreateContractRateCardResponse
+	(*GetContractRateCardRequest)(nil),      // 15: tanvo.subscription.v1.GetContractRateCardRequest
+	(*GetContractRateCardResponse)(nil),     // 16: tanvo.subscription.v1.GetContractRateCardResponse
+	(*ListContractRateCardsRequest)(nil),    // 17: tanvo.subscription.v1.ListContractRateCardsRequest
+	(*ListContractRateCardsResponse)(nil),   // 18: tanvo.subscription.v1.ListContractRateCardsResponse
+	(*UpdateContractRateCardRequest)(nil),   // 19: tanvo.subscription.v1.UpdateContractRateCardRequest
+	(*UpdateContractRateCardResponse)(nil),  // 20: tanvo.subscription.v1.UpdateContractRateCardResponse
+	(*DeleteContractRateCardRequest)(nil),   // 21: tanvo.subscription.v1.DeleteContractRateCardRequest
+	(*DeleteContractRateCardResponse)(nil),  // 22: tanvo.subscription.v1.DeleteContractRateCardResponse
+	(*ListContractRatePhasesRequest)(nil),   // 23: tanvo.subscription.v1.ListContractRatePhasesRequest
+	(*ListContractRatePhasesResponse)(nil),  // 24: tanvo.subscription.v1.ListContractRatePhasesResponse
+	(*CreateContractRatePhaseRequest)(nil),  // 25: tanvo.subscription.v1.CreateContractRatePhaseRequest
+	(*CreateContractRatePhaseResponse)(nil), // 26: tanvo.subscription.v1.CreateContractRatePhaseResponse
+	(*UpdateContractRatePhaseRequest)(nil),  // 27: tanvo.subscription.v1.UpdateContractRatePhaseRequest
+	(*UpdateContractRatePhaseResponse)(nil), // 28: tanvo.subscription.v1.UpdateContractRatePhaseResponse
+	(*DeleteContractRatePhaseRequest)(nil),  // 29: tanvo.subscription.v1.DeleteContractRatePhaseRequest
+	(*DeleteContractRatePhaseResponse)(nil), // 30: tanvo.subscription.v1.DeleteContractRatePhaseResponse
+	(*GetContractUsageRequest)(nil),         // 31: tanvo.subscription.v1.GetContractUsageRequest
+	(*GetContractUsageResponse)(nil),        // 32: tanvo.subscription.v1.GetContractUsageResponse
+	(*ContractUsage)(nil),                   // 33: tanvo.subscription.v1.ContractUsage
+	(*RateCardUsage)(nil),                   // 34: tanvo.subscription.v1.RateCardUsage
+	(SubscriptionStatus)(0),                 // 35: tanvo.subscription.v1.SubscriptionStatus
+	(BillingTime)(0),                        // 36: tanvo.subscription.v1.BillingTime
+	(*date.Date)(nil),                       // 37: google.type.Date
+	(*timestamppb.Timestamp)(nil),           // 38: google.protobuf.Timestamp
+	(v1.PaymentMethodType)(0),               // 39: tanvo.common.v1.PaymentMethodType
+	(*v11.RatePhase)(nil),                   // 40: tanvo.catalog.v1.RatePhase
+	(*fieldmaskpb.FieldMask)(nil),           // 41: google.protobuf.FieldMask
+	(v11.ProductType)(0),                    // 42: tanvo.catalog.v1.ProductType
+	(*v1.Money)(nil),                        // 43: tanvo.common.v1.Money
+	(v11.BillingTiming)(0),                  // 44: tanvo.catalog.v1.BillingTiming
+	(v11.ChargeModel)(0),                    // 45: tanvo.catalog.v1.ChargeModel
+	(*v11.ChargeProperties)(nil),            // 46: tanvo.catalog.v1.ChargeProperties
 }
 var file_tanvo_subscription_v1_contract_proto_depIdxs = []int32{
-	30, // 0: tanvo.subscription.v1.Contract.status:type_name -> tanvo.subscription.v1.SubscriptionStatus
-	31, // 1: tanvo.subscription.v1.Contract.billing_time:type_name -> tanvo.subscription.v1.BillingTime
-	32, // 2: tanvo.subscription.v1.Contract.billing_anchor_date:type_name -> google.type.Date
-	32, // 3: tanvo.subscription.v1.Contract.effective_billing_anchor_date:type_name -> google.type.Date
-	33, // 4: tanvo.subscription.v1.Contract.started_at:type_name -> google.protobuf.Timestamp
-	33, // 5: tanvo.subscription.v1.Contract.ended_at:type_name -> google.protobuf.Timestamp
-	33, // 6: tanvo.subscription.v1.Contract.terminated_at:type_name -> google.protobuf.Timestamp
-	33, // 7: tanvo.subscription.v1.Contract.canceled_at:type_name -> google.protobuf.Timestamp
-	34, // 8: tanvo.subscription.v1.Contract.payment_method_type:type_name -> tanvo.common.v1.PaymentMethodType
-	1,  // 9: tanvo.subscription.v1.Contract.rate_cards:type_name -> tanvo.subscription.v1.ContractRateCard
-	33, // 10: tanvo.subscription.v1.Contract.created_at:type_name -> google.protobuf.Timestamp
-	33, // 11: tanvo.subscription.v1.Contract.updated_at:type_name -> google.protobuf.Timestamp
-	32, // 12: tanvo.subscription.v1.ContractRateCard.effective_date:type_name -> google.type.Date
-	32, // 13: tanvo.subscription.v1.ContractRateCard.billing_anchor_date:type_name -> google.type.Date
-	33, // 14: tanvo.subscription.v1.ContractRateCard.next_billing_at:type_name -> google.protobuf.Timestamp
-	35, // 15: tanvo.subscription.v1.ContractRateCard.rate_phases:type_name -> tanvo.catalog.v1.RatePhase
-	33, // 16: tanvo.subscription.v1.ContractRateCard.created_at:type_name -> google.protobuf.Timestamp
-	33, // 17: tanvo.subscription.v1.ContractRateCard.updated_at:type_name -> google.protobuf.Timestamp
-	0,  // 18: tanvo.subscription.v1.CreateContractRequest.contract:type_name -> tanvo.subscription.v1.Contract
-	0,  // 19: tanvo.subscription.v1.CreateContractResponse.contract:type_name -> tanvo.subscription.v1.Contract
-	30, // 20: tanvo.subscription.v1.GetContractRequest.status:type_name -> tanvo.subscription.v1.SubscriptionStatus
-	0,  // 21: tanvo.subscription.v1.GetContractResponse.contract:type_name -> tanvo.subscription.v1.Contract
-	0,  // 22: tanvo.subscription.v1.ListContractsResponse.contracts:type_name -> tanvo.subscription.v1.Contract
-	0,  // 23: tanvo.subscription.v1.UpdateContractRequest.contract:type_name -> tanvo.subscription.v1.Contract
-	36, // 24: tanvo.subscription.v1.UpdateContractRequest.update_mask:type_name -> google.protobuf.FieldMask
-	0,  // 25: tanvo.subscription.v1.UpdateContractResponse.contract:type_name -> tanvo.subscription.v1.Contract
-	0,  // 26: tanvo.subscription.v1.TerminateContractResponse.contract:type_name -> tanvo.subscription.v1.Contract
-	1,  // 27: tanvo.subscription.v1.CreateContractRateCardRequest.rate_card:type_name -> tanvo.subscription.v1.ContractRateCard
-	1,  // 28: tanvo.subscription.v1.CreateContractRateCardResponse.rate_card:type_name -> tanvo.subscription.v1.ContractRateCard
-	1,  // 29: tanvo.subscription.v1.GetContractRateCardResponse.rate_card:type_name -> tanvo.subscription.v1.ContractRateCard
-	1,  // 30: tanvo.subscription.v1.ListContractRateCardsResponse.rate_cards:type_name -> tanvo.subscription.v1.ContractRateCard
-	1,  // 31: tanvo.subscription.v1.UpdateContractRateCardRequest.rate_card:type_name -> tanvo.subscription.v1.ContractRateCard
-	36, // 32: tanvo.subscription.v1.UpdateContractRateCardRequest.update_mask:type_name -> google.protobuf.FieldMask
-	1,  // 33: tanvo.subscription.v1.UpdateContractRateCardResponse.rate_card:type_name -> tanvo.subscription.v1.ContractRateCard
-	1,  // 34: tanvo.subscription.v1.DeleteContractRateCardResponse.rate_card:type_name -> tanvo.subscription.v1.ContractRateCard
-	35, // 35: tanvo.subscription.v1.ListContractRatePhasesResponse.rate_phases:type_name -> tanvo.catalog.v1.RatePhase
-	35, // 36: tanvo.subscription.v1.CreateContractRatePhaseRequest.rate_phase:type_name -> tanvo.catalog.v1.RatePhase
-	35, // 37: tanvo.subscription.v1.CreateContractRatePhaseResponse.rate_phase:type_name -> tanvo.catalog.v1.RatePhase
-	35, // 38: tanvo.subscription.v1.UpdateContractRatePhaseRequest.rate_phase:type_name -> tanvo.catalog.v1.RatePhase
-	36, // 39: tanvo.subscription.v1.UpdateContractRatePhaseRequest.update_mask:type_name -> google.protobuf.FieldMask
-	35, // 40: tanvo.subscription.v1.UpdateContractRatePhaseResponse.rate_phase:type_name -> tanvo.catalog.v1.RatePhase
-	35, // 41: tanvo.subscription.v1.DeleteContractRatePhaseResponse.rate_phase:type_name -> tanvo.catalog.v1.RatePhase
-	2,  // 42: tanvo.subscription.v1.ContractService.CreateContract:input_type -> tanvo.subscription.v1.CreateContractRequest
-	4,  // 43: tanvo.subscription.v1.ContractService.GetContract:input_type -> tanvo.subscription.v1.GetContractRequest
-	6,  // 44: tanvo.subscription.v1.ContractService.ListContracts:input_type -> tanvo.subscription.v1.ListContractsRequest
-	8,  // 45: tanvo.subscription.v1.ContractService.UpdateContract:input_type -> tanvo.subscription.v1.UpdateContractRequest
-	10, // 46: tanvo.subscription.v1.ContractService.TerminateContract:input_type -> tanvo.subscription.v1.TerminateContractRequest
-	12, // 47: tanvo.subscription.v1.ContractService.CreateContractRateCard:input_type -> tanvo.subscription.v1.CreateContractRateCardRequest
-	14, // 48: tanvo.subscription.v1.ContractService.GetContractRateCard:input_type -> tanvo.subscription.v1.GetContractRateCardRequest
-	16, // 49: tanvo.subscription.v1.ContractService.ListContractRateCards:input_type -> tanvo.subscription.v1.ListContractRateCardsRequest
-	18, // 50: tanvo.subscription.v1.ContractService.UpdateContractRateCard:input_type -> tanvo.subscription.v1.UpdateContractRateCardRequest
-	20, // 51: tanvo.subscription.v1.ContractService.DeleteContractRateCard:input_type -> tanvo.subscription.v1.DeleteContractRateCardRequest
-	22, // 52: tanvo.subscription.v1.ContractService.ListContractRatePhases:input_type -> tanvo.subscription.v1.ListContractRatePhasesRequest
-	24, // 53: tanvo.subscription.v1.ContractService.CreateContractRatePhase:input_type -> tanvo.subscription.v1.CreateContractRatePhaseRequest
-	26, // 54: tanvo.subscription.v1.ContractService.UpdateContractRatePhase:input_type -> tanvo.subscription.v1.UpdateContractRatePhaseRequest
-	28, // 55: tanvo.subscription.v1.ContractService.DeleteContractRatePhase:input_type -> tanvo.subscription.v1.DeleteContractRatePhaseRequest
-	3,  // 56: tanvo.subscription.v1.ContractService.CreateContract:output_type -> tanvo.subscription.v1.CreateContractResponse
-	5,  // 57: tanvo.subscription.v1.ContractService.GetContract:output_type -> tanvo.subscription.v1.GetContractResponse
-	7,  // 58: tanvo.subscription.v1.ContractService.ListContracts:output_type -> tanvo.subscription.v1.ListContractsResponse
-	9,  // 59: tanvo.subscription.v1.ContractService.UpdateContract:output_type -> tanvo.subscription.v1.UpdateContractResponse
-	11, // 60: tanvo.subscription.v1.ContractService.TerminateContract:output_type -> tanvo.subscription.v1.TerminateContractResponse
-	13, // 61: tanvo.subscription.v1.ContractService.CreateContractRateCard:output_type -> tanvo.subscription.v1.CreateContractRateCardResponse
-	15, // 62: tanvo.subscription.v1.ContractService.GetContractRateCard:output_type -> tanvo.subscription.v1.GetContractRateCardResponse
-	17, // 63: tanvo.subscription.v1.ContractService.ListContractRateCards:output_type -> tanvo.subscription.v1.ListContractRateCardsResponse
-	19, // 64: tanvo.subscription.v1.ContractService.UpdateContractRateCard:output_type -> tanvo.subscription.v1.UpdateContractRateCardResponse
-	21, // 65: tanvo.subscription.v1.ContractService.DeleteContractRateCard:output_type -> tanvo.subscription.v1.DeleteContractRateCardResponse
-	23, // 66: tanvo.subscription.v1.ContractService.ListContractRatePhases:output_type -> tanvo.subscription.v1.ListContractRatePhasesResponse
-	25, // 67: tanvo.subscription.v1.ContractService.CreateContractRatePhase:output_type -> tanvo.subscription.v1.CreateContractRatePhaseResponse
-	27, // 68: tanvo.subscription.v1.ContractService.UpdateContractRatePhase:output_type -> tanvo.subscription.v1.UpdateContractRatePhaseResponse
-	29, // 69: tanvo.subscription.v1.ContractService.DeleteContractRatePhase:output_type -> tanvo.subscription.v1.DeleteContractRatePhaseResponse
-	56, // [56:70] is the sub-list for method output_type
-	42, // [42:56] is the sub-list for method input_type
-	42, // [42:42] is the sub-list for extension type_name
-	42, // [42:42] is the sub-list for extension extendee
-	0,  // [0:42] is the sub-list for field type_name
+	35, // 0: tanvo.subscription.v1.Contract.status:type_name -> tanvo.subscription.v1.SubscriptionStatus
+	36, // 1: tanvo.subscription.v1.Contract.billing_time:type_name -> tanvo.subscription.v1.BillingTime
+	37, // 2: tanvo.subscription.v1.Contract.billing_anchor_date:type_name -> google.type.Date
+	37, // 3: tanvo.subscription.v1.Contract.effective_billing_anchor_date:type_name -> google.type.Date
+	38, // 4: tanvo.subscription.v1.Contract.started_at:type_name -> google.protobuf.Timestamp
+	38, // 5: tanvo.subscription.v1.Contract.ended_at:type_name -> google.protobuf.Timestamp
+	38, // 6: tanvo.subscription.v1.Contract.terminated_at:type_name -> google.protobuf.Timestamp
+	38, // 7: tanvo.subscription.v1.Contract.canceled_at:type_name -> google.protobuf.Timestamp
+	39, // 8: tanvo.subscription.v1.Contract.payment_method_type:type_name -> tanvo.common.v1.PaymentMethodType
+	2,  // 9: tanvo.subscription.v1.Contract.rate_cards:type_name -> tanvo.subscription.v1.ContractRateCard
+	38, // 10: tanvo.subscription.v1.Contract.created_at:type_name -> google.protobuf.Timestamp
+	38, // 11: tanvo.subscription.v1.Contract.updated_at:type_name -> google.protobuf.Timestamp
+	37, // 12: tanvo.subscription.v1.ContractRateCard.effective_date:type_name -> google.type.Date
+	37, // 13: tanvo.subscription.v1.ContractRateCard.billing_anchor_date:type_name -> google.type.Date
+	38, // 14: tanvo.subscription.v1.ContractRateCard.next_billing_at:type_name -> google.protobuf.Timestamp
+	40, // 15: tanvo.subscription.v1.ContractRateCard.rate_phases:type_name -> tanvo.catalog.v1.RatePhase
+	38, // 16: tanvo.subscription.v1.ContractRateCard.created_at:type_name -> google.protobuf.Timestamp
+	38, // 17: tanvo.subscription.v1.ContractRateCard.updated_at:type_name -> google.protobuf.Timestamp
+	1,  // 18: tanvo.subscription.v1.CreateContractRequest.contract:type_name -> tanvo.subscription.v1.Contract
+	1,  // 19: tanvo.subscription.v1.CreateContractResponse.contract:type_name -> tanvo.subscription.v1.Contract
+	35, // 20: tanvo.subscription.v1.GetContractRequest.status:type_name -> tanvo.subscription.v1.SubscriptionStatus
+	1,  // 21: tanvo.subscription.v1.GetContractResponse.contract:type_name -> tanvo.subscription.v1.Contract
+	1,  // 22: tanvo.subscription.v1.ListContractsResponse.contracts:type_name -> tanvo.subscription.v1.Contract
+	1,  // 23: tanvo.subscription.v1.UpdateContractRequest.contract:type_name -> tanvo.subscription.v1.Contract
+	41, // 24: tanvo.subscription.v1.UpdateContractRequest.update_mask:type_name -> google.protobuf.FieldMask
+	1,  // 25: tanvo.subscription.v1.UpdateContractResponse.contract:type_name -> tanvo.subscription.v1.Contract
+	1,  // 26: tanvo.subscription.v1.TerminateContractResponse.contract:type_name -> tanvo.subscription.v1.Contract
+	2,  // 27: tanvo.subscription.v1.CreateContractRateCardRequest.rate_card:type_name -> tanvo.subscription.v1.ContractRateCard
+	2,  // 28: tanvo.subscription.v1.CreateContractRateCardResponse.rate_card:type_name -> tanvo.subscription.v1.ContractRateCard
+	2,  // 29: tanvo.subscription.v1.GetContractRateCardResponse.rate_card:type_name -> tanvo.subscription.v1.ContractRateCard
+	2,  // 30: tanvo.subscription.v1.ListContractRateCardsResponse.rate_cards:type_name -> tanvo.subscription.v1.ContractRateCard
+	2,  // 31: tanvo.subscription.v1.UpdateContractRateCardRequest.rate_card:type_name -> tanvo.subscription.v1.ContractRateCard
+	41, // 32: tanvo.subscription.v1.UpdateContractRateCardRequest.update_mask:type_name -> google.protobuf.FieldMask
+	2,  // 33: tanvo.subscription.v1.UpdateContractRateCardResponse.rate_card:type_name -> tanvo.subscription.v1.ContractRateCard
+	2,  // 34: tanvo.subscription.v1.DeleteContractRateCardResponse.rate_card:type_name -> tanvo.subscription.v1.ContractRateCard
+	40, // 35: tanvo.subscription.v1.ListContractRatePhasesResponse.rate_phases:type_name -> tanvo.catalog.v1.RatePhase
+	40, // 36: tanvo.subscription.v1.CreateContractRatePhaseRequest.rate_phase:type_name -> tanvo.catalog.v1.RatePhase
+	40, // 37: tanvo.subscription.v1.CreateContractRatePhaseResponse.rate_phase:type_name -> tanvo.catalog.v1.RatePhase
+	40, // 38: tanvo.subscription.v1.UpdateContractRatePhaseRequest.rate_phase:type_name -> tanvo.catalog.v1.RatePhase
+	41, // 39: tanvo.subscription.v1.UpdateContractRatePhaseRequest.update_mask:type_name -> google.protobuf.FieldMask
+	40, // 40: tanvo.subscription.v1.UpdateContractRatePhaseResponse.rate_phase:type_name -> tanvo.catalog.v1.RatePhase
+	40, // 41: tanvo.subscription.v1.DeleteContractRatePhaseResponse.rate_phase:type_name -> tanvo.catalog.v1.RatePhase
+	42, // 42: tanvo.subscription.v1.GetContractUsageRequest.product_type:type_name -> tanvo.catalog.v1.ProductType
+	33, // 43: tanvo.subscription.v1.GetContractUsageResponse.usage:type_name -> tanvo.subscription.v1.ContractUsage
+	43, // 44: tanvo.subscription.v1.ContractUsage.amount:type_name -> tanvo.common.v1.Money
+	43, // 45: tanvo.subscription.v1.ContractUsage.taxes_amount:type_name -> tanvo.common.v1.Money
+	43, // 46: tanvo.subscription.v1.ContractUsage.total_amount:type_name -> tanvo.common.v1.Money
+	34, // 47: tanvo.subscription.v1.ContractUsage.rate_cards:type_name -> tanvo.subscription.v1.RateCardUsage
+	42, // 48: tanvo.subscription.v1.RateCardUsage.product_type:type_name -> tanvo.catalog.v1.ProductType
+	44, // 49: tanvo.subscription.v1.RateCardUsage.billing_timing:type_name -> tanvo.catalog.v1.BillingTiming
+	0,  // 50: tanvo.subscription.v1.RateCardUsage.rate_source:type_name -> tanvo.subscription.v1.RateSource
+	45, // 51: tanvo.subscription.v1.RateCardUsage.rate_model:type_name -> tanvo.catalog.v1.ChargeModel
+	46, // 52: tanvo.subscription.v1.RateCardUsage.rate_properties:type_name -> tanvo.catalog.v1.ChargeProperties
+	43, // 53: tanvo.subscription.v1.RateCardUsage.amount:type_name -> tanvo.common.v1.Money
+	43, // 54: tanvo.subscription.v1.RateCardUsage.taxes_amount:type_name -> tanvo.common.v1.Money
+	38, // 55: tanvo.subscription.v1.RateCardUsage.from:type_name -> google.protobuf.Timestamp
+	38, // 56: tanvo.subscription.v1.RateCardUsage.to:type_name -> google.protobuf.Timestamp
+	3,  // 57: tanvo.subscription.v1.ContractService.CreateContract:input_type -> tanvo.subscription.v1.CreateContractRequest
+	5,  // 58: tanvo.subscription.v1.ContractService.GetContract:input_type -> tanvo.subscription.v1.GetContractRequest
+	7,  // 59: tanvo.subscription.v1.ContractService.ListContracts:input_type -> tanvo.subscription.v1.ListContractsRequest
+	9,  // 60: tanvo.subscription.v1.ContractService.UpdateContract:input_type -> tanvo.subscription.v1.UpdateContractRequest
+	11, // 61: tanvo.subscription.v1.ContractService.TerminateContract:input_type -> tanvo.subscription.v1.TerminateContractRequest
+	31, // 62: tanvo.subscription.v1.ContractService.GetContractUsage:input_type -> tanvo.subscription.v1.GetContractUsageRequest
+	13, // 63: tanvo.subscription.v1.ContractService.CreateContractRateCard:input_type -> tanvo.subscription.v1.CreateContractRateCardRequest
+	15, // 64: tanvo.subscription.v1.ContractService.GetContractRateCard:input_type -> tanvo.subscription.v1.GetContractRateCardRequest
+	17, // 65: tanvo.subscription.v1.ContractService.ListContractRateCards:input_type -> tanvo.subscription.v1.ListContractRateCardsRequest
+	19, // 66: tanvo.subscription.v1.ContractService.UpdateContractRateCard:input_type -> tanvo.subscription.v1.UpdateContractRateCardRequest
+	21, // 67: tanvo.subscription.v1.ContractService.DeleteContractRateCard:input_type -> tanvo.subscription.v1.DeleteContractRateCardRequest
+	23, // 68: tanvo.subscription.v1.ContractService.ListContractRatePhases:input_type -> tanvo.subscription.v1.ListContractRatePhasesRequest
+	25, // 69: tanvo.subscription.v1.ContractService.CreateContractRatePhase:input_type -> tanvo.subscription.v1.CreateContractRatePhaseRequest
+	27, // 70: tanvo.subscription.v1.ContractService.UpdateContractRatePhase:input_type -> tanvo.subscription.v1.UpdateContractRatePhaseRequest
+	29, // 71: tanvo.subscription.v1.ContractService.DeleteContractRatePhase:input_type -> tanvo.subscription.v1.DeleteContractRatePhaseRequest
+	4,  // 72: tanvo.subscription.v1.ContractService.CreateContract:output_type -> tanvo.subscription.v1.CreateContractResponse
+	6,  // 73: tanvo.subscription.v1.ContractService.GetContract:output_type -> tanvo.subscription.v1.GetContractResponse
+	8,  // 74: tanvo.subscription.v1.ContractService.ListContracts:output_type -> tanvo.subscription.v1.ListContractsResponse
+	10, // 75: tanvo.subscription.v1.ContractService.UpdateContract:output_type -> tanvo.subscription.v1.UpdateContractResponse
+	12, // 76: tanvo.subscription.v1.ContractService.TerminateContract:output_type -> tanvo.subscription.v1.TerminateContractResponse
+	32, // 77: tanvo.subscription.v1.ContractService.GetContractUsage:output_type -> tanvo.subscription.v1.GetContractUsageResponse
+	14, // 78: tanvo.subscription.v1.ContractService.CreateContractRateCard:output_type -> tanvo.subscription.v1.CreateContractRateCardResponse
+	16, // 79: tanvo.subscription.v1.ContractService.GetContractRateCard:output_type -> tanvo.subscription.v1.GetContractRateCardResponse
+	18, // 80: tanvo.subscription.v1.ContractService.ListContractRateCards:output_type -> tanvo.subscription.v1.ListContractRateCardsResponse
+	20, // 81: tanvo.subscription.v1.ContractService.UpdateContractRateCard:output_type -> tanvo.subscription.v1.UpdateContractRateCardResponse
+	22, // 82: tanvo.subscription.v1.ContractService.DeleteContractRateCard:output_type -> tanvo.subscription.v1.DeleteContractRateCardResponse
+	24, // 83: tanvo.subscription.v1.ContractService.ListContractRatePhases:output_type -> tanvo.subscription.v1.ListContractRatePhasesResponse
+	26, // 84: tanvo.subscription.v1.ContractService.CreateContractRatePhase:output_type -> tanvo.subscription.v1.CreateContractRatePhaseResponse
+	28, // 85: tanvo.subscription.v1.ContractService.UpdateContractRatePhase:output_type -> tanvo.subscription.v1.UpdateContractRatePhaseResponse
+	30, // 86: tanvo.subscription.v1.ContractService.DeleteContractRatePhase:output_type -> tanvo.subscription.v1.DeleteContractRatePhaseResponse
+	72, // [72:87] is the sub-list for method output_type
+	57, // [57:72] is the sub-list for method input_type
+	57, // [57:57] is the sub-list for extension type_name
+	57, // [57:57] is the sub-list for extension extendee
+	0,  // [0:57] is the sub-list for field type_name
 }
 
 func init() { file_tanvo_subscription_v1_contract_proto_init() }
@@ -4339,13 +5777,14 @@ func file_tanvo_subscription_v1_contract_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tanvo_subscription_v1_contract_proto_rawDesc), len(file_tanvo_subscription_v1_contract_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   30,
+			NumEnums:      1,
+			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_tanvo_subscription_v1_contract_proto_goTypes,
 		DependencyIndexes: file_tanvo_subscription_v1_contract_proto_depIdxs,
+		EnumInfos:         file_tanvo_subscription_v1_contract_proto_enumTypes,
 		MessageInfos:      file_tanvo_subscription_v1_contract_proto_msgTypes,
 	}.Build()
 	File_tanvo_subscription_v1_contract_proto = out.File

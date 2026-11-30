@@ -12,9 +12,12 @@ import "google/api/resource.proto";
 import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
 import "google/type/date.proto";
+import "tanvo/catalog/v1/charge.proto";
+import "tanvo/catalog/v1/product.proto";
 import "tanvo/catalog/v1/rate_card.proto";
 import "tanvo/common/v1/enums.proto";
 import "tanvo/common/v1/options.proto";
+import "tanvo/common/v1/types.proto";
 import "tanvo/subscription/v1/subscription.proto";
 
 // ContractService manages contracts: subscriptions priced by the rate
@@ -77,6 +80,22 @@ service ContractService {
     option (tanvo.common.v1.access) = {
       permission: "contracts:terminate"
       api_resource: "contract"
+    };
+  }
+
+  // Returns the usage of the contract with the external ID: for each of
+  // its rate cards in effect now, the billing window open now, priced as
+  // it will be invoiced. It reads the active contract, else the pending
+  // one, which has no usage yet; a terminated contract has none. A tax
+  // provider's failure is FailedPrecondition provider_error, its request
+  // limit ResourceExhausted too_many_provider_requests, both naming the
+  // provider in the ErrorInfo metadata.
+  rpc GetContractUsage(GetContractUsageRequest) returns (GetContractUsageResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/contracts/{external_id}/usage"};
+    option (tanvo.common.v1.access) = {
+      permission: "customers:read"
+      api_resource: "customer_usage"
     };
   }
 
@@ -646,4 +665,108 @@ message DeleteContractRatePhaseRequest {
 message DeleteContractRatePhaseResponse {
   // The removed phase.
   tanvo.catalog.v1.RatePhase rate_phase = 1;
+}
+
+// GetContractUsageRequest is the request of ContractService.GetContractUsage.
+message GetContractUsageRequest {
+  // The contract's external ID.
+  string external_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.(tanvo.common.v1.code) = true
+  ];
+  // Applies the customer's taxes; true by default.
+  bool apply_taxes = 2;
+  // Restricts the usage to the rate card of this code.
+  string rate_card_code = 3 [(buf.validate.field).string.max_len = 255];
+  // Restricts the usage to the rate cards of the product of this code.
+  string product_code = 4 [(buf.validate.field).string.max_len = 255];
+  // Restricts the usage to the rate cards of the product filter of this
+  // code.
+  string product_filter_code = 5 [(buf.validate.field).string.max_len = 255];
+  // Restricts the usage to the rate cards of products of this type.
+  tanvo.catalog.v1.ProductType product_type = 6 [(buf.validate.field).enum.defined_only = true];
+}
+
+// GetContractUsageResponse is the response of ContractService.GetContractUsage.
+message GetContractUsageResponse {
+  // The usage.
+  ContractUsage usage = 1;
+}
+
+// ContractUsage is a contract's usage on the billing windows open now.
+message ContractUsage {
+  // The contract's external ID.
+  string external_contract_id = 1;
+  // The customer's external ID.
+  string external_customer_id = 2;
+  // The usage amount before taxes.
+  tanvo.common.v1.Money amount = 3;
+  // The taxes.
+  tanvo.common.v1.Money taxes_amount = 4;
+  // The total.
+  tanvo.common.v1.Money total_amount = 5;
+  // The usage per rate card, the oldest window first, then the one
+  // closing first, then by rate card code.
+  repeated RateCardUsage rate_cards = 6;
+}
+
+// RateSource is what prices a rate card's billing window.
+enum RateSource {
+  // Unspecified.
+  RATE_SOURCE_UNSPECIFIED = 0;
+  // The rate card's rate in force.
+  RATE_SOURCE_RATE = 1;
+  // The override of the phase in force.
+  RATE_SOURCE_PHASE_OVERRIDE = 2;
+}
+
+// RateCardUsage is one rate card's usage on its open billing window.
+message RateCardUsage {
+  // The rate card's code.
+  string rate_card_code = 1;
+  // The rate card's name.
+  string rate_card_name = 2;
+  // The product's code.
+  string product_code = 3;
+  // The product's name.
+  string product_name = 4;
+  // The product category's code; empty without a category.
+  string product_category_code = 5;
+  // The product category's name.
+  string product_category_name = 6;
+  // The product filter's code; empty without a filter.
+  string product_filter_code = 7;
+  // The product filter's name.
+  string product_filter_name = 8;
+  // The name the fees print: the product filter's, else the product's.
+  string invoice_display_name = 9;
+  // The product's type.
+  tanvo.catalog.v1.ProductType product_type = 10;
+  // The code of the metered product's billable metric.
+  string billable_metric_code = 11;
+  // When the rate card bills.
+  tanvo.catalog.v1.BillingTiming billing_timing = 12;
+  // The code of the phase pricing the window; empty for the default phase.
+  string rate_phase_code = 13;
+  // The phase's name.
+  string rate_phase_name = 14;
+  // What prices the window.
+  RateSource rate_source = 15;
+  // The pricing model in force.
+  tanvo.catalog.v1.ChargeModel rate_model = 16;
+  // The prices in force.
+  tanvo.catalog.v1.ChargeProperties rate_properties = 17;
+  // The units.
+  string units = 18;
+  // The number of events.
+  int64 events_count = 19;
+  // The amount before taxes.
+  tanvo.common.v1.Money amount = 20;
+  // The taxes.
+  tanvo.common.v1.Money taxes_amount = 21;
+  // The start of the window.
+  google.protobuf.Timestamp from = 22;
+  // The end of the window, exclusive.
+  google.protobuf.Timestamp to = 23;
 }

@@ -155,7 +155,7 @@ func (t *Taxes) ComputeTaxes(ctx context.Context, req kernel.TaxRequest) ([]tax.
 		res, err = e.gw.ReportTaxes(ctx, e.conn, tx)
 	}
 	if err != nil {
-		return nil, t.failure(ctx, e, err)
+		return nil, &kernel.TaxProviderFailure{Provider: string(e.integ.Provider), Err: t.failure(ctx, e, err)}
 	}
 	if !req.Draft {
 		// create_service.rb:21-22.

@@ -1,6 +1,7 @@
 package rpc_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"slices"
 	"testing"
@@ -77,6 +78,23 @@ func TestContractsREST(t *testing.T) {
 		!slices.Equal(phaseCodesOf(card.RatePhases), []string{"default"}) {
 		t.Errorf("got card = %+v, want api_usd with a default phase", card)
 	}
+	t.Log("source: spec/requests/api/v2/contracts/usage_controller_spec.rb:281")
+	usage := decode[struct {
+		Usage struct {
+			ExternalContractID string            `json:"external_contract_id"`
+			RateCards          []json.RawMessage `json:"rate_cards"`
+			TotalAmount        struct {
+				Amount string `json:"amount"`
+			} `json:"total_amount"`
+		} `json:"usage"`
+	}](t, f.do(t, http.MethodGet, "/v1/contracts/contract-1/usage", nil, http.StatusOK)).Usage
+	if usage.ExternalContractID != "contract-1" || len(usage.RateCards) != 0 || usage.TotalAmount.Amount != "0.00" {
+		t.Errorf("got usage = %+v, want contract-1 without usage", usage)
+	}
+	t.Log("source: spec/requests/api/v2/contracts/usage_controller_spec.rb:305")
+	f.do(t, http.MethodGet, "/v1/contracts/unknown/usage", nil, http.StatusNotFound)
+	t.Log("source: spec/services/contracts/current_usage_service_spec.rb:248")
+	f.do(t, http.MethodGet, "/v1/contracts/contract-1/usage?product_type=usage", nil, http.StatusBadRequest)
 	t.Log("source: spec/requests/api/v2/contract_rate_cards_controller_spec.rb:41")
 	f.do(t, http.MethodPost, cards, `{"rate_card_code":"unknown"}`, http.StatusNotFound)
 	t.Log("source: spec/requests/api/v2/contract_rate_cards_controller_spec.rb:81")

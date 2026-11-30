@@ -51,6 +51,23 @@ func (e *TaxProviderError) Is(target error) bool {
 	return target == ErrTaxContention && TaxContention(e.Message)
 }
 
+// TaxProviderFailure is a failure of a call to the tax provider
+// Provider (its integration's provider key), which callers answering at
+// once, such as current usage, name (lago third_party_failure! and
+// too_many_provider_requests_failure!). It unwraps to the failure.
+type TaxProviderFailure struct {
+	// Provider is the provider key, such as "anrok".
+	Provider string
+	// Err is the failure.
+	Err error
+}
+
+// Error returns the failure's message.
+func (e *TaxProviderFailure) Error() string { return e.Err.Error() }
+
+// Unwrap returns the failure.
+func (e *TaxProviderFailure) Unwrap() error { return e.Err }
+
 // TaxContention reports whether a tax provider's error message tells of
 // its rate limit or of contention (lago
 // app/services/integrations/aggregator/taxes/base_service.rb:113-115).

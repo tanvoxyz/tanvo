@@ -5,8 +5,8 @@
 // @generated from file tanvo/subscription/v1/contract.proto (package tanvo.subscription.v1, edition 2023)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import { file_buf_validate_validate } from "../../../buf/validate/validate_pb.js";
 import { file_google_api_annotations } from "../../../google/api/annotations_pb.js";
 import { file_google_api_field_behavior } from "../../../google/api/field_behavior_pb.js";
@@ -15,11 +15,17 @@ import type { FieldMask, Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_field_mask, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Date } from "../../../google/type/date_pb.js";
 import { file_google_type_date } from "../../../google/type/date_pb.js";
-import type { RatePhase } from "../../catalog/v1/rate_card_pb.js";
+import type { ChargeModel, ChargeProperties } from "../../catalog/v1/charge_pb.js";
+import { file_tanvo_catalog_v1_charge } from "../../catalog/v1/charge_pb.js";
+import type { ProductType } from "../../catalog/v1/product_pb.js";
+import { file_tanvo_catalog_v1_product } from "../../catalog/v1/product_pb.js";
+import type { BillingTiming, RatePhase } from "../../catalog/v1/rate_card_pb.js";
 import { file_tanvo_catalog_v1_rate_card } from "../../catalog/v1/rate_card_pb.js";
 import type { PaymentMethodType } from "../../common/v1/enums_pb.js";
 import { file_tanvo_common_v1_enums } from "../../common/v1/enums_pb.js";
 import { file_tanvo_common_v1_options } from "../../common/v1/options_pb.js";
+import type { Money } from "../../common/v1/types_pb.js";
+import { file_tanvo_common_v1_types } from "../../common/v1/types_pb.js";
 import type { BillingTime, SubscriptionStatus } from "./subscription_pb.js";
 import { file_tanvo_subscription_v1_subscription } from "./subscription_pb.js";
 import type { Message } from "@bufbuild/protobuf";
@@ -28,7 +34,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file tanvo/subscription/v1/contract.proto.
  */
 export const file_tanvo_subscription_v1_contract: GenFile = /*@__PURE__*/
-  fileDesc("CiR0YW52by9zdWJzY3JpcHRpb24vdjEvY29udHJhY3QucHJvdG8SFXRhbnZvLnN1YnNjcmlwdGlvbi52MSL+CQoIQ29udHJhY3QSEAoCaWQYASABKAlCBOJBAQMSIwoLZXh0ZXJuYWxfaWQYAiABKAlCDuJBAQi6SAdyBeikygYBEiwKFGV4dGVybmFsX2N1c3RvbWVyX2lkGAMgASgJQg7iQQEFukgHcgXopMoGARIZCgtjdXN0b21lcl9pZBgEIAEoCUIE4kEBAxIWCgRuYW1lGAUgASgJQgi6SAVyAxj/ARIbCglwbGFuX2NvZGUYBiABKAlCCLpIBXIDGP8BEhUKB3BsYW5faWQYByABKAlCBOJBAQMSPwoGc3RhdHVzGAggASgOMikudGFudm8uc3Vic2NyaXB0aW9uLnYxLlN1YnNjcmlwdGlvblN0YXR1c0IE4kEBAxJCCgxiaWxsaW5nX3RpbWUYCSABKA4yIi50YW52by5zdWJzY3JpcHRpb24udjEuQmlsbGluZ1RpbWVCCLpIBYIBAhABEi4KE2JpbGxpbmdfYW5jaG9yX2RhdGUYCiABKAsyES5nb29nbGUudHlwZS5EYXRlEj4KHWVmZmVjdGl2ZV9iaWxsaW5nX2FuY2hvcl9kYXRlGAsgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZUIE4kEBAxIuCgpzdGFydGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghlbmRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNwoNdGVybWluYXRlZF9hdBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQMSNQoLY2FuY2VsZWRfYXQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgTiQQEDEhsKE2NvbnNvbGlkYXRlX2ludm9pY2UYECABKAgSJwoVcHVyY2hhc2Vfb3JkZXJfbnVtYmVyGBEgASgJQgi6SAVyAxj/ARJJChNwYXltZW50X21ldGhvZF90eXBlGBIgASgOMiIudGFudm8uY29tbW9uLnYxLlBheW1lbnRNZXRob2RUeXBlQgi6SAWCAQIQARIjChFwYXltZW50X21ldGhvZF9pZBgTIAEoCUIIukgFcgOwAQESIwoRYmlsbGluZ19lbnRpdHlfaWQYFCABKAlCCLpIBXIDsAEBEiQKHHNraXBfaW52b2ljZV9jdXN0b21fc2VjdGlvbnMYFSABKAgSNwoaaW52b2ljZV9jdXN0b21fc2VjdGlvbl9pZHMYFiADKAlCE7pIEJIBDRAyGAEiB3IF4KTKBgESFgoIY3VycmVuY3kYFyABKAlCBOJBAQMSQQoKcmF0ZV9jYXJkcxgYIAMoCzInLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5Db250cmFjdFJhdGVDYXJkQgTiQQEDEh4KEHJhdGVfY2FyZHNfY291bnQYGSABKAVCBOJBAQMSNAoKY3JlYXRlZF9hdBgaIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQMSNAoKdXBkYXRlZF9hdBgbIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQM6QupBPwoSdGFudm8ueHl6L0NvbnRyYWN0EhRjb250cmFjdHMve2NvbnRyYWN0fSoJY29udHJhY3RzMghjb250cmFjdCLhBAoQQ29udHJhY3RSYXRlQ2FyZBIQCgJpZBgBIAEoCUIE4kEBAxIiChRleHRlcm5hbF9jb250cmFjdF9pZBgCIAEoCUIE4kEBAxIkCg5yYXRlX2NhcmRfY29kZRgDIAEoCUIM4kEBCLpIBXIDGP8BEhkKBXVuaXRzGAQgASgJQgq6SAdyBdCkygYBEi8KDmVmZmVjdGl2ZV9kYXRlGAUgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZUIE4kEBAxIuChNiaWxsaW5nX2FuY2hvcl9kYXRlGAYgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZRI5Cg9uZXh0X2JpbGxpbmdfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgTiQQEDEjoKC3JhdGVfcGhhc2VzGAggAygLMhsudGFudm8uY2F0YWxvZy52MS5SYXRlUGhhc2VCCLpIBZIBAhAyEh8KEXJhdGVfcGhhc2VzX2NvdW50GAkgASgFQgTiQQEDEjQKCmNyZWF0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgTiQQEDEjQKCnVwZGF0ZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgTiQQEDOnHqQW4KGnRhbnZvLnh5ei9Db250cmFjdFJhdGVDYXJkEitjb250cmFjdHMve2NvbnRyYWN0fS9yYXRlX2NhcmRzL3tyYXRlX2NhcmR9KhFjb250cmFjdFJhdGVDYXJkczIQY29udHJhY3RSYXRlQ2FyZCKDAgoVQ3JlYXRlQ29udHJhY3RSZXF1ZXN0Ej0KCGNvbnRyYWN0GAEgASgLMh8udGFudm8uc3Vic2NyaXB0aW9uLnYxLkNvbnRyYWN0QgriQQECukgDyAEBOqoBukimARqjAQoRY29udHJhY3QucmVxdWlyZWQSQ2NvbnRyYWN0LmV4dGVybmFsX2lkIGFuZCBjb250cmFjdC5leHRlcm5hbF9jdXN0b21lcl9pZCBhcmUgcmVxdWlyZWQaSWhhcyh0aGlzLmNvbnRyYWN0LmV4dGVybmFsX2lkKSAmJiBoYXModGhpcy5jb250cmFjdC5leHRlcm5hbF9jdXN0b21lcl9pZCkiSwoWQ3JlYXRlQ29udHJhY3RSZXNwb25zZRIxCghjb250cmFjdBgBIAEoCzIfLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5Db250cmFjdCJ/ChJHZXRDb250cmFjdFJlcXVlc3QSJAoLZXh0ZXJuYWxfaWQYASABKAlCD+JBAQK6SAjIAQFyAxj/ARJDCgZzdGF0dXMYAiABKA4yKS50YW52by5zdWJzY3JpcHRpb24udjEuU3Vic2NyaXB0aW9uU3RhdHVzQgi6SAWCAQIQASJIChNHZXRDb250cmFjdFJlc3BvbnNlEjEKCGNvbnRyYWN0GAEgASgLMh8udGFudm8uc3Vic2NyaXB0aW9uLnYxLkNvbnRyYWN0IocBChRMaXN0Q29udHJhY3RzUmVxdWVzdBIdCglwYWdlX3NpemUYASABKAVCCrpIBxoFGOgHKAASHAoKcGFnZV90b2tlbhgCIAEoCUIIukgFcgMYgAgSGAoGZmlsdGVyGAMgASgJQgi6SAVyAxiAEBIYCgZzZWFyY2gYBCABKAlCCLpIBXIDGP8BImQKFUxpc3RDb250cmFjdHNSZXNwb25zZRIyCgljb250cmFjdHMYASADKAsyHy50YW52by5zdWJzY3JpcHRpb24udjEuQ29udHJhY3QSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIuYBChVVcGRhdGVDb250cmFjdFJlcXVlc3QSPQoIY29udHJhY3QYASABKAsyHy50YW52by5zdWJzY3JpcHRpb24udjEuQ29udHJhY3RCCuJBAQK6SAPIAQESLwoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrOl26SFoaWAoUY29udHJhY3QuZXh0ZXJuYWxfaWQSIGNvbnRyYWN0LmV4dGVybmFsX2lkIGlzIHJlcXVpcmVkGh5oYXModGhpcy5jb250cmFjdC5leHRlcm5hbF9pZCkiSwoWVXBkYXRlQ29udHJhY3RSZXNwb25zZRIxCghjb250cmFjdBgBIAEoCzIfLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5Db250cmFjdCJAChhUZXJtaW5hdGVDb250cmFjdFJlcXVlc3QSJAoLZXh0ZXJuYWxfaWQYASABKAlCD+JBAQK6SAjIAQFyAxj/ASJOChlUZXJtaW5hdGVDb250cmFjdFJlc3BvbnNlEjEKCGNvbnRyYWN0GAEgASgLMh8udGFudm8uc3Vic2NyaXB0aW9uLnYxLkNvbnRyYWN0IvgBCh1DcmVhdGVDb250cmFjdFJhdGVDYXJkUmVxdWVzdBIkCgtleHRlcm5hbF9pZBgBIAEoCUIP4kEBArpICMgBAXIDGP8BEkYKCXJhdGVfY2FyZBgCIAEoCzInLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5Db250cmFjdFJhdGVDYXJkQgriQQECukgDyAEBOmm6SGYaZAoYcmF0ZV9jYXJkLnJhdGVfY2FyZF9jb2RlEiRyYXRlX2NhcmQucmF0ZV9jYXJkX2NvZGUgaXMgcmVxdWlyZWQaImhhcyh0aGlzLnJhdGVfY2FyZC5yYXRlX2NhcmRfY29kZSkiXAoeQ3JlYXRlQ29udHJhY3RSYXRlQ2FyZFJlc3BvbnNlEjoKCXJhdGVfY2FyZBgBIAEoCzInLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5Db250cmFjdFJhdGVDYXJkImsKGkdldENvbnRyYWN0UmF0ZUNhcmRSZXF1ZXN0EiQKC2V4dGVybmFsX2lkGAEgASgJQg/iQQECukgIyAEBcgMY/wESJwoOcmF0ZV9jYXJkX2NvZGUYAiABKAlCD+JBAQK6SAjIAQFyAxj/ASJZChtHZXRDb250cmFjdFJhdGVDYXJkUmVzcG9uc2USOgoJcmF0ZV9jYXJkGAEgASgLMicudGFudm8uc3Vic2NyaXB0aW9uLnYxLkNvbnRyYWN0UmF0ZUNhcmQigQEKHExpc3RDb250cmFjdFJhdGVDYXJkc1JlcXVlc3QSJAoLZXh0ZXJuYWxfaWQYASABKAlCD+JBAQK6SAjIAQFyAxj/ARIdCglwYWdlX3NpemUYAiABKAVCCrpIBxoFGOgHKAASHAoKcGFnZV90b2tlbhgDIAEoCUIIukgFcgMYgAgidQodTGlzdENvbnRyYWN0UmF0ZUNhcmRzUmVzcG9uc2USOwoKcmF0ZV9jYXJkcxgBIAMoCzInLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5Db250cmFjdFJhdGVDYXJkEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSKpAgodVXBkYXRlQ29udHJhY3RSYXRlQ2FyZFJlcXVlc3QSJAoLZXh0ZXJuYWxfaWQYASABKAlCD+JBAQK6SAjIAQFyAxj/ARJGCglyYXRlX2NhcmQYAiABKAsyJy50YW52by5zdWJzY3JpcHRpb24udjEuQ29udHJhY3RSYXRlQ2FyZEIK4kEBArpIA8gBARIvCgt1cGRhdGVfbWFzaxgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE1hc2s6abpIZhpkChhyYXRlX2NhcmQucmF0ZV9jYXJkX2NvZGUSJHJhdGVfY2FyZC5yYXRlX2NhcmRfY29kZSBpcyByZXF1aXJlZBoiaGFzKHRoaXMucmF0ZV9jYXJkLnJhdGVfY2FyZF9jb2RlKSJcCh5VcGRhdGVDb250cmFjdFJhdGVDYXJkUmVzcG9uc2USOgoJcmF0ZV9jYXJkGAEgASgLMicudGFudm8uc3Vic2NyaXB0aW9uLnYxLkNvbnRyYWN0UmF0ZUNhcmQibgodRGVsZXRlQ29udHJhY3RSYXRlQ2FyZFJlcXVlc3QSJAoLZXh0ZXJuYWxfaWQYASABKAlCD+JBAQK6SAjIAQFyAxj/ARInCg5yYXRlX2NhcmRfY29kZRgCIAEoCUIP4kEBArpICMgBAXIDGP8BIlwKHkRlbGV0ZUNvbnRyYWN0UmF0ZUNhcmRSZXNwb25zZRI6CglyYXRlX2NhcmQYASABKAsyJy50YW52by5zdWJzY3JpcHRpb24udjEuQ29udHJhY3RSYXRlQ2FyZCJuCh1MaXN0Q29udHJhY3RSYXRlUGhhc2VzUmVxdWVzdBIkCgtleHRlcm5hbF9pZBgBIAEoCUIP4kEBArpICMgBAXIDGP8BEicKDnJhdGVfY2FyZF9jb2RlGAIgASgJQg/iQQECukgIyAEBcgMY/wEiUgoeTGlzdENvbnRyYWN0UmF0ZVBoYXNlc1Jlc3BvbnNlEjAKC3JhdGVfcGhhc2VzGAEgAygLMhsudGFudm8uY2F0YWxvZy52MS5SYXRlUGhhc2UirAEKHkNyZWF0ZUNvbnRyYWN0UmF0ZVBoYXNlUmVxdWVzdBIkCgtleHRlcm5hbF9pZBgBIAEoCUIP4kEBArpICMgBAXIDGP8BEicKDnJhdGVfY2FyZF9jb2RlGAIgASgJQg/iQQECukgIyAEBcgMY/wESOwoKcmF0ZV9waGFzZRgDIAEoCzIbLnRhbnZvLmNhdGFsb2cudjEuUmF0ZVBoYXNlQgriQQECukgDyAEBIlIKH0NyZWF0ZUNvbnRyYWN0UmF0ZVBoYXNlUmVzcG9uc2USLwoKcmF0ZV9waGFzZRgBIAEoCzIbLnRhbnZvLmNhdGFsb2cudjEuUmF0ZVBoYXNlIqcCCh5VcGRhdGVDb250cmFjdFJhdGVQaGFzZVJlcXVlc3QSJAoLZXh0ZXJuYWxfaWQYASABKAlCD+JBAQK6SAjIAQFyAxj/ARInCg5yYXRlX2NhcmRfY29kZRgCIAEoCUIP4kEBArpICMgBAXIDGP8BEjsKCnJhdGVfcGhhc2UYAyABKAsyGy50YW52by5jYXRhbG9nLnYxLlJhdGVQaGFzZUIK4kEBArpIA8gBARIvCgt1cGRhdGVfbWFzaxgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE1hc2s6SLpIRRpDCg1yYXRlX3BoYXNlLmlkEhlyYXRlX3BoYXNlLmlkIGlzIHJlcXVpcmVkGhdoYXModGhpcy5yYXRlX3BoYXNlLmlkKSJSCh9VcGRhdGVDb250cmFjdFJhdGVQaGFzZVJlc3BvbnNlEi8KCnJhdGVfcGhhc2UYASABKAsyGy50YW52by5jYXRhbG9nLnYxLlJhdGVQaGFzZSKZAQoeRGVsZXRlQ29udHJhY3RSYXRlUGhhc2VSZXF1ZXN0EiQKC2V4dGVybmFsX2lkGAEgASgJQg/iQQECukgIyAEBcgMY/wESJwoOcmF0ZV9jYXJkX2NvZGUYAiABKAlCD+JBAQK6SAjIAQFyAxj/ARIoCg1yYXRlX3BoYXNlX2lkGAMgASgJQhHiQQECukgKyAEBcgXgpMoGASJSCh9EZWxldGVDb250cmFjdFJhdGVQaGFzZVJlc3BvbnNlEi8KCnJhdGVfcGhhc2UYASABKAsyGy50YW52by5jYXRhbG9nLnYxLlJhdGVQaGFzZTKRGQoPQ29udHJhY3RTZXJ2aWNlEq4BCg5DcmVhdGVDb250cmFjdBIsLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5DcmVhdGVDb250cmFjdFJlcXVlc3QaLS50YW52by5zdWJzY3JpcHRpb24udjEuQ3JlYXRlQ29udHJhY3RSZXNwb25zZSI/yvMYHAoQY29udHJhY3RzOmNyZWF0ZSoIY29udHJhY3SC0+STAhk6CGNvbnRyYWN0Ig0vdjEvY29udHJhY3RzEqoBCgtHZXRDb250cmFjdBIpLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5HZXRDb250cmFjdFJlcXVlc3QaKi50YW52by5zdWJzY3JpcHRpb24udjEuR2V0Q29udHJhY3RSZXNwb25zZSJEkAIByvMYGgoOY29udHJhY3RzOnJlYWQqCGNvbnRyYWN0gtPkkwIdEhsvdjEvY29udHJhY3RzL3tleHRlcm5hbF9pZH0SogEKDUxpc3RDb250cmFjdHMSKy50YW52by5zdWJzY3JpcHRpb24udjEuTGlzdENvbnRyYWN0c1JlcXVlc3QaLC50YW52by5zdWJzY3JpcHRpb24udjEuTGlzdENvbnRyYWN0c1Jlc3BvbnNlIjaQAgHK8xgaCg5jb250cmFjdHM6cmVhZCoIY29udHJhY3SC0+STAg8SDS92MS9jb250cmFjdHMSxQEKDlVwZGF0ZUNvbnRyYWN0EiwudGFudm8uc3Vic2NyaXB0aW9uLnYxLlVwZGF0ZUNvbnRyYWN0UmVxdWVzdBotLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5VcGRhdGVDb250cmFjdFJlc3BvbnNlIlbK8xgcChBjb250cmFjdHM6dXBkYXRlKghjb250cmFjdILT5JMCMDoIY29udHJhY3QyJC92MS9jb250cmFjdHMve2NvbnRyYWN0LmV4dGVybmFsX2lkfRK+AQoRVGVybWluYXRlQ29udHJhY3QSLy50YW52by5zdWJzY3JpcHRpb24udjEuVGVybWluYXRlQ29udHJhY3RSZXF1ZXN0GjAudGFudm8uc3Vic2NyaXB0aW9uLnYxLlRlcm1pbmF0ZUNvbnRyYWN0UmVzcG9uc2UiRsrzGB8KE2NvbnRyYWN0czp0ZXJtaW5hdGUqCGNvbnRyYWN0gtPkkwIdKhsvdjEvY29udHJhY3RzL3tleHRlcm5hbF9pZH0S6gEKFkNyZWF0ZUNvbnRyYWN0UmF0ZUNhcmQSNC50YW52by5zdWJzY3JpcHRpb24udjEuQ3JlYXRlQ29udHJhY3RSYXRlQ2FyZFJlcXVlc3QaNS50YW52by5zdWJzY3JpcHRpb24udjEuQ3JlYXRlQ29udHJhY3RSYXRlQ2FyZFJlc3BvbnNlImPK8xgmChBjb250cmFjdHM6dXBkYXRlKhJjb250cmFjdF9yYXRlX2NhcmSC0+STAjM6CXJhdGVfY2FyZCImL3YxL2NvbnRyYWN0cy97ZXh0ZXJuYWxfaWR9L3JhdGVfY2FyZHMS6AEKE0dldENvbnRyYWN0UmF0ZUNhcmQSMS50YW52by5zdWJzY3JpcHRpb24udjEuR2V0Q29udHJhY3RSYXRlQ2FyZFJlcXVlc3QaMi50YW52by5zdWJzY3JpcHRpb24udjEuR2V0Q29udHJhY3RSYXRlQ2FyZFJlc3BvbnNlImqQAgHK8xgkCg5jb250cmFjdHM6cmVhZCoSY29udHJhY3RfcmF0ZV9jYXJkgtPkkwI5EjcvdjEvY29udHJhY3RzL3tleHRlcm5hbF9pZH0vcmF0ZV9jYXJkcy97cmF0ZV9jYXJkX2NvZGV9Et0BChVMaXN0Q29udHJhY3RSYXRlQ2FyZHMSMy50YW52by5zdWJzY3JpcHRpb24udjEuTGlzdENvbnRyYWN0UmF0ZUNhcmRzUmVxdWVzdBo0LnRhbnZvLnN1YnNjcmlwdGlvbi52MS5MaXN0Q29udHJhY3RSYXRlQ2FyZHNSZXNwb25zZSJZkAIByvMYJAoOY29udHJhY3RzOnJlYWQqEmNvbnRyYWN0X3JhdGVfY2FyZILT5JMCKBImL3YxL2NvbnRyYWN0cy97ZXh0ZXJuYWxfaWR9L3JhdGVfY2FyZHMShQIKFlVwZGF0ZUNvbnRyYWN0UmF0ZUNhcmQSNC50YW52by5zdWJzY3JpcHRpb24udjEuVXBkYXRlQ29udHJhY3RSYXRlQ2FyZFJlcXVlc3QaNS50YW52by5zdWJzY3JpcHRpb24udjEuVXBkYXRlQ29udHJhY3RSYXRlQ2FyZFJlc3BvbnNlIn7K8xgmChBjb250cmFjdHM6dXBkYXRlKhJjb250cmFjdF9yYXRlX2NhcmSC0+STAk46CXJhdGVfY2FyZDJBL3YxL2NvbnRyYWN0cy97ZXh0ZXJuYWxfaWR9L3JhdGVfY2FyZHMve3JhdGVfY2FyZC5yYXRlX2NhcmRfY29kZX0S8AEKFkRlbGV0ZUNvbnRyYWN0UmF0ZUNhcmQSNC50YW52by5zdWJzY3JpcHRpb24udjEuRGVsZXRlQ29udHJhY3RSYXRlQ2FyZFJlcXVlc3QaNS50YW52by5zdWJzY3JpcHRpb24udjEuRGVsZXRlQ29udHJhY3RSYXRlQ2FyZFJlc3BvbnNlImnK8xgmChBjb250cmFjdHM6dXBkYXRlKhJjb250cmFjdF9yYXRlX2NhcmSC0+STAjkqNy92MS9jb250cmFjdHMve2V4dGVybmFsX2lkfS9yYXRlX2NhcmRzL3tyYXRlX2NhcmRfY29kZX0S/QEKFkxpc3RDb250cmFjdFJhdGVQaGFzZXMSNC50YW52by5zdWJzY3JpcHRpb24udjEuTGlzdENvbnRyYWN0UmF0ZVBoYXNlc1JlcXVlc3QaNS50YW52by5zdWJzY3JpcHRpb24udjEuTGlzdENvbnRyYWN0UmF0ZVBoYXNlc1Jlc3BvbnNlInaQAgHK8xgkCg5jb250cmFjdHM6cmVhZCoSY29udHJhY3RfcmF0ZV9jYXJkgtPkkwJFEkMvdjEvY29udHJhY3RzL3tleHRlcm5hbF9pZH0vcmF0ZV9jYXJkcy97cmF0ZV9jYXJkX2NvZGV9L3JhdGVfcGhhc2VzEowCChdDcmVhdGVDb250cmFjdFJhdGVQaGFzZRI1LnRhbnZvLnN1YnNjcmlwdGlvbi52MS5DcmVhdGVDb250cmFjdFJhdGVQaGFzZVJlcXVlc3QaNi50YW52by5zdWJzY3JpcHRpb24udjEuQ3JlYXRlQ29udHJhY3RSYXRlUGhhc2VSZXNwb25zZSKBAcrzGCYKEGNvbnRyYWN0czp1cGRhdGUqEmNvbnRyYWN0X3JhdGVfY2FyZILT5JMCUToKcmF0ZV9waGFzZSJDL3YxL2NvbnRyYWN0cy97ZXh0ZXJuYWxfaWR9L3JhdGVfY2FyZHMve3JhdGVfY2FyZF9jb2RlfS9yYXRlX3BoYXNlcxKcAgoXVXBkYXRlQ29udHJhY3RSYXRlUGhhc2USNS50YW52by5zdWJzY3JpcHRpb24udjEuVXBkYXRlQ29udHJhY3RSYXRlUGhhc2VSZXF1ZXN0GjYudGFudm8uc3Vic2NyaXB0aW9uLnYxLlVwZGF0ZUNvbnRyYWN0UmF0ZVBoYXNlUmVzcG9uc2UikQHK8xgmChBjb250cmFjdHM6dXBkYXRlKhJjb250cmFjdF9yYXRlX2NhcmSC0+STAmE6CnJhdGVfcGhhc2UyUy92MS9jb250cmFjdHMve2V4dGVybmFsX2lkfS9yYXRlX2NhcmRzL3tyYXRlX2NhcmRfY29kZX0vcmF0ZV9waGFzZXMve3JhdGVfcGhhc2UuaWR9EpACChdEZWxldGVDb250cmFjdFJhdGVQaGFzZRI1LnRhbnZvLnN1YnNjcmlwdGlvbi52MS5EZWxldGVDb250cmFjdFJhdGVQaGFzZVJlcXVlc3QaNi50YW52by5zdWJzY3JpcHRpb24udjEuRGVsZXRlQ29udHJhY3RSYXRlUGhhc2VSZXNwb25zZSKFAcrzGCYKEGNvbnRyYWN0czp1cGRhdGUqEmNvbnRyYWN0X3JhdGVfY2FyZILT5JMCVSpTL3YxL2NvbnRyYWN0cy97ZXh0ZXJuYWxfaWR9L3JhdGVfY2FyZHMve3JhdGVfY2FyZF9jb2RlfS9yYXRlX3BoYXNlcy97cmF0ZV9waGFzZV9pZH1C8gEKGWNvbS50YW52by5zdWJzY3JpcHRpb24udjFCDUNvbnRyYWN0UHJvdG9QAVpQZ2l0aHViLmNvbS90YW52b3h5ei90YW52by9saWJzL3Byb3RvL2dlbi9nby90YW52by9zdWJzY3JpcHRpb24vdjE7c3Vic2NyaXB0aW9udjGiAgNUU1iqAhVUYW52by5TdWJzY3JpcHRpb24uVjHKAhVUYW52b1xTdWJzY3JpcHRpb25cVjHiAiFUYW52b1xTdWJzY3JpcHRpb25cVjFcR1BCTWV0YWRhdGHqAhdUYW52bzo6U3Vic2NyaXB0aW9uOjpWMWIIZWRpdGlvbnNw6Ac", [file_buf_validate_validate, file_google_api_annotations, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_field_mask, file_google_protobuf_timestamp, file_google_type_date, file_tanvo_catalog_v1_rate_card, file_tanvo_common_v1_enums, file_tanvo_common_v1_options, file_tanvo_subscription_v1_subscription]);
+  fileDesc("CiR0YW52by9zdWJzY3JpcHRpb24vdjEvY29udHJhY3QucHJvdG8SFXRhbnZvLnN1YnNjcmlwdGlvbi52MSL+CQoIQ29udHJhY3QSEAoCaWQYASABKAlCBOJBAQMSIwoLZXh0ZXJuYWxfaWQYAiABKAlCDuJBAQi6SAdyBeikygYBEiwKFGV4dGVybmFsX2N1c3RvbWVyX2lkGAMgASgJQg7iQQEFukgHcgXopMoGARIZCgtjdXN0b21lcl9pZBgEIAEoCUIE4kEBAxIWCgRuYW1lGAUgASgJQgi6SAVyAxj/ARIbCglwbGFuX2NvZGUYBiABKAlCCLpIBXIDGP8BEhUKB3BsYW5faWQYByABKAlCBOJBAQMSPwoGc3RhdHVzGAggASgOMikudGFudm8uc3Vic2NyaXB0aW9uLnYxLlN1YnNjcmlwdGlvblN0YXR1c0IE4kEBAxJCCgxiaWxsaW5nX3RpbWUYCSABKA4yIi50YW52by5zdWJzY3JpcHRpb24udjEuQmlsbGluZ1RpbWVCCLpIBYIBAhABEi4KE2JpbGxpbmdfYW5jaG9yX2RhdGUYCiABKAsyES5nb29nbGUudHlwZS5EYXRlEj4KHWVmZmVjdGl2ZV9iaWxsaW5nX2FuY2hvcl9kYXRlGAsgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZUIE4kEBAxIuCgpzdGFydGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghlbmRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNwoNdGVybWluYXRlZF9hdBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQMSNQoLY2FuY2VsZWRfYXQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgTiQQEDEhsKE2NvbnNvbGlkYXRlX2ludm9pY2UYECABKAgSJwoVcHVyY2hhc2Vfb3JkZXJfbnVtYmVyGBEgASgJQgi6SAVyAxj/ARJJChNwYXltZW50X21ldGhvZF90eXBlGBIgASgOMiIudGFudm8uY29tbW9uLnYxLlBheW1lbnRNZXRob2RUeXBlQgi6SAWCAQIQARIjChFwYXltZW50X21ldGhvZF9pZBgTIAEoCUIIukgFcgOwAQESIwoRYmlsbGluZ19lbnRpdHlfaWQYFCABKAlCCLpIBXIDsAEBEiQKHHNraXBfaW52b2ljZV9jdXN0b21fc2VjdGlvbnMYFSABKAgSNwoaaW52b2ljZV9jdXN0b21fc2VjdGlvbl9pZHMYFiADKAlCE7pIEJIBDRAyGAEiB3IF4KTKBgESFgoIY3VycmVuY3kYFyABKAlCBOJBAQMSQQoKcmF0ZV9jYXJkcxgYIAMoCzInLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5Db250cmFjdFJhdGVDYXJkQgTiQQEDEh4KEHJhdGVfY2FyZHNfY291bnQYGSABKAVCBOJBAQMSNAoKY3JlYXRlZF9hdBgaIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQMSNAoKdXBkYXRlZF9hdBgbIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQM6QupBPwoSdGFudm8ueHl6L0NvbnRyYWN0EhRjb250cmFjdHMve2NvbnRyYWN0fSoJY29udHJhY3RzMghjb250cmFjdCLhBAoQQ29udHJhY3RSYXRlQ2FyZBIQCgJpZBgBIAEoCUIE4kEBAxIiChRleHRlcm5hbF9jb250cmFjdF9pZBgCIAEoCUIE4kEBAxIkCg5yYXRlX2NhcmRfY29kZRgDIAEoCUIM4kEBCLpIBXIDGP8BEhkKBXVuaXRzGAQgASgJQgq6SAdyBdCkygYBEi8KDmVmZmVjdGl2ZV9kYXRlGAUgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZUIE4kEBAxIuChNiaWxsaW5nX2FuY2hvcl9kYXRlGAYgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZRI5Cg9uZXh0X2JpbGxpbmdfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgTiQQEDEjoKC3JhdGVfcGhhc2VzGAggAygLMhsudGFudm8uY2F0YWxvZy52MS5SYXRlUGhhc2VCCLpIBZIBAhAyEh8KEXJhdGVfcGhhc2VzX2NvdW50GAkgASgFQgTiQQEDEjQKCmNyZWF0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgTiQQEDEjQKCnVwZGF0ZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgTiQQEDOnHqQW4KGnRhbnZvLnh5ei9Db250cmFjdFJhdGVDYXJkEitjb250cmFjdHMve2NvbnRyYWN0fS9yYXRlX2NhcmRzL3tyYXRlX2NhcmR9KhFjb250cmFjdFJhdGVDYXJkczIQY29udHJhY3RSYXRlQ2FyZCKDAgoVQ3JlYXRlQ29udHJhY3RSZXF1ZXN0Ej0KCGNvbnRyYWN0GAEgASgLMh8udGFudm8uc3Vic2NyaXB0aW9uLnYxLkNvbnRyYWN0QgriQQECukgDyAEBOqoBukimARqjAQoRY29udHJhY3QucmVxdWlyZWQSQ2NvbnRyYWN0LmV4dGVybmFsX2lkIGFuZCBjb250cmFjdC5leHRlcm5hbF9jdXN0b21lcl9pZCBhcmUgcmVxdWlyZWQaSWhhcyh0aGlzLmNvbnRyYWN0LmV4dGVybmFsX2lkKSAmJiBoYXModGhpcy5jb250cmFjdC5leHRlcm5hbF9jdXN0b21lcl9pZCkiSwoWQ3JlYXRlQ29udHJhY3RSZXNwb25zZRIxCghjb250cmFjdBgBIAEoCzIfLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5Db250cmFjdCJ/ChJHZXRDb250cmFjdFJlcXVlc3QSJAoLZXh0ZXJuYWxfaWQYASABKAlCD+JBAQK6SAjIAQFyAxj/ARJDCgZzdGF0dXMYAiABKA4yKS50YW52by5zdWJzY3JpcHRpb24udjEuU3Vic2NyaXB0aW9uU3RhdHVzQgi6SAWCAQIQASJIChNHZXRDb250cmFjdFJlc3BvbnNlEjEKCGNvbnRyYWN0GAEgASgLMh8udGFudm8uc3Vic2NyaXB0aW9uLnYxLkNvbnRyYWN0IocBChRMaXN0Q29udHJhY3RzUmVxdWVzdBIdCglwYWdlX3NpemUYASABKAVCCrpIBxoFGOgHKAASHAoKcGFnZV90b2tlbhgCIAEoCUIIukgFcgMYgAgSGAoGZmlsdGVyGAMgASgJQgi6SAVyAxiAEBIYCgZzZWFyY2gYBCABKAlCCLpIBXIDGP8BImQKFUxpc3RDb250cmFjdHNSZXNwb25zZRIyCgljb250cmFjdHMYASADKAsyHy50YW52by5zdWJzY3JpcHRpb24udjEuQ29udHJhY3QSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIuYBChVVcGRhdGVDb250cmFjdFJlcXVlc3QSPQoIY29udHJhY3QYASABKAsyHy50YW52by5zdWJzY3JpcHRpb24udjEuQ29udHJhY3RCCuJBAQK6SAPIAQESLwoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrOl26SFoaWAoUY29udHJhY3QuZXh0ZXJuYWxfaWQSIGNvbnRyYWN0LmV4dGVybmFsX2lkIGlzIHJlcXVpcmVkGh5oYXModGhpcy5jb250cmFjdC5leHRlcm5hbF9pZCkiSwoWVXBkYXRlQ29udHJhY3RSZXNwb25zZRIxCghjb250cmFjdBgBIAEoCzIfLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5Db250cmFjdCJAChhUZXJtaW5hdGVDb250cmFjdFJlcXVlc3QSJAoLZXh0ZXJuYWxfaWQYASABKAlCD+JBAQK6SAjIAQFyAxj/ASJOChlUZXJtaW5hdGVDb250cmFjdFJlc3BvbnNlEjEKCGNvbnRyYWN0GAEgASgLMh8udGFudm8uc3Vic2NyaXB0aW9uLnYxLkNvbnRyYWN0IvgBCh1DcmVhdGVDb250cmFjdFJhdGVDYXJkUmVxdWVzdBIkCgtleHRlcm5hbF9pZBgBIAEoCUIP4kEBArpICMgBAXIDGP8BEkYKCXJhdGVfY2FyZBgCIAEoCzInLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5Db250cmFjdFJhdGVDYXJkQgriQQECukgDyAEBOmm6SGYaZAoYcmF0ZV9jYXJkLnJhdGVfY2FyZF9jb2RlEiRyYXRlX2NhcmQucmF0ZV9jYXJkX2NvZGUgaXMgcmVxdWlyZWQaImhhcyh0aGlzLnJhdGVfY2FyZC5yYXRlX2NhcmRfY29kZSkiXAoeQ3JlYXRlQ29udHJhY3RSYXRlQ2FyZFJlc3BvbnNlEjoKCXJhdGVfY2FyZBgBIAEoCzInLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5Db250cmFjdFJhdGVDYXJkImsKGkdldENvbnRyYWN0UmF0ZUNhcmRSZXF1ZXN0EiQKC2V4dGVybmFsX2lkGAEgASgJQg/iQQECukgIyAEBcgMY/wESJwoOcmF0ZV9jYXJkX2NvZGUYAiABKAlCD+JBAQK6SAjIAQFyAxj/ASJZChtHZXRDb250cmFjdFJhdGVDYXJkUmVzcG9uc2USOgoJcmF0ZV9jYXJkGAEgASgLMicudGFudm8uc3Vic2NyaXB0aW9uLnYxLkNvbnRyYWN0UmF0ZUNhcmQigQEKHExpc3RDb250cmFjdFJhdGVDYXJkc1JlcXVlc3QSJAoLZXh0ZXJuYWxfaWQYASABKAlCD+JBAQK6SAjIAQFyAxj/ARIdCglwYWdlX3NpemUYAiABKAVCCrpIBxoFGOgHKAASHAoKcGFnZV90b2tlbhgDIAEoCUIIukgFcgMYgAgidQodTGlzdENvbnRyYWN0UmF0ZUNhcmRzUmVzcG9uc2USOwoKcmF0ZV9jYXJkcxgBIAMoCzInLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5Db250cmFjdFJhdGVDYXJkEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSKpAgodVXBkYXRlQ29udHJhY3RSYXRlQ2FyZFJlcXVlc3QSJAoLZXh0ZXJuYWxfaWQYASABKAlCD+JBAQK6SAjIAQFyAxj/ARJGCglyYXRlX2NhcmQYAiABKAsyJy50YW52by5zdWJzY3JpcHRpb24udjEuQ29udHJhY3RSYXRlQ2FyZEIK4kEBArpIA8gBARIvCgt1cGRhdGVfbWFzaxgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE1hc2s6abpIZhpkChhyYXRlX2NhcmQucmF0ZV9jYXJkX2NvZGUSJHJhdGVfY2FyZC5yYXRlX2NhcmRfY29kZSBpcyByZXF1aXJlZBoiaGFzKHRoaXMucmF0ZV9jYXJkLnJhdGVfY2FyZF9jb2RlKSJcCh5VcGRhdGVDb250cmFjdFJhdGVDYXJkUmVzcG9uc2USOgoJcmF0ZV9jYXJkGAEgASgLMicudGFudm8uc3Vic2NyaXB0aW9uLnYxLkNvbnRyYWN0UmF0ZUNhcmQibgodRGVsZXRlQ29udHJhY3RSYXRlQ2FyZFJlcXVlc3QSJAoLZXh0ZXJuYWxfaWQYASABKAlCD+JBAQK6SAjIAQFyAxj/ARInCg5yYXRlX2NhcmRfY29kZRgCIAEoCUIP4kEBArpICMgBAXIDGP8BIlwKHkRlbGV0ZUNvbnRyYWN0UmF0ZUNhcmRSZXNwb25zZRI6CglyYXRlX2NhcmQYASABKAsyJy50YW52by5zdWJzY3JpcHRpb24udjEuQ29udHJhY3RSYXRlQ2FyZCJuCh1MaXN0Q29udHJhY3RSYXRlUGhhc2VzUmVxdWVzdBIkCgtleHRlcm5hbF9pZBgBIAEoCUIP4kEBArpICMgBAXIDGP8BEicKDnJhdGVfY2FyZF9jb2RlGAIgASgJQg/iQQECukgIyAEBcgMY/wEiUgoeTGlzdENvbnRyYWN0UmF0ZVBoYXNlc1Jlc3BvbnNlEjAKC3JhdGVfcGhhc2VzGAEgAygLMhsudGFudm8uY2F0YWxvZy52MS5SYXRlUGhhc2UirAEKHkNyZWF0ZUNvbnRyYWN0UmF0ZVBoYXNlUmVxdWVzdBIkCgtleHRlcm5hbF9pZBgBIAEoCUIP4kEBArpICMgBAXIDGP8BEicKDnJhdGVfY2FyZF9jb2RlGAIgASgJQg/iQQECukgIyAEBcgMY/wESOwoKcmF0ZV9waGFzZRgDIAEoCzIbLnRhbnZvLmNhdGFsb2cudjEuUmF0ZVBoYXNlQgriQQECukgDyAEBIlIKH0NyZWF0ZUNvbnRyYWN0UmF0ZVBoYXNlUmVzcG9uc2USLwoKcmF0ZV9waGFzZRgBIAEoCzIbLnRhbnZvLmNhdGFsb2cudjEuUmF0ZVBoYXNlIqcCCh5VcGRhdGVDb250cmFjdFJhdGVQaGFzZVJlcXVlc3QSJAoLZXh0ZXJuYWxfaWQYASABKAlCD+JBAQK6SAjIAQFyAxj/ARInCg5yYXRlX2NhcmRfY29kZRgCIAEoCUIP4kEBArpICMgBAXIDGP8BEjsKCnJhdGVfcGhhc2UYAyABKAsyGy50YW52by5jYXRhbG9nLnYxLlJhdGVQaGFzZUIK4kEBArpIA8gBARIvCgt1cGRhdGVfbWFzaxgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE1hc2s6SLpIRRpDCg1yYXRlX3BoYXNlLmlkEhlyYXRlX3BoYXNlLmlkIGlzIHJlcXVpcmVkGhdoYXModGhpcy5yYXRlX3BoYXNlLmlkKSJSCh9VcGRhdGVDb250cmFjdFJhdGVQaGFzZVJlc3BvbnNlEi8KCnJhdGVfcGhhc2UYASABKAsyGy50YW52by5jYXRhbG9nLnYxLlJhdGVQaGFzZSKZAQoeRGVsZXRlQ29udHJhY3RSYXRlUGhhc2VSZXF1ZXN0EiQKC2V4dGVybmFsX2lkGAEgASgJQg/iQQECukgIyAEBcgMY/wESJwoOcmF0ZV9jYXJkX2NvZGUYAiABKAlCD+JBAQK6SAjIAQFyAxj/ARIoCg1yYXRlX3BoYXNlX2lkGAMgASgJQhHiQQECukgKyAEBcgXgpMoGASJSCh9EZWxldGVDb250cmFjdFJhdGVQaGFzZVJlc3BvbnNlEi8KCnJhdGVfcGhhc2UYASABKAsyGy50YW52by5jYXRhbG9nLnYxLlJhdGVQaGFzZSL+AQoXR2V0Q29udHJhY3RVc2FnZVJlcXVlc3QSJgoLZXh0ZXJuYWxfaWQYASABKAlCEeJBAQK6SArIAQFyBeikygYBEhMKC2FwcGx5X3RheGVzGAIgASgIEiAKDnJhdGVfY2FyZF9jb2RlGAMgASgJQgi6SAVyAxj/ARIeCgxwcm9kdWN0X2NvZGUYBCABKAlCCLpIBXIDGP8BEiUKE3Byb2R1Y3RfZmlsdGVyX2NvZGUYBSABKAlCCLpIBXIDGP8BEj0KDHByb2R1Y3RfdHlwZRgGIAEoDjIdLnRhbnZvLmNhdGFsb2cudjEuUHJvZHVjdFR5cGVCCLpIBYIBAhABIk8KGEdldENvbnRyYWN0VXNhZ2VSZXNwb25zZRIzCgV1c2FnZRgBIAEoCzIkLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5Db250cmFjdFVzYWdlIokCCg1Db250cmFjdFVzYWdlEhwKFGV4dGVybmFsX2NvbnRyYWN0X2lkGAEgASgJEhwKFGV4dGVybmFsX2N1c3RvbWVyX2lkGAIgASgJEiYKBmFtb3VudBgDIAEoCzIWLnRhbnZvLmNvbW1vbi52MS5Nb25leRIsCgx0YXhlc19hbW91bnQYBCABKAsyFi50YW52by5jb21tb24udjEuTW9uZXkSLAoMdG90YWxfYW1vdW50GAUgASgLMhYudGFudm8uY29tbW9uLnYxLk1vbmV5EjgKCnJhdGVfY2FyZHMYBiADKAsyJC50YW52by5zdWJzY3JpcHRpb24udjEuUmF0ZUNhcmRVc2FnZSK0BgoNUmF0ZUNhcmRVc2FnZRIWCg5yYXRlX2NhcmRfY29kZRgBIAEoCRIWCg5yYXRlX2NhcmRfbmFtZRgCIAEoCRIUCgxwcm9kdWN0X2NvZGUYAyABKAkSFAoMcHJvZHVjdF9uYW1lGAQgASgJEh0KFXByb2R1Y3RfY2F0ZWdvcnlfY29kZRgFIAEoCRIdChVwcm9kdWN0X2NhdGVnb3J5X25hbWUYBiABKAkSGwoTcHJvZHVjdF9maWx0ZXJfY29kZRgHIAEoCRIbChNwcm9kdWN0X2ZpbHRlcl9uYW1lGAggASgJEhwKFGludm9pY2VfZGlzcGxheV9uYW1lGAkgASgJEjMKDHByb2R1Y3RfdHlwZRgKIAEoDjIdLnRhbnZvLmNhdGFsb2cudjEuUHJvZHVjdFR5cGUSHAoUYmlsbGFibGVfbWV0cmljX2NvZGUYCyABKAkSNwoOYmlsbGluZ190aW1pbmcYDCABKA4yHy50YW52by5jYXRhbG9nLnYxLkJpbGxpbmdUaW1pbmcSFwoPcmF0ZV9waGFzZV9jb2RlGA0gASgJEhcKD3JhdGVfcGhhc2VfbmFtZRgOIAEoCRI2CgtyYXRlX3NvdXJjZRgPIAEoDjIhLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5SYXRlU291cmNlEjEKCnJhdGVfbW9kZWwYECABKA4yHS50YW52by5jYXRhbG9nLnYxLkNoYXJnZU1vZGVsEjsKD3JhdGVfcHJvcGVydGllcxgRIAEoCzIiLnRhbnZvLmNhdGFsb2cudjEuQ2hhcmdlUHJvcGVydGllcxINCgV1bml0cxgSIAEoCRIUCgxldmVudHNfY291bnQYEyABKAMSJgoGYW1vdW50GBQgASgLMhYudGFudm8uY29tbW9uLnYxLk1vbmV5EiwKDHRheGVzX2Ftb3VudBgVIAEoCzIWLnRhbnZvLmNvbW1vbi52MS5Nb25leRIoCgRmcm9tGBYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBImCgJ0bxgXIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAqXwoKUmF0ZVNvdXJjZRIbChdSQVRFX1NPVVJDRV9VTlNQRUNJRklFRBAAEhQKEFJBVEVfU09VUkNFX1JBVEUQARIeChpSQVRFX1NPVVJDRV9QSEFTRV9PVkVSUklERRACMtkaCg9Db250cmFjdFNlcnZpY2USrgEKDkNyZWF0ZUNvbnRyYWN0EiwudGFudm8uc3Vic2NyaXB0aW9uLnYxLkNyZWF0ZUNvbnRyYWN0UmVxdWVzdBotLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5DcmVhdGVDb250cmFjdFJlc3BvbnNlIj/K8xgcChBjb250cmFjdHM6Y3JlYXRlKghjb250cmFjdILT5JMCGToIY29udHJhY3QiDS92MS9jb250cmFjdHMSqgEKC0dldENvbnRyYWN0EikudGFudm8uc3Vic2NyaXB0aW9uLnYxLkdldENvbnRyYWN0UmVxdWVzdBoqLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5HZXRDb250cmFjdFJlc3BvbnNlIkSQAgHK8xgaCg5jb250cmFjdHM6cmVhZCoIY29udHJhY3SC0+STAh0SGy92MS9jb250cmFjdHMve2V4dGVybmFsX2lkfRKiAQoNTGlzdENvbnRyYWN0cxIrLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5MaXN0Q29udHJhY3RzUmVxdWVzdBosLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5MaXN0Q29udHJhY3RzUmVzcG9uc2UiNpACAcrzGBoKDmNvbnRyYWN0czpyZWFkKghjb250cmFjdILT5JMCDxINL3YxL2NvbnRyYWN0cxLFAQoOVXBkYXRlQ29udHJhY3QSLC50YW52by5zdWJzY3JpcHRpb24udjEuVXBkYXRlQ29udHJhY3RSZXF1ZXN0Gi0udGFudm8uc3Vic2NyaXB0aW9uLnYxLlVwZGF0ZUNvbnRyYWN0UmVzcG9uc2UiVsrzGBwKEGNvbnRyYWN0czp1cGRhdGUqCGNvbnRyYWN0gtPkkwIwOghjb250cmFjdDIkL3YxL2NvbnRyYWN0cy97Y29udHJhY3QuZXh0ZXJuYWxfaWR9Er4BChFUZXJtaW5hdGVDb250cmFjdBIvLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5UZXJtaW5hdGVDb250cmFjdFJlcXVlc3QaMC50YW52by5zdWJzY3JpcHRpb24udjEuVGVybWluYXRlQ29udHJhY3RSZXNwb25zZSJGyvMYHwoTY29udHJhY3RzOnRlcm1pbmF0ZSoIY29udHJhY3SC0+STAh0qGy92MS9jb250cmFjdHMve2V4dGVybmFsX2lkfRLFAQoQR2V0Q29udHJhY3RVc2FnZRIuLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5HZXRDb250cmFjdFVzYWdlUmVxdWVzdBovLnRhbnZvLnN1YnNjcmlwdGlvbi52MS5HZXRDb250cmFjdFVzYWdlUmVzcG9uc2UiUJACAcrzGCAKDmN1c3RvbWVyczpyZWFkKg5jdXN0b21lcl91c2FnZYLT5JMCIxIhL3YxL2NvbnRyYWN0cy97ZXh0ZXJuYWxfaWR9L3VzYWdlEuoBChZDcmVhdGVDb250cmFjdFJhdGVDYXJkEjQudGFudm8uc3Vic2NyaXB0aW9uLnYxLkNyZWF0ZUNvbnRyYWN0UmF0ZUNhcmRSZXF1ZXN0GjUudGFudm8uc3Vic2NyaXB0aW9uLnYxLkNyZWF0ZUNvbnRyYWN0UmF0ZUNhcmRSZXNwb25zZSJjyvMYJgoQY29udHJhY3RzOnVwZGF0ZSoSY29udHJhY3RfcmF0ZV9jYXJkgtPkkwIzOglyYXRlX2NhcmQiJi92MS9jb250cmFjdHMve2V4dGVybmFsX2lkfS9yYXRlX2NhcmRzEugBChNHZXRDb250cmFjdFJhdGVDYXJkEjEudGFudm8uc3Vic2NyaXB0aW9uLnYxLkdldENvbnRyYWN0UmF0ZUNhcmRSZXF1ZXN0GjIudGFudm8uc3Vic2NyaXB0aW9uLnYxLkdldENvbnRyYWN0UmF0ZUNhcmRSZXNwb25zZSJqkAIByvMYJAoOY29udHJhY3RzOnJlYWQqEmNvbnRyYWN0X3JhdGVfY2FyZILT5JMCORI3L3YxL2NvbnRyYWN0cy97ZXh0ZXJuYWxfaWR9L3JhdGVfY2FyZHMve3JhdGVfY2FyZF9jb2RlfRLdAQoVTGlzdENvbnRyYWN0UmF0ZUNhcmRzEjMudGFudm8uc3Vic2NyaXB0aW9uLnYxLkxpc3RDb250cmFjdFJhdGVDYXJkc1JlcXVlc3QaNC50YW52by5zdWJzY3JpcHRpb24udjEuTGlzdENvbnRyYWN0UmF0ZUNhcmRzUmVzcG9uc2UiWZACAcrzGCQKDmNvbnRyYWN0czpyZWFkKhJjb250cmFjdF9yYXRlX2NhcmSC0+STAigSJi92MS9jb250cmFjdHMve2V4dGVybmFsX2lkfS9yYXRlX2NhcmRzEoUCChZVcGRhdGVDb250cmFjdFJhdGVDYXJkEjQudGFudm8uc3Vic2NyaXB0aW9uLnYxLlVwZGF0ZUNvbnRyYWN0UmF0ZUNhcmRSZXF1ZXN0GjUudGFudm8uc3Vic2NyaXB0aW9uLnYxLlVwZGF0ZUNvbnRyYWN0UmF0ZUNhcmRSZXNwb25zZSJ+yvMYJgoQY29udHJhY3RzOnVwZGF0ZSoSY29udHJhY3RfcmF0ZV9jYXJkgtPkkwJOOglyYXRlX2NhcmQyQS92MS9jb250cmFjdHMve2V4dGVybmFsX2lkfS9yYXRlX2NhcmRzL3tyYXRlX2NhcmQucmF0ZV9jYXJkX2NvZGV9EvABChZEZWxldGVDb250cmFjdFJhdGVDYXJkEjQudGFudm8uc3Vic2NyaXB0aW9uLnYxLkRlbGV0ZUNvbnRyYWN0UmF0ZUNhcmRSZXF1ZXN0GjUudGFudm8uc3Vic2NyaXB0aW9uLnYxLkRlbGV0ZUNvbnRyYWN0UmF0ZUNhcmRSZXNwb25zZSJpyvMYJgoQY29udHJhY3RzOnVwZGF0ZSoSY29udHJhY3RfcmF0ZV9jYXJkgtPkkwI5KjcvdjEvY29udHJhY3RzL3tleHRlcm5hbF9pZH0vcmF0ZV9jYXJkcy97cmF0ZV9jYXJkX2NvZGV9Ev0BChZMaXN0Q29udHJhY3RSYXRlUGhhc2VzEjQudGFudm8uc3Vic2NyaXB0aW9uLnYxLkxpc3RDb250cmFjdFJhdGVQaGFzZXNSZXF1ZXN0GjUudGFudm8uc3Vic2NyaXB0aW9uLnYxLkxpc3RDb250cmFjdFJhdGVQaGFzZXNSZXNwb25zZSJ2kAIByvMYJAoOY29udHJhY3RzOnJlYWQqEmNvbnRyYWN0X3JhdGVfY2FyZILT5JMCRRJDL3YxL2NvbnRyYWN0cy97ZXh0ZXJuYWxfaWR9L3JhdGVfY2FyZHMve3JhdGVfY2FyZF9jb2RlfS9yYXRlX3BoYXNlcxKMAgoXQ3JlYXRlQ29udHJhY3RSYXRlUGhhc2USNS50YW52by5zdWJzY3JpcHRpb24udjEuQ3JlYXRlQ29udHJhY3RSYXRlUGhhc2VSZXF1ZXN0GjYudGFudm8uc3Vic2NyaXB0aW9uLnYxLkNyZWF0ZUNvbnRyYWN0UmF0ZVBoYXNlUmVzcG9uc2UigQHK8xgmChBjb250cmFjdHM6dXBkYXRlKhJjb250cmFjdF9yYXRlX2NhcmSC0+STAlE6CnJhdGVfcGhhc2UiQy92MS9jb250cmFjdHMve2V4dGVybmFsX2lkfS9yYXRlX2NhcmRzL3tyYXRlX2NhcmRfY29kZX0vcmF0ZV9waGFzZXMSnAIKF1VwZGF0ZUNvbnRyYWN0UmF0ZVBoYXNlEjUudGFudm8uc3Vic2NyaXB0aW9uLnYxLlVwZGF0ZUNvbnRyYWN0UmF0ZVBoYXNlUmVxdWVzdBo2LnRhbnZvLnN1YnNjcmlwdGlvbi52MS5VcGRhdGVDb250cmFjdFJhdGVQaGFzZVJlc3BvbnNlIpEByvMYJgoQY29udHJhY3RzOnVwZGF0ZSoSY29udHJhY3RfcmF0ZV9jYXJkgtPkkwJhOgpyYXRlX3BoYXNlMlMvdjEvY29udHJhY3RzL3tleHRlcm5hbF9pZH0vcmF0ZV9jYXJkcy97cmF0ZV9jYXJkX2NvZGV9L3JhdGVfcGhhc2VzL3tyYXRlX3BoYXNlLmlkfRKQAgoXRGVsZXRlQ29udHJhY3RSYXRlUGhhc2USNS50YW52by5zdWJzY3JpcHRpb24udjEuRGVsZXRlQ29udHJhY3RSYXRlUGhhc2VSZXF1ZXN0GjYudGFudm8uc3Vic2NyaXB0aW9uLnYxLkRlbGV0ZUNvbnRyYWN0UmF0ZVBoYXNlUmVzcG9uc2UihQHK8xgmChBjb250cmFjdHM6dXBkYXRlKhJjb250cmFjdF9yYXRlX2NhcmSC0+STAlUqUy92MS9jb250cmFjdHMve2V4dGVybmFsX2lkfS9yYXRlX2NhcmRzL3tyYXRlX2NhcmRfY29kZX0vcmF0ZV9waGFzZXMve3JhdGVfcGhhc2VfaWR9QvIBChljb20udGFudm8uc3Vic2NyaXB0aW9uLnYxQg1Db250cmFjdFByb3RvUAFaUGdpdGh1Yi5jb20vdGFudm94eXovdGFudm8vbGlicy9wcm90by9nZW4vZ28vdGFudm8vc3Vic2NyaXB0aW9uL3YxO3N1YnNjcmlwdGlvbnYxogIDVFNYqgIVVGFudm8uU3Vic2NyaXB0aW9uLlYxygIVVGFudm9cU3Vic2NyaXB0aW9uXFYx4gIhVGFudm9cU3Vic2NyaXB0aW9uXFYxXEdQQk1ldGFkYXRh6gIXVGFudm86OlN1YnNjcmlwdGlvbjo6VjFiCGVkaXRpb25zcOgH", [file_buf_validate_validate, file_google_api_annotations, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_field_mask, file_google_protobuf_timestamp, file_google_type_date, file_tanvo_catalog_v1_charge, file_tanvo_catalog_v1_product, file_tanvo_catalog_v1_rate_card, file_tanvo_common_v1_enums, file_tanvo_common_v1_options, file_tanvo_common_v1_types, file_tanvo_subscription_v1_subscription]);
 
 /**
  * Contract is a subscription priced by the rate cards applied to it.
@@ -1085,6 +1091,350 @@ export const DeleteContractRatePhaseResponseSchema: GenMessage<DeleteContractRat
   messageDesc(file_tanvo_subscription_v1_contract, 29);
 
 /**
+ * GetContractUsageRequest is the request of ContractService.GetContractUsage.
+ *
+ * @generated from message tanvo.subscription.v1.GetContractUsageRequest
+ */
+export type GetContractUsageRequest = Message<"tanvo.subscription.v1.GetContractUsageRequest"> & {
+  /**
+   * The contract's external ID.
+   *
+   * @generated from field: string external_id = 1;
+   */
+  externalId: string;
+
+  /**
+   * Applies the customer's taxes; true by default.
+   *
+   * @generated from field: bool apply_taxes = 2;
+   */
+  applyTaxes: boolean;
+
+  /**
+   * Restricts the usage to the rate card of this code.
+   *
+   * @generated from field: string rate_card_code = 3;
+   */
+  rateCardCode: string;
+
+  /**
+   * Restricts the usage to the rate cards of the product of this code.
+   *
+   * @generated from field: string product_code = 4;
+   */
+  productCode: string;
+
+  /**
+   * Restricts the usage to the rate cards of the product filter of this
+   * code.
+   *
+   * @generated from field: string product_filter_code = 5;
+   */
+  productFilterCode: string;
+
+  /**
+   * Restricts the usage to the rate cards of products of this type.
+   *
+   * @generated from field: tanvo.catalog.v1.ProductType product_type = 6;
+   */
+  productType: ProductType;
+};
+
+/**
+ * Describes the message tanvo.subscription.v1.GetContractUsageRequest.
+ * Use `create(GetContractUsageRequestSchema)` to create a new message.
+ */
+export const GetContractUsageRequestSchema: GenMessage<GetContractUsageRequest> = /*@__PURE__*/
+  messageDesc(file_tanvo_subscription_v1_contract, 30);
+
+/**
+ * GetContractUsageResponse is the response of ContractService.GetContractUsage.
+ *
+ * @generated from message tanvo.subscription.v1.GetContractUsageResponse
+ */
+export type GetContractUsageResponse = Message<"tanvo.subscription.v1.GetContractUsageResponse"> & {
+  /**
+   * The usage.
+   *
+   * @generated from field: tanvo.subscription.v1.ContractUsage usage = 1;
+   */
+  usage?: ContractUsage | undefined;
+};
+
+/**
+ * Describes the message tanvo.subscription.v1.GetContractUsageResponse.
+ * Use `create(GetContractUsageResponseSchema)` to create a new message.
+ */
+export const GetContractUsageResponseSchema: GenMessage<GetContractUsageResponse> = /*@__PURE__*/
+  messageDesc(file_tanvo_subscription_v1_contract, 31);
+
+/**
+ * ContractUsage is a contract's usage on the billing windows open now.
+ *
+ * @generated from message tanvo.subscription.v1.ContractUsage
+ */
+export type ContractUsage = Message<"tanvo.subscription.v1.ContractUsage"> & {
+  /**
+   * The contract's external ID.
+   *
+   * @generated from field: string external_contract_id = 1;
+   */
+  externalContractId: string;
+
+  /**
+   * The customer's external ID.
+   *
+   * @generated from field: string external_customer_id = 2;
+   */
+  externalCustomerId: string;
+
+  /**
+   * The usage amount before taxes.
+   *
+   * @generated from field: tanvo.common.v1.Money amount = 3;
+   */
+  amount?: Money | undefined;
+
+  /**
+   * The taxes.
+   *
+   * @generated from field: tanvo.common.v1.Money taxes_amount = 4;
+   */
+  taxesAmount?: Money | undefined;
+
+  /**
+   * The total.
+   *
+   * @generated from field: tanvo.common.v1.Money total_amount = 5;
+   */
+  totalAmount?: Money | undefined;
+
+  /**
+   * The usage per rate card, the oldest window first, then the one
+   * closing first, then by rate card code.
+   *
+   * @generated from field: repeated tanvo.subscription.v1.RateCardUsage rate_cards = 6;
+   */
+  rateCards: RateCardUsage[];
+};
+
+/**
+ * Describes the message tanvo.subscription.v1.ContractUsage.
+ * Use `create(ContractUsageSchema)` to create a new message.
+ */
+export const ContractUsageSchema: GenMessage<ContractUsage> = /*@__PURE__*/
+  messageDesc(file_tanvo_subscription_v1_contract, 32);
+
+/**
+ * RateCardUsage is one rate card's usage on its open billing window.
+ *
+ * @generated from message tanvo.subscription.v1.RateCardUsage
+ */
+export type RateCardUsage = Message<"tanvo.subscription.v1.RateCardUsage"> & {
+  /**
+   * The rate card's code.
+   *
+   * @generated from field: string rate_card_code = 1;
+   */
+  rateCardCode: string;
+
+  /**
+   * The rate card's name.
+   *
+   * @generated from field: string rate_card_name = 2;
+   */
+  rateCardName: string;
+
+  /**
+   * The product's code.
+   *
+   * @generated from field: string product_code = 3;
+   */
+  productCode: string;
+
+  /**
+   * The product's name.
+   *
+   * @generated from field: string product_name = 4;
+   */
+  productName: string;
+
+  /**
+   * The product category's code; empty without a category.
+   *
+   * @generated from field: string product_category_code = 5;
+   */
+  productCategoryCode: string;
+
+  /**
+   * The product category's name.
+   *
+   * @generated from field: string product_category_name = 6;
+   */
+  productCategoryName: string;
+
+  /**
+   * The product filter's code; empty without a filter.
+   *
+   * @generated from field: string product_filter_code = 7;
+   */
+  productFilterCode: string;
+
+  /**
+   * The product filter's name.
+   *
+   * @generated from field: string product_filter_name = 8;
+   */
+  productFilterName: string;
+
+  /**
+   * The name the fees print: the product filter's, else the product's.
+   *
+   * @generated from field: string invoice_display_name = 9;
+   */
+  invoiceDisplayName: string;
+
+  /**
+   * The product's type.
+   *
+   * @generated from field: tanvo.catalog.v1.ProductType product_type = 10;
+   */
+  productType: ProductType;
+
+  /**
+   * The code of the metered product's billable metric.
+   *
+   * @generated from field: string billable_metric_code = 11;
+   */
+  billableMetricCode: string;
+
+  /**
+   * When the rate card bills.
+   *
+   * @generated from field: tanvo.catalog.v1.BillingTiming billing_timing = 12;
+   */
+  billingTiming: BillingTiming;
+
+  /**
+   * The code of the phase pricing the window; empty for the default phase.
+   *
+   * @generated from field: string rate_phase_code = 13;
+   */
+  ratePhaseCode: string;
+
+  /**
+   * The phase's name.
+   *
+   * @generated from field: string rate_phase_name = 14;
+   */
+  ratePhaseName: string;
+
+  /**
+   * What prices the window.
+   *
+   * @generated from field: tanvo.subscription.v1.RateSource rate_source = 15;
+   */
+  rateSource: RateSource;
+
+  /**
+   * The pricing model in force.
+   *
+   * @generated from field: tanvo.catalog.v1.ChargeModel rate_model = 16;
+   */
+  rateModel: ChargeModel;
+
+  /**
+   * The prices in force.
+   *
+   * @generated from field: tanvo.catalog.v1.ChargeProperties rate_properties = 17;
+   */
+  rateProperties?: ChargeProperties | undefined;
+
+  /**
+   * The units.
+   *
+   * @generated from field: string units = 18;
+   */
+  units: string;
+
+  /**
+   * The number of events.
+   *
+   * @generated from field: int64 events_count = 19;
+   */
+  eventsCount: bigint;
+
+  /**
+   * The amount before taxes.
+   *
+   * @generated from field: tanvo.common.v1.Money amount = 20;
+   */
+  amount?: Money | undefined;
+
+  /**
+   * The taxes.
+   *
+   * @generated from field: tanvo.common.v1.Money taxes_amount = 21;
+   */
+  taxesAmount?: Money | undefined;
+
+  /**
+   * The start of the window.
+   *
+   * @generated from field: google.protobuf.Timestamp from = 22;
+   */
+  from?: Timestamp | undefined;
+
+  /**
+   * The end of the window, exclusive.
+   *
+   * @generated from field: google.protobuf.Timestamp to = 23;
+   */
+  to?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message tanvo.subscription.v1.RateCardUsage.
+ * Use `create(RateCardUsageSchema)` to create a new message.
+ */
+export const RateCardUsageSchema: GenMessage<RateCardUsage> = /*@__PURE__*/
+  messageDesc(file_tanvo_subscription_v1_contract, 33);
+
+/**
+ * RateSource is what prices a rate card's billing window.
+ *
+ * @generated from enum tanvo.subscription.v1.RateSource
+ */
+export enum RateSource {
+  /**
+   * Unspecified.
+   *
+   * @generated from enum value: RATE_SOURCE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The rate card's rate in force.
+   *
+   * @generated from enum value: RATE_SOURCE_RATE = 1;
+   */
+  RATE = 1,
+
+  /**
+   * The override of the phase in force.
+   *
+   * @generated from enum value: RATE_SOURCE_PHASE_OVERRIDE = 2;
+   */
+  PHASE_OVERRIDE = 2,
+}
+
+/**
+ * Describes the enum tanvo.subscription.v1.RateSource.
+ */
+export const RateSourceSchema: GenEnum<RateSource> = /*@__PURE__*/
+  enumDesc(file_tanvo_subscription_v1_contract, 0);
+
+/**
  * ContractService manages contracts: subscriptions priced by the rate
  * cards applied to them rather than by a plan's charges. A contract is
  * addressed by its external ID, which names its live version (the
@@ -1147,6 +1497,22 @@ export const ContractService: GenService<{
     methodKind: "unary";
     input: typeof TerminateContractRequestSchema;
     output: typeof TerminateContractResponseSchema;
+  },
+  /**
+   * Returns the usage of the contract with the external ID: for each of
+   * its rate cards in effect now, the billing window open now, priced as
+   * it will be invoiced. It reads the active contract, else the pending
+   * one, which has no usage yet; a terminated contract has none. A tax
+   * provider's failure is FailedPrecondition provider_error, its request
+   * limit ResourceExhausted too_many_provider_requests, both naming the
+   * provider in the ErrorInfo metadata.
+   *
+   * @generated from rpc tanvo.subscription.v1.ContractService.GetContractUsage
+   */
+  getContractUsage: {
+    methodKind: "unary";
+    input: typeof GetContractUsageRequestSchema;
+    output: typeof GetContractUsageResponseSchema;
   },
   /**
    * Applies a rate card to a pending contract.

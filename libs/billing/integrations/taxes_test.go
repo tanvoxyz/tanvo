@@ -876,6 +876,11 @@ func TestComputeTaxesFailures(t *testing.T) {
 				if got := errors.Is(err, kernel.ErrTaxContention); got != tc.contention {
 					t.Errorf("contention: got = %v (%v), want = %v", got, err, tc.contention)
 				}
+				// A computation's failure names the provider (current
+				// usage reports it).
+				if tf, ok := errors.AsType[*kernel.TaxProviderFailure](err); (op == finalized || op == draft) && (!ok || tf.Provider != "anrok") {
+					t.Errorf("provider: got = %v, want = anrok", err)
+				}
 				var pe *kernel.TaxProviderError
 				if tc.code != "" && (!errors.As(err, &pe) || pe.Code != tc.code) {
 					t.Errorf("code: got = %v, want = %s", err, tc.code)

@@ -42,6 +42,9 @@ const (
 	// ContractServiceTerminateContractProcedure is the procedure name of the ContractService's
 	// TerminateContract RPC.
 	ContractServiceTerminateContractProcedure = "/tanvo.subscription.v1.ContractService/TerminateContract"
+	// ContractServiceGetContractUsageProcedure is the procedure name of the ContractService's
+	// GetContractUsage RPC.
+	ContractServiceGetContractUsageProcedure = "/tanvo.subscription.v1.ContractService/GetContractUsage"
 	// ContractServiceCreateContractRateCardProcedure is the procedure name of the ContractService's
 	// CreateContractRateCard RPC.
 	ContractServiceCreateContractRateCardProcedure = "/tanvo.subscription.v1.ContractService/CreateContractRateCard"
@@ -107,6 +110,14 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_tanvo_subscription_v1_contract_proto.Services().ByName("ContractService").Methods().ByName("TerminateContract"),
 			Procedure:  ContractServiceTerminateContractProcedure,
+		}
+	})
+	contractServiceGetContractUsageSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_tanvo_subscription_v1_contract_proto.Services().ByName("ContractService").Methods().ByName("GetContractUsage"),
+			Procedure:        ContractServiceGetContractUsageProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
 		}
 	})
 	contractServiceCreateContractRateCardSpec = sync.OnceValue(func() connect.Spec {
@@ -193,6 +204,14 @@ type ContractServiceClient interface {
 	// Ends the live contract: an active contract is terminated, a pending
 	// one canceled.
 	TerminateContract(context.Context, *v1.TerminateContractRequest) (*v1.TerminateContractResponse, error)
+	// Returns the usage of the contract with the external ID: for each of
+	// its rate cards in effect now, the billing window open now, priced as
+	// it will be invoiced. It reads the active contract, else the pending
+	// one, which has no usage yet; a terminated contract has none. A tax
+	// provider's failure is FailedPrecondition provider_error, its request
+	// limit ResourceExhausted too_many_provider_requests, both naming the
+	// provider in the ErrorInfo metadata.
+	GetContractUsage(context.Context, *v1.GetContractUsageRequest) (*v1.GetContractUsageResponse, error)
 	// Applies a rate card to a pending contract.
 	CreateContractRateCard(context.Context, *v1.CreateContractRateCardRequest) (*v1.CreateContractRateCardResponse, error)
 	// Returns a rate card of a contract.
@@ -237,6 +256,14 @@ type ContractServiceHandler interface {
 	// Ends the live contract: an active contract is terminated, a pending
 	// one canceled.
 	TerminateContract(context.Context, *v1.TerminateContractRequest) (*v1.TerminateContractResponse, error)
+	// Returns the usage of the contract with the external ID: for each of
+	// its rate cards in effect now, the billing window open now, priced as
+	// it will be invoiced. It reads the active contract, else the pending
+	// one, which has no usage yet; a terminated contract has none. A tax
+	// provider's failure is FailedPrecondition provider_error, its request
+	// limit ResourceExhausted too_many_provider_requests, both naming the
+	// provider in the ErrorInfo metadata.
+	GetContractUsage(context.Context, *v1.GetContractUsageRequest) (*v1.GetContractUsageResponse, error)
 	// Applies a rate card to a pending contract.
 	CreateContractRateCard(context.Context, *v1.CreateContractRateCardRequest) (*v1.CreateContractRateCardResponse, error)
 	// Returns a rate card of a contract.
@@ -269,6 +296,7 @@ func RegisterContractServiceHandler(server *connect.Server, svc ContractServiceH
 		connect.Method{Spec: contractServiceListContractsSpec(), Handler: adapter.listContracts},
 		connect.Method{Spec: contractServiceUpdateContractSpec(), Handler: adapter.updateContract},
 		connect.Method{Spec: contractServiceTerminateContractSpec(), Handler: adapter.terminateContract},
+		connect.Method{Spec: contractServiceGetContractUsageSpec(), Handler: adapter.getContractUsage},
 		connect.Method{Spec: contractServiceCreateContractRateCardSpec(), Handler: adapter.createContractRateCard},
 		connect.Method{Spec: contractServiceGetContractRateCardSpec(), Handler: adapter.getContractRateCard},
 		connect.Method{Spec: contractServiceListContractRateCardsSpec(), Handler: adapter.listContractRateCards},
@@ -302,6 +330,10 @@ func (UnimplementedContractServiceHandler) UpdateContract(context.Context, *v1.U
 
 func (UnimplementedContractServiceHandler) TerminateContract(context.Context, *v1.TerminateContractRequest) (*v1.TerminateContractResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.subscription.v1.ContractService.TerminateContract is not implemented")
+}
+
+func (UnimplementedContractServiceHandler) GetContractUsage(context.Context, *v1.GetContractUsageRequest) (*v1.GetContractUsageResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.subscription.v1.ContractService.GetContractUsage is not implemented")
 }
 
 func (UnimplementedContractServiceHandler) CreateContractRateCard(context.Context, *v1.CreateContractRateCardRequest) (*v1.CreateContractRateCardResponse, error) {
@@ -379,6 +411,14 @@ func (c *contractServiceClient) UpdateContract(ctx context.Context, req *v1.Upda
 func (c *contractServiceClient) TerminateContract(ctx context.Context, req *v1.TerminateContractRequest) (*v1.TerminateContractResponse, error) {
 	var res v1.TerminateContractResponse
 	if err := c.client.CallUnary(ctx, contractServiceTerminateContractSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *contractServiceClient) GetContractUsage(ctx context.Context, req *v1.GetContractUsageRequest) (*v1.GetContractUsageResponse, error) {
+	var res v1.GetContractUsageResponse
+	if err := c.client.CallUnary(ctx, contractServiceGetContractUsageSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -512,6 +552,18 @@ func (h contractServiceHandler) terminateContract(ctx context.Context, _ connect
 		return err
 	}
 	res, err := h.svc.TerminateContract(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h contractServiceHandler) getContractUsage(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetContractUsageRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetContractUsage(ctx, &req)
 	if err != nil {
 		return err
 	}

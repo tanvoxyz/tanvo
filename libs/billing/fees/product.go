@@ -43,6 +43,12 @@ type ProductSegment struct {
 	// in-advance segment invoiced at renewal (see
 	// [RecurringAdvanceInvoiceable]).
 	MaxTimestamp time.Time
+	// CurrentUsage prices the segment's usage so far for current usage
+	// (lago Fees::ChargeService in the current_usage context): no
+	// true-up, the current usage units of an in-advance or prorating
+	// card, a product filter's fee only with units, nothing read from the
+	// invoice, and empty fees kept.
+	CurrentUsage bool
 }
 
 // RecurringAdvanceInvoiceable reports whether a segment of rate card rc
@@ -295,7 +301,7 @@ func (s *Service) fixedProductFees(sp *segmentPricing, inv *invoice.Invoice) ([]
 		return nil, err
 	}
 	out := []*invoice.Fee{f}
-	if amounts.TrueUp != nil {
+	if amounts.TrueUp != nil && !sp.CurrentUsage {
 		clone := invoice.CloneFee(*f)
 		t := &clone
 		t.ID = core.NewID[core.FeeID](s.d.IDs)
@@ -313,8 +319,10 @@ func (s *Service) fixedProductFees(sp *segmentPricing, inv *invoice.Invoice) ([]
 //
 // source: app/services/fees/charge_service.rb:43-75, :292-366, :393-414, app/services/fees/charge_service/sources/billing_segment.rb
 func (s *Service) meteredProductFees(ctx context.Context, r port.Repos, sp *segmentPricing, inv *invoice.Invoice) ([]*invoice.Fee, error) {
-	if existing, err := billedSegmentFees(ctx, r, inv, sp.Segment); err != nil || len(existing) > 0 {
-		return existing, err
+	if !sp.CurrentUsage {
+		if existing, err := billedSegmentFees(ctx, r, inv, sp.Segment); err != nil || len(existing) > 0 {
+			return existing, err
+		}
 	}
 	org := sp.Segment.OrganizationID
 	m, err := r.Metrics.Get(ctx, org, sp.Product.BillableMetricID)
@@ -359,6 +367,10 @@ func (s *Service) meteredProductFees(ctx context.Context, r port.Repos, sp *segm
 		Dynamic:        seg.RateModel == catalog.ChargeModel(pricing.Dynamic),
 		MaxTimestamp:   sp.MaxTimestamp,
 	}
+	if sp.CurrentUsage {
+		req.CurrentUsage = true
+		req.PayInAdvance = sp.RateCard.BillingTiming == catalog.BillingTimingAdvance
+	}
 	req.BypassAggregation = sp.Events.bypass(sp.ProductSegment, m, filters, metric, selected)
 	if p, ok := props.(pricing.PercentageProperties); ok {
 		req.FreeUnitsPerEvents = int(p.FreeUnitsPerEvents)
@@ -381,8 +393,16 @@ func (s *Service) meteredProductFees(ctx context.Context, r port.Repos, sp *segm
 		if gr.Units.IsNegative() || gr.Amount.IsNegative() {
 			gr.Units, gr.FullUnits = money.Zero, nil
 		}
+		if sp.CurrentUsage && selected != nil && gr.Units.IsZero() {
+			// source: app/services/fees/charge_service.rb:225-227
+			continue
+		}
 		units := gr.Units
-		if sp.RateCard.Proration {
+		switch {
+		case sp.CurrentUsage && (req.PayInAdvance || sp.RateCard.Proration):
+			// source: app/services/fees/charge_service.rb:311-312
+			units = deref(firstNonNil(gr.CurrentUsageUnits, &gr.Units))
+		case sp.RateCard.Proration:
 			units = deref(firstNonNil(gr.FullUnits, &gr.Units))
 		}
 		f := s.newProductFee(sp, inv)
@@ -399,6 +419,10 @@ func (s *Service) meteredProductFees(ctx context.Context, r port.Repos, sp *segm
 			return nil, err
 		}
 		fs = append(fs, f)
+	}
+	if sp.CurrentUsage {
+		// source: app/services/fees/charge_service.rb:47
+		return fs, nil
 	}
 	if fs, err = s.addProductTrueUp(sp, fs); err != nil {
 		return nil, err

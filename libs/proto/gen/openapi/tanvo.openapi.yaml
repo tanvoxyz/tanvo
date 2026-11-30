@@ -2166,6 +2166,75 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.subscription.v1.DeleteContractRatePhaseResponse'
+  /v1/contracts/{external_id}/usage:
+    get:
+      tags:
+        - ContractService
+      summary: GetContractUsage
+      description: |-
+        Returns the usage of the contract with the external ID: for each of
+         its rate cards in effect now, the billing window open now, priced as
+         it will be invoiced. It reads the active contract, else the pending
+         one, which has no usage yet; a terminated contract has none. A tax
+         provider's failure is FailedPrecondition provider_error, its request
+         limit ResourceExhausted too_many_provider_requests, both naming the
+         provider in the ErrorInfo metadata.
+      operationId: tanvo.subscription.v1.ContractService.GetContractUsage
+      parameters:
+        - name: external_id
+          in: path
+          description: |
+            The contract's external ID.
+            string.code = true
+          required: true
+          schema:
+            type: string
+            title: external_id
+        - name: apply_taxes
+          in: query
+          description: Applies the customer's taxes; true by default.
+          schema:
+            type: boolean
+            title: apply_taxes
+        - name: rate_card_code
+          in: query
+          description: Restricts the usage to the rate card of this code.
+          schema:
+            type: string
+            title: rate_card_code
+            maxLength: 255
+        - name: product_code
+          in: query
+          description: Restricts the usage to the rate cards of the product of this code.
+          schema:
+            type: string
+            title: product_code
+            maxLength: 255
+        - name: product_filter_code
+          in: query
+          description: |-
+            Restricts the usage to the rate cards of the product filter of this
+             code.
+          schema:
+            type: string
+            title: product_filter_code
+            maxLength: 255
+        - name: product_type
+          in: query
+          description: |
+            Restricts the usage to the rate cards of products of this type.
+            enum.defined_only = true
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/tanvo.catalog.v1.ProductType'
+            title: product_type
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.subscription.v1.GetContractUsageResponse'
   /v1/coupons:
     get:
       tags:
@@ -36962,6 +37031,43 @@ components:
       description: |-
         ContractRateCard is a rate card applied to a contract, billed on its own
          schedule from its effective date.
+    tanvo.subscription.v1.ContractUsage:
+      type: object
+      properties:
+        external_contract_id:
+          type: string
+          title: external_contract_id
+          description: The contract's external ID.
+        external_customer_id:
+          type: string
+          title: external_customer_id
+          description: The customer's external ID.
+        amount:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.common.v1.Money'
+          title: amount
+          description: The usage amount before taxes.
+        taxes_amount:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.common.v1.Money'
+          title: taxes_amount
+          description: The taxes.
+        total_amount:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.common.v1.Money'
+          title: total_amount
+          description: The total.
+        rate_cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.subscription.v1.RateCardUsage'
+          title: rate_cards
+          description: |-
+            The usage per rate card, the oldest window first, then the one
+             closing first, then by rate card code.
+      title: ContractUsage
+      additionalProperties: false
+      description: ContractUsage is a contract's usage on the billing windows open now.
     tanvo.subscription.v1.CreateContractRateCardRequest:
       type: object
       properties:
@@ -37227,6 +37333,59 @@ components:
       title: GetContractResponse
       additionalProperties: false
       description: GetContractResponse is the response of ContractService.GetContract.
+    tanvo.subscription.v1.GetContractUsageRequest:
+      type: object
+      properties:
+        external_id:
+          type: string
+          title: external_id
+          description: |
+            The contract's external ID.
+            string.code = true
+        apply_taxes:
+          type: boolean
+          title: apply_taxes
+          description: Applies the customer's taxes; true by default.
+        rate_card_code:
+          type: string
+          title: rate_card_code
+          maxLength: 255
+          description: Restricts the usage to the rate card of this code.
+        product_code:
+          type: string
+          title: product_code
+          maxLength: 255
+          description: Restricts the usage to the rate cards of the product of this code.
+        product_filter_code:
+          type: string
+          title: product_filter_code
+          maxLength: 255
+          description: |-
+            Restricts the usage to the rate cards of the product filter of this
+             code.
+        product_type:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.catalog.v1.ProductType'
+          title: product_type
+          description: |
+            Restricts the usage to the rate cards of products of this type.
+            enum.defined_only = true
+      title: GetContractUsageRequest
+      required:
+        - external_id
+      additionalProperties: false
+      description: GetContractUsageRequest is the request of ContractService.GetContractUsage.
+    tanvo.subscription.v1.GetContractUsageResponse:
+      type: object
+      properties:
+        usage:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.subscription.v1.ContractUsage'
+          title: usage
+          description: The usage.
+      title: GetContractUsageResponse
+      additionalProperties: false
+      description: GetContractUsageResponse is the response of ContractService.GetContractUsage.
     tanvo.subscription.v1.GetLifetimeUsageRequest:
       type: object
       properties:
@@ -37609,6 +37768,122 @@ components:
       description: |-
         PlanOverrides changes a plan for one subscription; the subscription is
          then billed by a child plan.
+    tanvo.subscription.v1.RateCardUsage:
+      type: object
+      properties:
+        rate_card_code:
+          type: string
+          title: rate_card_code
+          description: The rate card's code.
+        rate_card_name:
+          type: string
+          title: rate_card_name
+          description: The rate card's name.
+        product_code:
+          type: string
+          title: product_code
+          description: The product's code.
+        product_name:
+          type: string
+          title: product_name
+          description: The product's name.
+        product_category_code:
+          type: string
+          title: product_category_code
+          description: The product category's code; empty without a category.
+        product_category_name:
+          type: string
+          title: product_category_name
+          description: The product category's name.
+        product_filter_code:
+          type: string
+          title: product_filter_code
+          description: The product filter's code; empty without a filter.
+        product_filter_name:
+          type: string
+          title: product_filter_name
+          description: The product filter's name.
+        invoice_display_name:
+          type: string
+          title: invoice_display_name
+          description: 'The name the fees print: the product filter''s, else the product''s.'
+        product_type:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.catalog.v1.ProductType'
+          title: product_type
+          description: The product's type.
+        billable_metric_code:
+          type: string
+          title: billable_metric_code
+          description: The code of the metered product's billable metric.
+        billing_timing:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.catalog.v1.BillingTiming'
+          title: billing_timing
+          description: When the rate card bills.
+        rate_phase_code:
+          type: string
+          title: rate_phase_code
+          description: The code of the phase pricing the window; empty for the default phase.
+        rate_phase_name:
+          type: string
+          title: rate_phase_name
+          description: The phase's name.
+        rate_source:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.subscription.v1.RateSource'
+          title: rate_source
+          description: What prices the window.
+        rate_model:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.catalog.v1.ChargeModel'
+          title: rate_model
+          description: The pricing model in force.
+        rate_properties:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.catalog.v1.ChargeProperties'
+          title: rate_properties
+          description: The prices in force.
+        units:
+          type: string
+          title: units
+          description: The units.
+        events_count:
+          type: string
+          title: events_count
+          format: int64
+          description: The number of events.
+        amount:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.common.v1.Money'
+          title: amount
+          description: The amount before taxes.
+        taxes_amount:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.common.v1.Money'
+          title: taxes_amount
+          description: The taxes.
+        from:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: from
+          description: The start of the window.
+        to:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: to
+          description: The end of the window, exclusive.
+      title: RateCardUsage
+      additionalProperties: false
+      description: RateCardUsage is one rate card's usage on its open billing window.
+    tanvo.subscription.v1.RateSource:
+      type: string
+      title: RateSource
+      enum:
+        - RATE_SOURCE_UNSPECIFIED
+        - RATE_SOURCE_RATE
+        - RATE_SOURCE_PHASE_OVERRIDE
+      description: RateSource is what prices a rate card's billing window.
     tanvo.subscription.v1.Subscription:
       type: object
       properties:
