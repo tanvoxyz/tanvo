@@ -120,11 +120,12 @@ func (s *Payments) ListPayments(ctx context.Context, req *paymentv1.ListPayments
 	if in.Customer, err = payCustomerRef("customer_id", req.GetCustomerId()); err != nil {
 		return nil, err
 	}
-	if in.Filter, in.FilterCustomer, err = payListFilter(req.GetFilter()); err != nil {
+	pr := Page(req.GetPageSize(), req.GetPageToken())
+	if in.Filter, in.FilterCustomer, err = payListFilter(req.GetFilter(), &pr.Created); err != nil {
 		return nil, err
 	}
 	in.Filter.Search = req.GetSearch()
-	page, err := s.svc.List(ctx, p.OrganizationID, in, Page(req.GetPageSize(), req.GetPageToken()))
+	page, err := s.svc.List(ctx, p.OrganizationID, in, pr)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -136,9 +137,9 @@ func (s *Payments) ListPayments(ctx context.Context, req *paymentv1.ListPayments
 
 // payListFilter parses the filter of ListPayments: customer_id,
 // invoice_id and currency, as lago PaymentsQuery filters.
-func payListFilter(s string) (payment.Filter, payments.CustomerRef, error) {
+func payListFilter(s string, created *core.TimeRange) (payment.Filter, payments.CustomerRef, error) {
 	var f payment.Filter
-	e, err := ParseFilter(s)
+	e, err := ParseFilterCreated(s, created)
 	if err != nil || e == nil {
 		return f, payments.CustomerRef{}, err
 	}

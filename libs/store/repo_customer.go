@@ -325,6 +325,7 @@ func (r customerRepo) List(ctx context.Context, org core.OrganizationID, f custo
 	}
 	present, absent := metadataFilterArgs(f.Metadata)
 	rows, err := q.ListCustomers(ctx, db.ListCustomersParams{
+		CreatedFrom: page.Created.FromPtr(), CreatedTo: page.Created.ToPtr(),
 		OrganizationID:             org.UUID(),
 		IncludeDeleted:             f.IncludeDeleted,
 		ExternalID:                 optString(f.ExternalID),

@@ -83,6 +83,7 @@ func (r contractRepo) List(ctx context.Context, org core.OrganizationID, f subsc
 		}
 	}
 	rows, err := q.ListContracts(ctx, db.ListContractsParams{
+		CreatedFrom: page.Created.FromPtr(), CreatedTo: page.Created.ToPtr(),
 		OrganizationID:     org.UUID(),
 		ExternalCustomerID: optString(f.ExternalCustomerID),
 		PlanCode:           optString(f.PlanCode),
@@ -247,8 +248,9 @@ func (r contractRateCardRepo) GetByRateCard(ctx context.Context, org core.Organi
 	return contractRateCardOf(row)
 }
 
-// list reads one page of the cards matching f (lim rows at most).
-func (r contractRateCardRepo) list(ctx context.Context, org core.OrganizationID, f subscription.RateCardQuery, after *uuid.UUID, afterDate *time.Time, lim int32) ([]db.SubscriptionRateCard, error) {
+// list reads one page of the cards matching f created within created
+// (lim rows at most).
+func (r contractRateCardRepo) list(ctx context.Context, org core.OrganizationID, f subscription.RateCardQuery, created core.TimeRange, after *uuid.UUID, afterDate *time.Time, lim int32) ([]db.SubscriptionRateCard, error) {
 	q, err := r.t.queries(ctx, org)
 	if err != nil {
 		return nil, err
@@ -256,7 +258,7 @@ func (r contractRateCardRepo) list(ctx context.Context, org core.OrganizationID,
 	rows, err := q.ListSubscriptionRateCards(ctx, db.ListSubscriptionRateCardsParams{
 		OrganizationID: org.UUID(), SubscriptionID: optUUID(f.SubscriptionID), RateCardID: optUUID(f.RateCardID),
 		ProductID: optUUID(f.ProductID), ProductFilterID: optUUID(f.ProductFilterID), CategoryID: optUUID(f.ProductCategoryID),
-		After: after, AfterDate: afterDate, Lim: lim,
+		CreatedFrom: created.FromPtr(), CreatedTo: created.ToPtr(), After: after, AfterDate: afterDate, Lim: lim,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("list contract rate cards: %w", mapErr(err))
@@ -285,7 +287,7 @@ func (r contractRateCardRepo) List(ctx context.Context, org core.OrganizationID,
 	if err != nil {
 		return core.Page[*subscription.RateCard]{}, err
 	}
-	rows, err := r.list(ctx, org, f, after, afterAt, lim)
+	rows, err := r.list(ctx, org, f, page.Created, after, afterAt, lim)
 	if err != nil {
 		return core.Page[*subscription.RateCard]{}, err
 	}
@@ -295,7 +297,7 @@ func (r contractRateCardRepo) List(ctx context.Context, org core.OrganizationID,
 }
 
 func (r contractRateCardRepo) Exists(ctx context.Context, org core.OrganizationID, f subscription.RateCardQuery) (bool, error) {
-	rows, err := r.list(ctx, org, f, nil, nil, 1)
+	rows, err := r.list(ctx, org, f, core.TimeRange{}, nil, nil, 1)
 	return len(rows) > 0, err
 }
 

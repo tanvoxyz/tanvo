@@ -1603,6 +1603,8 @@ type ListBillingEntitiesRequest_builder struct {
 	PageToken *string
 	// An AIP-160 filter over `code`, `name`, `is_default` and `archived`
 	// (for example `archived = true`).
+	// `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+	// date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
 	Filter *string
 }
 

@@ -168,6 +168,8 @@ message ListTaxesRequest {
   // The next_page_token of the previous page.
   string page_token = 2 [(buf.validate.field).string.max_len = 1024];
   // An AIP-160 filter over `auto_generated`.
+  // `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+  // date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
   string filter = 3 [(buf.validate.field).string.max_len = 2048];
   // A search over the name and code.
   string search = 4 [(buf.validate.field).string.max_len = 255];

@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -23,6 +24,37 @@ type PageRequest struct {
 	// Token is the opaque cursor returned as [Page.NextToken] by the
 	// previous page; "" starts at the beginning.
 	Token string
+	// Created keeps the records created within it, where the list states
+	// it does (lago created_at_from and created_at_to); the zero range
+	// keeps all.
+	Created TimeRange
+}
+
+// TimeRange is a range of instants with both bounds included; a zero
+// bound is open.
+type TimeRange struct {
+	// From is the first instant kept; zero keeps all before To.
+	From time.Time
+	// To is the last instant kept; zero keeps all after From.
+	To time.Time
+}
+
+// Contains reports whether t is within the range.
+func (r TimeRange) Contains(t time.Time) bool {
+	return (r.From.IsZero() || !t.Before(r.From)) && (r.To.IsZero() || !t.After(r.To))
+}
+
+// FromPtr returns From, or nil when open.
+func (r TimeRange) FromPtr() *time.Time { return timePtr(r.From) }
+
+// ToPtr returns To, or nil when open.
+func (r TimeRange) ToPtr() *time.Time { return timePtr(r.To) }
+
+func timePtr(t time.Time) *time.Time {
+	if t.IsZero() {
+		return nil
+	}
+	return &t
 }
 
 // Limit returns the effective page size.

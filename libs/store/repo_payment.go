@@ -248,6 +248,7 @@ func (r paymentRepo) List(ctx context.Context, org core.OrganizationID, f paymen
 		searchID = new(id.UUID())
 	}
 	rows, err := q.ListPayments(ctx, db.ListPaymentsParams{
+		CreatedFrom: page.Created.FromPtr(), CreatedTo: page.Created.ToPtr(),
 		OrganizationID: org.UUID(), CustomerID: optUUID(f.CustomerID), Status: paymentOptEnum(f.Status),
 		Currency: currencyCode(f.Currency), InvoiceID: optUUID(f.InvoiceID), Visible: f.Visible,
 		Search: searchArg(f.Search), SearchID: searchID,
@@ -624,6 +625,7 @@ func (r paymentRequestRepo) List(ctx context.Context, org core.OrganizationID, f
 		return core.Page[*payment.Request]{}, err
 	}
 	rows, err := q.ListPaymentRequests(ctx, db.ListPaymentRequestsParams{
+		CreatedFrom: page.Created.FromPtr(), CreatedTo: page.Created.ToPtr(),
 		OrganizationID: org.UUID(), CustomerID: optUUID(f.CustomerID), PaymentStatus: paymentOptEnum(f.PaymentStatus),
 		Currency: currencyCode(f.Currency), BillingEntityIds: uuids(f.BillingEntityIDs),
 		After: after, Recent: recent, AfterAt: afterAt, Lim: lim,

@@ -1299,12 +1299,14 @@ WHERE r.organization_id = $1
        JOIN invoices i ON i.organization_id = l.organization_id AND i.id = l.invoice_id
        WHERE l.organization_id = r.organization_id AND l.payment_request_id = r.id
          AND i.billing_entity_id = ANY($5::uuid[])))
-  AND ($6::uuid IS NULL
-       OR ($7::boolean AND (r.created_at < $8::timestamptz
-                                 OR (r.created_at = $8::timestamptz AND r.id > $6)))
-       OR (NOT $7::boolean AND r.id > $6))
-ORDER BY CASE WHEN $7::boolean THEN r.created_at END DESC, r.id
-LIMIT $9
+  AND ($6::timestamptz IS NULL OR r.created_at >= $6)
+  AND ($7::timestamptz IS NULL OR r.created_at <= $7)
+  AND ($8::uuid IS NULL
+       OR ($9::boolean AND (r.created_at < $10::timestamptz
+                                 OR (r.created_at = $10::timestamptz AND r.id > $8)))
+       OR (NOT $9::boolean AND r.id > $8))
+ORDER BY CASE WHEN $9::boolean THEN r.created_at END DESC, r.id
+LIMIT $11
 `
 
 type ListPaymentRequestsParams struct {
@@ -1313,6 +1315,8 @@ type ListPaymentRequestsParams struct {
 	PaymentStatus    *string
 	Currency         *string
 	BillingEntityIds []uuid.UUID
+	CreatedFrom      *time.Time
+	CreatedTo        *time.Time
 	After            *uuid.UUID
 	Recent           bool
 	AfterAt          *time.Time
@@ -1335,6 +1339,8 @@ func (q *Queries) ListPaymentRequests(ctx context.Context, arg ListPaymentReques
 		arg.PaymentStatus,
 		arg.Currency,
 		arg.BillingEntityIds,
+		arg.CreatedFrom,
+		arg.CreatedTo,
 		arg.After,
 		arg.Recent,
 		arg.AfterAt,
@@ -1457,12 +1463,14 @@ WHERE p.organization_id = $1
               AND (c.name ILIKE $7 OR c.firstname ILIKE $7
                    OR c.lastname ILIKE $7 OR c.external_id ILIKE $7
                    OR c.email ILIKE $7))))
-  AND ($9::uuid IS NULL
-       OR ($10::boolean AND (p.created_at < $11::timestamptz
-                                 OR (p.created_at = $11::timestamptz AND p.id > $9)))
-       OR (NOT $10::boolean AND p.id > $9))
-ORDER BY CASE WHEN $10::boolean THEN p.created_at END DESC, p.id
-LIMIT $12
+  AND ($9::timestamptz IS NULL OR p.created_at >= $9)
+  AND ($10::timestamptz IS NULL OR p.created_at <= $10)
+  AND ($11::uuid IS NULL
+       OR ($12::boolean AND (p.created_at < $13::timestamptz
+                                 OR (p.created_at = $13::timestamptz AND p.id > $11)))
+       OR (NOT $12::boolean AND p.id > $11))
+ORDER BY CASE WHEN $12::boolean THEN p.created_at END DESC, p.id
+LIMIT $14
 `
 
 type ListPaymentsParams struct {
@@ -1474,6 +1482,8 @@ type ListPaymentsParams struct {
 	Visible        bool
 	Search         *string
 	SearchID       *uuid.UUID
+	CreatedFrom    *time.Time
+	CreatedTo      *time.Time
 	After          *uuid.UUID
 	Recent         bool
 	AfterAt        *time.Time
@@ -1498,6 +1508,8 @@ func (q *Queries) ListPayments(ctx context.Context, arg ListPaymentsParams) ([]P
 		arg.Visible,
 		arg.Search,
 		arg.SearchID,
+		arg.CreatedFrom,
+		arg.CreatedTo,
 		arg.After,
 		arg.Recent,
 		arg.AfterAt,

@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 	"unicode"
 
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -87,6 +88,89 @@ func ParseFilter(s string) (FilterExpr, error) {
 		return nil, filterError(err.Error())
 	}
 	return e, nil
+}
+
+// CreatedField is the filter field of the creation range of a list.
+const CreatedField = "created_at"
+
+// ParseFilterCreated parses s like [ParseFilter], then takes the
+// created_at restrictions of its top-level AND out into created (lago
+// created_at_from and created_at_to, both inclusive) and returns the rest
+// of the filter, nil when nothing is left.
+//
+// source: app/queries/base_query.rb (with_date_range)
+func ParseFilterCreated(s string, created *core.TimeRange) (FilterExpr, error) {
+	e, err := ParseFilter(s)
+	if err != nil || e == nil {
+		return e, err
+	}
+	terms := []FilterExpr{e}
+	if and, ok := e.(FilterAnd); ok {
+		terms = and
+	}
+	var rest FilterAnd
+	for _, t := range terms {
+		if r, ok := t.(Restriction); ok && r.Field == CreatedField {
+			if err := TimeBound(created, r); err != nil {
+				return nil, err
+			}
+			continue
+		}
+		rest = append(rest, t)
+	}
+	switch len(rest) {
+	case 0:
+		return nil, nil
+	case 1:
+		return rest[0], nil
+	}
+	return rest, nil
+}
+
+// CreatedOnly parses the filter s of a list that filters only on its
+// creation range into created.
+func CreatedOnly(s string, created *core.TimeRange) error {
+	rest, err := ParseFilterCreated(s, created)
+	if err != nil || rest == nil {
+		return err
+	}
+	return filterError(fmt.Sprintf("only %s restrictions are supported", CreatedField))
+}
+
+// TimeBound narrows rng by the restriction r: >= sets its start, <= its
+// end, = both. The value is an RFC 3339 instant or a date (YYYY-MM-DD):
+// a date starts at its midnight UTC and ends at its last instant, so a
+// date end covers the whole day (lago BaseQuery#with_date_range).
+func TimeBound(rng *core.TimeRange, r Restriction) error {
+	lo, hi := r.Op == CmpEq || r.Op == CmpGe, r.Op == CmpEq || r.Op == CmpLe
+	if !lo && !hi {
+		return filterError(fmt.Sprintf("field %q is compared with =, >= or <=", r.Field))
+	}
+	from, to, err := instantBounds(r.Value)
+	if err != nil {
+		return filterError(fmt.Sprintf("field %q: invalid date %q; want an RFC 3339 time or YYYY-MM-DD", r.Field, r.Value))
+	}
+	if lo {
+		rng.From = from
+	}
+	if hi {
+		rng.To = to
+	}
+	return nil
+}
+
+// instantBounds returns the first and last instants v denotes: the
+// instant itself, or the whole UTC day of a date.
+func instantBounds(v string) (time.Time, time.Time, error) {
+	if t, err := time.Parse(time.RFC3339Nano, v); err == nil {
+		t = t.UTC()
+		return t, t, nil
+	}
+	d, err := time.Parse(time.DateOnly, v)
+	if err != nil {
+		return time.Time{}, time.Time{}, err
+	}
+	return d, d.AddDate(0, 0, 1).Add(-time.Nanosecond), nil
 }
 
 // Equalities reads a filter made of equality restrictions on the allowed

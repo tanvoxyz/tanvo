@@ -120,12 +120,13 @@ func (s *Contracts) ListContracts(ctx context.Context, req *subscriptionv1.ListC
 	if err != nil {
 		return nil, err
 	}
-	f, err := contractListFilter(req.GetFilter())
+	pr := Page(req.GetPageSize(), req.GetPageToken())
+	f, err := contractListFilter(req.GetFilter(), &pr.Created)
 	if err != nil {
 		return nil, err
 	}
 	f.Search = req.GetSearch()
-	page, err := s.svc.List(ctx, p.OrganizationID, f, Page(req.GetPageSize(), req.GetPageToken()))
+	page, err := s.svc.List(ctx, p.OrganizationID, f, pr)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -263,7 +264,11 @@ func (s *Contracts) ListContractRateCards(ctx context.Context, req *subscription
 	if err != nil {
 		return nil, err
 	}
-	page, err := s.svc.ListCards(ctx, p.OrganizationID, req.GetExternalId(), Page(req.GetPageSize(), req.GetPageToken()))
+	pr := Page(req.GetPageSize(), req.GetPageToken())
+	if err := CreatedOnly(req.GetFilter(), &pr.Created); err != nil {
+		return nil, err
+	}
+	page, err := s.svc.ListCards(ctx, p.OrganizationID, req.GetExternalId(), pr)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -538,9 +543,9 @@ func contractSettings(b *subscriptionv1.Contract, paths []string, set func(strin
 }
 
 // contractListFilter parses the filter of ListContracts.
-func contractListFilter(s string) (subscription.ContractFilter, error) {
+func contractListFilter(s string, created *core.TimeRange) (subscription.ContractFilter, error) {
 	var f subscription.ContractFilter
-	e, err := ParseFilter(s)
+	e, err := ParseFilterCreated(s, created)
 	if err != nil {
 		return f, err
 	}

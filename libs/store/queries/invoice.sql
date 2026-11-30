@@ -104,6 +104,8 @@ WHERE i.organization_id = @organization_id
        OR (@search_customers::boolean AND concat_ws(' ', i.number, i.purchase_order_number,
              (SELECT concat_ws(' ', c.name, c.firstname, c.lastname, c.legal_name, c.external_id, c.email)
               FROM customers c WHERE c.organization_id = i.organization_id AND c.id = i.customer_id)) ILIKE sqlc.narg(search)))
+  AND (sqlc.narg(created_from)::timestamptz IS NULL OR i.created_at >= sqlc.narg(created_from))
+  AND (sqlc.narg(created_to)::timestamptz IS NULL OR i.created_at <= sqlc.narg(created_to))
   AND (sqlc.narg(after)::uuid IS NULL
        OR (NOT @recent::boolean AND i.id > sqlc.narg(after))
        OR (@recent::boolean AND (COALESCE(i.issuing_date, 'infinity'::date), i.id)

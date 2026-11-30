@@ -36,7 +36,11 @@ func (s *PaymentMethods) ListPaymentMethods(ctx context.Context, req *paymentv1.
 	if err != nil {
 		return nil, err
 	}
-	page, err := s.svc.ListMethods(ctx, p.OrganizationID, c, Page(req.GetPageSize(), req.GetPageToken()))
+	pr := Page(req.GetPageSize(), req.GetPageToken())
+	if err := CreatedOnly(req.GetFilter(), &pr.Created); err != nil {
+		return nil, err
+	}
+	page, err := s.svc.ListMethods(ctx, p.OrganizationID, c, pr)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}

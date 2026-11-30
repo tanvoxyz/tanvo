@@ -1621,6 +1621,8 @@ type ListProductsRequest_builder struct {
 	PageToken *string
 	// An AIP-160 filter over `product_type`, `product_category_id` and
 	// `without_product_category` (a boolean).
+	// `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+	// date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
 	Filter *string
 	// A search over the name and code.
 	Search *string
@@ -2429,6 +2431,7 @@ type ListProductFiltersRequest struct {
 	xxx_hidden_PageSize    int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize"`
 	xxx_hidden_PageToken   *string                `protobuf:"bytes,3,opt,name=page_token,json=pageToken"`
 	xxx_hidden_Search      *string                `protobuf:"bytes,4,opt,name=search"`
+	xxx_hidden_Filter      *string                `protobuf:"bytes,5,opt,name=filter"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -2497,24 +2500,39 @@ func (x *ListProductFiltersRequest) GetSearch() string {
 	return ""
 }
 
+func (x *ListProductFiltersRequest) GetFilter() string {
+	if x != nil {
+		if x.xxx_hidden_Filter != nil {
+			return *x.xxx_hidden_Filter
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *ListProductFiltersRequest) SetProductId(v string) {
 	x.xxx_hidden_ProductId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
 }
 
 func (x *ListProductFiltersRequest) SetPageSize(v int32) {
 	x.xxx_hidden_PageSize = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
 }
 
 func (x *ListProductFiltersRequest) SetPageToken(v string) {
 	x.xxx_hidden_PageToken = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
 }
 
 func (x *ListProductFiltersRequest) SetSearch(v string) {
 	x.xxx_hidden_Search = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *ListProductFiltersRequest) SetFilter(v string) {
+	x.xxx_hidden_Filter = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
 }
 
 func (x *ListProductFiltersRequest) HasProductId() bool {
@@ -2545,6 +2563,13 @@ func (x *ListProductFiltersRequest) HasSearch() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
 }
 
+func (x *ListProductFiltersRequest) HasFilter() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
 func (x *ListProductFiltersRequest) ClearProductId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_ProductId = nil
@@ -2565,6 +2590,11 @@ func (x *ListProductFiltersRequest) ClearSearch() {
 	x.xxx_hidden_Search = nil
 }
 
+func (x *ListProductFiltersRequest) ClearFilter() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Filter = nil
+}
+
 type ListProductFiltersRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -2576,6 +2606,10 @@ type ListProductFiltersRequest_builder struct {
 	PageToken *string
 	// Keeps the filters whose name or code contains the term.
 	Search *string
+	// An AIP-160 filter over `created_at`, with >=, <= or = against a
+	// quoted RFC 3339 time or a date (YYYY-MM-DD, its whole UTC day); both
+	// bounds are inclusive.
+	Filter *string
 }
 
 func (b0 ListProductFiltersRequest_builder) Build() *ListProductFiltersRequest {
@@ -2583,20 +2617,24 @@ func (b0 ListProductFiltersRequest_builder) Build() *ListProductFiltersRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.ProductId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
 		x.xxx_hidden_ProductId = b.ProductId
 	}
 	if b.PageSize != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
 		x.xxx_hidden_PageSize = *b.PageSize
 	}
 	if b.PageToken != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
 		x.xxx_hidden_PageToken = b.PageToken
 	}
 	if b.Search != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
 		x.xxx_hidden_Search = b.Search
+	}
+	if b.Filter != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_Filter = b.Filter
 	}
 	return m0
 }
@@ -3380,6 +3418,7 @@ type ListProductCategoriesRequest struct {
 	xxx_hidden_PageSize    int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize"`
 	xxx_hidden_PageToken   *string                `protobuf:"bytes,2,opt,name=page_token,json=pageToken"`
 	xxx_hidden_Search      *string                `protobuf:"bytes,3,opt,name=search"`
+	xxx_hidden_Filter      *string                `protobuf:"bytes,4,opt,name=filter"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -3438,19 +3477,34 @@ func (x *ListProductCategoriesRequest) GetSearch() string {
 	return ""
 }
 
+func (x *ListProductCategoriesRequest) GetFilter() string {
+	if x != nil {
+		if x.xxx_hidden_Filter != nil {
+			return *x.xxx_hidden_Filter
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *ListProductCategoriesRequest) SetPageSize(v int32) {
 	x.xxx_hidden_PageSize = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
 }
 
 func (x *ListProductCategoriesRequest) SetPageToken(v string) {
 	x.xxx_hidden_PageToken = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
 }
 
 func (x *ListProductCategoriesRequest) SetSearch(v string) {
 	x.xxx_hidden_Search = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *ListProductCategoriesRequest) SetFilter(v string) {
+	x.xxx_hidden_Filter = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
 }
 
 func (x *ListProductCategoriesRequest) HasPageSize() bool {
@@ -3474,6 +3528,13 @@ func (x *ListProductCategoriesRequest) HasSearch() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
 }
 
+func (x *ListProductCategoriesRequest) HasFilter() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
 func (x *ListProductCategoriesRequest) ClearPageSize() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_PageSize = 0
@@ -3489,6 +3550,11 @@ func (x *ListProductCategoriesRequest) ClearSearch() {
 	x.xxx_hidden_Search = nil
 }
 
+func (x *ListProductCategoriesRequest) ClearFilter() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Filter = nil
+}
+
 type ListProductCategoriesRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -3498,6 +3564,10 @@ type ListProductCategoriesRequest_builder struct {
 	PageToken *string
 	// A search over the name and code.
 	Search *string
+	// An AIP-160 filter over `created_at`, with >=, <= or = against a
+	// quoted RFC 3339 time or a date (YYYY-MM-DD, its whole UTC day); both
+	// bounds are inclusive.
+	Filter *string
 }
 
 func (b0 ListProductCategoriesRequest_builder) Build() *ListProductCategoriesRequest {
@@ -3505,16 +3575,20 @@ func (b0 ListProductCategoriesRequest_builder) Build() *ListProductCategoriesReq
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.PageSize != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
 		x.xxx_hidden_PageSize = *b.PageSize
 	}
 	if b.PageToken != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
 		x.xxx_hidden_PageToken = b.PageToken
 	}
 	if b.Search != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
 		x.xxx_hidden_Search = b.Search
+	}
+	if b.Filter != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_Filter = b.Filter
 	}
 	return m0
 }
@@ -4036,7 +4110,7 @@ const file_tanvo_catalog_v1_product_proto_rawDesc = "" +
 	"\tfilter_id\x18\x02 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\bfilterId\"S\n" +
 	"\x18GetProductFilterResponse\x127\n" +
-	"\x06filter\x18\x01 \x01(\v2\x1f.tanvo.catalog.v1.ProductFilterR\x06filter\"\xc1\x01\n" +
+	"\x06filter\x18\x01 \x01(\v2\x1f.tanvo.catalog.v1.ProductFilterR\x06filter\"\xe3\x01\n" +
 	"\x19ListProductFiltersRequest\x120\n" +
 	"\n" +
 	"product_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
@@ -4045,7 +4119,8 @@ const file_tanvo_catalog_v1_product_proto_rawDesc = "" +
 	"\xbaH\a\x1a\x05\x18\xe8\a(\x00R\bpageSize\x12'\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\tpageToken\x12 \n" +
-	"\x06search\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\x06search\"\x7f\n" +
+	"\x06search\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\x06search\x12 \n" +
+	"\x06filter\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x10R\x06filter\"\x7f\n" +
 	"\x1aListProductFiltersResponse\x129\n" +
 	"\afilters\x18\x01 \x03(\v2\x1f.tanvo.catalog.v1.ProductFilterR\afilters\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x8e\x02\n" +
@@ -4078,13 +4153,14 @@ const file_tanvo_catalog_v1_product_proto_rawDesc = "" +
 	"\x13product_category_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\x11productCategoryId\"j\n" +
 	"\x1aGetProductCategoryResponse\x12L\n" +
-	"\x10product_category\x18\x01 \x01(\v2!.tanvo.catalog.v1.ProductCategoryR\x0fproductCategory\"\x92\x01\n" +
+	"\x10product_category\x18\x01 \x01(\v2!.tanvo.catalog.v1.ProductCategoryR\x0fproductCategory\"\xb4\x01\n" +
 	"\x1cListProductCategoriesRequest\x12'\n" +
 	"\tpage_size\x18\x01 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xe8\a(\x00R\bpageSize\x12'\n" +
 	"\n" +
 	"page_token\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\tpageToken\x12 \n" +
-	"\x06search\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\x06search\"\x99\x01\n" +
+	"\x06search\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\x06search\x12 \n" +
+	"\x06filter\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x10R\x06filter\"\x99\x01\n" +
 	"\x1dListProductCategoriesResponse\x12P\n" +
 	"\x12product_categories\x18\x01 \x03(\v2!.tanvo.catalog.v1.ProductCategoryR\x11productCategories\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x91\x02\n" +

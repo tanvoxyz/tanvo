@@ -36,6 +36,8 @@ SELECT * FROM product_categories WHERE organization_id = @organization_id AND co
 SELECT * FROM product_categories
 WHERE organization_id = @organization_id AND deleted_at IS NULL
   AND (sqlc.narg(search)::text IS NULL OR name ILIKE sqlc.narg(search) OR code ILIKE sqlc.narg(search))
+  AND (sqlc.narg(created_from)::timestamptz IS NULL OR created_at >= sqlc.narg(created_from))
+  AND (sqlc.narg(created_to)::timestamptz IS NULL OR created_at <= sqlc.narg(created_to))
   AND (sqlc.narg(after)::uuid IS NULL
        OR created_at < sqlc.narg(after_at)::timestamptz
        OR (created_at = sqlc.narg(after_at)::timestamptz AND id > sqlc.narg(after)))
@@ -99,6 +101,8 @@ WHERE organization_id = @organization_id AND deleted_at IS NULL
   AND ((cardinality(@category_ids::uuid[]) = 0 AND NOT @without_category::boolean)
        OR product_category_id = ANY(@category_ids::uuid[])
        OR (@without_category::boolean AND product_category_id IS NULL))
+  AND (sqlc.narg(created_from)::timestamptz IS NULL OR created_at >= sqlc.narg(created_from))
+  AND (sqlc.narg(created_to)::timestamptz IS NULL OR created_at <= sqlc.narg(created_to))
   AND (sqlc.narg(after)::uuid IS NULL
        OR created_at < sqlc.narg(after_at)::timestamptz
        OR (created_at = sqlc.narg(after_at)::timestamptz AND id > sqlc.narg(after)))
@@ -155,6 +159,8 @@ WHERE organization_id = @organization_id AND product_id = @product_id AND code =
 SELECT * FROM product_filters
 WHERE organization_id = @organization_id AND product_id = @product_id AND deleted_at IS NULL
   AND (sqlc.narg(search)::text IS NULL OR name ILIKE sqlc.narg(search) OR code ILIKE sqlc.narg(search))
+  AND (sqlc.narg(created_from)::timestamptz IS NULL OR created_at >= sqlc.narg(created_from))
+  AND (sqlc.narg(created_to)::timestamptz IS NULL OR created_at <= sqlc.narg(created_to))
   AND (sqlc.narg(after)::uuid IS NULL
        OR created_at > sqlc.narg(after_at)::timestamptz
        OR (created_at = sqlc.narg(after_at)::timestamptz AND id > sqlc.narg(after)))
@@ -267,6 +273,8 @@ WHERE c.organization_id = @organization_id AND c.deleted_at IS NULL
     WHERE a.organization_id = c.organization_id AND a.subscription_id = sqlc.narg(priced_on_contract_id) AND a.deleted_at IS NULL
       AND pc.product_id = c.product_id AND pc.product_filter_id IS NOT DISTINCT FROM c.product_filter_id
   ))
+  AND (sqlc.narg(created_from)::timestamptz IS NULL OR c.created_at >= sqlc.narg(created_from))
+  AND (sqlc.narg(created_to)::timestamptz IS NULL OR c.created_at <= sqlc.narg(created_to))
   AND (sqlc.narg(after)::uuid IS NULL
        OR c.created_at < sqlc.narg(after_at)::timestamptz
        OR (c.created_at = sqlc.narg(after_at)::timestamptz AND c.id > sqlc.narg(after)))
@@ -348,6 +356,8 @@ WHERE p.organization_id = @organization_id AND p.deleted_at IS NULL AND c.delete
   AND (sqlc.narg(product_id)::uuid IS NULL OR c.product_id = sqlc.narg(product_id))
   AND (sqlc.narg(product_filter_id)::uuid IS NULL OR c.product_filter_id = sqlc.narg(product_filter_id))
   AND (sqlc.narg(category_id)::uuid IS NULL OR pr.product_category_id = sqlc.narg(category_id))
+  AND (sqlc.narg(created_from)::timestamptz IS NULL OR p.created_at >= sqlc.narg(created_from))
+  AND (sqlc.narg(created_to)::timestamptz IS NULL OR p.created_at <= sqlc.narg(created_to))
   AND (sqlc.narg(after)::uuid IS NULL
        OR p.created_at > sqlc.narg(after_at)::timestamptz
        OR (p.created_at = sqlc.narg(after_at)::timestamptz AND p.id > sqlc.narg(after)))

@@ -674,14 +674,18 @@ SELECT b.organization_id, b.id, b.code, b.name, b.legal_name, b.legal_number, b.
 FROM billing_entities b
 WHERE b.organization_id = $1
   AND ($2::boolean OR b.archived_at IS NULL)
-  AND ($3::uuid IS NULL OR b.id > $3)
+  AND ($3::timestamptz IS NULL OR b.created_at >= $3)
+  AND ($4::timestamptz IS NULL OR b.created_at <= $4)
+  AND ($5::uuid IS NULL OR b.id > $5)
 ORDER BY b.id
-LIMIT $4
+LIMIT $6
 `
 
 type ListBillingEntitiesParams struct {
 	OrganizationID  uuid.UUID
 	IncludeArchived bool
+	CreatedFrom     *time.Time
+	CreatedTo       *time.Time
 	After           *uuid.UUID
 	Lim             int32
 }
@@ -696,6 +700,8 @@ func (q *Queries) ListBillingEntities(ctx context.Context, arg ListBillingEntiti
 	rows, err := q.db.Query(ctx, listBillingEntities,
 		arg.OrganizationID,
 		arg.IncludeArchived,
+		arg.CreatedFrom,
+		arg.CreatedTo,
 		arg.After,
 		arg.Lim,
 	)

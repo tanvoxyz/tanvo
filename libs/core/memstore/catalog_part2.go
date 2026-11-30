@@ -179,6 +179,7 @@ func (r taxRepo) List(_ context.Context, org core.OrganizationID, f catalog.TaxF
 			(f.AppliedToOrganization == nil || slices.Contains(applied, x.ID) == *f.AppliedToOrganization) &&
 			matchesNameOrCode(f.Search, x.Name, x.Code)
 	})
+	rows = createdWithin(rows, page.Created, func(x *catalog.Tax) time.Time { return x.CreatedAt })
 	if f.Order == core.OrderRecent {
 		return paginateByName(rows, func(t *catalog.Tax) nameKey { return nameKey{t.Name, t.CreatedAt, t.ID.UUID()} }, page)
 	}

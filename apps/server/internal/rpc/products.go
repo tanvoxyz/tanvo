@@ -98,12 +98,13 @@ func (s *Products) ListProducts(ctx context.Context, req *catalogv1.ListProducts
 	if err != nil {
 		return nil, err
 	}
-	q, err := productList(req.GetFilter())
+	pr := Page(req.GetPageSize(), req.GetPageToken())
+	q, err := productList(req.GetFilter(), &pr.Created)
 	if err != nil {
 		return nil, err
 	}
 	q.Search = req.GetSearch()
-	page, err := s.svc.ListProducts(ctx, p.OrganizationID, q, Page(req.GetPageSize(), req.GetPageToken()))
+	page, err := s.svc.ListProducts(ctx, p.OrganizationID, q, pr)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -243,7 +244,11 @@ func (s *Products) ListProductFilters(ctx context.Context, req *catalogv1.ListPr
 	if err != nil {
 		return nil, err
 	}
-	page, err := s.svc.ListFilters(ctx, p.OrganizationID, pr.ID, req.GetSearch(), Page(req.GetPageSize(), req.GetPageToken()))
+	pg := Page(req.GetPageSize(), req.GetPageToken())
+	if err := CreatedOnly(req.GetFilter(), &pg.Created); err != nil {
+		return nil, err
+	}
+	page, err := s.svc.ListFilters(ctx, p.OrganizationID, pr.ID, req.GetSearch(), pg)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -367,7 +372,11 @@ func (s *Products) ListProductCategories(ctx context.Context, req *catalogv1.Lis
 	if err != nil {
 		return nil, err
 	}
-	page, err := s.svc.ListCategories(ctx, p.OrganizationID, req.GetSearch(), Page(req.GetPageSize(), req.GetPageToken()))
+	pr := Page(req.GetPageSize(), req.GetPageToken())
+	if err := CreatedOnly(req.GetFilter(), &pr.Created); err != nil {
+		return nil, err
+	}
+	page, err := s.svc.ListCategories(ctx, p.OrganizationID, req.GetSearch(), pr)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -510,9 +519,9 @@ func (s *Products) categoryProto(ctx context.Context, c *catalog.ProductCategory
 }
 
 // productList parses the filter of ListProducts.
-func productList(s string) (products.ProductList, error) {
+func productList(s string, created *core.TimeRange) (products.ProductList, error) {
 	var q products.ProductList
-	e, err := ParseFilter(s)
+	e, err := ParseFilterCreated(s, created)
 	if err != nil {
 		return q, err
 	}

@@ -113,6 +113,7 @@ func (r contractRepo) List(_ context.Context, org core.OrganizationID, f subscri
 		}
 		return search == "" || subs.searchMatches(x, search, f.ExternalCustomerID == "")
 	})
+	rows = createdWithin(rows, page.Created, func(x *subscription.Subscription) time.Time { return x.CreatedAt })
 	return paginateRecent(rows, recentKey(
 		func(x *subscription.Subscription) time.Time { return x.CreatedAt },
 		func(x *subscription.Subscription) uuid.UUID { return x.ID.UUID() }), page)
@@ -289,6 +290,7 @@ func (r contractRateCardRepo) match(org core.OrganizationID, q subscription.Rate
 
 func (r contractRateCardRepo) List(_ context.Context, org core.OrganizationID, q subscription.RateCardQuery, page core.PageRequest) (core.Page[*subscription.RateCard], error) {
 	rows := r.cards().find(r.match(org, q))
+	rows = createdWithin(rows, page.Created, func(x *subscription.RateCard) time.Time { return x.CreatedAt })
 	return paginateOldest(rows, recentKey(
 		func(x *subscription.RateCard) time.Time { return x.EffectiveDate.Midnight(time.UTC) },
 		func(x *subscription.RateCard) uuid.UUID { return x.ID.UUID() }), page)

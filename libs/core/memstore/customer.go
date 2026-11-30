@@ -171,6 +171,7 @@ func (r customerRepo) List(_ context.Context, org core.OrganizationID, f custome
 		}
 		return search == "" || customerMatches(x, search)
 	})
+	rows = createdWithin(rows, page.Created, func(x *customer.Customer) time.Time { return x.CreatedAt })
 	if f.Order == core.OrderRecent {
 		// created_at, newest first, then id ascending (base_query.rb:111-112).
 		if page.Token != "" {

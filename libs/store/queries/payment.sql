@@ -89,6 +89,8 @@ WHERE p.organization_id = @organization_id
               AND (c.name ILIKE sqlc.narg(search) OR c.firstname ILIKE sqlc.narg(search)
                    OR c.lastname ILIKE sqlc.narg(search) OR c.external_id ILIKE sqlc.narg(search)
                    OR c.email ILIKE sqlc.narg(search)))))
+  AND (sqlc.narg(created_from)::timestamptz IS NULL OR p.created_at >= sqlc.narg(created_from))
+  AND (sqlc.narg(created_to)::timestamptz IS NULL OR p.created_at <= sqlc.narg(created_to))
   AND (sqlc.narg(after)::uuid IS NULL
        OR (@recent::boolean AND (p.created_at < sqlc.narg(after_at)::timestamptz
                                  OR (p.created_at = sqlc.narg(after_at)::timestamptz AND p.id > sqlc.narg(after))))
@@ -220,6 +222,8 @@ WHERE r.organization_id = @organization_id
        JOIN invoices i ON i.organization_id = l.organization_id AND i.id = l.invoice_id
        WHERE l.organization_id = r.organization_id AND l.payment_request_id = r.id
          AND i.billing_entity_id = ANY(@billing_entity_ids::uuid[])))
+  AND (sqlc.narg(created_from)::timestamptz IS NULL OR r.created_at >= sqlc.narg(created_from))
+  AND (sqlc.narg(created_to)::timestamptz IS NULL OR r.created_at <= sqlc.narg(created_to))
   AND (sqlc.narg(after)::uuid IS NULL
        OR (@recent::boolean AND (r.created_at < sqlc.narg(after_at)::timestamptz
                                  OR (r.created_at = sqlc.narg(after_at)::timestamptz AND r.id > sqlc.narg(after))))

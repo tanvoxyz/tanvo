@@ -118,7 +118,11 @@ func (s *PlanRateCards) ListPlanRateCards(ctx context.Context, req *catalogv1.Li
 	if err != nil {
 		return nil, err
 	}
-	page, err := s.svc.ListPlanRateCards(ctx, p.OrganizationID, plan, Page(req.GetPageSize(), req.GetPageToken()))
+	pr := Page(req.GetPageSize(), req.GetPageToken())
+	if err := CreatedOnly(req.GetFilter(), &pr.Created); err != nil {
+		return nil, err
+	}
+	page, err := s.svc.ListPlanRateCards(ctx, p.OrganizationID, plan, pr)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}

@@ -2043,15 +2043,17 @@ WHERE p.organization_id = $1
   AND ($6::uuid IS NULL OR p.parent_id = $6)
   AND ($7::boolean IS NULL OR (p.parent_id IS NOT NULL) = $7)
   AND ($8::text IS NULL OR p.name ILIKE $8 OR p.code ILIKE $8)
-  AND ($9::uuid IS NULL
-       OR ($10::boolean AND (p.name COLLATE "C" > $11::text COLLATE "C"
-                                  OR (p.name = $11::text
-                                      AND (p.created_at < $12::timestamptz
-                                           OR (p.created_at = $12::timestamptz AND p.id > $9)))))
-       OR (NOT $10::boolean AND p.id > $9))
-ORDER BY CASE WHEN $10::boolean THEN p.name COLLATE "C" END,
-  CASE WHEN $10::boolean THEN p.created_at END DESC, p.id
-LIMIT $13
+  AND ($9::timestamptz IS NULL OR p.created_at >= $9)
+  AND ($10::timestamptz IS NULL OR p.created_at <= $10)
+  AND ($11::uuid IS NULL
+       OR ($12::boolean AND (p.name COLLATE "C" > $13::text COLLATE "C"
+                                  OR (p.name = $13::text
+                                      AND (p.created_at < $14::timestamptz
+                                           OR (p.created_at = $14::timestamptz AND p.id > $11)))))
+       OR (NOT $12::boolean AND p.id > $11))
+ORDER BY CASE WHEN $12::boolean THEN p.name COLLATE "C" END,
+  CASE WHEN $12::boolean THEN p.created_at END DESC, p.id
+LIMIT $15
 `
 
 type ListPlansParams struct {
@@ -2063,6 +2065,8 @@ type ListPlansParams struct {
 	ParentID        *uuid.UUID
 	HasParent       *bool
 	Search          *string
+	CreatedFrom     *time.Time
+	CreatedTo       *time.Time
 	After           *uuid.UUID
 	ByName          bool
 	AfterName       *string
@@ -2088,6 +2092,8 @@ func (q *Queries) ListPlans(ctx context.Context, arg ListPlansParams) ([]ListPla
 		arg.ParentID,
 		arg.HasParent,
 		arg.Search,
+		arg.CreatedFrom,
+		arg.CreatedTo,
 		arg.After,
 		arg.ByName,
 		arg.AfterName,

@@ -103,6 +103,8 @@ SELECT sqlc.embed(b),
 FROM billing_entities b
 WHERE b.organization_id = @organization_id
   AND (@include_archived::boolean OR b.archived_at IS NULL)
+  AND (sqlc.narg(created_from)::timestamptz IS NULL OR b.created_at >= sqlc.narg(created_from))
+  AND (sqlc.narg(created_to)::timestamptz IS NULL OR b.created_at <= sqlc.narg(created_to))
   AND (sqlc.narg(after)::uuid IS NULL OR b.id > sqlc.narg(after))
 ORDER BY b.id
 LIMIT @lim;

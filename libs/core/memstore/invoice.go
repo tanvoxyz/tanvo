@@ -234,6 +234,7 @@ func (r invoiceRepo) List(_ context.Context, org core.OrganizationID, f invoice.
 		}
 		return term == "" || byID && x.ID == searchID || strings.Contains(strings.ToLower(r.searchTerms(x, f)), term)
 	})
+	rows = createdWithin(rows, page.Created, func(x *invoice.Invoice) time.Time { return x.CreatedAt })
 	if f.Order == core.OrderRecent {
 		if page.Token != "" {
 			c, err := core.DecodeCursor(page.Token)

@@ -87,12 +87,13 @@ func (s *Taxes) ListTaxes(ctx context.Context, req *taxv1.ListTaxesRequest) (*ta
 	if err != nil {
 		return nil, err
 	}
-	f, err := taxListFilter(req.GetFilter())
+	pr := Page(req.GetPageSize(), req.GetPageToken())
+	f, err := taxListFilter(req.GetFilter(), &pr.Created)
 	if err != nil {
 		return nil, err
 	}
 	f.Search = req.GetSearch()
-	page, err := s.svc.List(ctx, p.OrganizationID, f, Page(req.GetPageSize(), req.GetPageToken()))
+	page, err := s.svc.List(ctx, p.OrganizationID, f, pr)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -226,9 +227,9 @@ func taxError(ctx context.Context, err error) error {
 	return Error(ctx, err)
 }
 
-func taxListFilter(s string) (catalog.TaxFilter, error) {
+func taxListFilter(s string, created *core.TimeRange) (catalog.TaxFilter, error) {
 	var f catalog.TaxFilter
-	e, err := ParseFilter(s)
+	e, err := ParseFilterCreated(s, created)
 	if err != nil {
 		return f, err
 	}

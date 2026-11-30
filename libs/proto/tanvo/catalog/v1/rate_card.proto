@@ -521,6 +521,8 @@ message ListRateCardsRequest {
   // `currency`, and `exclude_priced_on_plan_id` and
   // `exclude_priced_on_contract_id`: a plan or contract ID whose priced
   // slices (product and product filter) drop their cards from the list.
+  // `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+  // date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
   string filter = 3 [(buf.validate.field).string.max_len = 2048];
   // A search over the name and code.
   string search = 4 [(buf.validate.field).string.max_len = 255];
@@ -765,6 +767,10 @@ message ListPlanRateCardsRequest {
   }];
   // The next_page_token of the previous page.
   string page_token = 3 [(buf.validate.field).string.max_len = 1024];
+  // An AIP-160 filter over `created_at`, with >=, <= or = against a
+  // quoted RFC 3339 time or a date (YYYY-MM-DD, its whole UTC day); both
+  // bounds are inclusive.
+  string filter = 4 [(buf.validate.field).string.max_len = 2048];
 }
 
 // ListPlanRateCardsResponse is the response of PlanRateCardService.ListPlanRateCards.

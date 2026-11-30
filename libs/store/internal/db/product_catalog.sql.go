@@ -1161,11 +1161,13 @@ WHERE p.organization_id = $1 AND p.deleted_at IS NULL AND c.deleted_at IS NULL A
   AND ($4::uuid IS NULL OR c.product_id = $4)
   AND ($5::uuid IS NULL OR c.product_filter_id = $5)
   AND ($6::uuid IS NULL OR pr.product_category_id = $6)
-  AND ($7::uuid IS NULL
-       OR p.created_at > $8::timestamptz
-       OR (p.created_at = $8::timestamptz AND p.id > $7))
+  AND ($7::timestamptz IS NULL OR p.created_at >= $7)
+  AND ($8::timestamptz IS NULL OR p.created_at <= $8)
+  AND ($9::uuid IS NULL
+       OR p.created_at > $10::timestamptz
+       OR (p.created_at = $10::timestamptz AND p.id > $9))
 ORDER BY p.created_at, p.id
-LIMIT $9
+LIMIT $11
 `
 
 type ListPlanRateCardsParams struct {
@@ -1175,6 +1177,8 @@ type ListPlanRateCardsParams struct {
 	ProductID       *uuid.UUID
 	ProductFilterID *uuid.UUID
 	CategoryID      *uuid.UUID
+	CreatedFrom     *time.Time
+	CreatedTo       *time.Time
 	After           *uuid.UUID
 	AfterAt         *time.Time
 	Lim             int32
@@ -1190,6 +1194,8 @@ func (q *Queries) ListPlanRateCards(ctx context.Context, arg ListPlanRateCardsPa
 		arg.ProductID,
 		arg.ProductFilterID,
 		arg.CategoryID,
+		arg.CreatedFrom,
+		arg.CreatedTo,
 		arg.After,
 		arg.AfterAt,
 		arg.Lim,
@@ -1225,16 +1231,20 @@ const listProductCategories = `-- name: ListProductCategories :many
 SELECT organization_id, id, code, name, description, invoice_display_name, created_at, updated_at, deleted_at FROM product_categories
 WHERE organization_id = $1 AND deleted_at IS NULL
   AND ($2::text IS NULL OR name ILIKE $2 OR code ILIKE $2)
-  AND ($3::uuid IS NULL
-       OR created_at < $4::timestamptz
-       OR (created_at = $4::timestamptz AND id > $3))
+  AND ($3::timestamptz IS NULL OR created_at >= $3)
+  AND ($4::timestamptz IS NULL OR created_at <= $4)
+  AND ($5::uuid IS NULL
+       OR created_at < $6::timestamptz
+       OR (created_at = $6::timestamptz AND id > $5))
 ORDER BY created_at DESC, id
-LIMIT $5
+LIMIT $7
 `
 
 type ListProductCategoriesParams struct {
 	OrganizationID uuid.UUID
 	Search         *string
+	CreatedFrom    *time.Time
+	CreatedTo      *time.Time
 	After          *uuid.UUID
 	AfterAt        *time.Time
 	Lim            int32
@@ -1245,6 +1255,8 @@ func (q *Queries) ListProductCategories(ctx context.Context, arg ListProductCate
 	rows, err := q.db.Query(ctx, listProductCategories,
 		arg.OrganizationID,
 		arg.Search,
+		arg.CreatedFrom,
+		arg.CreatedTo,
 		arg.After,
 		arg.AfterAt,
 		arg.Lim,
@@ -1368,17 +1380,21 @@ const listProductFilters = `-- name: ListProductFilters :many
 SELECT organization_id, id, product_id, code, name, description, invoice_display_name, created_at, updated_at, deleted_at FROM product_filters
 WHERE organization_id = $1 AND product_id = $2 AND deleted_at IS NULL
   AND ($3::text IS NULL OR name ILIKE $3 OR code ILIKE $3)
-  AND ($4::uuid IS NULL
-       OR created_at > $5::timestamptz
-       OR (created_at = $5::timestamptz AND id > $4))
+  AND ($4::timestamptz IS NULL OR created_at >= $4)
+  AND ($5::timestamptz IS NULL OR created_at <= $5)
+  AND ($6::uuid IS NULL
+       OR created_at > $7::timestamptz
+       OR (created_at = $7::timestamptz AND id > $6))
 ORDER BY created_at, id
-LIMIT $6
+LIMIT $8
 `
 
 type ListProductFiltersParams struct {
 	OrganizationID uuid.UUID
 	ProductID      uuid.UUID
 	Search         *string
+	CreatedFrom    *time.Time
+	CreatedTo      *time.Time
 	After          *uuid.UUID
 	AfterAt        *time.Time
 	Lim            int32
@@ -1391,6 +1407,8 @@ func (q *Queries) ListProductFilters(ctx context.Context, arg ListProductFilters
 		arg.OrganizationID,
 		arg.ProductID,
 		arg.Search,
+		arg.CreatedFrom,
+		arg.CreatedTo,
 		arg.After,
 		arg.AfterAt,
 		arg.Lim,
@@ -1463,11 +1481,13 @@ WHERE organization_id = $1 AND deleted_at IS NULL
   AND ((cardinality($4::uuid[]) = 0 AND NOT $5::boolean)
        OR product_category_id = ANY($4::uuid[])
        OR ($5::boolean AND product_category_id IS NULL))
-  AND ($6::uuid IS NULL
-       OR created_at < $7::timestamptz
-       OR (created_at = $7::timestamptz AND id > $6))
+  AND ($6::timestamptz IS NULL OR created_at >= $6)
+  AND ($7::timestamptz IS NULL OR created_at <= $7)
+  AND ($8::uuid IS NULL
+       OR created_at < $9::timestamptz
+       OR (created_at = $9::timestamptz AND id > $8))
 ORDER BY created_at DESC, id
-LIMIT $8
+LIMIT $10
 `
 
 type ListProductsParams struct {
@@ -1476,6 +1496,8 @@ type ListProductsParams struct {
 	ProductType     *string
 	CategoryIds     []uuid.UUID
 	WithoutCategory bool
+	CreatedFrom     *time.Time
+	CreatedTo       *time.Time
 	After           *uuid.UUID
 	AfterAt         *time.Time
 	Lim             int32
@@ -1491,6 +1513,8 @@ func (q *Queries) ListProducts(ctx context.Context, arg ListProductsParams) ([]P
 		arg.ProductType,
 		arg.CategoryIds,
 		arg.WithoutCategory,
+		arg.CreatedFrom,
+		arg.CreatedTo,
 		arg.After,
 		arg.AfterAt,
 		arg.Lim,
@@ -1599,11 +1623,13 @@ WHERE c.organization_id = $1 AND c.deleted_at IS NULL
     WHERE a.organization_id = c.organization_id AND a.subscription_id = $9 AND a.deleted_at IS NULL
       AND pc.product_id = c.product_id AND pc.product_filter_id IS NOT DISTINCT FROM c.product_filter_id
   ))
-  AND ($10::uuid IS NULL
-       OR c.created_at < $11::timestamptz
-       OR (c.created_at = $11::timestamptz AND c.id > $10))
+  AND ($10::timestamptz IS NULL OR c.created_at >= $10)
+  AND ($11::timestamptz IS NULL OR c.created_at <= $11)
+  AND ($12::uuid IS NULL
+       OR c.created_at < $13::timestamptz
+       OR (c.created_at = $13::timestamptz AND c.id > $12))
 ORDER BY c.created_at DESC, c.id
-LIMIT $12
+LIMIT $14
 `
 
 type ListRateCardsParams struct {
@@ -1616,6 +1642,8 @@ type ListRateCardsParams struct {
 	Currency           *string
 	PricedOnPlanID     *uuid.UUID
 	PricedOnContractID *uuid.UUID
+	CreatedFrom        *time.Time
+	CreatedTo          *time.Time
 	After              *uuid.UUID
 	AfterAt            *time.Time
 	Lim                int32
@@ -1657,6 +1685,8 @@ func (q *Queries) ListRateCards(ctx context.Context, arg ListRateCardsParams) ([
 		arg.Currency,
 		arg.PricedOnPlanID,
 		arg.PricedOnContractID,
+		arg.CreatedFrom,
+		arg.CreatedTo,
 		arg.After,
 		arg.AfterAt,
 		arg.Lim,

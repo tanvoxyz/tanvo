@@ -1523,6 +1523,8 @@ paths:
           description: |-
             An AIP-160 filter over `code`, `name`, `is_default` and `archived`
              (for example `archived = true`).
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
           schema:
             type: string
             title: filter
@@ -1672,6 +1674,8 @@ paths:
             An AIP-160 filter over `status` (active by default),
              `external_customer_id`, `plan_code`, `external_id`,
              `billing_entity_id` and `has_rate_overrides`.
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
           schema:
             type: string
             title: filter
@@ -1846,6 +1850,16 @@ paths:
             type: string
             title: page_token
             maxLength: 1024
+        - name: filter
+          in: query
+          description: |-
+            An AIP-160 filter over `created_at`, with >=, <= or = against a
+             quoted RFC 3339 time or a date (YYYY-MM-DD, its whole UTC day); both
+             bounds are inclusive.
+          schema:
+            type: string
+            title: filter
+            maxLength: 2048
       responses:
         "200":
           description: Success
@@ -2943,6 +2957,8 @@ paths:
              (equal bounds keep that count, two bounds the counts between them
              inclusive, a lone from the counts above it and a lone to the counts
              below it).
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
           schema:
             type: string
             title: filter
@@ -3375,6 +3391,8 @@ paths:
              `currency`, `billing_entity_id`, `issuing_date`, `amount`,
              `payment_overdue`, `payment_dispute_lost`, `self_billed`,
              `partially_paid`, `purchase_order_number` and `metadata.<key>`.
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
           schema:
             type: string
             title: filter
@@ -3426,6 +3444,16 @@ paths:
             type: string
             title: page_token
             maxLength: 1024
+        - name: filter
+          in: query
+          description: |-
+            An AIP-160 filter over `created_at`, with >=, <= or = against a
+             quoted RFC 3339 time or a date (YYYY-MM-DD, its whole UTC day); both
+             bounds are inclusive.
+          schema:
+            type: string
+            title: filter
+            maxLength: 2048
       responses:
         "200":
           description: Success
@@ -3540,6 +3568,8 @@ paths:
              `payment_status`, `currency` and `billing_entity_id` (an ID or
              `code:<code>`; the requests including an invoice of one of the billing
              entities).
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
           schema:
             type: string
             title: filter
@@ -3593,6 +3623,8 @@ paths:
              `external_id:<external_id>`; one that names no customer lists nothing),
              `invoice_id` (payments of the invoice, made directly or through a
              payment request) and `currency`.
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
           schema:
             type: string
             title: filter
@@ -7546,6 +7578,8 @@ paths:
              `currency`, `billing_entity_id`, `issuing_date`, `amount`,
              `payment_overdue`, `payment_dispute_lost`, `self_billed`,
              `partially_paid`, `purchase_order_number` and `metadata.<key>`.
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
           schema:
             type: string
             title: filter
@@ -9106,6 +9140,8 @@ paths:
              `payment_status`, `currency` and `billing_entity_id` (an ID or
              `code:<code>`; the requests including an invoice of one of the billing
              entities).
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
           schema:
             type: string
             title: filter
@@ -9200,6 +9236,8 @@ paths:
              `external_id:<external_id>`; one that names no customer lists nothing),
              `invoice_id` (payments of the invoice, made directly or through a
              payment request) and `currency`.
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
           schema:
             type: string
             title: filter
@@ -9296,6 +9334,8 @@ paths:
             An AIP-160 filter over `status`, `interval`, `amount.currency`,
              `parent_id` and `has_parent` (child plans are excluded unless the
              filter names them).
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
           schema:
             type: string
             title: filter
@@ -10654,6 +10694,16 @@ paths:
             type: string
             title: page_token
             maxLength: 1024
+        - name: filter
+          in: query
+          description: |-
+            An AIP-160 filter over `created_at`, with >=, <= or = against a
+             quoted RFC 3339 time or a date (YYYY-MM-DD, its whole UTC day); both
+             bounds are inclusive.
+          schema:
+            type: string
+            title: filter
+            maxLength: 2048
       responses:
         "200":
           description: Success
@@ -11515,6 +11565,16 @@ paths:
             type: string
             title: search
             maxLength: 255
+        - name: filter
+          in: query
+          description: |-
+            An AIP-160 filter over `created_at`, with >=, <= or = against a
+             quoted RFC 3339 time or a date (YYYY-MM-DD, its whole UTC day); both
+             bounds are inclusive.
+          schema:
+            type: string
+            title: filter
+            maxLength: 2048
       responses:
         "200":
           description: Success
@@ -11662,6 +11722,8 @@ paths:
           description: |-
             An AIP-160 filter over `product_type`, `product_category_id` and
              `without_product_category` (a boolean).
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
           schema:
             type: string
             title: filter
@@ -11829,6 +11891,16 @@ paths:
             type: string
             title: search
             maxLength: 255
+        - name: filter
+          in: query
+          description: |-
+            An AIP-160 filter over `created_at`, with >=, <= or = against a
+             quoted RFC 3339 time or a date (YYYY-MM-DD, its whole UTC day); both
+             bounds are inclusive.
+          schema:
+            type: string
+            title: filter
+            maxLength: 2048
       responses:
         "200":
           description: Success
@@ -12401,6 +12473,8 @@ paths:
              `currency`, and `exclude_priced_on_plan_id` and
              `exclude_priced_on_contract_id`: a plan or contract ID whose priced
              slices (product and product filter) drop their cards from the list.
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
           schema:
             type: string
             title: filter
@@ -14924,7 +14998,10 @@ paths:
             maxLength: 1024
         - name: filter
           in: query
-          description: An AIP-160 filter over `auto_generated`.
+          description: |-
+            An AIP-160 filter over `auto_generated`.
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
           schema:
             type: string
             title: filter
@@ -22656,6 +22733,14 @@ components:
           title: page_token
           maxLength: 1024
           description: The next_page_token of the previous page.
+        filter:
+          type: string
+          title: filter
+          maxLength: 2048
+          description: |-
+            An AIP-160 filter over `created_at`, with >=, <= or = against a
+             quoted RFC 3339 time or a date (YYYY-MM-DD, its whole UTC day); both
+             bounds are inclusive.
       title: ListPlanRateCardsRequest
       required:
         - plan_id
@@ -22700,6 +22785,8 @@ components:
             An AIP-160 filter over `status`, `interval`, `amount.currency`,
              `parent_id` and `has_parent` (child plans are excluded unless the
              filter names them).
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
         search:
           type: string
           title: search
@@ -22783,6 +22870,14 @@ components:
           title: search
           maxLength: 255
           description: A search over the name and code.
+        filter:
+          type: string
+          title: filter
+          maxLength: 2048
+          description: |-
+            An AIP-160 filter over `created_at`, with >=, <= or = against a
+             quoted RFC 3339 time or a date (YYYY-MM-DD, its whole UTC day); both
+             bounds are inclusive.
       title: ListProductCategoriesRequest
       additionalProperties: false
       description: ListProductCategoriesRequest is the request of ProductService.ListProductCategories.
@@ -22828,6 +22923,14 @@ components:
           title: search
           maxLength: 255
           description: Keeps the filters whose name or code contains the term.
+        filter:
+          type: string
+          title: filter
+          maxLength: 2048
+          description: |-
+            An AIP-160 filter over `created_at`, with >=, <= or = against a
+             quoted RFC 3339 time or a date (YYYY-MM-DD, its whole UTC day); both
+             bounds are inclusive.
       title: ListProductFiltersRequest
       required:
         - product_id
@@ -22871,6 +22974,8 @@ components:
           description: |-
             An AIP-160 filter over `product_type`, `product_category_id` and
              `without_product_category` (a boolean).
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
         search:
           type: string
           title: search
@@ -22920,6 +23025,8 @@ components:
              `currency`, and `exclude_priced_on_plan_id` and
              `exclude_priced_on_contract_id`: a plan or contract ID whose priced
              slices (product and product filter) drop their cards from the list.
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
         search:
           type: string
           title: search
@@ -27275,6 +27382,8 @@ components:
              (equal bounds keep that count, two bounds the counts between them
              inclusive, a lone from the counts above it and a lone to the counts
              below it).
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
         search:
           type: string
           title: search
@@ -32211,6 +32320,8 @@ components:
              `currency`, `billing_entity_id`, `issuing_date`, `amount`,
              `payment_overdue`, `payment_dispute_lost`, `self_billed`,
              `partially_paid`, `purchase_order_number` and `metadata.<key>`.
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
         search:
           type: string
           title: search
@@ -33744,6 +33855,8 @@ components:
           description: |-
             An AIP-160 filter over `code`, `name`, `is_default` and `archived`
              (for example `archived = true`).
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
       title: ListBillingEntitiesRequest
       additionalProperties: false
       description: ListBillingEntitiesRequest is the request of BillingEntityService.ListBillingEntities.
@@ -34171,6 +34284,14 @@ components:
           title: page_token
           maxLength: 1024
           description: The next_page_token of the previous page.
+        filter:
+          type: string
+          title: filter
+          maxLength: 2048
+          description: |-
+            An AIP-160 filter over `created_at`, with >=, <= or = against a
+             quoted RFC 3339 time or a date (YYYY-MM-DD, its whole UTC day); both
+             bounds are inclusive.
       title: ListPaymentMethodsRequest
       required:
         - customer_id
@@ -34266,6 +34387,8 @@ components:
              `payment_status`, `currency` and `billing_entity_id` (an ID or
              `code:<code>`; the requests including an invoice of one of the billing
              entities).
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
       title: ListPaymentRequestsRequest
       additionalProperties: false
       description: ListPaymentRequestsRequest is the request of PaymentRequestService.ListPaymentRequests.
@@ -34317,6 +34440,8 @@ components:
              `external_id:<external_id>`; one that names no customer lists nothing),
              `invoice_id` (payments of the invoice, made directly or through a
              payment request) and `currency`.
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
         search:
           type: string
           title: search
@@ -37507,6 +37632,14 @@ components:
           title: page_token
           maxLength: 1024
           description: The next_page_token of the previous page.
+        filter:
+          type: string
+          title: filter
+          maxLength: 2048
+          description: |-
+            An AIP-160 filter over `created_at`, with >=, <= or = against a
+             quoted RFC 3339 time or a date (YYYY-MM-DD, its whole UTC day); both
+             bounds are inclusive.
       title: ListContractRateCardsRequest
       required:
         - external_id
@@ -37582,6 +37715,8 @@ components:
             An AIP-160 filter over `status` (active by default),
              `external_customer_id`, `plan_code`, `external_id`,
              `billing_entity_id` and `has_rate_overrides`.
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
         search:
           type: string
           title: search
@@ -38528,7 +38663,10 @@ components:
           type: string
           title: filter
           maxLength: 2048
-          description: An AIP-160 filter over `auto_generated`.
+          description: |-
+            An AIP-160 filter over `auto_generated`.
+             `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+             date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
         search:
           type: string
           title: search

@@ -678,6 +678,7 @@ func (r planRepo) List(ctx context.Context, org core.OrganizationID, f catalog.P
 		return core.Page[*catalog.Plan]{}, err
 	}
 	rows, err := q.ListPlans(ctx, db.ListPlansParams{
+		CreatedFrom: page.Created.FromPtr(), CreatedTo: page.Created.ToPtr(),
 		OrganizationID: org.UUID(), IncludeChildren: f.IncludeChildren, Statuses: enumStrings(f.Statuses),
 		Intervals: intervalStrings(f.Intervals), Currency: optString(f.Currency.Code()), ParentID: optUUID(f.ParentID), HasParent: f.HasParent,
 		Search: searchArg(f.Search), After: after, ByName: byName, AfterName: afterName, AfterAt: afterAt, Lim: lim,

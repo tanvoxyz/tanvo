@@ -91,10 +91,11 @@ func (s *PaymentRequests) ListPaymentRequests(ctx context.Context, req *paymentv
 	if in.Customer, err = payCustomerRef("customer_id", req.GetCustomerId()); err != nil {
 		return nil, err
 	}
-	if in.Filter, in.FilterCustomer, in.BillingEntities, err = preqListFilter(req.GetFilter()); err != nil {
+	pr := Page(req.GetPageSize(), req.GetPageToken())
+	if in.Filter, in.FilterCustomer, in.BillingEntities, err = preqListFilter(req.GetFilter(), &pr.Created); err != nil {
 		return nil, err
 	}
-	page, err := s.svc.ListRequests(ctx, p.OrganizationID, in, Page(req.GetPageSize(), req.GetPageToken()))
+	page, err := s.svc.ListRequests(ctx, p.OrganizationID, in, pr)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -107,10 +108,10 @@ func (s *PaymentRequests) ListPaymentRequests(ctx context.Context, req *paymentv
 // preqListFilter parses the filter of ListPaymentRequests, the customer
 // of its customer_id term and the billing entities (IDs or codes) of its
 // billing_entity_id term.
-func preqListFilter(s string) (payment.RequestFilter, payments.CustomerRef, []refs.Ref, error) {
+func preqListFilter(s string, created *core.TimeRange) (payment.RequestFilter, payments.CustomerRef, []refs.Ref, error) {
 	var cust payments.CustomerRef
 	var f payment.RequestFilter
-	e, err := ParseFilter(s)
+	e, err := ParseFilterCreated(s, created)
 	if err != nil || e == nil {
 		return f, cust, nil, err
 	}

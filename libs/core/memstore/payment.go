@@ -168,6 +168,7 @@ func (r paymentRepo) List(_ context.Context, org core.OrganizationID, f payment.
 		}
 		return true
 	})
+	rows = createdWithin(rows, page.Created, func(x *payment.Payment) time.Time { return x.CreatedAt })
 	if f.Order == core.OrderRecent {
 		return paginateRecent(rows, func(x *payment.Payment) (time.Time, uuid.UUID) { return x.CreatedAt, x.ID.UUID() }, page)
 	}
@@ -399,6 +400,7 @@ func (r paymentRequestRepo) List(_ context.Context, org core.OrganizationID, f p
 				return ok && slices.Contains(f.BillingEntityIDs, inv.BillingEntityID)
 			}))
 	})
+	rows = createdWithin(rows, page.Created, func(x *payment.Request) time.Time { return x.CreatedAt })
 	if f.Order == core.OrderRecent {
 		return paginateRecent(rows, func(y *payment.Request) (time.Time, uuid.UUID) { return y.CreatedAt, y.ID.UUID() }, page)
 	}

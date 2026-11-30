@@ -226,6 +226,8 @@ export type ListTaxesRequest = Message<"tanvo.tax.v1.ListTaxesRequest"> & {
 
   /**
    * An AIP-160 filter over `auto_generated`.
+   * `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+   * date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
    *
    * @generated from field: string filter = 3;
    */

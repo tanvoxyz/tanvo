@@ -852,6 +852,8 @@ type ListTaxesRequest_builder struct {
 	// The next_page_token of the previous page.
 	PageToken *string
 	// An AIP-160 filter over `auto_generated`.
+	// `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+	// date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
 	Filter *string
 	// A search over the name and code.
 	Search *string

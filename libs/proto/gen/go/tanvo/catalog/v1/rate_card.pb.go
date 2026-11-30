@@ -2508,6 +2508,8 @@ type ListRateCardsRequest_builder struct {
 	// `currency`, and `exclude_priced_on_plan_id` and
 	// `exclude_priced_on_contract_id`: a plan or contract ID whose priced
 	// slices (product and product filter) drop their cards from the list.
+	// `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+	// date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
 	Filter *string
 	// A search over the name and code.
 	Search *string
@@ -4307,6 +4309,7 @@ type ListPlanRateCardsRequest struct {
 	xxx_hidden_PlanId      *string                `protobuf:"bytes,1,opt,name=plan_id,json=planId"`
 	xxx_hidden_PageSize    int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize"`
 	xxx_hidden_PageToken   *string                `protobuf:"bytes,3,opt,name=page_token,json=pageToken"`
+	xxx_hidden_Filter      *string                `protobuf:"bytes,4,opt,name=filter"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -4365,19 +4368,34 @@ func (x *ListPlanRateCardsRequest) GetPageToken() string {
 	return ""
 }
 
+func (x *ListPlanRateCardsRequest) GetFilter() string {
+	if x != nil {
+		if x.xxx_hidden_Filter != nil {
+			return *x.xxx_hidden_Filter
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *ListPlanRateCardsRequest) SetPlanId(v string) {
 	x.xxx_hidden_PlanId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
 }
 
 func (x *ListPlanRateCardsRequest) SetPageSize(v int32) {
 	x.xxx_hidden_PageSize = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
 }
 
 func (x *ListPlanRateCardsRequest) SetPageToken(v string) {
 	x.xxx_hidden_PageToken = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *ListPlanRateCardsRequest) SetFilter(v string) {
+	x.xxx_hidden_Filter = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
 }
 
 func (x *ListPlanRateCardsRequest) HasPlanId() bool {
@@ -4401,6 +4419,13 @@ func (x *ListPlanRateCardsRequest) HasPageToken() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
 }
 
+func (x *ListPlanRateCardsRequest) HasFilter() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
 func (x *ListPlanRateCardsRequest) ClearPlanId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_PlanId = nil
@@ -4416,6 +4441,11 @@ func (x *ListPlanRateCardsRequest) ClearPageToken() {
 	x.xxx_hidden_PageToken = nil
 }
 
+func (x *ListPlanRateCardsRequest) ClearFilter() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Filter = nil
+}
+
 type ListPlanRateCardsRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -4425,6 +4455,10 @@ type ListPlanRateCardsRequest_builder struct {
 	PageSize *int32
 	// The next_page_token of the previous page.
 	PageToken *string
+	// An AIP-160 filter over `created_at`, with >=, <= or = against a
+	// quoted RFC 3339 time or a date (YYYY-MM-DD, its whole UTC day); both
+	// bounds are inclusive.
+	Filter *string
 }
 
 func (b0 ListPlanRateCardsRequest_builder) Build() *ListPlanRateCardsRequest {
@@ -4432,16 +4466,20 @@ func (b0 ListPlanRateCardsRequest_builder) Build() *ListPlanRateCardsRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.PlanId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
 		x.xxx_hidden_PlanId = b.PlanId
 	}
 	if b.PageSize != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
 		x.xxx_hidden_PageSize = *b.PageSize
 	}
 	if b.PageToken != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
 		x.xxx_hidden_PageToken = b.PageToken
+	}
+	if b.Filter != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_Filter = b.Filter
 	}
 	return m0
 }
@@ -5961,14 +5999,15 @@ const file_tanvo_catalog_v1_rate_card_proto_rawDesc = "" +
 	"\x11plan_rate_card_id\x18\x02 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\x0eplanRateCardId\"_\n" +
 	"\x17GetPlanRateCardResponse\x12D\n" +
-	"\x0eplan_rate_card\x18\x01 \x01(\v2\x1e.tanvo.catalog.v1.PlanRateCardR\fplanRateCard\"\x98\x01\n" +
+	"\x0eplan_rate_card\x18\x01 \x01(\v2\x1e.tanvo.catalog.v1.PlanRateCardR\fplanRateCard\"\xba\x01\n" +
 	"\x18ListPlanRateCardsRequest\x12*\n" +
 	"\aplan_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\x06planId\x12'\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xe8\a(\x00R\bpageSize\x12'\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\tpageToken\"\x8b\x01\n" +
+	"page_token\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\tpageToken\x12 \n" +
+	"\x06filter\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x10R\x06filter\"\x8b\x01\n" +
 	"\x19ListPlanRateCardsResponse\x12F\n" +
 	"\x0fplan_rate_cards\x18\x01 \x03(\v2\x1e.tanvo.catalog.v1.PlanRateCardR\rplanRateCards\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xac\x02\n" +

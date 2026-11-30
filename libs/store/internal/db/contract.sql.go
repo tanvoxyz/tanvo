@@ -665,11 +665,13 @@ WHERE s.organization_id = $1 AND s.contract
            AND (c.name ILIKE $8 OR c.firstname ILIKE $8
                 OR c.lastname ILIKE $8 OR c.external_id ILIKE $8
                 OR c.email ILIKE $8))))
-  AND ($11::uuid IS NULL
-       OR s.created_at < $12::timestamptz
-       OR (s.created_at = $12::timestamptz AND s.id > $11))
+  AND ($11::timestamptz IS NULL OR s.created_at >= $11)
+  AND ($12::timestamptz IS NULL OR s.created_at <= $12)
+  AND ($13::uuid IS NULL
+       OR s.created_at < $14::timestamptz
+       OR (s.created_at = $14::timestamptz AND s.id > $13))
 ORDER BY s.created_at DESC, s.id
-LIMIT $13
+LIMIT $15
 `
 
 type ListContractsParams struct {
@@ -683,6 +685,8 @@ type ListContractsParams struct {
 	Search             *string
 	SearchID           *uuid.UUID
 	SearchCustomers    bool
+	CreatedFrom        *time.Time
+	CreatedTo          *time.Time
 	After              *uuid.UUID
 	AfterAt            *time.Time
 	Lim                int32
@@ -707,6 +711,8 @@ func (q *Queries) ListContracts(ctx context.Context, arg ListContractsParams) ([
 		arg.Search,
 		arg.SearchID,
 		arg.SearchCustomers,
+		arg.CreatedFrom,
+		arg.CreatedTo,
 		arg.After,
 		arg.AfterAt,
 		arg.Lim,
@@ -1100,11 +1106,13 @@ WHERE rc.organization_id = $1 AND rc.deleted_at IS NULL
   AND ($2::uuid IS NULL OR c.product_id = $2)
   AND ($3::uuid IS NULL OR c.product_filter_id = $3)
   AND ($4::uuid IS NULL OR pr.product_category_id = $4)
-  AND ($7::uuid IS NULL
-       OR rc.effective_date > $8::date
-       OR (rc.effective_date = $8::date AND rc.id > $7))
+  AND ($7::timestamptz IS NULL OR rc.created_at >= $7)
+  AND ($8::timestamptz IS NULL OR rc.created_at <= $8)
+  AND ($9::uuid IS NULL
+       OR rc.effective_date > $10::date
+       OR (rc.effective_date = $10::date AND rc.id > $9))
 ORDER BY rc.effective_date, rc.id
-LIMIT $9
+LIMIT $11
 `
 
 type ListSubscriptionRateCardsParams struct {
@@ -1114,6 +1122,8 @@ type ListSubscriptionRateCardsParams struct {
 	CategoryID      *uuid.UUID
 	SubscriptionID  *uuid.UUID
 	RateCardID      *uuid.UUID
+	CreatedFrom     *time.Time
+	CreatedTo       *time.Time
 	After           *uuid.UUID
 	AfterDate       *time.Time
 	Lim             int32
@@ -1129,6 +1139,8 @@ func (q *Queries) ListSubscriptionRateCards(ctx context.Context, arg ListSubscri
 		arg.CategoryID,
 		arg.SubscriptionID,
 		arg.RateCardID,
+		arg.CreatedFrom,
+		arg.CreatedTo,
 		arg.After,
 		arg.AfterDate,
 		arg.Lim,

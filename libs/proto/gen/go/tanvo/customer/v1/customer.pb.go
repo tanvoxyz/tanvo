@@ -2658,6 +2658,8 @@ type ListCustomersRequest_builder struct {
 	// (equal bounds keep that count, two bounds the counts between them
 	// inclusive, a lone from the counts above it and a lone to the counts
 	// below it).
+	// `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+	// date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
 	Filter *string
 	// A full-text search over the name, legal name, external ID, email and
 	// names.

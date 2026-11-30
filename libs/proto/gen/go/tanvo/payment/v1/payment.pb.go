@@ -3109,6 +3109,8 @@ type ListPaymentsRequest_builder struct {
 	// `external_id:<external_id>`; one that names no customer lists nothing),
 	// `invoice_id` (payments of the invoice, made directly or through a
 	// payment request) and `currency`.
+	// `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+	// date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
 	Filter *string
 	// A search over the payment ID, the provider payment ID, the reference,
 	// the invoice number (without an `invoice_id` filter) and the customer's
@@ -3490,6 +3492,7 @@ type ListPaymentMethodsRequest struct {
 	xxx_hidden_CustomerId  *string                `protobuf:"bytes,1,opt,name=customer_id,json=customerId"`
 	xxx_hidden_PageSize    int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize"`
 	xxx_hidden_PageToken   *string                `protobuf:"bytes,3,opt,name=page_token,json=pageToken"`
+	xxx_hidden_Filter      *string                `protobuf:"bytes,4,opt,name=filter"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -3548,19 +3551,34 @@ func (x *ListPaymentMethodsRequest) GetPageToken() string {
 	return ""
 }
 
+func (x *ListPaymentMethodsRequest) GetFilter() string {
+	if x != nil {
+		if x.xxx_hidden_Filter != nil {
+			return *x.xxx_hidden_Filter
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *ListPaymentMethodsRequest) SetCustomerId(v string) {
 	x.xxx_hidden_CustomerId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
 }
 
 func (x *ListPaymentMethodsRequest) SetPageSize(v int32) {
 	x.xxx_hidden_PageSize = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
 }
 
 func (x *ListPaymentMethodsRequest) SetPageToken(v string) {
 	x.xxx_hidden_PageToken = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *ListPaymentMethodsRequest) SetFilter(v string) {
+	x.xxx_hidden_Filter = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
 }
 
 func (x *ListPaymentMethodsRequest) HasCustomerId() bool {
@@ -3584,6 +3602,13 @@ func (x *ListPaymentMethodsRequest) HasPageToken() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
 }
 
+func (x *ListPaymentMethodsRequest) HasFilter() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
 func (x *ListPaymentMethodsRequest) ClearCustomerId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_CustomerId = nil
@@ -3599,6 +3624,11 @@ func (x *ListPaymentMethodsRequest) ClearPageToken() {
 	x.xxx_hidden_PageToken = nil
 }
 
+func (x *ListPaymentMethodsRequest) ClearFilter() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Filter = nil
+}
+
 type ListPaymentMethodsRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -3608,6 +3638,10 @@ type ListPaymentMethodsRequest_builder struct {
 	PageSize *int32
 	// The next_page_token of the previous page.
 	PageToken *string
+	// An AIP-160 filter over `created_at`, with >=, <= or = against a
+	// quoted RFC 3339 time or a date (YYYY-MM-DD, its whole UTC day); both
+	// bounds are inclusive.
+	Filter *string
 }
 
 func (b0 ListPaymentMethodsRequest_builder) Build() *ListPaymentMethodsRequest {
@@ -3615,16 +3649,20 @@ func (b0 ListPaymentMethodsRequest_builder) Build() *ListPaymentMethodsRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.CustomerId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
 		x.xxx_hidden_CustomerId = b.CustomerId
 	}
 	if b.PageSize != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
 		x.xxx_hidden_PageSize = *b.PageSize
 	}
 	if b.PageToken != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
 		x.xxx_hidden_PageToken = b.PageToken
+	}
+	if b.Filter != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_Filter = b.Filter
 	}
 	return m0
 }
@@ -4643,6 +4681,8 @@ type ListPaymentRequestsRequest_builder struct {
 	// `payment_status`, `currency` and `billing_entity_id` (an ID or
 	// `code:<code>`; the requests including an invoice of one of the billing
 	// entities).
+	// `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+	// date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
 	Filter *string
 }
 
@@ -5638,7 +5678,7 @@ const file_tanvo_payment_v1_payment_proto_rawDesc = "" +
 	"\x06filter\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x10R\x06filter\"q\n" +
 	"\x13ListRefundsResponse\x122\n" +
 	"\arefunds\x18\x01 \x03(\v2\x18.tanvo.payment.v1.RefundR\arefunds\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa1\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc3\x01\n" +
 	"\x19ListPaymentMethodsRequest\x122\n" +
 	"\vcustomer_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\n" +
@@ -5646,7 +5686,8 @@ const file_tanvo_payment_v1_payment_proto_rawDesc = "" +
 	"\tpage_size\x18\x02 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xe8\a(\x00R\bpageSize\x12'\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\tpageToken\"\x8e\x01\n" +
+	"page_token\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\tpageToken\x12 \n" +
+	"\x06filter\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x10R\x06filter\"\x8e\x01\n" +
 	"\x1aListPaymentMethodsResponse\x12H\n" +
 	"\x0fpayment_methods\x18\x01 \x03(\v2\x1f.tanvo.payment.v1.PaymentMethodR\x0epaymentMethods\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x91\x01\n" +

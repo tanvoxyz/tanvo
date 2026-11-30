@@ -136,12 +136,13 @@ func (s *Plans) ListPlans(ctx context.Context, req *catalogv1.ListPlansRequest) 
 	if err != nil {
 		return nil, err
 	}
-	f, err := planListFilter(req.GetFilter())
+	pr := Page(req.GetPageSize(), req.GetPageToken())
+	f, err := planListFilter(req.GetFilter(), &pr.Created)
 	if err != nil {
 		return nil, err
 	}
 	f.Search = req.GetSearch()
-	page, err := s.svc.List(ctx, p.OrganizationID, f, Page(req.GetPageSize(), req.GetPageToken()))
+	page, err := s.svc.List(ctx, p.OrganizationID, f, pr)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -508,9 +509,9 @@ func planIDStrings[I fmt.Stringer](ids []I) []string {
 var planFilterFields = []string{"status", "interval", "amount.currency", "parent_id", "has_parent"}
 
 // planListFilter parses the filter of ListPlans.
-func planListFilter(s string) (catalog.PlanListFilter, error) {
+func planListFilter(s string, created *core.TimeRange) (catalog.PlanListFilter, error) {
 	var f catalog.PlanListFilter
-	e, err := ParseFilter(s)
+	e, err := ParseFilterCreated(s, created)
 	if err != nil {
 		return f, err
 	}

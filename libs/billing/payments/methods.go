@@ -29,6 +29,8 @@ func (s *Service) ListMethods(ctx context.Context, org core.OrganizationID, c Cu
 		if err != nil {
 			return core.Page[*payment.Method]{}, wrap(err, "list payment methods of customer %s", cu.ID)
 		}
+		// payment_methods_query.rb: with_date_range(created_at).
+		ms = slices.DeleteFunc(ms, func(m *payment.Method) bool { return !page.Created.Contains(m.CreatedAt) })
 		slices.SortStableFunc(ms, func(a, b *payment.Method) int {
 			return cmp.Or(b.CreatedAt.Compare(a.CreatedAt), a.ID.Compare(b.ID))
 		})

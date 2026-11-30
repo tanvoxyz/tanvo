@@ -2474,13 +2474,15 @@ WHERE i.organization_id = $1
        OR ($29::boolean AND concat_ws(' ', i.number, i.purchase_order_number,
              (SELECT concat_ws(' ', c.name, c.firstname, c.lastname, c.legal_name, c.external_id, c.email)
               FROM customers c WHERE c.organization_id = i.organization_id AND c.id = i.customer_id)) ILIKE $27))
-  AND ($30::uuid IS NULL
-       OR (NOT $31::boolean AND i.id > $30)
-       OR ($31::boolean AND (COALESCE(i.issuing_date, 'infinity'::date), i.id)
-           < (COALESCE($32::date, 'infinity'::date), $30::uuid)))
-ORDER BY CASE WHEN $31::boolean THEN COALESCE(i.issuing_date, 'infinity'::date) END DESC,
-  CASE WHEN $31::boolean THEN i.id END DESC, i.id
-LIMIT $33
+  AND ($30::timestamptz IS NULL OR i.created_at >= $30)
+  AND ($31::timestamptz IS NULL OR i.created_at <= $31)
+  AND ($32::uuid IS NULL
+       OR (NOT $33::boolean AND i.id > $32)
+       OR ($33::boolean AND (COALESCE(i.issuing_date, 'infinity'::date), i.id)
+           < (COALESCE($34::date, 'infinity'::date), $32::uuid)))
+ORDER BY CASE WHEN $33::boolean THEN COALESCE(i.issuing_date, 'infinity'::date) END DESC,
+  CASE WHEN $33::boolean THEN i.id END DESC, i.id
+LIMIT $35
 `
 
 type ListInvoicesParams struct {
@@ -2513,6 +2515,8 @@ type ListInvoicesParams struct {
 	Search              *string
 	SearchID            *uuid.UUID
 	SearchCustomers     bool
+	CreatedFrom         *time.Time
+	CreatedTo           *time.Time
 	After               *uuid.UUID
 	Recent              bool
 	AfterIssuingDate    *time.Time
@@ -2553,6 +2557,8 @@ func (q *Queries) ListInvoices(ctx context.Context, arg ListInvoicesParams) ([]I
 		arg.Search,
 		arg.SearchID,
 		arg.SearchCustomers,
+		arg.CreatedFrom,
+		arg.CreatedTo,
 		arg.After,
 		arg.Recent,
 		arg.AfterIssuingDate,

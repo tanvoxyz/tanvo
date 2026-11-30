@@ -130,6 +130,7 @@ func (r productCategoryRepo) List(ctx context.Context, org core.OrganizationID, 
 		return core.Page[*catalog.ProductCategory]{}, err
 	}
 	rows, err := q.ListProductCategories(ctx, db.ListProductCategoriesParams{
+		CreatedFrom: page.Created.FromPtr(), CreatedTo: page.Created.ToPtr(),
 		OrganizationID: org.UUID(), Search: searchArg(f.Search), After: after, AfterAt: afterAt, Lim: lim,
 	})
 	if err != nil {
@@ -248,6 +249,7 @@ func (r productRepo) List(ctx context.Context, org core.OrganizationID, f catalo
 		return core.Page[*catalog.Product]{}, err
 	}
 	rows, err := q.ListProducts(ctx, db.ListProductsParams{
+		CreatedFrom: page.Created.FromPtr(), CreatedTo: page.Created.ToPtr(),
 		OrganizationID: org.UUID(), Search: searchArg(f.Search), ProductType: optString(f.ProductType.String()),
 		CategoryIds: nonNil(uuids(f.ProductCategoryIDs)), WithoutCategory: f.WithoutProductCategory,
 		After: after, AfterAt: afterAt, Lim: lim,
@@ -459,6 +461,7 @@ func (r productFilterRepo) List(ctx context.Context, org core.OrganizationID, pr
 		return core.Page[*catalog.ProductFilter]{}, err
 	}
 	rows, err := q.ListProductFilters(ctx, db.ListProductFiltersParams{
+		CreatedFrom: page.Created.FromPtr(), CreatedTo: page.Created.ToPtr(),
 		OrganizationID: org.UUID(), ProductID: product.UUID(), Search: searchArg(search), After: after, AfterAt: afterAt, Lim: lim,
 	})
 	if err != nil {
@@ -677,6 +680,7 @@ func (r rateCardRepo) List(ctx context.Context, org core.OrganizationID, f catal
 		return core.Page[*catalog.RateCard]{}, err
 	}
 	rows, err := q.ListRateCards(ctx, db.ListRateCardsParams{
+		CreatedFrom: page.Created.FromPtr(), CreatedTo: page.Created.ToPtr(),
 		OrganizationID: org.UUID(), Search: searchArg(f.Search), ProductIds: nonNil(uuids(f.ProductIDs)),
 		ProductFilterIds: nonNil(uuids(f.ProductFilterIDs)), CategoryIds: nonNil(uuids(f.ProductCategoryIDs)),
 		WithoutCategory: f.WithoutProductCategory, Currency: optString(f.Currency),
@@ -1015,6 +1019,7 @@ func (r planRateCardRepo) List(ctx context.Context, org core.OrganizationID, f c
 		return core.Page[*catalog.PlanRateCard]{}, err
 	}
 	rows, err := q.ListPlanRateCards(ctx, db.ListPlanRateCardsParams{
+		CreatedFrom: page.Created.FromPtr(), CreatedTo: page.Created.ToPtr(),
 		OrganizationID: org.UUID(), PlanID: optUUID(f.PlanID), RateCardID: optUUID(f.RateCardID),
 		ProductID: optUUID(f.ProductID), ProductFilterID: optUUID(f.ProductFilterID), CategoryID: optUUID(f.ProductCategoryID),
 		After: after, AfterAt: afterAt, Lim: lim,

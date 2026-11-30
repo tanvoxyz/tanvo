@@ -290,3 +290,48 @@ func TestPage(t *testing.T) {
 		t.Errorf("Error(invalid page token) got = %v, want = InvalidArgument", got)
 	}
 }
+
+// The created_at restrictions of a list filter become its creation range,
+// both bounds included; a date covers its whole UTC day.
+//
+// source: spec/support/shared_examples/created_at_filter.rb:19-47,
+// app/queries/base_query.rb (with_date_range)
+func TestFilterCreated(t *testing.T) {
+	t.Parallel()
+	bound := time.Date(2026, 9, 28, 10, 0, 0, 1000, time.UTC)
+	day := time.Date(2026, 9, 28, 0, 0, 0, 0, time.UTC)
+	endOfDay := day.AddDate(0, 0, 1).Add(-time.Nanosecond)
+	tests := []struct {
+		in       string
+		want     core.TimeRange
+		wantRest bool
+		wantErr  bool
+	}{
+		{in: ""},
+		{in: `created_at >= "2026-09-28T10:00:00.000001Z" AND created_at <= "2026-09-28T10:00:00.000001Z"`, want: core.TimeRange{From: bound, To: bound}},
+		{in: `created_at = 2026-09-28`, want: core.TimeRange{From: day, To: endOfDay}},
+		{in: `created_at <= 2026-09-28`, want: core.TimeRange{To: endOfDay}},
+		{in: `created_at >= "2026-09-28T12:00:00+02:00"`, want: core.TimeRange{From: bound.Add(-time.Microsecond)}},
+		{in: `created_at >= 2026-09-28 AND a = x`, want: core.TimeRange{From: day}, wantRest: true},
+		{in: `created_at >= 2026-13-01`, wantErr: true},
+		{in: `created_at > 2026-09-28`, wantErr: true},
+		{in: `created_at >= soon`, wantErr: true},
+	}
+	for _, tt := range tests {
+		var got core.TimeRange
+		rest, err := ParseFilterCreated(tt.in, &got)
+		if tt.wantErr {
+			if f, _ := violation(t, err); f != FilterField {
+				t.Errorf("filter %q field got = %q, want = %q", tt.in, f, FilterField)
+			}
+			continue
+		}
+		if err != nil || got != tt.want || (rest != nil) != tt.wantRest {
+			t.Errorf("filter %q got = %+v, %v, %v, want = %+v, rest %t", tt.in, got, rest, err, tt.want, tt.wantRest)
+		}
+	}
+	var r core.TimeRange
+	if f, _ := violation(t, CreatedOnly(`created_at >= 2026-09-28 AND a = x`, &r)); f != FilterField {
+		t.Errorf("CreatedOnly with another field: got field = %q, want = %q", f, FilterField)
+	}
+}

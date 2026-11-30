@@ -312,17 +312,8 @@ func feeListFilter(s string) (invoice.FeeFilter, error) {
 }
 
 // feeTimeRange applies an instant restriction with =, >= or <= (lago
-// <field>_from and <field>_to, both inclusive).
+// <field>_from and <field>_to, both inclusive; a date covers its day).
 func feeTimeRange(f *invoice.FeeFilter, r Restriction) error {
-	from, to := r.Op == CmpEq || r.Op == CmpGe, r.Op == CmpEq || r.Op == CmpLe
-	if !from && !to {
-		return filterError(fmt.Sprintf("field %q is compared with =, >= or <=", r.Field))
-	}
-	t, err := time.Parse(time.RFC3339Nano, r.Value)
-	if err != nil {
-		return filterError(fmt.Sprintf("field %q: invalid RFC 3339 time %q", r.Field, r.Value))
-	}
-	t = t.UTC()
 	var lo, hi *time.Time
 	switch r.Field {
 	case "created_at":
@@ -334,11 +325,10 @@ func feeTimeRange(f *invoice.FeeFilter, r Restriction) error {
 	default:
 		lo, hi = &f.RefundedFrom, &f.RefundedTo
 	}
-	if from {
-		*lo = t
+	rng := core.TimeRange{From: *lo, To: *hi}
+	if err := TimeBound(&rng, r); err != nil {
+		return err
 	}
-	if to {
-		*hi = t
-	}
+	*lo, *hi = rng.From, rng.To
 	return nil
 }

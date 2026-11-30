@@ -327,6 +327,7 @@ func (r planRepo) List(_ context.Context, org core.OrganizationID, f catalog.Pla
 			(f.HasParent == nil || *f.HasParent == !p.IsParent()) &&
 			matchesNameOrCode(f.Search, p.Name, p.Code)
 	})
+	rows = createdWithin(rows, page.Created, func(x *catalog.Plan) time.Time { return x.CreatedAt })
 	if f.Order == core.OrderRecent {
 		return paginateByName(rows, func(p *catalog.Plan) nameKey { return nameKey{p.Name, p.CreatedAt, p.ID.UUID()} }, page)
 	}

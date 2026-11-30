@@ -107,6 +107,8 @@ WHERE c.organization_id = @organization_id
        OR c.external_id ILIKE sqlc.narg(search) OR c.name ILIKE sqlc.narg(search)
        OR c.legal_name ILIKE sqlc.narg(search) OR c.firstname ILIKE sqlc.narg(search)
        OR c.lastname ILIKE sqlc.narg(search) OR c.email ILIKE sqlc.narg(search))
+  AND (sqlc.narg(created_from)::timestamptz IS NULL OR c.created_at >= sqlc.narg(created_from))
+  AND (sqlc.narg(created_to)::timestamptz IS NULL OR c.created_at <= sqlc.narg(created_to))
   AND (sqlc.narg(after)::uuid IS NULL
        OR (@recent::boolean AND (c.created_at < sqlc.narg(after_at)::timestamptz
                                  OR (c.created_at = sqlc.narg(after_at)::timestamptz AND c.id > sqlc.narg(after))))

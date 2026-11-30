@@ -303,3 +303,12 @@ func paginateOldest[V any](rows []*V, key func(*V) (time.Time, uuid.UUID), req c
 		return id.String() > c.ID.String()
 	}, req)
 }
+
+// createdWithin keeps the rows created within r (lago with_date_range on
+// created_at).
+func createdWithin[V any](rows []*V, r core.TimeRange, at func(*V) time.Time) []*V {
+	if r == (core.TimeRange{}) {
+		return rows
+	}
+	return slices.DeleteFunc(rows, func(v *V) bool { return !r.Contains(at(v)) })
+}

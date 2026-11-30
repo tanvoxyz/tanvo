@@ -64,6 +64,8 @@ WHERE s.organization_id = @organization_id AND s.contract
            AND (c.name ILIKE sqlc.narg(search) OR c.firstname ILIKE sqlc.narg(search)
                 OR c.lastname ILIKE sqlc.narg(search) OR c.external_id ILIKE sqlc.narg(search)
                 OR c.email ILIKE sqlc.narg(search)))))
+  AND (sqlc.narg(created_from)::timestamptz IS NULL OR s.created_at >= sqlc.narg(created_from))
+  AND (sqlc.narg(created_to)::timestamptz IS NULL OR s.created_at <= sqlc.narg(created_to))
   AND (sqlc.narg(after)::uuid IS NULL
        OR s.created_at < sqlc.narg(after_at)::timestamptz
        OR (s.created_at = sqlc.narg(after_at)::timestamptz AND s.id > sqlc.narg(after)))
@@ -138,6 +140,8 @@ WHERE rc.organization_id = @organization_id AND rc.deleted_at IS NULL
   AND (sqlc.narg(product_id)::uuid IS NULL OR c.product_id = sqlc.narg(product_id))
   AND (sqlc.narg(product_filter_id)::uuid IS NULL OR c.product_filter_id = sqlc.narg(product_filter_id))
   AND (sqlc.narg(category_id)::uuid IS NULL OR pr.product_category_id = sqlc.narg(category_id))
+  AND (sqlc.narg(created_from)::timestamptz IS NULL OR rc.created_at >= sqlc.narg(created_from))
+  AND (sqlc.narg(created_to)::timestamptz IS NULL OR rc.created_at <= sqlc.narg(created_to))
   AND (sqlc.narg(after)::uuid IS NULL
        OR rc.effective_date > sqlc.narg(after_date)::date
        OR (rc.effective_date = sqlc.narg(after_date)::date AND rc.id > sqlc.narg(after)))

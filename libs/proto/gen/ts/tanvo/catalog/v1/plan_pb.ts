@@ -443,6 +443,8 @@ export type ListPlansRequest = Message<"tanvo.catalog.v1.ListPlansRequest"> & {
    * An AIP-160 filter over `status`, `interval`, `amount.currency`,
    * `parent_id` and `has_parent` (child plans are excluded unless the
    * filter names them).
+   * `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+   * date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
    *
    * @generated from field: string filter = 3;
    */

@@ -69,6 +69,8 @@ WHERE taxes.organization_id = @organization_id AND taxes.deleted_at IS NULL
                                                  WHERE b.organization_id = @organization_id AND b.is_default)))
           = sqlc.narg(applied_to_organization))
   AND (sqlc.narg(search)::text IS NULL OR name ILIKE sqlc.narg(search) OR code ILIKE sqlc.narg(search))
+  AND (sqlc.narg(created_from)::timestamptz IS NULL OR taxes.created_at >= sqlc.narg(created_from))
+  AND (sqlc.narg(created_to)::timestamptz IS NULL OR taxes.created_at <= sqlc.narg(created_to))
   AND (sqlc.narg(after)::uuid IS NULL
        OR (@by_name::boolean AND (name COLLATE "C" > sqlc.narg(after_name)::text COLLATE "C"
                                   OR (name = sqlc.narg(after_name)::text

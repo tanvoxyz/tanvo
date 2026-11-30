@@ -131,6 +131,24 @@ func testProductCatalog(t *testing.T, h Harness) {
 			cats, err := r.ProductCategories.List(ctx, org, catalog.ProductCategoryQuery{Search: "comp"}, core.PageRequest{})
 			noErr(t, "ProductCategories.List", err)
 			equal(t, "ProductCategories.List", ids(cats.Items, productCategoryID), []core.ProductCategoryID{f.category.ID})
+			// source: spec/support/shared_examples/created_at_filter.rb:19-32
+			for _, tt := range []struct {
+				name    string
+				created core.TimeRange
+				want    []core.ProductID
+			}{
+				{"both bounds on one instant", core.TimeRange{From: at(time.Second), To: at(time.Second)}, []core.ProductID{f.product.ID}},
+				{"from only", core.TimeRange{From: at(2 * time.Second)}, []core.ProductID{f.fixed.ID}},
+				{"to only", core.TimeRange{To: at(time.Second)}, []core.ProductID{f.product.ID}},
+				{"none within", core.TimeRange{From: at(3 * time.Second)}, nil},
+			} {
+				got, err := r.Products.List(ctx, org, catalog.ProductQuery{}, core.PageRequest{Created: tt.created})
+				noErr(t, "Products.List(created "+tt.name+")", err)
+				equal(t, "Products.List(created "+tt.name+")", ids(got.Items, productID), tt.want)
+			}
+			cats, err = r.ProductCategories.List(ctx, org, catalog.ProductCategoryQuery{}, core.PageRequest{Created: core.TimeRange{From: at(time.Nanosecond * 1000)}})
+			noErr(t, "ProductCategories.List(created after)", err)
+			equal(t, "ProductCategories.List(created after)", len(cats.Items), 0)
 
 			upd := *f.product
 			upd.ProductCategoryID = core.ProductCategoryID{}

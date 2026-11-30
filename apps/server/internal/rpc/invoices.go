@@ -191,7 +191,8 @@ func (s *Invoices) ListInvoices(ctx context.Context, req *invoicev1.ListInvoices
 	if err != nil {
 		return nil, err
 	}
-	f, err := invListFilter(req.GetFilter())
+	pr := Page(req.GetPageSize(), req.GetPageToken())
+	f, err := invListFilter(req.GetFilter(), &pr.Created)
 	if err != nil {
 		return nil, err
 	}
@@ -215,7 +216,7 @@ func (s *Invoices) ListInvoices(ctx context.Context, req *invoicev1.ListInvoices
 			}
 		}
 	}
-	page, err := s.svc.ListViews(ctx, p.OrganizationID, f, Page(req.GetPageSize(), req.GetPageToken()))
+	page, err := s.svc.ListViews(ctx, p.OrganizationID, f, pr)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -618,9 +619,9 @@ func invError(ctx context.Context, err error) error {
 // invListFilter parses the filter of ListInvoices: equalities on
 // invFilterFields, ranges on issuing_date (YYYY-MM-DD) and amount (minor
 // units), and metadata.<key> equalities.
-func invListFilter(s string) (invoice.Filter, error) {
+func invListFilter(s string, created *core.TimeRange) (invoice.Filter, error) {
 	var f invoice.Filter
-	e, err := ParseFilter(s)
+	e, err := ParseFilterCreated(s, created)
 	if err != nil || e == nil {
 		return f, err
 	}

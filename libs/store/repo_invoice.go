@@ -342,6 +342,7 @@ func (r invoiceRepo) List(ctx context.Context, org core.OrganizationID, f invoic
 	}
 	present, absent := metadataFilterArgs(f.Metadata)
 	rows, err := q.ListInvoices(ctx, db.ListInvoicesParams{
+		CreatedFrom: page.Created.FromPtr(), CreatedTo: page.Created.ToPtr(),
 		OrganizationID:      org.UUID(),
 		IncludeGenerating:   f.IncludeGenerating,
 		IncludeUnlisted:     f.IncludeUnlisted,

@@ -3,6 +3,7 @@ package memstore
 import (
 	"context"
 	"slices"
+	"time"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/organization"
@@ -155,6 +156,7 @@ func (r billingEntityRepo) List(_ context.Context, org core.OrganizationID, f or
 	rows := r.d.billingEntities.find(func(x *organization.BillingEntity) bool {
 		return x.OrganizationID == org && (f.IncludeArchived || !x.Archived())
 	})
+	rows = createdWithin(rows, page.Created, func(x *organization.BillingEntity) time.Time { return x.CreatedAt })
 	return paginate(rows, func(b *organization.BillingEntity) core.BillingEntityID { return b.ID }, page)
 }
 

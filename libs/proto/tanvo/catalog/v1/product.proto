@@ -385,6 +385,8 @@ message ListProductsRequest {
   string page_token = 2 [(buf.validate.field).string.max_len = 1024];
   // An AIP-160 filter over `product_type`, `product_category_id` and
   // `without_product_category` (a boolean).
+  // `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+  // date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
   string filter = 3 [(buf.validate.field).string.max_len = 2048];
   // A search over the name and code.
   string search = 4 [(buf.validate.field).string.max_len = 255];
@@ -503,6 +505,10 @@ message ListProductFiltersRequest {
   string page_token = 3 [(buf.validate.field).string.max_len = 1024];
   // Keeps the filters whose name or code contains the term.
   string search = 4 [(buf.validate.field).string.max_len = 255];
+  // An AIP-160 filter over `created_at`, with >=, <= or = against a
+  // quoted RFC 3339 time or a date (YYYY-MM-DD, its whole UTC day); both
+  // bounds are inclusive.
+  string filter = 5 [(buf.validate.field).string.max_len = 2048];
 }
 
 // ListProductFiltersResponse is the response of ProductService.ListProductFilters.
@@ -612,6 +618,10 @@ message ListProductCategoriesRequest {
   string page_token = 2 [(buf.validate.field).string.max_len = 1024];
   // A search over the name and code.
   string search = 3 [(buf.validate.field).string.max_len = 255];
+  // An AIP-160 filter over `created_at`, with >=, <= or = against a
+  // quoted RFC 3339 time or a date (YYYY-MM-DD, its whole UTC day); both
+  // bounds are inclusive.
+  string filter = 4 [(buf.validate.field).string.max_len = 2048];
 }
 
 // ListProductCategoriesResponse is the response of ProductService.ListProductCategories.

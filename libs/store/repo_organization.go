@@ -328,6 +328,7 @@ func (r billingEntityRepo) List(ctx context.Context, org core.OrganizationID, f 
 		return core.Page[*organization.BillingEntity]{}, err
 	}
 	rows, err := q.ListBillingEntities(ctx, db.ListBillingEntitiesParams{
+		CreatedFrom: page.Created.FromPtr(), CreatedTo: page.Created.ToPtr(),
 		OrganizationID: org.UUID(), IncludeArchived: f.IncludeArchived, After: after, Lim: lim,
 	})
 	if err != nil {

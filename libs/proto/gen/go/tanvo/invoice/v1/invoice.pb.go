@@ -7710,6 +7710,8 @@ type ListInvoicesRequest_builder struct {
 	// `currency`, `billing_entity_id`, `issuing_date`, `amount`,
 	// `payment_overdue`, `payment_dispute_lost`, `self_billed`,
 	// `partially_paid`, `purchase_order_number` and `metadata.<key>`.
+	// `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+	// date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
 	Filter *string
 	// A search over the number, customer name, external ID and email.
 	Search *string

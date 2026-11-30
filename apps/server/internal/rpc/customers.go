@@ -152,7 +152,8 @@ func (s *Customers) ListCustomers(ctx context.Context, req *customerv1.ListCusto
 	if err != nil {
 		return nil, err
 	}
-	f, err := s.listFilter(ctx, p.OrganizationID, req.GetFilter())
+	pr := Page(req.GetPageSize(), req.GetPageToken())
+	f, err := s.listFilter(ctx, p.OrganizationID, req.GetFilter(), &pr.Created)
 	if err != nil {
 		return nil, err
 	}
@@ -160,7 +161,7 @@ func (s *Customers) ListCustomers(ctx context.Context, req *customerv1.ListCusto
 	if f.Order, err = customerOrder(req.GetOrderBy()); err != nil {
 		return nil, err
 	}
-	page, err := s.svc.List(ctx, p.OrganizationID, f, Page(req.GetPageSize(), req.GetPageToken()))
+	page, err := s.svc.List(ctx, p.OrganizationID, f, pr)
 	if err != nil {
 		return nil, customerError(ctx, err)
 	}
@@ -749,9 +750,9 @@ func customerOrder(s string) (core.ListOrder, error) {
 // equalities on customerFilterFields, values of one field joined by OR,
 // and metadata.<key> equalities (an empty value keeps customers without
 // the key).
-func (s *Customers) listFilter(ctx context.Context, org core.OrganizationID, filter string) (customer.Filter, error) {
+func (s *Customers) listFilter(ctx context.Context, org core.OrganizationID, filter string, created *core.TimeRange) (customer.Filter, error) {
 	var f customer.Filter
-	e, err := ParseFilter(filter)
+	e, err := ParseFilterCreated(filter, created)
 	if err != nil || e == nil {
 		return f, err
 	}

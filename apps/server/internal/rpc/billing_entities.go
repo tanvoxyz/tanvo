@@ -145,11 +145,12 @@ func (s *BillingEntities) ListBillingEntities(ctx context.Context, req *organiza
 	if err != nil {
 		return nil, err
 	}
-	f, err := beListFilter(req.GetFilter())
+	pr := Page(req.GetPageSize(), req.GetPageToken())
+	f, err := beListFilter(req.GetFilter(), &pr.Created)
 	if err != nil {
 		return nil, err
 	}
-	page, err := s.svc.List(ctx, p.OrganizationID, f, Page(req.GetPageSize(), req.GetPageToken()))
+	page, err := s.svc.List(ctx, p.OrganizationID, f, pr)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -411,9 +412,9 @@ func beError(ctx context.Context, err error) error {
 	return Error(ctx, err)
 }
 
-func beListFilter(s string) (billingentities.Filter, error) {
+func beListFilter(s string, created *core.TimeRange) (billingentities.Filter, error) {
 	var f billingentities.Filter
-	e, err := ParseFilter(s)
+	e, err := ParseFilterCreated(s, created)
 	if err != nil {
 		return f, err
 	}

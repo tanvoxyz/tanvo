@@ -1763,6 +1763,8 @@ export type ListInvoicesRequest = Message<"tanvo.invoice.v1.ListInvoicesRequest"
    * `currency`, `billing_entity_id`, `issuing_date`, `amount`,
    * `payment_overdue`, `payment_dispute_lost`, `self_billed`,
    * `partially_paid`, `purchase_order_number` and `metadata.<key>`.
+   * `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+   * date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
    *
    * @generated from field: string filter = 4;
    */

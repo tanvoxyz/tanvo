@@ -136,12 +136,13 @@ func (s *RateCards) ListRateCards(ctx context.Context, req *catalogv1.ListRateCa
 	if err != nil {
 		return nil, err
 	}
-	q, err := rateCardList(req.GetFilter())
+	pr := Page(req.GetPageSize(), req.GetPageToken())
+	q, err := rateCardList(req.GetFilter(), &pr.Created)
 	if err != nil {
 		return nil, err
 	}
 	q.Search = req.GetSearch()
-	page, err := s.svc.ListRateCards(ctx, p.OrganizationID, q, Page(req.GetPageSize(), req.GetPageToken()))
+	page, err := s.svc.ListRateCards(ctx, p.OrganizationID, q, pr)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
@@ -496,9 +497,9 @@ func cardResponse[R any](ctx context.Context, s *RateCards, c *catalog.RateCard,
 }
 
 // rateCardList parses the filter of ListRateCards.
-func rateCardList(s string) (products.RateCardList, error) {
+func rateCardList(s string, created *core.TimeRange) (products.RateCardList, error) {
 	var q products.RateCardList
-	e, err := ParseFilter(s)
+	e, err := ParseFilterCreated(s, created)
 	if err != nil {
 		return q, err
 	}

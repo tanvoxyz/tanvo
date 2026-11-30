@@ -472,6 +472,8 @@ message ListPaymentsRequest {
   // `external_id:<external_id>`; one that names no customer lists nothing),
   // `invoice_id` (payments of the invoice, made directly or through a
   // payment request) and `currency`.
+  // `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+  // date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
   string filter = 4 [(buf.validate.field).string.max_len = 2048];
   // A search over the payment ID, the provider payment ID, the reference,
   // the invoice number (without an `invoice_id` filter) and the customer's
@@ -525,6 +527,10 @@ message ListPaymentMethodsRequest {
   }];
   // The next_page_token of the previous page.
   string page_token = 3 [(buf.validate.field).string.max_len = 1024];
+  // An AIP-160 filter over `created_at`, with >=, <= or = against a
+  // quoted RFC 3339 time or a date (YYYY-MM-DD, its whole UTC day); both
+  // bounds are inclusive.
+  string filter = 4 [(buf.validate.field).string.max_len = 2048];
 }
 
 // ListPaymentMethodsResponse is the response of PaymentMethodService.ListPaymentMethods.
@@ -647,6 +653,8 @@ message ListPaymentRequestsRequest {
   // `payment_status`, `currency` and `billing_entity_id` (an ID or
   // `code:<code>`; the requests including an invoice of one of the billing
   // entities).
+  // `created_at` takes >=, <= or = against a quoted RFC 3339 time or a
+  // date (YYYY-MM-DD, its whole UTC day); both bounds are inclusive.
   string filter = 4 [(buf.validate.field).string.max_len = 2048];
 }
 

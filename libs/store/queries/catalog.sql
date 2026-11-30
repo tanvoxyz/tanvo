@@ -197,6 +197,8 @@ WHERE p.organization_id = @organization_id
   AND (sqlc.narg(parent_id)::uuid IS NULL OR p.parent_id = sqlc.narg(parent_id))
   AND (sqlc.narg(has_parent)::boolean IS NULL OR (p.parent_id IS NOT NULL) = sqlc.narg(has_parent))
   AND (sqlc.narg(search)::text IS NULL OR p.name ILIKE sqlc.narg(search) OR p.code ILIKE sqlc.narg(search))
+  AND (sqlc.narg(created_from)::timestamptz IS NULL OR p.created_at >= sqlc.narg(created_from))
+  AND (sqlc.narg(created_to)::timestamptz IS NULL OR p.created_at <= sqlc.narg(created_to))
   AND (sqlc.narg(after)::uuid IS NULL
        OR (@by_name::boolean AND (p.name COLLATE "C" > sqlc.narg(after_name)::text COLLATE "C"
                                   OR (p.name = sqlc.narg(after_name)::text

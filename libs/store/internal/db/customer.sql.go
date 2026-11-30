@@ -651,12 +651,14 @@ WHERE c.organization_id = $1
        OR c.external_id ILIKE $17 OR c.name ILIKE $17
        OR c.legal_name ILIKE $17 OR c.firstname ILIKE $17
        OR c.lastname ILIKE $17 OR c.email ILIKE $17)
-  AND ($18::uuid IS NULL
-       OR ($19::boolean AND (c.created_at < $20::timestamptz
-                                 OR (c.created_at = $20::timestamptz AND c.id > $18)))
-       OR (NOT $19::boolean AND c.id > $18))
-ORDER BY CASE WHEN $19::boolean THEN c.created_at END DESC, c.id
-LIMIT $21
+  AND ($18::timestamptz IS NULL OR c.created_at >= $18)
+  AND ($19::timestamptz IS NULL OR c.created_at <= $19)
+  AND ($20::uuid IS NULL
+       OR ($21::boolean AND (c.created_at < $22::timestamptz
+                                 OR (c.created_at = $22::timestamptz AND c.id > $20)))
+       OR (NOT $21::boolean AND c.id > $20))
+ORDER BY CASE WHEN $21::boolean THEN c.created_at END DESC, c.id
+LIMIT $23
 `
 
 type ListCustomersParams struct {
@@ -677,6 +679,8 @@ type ListCustomersParams struct {
 	ActiveSubscriptionsMin     *int32
 	ActiveSubscriptionsMax     *int32
 	Search                     *string
+	CreatedFrom                *time.Time
+	CreatedTo                  *time.Time
 	After                      *uuid.UUID
 	Recent                     bool
 	AfterAt                    *time.Time
@@ -712,6 +716,8 @@ func (q *Queries) ListCustomers(ctx context.Context, arg ListCustomersParams) ([
 		arg.ActiveSubscriptionsMin,
 		arg.ActiveSubscriptionsMax,
 		arg.Search,
+		arg.CreatedFrom,
+		arg.CreatedTo,
 		arg.After,
 		arg.Recent,
 		arg.AfterAt,

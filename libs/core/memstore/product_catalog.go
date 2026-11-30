@@ -216,6 +216,7 @@ func (r productCategoryRepo) List(_ context.Context, org core.OrganizationID, q 
 	rows := r.d.categories.find(func(c *catalog.ProductCategory) bool {
 		return c.OrganizationID == org && kept(c.DeletedAt) && matchesNameOrCode(q.Search, c.Name, c.Code)
 	})
+	rows = createdWithin(rows, page.Created, func(x *catalog.ProductCategory) time.Time { return x.CreatedAt })
 	return paginateRecent(rows, recentKey(
 		func(c *catalog.ProductCategory) time.Time { return c.CreatedAt },
 		func(c *catalog.ProductCategory) uuid.UUID { return c.ID.UUID() }), page)
@@ -301,6 +302,7 @@ func (r productRepo) match(org core.OrganizationID, q catalog.ProductQuery) func
 
 func (r productRepo) List(_ context.Context, org core.OrganizationID, q catalog.ProductQuery, page core.PageRequest) (core.Page[*catalog.Product], error) {
 	rows := r.d.products.find(r.match(org, q))
+	rows = createdWithin(rows, page.Created, func(x *catalog.Product) time.Time { return x.CreatedAt })
 	return paginateRecent(rows, recentKey(
 		func(p *catalog.Product) time.Time { return p.CreatedAt },
 		func(p *catalog.Product) uuid.UUID { return p.ID.UUID() }), page)
@@ -411,6 +413,7 @@ var filterKey = recentKey(
 
 func (r productFilterRepo) List(_ context.Context, org core.OrganizationID, product core.ProductID, search string, page core.PageRequest) (core.Page[*catalog.ProductFilter], error) {
 	rows := slices.DeleteFunc(r.rows(org, product), func(f *catalog.ProductFilter) bool { return !matchesNameOrCode(search, f.Name, f.Code) })
+	rows = createdWithin(rows, page.Created, func(x *catalog.ProductFilter) time.Time { return x.CreatedAt })
 	return paginateOldest(rows, filterKey, page)
 }
 
@@ -561,6 +564,7 @@ func (r rateCardRepo) List(_ context.Context, org core.OrganizationID, q catalog
 		}
 		return !r.pricedOn(c, q.ExcludePricedOnPlanID, q.ExcludePricedOnContractID)
 	})
+	rows = createdWithin(rows, page.Created, func(x *catalog.RateCard) time.Time { return x.CreatedAt })
 	return paginateRecent(rows, recentKey(
 		func(c *catalog.RateCard) time.Time { return c.CreatedAt },
 		func(c *catalog.RateCard) uuid.UUID { return c.ID.UUID() }), page)
@@ -760,6 +764,7 @@ func (r planRateCardRepo) match(org core.OrganizationID, q catalog.PlanRateCardQ
 
 func (r planRateCardRepo) List(_ context.Context, org core.OrganizationID, q catalog.PlanRateCardQuery, page core.PageRequest) (core.Page[*catalog.PlanRateCard], error) {
 	rows := r.d.planRateCards.find(r.match(org, q))
+	rows = createdWithin(rows, page.Created, func(x *catalog.PlanRateCard) time.Time { return x.CreatedAt })
 	return paginateOldest(rows, recentKey(
 		func(p *catalog.PlanRateCard) time.Time { return p.CreatedAt },
 		func(p *catalog.PlanRateCard) uuid.UUID { return p.ID.UUID() }), page)
