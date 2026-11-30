@@ -1,6 +1,7 @@
 // The console's frame: the sidebar with the organization switcher and the
 // navigation, the top bar with search, and the user menu.
 import { useMutation } from "@connectrpc/connect-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { AuthService } from "@tanvo/proto/tanvo/access/v1/auth_pb";
 import { Avatar } from "@tanvo/ui/avatar";
@@ -23,6 +24,7 @@ import {
   type Theme,
   themeCookie,
 } from "~/lib/prefs.ts";
+import { announceSession } from "~/lib/session-sync.ts";
 
 const languages = [
   { value: "en", label: "English" },
@@ -209,6 +211,7 @@ function UserMenu() {
   const org = useOrg();
   const router = useRouter();
   const signOut = useMutation(AuthService.method.signOut);
+  const queryClient = useQueryClient();
   const prefs = readPrefs();
   const name = org.user?.name || org.user?.email || "";
   const set = (cookie: string, value: string) => {
@@ -282,6 +285,8 @@ function UserMenu() {
           icon: "signOut",
           onClick: async () => {
             await signOut.mutateAsync({});
+            announceSession("signed-out");
+            queryClient.clear();
             location.assign("/sign-in");
           },
         },

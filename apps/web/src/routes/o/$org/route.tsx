@@ -7,6 +7,7 @@ import { AuthService } from "@tanvo/proto/tanvo/access/v1/auth_pb";
 import { useMemo } from "react";
 import { ConsoleShell } from "~/components/shell.tsx";
 import { isCode } from "~/lib/query.ts";
+import { useSessionSync } from "~/lib/session-sync.ts";
 import { createTransport } from "~/lib/transport.ts";
 
 export const Route = createFileRoute("/o/$org")({
@@ -36,6 +37,8 @@ export const Route = createFileRoute("/o/$org")({
 
 function OrgLayout() {
   const { org } = Route.useParams();
+  const { user } = Route.useRouteContext();
+  useSessionSync(user?.id);
   const transport = useMemo(() => createTransport(org), [org]);
   return (
     <TransportProvider transport={transport}>

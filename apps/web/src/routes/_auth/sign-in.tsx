@@ -11,6 +11,7 @@ import { z } from "zod";
 import { useAppForm } from "~/components/form.tsx";
 import { GoogleButton, OidcIntent, useOidc } from "~/components/oidc.tsx";
 import { errorMessage, isCode } from "~/lib/query.ts";
+import { announceSession } from "~/lib/session-sync.ts";
 
 export const Route = createFileRoute("/_auth/sign-in")({
   validateSearch: z.object({ redirect: z.string().optional(), error: z.string().optional() }),
@@ -36,6 +37,7 @@ function SignIn() {
       setError(undefined);
       try {
         await signIn.mutateAsync(value);
+        announceSession("signed-in");
         await navigate({ href: safeRedirect(search.redirect), replace: true });
       } catch (err) {
         setError(
