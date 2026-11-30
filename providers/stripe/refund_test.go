@@ -3,6 +3,7 @@ package stripe
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"testing"
 
@@ -12,7 +13,17 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/money"
 )
 
-const routeRefunds = "POST /v1/refunds"
+const (
+	routeRefunds     = "POST /v1/refunds"
+	routeCharges     = "GET /v1/charges"
+	routeListRefunds = "GET /v1/refunds"
+)
+
+// charges replies a list of one charge with the status, amount captured
+// and amount refunded.
+func charges(status string, captured, refunded int64) reply {
+	return ok(fmt.Sprintf(`{"object":"list","data":[{"id":"ch_1","object":"charge","status":%q,"amount":%d,"amount_captured":%d,"amount_refunded":%d}],"has_more":false}`, status, captured, captured, refunded))
+}
 
 func TestRefundReasonOf(t *testing.T) {
 	// source: app/services/credit_notes/refunds/stripe_service.rb stripe_reason
@@ -154,7 +165,7 @@ func TestRefund(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Logf("source: %s", tt.source)
-			rp := newReplay(t, map[string][]reply{routeRefunds: {tt.reply}})
+			rp := newReplay(t, map[string][]reply{routeRefunds: {tt.reply}, routeCharges: {charges("succeeded", 1000, 0)}})
 			p := refundParams()
 			if tt.edit != nil {
 				tt.edit(&p)
@@ -238,6 +249,106 @@ func TestFundingInstructions(t *testing.T) {
 				t.Errorf("instructions: got = %s, want = %s", got, body)
 			}
 			checkForm(t, rp.only(route).Form, tt.form)
+		})
+	}
+}
+
+// TestRefundPrecheck covers the refundable amount read before a refund and
+// the recovery of a refund an earlier attempt created (v1.57.0).
+func TestRefundPrecheck(t *testing.T) {
+	refund := func(cn core.CreditNoteID) string {
+		return fmt.Sprintf(`{"object":"list","data":[{"id":"re_prev","object":"refund","status":"succeeded","amount":134,"currency":"chf","metadata":{"tanvo_credit_note_id":%q}}],"has_more":false}`, cn.String())
+	}
+	created := ok(`{"id":"re_123456","object":"refund","status":"succeeded","amount":134,"currency":"chf"}`)
+	tests := []struct {
+		source   string
+		name     string
+		routes   map[string][]reply
+		wantID   string
+		wantCode string
+		wantKind payment.ErrorKind
+		creates  int
+	}{
+		{
+			source: "spec/services/credit_notes/refunds/stripe_service_spec.rb:208", name: "a disputed charge is rejected",
+			routes:   map[string][]reply{routeCharges: {charges("succeeded", 1000, 0)}, routeRefunds: {fail(http.StatusBadRequest, "invalid_request_error", "charge_disputed", "charge_disputed")}},
+			wantCode: "charge_disputed", wantKind: payment.KindInvalidRequest, creates: 1,
+		},
+		{
+			source: "spec/services/credit_notes/refunds/stripe_service_spec.rb:332", name: "a fully refunded charge",
+			routes:   map[string][]reply{routeCharges: {charges("succeeded", 1000, 1000)}, routeListRefunds: {ok(`{"object":"list","data":[],"has_more":false}`)}},
+			wantCode: CodeChargeAlreadyRefunded, wantKind: payment.KindInvalidRequest,
+		},
+		{
+			source: "spec/services/credit_notes/refunds/stripe_service_spec.rb:361", name: "a refund an earlier attempt created is recovered",
+			routes: map[string][]reply{routeCharges: {charges("succeeded", 134, 134)}, routeListRefunds: {ok(refund(testCreditNoteID))}},
+			wantID: "re_prev",
+		},
+		{
+			source: "spec/services/credit_notes/refunds/stripe_service_spec.rb:397", name: "the refund of another credit note is not recovered",
+			routes:   map[string][]reply{routeCharges: {charges("succeeded", 134, 134)}, routeListRefunds: {ok(refund(core.CreditNoteID{}))}},
+			wantCode: CodeChargeAlreadyRefunded, wantKind: payment.KindInvalidRequest,
+		},
+		{
+			source: "app/services/credit_notes/refunds/stripe_service.rb:166-171", name: "a transient error listing the refunds is retried",
+			routes:   map[string][]reply{routeCharges: {charges("succeeded", 134, 134)}, routeListRefunds: {fail(http.StatusTooManyRequests, "invalid_request_error", "rate_limit", "slow down")}},
+			wantCode: "rate_limit", wantKind: payment.KindRateLimited,
+		},
+		{
+			source: "app/services/credit_notes/refunds/stripe_service.rb:166-171", name: "a permanent error listing the refunds fails the refund",
+			routes:   map[string][]reply{routeCharges: {charges("succeeded", 134, 134)}, routeListRefunds: {fail(http.StatusUnauthorized, "invalid_request_error", "", "bad key")}},
+			wantCode: CodeChargeAlreadyRefunded, wantKind: payment.KindInvalidRequest,
+		},
+		{
+			source: "spec/services/credit_notes/refunds/stripe_service_spec.rb:421", name: "less left than the credit note",
+			routes:   map[string][]reply{routeCharges: {charges("succeeded", 1000, 900)}, routeListRefunds: {ok(`{"object":"list","data":[],"has_more":false}`)}},
+			wantCode: CodeInsufficientRefundableAmount, wantKind: payment.KindInvalidRequest,
+		},
+		{
+			source: "spec/services/credit_notes/refunds/stripe_service_spec.rb:450", name: "exactly the credit note left",
+			routes: map[string][]reply{routeCharges: {charges("succeeded", 1000, 866)}, routeRefunds: {created}},
+			wantID: "re_123456", creates: 1,
+		},
+		{
+			source: "spec/services/credit_notes/refunds/stripe_service_spec.rb:462", name: "the charge cannot be read",
+			routes: map[string][]reply{routeCharges: {fail(http.StatusInternalServerError, "api_error", "", "boom")}, routeRefunds: {created}},
+			wantID: "re_123456", creates: 1,
+		},
+		{
+			source: "spec/services/credit_notes/refunds/stripe_service_spec.rb:476", name: "no succeeded charge",
+			routes: map[string][]reply{routeCharges: {charges("failed", 1000, 1000)}, routeRefunds: {created}},
+			wantID: "re_123456", creates: 1,
+		},
+		{
+			source: "spec/services/credit_notes/refunds/stripe_service_spec.rb:489", name: "a failed attempt beside the succeeded charge",
+			routes: map[string][]reply{routeCharges: {ok(`{"object":"list","data":[{"id":"ch_0","object":"charge","status":"failed","amount":1000,"amount_captured":0,"amount_refunded":0},{"id":"ch_1","object":"charge","status":"succeeded","amount":1000,"amount_captured":1000,"amount_refunded":0}],"has_more":false}`)}, routeRefunds: {created}},
+			wantID: "re_123456", creates: 1,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Logf("source: %s", tt.source)
+			rp := newReplay(t, tt.routes)
+			got, err := rp.gateway().Refund(context.Background(), connection(`{}`), refundParams())
+			if tt.wantKind != "" {
+				pe, ok := payment.AsProviderError(err)
+				if !ok || pe.Kind != tt.wantKind || pe.Code != tt.wantCode {
+					t.Fatalf("error: got = %v, want = %s (%s)", err, tt.wantKind, tt.wantCode)
+				}
+			} else if err != nil {
+				t.Fatalf("Refund: got = %v, want = nil", err)
+			}
+			if got.ProviderRefundID != tt.wantID {
+				t.Errorf("refund: got = %q, want = %q", got.ProviderRefundID, tt.wantID)
+			}
+			if n := len(rp.requests(routeRefunds)); n != tt.creates {
+				t.Errorf("refunds created: got = %d, want = %d", n, tt.creates)
+			}
+			for _, r := range rp.requests(routeCharges) {
+				if r.Form.Get("payment_intent") != "pi_123456" {
+					t.Errorf("charges of payment_intent: got = %q, want = pi_123456", r.Form.Get("payment_intent"))
+				}
+			}
 		})
 	}
 }
