@@ -63,11 +63,14 @@ function crossSite(request: Request): boolean {
   return origin !== new URL(request.url).origin;
 }
 
-/** Forwards a Connect call to the API server; credential overrides the session cookie. */
+/**
+ * Forwards a Connect call to the API server; credential overrides the
+ * session cookie, base the server, and headers are added to the request.
+ */
 export async function proxyConnect(
   request: Request,
   procedure: string,
-  opts: { credential?: string; base?: string } = {},
+  opts: { credential?: string; base?: string; headers?: Record<string, string> } = {},
 ): Promise<Response> {
   if (request.method !== "GET" && request.method !== "POST") return new Response(null, { status: 405 });
   if (request.method === "POST" && crossSite(request)) {
@@ -82,6 +85,7 @@ export async function proxyConnect(
   const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-real-ip");
   const xff = request.headers.get("x-forwarded-for");
   if (ip || xff) headers.set("x-forwarded-for", xff ? (ip ? `${xff}, ${ip}` : xff) : (ip as string));
+  for (const [k, v] of Object.entries(opts.headers ?? {})) headers.set(k, v);
   const token = opts.credential ?? readCookie(request, sessionCookie);
   if (token) headers.set("authorization", `Bearer ${token}`);
 

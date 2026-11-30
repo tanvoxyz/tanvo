@@ -20,6 +20,7 @@ TANVO_API_URL=http://localhost:8080 node server.mjs
 | :--- | :--- |
 | `TANVO_API_URL` | API 服务器，默认 `http://localhost:8080` |
 | `TANVO_ANALYTICS_URL` | [Data API](/docs/zh-Hans/guides/analytics#data-api) 服务；默认为 API 服务器，即位于同时路由两者的入口网关之后 |
+| `TANVO_ASSISTANT_URL` | 助手服务；默认为 API 服务器，即位于同时路由两者的入口网关之后 |
 | `PORT`、`HOST` | 监听端口（默认 `3000`）与地址（默认所有网络接口） |
 | `TANVO_WEB_TRUST_PROXY` | 信任前置代理的转发头：`true`、`loopback`，或以逗号分隔的地址列表 |
 | `TANVO_WEB_INSECURE_COOKIES` | `1` 从不把会话 Cookie 标记为 `Secure`；否则只要通过 HTTPS 访问控制台就会标记 |

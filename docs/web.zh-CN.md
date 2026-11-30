@@ -80,6 +80,7 @@ apps/web/src/
 | :--- | :--- | :--- |
 | `TANVO_API_URL` | `http://localhost:8080` | 控制台调用的 API 服务器的源 |
 | `TANVO_ANALYTICS_URL` | `TANVO_API_URL` | 提供 Data API 的分析服务的源，控制台以短期服务令牌调用它 |
+| `TANVO_ASSISTANT_URL` | `TANVO_API_URL` | 助手服务的源（[架构 §14.3](architecture.zh-CN.md#143-助手服务的部署)），控制台以成员的短期 MCP 令牌调用它 |
 | `PORT`、`HOST` | `3000`、所有网络接口 | 监听地址（Node） |
 | `TANVO_WEB_TRUST_PROXY` | | `true`、`loopback` 或一组代理地址，信任其转发头（Node） |
 | `TANVO_WEB_INSECURE_COOKIES` | | `1` 表示即使在 HTTPS 下也去掉 Secure 标志，用于位于终止 TLS 的代理之后的本地环境 |

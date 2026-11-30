@@ -20,6 +20,7 @@ TANVO_API_URL=http://localhost:8080 node server.mjs
 | :--- | :--- |
 | `TANVO_API_URL` | The API server, `http://localhost:8080` by default |
 | `TANVO_ANALYTICS_URL` | The [Data API](/docs/en/guides/analytics#data-api) service; the API server by default, as behind an ingress that routes both |
+| `TANVO_ASSISTANT_URL` | The assistant service; the API server by default, as behind an ingress that routes both |
 | `PORT`, `HOST` | The listen port, `3000` by default, and address, every interface by default |
 | `TANVO_WEB_TRUST_PROXY` | Trusts the forwarded headers of the proxies in front: `true`, `loopback`, or a comma-separated list of addresses |
 | `TANVO_WEB_INSECURE_COOKIES` | `1` never marks session cookies `Secure`; otherwise they are whenever the console is reached over HTTPS |

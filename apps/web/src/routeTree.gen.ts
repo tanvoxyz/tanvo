@@ -39,6 +39,7 @@ import { Route as OOrgAnalyticsInvoicesRouteImport } from './routes/o/$org/analy
 import { Route as OOrgAnalyticsMrrRouteImport } from './routes/o/$org/analytics/mrr'
 import { Route as OOrgAnalyticsPrepaidCreditsRouteImport } from './routes/o/$org/analytics/prepaid-credits'
 import { Route as OOrgAnalyticsRevenueRecognitionRouteImport } from './routes/o/$org/analytics/revenue-recognition'
+import { Route as OOrgAssistantIndexRouteImport } from './routes/o/$org/assistant/index'
 import { Route as OOrgBillableMetricsIndexRouteImport } from './routes/o/$org/billable-metrics/index'
 import { Route as OOrgBillableMetricsMetricIdRouteRouteImport } from './routes/o/$org/billable-metrics/$metricId/route'
 import { Route as OOrgBillableMetricsNewRouteImport } from './routes/o/$org/billable-metrics/new'
@@ -350,6 +351,11 @@ const OOrgAnalyticsRevenueRecognitionRoute =
     path: '/revenue-recognition',
     getParentRoute: () => OOrgAnalyticsRouteRoute,
   } as any)
+const OOrgAssistantIndexRoute = OOrgAssistantIndexRouteImport.update({
+  id: '/assistant/',
+  path: '/assistant/',
+  getParentRoute: () => OOrgRouteRoute,
+} as any)
 const OOrgBillableMetricsIndexRoute =
   OOrgBillableMetricsIndexRouteImport.update({
     id: '/billable-metrics/',
@@ -1292,6 +1298,7 @@ export interface FileRoutesByFullPath {
   '/o/$org/subscriptions/new': typeof OOrgSubscriptionsNewRoute
   '/o/$org/add-ons/': typeof OOrgAddOnsIndexRoute
   '/o/$org/analytics/': typeof OOrgAnalyticsIndexRoute
+  '/o/$org/assistant/': typeof OOrgAssistantIndexRoute
   '/o/$org/billable-metrics/': typeof OOrgBillableMetricsIndexRoute
   '/o/$org/contracts/': typeof OOrgContractsIndexRoute
   '/o/$org/coupons/': typeof OOrgCouponsIndexRoute
@@ -1460,6 +1467,7 @@ export interface FileRoutesByTo {
   '/o/$org/subscriptions/new': typeof OOrgSubscriptionsNewRoute
   '/o/$org/add-ons': typeof OOrgAddOnsIndexRoute
   '/o/$org/analytics': typeof OOrgAnalyticsIndexRoute
+  '/o/$org/assistant': typeof OOrgAssistantIndexRoute
   '/o/$org/billable-metrics': typeof OOrgBillableMetricsIndexRoute
   '/o/$org/contracts': typeof OOrgContractsIndexRoute
   '/o/$org/coupons': typeof OOrgCouponsIndexRoute
@@ -1644,6 +1652,7 @@ export interface FileRoutesById {
   '/o/$org/subscriptions/new': typeof OOrgSubscriptionsNewRoute
   '/o/$org/add-ons/': typeof OOrgAddOnsIndexRoute
   '/o/$org/analytics/': typeof OOrgAnalyticsIndexRoute
+  '/o/$org/assistant/': typeof OOrgAssistantIndexRoute
   '/o/$org/billable-metrics/': typeof OOrgBillableMetricsIndexRoute
   '/o/$org/contracts/': typeof OOrgContractsIndexRoute
   '/o/$org/coupons/': typeof OOrgCouponsIndexRoute
@@ -1831,6 +1840,7 @@ export interface FileRouteTypes {
     | '/o/$org/subscriptions/new'
     | '/o/$org/add-ons/'
     | '/o/$org/analytics/'
+    | '/o/$org/assistant/'
     | '/o/$org/billable-metrics/'
     | '/o/$org/contracts/'
     | '/o/$org/coupons/'
@@ -1999,6 +2009,7 @@ export interface FileRouteTypes {
     | '/o/$org/subscriptions/new'
     | '/o/$org/add-ons'
     | '/o/$org/analytics'
+    | '/o/$org/assistant'
     | '/o/$org/billable-metrics'
     | '/o/$org/contracts'
     | '/o/$org/coupons'
@@ -2182,6 +2193,7 @@ export interface FileRouteTypes {
     | '/o/$org/subscriptions/new'
     | '/o/$org/add-ons/'
     | '/o/$org/analytics/'
+    | '/o/$org/assistant/'
     | '/o/$org/billable-metrics/'
     | '/o/$org/contracts/'
     | '/o/$org/coupons/'
@@ -2526,6 +2538,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/o/$org/analytics/revenue-recognition'
       preLoaderRoute: typeof OOrgAnalyticsRevenueRecognitionRouteImport
       parentRoute: typeof OOrgAnalyticsRouteRoute
+    }
+    '/o/$org/assistant/': {
+      id: '/o/$org/assistant/'
+      path: '/assistant'
+      fullPath: '/o/$org/assistant/'
+      preLoaderRoute: typeof OOrgAssistantIndexRouteImport
+      parentRoute: typeof OOrgRouteRoute
     }
     '/o/$org/billable-metrics/': {
       id: '/o/$org/billable-metrics/'
@@ -4111,6 +4130,7 @@ interface OOrgRouteRouteChildren {
   OOrgQuotesNewRoute: typeof OOrgQuotesNewRoute
   OOrgSubscriptionsNewRoute: typeof OOrgSubscriptionsNewRoute
   OOrgAddOnsIndexRoute: typeof OOrgAddOnsIndexRoute
+  OOrgAssistantIndexRoute: typeof OOrgAssistantIndexRoute
   OOrgBillableMetricsIndexRoute: typeof OOrgBillableMetricsIndexRoute
   OOrgContractsIndexRoute: typeof OOrgContractsIndexRoute
   OOrgCouponsIndexRoute: typeof OOrgCouponsIndexRoute
@@ -4187,6 +4207,7 @@ const OOrgRouteRouteChildren: OOrgRouteRouteChildren = {
   OOrgQuotesNewRoute: OOrgQuotesNewRoute,
   OOrgSubscriptionsNewRoute: OOrgSubscriptionsNewRoute,
   OOrgAddOnsIndexRoute: OOrgAddOnsIndexRoute,
+  OOrgAssistantIndexRoute: OOrgAssistantIndexRoute,
   OOrgBillableMetricsIndexRoute: OOrgBillableMetricsIndexRoute,
   OOrgContractsIndexRoute: OOrgContractsIndexRoute,
   OOrgCouponsIndexRoute: OOrgCouponsIndexRoute,

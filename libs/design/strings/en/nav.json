@@ -16,6 +16,7 @@
   "nav.coupons": {"message": "Coupons", "description": "Destination: the coupons."},
   "nav.features": {"message": "Features", "description": "Destination: the features plans grant."},
   "nav.analytics": {"message": "Analytics", "description": "Destination: revenue, MRR and usage analytics."},
+  "nav.assistant": {"message": "Assistant", "description": "Destination: the billing assistant, an AI agent over the API."},
   "nav.revenueRecognition": {"message": "Revenue recognition", "description": "Destination: invoiced, recognized and deferred revenue."},
   "nav.developers": {"message": "Developers", "description": "Destination: API keys, webhooks, events and logs."},
   "nav.settings": {"message": "Settings", "description": "Destination: the organization's settings."},

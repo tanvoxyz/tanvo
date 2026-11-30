@@ -50,6 +50,13 @@ export const navigation: { label?: MessageKey; items: Destination[] }[] = [
         permission: "analytics:read",
         keywords: ["mrr", "revenue", "usage"],
       },
+      {
+        to: "/o/$org/assistant",
+        label: "nav.assistant",
+        icon: "sparkle",
+        permission: "ai_conversations:create",
+        keywords: ["ai", "chat", "ask"],
+      },
     ],
   },
 ];

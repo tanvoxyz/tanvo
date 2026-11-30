@@ -80,6 +80,7 @@ The same build runs as a Node server or a Cloudflare Worker (`TANVO_WEB_TARGET=c
 | :--- | :--- | :--- |
 | `TANVO_API_URL` | `http://localhost:8080` | Origin of the API server the console calls |
 | `TANVO_ANALYTICS_URL` | `TANVO_API_URL` | Origin of the analytics service serving the Data API, which the console calls with short-lived service tokens |
+| `TANVO_ASSISTANT_URL` | `TANVO_API_URL` | Origin of the assistant service ([architecture §14.3](architecture.md#143-assistant-deployment)), which the console calls with the member's short-lived MCP token |
 | `PORT`, `HOST` | `3000`, all interfaces | Listening address (Node) |
 | `TANVO_WEB_TRUST_PROXY` | | `true`, `loopback` or a list of proxy addresses whose forwarded headers are trusted (Node) |
 | `TANVO_WEB_INSECURE_COOKIES` | | `1` drops the Secure flag even over HTTPS, for local setups behind a TLS-terminating proxy |

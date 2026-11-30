@@ -14,18 +14,22 @@ export function isDataApi(procedure: string): boolean {
   return procedure.startsWith(`${DataApiService.typeName}/`);
 }
 
-// Tokens are reused until a minute before they expire.
-const margin = 60_000;
 const limit = 1000;
 
 /** A cache of service tokens by session and organization. */
 export class TokenCache {
   #tokens = new Map<string, { token: string; expires: number }>();
+  #margin: number;
 
-  /** The token of key, if one is valid for another minute. */
+  /** A cache that stops reusing a token margin ms before it expires, a minute by default. */
+  constructor(margin = 60_000) {
+    this.#margin = margin;
+  }
+
+  /** The token of key, if one is valid for longer than the margin. */
   get(key: string, now = Date.now()): string | undefined {
     const t = this.#tokens.get(key);
-    if (t && t.expires - margin > now) return t.token;
+    if (t && t.expires - this.#margin > now) return t.token;
     this.#tokens.delete(key);
     return undefined;
   }
@@ -43,11 +47,16 @@ export class TokenCache {
 
 const procedure = `${AnalyticsService.typeName}/${AnalyticsService.method.createDataApiToken.name}`;
 
-/** Mints a Data API token with the session of request; a Response when the core refuses. */
-async function mint(
+/**
+ * Mints a service token by calling procedure on the core with the session
+ * of request and body, a JSON request; a Response when the core refuses.
+ */
+export async function mint(
   request: Request,
   session: string,
   org: string,
+  procedure: string,
+  body = "{}",
 ): Promise<{ token: string; expires: number } | Response> {
   const res = await fetchUpstream(`${apiUrl()}/${procedure}`, {
     method: "POST",
@@ -58,7 +67,7 @@ async function mint(
       "x-tanvo-organization": org,
       ...(request.headers.get("traceparent") ? { traceparent: request.headers.get("traceparent") as string } : {}),
     },
-    body: "{}",
+    body,
   });
   if (!res.ok) {
     return new Response(res.body, {
@@ -66,31 +75,48 @@ async function mint(
       headers: { "content-type": res.headers.get("content-type") ?? "application/json", "cache-control": "no-store" },
     });
   }
-  const body = (await res.json()) as { token?: string; expiresAt?: string };
-  const expires = body.expiresAt ? Date.parse(body.expiresAt) : Date.now() + 5 * 60_000;
-  return { token: body.token ?? "", expires };
+  const out = (await res.json()) as { token?: string; expiresAt?: string };
+  const expires = out.expiresAt ? Date.parse(out.expiresAt) : Date.now() + 5 * 60_000;
+  return { token: out.token ?? "", expires };
 }
 
-/** Forwards a Data API call to the analytics service with a token for the member's session. */
-export async function proxyDataApi(request: Request, procedure: string, cache: TokenCache): Promise<Response> {
+/** The session and organization of a request to the proxy; a Response when it has none. */
+export function caller(request: Request): { session: string; org: string } | Response {
   const session = readCookie(request, sessionCookie);
   const org = request.headers.get("x-tanvo-organization");
   if (!session || !org) {
     return Response.json({ code: "unauthenticated", message: "no session" }, { status: 401 });
   }
+  return { session, org };
+}
+
+/** The member's Data API token, from cache or minted; a Response when the core refuses. */
+export async function dataApiToken(
+  request: Request,
+  session: string,
+  org: string,
+  cache: TokenCache,
+): Promise<string | Response> {
   const key = `${await digest(session)}:${org}`;
-  let token = cache.get(key);
-  if (!token) {
-    const minted = await mint(request, session, org);
-    if (minted instanceof Response) return minted;
-    cache.set(key, minted.token, minted.expires);
-    token = minted.token;
-  }
+  const cached = cache.get(key);
+  if (cached) return cached;
+  const minted = await mint(request, session, org, procedure);
+  if (minted instanceof Response) return minted;
+  cache.set(key, minted.token, minted.expires);
+  return minted.token;
+}
+
+/** Forwards a Data API call to the analytics service with a token for the member's session. */
+export async function proxyDataApi(request: Request, procedure: string, cache: TokenCache): Promise<Response> {
+  const c = caller(request);
+  if (c instanceof Response) return c;
+  const token = await dataApiToken(request, c.session, c.org, cache);
+  if (token instanceof Response) return token;
   return proxyConnect(request, procedure, { credential: token, base: analyticsUrl() });
 }
 
-// The cache keys sessions by their hash, never by the token itself.
-async function digest(s: string): Promise<string> {
+/** The hex SHA-256 of s: caches key sessions by their hash, never by the token itself. */
+export async function digest(s: string): Promise<string> {
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("");
 }
