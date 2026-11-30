@@ -192,6 +192,13 @@ func (s *Service) Delete(ctx context.Context, org core.OrganizationID, id core.I
 		if err := r.Invoices.Update(ctx, inv); err != nil {
 			return fmt.Errorf("delete invoice %s: %w", inv.ID, err)
 		}
+		// A non-zero draft was reserved in the wallets' ongoing balances
+		// (delete_service.rb:30).
+		if inv.TotalAmount != 0 {
+			if err := flagWalletRefresh(ctx, r, inv); err != nil {
+				return err
+			}
+		}
 		// delete_service.rb:13.
 		if err := s.d.LogInvoice(ctx, r, auditlog.ActivityInvoiceDeleted, inv); err != nil {
 			return err

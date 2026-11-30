@@ -166,6 +166,7 @@ func (s *Service) pullTaxes(ctx context.Context, r port.Repos, inv *invoice.Invo
 		}
 		gated = gate != nil
 	}
+	oldTotal := inv.TotalAmount
 	st, err := s.settle(ctx, r, cenv, inv, fs, settleOptions{draft: draft, aggregate: inv.Type == invoice.TypeAdvanceCharges, resolver: resolver, keep: true, draftTaxes: gated})
 	if err != nil {
 		return err
@@ -173,6 +174,13 @@ func (s *Service) pullTaxes(ctx context.Context, r port.Repos, inv *invoice.Invo
 	if draft {
 		if err := s.finish(ctx, r, cenv, inv, kindOf(inv, iss), st, modeRefresh); err != nil {
 			return err
+		}
+		// The draft's new total changes what the wallets reserve for it
+		// (pull_taxes_and_apply_service.rb:63).
+		if inv.TotalAmount != oldTotal {
+			if err := flagWalletRefresh(ctx, r, inv); err != nil {
+				return err
+			}
 		}
 		if st.pending {
 			return nil

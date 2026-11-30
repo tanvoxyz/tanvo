@@ -86,8 +86,24 @@ func (s *Service) onInvoice(ctx context.Context, org core.OrganizationID, id cor
 	return out, nil
 }
 
-// finalizeDraft is [Service.FinalizeDraft] in the transaction of r.
+// finalizeDraft is [Service.FinalizeDraft] in the transaction of r. A
+// non-zero draft is reserved in the wallets' ongoing balances until it
+// leaves draft, so finalizing one flags them for a refresh.
+//
+// source: app/services/invoices/finalize_service.rb:21-24
 func (s *Service) finalizeDraft(ctx context.Context, r port.Repos, inv *invoice.Invoice) error {
+	reserved := inv.Status == invoice.StatusDraft && inv.TotalAmount != 0
+	if err := s.finalizeDraftOnly(ctx, r, inv); err != nil {
+		return err
+	}
+	if reserved {
+		return flagWalletRefresh(ctx, r, inv)
+	}
+	return nil
+}
+
+// finalizeDraftOnly finalizes the draft inv.
+func (s *Service) finalizeDraftOnly(ctx context.Context, r port.Repos, inv *invoice.Invoice) error {
 	switch {
 	case inv.Status == invoice.StatusFinalized:
 		return nil

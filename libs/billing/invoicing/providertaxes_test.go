@@ -16,6 +16,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/organization"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/core/wallet"
 	"github.com/tanvoxyz/tanvo/libs/core/webhook"
 	"github.com/tanvoxyz/tanvo/libs/money"
 	"github.com/tanvoxyz/tanvo/libs/tax"
@@ -330,5 +331,73 @@ func TestVoidProviderTaxesUnknownInvoice(t *testing.T) {
 	err := f.svc.VoidProviderTaxes(f.Ctx, f.OrgID(), core.NewID[core.InvoiceID](f.IDs))
 	if !errors.Is(err, core.ErrNotFound) {
 		t.Errorf("error: got = %v, want = not found", err)
+	}
+}
+
+// awaitingWalletRefresh reports whether the fixture's customer awaits the
+// refresh of its wallets' ongoing balances.
+func (f *fixture) awaitingWalletRefresh() bool {
+	f.T.Helper()
+	p := billingtest.Read(f.Harness, func(ctx context.Context, r port.Repos) (core.Page[core.CustomerID], error) {
+		return r.Customers.ListAwaitingWalletRefresh(ctx, f.OrgID(), core.PageRequest{Size: core.MaxPageSize})
+	})
+	return slices.Contains(p.Items, f.cust.ID)
+}
+
+// clearWalletRefresh clears the customer's flag, as a refresh does.
+func (f *fixture) clearWalletRefresh() {
+	f.T.Helper()
+	gen := billingtest.Read(f.Harness, func(ctx context.Context, r port.Repos) (int64, error) {
+		return r.Customers.ClaimWalletRefresh(ctx, f.OrgID(), f.cust.ID)
+	})
+	f.Do(func(ctx context.Context, r port.Repos) error {
+		return r.Customers.ClearWalletRefresh(ctx, f.OrgID(), f.cust.ID, gen)
+	})
+}
+
+// Pulling the taxes of a draft flags the customer's wallets for a refresh
+// when the draft's total changes, as the wallets reserve it.
+func TestPullTaxesFlagsWalletRefresh(t *testing.T) {
+	const spec = "spec/services/invoices/provider_taxes/pull_taxes_and_apply_service_spec.rb (lago v1.57.0): "
+	tests := []struct {
+		name       string
+		source     string
+		grace      int
+		terminated bool
+		fail       bool
+		want       bool
+	}{
+		{name: "draft total changes", source: spec + "flags the customer wallets for refresh", grace: 3, want: true},
+		{name: "no active wallet", source: spec + "does not flag the customer wallets for refresh", grace: 3, terminated: true},
+		{name: "draft total unchanged", source: spec + "does not flag ... as the total is unchanged", grace: 3, fail: true},
+		{name: "open invoice finalized", source: spec + "finalizes the invoice without flagging"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Log("source: " + tt.source)
+			f := loggedFixture(t)
+			if tt.grace > 0 {
+				f.UpdateBillingEntity(func(b *organization.BillingEntity) { b.InvoiceGracePeriodDays = tt.grace })
+			}
+			f.Wallet(f.cust, "0", func(w *wallet.Wallet) {
+				if tt.terminated {
+					w.Status = wallet.StatusTerminated
+				}
+			})
+			f.Taxes.Customers = map[core.CustomerID]bool{f.cust.ID: true}
+			f.Taxes.Compute = pendingTaxes
+			inv := f.billOne(f.subscribe())
+			if !tt.terminated {
+				f.clearWalletRefresh()
+			}
+			f.Taxes.Compute = providerTaxes("0.1")
+			f.Taxes.Fail = tt.fail
+			if _, err := f.svc.PullTaxes(f.Ctx, f.OrgID(), inv.ID); err != nil {
+				t.Fatalf("pull taxes: %v", err)
+			}
+			if got := f.awaitingWalletRefresh(); got != tt.want {
+				t.Errorf("awaiting wallet refresh: got = %v, want = %v", got, tt.want)
+			}
+		})
 	}
 }

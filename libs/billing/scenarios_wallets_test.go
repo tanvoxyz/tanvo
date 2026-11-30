@@ -1405,3 +1405,51 @@ func TestWalletNonTraceable(t *testing.T) {
 		}
 	})
 }
+
+// TestWalletDraftReservationReleased checks that a non-zero draft leaving
+// draft without using the wallet flags the wallets for a refresh, which
+// releases the draft's reservation from the ongoing balance.
+//
+// source: spec/scenarios/wallets/balance_spec.rb (draft invoice reserved in the ongoing balance, lago v1.57.0)
+func TestWalletDraftReservationReleased(t *testing.T) {
+	tests := []struct {
+		name  string
+		after time.Duration
+		leave func(s *scenario, inv *invoice.Invoice)
+		want  invoice.Status
+	}{
+		{name: "finalized by the clock", after: 11 * 24 * time.Hour, leave: func(s *scenario, _ *invoice.Invoice) { s.performFinalize() }, want: invoice.StatusFinalized},
+		{name: "finalized through the API", after: 2 * 24 * time.Hour, leave: func(s *scenario, inv *invoice.Invoice) {
+			_, err := s.E.Invoices.FinalizeDraft(s.Ctx, s.OrgID(), inv.ID)
+			s.must(err)
+		}, want: invoice.StatusFinalized},
+		{name: "deleted through the API", after: 2 * 24 * time.Hour, leave: func(s *scenario, inv *invoice.Invoice) {
+			s.must(s.E.Invoices.Delete(s.Ctx, s.OrgID(), inv.ID))
+		}, want: invoice.StatusDeleted},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			start := billingtest.Date(2022, 12, 1)
+			s := walScenario(t, start, 10)
+			p := s.Plan(period.Monthly, 850_00, func(p *catalog.Plan) { p.PayInAdvance = true })
+			c := s.Customer()
+			w := s.walCreate(c, wallets.CreateInput{Name: new("Wallet1"), GrantedCredits: walDec("0")})
+			sub := s.walSubscribe(c, p)
+			invs := s.walSubInvoices(c, sub)
+			if len(invs) != 1 || invs[0].Status != invoice.StatusDraft || invs[0].TotalAmount != 850_00 {
+				t.Fatalf("invoices: got = %+v, want = one draft of 850_00", invs)
+			}
+			s.walRefresh(c)
+			s.walExpect(w, walBalances{Balance: 0, OngoingBalance: -850_00, OngoingUsage: 850_00, Credits: "0", CreditsOngoing: "-850", CreditsOngoingUsage: "850"})
+
+			s.travelTo(start.Add(tt.after))
+			tt.leave(s, invs[0])
+			if got := s.Invoice(invs[0].ID).Status; got != tt.want {
+				t.Fatalf("status: got = %s, want = %s", got, tt.want)
+			}
+			s.walExpectAwaiting(c, true)
+			s.walRefresh(c)
+			s.walExpect(w, walBalances{Balance: 0, OngoingBalance: 0, OngoingUsage: 0, Credits: "0", CreditsOngoing: "0", CreditsOngoingUsage: "0"})
+		})
+	}
+}
