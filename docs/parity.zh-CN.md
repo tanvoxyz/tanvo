@@ -395,7 +395,7 @@ Lago 有两套目录：上面的套餐/计费项目录，以及受 `product_cata
 | incomplete 订阅过期 | `app/jobs/clock/expire_incomplete_subscriptions_job.rb` | libs/billing | 已完成 | 激活规则的过期时间早于或等于当前时刻时过期 |
 | 结束日期前的终止提醒（默认 15 天与 45 天） | `app/jobs/clock/subscriptions_to_be_terminated_job.rb` | libs/billing | 已完成 | 天数由 `TANVO_SUBSCRIPTION_TERMINATION_ALERT_DAYS` 设置；每个订阅每个 UTC 日最多一次提醒 |
 | 跨升级保留试用期（保留最初的开始日期） | `app/models/subscription.rb`（`trial_end_date`） | libs/period | 已完成 | 通过计费任务端到端触达（cli `TestScenarioUpgradeProration`、`TestScenarioDowngrade`、`TestScenarioClockJobs`） |
-| 试用结束检测与免费试用计费 | `app/jobs/clock/free_trial_subscriptions_biller_job.rb` | libs/billing | 已完成 | 在 cli `TestScenarioClockJobs` 中端到端运行 |
+| 试用结束检测与免费试用计费 | `app/jobs/clock/free_trial_subscriptions_biller_job.rb` | libs/billing | 已完成 | 在 cli `TestScenarioClockJobs` 中端到端运行。订阅费在发票的计费时间点判断试用期，优先使用已记录的试用结束时间，因此试用结束后刷新的草稿不会再次计费（v1.57.0，`app/services/invoices/calculate_fees_service.rb:400-409`；billing `TestScenarioSubscriptionFreeTrialBilling`） |
 | 周期计费选择（今天哪些订阅需要计费） | `app/services/subscriptions/organization_billing_service.rb` | libs/billing | 已完成 | 按订阅调度的任务加对账（§3）；通过计费任务端到端触达（cli `TestScenarioBillingCycle`、`TestServeBilling`）；Kafka 模式下等待摄取屏障（§5） |
 | 同一张发票上一起计费的订阅分组 | `app/services/subscriptions/organization_billing_service.rb` | libs/billing | 已完成 | 在 cli `TestScenarioPartialCreditNote` 中端到端运行 |
 | 订阅列表过滤（状态、套餐、客户、是否被覆盖） | `app/queries/subscriptions_query.rb` | libs/store | 已完成 | 两种存储均已实现查询，移植的规格用例在 porttest 中；套餐过滤排除已删除的套餐；最近排序依次为 subscription_at、created_at（均降序），再按 id 升序；由 `ListSubscriptions` 提供；通过 `SubscriptionService.ListSubscriptions` 触达（rpc `TestListSubscriptions`） |

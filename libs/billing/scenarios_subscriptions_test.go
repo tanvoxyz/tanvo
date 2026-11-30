@@ -1534,6 +1534,55 @@ func TestScenarioSubscriptionFreeTrialBilling(t *testing.T) {
 		w.checkFees(t, "may", w.last(), 3, 5_000_000, 1000, 10_000_000-2_000_000-1000)
 	})
 
+	// draftDuringTrial subscribes on the anniversary with a 31-day trial
+	// and a grace period of 2 days, then bills the renewal during the
+	// trial: a draft without the subscription fee.
+	draftDuringTrial := func(t *testing.T) (*subsTrial, *invoice.Invoice) {
+		t.Helper()
+		w := newSubsTrial(t, at("2024-09-27T12:12:00"), 31, "UTC", grace(2))
+		w.Charge(w.p, w.m, catalog.ChargeModelStandard, `{"amount":"10"}`)
+		w.subsCreate(w.c, w.p, subsParams{billingTime: period.Anniversary})
+		w.travelTo(at("2024-10-27T13:00:00"))
+		w.subsBilling()
+		w.checkCount(t, "renewal", 1)
+		renewal := w.last()
+		subsCheck(t, "renewal status", renewal.Status, invoice.StatusDraft)
+		if fs := w.subsFeesOf(renewal.ID, core.FeeTypeSubscription); len(fs) != 0 {
+			t.Fatalf("renewal subscription fees: got = %d, want = 0", len(fs))
+		}
+		return w, renewal
+	}
+
+	t.Run("bills the subscription fee once, on the trial end invoice", func(t *testing.T) {
+		// source: spec/scenarios/subscriptions/free_trial_billing_spec.rb:439
+		w, renewal := draftDuringTrial(t)
+		w.travelTo(at("2024-10-28T13:00:00"))
+		w.subsBilling()
+		w.checkCount(t, "trial end", 2)
+		trialEnd := w.last()
+		w.checkFees(t, "trial end", trialEnd, -1, 4_838_710, -1, -1) // 5,000,000 * 30 / 31
+		w.travelTo(at("2024-10-29T13:00:00"))
+		w.performFinalize()
+		got := w.Invoice(renewal.ID)
+		subsCheck(t, "renewal status", got.Status, invoice.StatusFinalized)
+		if fs := w.subsFeesOf(renewal.ID, core.FeeTypeSubscription); len(fs) != 0 {
+			t.Errorf("finalized renewal subscription fees: got = %d, want = 0", len(fs))
+		}
+		if fs := w.subsFeesOf(trialEnd.ID, core.FeeTypeSubscription); len(fs) != 1 {
+			t.Errorf("trial end subscription fees: got = %d, want = 1", len(fs))
+		}
+	})
+
+	t.Run("does not add the subscription fee when the draft is refreshed after the trial ended", func(t *testing.T) {
+		// source: spec/scenarios/subscriptions/free_trial_billing_spec.rb:458
+		w, renewal := draftDuringTrial(t)
+		w.travelTo(at("2024-10-29T13:00:00"))
+		w.run(kernel.JobRefreshDraft, kernel.InvoiceArgs{InvoiceID: renewal.ID})
+		if fs := w.subsFeesOf(renewal.ID, core.FeeTypeSubscription); len(fs) != 0 {
+			t.Errorf("refreshed renewal subscription fees: got = %d, want = 0", len(fs))
+		}
+	})
+
 	t.Run("bills subscription and usage-based charges when the trial ends on billing day", func(t *testing.T) {
 		// source: spec/scenarios/subscriptions/free_trial_billing_spec.rb:413
 		start := at("2024-03-22T01:12:00")

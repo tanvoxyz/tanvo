@@ -225,11 +225,15 @@ func (s *Service) billsSubscriptionFee(ctx context.Context, r port.Repos, inv *i
 			return false, nil
 		}
 	}
-	ps := env.Period()
-	if sub.TrialEndedAt == nil && ps.InTrial(at) {
-		if end, ok := ps.TrialEnd(); ok && core.DateOf(end, loc) != core.DateOf(at, loc) {
-			return false, nil
-		}
+	// The trial is checked at the billing timestamp, its recorded end
+	// first, so a draft refreshed after the trial ended does not bill the
+	// fee the trial end already billed (calculate_fees_service.rb:400-409).
+	end, ok := env.Period().TrialEnd()
+	if sub.TrialEndedAt != nil {
+		end, ok = *sub.TrialEndedAt, true
+	}
+	if ok && at.Before(end) && core.DateOf(end, loc) != core.DateOf(at, loc) {
+		return false, nil
 	}
 	if !plan.PayInAdvance && startingOnly(history) {
 		for _, fc := range fixed {
