@@ -27,8 +27,12 @@ import {
   type ChargeEdit,
   ChargeOverride,
   changed,
+  editedFixedProperties,
   editedProperties,
   FixedChargeOverride,
+  type FixedEdit,
+  fixedChanged,
+  fixedPropertiesEdited,
   noOverrides,
   overridesValid,
   PlanPicker,
@@ -41,7 +45,6 @@ import {
   chargeModelName,
   editsOf,
   type FixedChargeOverrideJson,
-  type FixedEdit,
   fixedChargeModelName,
   propertiesJson,
 } from "./-charges.ts";
@@ -393,7 +396,7 @@ function PlanSheet({
     const cs = charged?.charges ?? [];
     const fcs = charged?.fixedCharges ?? [];
     const edited = cs.filter((c) => changed(edits[c.id]) && !codes.shared.has(c.billableMetricId));
-    const editedFixed = fcs.filter((c) => fixed[c.id]?.units?.trim() || fixed[c.id]?.name?.trim());
+    const editedFixed = fcs.filter((c) => fixedChanged(fixed[c.id]));
     // The codes name the charges at execution; wait for them.
     if (edited.some((c) => !codes.metrics[c.billableMetricId]) || editedFixed.some((c) => !codes.addOns[c.addOnId]))
       return;
@@ -408,13 +411,16 @@ function PlanSheet({
         invoiceDisplayName: opt(e.name ?? ""),
       };
     });
-    const fixedCharges = editedFixed.map(
-      (c): FixedChargeOverrideJson => ({
+    const fixedCharges = editedFixed.map((c): FixedChargeOverrideJson => {
+      const e = fixed[c.id]!;
+      const p = fixedPropertiesEdited(e) ? editedFixedProperties(c, e) : undefined;
+      return {
         addOnCode: codes.addOns[c.addOnId]!,
-        units: opt(fixed[c.id]?.units ?? ""),
-        invoiceDisplayName: opt(fixed[c.id]?.name ?? ""),
-      }),
-    );
+        units: opt(e.units ?? ""),
+        properties: p && propertiesJson(p),
+        invoiceDisplayName: opt(e.name ?? ""),
+      };
+    });
     const overrides: NonNullable<PlanItem["overrides"]> = {
       amountCents: v.amount.trim() ? toCents(v.amount, currency) : undefined,
       trialPeriod: v.trial.trim() ? Number(v.trial) : undefined,
@@ -572,6 +578,7 @@ function PlanSheet({
             <FixedChargeOverride
               key={c.id}
               c={c}
+              currency={currency}
               edit={fixed[c.id] ?? {}}
               onChange={(e) => setFixedEdits({ ...fixed, [c.id]: e })}
             />

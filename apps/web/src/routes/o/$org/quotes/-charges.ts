@@ -8,9 +8,13 @@ import {
   type ChargeProperties,
   PercentagePropertiesSchema,
 } from "@tanvo/proto/tanvo/catalog/v1/charge_pb";
-import { FixedChargeModel } from "@tanvo/proto/tanvo/catalog/v1/fixed_charge_pb";
+import {
+  type FixedCharge,
+  FixedChargeModel,
+  type FixedChargeProperties,
+} from "@tanvo/proto/tanvo/catalog/v1/fixed_charge_pb";
 import type { Plan } from "@tanvo/proto/tanvo/catalog/v1/plan_pb";
-import type { ChargeEdit } from "../subscriptions/-form.tsx";
+import type { ChargeEdit, FixedEdit } from "../subscriptions/-form.tsx";
 import { fromCents, type PlanItem } from "./-items.ts";
 
 /** A negotiated charge of a quoted plan, named by its billable metric. */
@@ -29,9 +33,6 @@ export type FixedChargeOverrideJson = {
   properties?: JsonObject;
   invoiceDisplayName?: string;
 };
-
-/** The edits of one fixed charge: its units and invoice name. */
-export type FixedEdit = { units?: string; name?: string };
 
 /** The charge of a plan when the quote was written, matched at execution. */
 export type ChargeSnapshot = { id: string; billableMetric: { code: string }; chargeModel: string };
@@ -52,7 +53,7 @@ const bound = (s: string): JsonValue => (s === "" ? null : Number(s));
 const boundText = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
 /** Charge properties as the quote's JSON, the shape the API's charge properties take in camelCase. */
-export function propertiesJson(p: ChargeProperties): JsonObject {
+export function propertiesJson(p: Pick<ChargeProperties, "grouping"> & { model: PriceModel }): JsonObject {
   const out: JsonObject = {};
   const put = (key: string, v: string) => {
     if (v !== "") out[key] = v;
@@ -115,17 +116,17 @@ const differs = (v: unknown, plan: string) => {
   return s !== "" && s !== plan ? s : undefined;
 };
 
+/** The prices of a charge's or fixed charge's model. */
+type PriceModel = ChargeProperties["model"] | FixedChargeProperties["model"];
+
 /**
- * The form's edits of a charge read back from its override: the values that
- * differ from the plan's charge. Ranges are read only when the override has
- * as many as the plan.
+ * The price edits read back from overridden properties: the values that
+ * differ from the plan's. Ranges are read only when the override has as
+ * many, with the same bounds, as the plan.
  */
-export function chargeEditOf(c: Charge, o: ChargeOverrideJson, currency: string): ChargeEdit {
+function priceEditOf(m: PriceModel | undefined, props: JsonObject | undefined): ChargeEdit {
   const e: ChargeEdit = {};
-  if (o.invoiceDisplayName && o.invoiceDisplayName !== c.invoiceDisplayName) e.name = o.invoiceDisplayName;
-  if (o.minAmountCents !== undefined) e.minAmount = fromCents(o.minAmountCents, currency);
-  const p = (o.properties ?? {}) as Record<string, unknown>;
-  const m = c.properties?.model;
+  const p = (props ?? {}) as Record<string, unknown>;
   switch (m?.case) {
     case "standard":
       e.amount = differs(p.amount, m.value.amount);
@@ -163,8 +164,36 @@ export function chargeEditOf(c: Charge, o: ChargeOverrideJson, currency: string)
       break;
     }
   }
-  for (const k of Object.keys(e) as (keyof ChargeEdit)[]) if (e[k] === undefined) delete e[k];
   return e;
+}
+
+/** e without its undefined fields. */
+function compact<T extends object>(e: T): T {
+  for (const k of Object.keys(e) as (keyof T)[]) if (e[k] === undefined) delete e[k];
+  return e;
+}
+
+/**
+ * The form's edits of a charge read back from its override: the values that
+ * differ from the plan's charge.
+ */
+export function chargeEditOf(c: Charge, o: ChargeOverrideJson, currency: string): ChargeEdit {
+  const e: ChargeEdit = priceEditOf(c.properties?.model, o.properties);
+  if (o.invoiceDisplayName && o.invoiceDisplayName !== c.invoiceDisplayName) e.name = o.invoiceDisplayName;
+  if (o.minAmountCents !== undefined) e.minAmount = fromCents(o.minAmountCents, currency);
+  return compact(e);
+}
+
+/**
+ * The form's edits of a fixed charge read back from its override: the
+ * values that differ from the plan's fixed charge.
+ */
+export function fixedEditOf(c: FixedCharge, o: FixedChargeOverrideJson): FixedEdit {
+  const { amount, ranges } = priceEditOf(c.properties?.model, o.properties);
+  const e: FixedEdit = { amount, ranges };
+  if (o.units !== undefined && o.units !== c.units) e.units = o.units;
+  if (o.invoiceDisplayName && o.invoiceDisplayName !== c.invoiceDisplayName) e.name = o.invoiceDisplayName;
+  return compact(e);
 }
 
 /**
@@ -188,11 +217,7 @@ export function editsOf(
   for (const o of item.overrides?.fixedCharges ?? []) {
     const id = item.payload.fixedCharges?.find((s) => s.addOn.code === o.addOnCode)?.id;
     const c = plan.fixedCharges.find((x) => x.id === id);
-    if (!c) continue;
-    const e: FixedEdit = {};
-    if (o.units !== undefined && o.units !== c.units) e.units = o.units;
-    if (o.invoiceDisplayName) e.name = o.invoiceDisplayName;
-    fixedCharges[c.id] = e;
+    if (c) fixedCharges[c.id] = fixedEditOf(c, o);
   }
   return { charges, fixedCharges };
 }

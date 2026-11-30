@@ -10,7 +10,11 @@ import {
   type ChargeProperties,
   ChargePropertiesSchema,
 } from "@tanvo/proto/tanvo/catalog/v1/charge_pb";
-import type { FixedCharge } from "@tanvo/proto/tanvo/catalog/v1/fixed_charge_pb";
+import {
+  type FixedCharge,
+  type FixedChargeProperties,
+  FixedChargePropertiesSchema,
+} from "@tanvo/proto/tanvo/catalog/v1/fixed_charge_pb";
 import { BillableMetricService } from "@tanvo/proto/tanvo/catalog/v1/metric_pb";
 import { type Plan, PlanService } from "@tanvo/proto/tanvo/catalog/v1/plan_pb";
 import { PaymentMethodType } from "@tanvo/proto/tanvo/common/v1/enums_pb";
@@ -48,6 +52,9 @@ export type ChargeEdit = {
   ranges?: { perUnit: string; flat: string }[];
 };
 
+/** The edits of one fixed charge: its units, invoice name and price. */
+export type FixedEdit = Pick<ChargeEdit, "name" | "amount" | "ranges"> & { units?: string };
+
 /** The plan overrides of a form; empty strings keep the plan's values. */
 export type Overrides = {
   amount: string;
@@ -56,7 +63,7 @@ export type Overrides = {
   description: string;
   commitment: string;
   charges: Record<string, ChargeEdit>;
-  fixedCharges: Record<string, { units?: string; name?: string }>;
+  fixedCharges: Record<string, FixedEdit>;
 };
 
 export const noOverrides = (): Overrides => ({
@@ -144,6 +151,36 @@ export function editedProperties(c: Charge, e: ChargeEdit): ChargeProperties | u
   return p;
 }
 
+/** The properties of a fixed charge with its edits applied. */
+export function editedFixedProperties(c: FixedCharge, e: FixedEdit): FixedChargeProperties | undefined {
+  if (!c.properties) return undefined;
+  const p = clone(FixedChargePropertiesSchema, c.properties);
+  const m = p.model;
+  const has = (v: string | undefined): v is string => v !== undefined && v.trim() !== "";
+  switch (m.case) {
+    case "standard":
+      if (has(e.amount)) m.value.amount = e.amount.trim();
+      break;
+    case "graduated":
+    case "volume":
+      m.value.ranges.forEach((r, i) => {
+        const x = e.ranges?.[i];
+        if (has(x?.perUnit)) r.perUnitAmount = x.perUnit.trim();
+        if (has(x?.flat)) r.flatAmount = x.flat.trim();
+      });
+      break;
+  }
+  return p;
+}
+
+/** True when a fixed charge's edits change anything. */
+export const fixedChanged = (e: FixedEdit | undefined) =>
+  !!e && (!!e.units?.trim() || !!e.name?.trim() || fixedPropertiesEdited(e));
+
+/** True when a fixed charge's edits change its price. */
+export const fixedPropertiesEdited = (e: FixedEdit) =>
+  !!e.amount?.trim() || !!e.ranges?.some((r) => r.perUnit.trim() || r.flat.trim());
+
 /** True when a charge's edits change anything. */
 export const changed = (e: ChargeEdit | undefined) =>
   !!e &&
@@ -177,12 +214,16 @@ export function overridesOf(
       };
     });
   const fixedCharges = plan.fixedCharges
-    .filter((c) => o.fixedCharges[c.id]?.units?.trim() || o.fixedCharges[c.id]?.name?.trim())
-    .map((c) => ({
-      id: overrideId(c),
-      units: o.fixedCharges[c.id]?.units?.trim() || undefined,
-      invoiceDisplayName: o.fixedCharges[c.id]?.name?.trim() || undefined,
-    }));
+    .filter((c) => fixedChanged(o.fixedCharges[c.id]))
+    .map((c) => {
+      const e = o.fixedCharges[c.id]!;
+      return {
+        id: overrideId(c),
+        units: e.units?.trim() || undefined,
+        invoiceDisplayName: e.name?.trim() || undefined,
+        properties: fixedPropertiesEdited(e) ? editedFixedProperties(c, e) : undefined,
+      };
+    });
   const out: MessageInitShape<typeof PlanOverridesSchema> = {
     amount: o.amount.trim() ? { currency: plan.amount?.currency ?? "", amount: o.amount.trim() } : undefined,
     trialPeriodDays: o.trialPeriodDays.trim() ? Number(o.trialPeriodDays) : undefined,
@@ -224,7 +265,9 @@ export function overridesValid(o: Overrides): boolean {
         int(e.freeUnits) &&
         (e.ranges ?? []).every((r) => ok(r.perUnit) && ok(r.flat)),
     ) &&
-    Object.values(o.fixedCharges).every((e) => ok(e.units))
+    Object.values(o.fixedCharges).every(
+      (e) => ok(e.units) && ok(e.amount) && (e.ranges ?? []).every((r) => ok(r.perUnit) && ok(r.flat)),
+    )
   );
 }
 
@@ -312,6 +355,135 @@ function Dec({
   );
 }
 
+/** The models' prices a charge or fixed charge has. */
+type PriceModel = ChargeProperties["model"] | FixedChargeProperties["model"];
+
+/** The price fields of a charge or fixed charge: placeholders show the plan's prices. */
+function PriceFields({
+  m,
+  currency,
+  edit,
+  set,
+}: {
+  m: PriceModel | undefined;
+  currency: string;
+  edit: ChargeEdit;
+  set: (patch: Partial<ChargeEdit>) => void;
+}) {
+  const t = useT();
+  const ranges = m?.case === "graduated" || m?.case === "volume" ? m.value.ranges : [];
+  const pctRanges = m?.case === "graduatedPercentage" ? m.value.ranges : [];
+  const setRange = (i: number, patch: Partial<{ perUnit: string; flat: string }>) => {
+    const n = Math.max(ranges.length, pctRanges.length);
+    const rs = Array.from({ length: n }, (_, j) => edit.ranges?.[j] ?? { perUnit: "", flat: "" });
+    rs[i] = { ...rs[i]!, ...patch };
+    set({ ranges: rs });
+  };
+  return (
+    <>
+      {(m?.case === "standard" || m?.case === "package" || m?.case === "percentage") && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          {(m.case === "standard" || m.case === "package") && (
+            <Dec
+              label={m.case === "package" ? t("subscriptions.packagePrice") : t("subscriptions.unitPrice")}
+              value={edit.amount}
+              placeholder={m.value.amount}
+              onChange={(v) => set({ amount: v })}
+              suffix={currency}
+            />
+          )}
+          {m.case === "package" && (
+            <>
+              <Field label={t("subscriptions.packageSize")} optional>
+                <Input
+                  size="sm"
+                  value={edit.packageSize ?? ""}
+                  placeholder={String(m.value.packageSize)}
+                  onChange={(e) => set({ packageSize: e.target.value })}
+                  inputMode="numeric"
+                  mono
+                />
+              </Field>
+              <Field label={t("subscriptions.freeUnits")} optional>
+                <Input
+                  size="sm"
+                  value={edit.freeUnits ?? ""}
+                  placeholder={String(m.value.freeUnits)}
+                  onChange={(e) => set({ freeUnits: e.target.value })}
+                  inputMode="numeric"
+                  mono
+                />
+              </Field>
+            </>
+          )}
+          {m.case === "percentage" && (
+            <>
+              <Dec
+                label={t("subscriptions.rate")}
+                value={edit.rate}
+                placeholder={m.value.rate}
+                onChange={(v) => set({ rate: v })}
+                suffix="%"
+              />
+              <Dec
+                label={t("subscriptions.fixedFee")}
+                value={edit.fixedAmount}
+                placeholder={m.value.fixedAmount || "0"}
+                onChange={(v) => set({ fixedAmount: v })}
+                suffix={currency}
+              />
+            </>
+          )}
+        </div>
+      )}
+      {(ranges.length > 0 || pctRanges.length > 0) && (
+        <table className="w-full text-callout">
+          <thead>
+            <tr className="text-left text-caption text-fg-subtle">
+              <th className="py-1 pr-3 font-medium">{t("subscriptions.range")}</th>
+              <th className="py-1 pr-3 font-medium">
+                {pctRanges.length ? t("subscriptions.rate") : t("subscriptions.unitPrice")}
+              </th>
+              <th className="py-1 font-medium">{t("subscriptions.flatFee")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(ranges.length ? ranges : pctRanges).map((r, i) => (
+              <tr key={`${r.fromValue}-${r.toValue}`}>
+                <td className="py-1 pr-3 font-mono text-fg-muted">
+                  {r.fromValue} – {r.toValue || "∞"}
+                </td>
+                <td className="py-1 pr-3">
+                  <Input
+                    size="sm"
+                    aria-label={t("subscriptions.unitPrice")}
+                    value={edit.ranges?.[i]?.perUnit ?? ""}
+                    placeholder={"perUnitAmount" in r ? r.perUnitAmount : r.rate}
+                    onChange={(e) => setRange(i, { perUnit: e.target.value })}
+                    inputMode="decimal"
+                    mono
+                  />
+                </td>
+                <td className="py-1">
+                  <Input
+                    size="sm"
+                    aria-label={t("subscriptions.flatFee")}
+                    value={edit.ranges?.[i]?.flat ?? ""}
+                    placeholder={r.flatAmount || "0"}
+                    onChange={(e) => setRange(i, { flat: e.target.value })}
+                    inputMode="decimal"
+                    mono
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
+  );
+}
+
 /** The edits of one charge: its invoice name, minimum and price. */
 export function ChargeOverride({
   c,
@@ -326,15 +498,6 @@ export function ChargeOverride({
 }) {
   const t = useT();
   const set = (patch: Partial<ChargeEdit>) => onChange({ ...edit, ...patch });
-  const m = c.properties?.model;
-  const ranges = m?.case === "graduated" || m?.case === "volume" ? m.value.ranges : [];
-  const pctRanges = m?.case === "graduatedPercentage" ? m.value.ranges : [];
-  const setRange = (i: number, patch: Partial<{ perUnit: string; flat: string }>) => {
-    const n = Math.max(ranges.length, pctRanges.length);
-    const rs = Array.from({ length: n }, (_, j) => edit.ranges?.[j] ?? { perUnit: "", flat: "" });
-    rs[i] = { ...rs[i]!, ...patch };
-    set({ ranges: rs });
-  };
   return (
     <Card>
       <div className="flex flex-col gap-3">
@@ -363,139 +526,52 @@ export function ChargeOverride({
             />
           )}
         </div>
-        {editable.has(c.chargeModel) && (
-          <div className="grid gap-3 sm:grid-cols-3">
-            {(m?.case === "standard" || m?.case === "package") && (
-              <Dec
-                label={m.case === "package" ? t("subscriptions.packagePrice") : t("subscriptions.unitPrice")}
-                value={edit.amount}
-                placeholder={m.value.amount}
-                onChange={(v) => set({ amount: v })}
-                suffix={currency}
-              />
-            )}
-            {m?.case === "package" && (
-              <>
-                <Field label={t("subscriptions.packageSize")} optional>
-                  <Input
-                    size="sm"
-                    value={edit.packageSize ?? ""}
-                    placeholder={String(m.value.packageSize)}
-                    onChange={(e) => set({ packageSize: e.target.value })}
-                    inputMode="numeric"
-                    mono
-                  />
-                </Field>
-                <Field label={t("subscriptions.freeUnits")} optional>
-                  <Input
-                    size="sm"
-                    value={edit.freeUnits ?? ""}
-                    placeholder={String(m.value.freeUnits)}
-                    onChange={(e) => set({ freeUnits: e.target.value })}
-                    inputMode="numeric"
-                    mono
-                  />
-                </Field>
-              </>
-            )}
-            {m?.case === "percentage" && (
-              <>
-                <Dec
-                  label={t("subscriptions.rate")}
-                  value={edit.rate}
-                  placeholder={m.value.rate}
-                  onChange={(v) => set({ rate: v })}
-                  suffix="%"
-                />
-                <Dec
-                  label={t("subscriptions.fixedFee")}
-                  value={edit.fixedAmount}
-                  placeholder={m.value.fixedAmount || "0"}
-                  onChange={(v) => set({ fixedAmount: v })}
-                  suffix={currency}
-                />
-              </>
-            )}
-          </div>
-        )}
-        {(ranges.length > 0 || pctRanges.length > 0) && (
-          <table className="w-full text-callout">
-            <thead>
-              <tr className="text-left text-caption text-fg-subtle">
-                <th className="py-1 pr-3 font-medium">{t("subscriptions.range")}</th>
-                <th className="py-1 pr-3 font-medium">
-                  {pctRanges.length ? t("subscriptions.rate") : t("subscriptions.unitPrice")}
-                </th>
-                <th className="py-1 font-medium">{t("subscriptions.flatFee")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(ranges.length ? ranges : pctRanges).map((r, i) => (
-                <tr key={`${r.fromValue}-${r.toValue}`}>
-                  <td className="py-1 pr-3 font-mono text-fg-muted">
-                    {r.fromValue} – {r.toValue || "∞"}
-                  </td>
-                  <td className="py-1 pr-3">
-                    <Input
-                      size="sm"
-                      aria-label={t("subscriptions.unitPrice")}
-                      value={edit.ranges?.[i]?.perUnit ?? ""}
-                      placeholder={"perUnitAmount" in r ? r.perUnitAmount : r.rate}
-                      onChange={(e) => setRange(i, { perUnit: e.target.value })}
-                      inputMode="decimal"
-                      mono
-                    />
-                  </td>
-                  <td className="py-1">
-                    <Input
-                      size="sm"
-                      aria-label={t("subscriptions.flatFee")}
-                      value={edit.ranges?.[i]?.flat ?? ""}
-                      placeholder={r.flatAmount || "0"}
-                      onChange={(e) => setRange(i, { flat: e.target.value })}
-                      inputMode="decimal"
-                      mono
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        <PriceFields
+          m={editable.has(c.chargeModel) ? c.properties?.model : undefined}
+          currency={currency}
+          edit={edit}
+          set={set}
+        />
       </div>
     </Card>
   );
 }
 
-/** The edits of one fixed charge: its invoice name and units. */
+/** The edits of one fixed charge: its invoice name, units and price. */
 export function FixedChargeOverride({
   c,
+  currency,
   edit,
   onChange,
 }: {
   c: FixedCharge;
-  edit: { units?: string; name?: string };
-  onChange: (e: { units?: string; name?: string }) => void;
+  currency: string;
+  edit: FixedEdit;
+  onChange: (e: FixedEdit) => void;
 }) {
   const t = useT();
+  const set = (patch: Partial<FixedEdit>) => onChange({ ...edit, ...patch });
   return (
     <Card>
-      <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
-        <Field label={t("subscriptions.lineName")} optional>
-          <Input
-            size="sm"
-            value={edit.name ?? ""}
-            placeholder={c.invoiceDisplayName || c.code}
-            onChange={(e) => onChange({ ...edit, name: e.target.value })}
-            maxLength={255}
+      <div className="flex flex-col gap-3">
+        <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
+          <Field label={t("subscriptions.lineName")} optional>
+            <Input
+              size="sm"
+              value={edit.name ?? ""}
+              placeholder={c.invoiceDisplayName || c.code}
+              onChange={(e) => set({ name: e.target.value })}
+              maxLength={255}
+            />
+          </Field>
+          <Dec
+            label={t("subscriptions.units")}
+            value={edit.units}
+            placeholder={c.units}
+            onChange={(v) => set({ units: v })}
           />
-        </Field>
-        <Dec
-          label={t("subscriptions.units")}
-          value={edit.units}
-          placeholder={c.units}
-          onChange={(v) => onChange({ ...edit, units: v })}
-        />
+        </div>
+        <PriceFields m={c.properties?.model} currency={currency} edit={edit} set={set} />
       </div>
     </Card>
   );
@@ -574,6 +650,7 @@ export function OverridesFields({
             <FixedChargeOverride
               key={c.id}
               c={c}
+              currency={currency}
               edit={value.fixedCharges[c.id] ?? {}}
               onChange={(e) => set({ fixedCharges: { ...value.fixedCharges, [c.id]: e } })}
             />

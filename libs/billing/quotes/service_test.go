@@ -615,7 +615,10 @@ func TestExecuteChargeOverrides(t *testing.T) {
 				}},
 				"minAmountCents": 5_000, "invoiceDisplayName": "API calls",
 			}},
-			"fixedCharges": []any{map[string]any{"addOnCode": a.Code, "units": "3", "invoiceDisplayName": "Seats"}},
+			"fixedCharges": []any{map[string]any{
+				"addOnCode": a.Code, "units": "3", "invoiceDisplayName": "Seats",
+				"properties": map[string]any{"amount": "8"},
+			}},
 		},
 	}}})
 	q := f.quote(t, quote.OrderTypeSubscriptionCreation, items)
@@ -653,8 +656,8 @@ func TestExecuteChargeOverrides(t *testing.T) {
 	fixed := billingtest.Read(f.h, func(ctx context.Context, r port.Repos) ([]*catalog.FixedCharge, error) {
 		return r.FixedCharges.ListByPlan(ctx, f.h.OrgID(), s.PlanID)
 	})
-	if len(fixed) != 1 || fixed[0].Units.Cmp(money.MustParse("3")) != 0 {
-		t.Errorf("got fixed charges = %+v, want = one of 3 units", fixed)
+	if len(fixed) != 1 || fixed[0].Units.Cmp(money.MustParse("3")) != 0 || !fixed[0].Properties.Equal(catalog.MustProperties(`{"amount":"8"}`)) {
+		t.Errorf("got fixed charges = %+v, want = one of 3 units at 8", fixed)
 	}
 }
 

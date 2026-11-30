@@ -9,7 +9,14 @@ import {
 import { FixedChargeModel, FixedChargeSchema } from "@tanvo/proto/tanvo/catalog/v1/fixed_charge_pb";
 import { PlanSchema } from "@tanvo/proto/tanvo/catalog/v1/plan_pb";
 import { describe, expect, it } from "vitest";
-import { chargeEditOf, chargeModelName, editsOf, fixedChargeModelName, propertiesJson } from "./-charges.ts";
+import {
+  chargeEditOf,
+  chargeModelName,
+  editsOf,
+  fixedChargeModelName,
+  fixedEditOf,
+  propertiesJson,
+} from "./-charges.ts";
 import type { PlanItem } from "./-items.ts";
 
 const props = (model: Parameters<typeof create<typeof ChargePropertiesSchema>>[1]) =>
@@ -182,6 +189,39 @@ describe("editsOf", () => {
     expect(editsOf(plan, item, "USD")).toEqual({
       charges: { c1: { minAmount: "1.00" } },
       fixedCharges: { f1: { units: "3", name: "Seats" } },
+    });
+  });
+});
+
+describe("fixedEditOf", () => {
+  const volume = create(FixedChargeSchema, {
+    id: "f1",
+    units: "1",
+    invoiceDisplayName: "Seats",
+    properties: {
+      model: {
+        case: "volume",
+        value: { ranges: [{ fromValue: "0", toValue: "", perUnitAmount: "10", flatAmount: "0" }] },
+      },
+    },
+  });
+  it.each([
+    ["nothing when unchanged", { units: "1", invoiceDisplayName: "Seats" }, {}],
+    [
+      "the units, name and price",
+      {
+        units: "4",
+        invoiceDisplayName: "Licences",
+        properties: { volumeRanges: [{ fromValue: 0, toValue: null, perUnitAmount: "8", flatAmount: "0" }] },
+      },
+      { units: "4", name: "Licences", ranges: [{ perUnit: "8", flat: "" }] },
+    ],
+  ])("reads %s", (_, o, want) => {
+    expect(fixedEditOf(volume, { addOnCode: "seats", ...o })).toEqual(want);
+  });
+  it("writes the fixed charge's properties", () => {
+    expect(propertiesJson(volume.properties!)).toEqual({
+      volumeRanges: [{ fromValue: 0, toValue: null, perUnitAmount: "10", flatAmount: "0" }],
     });
   });
 });
