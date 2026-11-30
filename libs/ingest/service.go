@@ -7,6 +7,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/event"
@@ -49,6 +50,13 @@ type Config struct {
 	Signals UsageSignaler
 	// Source is the source stamped on events; [SourceAPI] when empty.
 	Source string
+	// MaxPast refuses events whose timestamp is further than this before
+	// the ingestion time (lago LAGO_EVENTS_MAX_PAST_DAYS); 0 turns it off.
+	MaxPast time.Duration
+	// MaxFuture refuses events whose timestamp is further than this after
+	// the ingestion time (lago LAGO_EVENTS_MAX_FUTURE_HOURS); 0 turns it
+	// off.
+	MaxFuture time.Duration
 }
 
 // Service is the event intake. It is safe for concurrent use.
@@ -73,6 +81,9 @@ func NewService(cfg Config) (*Service, error) {
 	}
 	if cfg.Mode == "" {
 		cfg.Mode = ModePostgres
+	}
+	if cfg.MaxPast < 0 || cfg.MaxFuture < 0 {
+		return nil, errors.New("ingest: service: negative timestamp window")
 	}
 	if cfg.Source == "" {
 		cfg.Source = SourceAPI
@@ -148,7 +159,7 @@ func (s *Service) CreateBatch(ctx context.Context, org core.OrganizationID, ins 
 	events := make([]*event.Event, len(ins))
 	errs := map[int]error{}
 	for i, in := range ins {
-		e, err := normalize(org, in, now)
+		e, err := normalize(org, in, now, s.window())
 		if err != nil {
 			errs[i] = err
 			continue
@@ -176,6 +187,11 @@ func (s *Service) CreateBatch(ctx context.Context, org core.OrganizationID, ins 
 	default:
 		return nil, fmt.Errorf("ingest: unknown mode %q", m)
 	}
+}
+
+// window returns the configured timestamp window.
+func (s *Service) window() window {
+	return window{past: s.cfg.MaxPast, future: s.cfg.MaxFuture}
 }
 
 // evaluate applies the metric's expression to e; an expression that cannot

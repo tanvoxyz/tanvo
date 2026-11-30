@@ -180,3 +180,23 @@ func TestClone(t *testing.T) {
 		t.Errorf("Clone shares properties: got = %s, want = 1", e.Properties["a"])
 	}
 }
+
+// source: spec/services/events/timestamp_window_spec.rb:9
+func TestTimestampInRange(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		t    time.Time
+		want bool
+	}{
+		{time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC), true},
+		{time.Unix(0, 0), true},
+		{time.Unix(-1, 0), false},
+		{time.Date(2299, 12, 31, 23, 59, 59, 0, time.UTC), true},
+		{time.Date(2300, 1, 1, 0, 0, 0, 0, time.UTC), false},
+	}
+	for _, tt := range tests {
+		if got := TimestampInRange(tt.t); got != tt.want {
+			t.Errorf("TimestampInRange(%v) got = %v, want = %v", tt.t, got, tt.want)
+		}
+	}
+}

@@ -475,6 +475,8 @@ POST /v1/events, /v1/events:batch
 | `TANVO_INGEST_KAFKA_ORGANIZATIONS` | | 无论默认模式都经 Kafka 摄取的组织 |
 | `TANVO_BILLING_INGEST_BARRIER_MAX_WAIT` | `1h` | Kafka 模式组织的周期计费等待计费时刻之前收到的事件的最长时间（§7.1），最多 `168h`；`0` 立即计费 |
 | `TANVO_INGEST_POSTGRES_ORGANIZATIONS` | | 无论默认模式都在 PostgreSQL 中摄取的组织 |
+| `TANVO_EVENTS_MAX_PAST` | | 拒绝时间戳早于摄取时间超过该值的事件，报 `timestamp` `value_is_out_of_range`（例如 `720h`）；未设置或 `0` 关闭。早于 1970 年或从 2300 年起的时间戳始终被拒绝 |
+| `TANVO_EVENTS_MAX_FUTURE` | | 拒绝时间戳晚于摄取时间超过该值的事件（例如 `24h`，可发现以毫秒误作秒发送的时间戳）；未设置或 `0` 关闭 |
 | `TANVO_INGEST_ENRICH_CONCURRENCY` | `4` | 单个消费者的富化并发度 |
 | `TANVO_EVENTSTORE_SCHEMA` | `eventstore` | PostgreSQL 事件存储的 schema |
 | `TANVO_EVENTSTORE_HASH_PARTITIONS` | `4` | PostgreSQL 事件存储的哈希分区数，创建时确定 |

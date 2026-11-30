@@ -64,6 +64,8 @@ func newIngestService(cfg config.Config, st *store.Store, engine *billing.Engine
 		Postgres:  txStore{store: st, schema: cfg.EventStoreSchema},
 		InAdvance: inAdvanceBiller{engine: engine},
 		Signals:   usageTracker{engine: engine},
+		MaxPast:   cfg.EventsMaxPast,
+		MaxFuture: cfg.EventsMaxFuture,
 	}
 	if producer != nil {
 		ic.Producer = kafka.RawProducer{Client: producer, Topic: topics(cfg).Raw}

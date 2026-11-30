@@ -278,6 +278,14 @@ type Config struct {
 	// IngestPostgresOrganizations ingest in postgres mode whatever
 	// IngestMode.
 	IngestPostgresOrganizations []string `koanf:"ingest_postgres_organizations"`
+	// EventsMaxPast refuses events whose timestamp is further than this
+	// before their ingestion (lago LAGO_EVENTS_MAX_PAST_DAYS); 0 turns it
+	// off.
+	EventsMaxPast time.Duration `koanf:"events_max_past"`
+	// EventsMaxFuture refuses events whose timestamp is further than this
+	// after their ingestion (lago LAGO_EVENTS_MAX_FUTURE_HOURS); 0 turns
+	// it off.
+	EventsMaxFuture time.Duration `koanf:"events_max_future"`
 	// IngestEnrichConcurrency is the enrichment concurrency of a consumer.
 	IngestEnrichConcurrency int `koanf:"ingest_enrich_concurrency"`
 
@@ -687,6 +695,12 @@ func (c Config) Validate() error {
 	}
 	if c.AnrokDraftTaxesCacheTTL < 0 {
 		bad("anrok_draft_taxes_cache_ttl", "must not be negative")
+	}
+	if c.EventsMaxPast < 0 {
+		bad("events_max_past", "must not be negative")
+	}
+	if c.EventsMaxFuture < 0 {
+		bad("events_max_future", "must not be negative")
 	}
 	if c.AnalyticsCacheTTL < 0 {
 		bad("analytics_cache_ttl", "must not be negative")

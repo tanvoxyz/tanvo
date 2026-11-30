@@ -135,7 +135,7 @@ func parseAmount(v any) (*money.Decimal, bool) {
 // normalize turns an input into an event of org received at now, or
 // returns the input's field errors as a *core.ValidationError. The event
 // has no ID yet.
-func normalize(org core.OrganizationID, in Input, now time.Time) (*event.Event, error) {
+func normalize(org core.OrganizationID, in Input, now time.Time, w window) (*event.Event, error) {
 	var v core.Validator
 	e := &event.Event{
 		OrganizationID:         org,
@@ -152,6 +152,7 @@ func normalize(org core.OrganizationID, in Input, now time.Time) (*event.Event, 
 		t, err := event.ParseTimestamp(in.Timestamp)
 		if v.Check(err == nil, "timestamp", event.CodeInvalidTimestamp) {
 			e.Timestamp = t
+			v.Check(w.within(t, now), "timestamp", core.CodeOutOfRange)
 		}
 	}
 	props, err := event.NormalizeProperties(in.Properties)
@@ -171,4 +172,19 @@ func normalize(org core.OrganizationID, in Input, now time.Time) (*event.Event, 
 		e.Properties = map[string]string{}
 	}
 	return e, nil
+}
+
+// window bounds event timestamps around the ingestion time; a zero bound
+// is off (lago Events::TimestampWindow MAX_PAST_DAYS, MAX_FUTURE_HOURS).
+type window struct {
+	past, future time.Duration
+}
+
+// within reports whether t is within w around now. The fixed range of
+// [event.TimestampInRange] is checked by the event's validation.
+func (w window) within(t, now time.Time) bool {
+	if w.past > 0 && t.Before(now.Add(-w.past)) {
+		return false
+	}
+	return w.future <= 0 || !t.After(now.Add(w.future))
 }

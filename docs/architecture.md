@@ -475,6 +475,8 @@ Settings are `TANVO_*` environment variables over an optional TOML file (`--conf
 | `TANVO_INGEST_KAFKA_ORGANIZATIONS` | | Organizations ingesting through Kafka whatever the mode |
 | `TANVO_BILLING_INGEST_BARRIER_MAX_WAIT` | `1h` | Longest wait of the periodic billing of a Kafka-mode organization for the events received before its billing instant (§7.1), up to `168h`; `0` bills at once |
 | `TANVO_INGEST_POSTGRES_ORGANIZATIONS` | | Organizations ingesting in PostgreSQL whatever the mode |
+| `TANVO_EVENTS_MAX_PAST` | | Refuses events whose timestamp is further than this before their ingestion, as `timestamp` `value_is_out_of_range` (for example `720h`); unset or `0` turns it off. Timestamps before 1970 or from 2300 are always refused |
+| `TANVO_EVENTS_MAX_FUTURE` | | Refuses events whose timestamp is further than this after their ingestion (for example `24h`, catching milliseconds sent as seconds); unset or `0` turns it off |
 | `TANVO_INGEST_ENRICH_CONCURRENCY` | `4` | Enrichment concurrency of a consumer |
 | `TANVO_EVENTSTORE_SCHEMA` | `eventstore` | Schema of the PostgreSQL event store |
 | `TANVO_EVENTSTORE_HASH_PARTITIONS` | `4` | Hash partitions of the PostgreSQL event store, fixed at creation |

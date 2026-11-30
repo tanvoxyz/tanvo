@@ -560,7 +560,7 @@ func TestInputJSON(t *testing.T) {
 	if err := json.Unmarshal([]byte(`{"transaction_id":"t","code":"c","external_subscription_id":"s","timestamp":1704070923.123456,"properties":{"n":123456789012345678901234567890.5,"b":true,"x":null},"precise_total_amount_cents":1.10}`), &in); err != nil {
 		t.Fatalf("Unmarshal() error = %v", err)
 	}
-	e, err := normalize(testOrg, in, testNow)
+	e, err := normalize(testOrg, in, testNow, window{})
 	if err != nil {
 		t.Fatalf("normalize() error = %v", err)
 	}
@@ -579,7 +579,7 @@ func TestInputJSON(t *testing.T) {
 	if want := time.Date(2024, 1, 1, 1, 2, 3, 123456000, time.UTC); !e.Timestamp.Equal(want) {
 		t.Errorf("timestamp got = %v, want = %v", e.Timestamp, want)
 	}
-	_, err = normalize(testOrg, Input{TransactionID: "t", Code: "c", ExternalSubscriptionID: "s", Properties: map[string]any{"o": map[string]any{}}}, testNow)
+	_, err = normalize(testOrg, Input{TransactionID: "t", Code: "c", ExternalSubscriptionID: "s", Properties: map[string]any{"o": map[string]any{}}}, testNow, window{})
 	if !hasField(err, "properties", event.CodeInvalidProperties) {
 		t.Errorf("nested error got = %v, want = properties: %s", err, event.CodeInvalidProperties)
 	}

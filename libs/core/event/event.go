@@ -80,7 +80,9 @@ func (e *Event) Validate() error {
 	v.String("transaction_id", e.TransactionID, 255)
 	v.String("code", e.Code, 255)
 	v.String("external_subscription_id", e.ExternalSubscriptionID, 255)
-	v.Check(!e.Timestamp.IsZero(), "timestamp", core.CodeRequired)
+	if v.Check(!e.Timestamp.IsZero(), "timestamp", core.CodeRequired) {
+		v.Check(TimestampInRange(e.Timestamp), "timestamp", core.CodeOutOfRange)
+	}
 	if op, ok := e.Properties[OperationTypeProperty]; ok {
 		v.Check(OperationType(op).Valid(), "properties."+OperationTypeProperty, core.CodeInvalid)
 	}
@@ -104,6 +106,13 @@ func (e *Event) Clone() *Event {
 		c.PreciseTotalAmount = &d
 	}
 	return &c
+}
+
+// TimestampInRange reports whether t is in the range every event store
+// holds: from 1970-01-01 to before 2300-01-01 UTC, where ClickHouse
+// DateTime64 stops (lago Events::TimestampWindow EARLIEST and LATEST).
+func TimestampInRange(t time.Time) bool {
+	return !t.Before(time.Date(1970, 1, 1, 0, 0, 0, 0, time.UTC)) && t.Before(time.Date(2300, 1, 1, 0, 0, 0, 0, time.UTC))
 }
 
 // ParseTimestamp parses an event timestamp: an RFC 3339 string or Unix
