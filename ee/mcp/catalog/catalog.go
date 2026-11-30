@@ -28,6 +28,7 @@ import (
 // tokens.
 var excluded = []string{
 	"/tanvo.dataapi.v1.",
+	"/tanvo.assistant.v1.",
 	"/tanvo.access.v1.ServiceTokenService/",
 	"/tanvo.analytics.v1.AnalyticsService/CreateDataApiToken",
 }

@@ -1,0 +1,251 @@
+// Copyright 2026 The Tanvo Authors
+// SPDX-License-Identifier: Apache-2.0
+
+edition = "2023";
+
+// Package tanvo.assistant.v1 is the API of the billing assistant: an AI
+// agent that answers a member's questions about their organization's
+// billing with the API's own RPCs as tools. It is served by the
+// enterprise assistant service (`tanvo-assistant`, architecture §14.3),
+// not by the core server, and authenticated by the MCP tokens that
+// tanvo.access.v1.ServiceTokenService.CreateMcpToken returns: the
+// assistant calls the API with the caller's token, so it can do and see
+// only what the member can.
+package tanvo.assistant.v1;
+
+import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/timestamp.proto";
+import "tanvo/common/v1/options.proto";
+
+// AssistantService holds the conversations of each member with the
+// assistant. A member sees only their own conversations.
+service AssistantService {
+  // Sends a message to a conversation, or starts one, and streams the
+  // assistant's answer: the conversation first, then the text as it is
+  // written, the tools it calls and their results, and each message once
+  // saved. The assistant writes only when the token allows writes. The
+  // stream ends when the answer is complete; closing it stops the
+  // assistant, and what it said until then is kept.
+  rpc SendMessage(SendMessageRequest) returns (stream SendMessageResponse) {
+    option (google.api.http) = {
+      post: "/v1/assistant/messages"
+      body: "*"
+    };
+    option (tanvo.common.v1.access) = {permission: "ai_conversations:create"};
+  }
+
+  // Lists the caller's conversations, the most recently active first.
+  rpc ListConversations(ListConversationsRequest) returns (ListConversationsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/assistant/conversations"};
+    option (tanvo.common.v1.access) = {permission: "ai_conversations:view"};
+  }
+
+  // Returns one of the caller's conversations with its messages.
+  rpc GetConversation(GetConversationRequest) returns (GetConversationResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/assistant/conversations/{id}"};
+    option (tanvo.common.v1.access) = {permission: "ai_conversations:view"};
+  }
+
+  // Deletes one of the caller's conversations and its messages.
+  rpc DeleteConversation(DeleteConversationRequest) returns (DeleteConversationResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {delete: "/v1/assistant/conversations/{id}"};
+    option (tanvo.common.v1.access) = {permission: "ai_conversations:create"};
+  }
+
+  // Exports the full result behind a tool call of a conversation as CSV:
+  // the assistant calls the tool again with the same arguments, follows
+  // every page, and returns a link to the file that works for seven days.
+  // Only the results of tools without side effects can be exported.
+  rpc ExportResult(ExportResultRequest) returns (ExportResultResponse) {
+    option (google.api.http) = {
+      post: "/v1/assistant/conversations/{conversation_id}/exports"
+      body: "*"
+    };
+    option (tanvo.common.v1.access) = {permission: "ai_conversations:view"};
+  }
+}
+
+// A conversation of a member with the assistant.
+message Conversation {
+  // The conversation's ID.
+  string id = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The conversation's name: the start of its first message.
+  string name = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When the conversation started.
+  google.protobuf.Timestamp created_at = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When the last message was added.
+  google.protobuf.Timestamp updated_at = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// The author of a message.
+enum Role {
+  // Not set.
+  ROLE_UNSPECIFIED = 0;
+  // The member.
+  ROLE_USER = 1;
+  // The assistant: text, tool calls or both.
+  ROLE_ASSISTANT = 2;
+  // The result of a tool call.
+  ROLE_TOOL = 3;
+}
+
+// A message of a conversation.
+message Message {
+  // The message's ID.
+  string id = 1;
+  // Who wrote it.
+  Role role = 2;
+  // The text of a member's or the assistant's message, in Markdown.
+  string text = 3;
+  // The tools the assistant calls in this message.
+  repeated ToolCall tool_calls = 4;
+  // The result of a tool call, for ROLE_TOOL.
+  ToolResult tool_result = 5;
+  // Why the assistant failed to answer, when it did; the text holds what
+  // it wrote before.
+  string error = 6;
+  // When the message was written.
+  google.protobuf.Timestamp created_at = 7;
+}
+
+// A call of a tool by the assistant.
+message ToolCall {
+  // The call's ID, which its result names.
+  string id = 1;
+  // The tool's name.
+  string name = 2;
+  // The arguments, a JSON object.
+  string arguments = 3;
+}
+
+// The result of a tool call.
+message ToolResult {
+  // The ID of the call.
+  string tool_call_id = 1;
+  // The tool's name.
+  string name = 2;
+  // The result as the assistant read it: JSON, or the error.
+  string content = 3;
+  // Whether the call failed.
+  bool is_error = 4;
+  // Whether ExportResult can export the call's full result.
+  bool exportable = 5;
+}
+
+// The request of AssistantService.SendMessage.
+message SendMessageRequest {
+  // The conversation to continue; empty starts a new one.
+  string conversation_id = 1 [(buf.validate.field).string.uuid = true];
+  // The member's message.
+  string text = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.max_len = 16000
+  ];
+}
+
+// An event of the answer to AssistantService.SendMessage.
+message SendMessageResponse {
+  // The event.
+  oneof event {
+    // The conversation, first.
+    Conversation conversation = 1;
+    // Text the assistant wrote since the last event.
+    string text_delta = 2;
+    // A tool the assistant starts to call.
+    ToolCall tool_call = 3;
+    // The result of a tool call.
+    ToolResult tool_result = 4;
+    // A message once saved: the member's, then the assistant's and the
+    // tool results, in order.
+    Message message = 5;
+  }
+}
+
+// The request of AssistantService.ListConversations.
+message ListConversationsRequest {
+  // The maximum number of results; 20 by default, at most 100.
+  int32 page_size = 1 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+  // The next_page_token of the previous page.
+  string page_token = 2 [(buf.validate.field).string.max_len = 1024];
+}
+
+// The response of AssistantService.ListConversations.
+message ListConversationsResponse {
+  // The conversations of this page.
+  repeated Conversation conversations = 1;
+  // The token of the next page; empty on the last page.
+  string next_page_token = 2;
+}
+
+// The request of AssistantService.GetConversation.
+message GetConversationRequest {
+  // The conversation's ID.
+  string id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+// The response of AssistantService.GetConversation.
+message GetConversationResponse {
+  // The conversation.
+  Conversation conversation = 1;
+  // Its messages, oldest first.
+  repeated Message messages = 2;
+}
+
+// The request of AssistantService.DeleteConversation.
+message DeleteConversationRequest {
+  // The conversation's ID.
+  string id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+// The response of AssistantService.DeleteConversation.
+message DeleteConversationResponse {}
+
+// The request of AssistantService.ExportResult.
+message ExportResultRequest {
+  // The conversation's ID.
+  string conversation_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  // The ID of the tool call whose result to export.
+  string tool_call_id = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 255
+    }
+  ];
+}
+
+// The response of AssistantService.ExportResult.
+message ExportResultResponse {
+  // The link to the CSV file.
+  string file_url = 1;
+  // The file's name.
+  string filename = 2;
+  // The end of the link's validity.
+  google.protobuf.Timestamp expires_at = 3;
+  // The number of rows.
+  int64 row_count = 4;
+  // Whether the rows stop at the export's limit.
+  bool truncated = 5;
+}

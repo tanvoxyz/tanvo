@@ -44,6 +44,11 @@ info:
      the last `months` months (12 by default), oldest first, in UTC, and
      can be restricted to one currency, billing entity or customer.
 
+    ## tanvo.assistant.v1.AssistantService
+
+    AssistantService holds the conversations of each member with the
+     assistant. A member sees only their own conversations.
+
     ## tanvo.attribution.v1.UsageAttributionService
 
     UsageAttributionService manages attribution types and queries
@@ -1469,6 +1474,153 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.coupon.v1.TerminateAppliedCouponResponse'
+  /v1/assistant/conversations:
+    get:
+      tags:
+        - AssistantService
+      summary: ListConversations
+      description: Lists the caller's conversations, the most recently active first.
+      operationId: tanvo.assistant.v1.AssistantService.ListConversations
+      parameters:
+        - name: page_size
+          in: query
+          description: The maximum number of results; 20 by default, at most 100.
+          schema:
+            type: integer
+            title: page_size
+            maximum: 100
+            minimum: 0
+            format: int32
+        - name: page_token
+          in: query
+          description: The next_page_token of the previous page.
+          schema:
+            type: string
+            title: page_token
+            maxLength: 1024
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.assistant.v1.ListConversationsResponse'
+  /v1/assistant/conversations/{conversation_id}/exports:
+    post:
+      tags:
+        - AssistantService
+      summary: ExportResult
+      description: |-
+        Exports the full result behind a tool call of a conversation as CSV:
+         the assistant calls the tool again with the same arguments, follows
+         every page, and returns a link to the file that works for seven days.
+         Only the results of tools without side effects can be exported.
+      operationId: tanvo.assistant.v1.AssistantService.ExportResult
+      parameters:
+        - name: conversation_id
+          in: path
+          description: The conversation's ID.
+          required: true
+          schema:
+            type: string
+            title: conversation_id
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tool_call_id:
+                  type: string
+                  title: tool_call_id
+                  maxLength: 255
+                  minLength: 1
+                  description: The ID of the tool call whose result to export.
+              title: ExportResultRequest
+              required:
+                - tool_call_id
+              additionalProperties: false
+              description: The request of AssistantService.ExportResult.
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.assistant.v1.ExportResultResponse'
+  /v1/assistant/conversations/{id}:
+    get:
+      tags:
+        - AssistantService
+      summary: GetConversation
+      description: Returns one of the caller's conversations with its messages.
+      operationId: tanvo.assistant.v1.AssistantService.GetConversation
+      parameters:
+        - name: id
+          in: path
+          description: The conversation's ID.
+          required: true
+          schema:
+            type: string
+            title: id
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.assistant.v1.GetConversationResponse'
+    delete:
+      tags:
+        - AssistantService
+      summary: DeleteConversation
+      description: Deletes one of the caller's conversations and its messages.
+      operationId: tanvo.assistant.v1.AssistantService.DeleteConversation
+      parameters:
+        - name: id
+          in: path
+          description: The conversation's ID.
+          required: true
+          schema:
+            type: string
+            title: id
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.assistant.v1.DeleteConversationResponse'
+  /v1/assistant/messages:
+    post:
+      tags:
+        - AssistantService
+      summary: SendMessage
+      description: |-
+        Sends a message to a conversation, or starts one, and streams the
+         assistant's answer: the conversation first, then the text as it is
+         written, the tools it calls and their results, and each message once
+         saved. The assistant writes only when the token allows writes. The
+         stream ends when the answer is complete; closing it stops the
+         assistant, and what it said until then is kept.
+      operationId: tanvo.assistant.v1.AssistantService.SendMessage
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/tanvo.assistant.v1.SendMessageRequest'
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.assistant.v1.SendMessageResponse'
   /v1/auth/current_user:
     get:
       tags:
@@ -20400,6 +20552,348 @@ components:
       description: |-
         RevenuePoint is the amount of one month in one currency (and, for the
          gross revenue, one billing entity).
+    tanvo.assistant.v1.Conversation:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          description: The conversation's ID.
+          readOnly: true
+        name:
+          type: string
+          title: name
+          description: 'The conversation''s name: the start of its first message.'
+          readOnly: true
+        created_at:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: created_at
+          description: When the conversation started.
+          readOnly: true
+        updated_at:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: updated_at
+          description: When the last message was added.
+          readOnly: true
+      title: Conversation
+      additionalProperties: false
+      description: A conversation of a member with the assistant.
+    tanvo.assistant.v1.DeleteConversationRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+          description: The conversation's ID.
+      title: DeleteConversationRequest
+      required:
+        - id
+      additionalProperties: false
+      description: The request of AssistantService.DeleteConversation.
+    tanvo.assistant.v1.DeleteConversationResponse:
+      type: object
+      title: DeleteConversationResponse
+      additionalProperties: false
+      description: The response of AssistantService.DeleteConversation.
+    tanvo.assistant.v1.ExportResultRequest:
+      type: object
+      properties:
+        conversation_id:
+          type: string
+          title: conversation_id
+          format: uuid
+          description: The conversation's ID.
+        tool_call_id:
+          type: string
+          title: tool_call_id
+          maxLength: 255
+          minLength: 1
+          description: The ID of the tool call whose result to export.
+      title: ExportResultRequest
+      required:
+        - conversation_id
+        - tool_call_id
+      additionalProperties: false
+      description: The request of AssistantService.ExportResult.
+    tanvo.assistant.v1.ExportResultResponse:
+      type: object
+      properties:
+        file_url:
+          type: string
+          title: file_url
+          description: The link to the CSV file.
+        filename:
+          type: string
+          title: filename
+          description: The file's name.
+        expires_at:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: expires_at
+          description: The end of the link's validity.
+        row_count:
+          type: string
+          title: row_count
+          format: int64
+          description: The number of rows.
+        truncated:
+          type: boolean
+          title: truncated
+          description: Whether the rows stop at the export's limit.
+      title: ExportResultResponse
+      additionalProperties: false
+      description: The response of AssistantService.ExportResult.
+    tanvo.assistant.v1.GetConversationRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          format: uuid
+          description: The conversation's ID.
+      title: GetConversationRequest
+      required:
+        - id
+      additionalProperties: false
+      description: The request of AssistantService.GetConversation.
+    tanvo.assistant.v1.GetConversationResponse:
+      type: object
+      properties:
+        conversation:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.assistant.v1.Conversation'
+          title: conversation
+          description: The conversation.
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.assistant.v1.Message'
+          title: messages
+          description: Its messages, oldest first.
+      title: GetConversationResponse
+      additionalProperties: false
+      description: The response of AssistantService.GetConversation.
+    tanvo.assistant.v1.ListConversationsRequest:
+      type: object
+      properties:
+        page_size:
+          type: integer
+          title: page_size
+          maximum: 100
+          minimum: 0
+          format: int32
+          description: The maximum number of results; 20 by default, at most 100.
+        page_token:
+          type: string
+          title: page_token
+          maxLength: 1024
+          description: The next_page_token of the previous page.
+      title: ListConversationsRequest
+      additionalProperties: false
+      description: The request of AssistantService.ListConversations.
+    tanvo.assistant.v1.ListConversationsResponse:
+      type: object
+      properties:
+        conversations:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.assistant.v1.Conversation'
+          title: conversations
+          description: The conversations of this page.
+        next_page_token:
+          type: string
+          title: next_page_token
+          description: The token of the next page; empty on the last page.
+      title: ListConversationsResponse
+      additionalProperties: false
+      description: The response of AssistantService.ListConversations.
+    tanvo.assistant.v1.Message:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          description: The message's ID.
+        role:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.assistant.v1.Role'
+          title: role
+          description: Who wrote it.
+        text:
+          type: string
+          title: text
+          description: The text of a member's or the assistant's message, in Markdown.
+        tool_calls:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.assistant.v1.ToolCall'
+          title: tool_calls
+          description: The tools the assistant calls in this message.
+        tool_result:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.assistant.v1.ToolResult'
+          title: tool_result
+          description: The result of a tool call, for ROLE_TOOL.
+        error:
+          type: string
+          title: error
+          description: |-
+            Why the assistant failed to answer, when it did; the text holds what
+             it wrote before.
+        created_at:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: created_at
+          description: When the message was written.
+      title: Message
+      additionalProperties: false
+      description: A message of a conversation.
+    tanvo.assistant.v1.Role:
+      type: string
+      title: Role
+      enum:
+        - ROLE_UNSPECIFIED
+        - ROLE_USER
+        - ROLE_ASSISTANT
+        - ROLE_TOOL
+      description: The author of a message.
+    tanvo.assistant.v1.SendMessageRequest:
+      type: object
+      properties:
+        conversation_id:
+          type: string
+          title: conversation_id
+          format: uuid
+          description: The conversation to continue; empty starts a new one.
+        text:
+          type: string
+          title: text
+          maxLength: 16000
+          description: The member's message.
+      title: SendMessageRequest
+      required:
+        - text
+      additionalProperties: false
+      description: The request of AssistantService.SendMessage.
+    tanvo.assistant.v1.SendMessageResponse:
+      type: object
+      anyOf:
+        - type: object
+          properties:
+            conversation:
+              allOf:
+                - $ref: '#/components/schemas/tanvo.assistant.v1.Conversation'
+              title: conversation
+              description: The conversation, first.
+          title: conversation
+        - type: object
+          properties:
+            message:
+              allOf:
+                - $ref: '#/components/schemas/tanvo.assistant.v1.Message'
+              title: message
+              description: |-
+                A message once saved: the member's, then the assistant's and the
+                 tool results, in order.
+          title: message
+        - type: object
+          properties:
+            text_delta:
+              type: string
+              title: text_delta
+              description: Text the assistant wrote since the last event.
+          title: text_delta
+        - type: object
+          properties:
+            tool_call:
+              allOf:
+                - $ref: '#/components/schemas/tanvo.assistant.v1.ToolCall'
+              title: tool_call
+              description: A tool the assistant starts to call.
+          title: tool_call
+        - type: object
+          properties:
+            tool_result:
+              allOf:
+                - $ref: '#/components/schemas/tanvo.assistant.v1.ToolResult'
+              title: tool_result
+              description: The result of a tool call.
+          title: tool_result
+      unevaluatedProperties: false
+      not:
+        allOf:
+          - anyOf:
+              - required:
+                  - conversation
+              - required:
+                  - message
+              - required:
+                  - text_delta
+              - required:
+                  - tool_call
+              - required:
+                  - tool_result
+          - not:
+              oneOf:
+                - required:
+                    - conversation
+                - required:
+                    - message
+                - required:
+                    - text_delta
+                - required:
+                    - tool_call
+                - required:
+                    - tool_result
+      title: SendMessageResponse
+      description: An event of the answer to AssistantService.SendMessage.
+    tanvo.assistant.v1.ToolCall:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          description: The call's ID, which its result names.
+        name:
+          type: string
+          title: name
+          description: The tool's name.
+        arguments:
+          type: string
+          title: arguments
+          description: The arguments, a JSON object.
+      title: ToolCall
+      additionalProperties: false
+      description: A call of a tool by the assistant.
+    tanvo.assistant.v1.ToolResult:
+      type: object
+      properties:
+        tool_call_id:
+          type: string
+          title: tool_call_id
+          description: The ID of the call.
+        name:
+          type: string
+          title: name
+          description: The tool's name.
+        content:
+          type: string
+          title: content
+          description: 'The result as the assistant read it: JSON, or the error.'
+        is_error:
+          type: boolean
+          title: is_error
+          description: Whether the call failed.
+        exportable:
+          type: boolean
+          title: exportable
+          description: Whether ExportResult can export the call's full result.
+      title: ToolResult
+      additionalProperties: false
+      description: The result of a tool call.
     tanvo.attribution.v1.AttributedAggregate:
       type: object
       properties:
@@ -42858,6 +43352,10 @@ tags:
       AnalyticsService returns monthly analytics series. Every series covers
        the last `months` months (12 by default), oldest first, in UTC, and
        can be restricted to one currency, billing entity or customer.
+  - name: AssistantService
+    description: |-
+      AssistantService holds the conversations of each member with the
+       assistant. A member sees only their own conversations.
   - name: UsageAttributionService
     description: |-
       UsageAttributionService manages attribution types and queries
