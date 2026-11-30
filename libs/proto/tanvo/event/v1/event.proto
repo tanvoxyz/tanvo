@@ -332,7 +332,8 @@ message DeleteEventRequest {
   // The subscription the event belongs to.
   string external_subscription_id = 2 [
     (google.api.field_behavior) = REQUIRED,
-    (buf.validate.field).required = true
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.(tanvo.common.v1.code) = true
   ];
 }
 

@@ -142,6 +142,10 @@ func (pgLog) List(context.Context, core.OrganizationID, event.ListFilter, core.P
 	return core.Page[*event.Event]{}, nil
 }
 
+func (pgLog) Delete(context.Context, core.OrganizationID, string, string, time.Time) error {
+	return core.ErrNotFound
+}
+
 func (pgLog) ValidationErrors(context.Context, core.OrganizationID, time.Time, time.Time) (event.ValidationErrors, error) {
 	return event.ValidationErrors{}, nil
 }

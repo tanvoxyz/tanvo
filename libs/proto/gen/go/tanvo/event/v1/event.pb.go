@@ -3434,12 +3434,12 @@ const file_tanvo_event_v1_event_proto_rawDesc = "" +
 	"\xc8\x01\x01r\x05\xe8\xa4\xca\x06\x01R\rtransactionId\x128\n" +
 	"\x18external_subscription_id\x18\x02 \x01(\tR\x16externalSubscriptionId\"?\n" +
 	"\x10GetEventResponse\x12+\n" +
-	"\x05event\x18\x01 \x01(\v2\x15.tanvo.event.v1.EventR\x05event\"\x94\x01\n" +
+	"\x05event\x18\x01 \x01(\v2\x15.tanvo.event.v1.EventR\x05event\"\x9b\x01\n" +
 	"\x12DeleteEventRequest\x128\n" +
 	"\x0etransaction_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
-	"\xc8\x01\x01r\x05\xe8\xa4\xca\x06\x01R\rtransactionId\x12D\n" +
-	"\x18external_subscription_id\x18\x02 \x01(\tB\n" +
-	"\xe2A\x01\x02\xbaH\x03\xc8\x01\x01R\x16externalSubscriptionId\"B\n" +
+	"\xc8\x01\x01r\x05\xe8\xa4\xca\x06\x01R\rtransactionId\x12K\n" +
+	"\x18external_subscription_id\x18\x02 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
+	"\xc8\x01\x01r\x05\xe8\xa4\xca\x06\x01R\x16externalSubscriptionId\"B\n" +
 	"\x13DeleteEventResponse\x12+\n" +
 	"\x05event\x18\x01 \x01(\v2\x15.tanvo.event.v1.EventR\x05event\"\x87\x01\n" +
 	"\x11TraceEventRequest\x128\n" +

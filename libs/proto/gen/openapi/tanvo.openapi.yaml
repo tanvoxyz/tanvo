@@ -6758,7 +6758,9 @@ paths:
             title: transaction_id
         - name: external_subscription_id
           in: query
-          description: The subscription the event belongs to.
+          description: |
+            The subscription the event belongs to.
+            string.code = true
           required: true
           schema:
             type: string
@@ -30501,7 +30503,9 @@ components:
         external_subscription_id:
           type: string
           title: external_subscription_id
-          description: The subscription the event belongs to.
+          description: |
+            The subscription the event belongs to.
+            string.code = true
       title: DeleteEventRequest
       required:
         - transaction_id
