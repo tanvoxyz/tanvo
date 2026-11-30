@@ -390,6 +390,21 @@ func (s *Store) AllBucketDefinitions(ctx context.Context) ([]metering.BucketDefi
 	return out, wrap("all bucket definitions", err)
 }
 
+// subscriptionCondition returns the condition on the external
+// subscriptions of the read r.
+func subscriptionCondition(a *args, r metering.BucketRead) string {
+	switch {
+	case r.AllSubscriptions:
+		return "true"
+	case r.Subscriptions != nil && len(r.Subscriptions) == 0:
+		return "false"
+	}
+	if r.Subscriptions != nil {
+		return "has(" + a.add(r.Subscriptions) + ", subscription_id)"
+	}
+	return "subscription_id = " + a.add(r.Query.SubscriptionID)
+}
+
 // ReadBuckets implements [metering.BucketReader]. It reads the ready
 // definitions only.
 func (s *Store) ReadBuckets(ctx context.Context, r metering.BucketRead) ([]metering.BucketTotal, bool, error) {
@@ -420,7 +435,7 @@ func (s *Store) ReadBuckets(ctx context.Context, r metering.BucketRead) ([]meter
 	bounds := []string{
 		"organization_id = " + a.add(q.OrganizationID),
 		"code = " + a.add(q.Code),
-		"subscription_id = " + a.add(q.SubscriptionID),
+		subscriptionCondition(&a, r),
 		"definition_id = " + a.add(d.rows()),
 		"bucket >= " + a.time(r.From.UTC()),
 		"bucket < " + a.time(r.To.UTC()),
@@ -440,6 +455,10 @@ func (s *Store) ReadBuckets(ctx context.Context, r metering.BucketRead) ([]meter
 	if r.PerBucket {
 		cols = append(cols, "bucket")
 		keys = append(keys, "bucket")
+	}
+	if r.BySubscription {
+		cols = append(cols, "subscription_id")
+		keys = append(keys, "subscription_id")
 	}
 	const latestOf = ", (latest_at, latest_sequence), latest_at IS NOT NULL)"
 	cols = append(cols,
@@ -467,8 +486,12 @@ WHERE ` + strings.Join(bounds, " AND ") + `
 		lastAt         *time.Time
 		ingested       time.Time
 	)
+	var sub string
 	if r.PerBucket {
 		dest = append(dest, &bucket)
+	}
+	if r.BySubscription {
+		dest = append(dest, &sub)
 	}
 	dest = append(dest, &n, &events, amt.s, sum.s, &maxVal, &latest, &lastAt, &ingested)
 	colVals, colDest := groupDest(len(r.Columns))
@@ -485,6 +508,7 @@ WHERE ` + strings.Join(bounds, " AND ") + `
 		if r.PerBucket {
 			t.Bucket = bucket.UTC()
 		}
+		t.SubscriptionID = sub
 		var err error
 		if t.PreciseTotalAmountCents, err = amt.get(); err != nil {
 			return err

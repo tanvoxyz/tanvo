@@ -111,6 +111,12 @@ type Repository interface {
 	// Chain returns id and its predecessors through
 	// previous_subscription_id, oldest first.
 	Chain(ctx context.Context, org core.OrganizationID, id core.SubscriptionID) ([]*Subscription, error)
+	// ListByExternalIDs returns the subscriptions, of any status and
+	// contracts included, with one of externalIDs, of the customer with
+	// externalCustomerID (deleted or not) when it is not empty, ordered by
+	// ID (the real-time usage reports, whose buckets are keyed by external
+	// subscription ID).
+	ListByExternalIDs(ctx context.Context, org core.OrganizationID, externalIDs []string, externalCustomerID string) ([]*Subscription, error)
 	// ListEndingBetween returns the active subscriptions with
 	// from ≤ ending_at < to (termination alerts and ending_at
 	// termination).

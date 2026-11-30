@@ -9,14 +9,17 @@
 // series of gross revenue, MRR, invoice collection, invoiced usage and
 // overdue balances.
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import { file_buf_validate_validate } from "../../../buf/validate/validate_pb.js";
 import { file_google_api_annotations } from "../../../google/api/annotations_pb.js";
+import { file_google_api_field_behavior } from "../../../google/api/field_behavior_pb.js";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Date } from "../../../google/type/date_pb.js";
 import { file_google_type_date } from "../../../google/type/date_pb.js";
+import type { AggregationType } from "../../catalog/v1/metric_pb.js";
+import { file_tanvo_catalog_v1_metric } from "../../catalog/v1/metric_pb.js";
 import type { PaymentStatus } from "../../common/v1/enums_pb.js";
 import { file_tanvo_common_v1_enums } from "../../common/v1/enums_pb.js";
 import { file_tanvo_common_v1_options } from "../../common/v1/options_pb.js";
@@ -28,7 +31,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file tanvo/analytics/v1/analytics.proto.
  */
 export const file_tanvo_analytics_v1_analytics: GenFile = /*@__PURE__*/
-  fileDesc("CiJ0YW52by9hbmFseXRpY3MvdjEvYW5hbHl0aWNzLnByb3RvEhJ0YW52by5hbmFseXRpY3MudjEigwEKDkFuYWx5dGljc1Njb3BlEhwKCGN1cnJlbmN5GAEgASgJQgq6SAdyBdikygYBEiUKEWJpbGxpbmdfZW50aXR5X2lkGAIgASgJQgq6SAdyBeCkygYBEhkKBm1vbnRocxgEIAEoBUIJukgGGgQYeCgASgQIAxAEUgtjdXN0b21lcl9pZCKLAQoMUmV2ZW51ZVBvaW50EiAKBW1vbnRoGAEgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZRImCgZhbW91bnQYAiABKAsyFi50YW52by5jb21tb24udjEuTW9uZXkSFgoOaW52b2ljZXNfY291bnQYAyABKAMSGQoRYmlsbGluZ19lbnRpdHlfaWQYBCABKAkiggEKFkdldEdyb3NzUmV2ZW51ZVJlcXVlc3QSMQoFc2NvcGUYASABKAsyIi50YW52by5hbmFseXRpY3MudjEuQW5hbHl0aWNzU2NvcGUSHwoLY3VzdG9tZXJfaWQYAiABKAlCCrpIB3IF4KTKBgESFAoMZXhwaXJlX2NhY2hlGAMgASgIIksKF0dldEdyb3NzUmV2ZW51ZVJlc3BvbnNlEjAKBnBvaW50cxgBIAMoCzIgLnRhbnZvLmFuYWx5dGljcy52MS5SZXZlbnVlUG9pbnQiQgoNR2V0TXJyUmVxdWVzdBIxCgVzY29wZRgBIAEoCzIiLnRhbnZvLmFuYWx5dGljcy52MS5BbmFseXRpY3NTY29wZSJCCg5HZXRNcnJSZXNwb25zZRIwCgZwb2ludHMYASADKAsyIC50YW52by5hbmFseXRpY3MudjEuUmV2ZW51ZVBvaW50IrIBChZJbnZvaWNlQ29sbGVjdGlvblBvaW50EiAKBW1vbnRoGAEgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZRI2Cg5wYXltZW50X3N0YXR1cxgCIAEoDjIeLnRhbnZvLmNvbW1vbi52MS5QYXltZW50U3RhdHVzEiYKBmFtb3VudBgDIAEoCzIWLnRhbnZvLmNvbW1vbi52MS5Nb25leRIWCg5pbnZvaWNlc19jb3VudBgEIAEoAyJvChtHZXRJbnZvaWNlQ29sbGVjdGlvblJlcXVlc3QSMQoFc2NvcGUYASABKAsyIi50YW52by5hbmFseXRpY3MudjEuQW5hbHl0aWNzU2NvcGUSHQoVaXNfY3VzdG9tZXJfdGluX2VtcHR5GAIgASgIIloKHEdldEludm9pY2VDb2xsZWN0aW9uUmVzcG9uc2USOgoGcG9pbnRzGAEgAygLMioudGFudm8uYW5hbHl0aWNzLnYxLkludm9pY2VDb2xsZWN0aW9uUG9pbnQicwoSSW52b2ljZWRVc2FnZVBvaW50EiAKBW1vbnRoGAEgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZRITCgttZXRyaWNfY29kZRgCIAEoCRImCgZhbW91bnQYAyABKAsyFi50YW52by5jb21tb24udjEuTW9uZXkiTAoXR2V0SW52b2ljZWRVc2FnZVJlcXVlc3QSMQoFc2NvcGUYASABKAsyIi50YW52by5hbmFseXRpY3MudjEuQW5hbHl0aWNzU2NvcGUiUgoYR2V0SW52b2ljZWRVc2FnZVJlc3BvbnNlEjYKBnBvaW50cxgBIAMoCzImLnRhbnZvLmFuYWx5dGljcy52MS5JbnZvaWNlZFVzYWdlUG9pbnQijwEKE092ZXJkdWVCYWxhbmNlUG9pbnQSIAoFbW9udGgYASABKAsyES5nb29nbGUudHlwZS5EYXRlEiYKBmFtb3VudBgCIAEoCzIWLnRhbnZvLmNvbW1vbi52MS5Nb25leRITCgtpbnZvaWNlX2lkcxgDIAMoCRIZChFiaWxsaW5nX2VudGl0eV9pZBgEIAEoCSKjAQoYR2V0T3ZlcmR1ZUJhbGFuY2VSZXF1ZXN0EjEKBXNjb3BlGAEgASgLMiIudGFudm8uYW5hbHl0aWNzLnYxLkFuYWx5dGljc1Njb3BlEh0KFWlzX2N1c3RvbWVyX3Rpbl9lbXB0eRgCIAEoCBIfCgtjdXN0b21lcl9pZBgDIAEoCUIKukgHcgXgpMoGARIUCgxleHBpcmVfY2FjaGUYBCABKAgiVAoZR2V0T3ZlcmR1ZUJhbGFuY2VSZXNwb25zZRI3CgZwb2ludHMYASADKAsyJy50YW52by5hbmFseXRpY3MudjEuT3ZlcmR1ZUJhbGFuY2VQb2ludCIbChlDcmVhdGVEYXRhQXBpVG9rZW5SZXF1ZXN0IlsKGkNyZWF0ZURhdGFBcGlUb2tlblJlc3BvbnNlEg0KBXRva2VuGAEgASgJEi4KCmV4cGlyZXNfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wMswIChBBbmFseXRpY3NTZXJ2aWNlErABCg9HZXRHcm9zc1JldmVudWUSKi50YW52by5hbmFseXRpY3MudjEuR2V0R3Jvc3NSZXZlbnVlUmVxdWVzdBorLnRhbnZvLmFuYWx5dGljcy52MS5HZXRHcm9zc1JldmVudWVSZXNwb25zZSJEkAIByvMYGgoOYW5hbHl0aWNzOnJlYWQqCGFuYWx5dGljgtPkkwIdEhsvdjEvYW5hbHl0aWNzL2dyb3NzX3JldmVudWUSiwEKBkdldE1ychIhLnRhbnZvLmFuYWx5dGljcy52MS5HZXRNcnJSZXF1ZXN0GiIudGFudm8uYW5hbHl0aWNzLnYxLkdldE1yclJlc3BvbnNlIjqQAgHK8xgaCg5hbmFseXRpY3M6cmVhZCoIYW5hbHl0aWOC0+STAhMSES92MS9hbmFseXRpY3MvbXJyEsQBChRHZXRJbnZvaWNlQ29sbGVjdGlvbhIvLnRhbnZvLmFuYWx5dGljcy52MS5HZXRJbnZvaWNlQ29sbGVjdGlvblJlcXVlc3QaMC50YW52by5hbmFseXRpY3MudjEuR2V0SW52b2ljZUNvbGxlY3Rpb25SZXNwb25zZSJJkAIByvMYGgoOYW5hbHl0aWNzOnJlYWQqCGFuYWx5dGljgtPkkwIiEiAvdjEvYW5hbHl0aWNzL2ludm9pY2VfY29sbGVjdGlvbhK0AQoQR2V0SW52b2ljZWRVc2FnZRIrLnRhbnZvLmFuYWx5dGljcy52MS5HZXRJbnZvaWNlZFVzYWdlUmVxdWVzdBosLnRhbnZvLmFuYWx5dGljcy52MS5HZXRJbnZvaWNlZFVzYWdlUmVzcG9uc2UiRZACAcrzGBoKDmFuYWx5dGljczpyZWFkKghhbmFseXRpY4LT5JMCHhIcL3YxL2FuYWx5dGljcy9pbnZvaWNlZF91c2FnZRK9AQoSQ3JlYXRlRGF0YUFwaVRva2VuEi0udGFudm8uYW5hbHl0aWNzLnYxLkNyZWF0ZURhdGFBcGlUb2tlblJlcXVlc3QaLi50YW52by5hbmFseXRpY3MudjEuQ3JlYXRlRGF0YUFwaVRva2VuUmVzcG9uc2UiSJACAcrzGBkKDWRhdGFfYXBpOnJlYWQqCGFuYWx5dGljgtPkkwIiOgEqIh0vdjEvYW5hbHl0aWNzL2RhdGFfYXBpX3Rva2VucxK4AQoRR2V0T3ZlcmR1ZUJhbGFuY2USLC50YW52by5hbmFseXRpY3MudjEuR2V0T3ZlcmR1ZUJhbGFuY2VSZXF1ZXN0Gi0udGFudm8uYW5hbHl0aWNzLnYxLkdldE92ZXJkdWVCYWxhbmNlUmVzcG9uc2UiRpACAcrzGBoKDmFuYWx5dGljczpyZWFkKghhbmFseXRpY4LT5JMCHxIdL3YxL2FuYWx5dGljcy9vdmVyZHVlX2JhbGFuY2VC3gEKFmNvbS50YW52by5hbmFseXRpY3MudjFCDkFuYWx5dGljc1Byb3RvUAFaSmdpdGh1Yi5jb20vdGFudm94eXovdGFudm8vbGlicy9wcm90by9nZW4vZ28vdGFudm8vYW5hbHl0aWNzL3YxO2FuYWx5dGljc3YxogIDVEFYqgISVGFudm8uQW5hbHl0aWNzLlYxygISVGFudm9cQW5hbHl0aWNzXFYx4gIeVGFudm9cQW5hbHl0aWNzXFYxXEdQQk1ldGFkYXRh6gIUVGFudm86OkFuYWx5dGljczo6VjFiCGVkaXRpb25zcOgH", [file_buf_validate_validate, file_google_api_annotations, file_google_protobuf_timestamp, file_google_type_date, file_tanvo_common_v1_enums, file_tanvo_common_v1_options, file_tanvo_common_v1_types]);
+  fileDesc("CiJ0YW52by9hbmFseXRpY3MvdjEvYW5hbHl0aWNzLnByb3RvEhJ0YW52by5hbmFseXRpY3MudjEigwEKDkFuYWx5dGljc1Njb3BlEhwKCGN1cnJlbmN5GAEgASgJQgq6SAdyBdikygYBEiUKEWJpbGxpbmdfZW50aXR5X2lkGAIgASgJQgq6SAdyBeCkygYBEhkKBm1vbnRocxgEIAEoBUIJukgGGgQYeCgASgQIAxAEUgtjdXN0b21lcl9pZCKLAQoMUmV2ZW51ZVBvaW50EiAKBW1vbnRoGAEgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZRImCgZhbW91bnQYAiABKAsyFi50YW52by5jb21tb24udjEuTW9uZXkSFgoOaW52b2ljZXNfY291bnQYAyABKAMSGQoRYmlsbGluZ19lbnRpdHlfaWQYBCABKAkiggEKFkdldEdyb3NzUmV2ZW51ZVJlcXVlc3QSMQoFc2NvcGUYASABKAsyIi50YW52by5hbmFseXRpY3MudjEuQW5hbHl0aWNzU2NvcGUSHwoLY3VzdG9tZXJfaWQYAiABKAlCCrpIB3IF4KTKBgESFAoMZXhwaXJlX2NhY2hlGAMgASgIIksKF0dldEdyb3NzUmV2ZW51ZVJlc3BvbnNlEjAKBnBvaW50cxgBIAMoCzIgLnRhbnZvLmFuYWx5dGljcy52MS5SZXZlbnVlUG9pbnQiQgoNR2V0TXJyUmVxdWVzdBIxCgVzY29wZRgBIAEoCzIiLnRhbnZvLmFuYWx5dGljcy52MS5BbmFseXRpY3NTY29wZSJCCg5HZXRNcnJSZXNwb25zZRIwCgZwb2ludHMYASADKAsyIC50YW52by5hbmFseXRpY3MudjEuUmV2ZW51ZVBvaW50IrIBChZJbnZvaWNlQ29sbGVjdGlvblBvaW50EiAKBW1vbnRoGAEgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZRI2Cg5wYXltZW50X3N0YXR1cxgCIAEoDjIeLnRhbnZvLmNvbW1vbi52MS5QYXltZW50U3RhdHVzEiYKBmFtb3VudBgDIAEoCzIWLnRhbnZvLmNvbW1vbi52MS5Nb25leRIWCg5pbnZvaWNlc19jb3VudBgEIAEoAyJvChtHZXRJbnZvaWNlQ29sbGVjdGlvblJlcXVlc3QSMQoFc2NvcGUYASABKAsyIi50YW52by5hbmFseXRpY3MudjEuQW5hbHl0aWNzU2NvcGUSHQoVaXNfY3VzdG9tZXJfdGluX2VtcHR5GAIgASgIIloKHEdldEludm9pY2VDb2xsZWN0aW9uUmVzcG9uc2USOgoGcG9pbnRzGAEgAygLMioudGFudm8uYW5hbHl0aWNzLnYxLkludm9pY2VDb2xsZWN0aW9uUG9pbnQicwoSSW52b2ljZWRVc2FnZVBvaW50EiAKBW1vbnRoGAEgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZRITCgttZXRyaWNfY29kZRgCIAEoCRImCgZhbW91bnQYAyABKAsyFi50YW52by5jb21tb24udjEuTW9uZXkiTAoXR2V0SW52b2ljZWRVc2FnZVJlcXVlc3QSMQoFc2NvcGUYASABKAsyIi50YW52by5hbmFseXRpY3MudjEuQW5hbHl0aWNzU2NvcGUiUgoYR2V0SW52b2ljZWRVc2FnZVJlc3BvbnNlEjYKBnBvaW50cxgBIAMoCzImLnRhbnZvLmFuYWx5dGljcy52MS5JbnZvaWNlZFVzYWdlUG9pbnQijwEKE092ZXJkdWVCYWxhbmNlUG9pbnQSIAoFbW9udGgYASABKAsyES5nb29nbGUudHlwZS5EYXRlEiYKBmFtb3VudBgCIAEoCzIWLnRhbnZvLmNvbW1vbi52MS5Nb25leRITCgtpbnZvaWNlX2lkcxgDIAMoCRIZChFiaWxsaW5nX2VudGl0eV9pZBgEIAEoCSKjAQoYR2V0T3ZlcmR1ZUJhbGFuY2VSZXF1ZXN0EjEKBXNjb3BlGAEgASgLMiIudGFudm8uYW5hbHl0aWNzLnYxLkFuYWx5dGljc1Njb3BlEh0KFWlzX2N1c3RvbWVyX3Rpbl9lbXB0eRgCIAEoCBIfCgtjdXN0b21lcl9pZBgDIAEoCUIKukgHcgXgpMoGARIUCgxleHBpcmVfY2FjaGUYBCABKAgiVAoZR2V0T3ZlcmR1ZUJhbGFuY2VSZXNwb25zZRI3CgZwb2ludHMYASADKAsyJy50YW52by5hbmFseXRpY3MudjEuT3ZlcmR1ZUJhbGFuY2VQb2ludCIbChlDcmVhdGVEYXRhQXBpVG9rZW5SZXF1ZXN0IlsKGkNyZWF0ZURhdGFBcGlUb2tlblJlc3BvbnNlEg0KBXRva2VuGAEgASgJEi4KCmV4cGlyZXNfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIp8CChJSZWFsdGltZVVzYWdlU2NvcGUSJgoUZXh0ZXJuYWxfY3VzdG9tZXJfaWQYASABKAlCCLpIBXIDGP8BEioKGGV4dGVybmFsX3N1YnNjcmlwdGlvbl9pZBgCIAEoCUIIukgFcgMY/wESKAoEZnJvbRgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJgoCdG8YBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wOmO6SGAaXgoLcmFuZ2Uub3JkZXISFmZyb20gbXVzdCBiZSBiZWZvcmUgdG8aNyFoYXModGhpcy5mcm9tKSB8fCAhaGFzKHRoaXMudG8pIHx8IHRoaXMuZnJvbSA8IHRoaXMudG8ivwEKEVJlYWx0aW1lVXNhZ2VTcGFuEigKBGZyb20YASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiYKAnRvGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCgh0aW1lem9uZRgDIAEoCRJGChB0aW1lX2dyYW51bGFyaXR5GAQgASgOMiwudGFudm8uYW5hbHl0aWNzLnYxLlJlYWx0aW1lVXNhZ2VHcmFudWxhcml0eSJaChhSZWFsdGltZVVzYWdlRXZlbnRzUG9pbnQSKAoEdGltZRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFAoMZXZlbnRzX2NvdW50GAIgASgDIjsKHFJlYWx0aW1lVXNhZ2VEaW1lbnNpb25WYWx1ZXMSCwoDa2V5GAEgASgJEg4KBnZhbHVlcxgCIAMoCSKTAQoWUmVhbHRpbWVVc2FnZURpbWVuc2lvbhILCgNrZXkYASABKAkSDAoEbmFtZRgCIAEoCRJACgZ2YWx1ZXMYAyADKAsyMC50YW52by5hbmFseXRpY3MudjEuUmVhbHRpbWVVc2FnZURpbWVuc2lvblZhbHVlcxINCgV1bml0cxgEIAEoCRINCgVvdGhlchgFIAEoCCJDChtSZWFsdGltZVVzYWdlUG9pbnRCcmVha2Rvd24SFQoNZGltZW5zaW9uX2tleRgBIAEoCRINCgV1bml0cxgCIAEoCSKRAQoSUmVhbHRpbWVVc2FnZVBvaW50EigKBHRpbWUYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg0KBXVuaXRzGAIgASgJEkIKCWJyZWFrZG93bhgDIAMoCzIvLnRhbnZvLmFuYWx5dGljcy52MS5SZWFsdGltZVVzYWdlUG9pbnRCcmVha2Rvd24itwIKGVJlYWx0aW1lVXNhZ2VNZXRyaWNSZXBvcnQSGgoSYmlsbGFibGVfbWV0cmljX2lkGAEgASgJEhwKFGJpbGxhYmxlX21ldHJpY19jb2RlGAIgASgJEhwKFGJpbGxhYmxlX21ldHJpY19uYW1lGAMgASgJEjsKEGFnZ3JlZ2F0aW9uX3R5cGUYBCABKA4yIS50YW52by5jYXRhbG9nLnYxLkFnZ3JlZ2F0aW9uVHlwZRINCgV1bml0cxgFIAEoCRI+CgpkaW1lbnNpb25zGAYgAygLMioudGFudm8uYW5hbHl0aWNzLnYxLlJlYWx0aW1lVXNhZ2VEaW1lbnNpb24SNgoGcG9pbnRzGAcgAygLMiYudGFudm8uYW5hbHl0aWNzLnYxLlJlYWx0aW1lVXNhZ2VQb2ludCJWChtSZWFsdGltZVVzYWdlRGltZW5zaW9uUG9pbnQSKAoEdGltZRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDQoFdW5pdHMYAiABKAkimwEKGVJlYWx0aW1lVXNhZ2VEaW1lbnNpb25Sb3cSPQoJZGltZW5zaW9uGAEgASgLMioudGFudm8uYW5hbHl0aWNzLnYxLlJlYWx0aW1lVXNhZ2VEaW1lbnNpb24SPwoGcG9pbnRzGAIgAygLMi8udGFudm8uYW5hbHl0aWNzLnYxLlJlYWx0aW1lVXNhZ2VEaW1lbnNpb25Qb2ludCJWCh1HZXRSZWFsdGltZVVzYWdlRXZlbnRzUmVxdWVzdBI1CgVzY29wZRgBIAEoCzImLnRhbnZvLmFuYWx5dGljcy52MS5SZWFsdGltZVVzYWdlU2NvcGUi3wEKHkdldFJlYWx0aW1lVXNhZ2VFdmVudHNSZXNwb25zZRIzCgRzcGFuGAEgASgLMiUudGFudm8uYW5hbHl0aWNzLnYxLlJlYWx0aW1lVXNhZ2VTcGFuEhQKDGV2ZW50c19jb3VudBgCIAEoAxI0ChBsYXN0X2luZ2VzdGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI8CgZwb2ludHMYBCADKAsyLC50YW52by5hbmFseXRpY3MudjEuUmVhbHRpbWVVc2FnZUV2ZW50c1BvaW50IpQBCh9MaXN0UmVhbHRpbWVVc2FnZU1ldHJpY3NSZXF1ZXN0EjUKBXNjb3BlGAEgASgLMiYudGFudm8uYW5hbHl0aWNzLnYxLlJlYWx0aW1lVXNhZ2VTY29wZRIcCglwYWdlX3NpemUYAiABKAVCCbpIBhoEGGQoABIcCgpwYWdlX3Rva2VuGAMgASgJQgi6SAVyAxiACCLFAQogTGlzdFJlYWx0aW1lVXNhZ2VNZXRyaWNzUmVzcG9uc2USMwoEc3BhbhgBIAEoCzIlLnRhbnZvLmFuYWx5dGljcy52MS5SZWFsdGltZVVzYWdlU3BhbhI+CgdyZXBvcnRzGAIgAygLMi0udGFudm8uYW5hbHl0aWNzLnYxLlJlYWx0aW1lVXNhZ2VNZXRyaWNSZXBvcnQSEwoLdG90YWxfY291bnQYAyABKAUSFwoPbmV4dF9wYWdlX3Rva2VuGAQgASgJIq4BCh1HZXRSZWFsdGltZVVzYWdlTWV0cmljUmVxdWVzdBItChRiaWxsYWJsZV9tZXRyaWNfY29kZRgBIAEoCUIP4kEBArpICMgBAXIDGP8BEjUKBXNjb3BlGAIgASgLMiYudGFudm8uYW5hbHl0aWNzLnYxLlJlYWx0aW1lVXNhZ2VTY29wZRInCg5kaW1lbnNpb25fa2V5cxgDIAMoCUIPukgMkgEJEGQiBXIDGIAgIpQBCh5HZXRSZWFsdGltZVVzYWdlTWV0cmljUmVzcG9uc2USMwoEc3BhbhgBIAEoCzIlLnRhbnZvLmFuYWx5dGljcy52MS5SZWFsdGltZVVzYWdlU3BhbhI9CgZyZXBvcnQYAiABKAsyLS50YW52by5hbmFseXRpY3MudjEuUmVhbHRpbWVVc2FnZU1ldHJpY1JlcG9ydCLvAQoiTGlzdFJlYWx0aW1lVXNhZ2VEaW1lbnNpb25zUmVxdWVzdBItChRiaWxsYWJsZV9tZXRyaWNfY29kZRgBIAEoCUIP4kEBArpICMgBAXIDGP8BEjUKBXNjb3BlGAIgASgLMiYudGFudm8uYW5hbHl0aWNzLnYxLlJlYWx0aW1lVXNhZ2VTY29wZRInCg5kaW1lbnNpb25fa2V5cxgDIAMoCUIPukgMkgEJEGQiBXIDGIAgEhwKCXBhZ2Vfc2l6ZRgEIAEoBUIJukgGGgQYZCgAEhwKCnBhZ2VfdG9rZW4YBSABKAlCCLpIBXIDGIAIIssBCiNMaXN0UmVhbHRpbWVVc2FnZURpbWVuc2lvbnNSZXNwb25zZRIzCgRzcGFuGAEgASgLMiUudGFudm8uYW5hbHl0aWNzLnYxLlJlYWx0aW1lVXNhZ2VTcGFuEkEKCmRpbWVuc2lvbnMYAiADKAsyLS50YW52by5hbmFseXRpY3MudjEuUmVhbHRpbWVVc2FnZURpbWVuc2lvblJvdxITCgt0b3RhbF9jb3VudBgDIAEoBRIXCg9uZXh0X3BhZ2VfdG9rZW4YBCABKAkiqAEKJkxpc3RSZWFsdGltZVVzYWdlRGltZW5zaW9uTmFtZXNSZXF1ZXN0Ei0KFGJpbGxhYmxlX21ldHJpY19jb2RlGAEgASgJQg/iQQECukgIyAEBcgMY/wESNQoFc2NvcGUYAiABKAsyJi50YW52by5hbmFseXRpY3MudjEuUmVhbHRpbWVVc2FnZVNjb3BlEhgKBWxpbWl0GAMgASgFQgm6SAYaBBhkKAAiaQonTGlzdFJlYWx0aW1lVXNhZ2VEaW1lbnNpb25OYW1lc1Jlc3BvbnNlEj4KCmRpbWVuc2lvbnMYASADKAsyKi50YW52by5hbmFseXRpY3MudjEuUmVhbHRpbWVVc2FnZURpbWVuc2lvbiqPAQoYUmVhbHRpbWVVc2FnZUdyYW51bGFyaXR5EioKJlJFQUxUSU1FX1VTQUdFX0dSQU5VTEFSSVRZX1VOU1BFQ0lGSUVEEAASIwofUkVBTFRJTUVfVVNBR0VfR1JBTlVMQVJJVFlfSE9VUhABEiIKHlJFQUxUSU1FX1VTQUdFX0dSQU5VTEFSSVRZX0RBWRACMpQSChBBbmFseXRpY3NTZXJ2aWNlErABCg9HZXRHcm9zc1JldmVudWUSKi50YW52by5hbmFseXRpY3MudjEuR2V0R3Jvc3NSZXZlbnVlUmVxdWVzdBorLnRhbnZvLmFuYWx5dGljcy52MS5HZXRHcm9zc1JldmVudWVSZXNwb25zZSJEkAIByvMYGgoOYW5hbHl0aWNzOnJlYWQqCGFuYWx5dGljgtPkkwIdEhsvdjEvYW5hbHl0aWNzL2dyb3NzX3JldmVudWUSiwEKBkdldE1ychIhLnRhbnZvLmFuYWx5dGljcy52MS5HZXRNcnJSZXF1ZXN0GiIudGFudm8uYW5hbHl0aWNzLnYxLkdldE1yclJlc3BvbnNlIjqQAgHK8xgaCg5hbmFseXRpY3M6cmVhZCoIYW5hbHl0aWOC0+STAhMSES92MS9hbmFseXRpY3MvbXJyEsQBChRHZXRJbnZvaWNlQ29sbGVjdGlvbhIvLnRhbnZvLmFuYWx5dGljcy52MS5HZXRJbnZvaWNlQ29sbGVjdGlvblJlcXVlc3QaMC50YW52by5hbmFseXRpY3MudjEuR2V0SW52b2ljZUNvbGxlY3Rpb25SZXNwb25zZSJJkAIByvMYGgoOYW5hbHl0aWNzOnJlYWQqCGFuYWx5dGljgtPkkwIiEiAvdjEvYW5hbHl0aWNzL2ludm9pY2VfY29sbGVjdGlvbhK0AQoQR2V0SW52b2ljZWRVc2FnZRIrLnRhbnZvLmFuYWx5dGljcy52MS5HZXRJbnZvaWNlZFVzYWdlUmVxdWVzdBosLnRhbnZvLmFuYWx5dGljcy52MS5HZXRJbnZvaWNlZFVzYWdlUmVzcG9uc2UiRZACAcrzGBoKDmFuYWx5dGljczpyZWFkKghhbmFseXRpY4LT5JMCHhIcL3YxL2FuYWx5dGljcy9pbnZvaWNlZF91c2FnZRK9AQoSQ3JlYXRlRGF0YUFwaVRva2VuEi0udGFudm8uYW5hbHl0aWNzLnYxLkNyZWF0ZURhdGFBcGlUb2tlblJlcXVlc3QaLi50YW52by5hbmFseXRpY3MudjEuQ3JlYXRlRGF0YUFwaVRva2VuUmVzcG9uc2UiSJACAcrzGBkKDWRhdGFfYXBpOnJlYWQqCGFuYWx5dGljgtPkkwIiOgEqIh0vdjEvYW5hbHl0aWNzL2RhdGFfYXBpX3Rva2VucxK4AQoRR2V0T3ZlcmR1ZUJhbGFuY2USLC50YW52by5hbmFseXRpY3MudjEuR2V0T3ZlcmR1ZUJhbGFuY2VSZXF1ZXN0Gi0udGFudm8uYW5hbHl0aWNzLnYxLkdldE92ZXJkdWVCYWxhbmNlUmVzcG9uc2UiRpACAcrzGBoKDmFuYWx5dGljczpyZWFkKghhbmFseXRpY4LT5JMCHxIdL3YxL2FuYWx5dGljcy9vdmVyZHVlX2JhbGFuY2USzQEKFkdldFJlYWx0aW1lVXNhZ2VFdmVudHMSMS50YW52by5hbmFseXRpY3MudjEuR2V0UmVhbHRpbWVVc2FnZUV2ZW50c1JlcXVlc3QaMi50YW52by5hbmFseXRpY3MudjEuR2V0UmVhbHRpbWVVc2FnZUV2ZW50c1Jlc3BvbnNlIkyQAgHK8xgaCg5hbmFseXRpY3M6cmVhZCoIYW5hbHl0aWOC0+STAiUSIy92MS9hbmFseXRpY3MvcmVhbHRpbWVfdXNhZ2UvZXZlbnRzEt0BChhMaXN0UmVhbHRpbWVVc2FnZU1ldHJpY3MSMy50YW52by5hbmFseXRpY3MudjEuTGlzdFJlYWx0aW1lVXNhZ2VNZXRyaWNzUmVxdWVzdBo0LnRhbnZvLmFuYWx5dGljcy52MS5MaXN0UmVhbHRpbWVVc2FnZU1ldHJpY3NSZXNwb25zZSJWkAIByvMYGgoOYW5hbHl0aWNzOnJlYWQqCGFuYWx5dGljgtPkkwIvEi0vdjEvYW5hbHl0aWNzL3JlYWx0aW1lX3VzYWdlL2JpbGxhYmxlX21ldHJpY3MS7gEKFkdldFJlYWx0aW1lVXNhZ2VNZXRyaWMSMS50YW52by5hbmFseXRpY3MudjEuR2V0UmVhbHRpbWVVc2FnZU1ldHJpY1JlcXVlc3QaMi50YW52by5hbmFseXRpY3MudjEuR2V0UmVhbHRpbWVVc2FnZU1ldHJpY1Jlc3BvbnNlIm2QAgHK8xgaCg5hbmFseXRpY3M6cmVhZCoIYW5hbHl0aWOC0+STAkYSRC92MS9hbmFseXRpY3MvcmVhbHRpbWVfdXNhZ2UvYmlsbGFibGVfbWV0cmljcy97YmlsbGFibGVfbWV0cmljX2NvZGV9EogCChtMaXN0UmVhbHRpbWVVc2FnZURpbWVuc2lvbnMSNi50YW52by5hbmFseXRpY3MudjEuTGlzdFJlYWx0aW1lVXNhZ2VEaW1lbnNpb25zUmVxdWVzdBo3LnRhbnZvLmFuYWx5dGljcy52MS5MaXN0UmVhbHRpbWVVc2FnZURpbWVuc2lvbnNSZXNwb25zZSJ4kAIByvMYGgoOYW5hbHl0aWNzOnJlYWQqCGFuYWx5dGljgtPkkwJREk8vdjEvYW5hbHl0aWNzL3JlYWx0aW1lX3VzYWdlL2JpbGxhYmxlX21ldHJpY3Mve2JpbGxhYmxlX21ldHJpY19jb2RlfS9kaW1lbnNpb25zEpkCCh9MaXN0UmVhbHRpbWVVc2FnZURpbWVuc2lvbk5hbWVzEjoudGFudm8uYW5hbHl0aWNzLnYxLkxpc3RSZWFsdGltZVVzYWdlRGltZW5zaW9uTmFtZXNSZXF1ZXN0GjsudGFudm8uYW5hbHl0aWNzLnYxLkxpc3RSZWFsdGltZVVzYWdlRGltZW5zaW9uTmFtZXNSZXNwb25zZSJ9kAIByvMYGgoOYW5hbHl0aWNzOnJlYWQqCGFuYWx5dGljgtPkkwJWElQvdjEvYW5hbHl0aWNzL3JlYWx0aW1lX3VzYWdlL2JpbGxhYmxlX21ldHJpY3Mve2JpbGxhYmxlX21ldHJpY19jb2RlfS9kaW1lbnNpb25fbmFtZXNC3gEKFmNvbS50YW52by5hbmFseXRpY3MudjFCDkFuYWx5dGljc1Byb3RvUAFaSmdpdGh1Yi5jb20vdGFudm94eXovdGFudm8vbGlicy9wcm90by9nZW4vZ28vdGFudm8vYW5hbHl0aWNzL3YxO2FuYWx5dGljc3YxogIDVEFYqgISVGFudm8uQW5hbHl0aWNzLlYxygISVGFudm9cQW5hbHl0aWNzXFYx4gIeVGFudm9cQW5hbHl0aWNzXFYxXEdQQk1ldGFkYXRh6gIUVGFudm86OkFuYWx5dGljczo6VjFiCGVkaXRpb25zcOgH", [file_buf_validate_validate, file_google_api_annotations, file_google_api_field_behavior, file_google_protobuf_timestamp, file_google_type_date, file_tanvo_catalog_v1_metric, file_tanvo_common_v1_enums, file_tanvo_common_v1_options, file_tanvo_common_v1_types]);
 
 /**
  * AnalyticsScope restricts an analytics series.
@@ -536,6 +539,773 @@ export const CreateDataApiTokenResponseSchema: GenMessage<CreateDataApiTokenResp
   messageDesc(file_tanvo_analytics_v1_analytics, 16);
 
 /**
+ * RealtimeUsageScope is the window and the subscriptions a real-time
+ * usage report reads.
+ *
+ * @generated from message tanvo.analytics.v1.RealtimeUsageScope
+ */
+export type RealtimeUsageScope = Message<"tanvo.analytics.v1.RealtimeUsageScope"> & {
+  /**
+   * Keeps the subscriptions of the customers with this external ID,
+   * deleted customers included.
+   *
+   * @generated from field: string external_customer_id = 1;
+   */
+  externalCustomerId: string;
+
+  /**
+   * Keeps the subscriptions with this external ID, of any status.
+   *
+   * @generated from field: string external_subscription_id = 2;
+   */
+  externalSubscriptionId: string;
+
+  /**
+   * The start of the window; 24 hours before its end by default. It is
+   * moved to the start of its 15-minute bucket.
+   *
+   * @generated from field: google.protobuf.Timestamp from = 3;
+   */
+  from?: Timestamp | undefined;
+
+  /**
+   * The end of the window; now by default. It is moved to the end of its
+   * 15-minute bucket. The window spans at most 31 days.
+   *
+   * @generated from field: google.protobuf.Timestamp to = 4;
+   */
+  to?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.RealtimeUsageScope.
+ * Use `create(RealtimeUsageScopeSchema)` to create a new message.
+ */
+export const RealtimeUsageScopeSchema: GenMessage<RealtimeUsageScope> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 17);
+
+/**
+ * RealtimeUsageSpan is the window a report read and how it cut it.
+ *
+ * @generated from message tanvo.analytics.v1.RealtimeUsageSpan
+ */
+export type RealtimeUsageSpan = Message<"tanvo.analytics.v1.RealtimeUsageSpan"> & {
+  /**
+   * The bucket wall the report read from.
+   *
+   * @generated from field: google.protobuf.Timestamp from = 1;
+   */
+  from?: Timestamp | undefined;
+
+  /**
+   * The bucket wall the report read to.
+   *
+   * @generated from field: google.protobuf.Timestamp to = 2;
+   */
+  to?: Timestamp | undefined;
+
+  /**
+   * The organization's time zone, which the periods are cut in.
+   *
+   * @generated from field: string timezone = 3;
+   */
+  timezone: string;
+
+  /**
+   * The length of the periods.
+   *
+   * @generated from field: tanvo.analytics.v1.RealtimeUsageGranularity time_granularity = 4;
+   */
+  timeGranularity: RealtimeUsageGranularity;
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.RealtimeUsageSpan.
+ * Use `create(RealtimeUsageSpanSchema)` to create a new message.
+ */
+export const RealtimeUsageSpanSchema: GenMessage<RealtimeUsageSpan> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 18);
+
+/**
+ * RealtimeUsageEventsPoint is the number of events of one period.
+ *
+ * @generated from message tanvo.analytics.v1.RealtimeUsageEventsPoint
+ */
+export type RealtimeUsageEventsPoint = Message<"tanvo.analytics.v1.RealtimeUsageEventsPoint"> & {
+  /**
+   * The start of the period.
+   *
+   * @generated from field: google.protobuf.Timestamp time = 1;
+   */
+  time?: Timestamp | undefined;
+
+  /**
+   * The number of events.
+   *
+   * @generated from field: int64 events_count = 2;
+   */
+  eventsCount: bigint;
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.RealtimeUsageEventsPoint.
+ * Use `create(RealtimeUsageEventsPointSchema)` to create a new message.
+ */
+export const RealtimeUsageEventsPointSchema: GenMessage<RealtimeUsageEventsPoint> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 19);
+
+/**
+ * RealtimeUsageDimensionValues is the values of one key of a dimension.
+ *
+ * @generated from message tanvo.analytics.v1.RealtimeUsageDimensionValues
+ */
+export type RealtimeUsageDimensionValues = Message<"tanvo.analytics.v1.RealtimeUsageDimensionValues"> & {
+  /**
+   * The filter or pricing group key.
+   *
+   * @generated from field: string key = 1;
+   */
+  key: string;
+
+  /**
+   * Its values; empty for a pricing group without a value.
+   *
+   * @generated from field: repeated string values = 2;
+   */
+  values: string[];
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.RealtimeUsageDimensionValues.
+ * Use `create(RealtimeUsageDimensionValuesSchema)` to create a new message.
+ */
+export const RealtimeUsageDimensionValuesSchema: GenMessage<RealtimeUsageDimensionValues> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 20);
+
+/**
+ * RealtimeUsageDimension is a series of a metric's usage: a charge filter,
+ * a pricing group, both, or the default.
+ *
+ * @generated from message tanvo.analytics.v1.RealtimeUsageDimension
+ */
+export type RealtimeUsageDimension = Message<"tanvo.analytics.v1.RealtimeUsageDimension"> & {
+  /**
+   * The key of the dimension, which dimension_keys take; `__other__` for
+   * the series folding the smallest dimensions.
+   *
+   * @generated from field: string key = 1;
+   */
+  key: string;
+
+  /**
+   * The name: its values joined with commas; empty for the default and the
+   * folded series.
+   *
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * The values, by key.
+   *
+   * @generated from field: repeated tanvo.analytics.v1.RealtimeUsageDimensionValues values = 3;
+   */
+  values: RealtimeUsageDimensionValues[];
+
+  /**
+   * The units of the window.
+   *
+   * @generated from field: string units = 4;
+   */
+  units: string;
+
+  /**
+   * Marks the series folding the dimensions past the biggest five.
+   *
+   * @generated from field: bool other = 5;
+   */
+  other: boolean;
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.RealtimeUsageDimension.
+ * Use `create(RealtimeUsageDimensionSchema)` to create a new message.
+ */
+export const RealtimeUsageDimensionSchema: GenMessage<RealtimeUsageDimension> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 21);
+
+/**
+ * RealtimeUsagePointBreakdown is the units of one series in one period.
+ *
+ * @generated from message tanvo.analytics.v1.RealtimeUsagePointBreakdown
+ */
+export type RealtimeUsagePointBreakdown = Message<"tanvo.analytics.v1.RealtimeUsagePointBreakdown"> & {
+  /**
+   * The key of the series' dimension.
+   *
+   * @generated from field: string dimension_key = 1;
+   */
+  dimensionKey: string;
+
+  /**
+   * The units of the period.
+   *
+   * @generated from field: string units = 2;
+   */
+  units: string;
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.RealtimeUsagePointBreakdown.
+ * Use `create(RealtimeUsagePointBreakdownSchema)` to create a new message.
+ */
+export const RealtimeUsagePointBreakdownSchema: GenMessage<RealtimeUsagePointBreakdown> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 22);
+
+/**
+ * RealtimeUsagePoint is the units of one period of a metric.
+ *
+ * @generated from message tanvo.analytics.v1.RealtimeUsagePoint
+ */
+export type RealtimeUsagePoint = Message<"tanvo.analytics.v1.RealtimeUsagePoint"> & {
+  /**
+   * The start of the period.
+   *
+   * @generated from field: google.protobuf.Timestamp time = 1;
+   */
+  time?: Timestamp | undefined;
+
+  /**
+   * The units of the period: the sum of the breakdown.
+   *
+   * @generated from field: string units = 2;
+   */
+  units: string;
+
+  /**
+   * The units of each series, in the order of the dimensions.
+   *
+   * @generated from field: repeated tanvo.analytics.v1.RealtimeUsagePointBreakdown breakdown = 3;
+   */
+  breakdown: RealtimeUsagePointBreakdown[];
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.RealtimeUsagePoint.
+ * Use `create(RealtimeUsagePointSchema)` to create a new message.
+ */
+export const RealtimeUsagePointSchema: GenMessage<RealtimeUsagePoint> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 23);
+
+/**
+ * RealtimeUsageMetricReport is the units of a billable metric over a
+ * window, per period and stacked by dimension.
+ *
+ * @generated from message tanvo.analytics.v1.RealtimeUsageMetricReport
+ */
+export type RealtimeUsageMetricReport = Message<"tanvo.analytics.v1.RealtimeUsageMetricReport"> & {
+  /**
+   * The billable metric.
+   *
+   * @generated from field: string billable_metric_id = 1;
+   */
+  billableMetricId: string;
+
+  /**
+   * Its code.
+   *
+   * @generated from field: string billable_metric_code = 2;
+   */
+  billableMetricCode: string;
+
+  /**
+   * Its name.
+   *
+   * @generated from field: string billable_metric_name = 3;
+   */
+  billableMetricName: string;
+
+  /**
+   * Its aggregation type.
+   *
+   * @generated from field: tanvo.catalog.v1.AggregationType aggregation_type = 4;
+   */
+  aggregationType: AggregationType;
+
+  /**
+   * The units of the window: the sum of the dimensions. A max or latest
+   * metric reads them on the whole window, so its periods do not add up
+   * to them.
+   *
+   * @generated from field: string units = 5;
+   */
+  units: string;
+
+  /**
+   * The five biggest dimensions, biggest first, then the folded series.
+   *
+   * @generated from field: repeated tanvo.analytics.v1.RealtimeUsageDimension dimensions = 6;
+   */
+  dimensions: RealtimeUsageDimension[];
+
+  /**
+   * The units of each period.
+   *
+   * @generated from field: repeated tanvo.analytics.v1.RealtimeUsagePoint points = 7;
+   */
+  points: RealtimeUsagePoint[];
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.RealtimeUsageMetricReport.
+ * Use `create(RealtimeUsageMetricReportSchema)` to create a new message.
+ */
+export const RealtimeUsageMetricReportSchema: GenMessage<RealtimeUsageMetricReport> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 24);
+
+/**
+ * RealtimeUsageDimensionPoint is the units of a dimension in one period.
+ *
+ * @generated from message tanvo.analytics.v1.RealtimeUsageDimensionPoint
+ */
+export type RealtimeUsageDimensionPoint = Message<"tanvo.analytics.v1.RealtimeUsageDimensionPoint"> & {
+  /**
+   * The start of the period.
+   *
+   * @generated from field: google.protobuf.Timestamp time = 1;
+   */
+  time?: Timestamp | undefined;
+
+  /**
+   * The units of the period.
+   *
+   * @generated from field: string units = 2;
+   */
+  units: string;
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.RealtimeUsageDimensionPoint.
+ * Use `create(RealtimeUsageDimensionPointSchema)` to create a new message.
+ */
+export const RealtimeUsageDimensionPointSchema: GenMessage<RealtimeUsageDimensionPoint> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 25);
+
+/**
+ * RealtimeUsageDimensionRow is a dimension with its units per period.
+ *
+ * @generated from message tanvo.analytics.v1.RealtimeUsageDimensionRow
+ */
+export type RealtimeUsageDimensionRow = Message<"tanvo.analytics.v1.RealtimeUsageDimensionRow"> & {
+  /**
+   * The dimension.
+   *
+   * @generated from field: tanvo.analytics.v1.RealtimeUsageDimension dimension = 1;
+   */
+  dimension?: RealtimeUsageDimension | undefined;
+
+  /**
+   * Its units of each period.
+   *
+   * @generated from field: repeated tanvo.analytics.v1.RealtimeUsageDimensionPoint points = 2;
+   */
+  points: RealtimeUsageDimensionPoint[];
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.RealtimeUsageDimensionRow.
+ * Use `create(RealtimeUsageDimensionRowSchema)` to create a new message.
+ */
+export const RealtimeUsageDimensionRowSchema: GenMessage<RealtimeUsageDimensionRow> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 26);
+
+/**
+ * GetRealtimeUsageEventsRequest is the request of AnalyticsService.GetRealtimeUsageEvents.
+ *
+ * @generated from message tanvo.analytics.v1.GetRealtimeUsageEventsRequest
+ */
+export type GetRealtimeUsageEventsRequest = Message<"tanvo.analytics.v1.GetRealtimeUsageEventsRequest"> & {
+  /**
+   * The window and subscriptions.
+   *
+   * @generated from field: tanvo.analytics.v1.RealtimeUsageScope scope = 1;
+   */
+  scope?: RealtimeUsageScope | undefined;
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.GetRealtimeUsageEventsRequest.
+ * Use `create(GetRealtimeUsageEventsRequestSchema)` to create a new message.
+ */
+export const GetRealtimeUsageEventsRequestSchema: GenMessage<GetRealtimeUsageEventsRequest> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 27);
+
+/**
+ * GetRealtimeUsageEventsResponse is the response of AnalyticsService.GetRealtimeUsageEvents.
+ *
+ * @generated from message tanvo.analytics.v1.GetRealtimeUsageEventsResponse
+ */
+export type GetRealtimeUsageEventsResponse = Message<"tanvo.analytics.v1.GetRealtimeUsageEventsResponse"> & {
+  /**
+   * The window read.
+   *
+   * @generated from field: tanvo.analytics.v1.RealtimeUsageSpan span = 1;
+   */
+  span?: RealtimeUsageSpan | undefined;
+
+  /**
+   * The number of events of the window.
+   *
+   * @generated from field: int64 events_count = 2;
+   */
+  eventsCount: bigint;
+
+  /**
+   * The latest ingestion time of the events counted; unset without any.
+   *
+   * @generated from field: google.protobuf.Timestamp last_ingested_at = 3;
+   */
+  lastIngestedAt?: Timestamp | undefined;
+
+  /**
+   * The events of each period.
+   *
+   * @generated from field: repeated tanvo.analytics.v1.RealtimeUsageEventsPoint points = 4;
+   */
+  points: RealtimeUsageEventsPoint[];
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.GetRealtimeUsageEventsResponse.
+ * Use `create(GetRealtimeUsageEventsResponseSchema)` to create a new message.
+ */
+export const GetRealtimeUsageEventsResponseSchema: GenMessage<GetRealtimeUsageEventsResponse> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 28);
+
+/**
+ * ListRealtimeUsageMetricsRequest is the request of AnalyticsService.ListRealtimeUsageMetrics.
+ *
+ * @generated from message tanvo.analytics.v1.ListRealtimeUsageMetricsRequest
+ */
+export type ListRealtimeUsageMetricsRequest = Message<"tanvo.analytics.v1.ListRealtimeUsageMetricsRequest"> & {
+  /**
+   * The window and subscriptions.
+   *
+   * @generated from field: tanvo.analytics.v1.RealtimeUsageScope scope = 1;
+   */
+  scope?: RealtimeUsageScope | undefined;
+
+  /**
+   * The maximum number of reports; 20 by default, at most 100.
+   *
+   * @generated from field: int32 page_size = 2;
+   */
+  pageSize: number;
+
+  /**
+   * The next_page_token of the previous page.
+   *
+   * @generated from field: string page_token = 3;
+   */
+  pageToken: string;
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.ListRealtimeUsageMetricsRequest.
+ * Use `create(ListRealtimeUsageMetricsRequestSchema)` to create a new message.
+ */
+export const ListRealtimeUsageMetricsRequestSchema: GenMessage<ListRealtimeUsageMetricsRequest> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 29);
+
+/**
+ * ListRealtimeUsageMetricsResponse is the response of AnalyticsService.ListRealtimeUsageMetrics.
+ *
+ * @generated from message tanvo.analytics.v1.ListRealtimeUsageMetricsResponse
+ */
+export type ListRealtimeUsageMetricsResponse = Message<"tanvo.analytics.v1.ListRealtimeUsageMetricsResponse"> & {
+  /**
+   * The window read.
+   *
+   * @generated from field: tanvo.analytics.v1.RealtimeUsageSpan span = 1;
+   */
+  span?: RealtimeUsageSpan | undefined;
+
+  /**
+   * The reports of this page, by metric name.
+   *
+   * @generated from field: repeated tanvo.analytics.v1.RealtimeUsageMetricReport reports = 2;
+   */
+  reports: RealtimeUsageMetricReport[];
+
+  /**
+   * The number of metrics the reports answer.
+   *
+   * @generated from field: int32 total_count = 3;
+   */
+  totalCount: number;
+
+  /**
+   * The token of the next page; empty on the last page.
+   *
+   * @generated from field: string next_page_token = 4;
+   */
+  nextPageToken: string;
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.ListRealtimeUsageMetricsResponse.
+ * Use `create(ListRealtimeUsageMetricsResponseSchema)` to create a new message.
+ */
+export const ListRealtimeUsageMetricsResponseSchema: GenMessage<ListRealtimeUsageMetricsResponse> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 30);
+
+/**
+ * GetRealtimeUsageMetricRequest is the request of AnalyticsService.GetRealtimeUsageMetric.
+ *
+ * @generated from message tanvo.analytics.v1.GetRealtimeUsageMetricRequest
+ */
+export type GetRealtimeUsageMetricRequest = Message<"tanvo.analytics.v1.GetRealtimeUsageMetricRequest"> & {
+  /**
+   * The billable metric's code.
+   *
+   * @generated from field: string billable_metric_code = 1;
+   */
+  billableMetricCode: string;
+
+  /**
+   * The window and subscriptions.
+   *
+   * @generated from field: tanvo.analytics.v1.RealtimeUsageScope scope = 2;
+   */
+  scope?: RealtimeUsageScope | undefined;
+
+  /**
+   * Keeps these dimensions only; at most 100.
+   *
+   * @generated from field: repeated string dimension_keys = 3;
+   */
+  dimensionKeys: string[];
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.GetRealtimeUsageMetricRequest.
+ * Use `create(GetRealtimeUsageMetricRequestSchema)` to create a new message.
+ */
+export const GetRealtimeUsageMetricRequestSchema: GenMessage<GetRealtimeUsageMetricRequest> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 31);
+
+/**
+ * GetRealtimeUsageMetricResponse is the response of AnalyticsService.GetRealtimeUsageMetric.
+ *
+ * @generated from message tanvo.analytics.v1.GetRealtimeUsageMetricResponse
+ */
+export type GetRealtimeUsageMetricResponse = Message<"tanvo.analytics.v1.GetRealtimeUsageMetricResponse"> & {
+  /**
+   * The window read.
+   *
+   * @generated from field: tanvo.analytics.v1.RealtimeUsageSpan span = 1;
+   */
+  span?: RealtimeUsageSpan | undefined;
+
+  /**
+   * The report.
+   *
+   * @generated from field: tanvo.analytics.v1.RealtimeUsageMetricReport report = 2;
+   */
+  report?: RealtimeUsageMetricReport | undefined;
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.GetRealtimeUsageMetricResponse.
+ * Use `create(GetRealtimeUsageMetricResponseSchema)` to create a new message.
+ */
+export const GetRealtimeUsageMetricResponseSchema: GenMessage<GetRealtimeUsageMetricResponse> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 32);
+
+/**
+ * ListRealtimeUsageDimensionsRequest is the request of AnalyticsService.ListRealtimeUsageDimensions.
+ *
+ * @generated from message tanvo.analytics.v1.ListRealtimeUsageDimensionsRequest
+ */
+export type ListRealtimeUsageDimensionsRequest = Message<"tanvo.analytics.v1.ListRealtimeUsageDimensionsRequest"> & {
+  /**
+   * The billable metric's code.
+   *
+   * @generated from field: string billable_metric_code = 1;
+   */
+  billableMetricCode: string;
+
+  /**
+   * The window and subscriptions.
+   *
+   * @generated from field: tanvo.analytics.v1.RealtimeUsageScope scope = 2;
+   */
+  scope?: RealtimeUsageScope | undefined;
+
+  /**
+   * Keeps these dimensions only; at most 100.
+   *
+   * @generated from field: repeated string dimension_keys = 3;
+   */
+  dimensionKeys: string[];
+
+  /**
+   * The maximum number of dimensions; 20 by default, at most 100.
+   *
+   * @generated from field: int32 page_size = 4;
+   */
+  pageSize: number;
+
+  /**
+   * The next_page_token of the previous page.
+   *
+   * @generated from field: string page_token = 5;
+   */
+  pageToken: string;
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.ListRealtimeUsageDimensionsRequest.
+ * Use `create(ListRealtimeUsageDimensionsRequestSchema)` to create a new message.
+ */
+export const ListRealtimeUsageDimensionsRequestSchema: GenMessage<ListRealtimeUsageDimensionsRequest> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 33);
+
+/**
+ * ListRealtimeUsageDimensionsResponse is the response of AnalyticsService.ListRealtimeUsageDimensions.
+ *
+ * @generated from message tanvo.analytics.v1.ListRealtimeUsageDimensionsResponse
+ */
+export type ListRealtimeUsageDimensionsResponse = Message<"tanvo.analytics.v1.ListRealtimeUsageDimensionsResponse"> & {
+  /**
+   * The window read.
+   *
+   * @generated from field: tanvo.analytics.v1.RealtimeUsageSpan span = 1;
+   */
+  span?: RealtimeUsageSpan | undefined;
+
+  /**
+   * The dimensions of this page, biggest first.
+   *
+   * @generated from field: repeated tanvo.analytics.v1.RealtimeUsageDimensionRow dimensions = 2;
+   */
+  dimensions: RealtimeUsageDimensionRow[];
+
+  /**
+   * The number of dimensions.
+   *
+   * @generated from field: int32 total_count = 3;
+   */
+  totalCount: number;
+
+  /**
+   * The token of the next page; empty on the last page.
+   *
+   * @generated from field: string next_page_token = 4;
+   */
+  nextPageToken: string;
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.ListRealtimeUsageDimensionsResponse.
+ * Use `create(ListRealtimeUsageDimensionsResponseSchema)` to create a new message.
+ */
+export const ListRealtimeUsageDimensionsResponseSchema: GenMessage<ListRealtimeUsageDimensionsResponse> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 34);
+
+/**
+ * ListRealtimeUsageDimensionNamesRequest is the request of AnalyticsService.ListRealtimeUsageDimensionNames.
+ *
+ * @generated from message tanvo.analytics.v1.ListRealtimeUsageDimensionNamesRequest
+ */
+export type ListRealtimeUsageDimensionNamesRequest = Message<"tanvo.analytics.v1.ListRealtimeUsageDimensionNamesRequest"> & {
+  /**
+   * The billable metric's code.
+   *
+   * @generated from field: string billable_metric_code = 1;
+   */
+  billableMetricCode: string;
+
+  /**
+   * The window and subscriptions; without a start, the longest window the
+   * reports allow, from the midnight 30 days before its end.
+   *
+   * @generated from field: tanvo.analytics.v1.RealtimeUsageScope scope = 2;
+   */
+  scope?: RealtimeUsageScope | undefined;
+
+  /**
+   * The maximum number of dimensions; 100 by default, at most 100.
+   *
+   * @generated from field: int32 limit = 3;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.ListRealtimeUsageDimensionNamesRequest.
+ * Use `create(ListRealtimeUsageDimensionNamesRequestSchema)` to create a new message.
+ */
+export const ListRealtimeUsageDimensionNamesRequestSchema: GenMessage<ListRealtimeUsageDimensionNamesRequest> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 35);
+
+/**
+ * ListRealtimeUsageDimensionNamesResponse is the response of AnalyticsService.ListRealtimeUsageDimensionNames.
+ *
+ * @generated from message tanvo.analytics.v1.ListRealtimeUsageDimensionNamesResponse
+ */
+export type ListRealtimeUsageDimensionNamesResponse = Message<"tanvo.analytics.v1.ListRealtimeUsageDimensionNamesResponse"> & {
+  /**
+   * The dimensions, biggest first, without their units.
+   *
+   * @generated from field: repeated tanvo.analytics.v1.RealtimeUsageDimension dimensions = 1;
+   */
+  dimensions: RealtimeUsageDimension[];
+};
+
+/**
+ * Describes the message tanvo.analytics.v1.ListRealtimeUsageDimensionNamesResponse.
+ * Use `create(ListRealtimeUsageDimensionNamesResponseSchema)` to create a new message.
+ */
+export const ListRealtimeUsageDimensionNamesResponseSchema: GenMessage<ListRealtimeUsageDimensionNamesResponse> = /*@__PURE__*/
+  messageDesc(file_tanvo_analytics_v1_analytics, 36);
+
+/**
+ * RealtimeUsageGranularity is the length of the periods of a real-time
+ * usage report.
+ *
+ * @generated from enum tanvo.analytics.v1.RealtimeUsageGranularity
+ */
+export enum RealtimeUsageGranularity {
+  /**
+   * Not set.
+   *
+   * @generated from enum value: REALTIME_USAGE_GRANULARITY_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Hours, for windows of at most 48 hours.
+   *
+   * @generated from enum value: REALTIME_USAGE_GRANULARITY_HOUR = 1;
+   */
+  HOUR = 1,
+
+  /**
+   * Days of the organization's time zone, for longer windows.
+   *
+   * @generated from enum value: REALTIME_USAGE_GRANULARITY_DAY = 2;
+   */
+  DAY = 2,
+}
+
+/**
+ * Describes the enum tanvo.analytics.v1.RealtimeUsageGranularity.
+ */
+export const RealtimeUsageGranularitySchema: GenEnum<RealtimeUsageGranularity> = /*@__PURE__*/
+  enumDesc(file_tanvo_analytics_v1_analytics, 0);
+
+/**
  * AnalyticsService returns monthly analytics series. Every series covers
  * the last `months` months (12 by default), oldest first, in UTC, and
  * can be restricted to one currency, billing entity or customer.
@@ -608,6 +1378,61 @@ export const AnalyticsService: GenService<{
     methodKind: "unary";
     input: typeof GetOverdueBalanceRequestSchema;
     output: typeof GetOverdueBalanceResponseSchema;
+  },
+  /**
+   * Returns the number of events ingested per period of a window, for the
+   * metrics the real-time usage reports answer.
+   *
+   * @generated from rpc tanvo.analytics.v1.AnalyticsService.GetRealtimeUsageEvents
+   */
+  getRealtimeUsageEvents: {
+    methodKind: "unary";
+    input: typeof GetRealtimeUsageEventsRequestSchema;
+    output: typeof GetRealtimeUsageEventsResponseSchema;
+  },
+  /**
+   * Lists the real-time usage reports of the billable metrics the usage
+   * buckets serve, by name: the units of each metric per period, stacked
+   * by dimension.
+   *
+   * @generated from rpc tanvo.analytics.v1.AnalyticsService.ListRealtimeUsageMetrics
+   */
+  listRealtimeUsageMetrics: {
+    methodKind: "unary";
+    input: typeof ListRealtimeUsageMetricsRequestSchema;
+    output: typeof ListRealtimeUsageMetricsResponseSchema;
+  },
+  /**
+   * Returns the real-time usage report of one billable metric.
+   *
+   * @generated from rpc tanvo.analytics.v1.AnalyticsService.GetRealtimeUsageMetric
+   */
+  getRealtimeUsageMetric: {
+    methodKind: "unary";
+    input: typeof GetRealtimeUsageMetricRequestSchema;
+    output: typeof GetRealtimeUsageMetricResponseSchema;
+  },
+  /**
+   * Lists every dimension of a billable metric, biggest first, with its
+   * units per period; nothing folds.
+   *
+   * @generated from rpc tanvo.analytics.v1.AnalyticsService.ListRealtimeUsageDimensions
+   */
+  listRealtimeUsageDimensions: {
+    methodKind: "unary";
+    input: typeof ListRealtimeUsageDimensionsRequestSchema;
+    output: typeof ListRealtimeUsageDimensionsResponseSchema;
+  },
+  /**
+   * Lists the biggest dimensions of a billable metric without their
+   * periods: what a dimension filter offers.
+   *
+   * @generated from rpc tanvo.analytics.v1.AnalyticsService.ListRealtimeUsageDimensionNames
+   */
+  listRealtimeUsageDimensionNames: {
+    methodKind: "unary";
+    input: typeof ListRealtimeUsageDimensionNamesRequestSchema;
+    output: typeof ListRealtimeUsageDimensionNamesResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_tanvo_analytics_v1_analytics, 0);

@@ -10,6 +10,7 @@ import (
 
 	"github.com/tanvoxyz/tanvo/libs/auth"
 	"github.com/tanvoxyz/tanvo/libs/billing/analytics"
+	"github.com/tanvoxyz/tanvo/libs/billing/realtimeusage"
 	"github.com/tanvoxyz/tanvo/libs/core"
 	coreanalytics "github.com/tanvoxyz/tanvo/libs/core/analytics"
 	"github.com/tanvoxyz/tanvo/libs/core/permission"
@@ -23,9 +24,10 @@ import (
 type Analytics struct {
 	analyticsv1connect.UnimplementedAnalyticsServiceHandler
 
-	svc    *analytics.Service
-	tokens *auth.ServiceTokens
-	authz  *auth.Authorizer
+	svc      *analytics.Service
+	tokens   *auth.ServiceTokens
+	authz    *auth.Authorizer
+	realtime *realtimeusage.Service
 }
 
 var _ analyticsv1connect.AnalyticsServiceHandler = (*Analytics)(nil)

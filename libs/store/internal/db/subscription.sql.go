@@ -1341,6 +1341,86 @@ func (q *Queries) ListSubscriptionsByExternalID(ctx context.Context, arg ListSub
 	return items, nil
 }
 
+const listSubscriptionsByExternalIDs = `-- name: ListSubscriptionsByExternalIDs :many
+SELECT s.organization_id, s.id, s.external_id, s.customer_id, s.plan_id, s.contract, s.billing_anchor_date, s.name, s.billing_time, s.status, s.subscription_at, s.started_at, s.ending_at, s.terminated_at, s.canceled_at, s.trial_ended_at, s.cancellation_reason, s.previous_subscription_id, s.on_termination_credit_note, s.on_termination_invoice, s.payment_method_type, s.payment_method_id, s.progressive_billing_disabled, s.consolidate_invoice, s.purchase_order_number, s.billing_entity_id, s.skip_invoice_custom_sections, s.next_billing_at, s.skip_daily_usage, s.last_received_event_on, s.created_at, s.updated_at,
+  ARRAY(SELECT c.invoice_custom_section_id FROM subscription_invoice_custom_sections c
+        WHERE c.organization_id = s.organization_id AND c.subscription_id = s.id ORDER BY c.position)::uuid[] AS invoice_custom_section_ids
+FROM subscriptions s
+WHERE s.organization_id = $1 AND s.external_id = ANY($2::text[])
+  AND ($3::text = '' OR EXISTS (
+    SELECT 1 FROM customers c
+    WHERE c.organization_id = s.organization_id AND c.id = s.customer_id AND c.external_id = $3::text))
+ORDER BY s.id
+`
+
+type ListSubscriptionsByExternalIDsParams struct {
+	OrganizationID     uuid.UUID
+	ExternalIds        []string
+	ExternalCustomerID string
+}
+
+type ListSubscriptionsByExternalIDsRow struct {
+	Subscription            Subscription
+	InvoiceCustomSectionIds []uuid.UUID
+}
+
+// The subscriptions of the real-time usage reports: any status, contracts
+// included, of the customer with @external_customer_id, deleted or not,
+// when it is not empty.
+func (q *Queries) ListSubscriptionsByExternalIDs(ctx context.Context, arg ListSubscriptionsByExternalIDsParams) ([]ListSubscriptionsByExternalIDsRow, error) {
+	rows, err := q.db.Query(ctx, listSubscriptionsByExternalIDs, arg.OrganizationID, arg.ExternalIds, arg.ExternalCustomerID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListSubscriptionsByExternalIDsRow{}
+	for rows.Next() {
+		var i ListSubscriptionsByExternalIDsRow
+		if err := rows.Scan(
+			&i.Subscription.OrganizationID,
+			&i.Subscription.ID,
+			&i.Subscription.ExternalID,
+			&i.Subscription.CustomerID,
+			&i.Subscription.PlanID,
+			&i.Subscription.Contract,
+			&i.Subscription.BillingAnchorDate,
+			&i.Subscription.Name,
+			&i.Subscription.BillingTime,
+			&i.Subscription.Status,
+			&i.Subscription.SubscriptionAt,
+			&i.Subscription.StartedAt,
+			&i.Subscription.EndingAt,
+			&i.Subscription.TerminatedAt,
+			&i.Subscription.CanceledAt,
+			&i.Subscription.TrialEndedAt,
+			&i.Subscription.CancellationReason,
+			&i.Subscription.PreviousSubscriptionID,
+			&i.Subscription.OnTerminationCreditNote,
+			&i.Subscription.OnTerminationInvoice,
+			&i.Subscription.PaymentMethodType,
+			&i.Subscription.PaymentMethodID,
+			&i.Subscription.ProgressiveBillingDisabled,
+			&i.Subscription.ConsolidateInvoice,
+			&i.Subscription.PurchaseOrderNumber,
+			&i.Subscription.BillingEntityID,
+			&i.Subscription.SkipInvoiceCustomSections,
+			&i.Subscription.NextBillingAt,
+			&i.Subscription.SkipDailyUsage,
+			&i.Subscription.LastReceivedEventOn,
+			&i.Subscription.CreatedAt,
+			&i.Subscription.UpdatedAt,
+			&i.InvoiceCustomSectionIds,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listSubscriptionsDueForBilling = `-- name: ListSubscriptionsDueForBilling :many
 SELECT s.organization_id, s.id, s.external_id, s.customer_id, s.plan_id, s.contract, s.billing_anchor_date, s.name, s.billing_time, s.status, s.subscription_at, s.started_at, s.ending_at, s.terminated_at, s.canceled_at, s.trial_ended_at, s.cancellation_reason, s.previous_subscription_id, s.on_termination_credit_note, s.on_termination_invoice, s.payment_method_type, s.payment_method_id, s.progressive_billing_disabled, s.consolidate_invoice, s.purchase_order_number, s.billing_entity_id, s.skip_invoice_custom_sections, s.next_billing_at, s.skip_daily_usage, s.last_received_event_on, s.created_at, s.updated_at,
   ARRAY(SELECT c.invoice_custom_section_id FROM subscription_invoice_custom_sections c

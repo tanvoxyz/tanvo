@@ -330,6 +330,21 @@ func (r subscriptionRepo) Chain(_ context.Context, org core.OrganizationID, id c
 	return chain, nil
 }
 
+func (r subscriptionRepo) ListByExternalIDs(_ context.Context, org core.OrganizationID, externalIDs []string, externalCustomerID string) ([]*subscription.Subscription, error) {
+	rows := r.d.subscriptions.find(func(x *subscription.Subscription) bool {
+		if x.OrganizationID != org || !slices.Contains(externalIDs, x.ExternalID) {
+			return false
+		}
+		if externalCustomerID == "" {
+			return true
+		}
+		c, ok := r.st.customer.customers.get(x.CustomerID)
+		return ok && c.ExternalID == externalCustomerID
+	})
+	slices.SortFunc(rows, func(a, b *subscription.Subscription) int { return strings.Compare(a.ID.String(), b.ID.String()) })
+	return rows, nil
+}
+
 func (r subscriptionRepo) ListEndingBetween(_ context.Context, org core.OrganizationID, from, to time.Time) ([]*subscription.Subscription, error) {
 	return r.d.subscriptions.find(func(x *subscription.Subscription) bool {
 		return x.OrganizationID == org && !x.Contract && x.Status == subscription.StatusActive && x.EndingAt != nil &&

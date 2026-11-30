@@ -237,6 +237,27 @@ type BucketRead struct {
 	Columns []string
 	// PerBucket returns the totals per bucket as well.
 	PerBucket bool
+	// Subscriptions, when not nil, are the external subscriptions read in
+	// place of Query.SubscriptionID; an empty list reads nothing.
+	Subscriptions []string
+	// AllSubscriptions reads every subscription of the organization in
+	// place of Query.SubscriptionID.
+	AllSubscriptions bool
+	// BySubscription returns the totals per subscription as well (see
+	// [BucketTotal.SubscriptionID]).
+	BySubscription bool
+}
+
+// readsSubscription reports whether the read covers the external
+// subscription sub.
+func (r BucketRead) readsSubscription(sub string) bool {
+	switch {
+	case r.AllSubscriptions:
+		return true
+	case r.Subscriptions != nil:
+		return slices.Contains(r.Subscriptions, sub)
+	}
+	return sub == r.Query.SubscriptionID
 }
 
 // Keys returns the properties the read looks at: the keys of the charge
@@ -263,6 +284,9 @@ type BucketTotal struct {
 	Groups Groups `json:"groups"`
 	// Bucket is the start of the bucket, with [BucketRead.PerBucket].
 	Bucket time.Time `json:"bucket,omitzero"`
+	// SubscriptionID is the external subscription, with
+	// [BucketRead.BySubscription].
+	SubscriptionID string `json:"subscription_id,omitempty"`
 	// Count is the number of events: of events carrying a numeric value of
 	// the property when the query is Numeric (possibly 0).
 	Count int64 `json:"count"`

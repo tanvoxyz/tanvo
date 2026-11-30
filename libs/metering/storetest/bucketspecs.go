@@ -647,7 +647,7 @@ func hourlySpecs() []bucketSpec {
 // groups on as dimensions.
 func RunBucketSpecs(t *testing.T, newStore NewBucketStore) {
 	t.Helper()
-	for _, spec := range slices.Concat(fetchBucketSpecs(), hourlySpecs()) {
+	for _, spec := range slices.Concat(fetchBucketSpecs(), hourlySpecs(), subscriptionSpecs()) {
 		t.Run(spec.name, func(t *testing.T) {
 			defs := []metering.BucketDefinition{
 				metering.BucketDefinitionFor(DefaultOrganizationID, spec.metric, spec.filters, spec.dims),
@@ -665,5 +665,76 @@ func RunBucketSpecs(t *testing.T, newStore NewBucketStore) {
 				t.Errorf("%s: usage buckets read got = 0, want > 0", spec.source)
 			}
 		})
+	}
+}
+
+// subscriptionSpecs are the reads of several subscriptions at once, which
+// the organization-wide reports make: the totals are per subscription,
+// group and bucket, and the subscriptions not listed are left out.
+func subscriptionSpecs() []bucketSpec {
+	const src = "spec/services/realtime_usage/reports/billable_metrics_service_spec.rb:"
+	day := time.Date(2026, 8, 24, 0, 0, 0, 0, time.UTC)
+	at := func(h, m int) time.Time { return day.Add(time.Duration(h)*time.Hour + time.Duration(m)*time.Minute) }
+	of := func(sub string, e metering.Event) metering.Event {
+		e.SubscriptionID = sub
+		return e
+	}
+	events := []metering.Event{
+		specEvent("a1", at(9, 5), "value", "3", "region", "eu"),
+		specEvent("a2", at(9, 20), "value", "7", "region", "us"),
+		of("sub_2", specEvent("b1", at(9, 10), "value", "5", "region", "eu")),
+		of("sub_2", specEvent("b2", at(9, 12), "value", "1", "region", "eu")),
+		of("sub_3", specEvent("c1", at(9, 10), "value", "100", "region", "eu")),
+	}
+	read := func(base metering.BucketRead, want string) func(context.Context, metering.Store, metering.BucketReader) error {
+		return func(ctx context.Context, _ metering.Store, r metering.BucketReader) error {
+			read := base
+			read.Query = specQuery(true)
+			read.Query.SubscriptionID = ""
+			read.From, read.To, read.By = day, day.Add(24*time.Hour), []string{"region"}
+			totals, ok, err := r.ReadBuckets(ctx, read)
+			if err != nil {
+				return err
+			}
+			if !ok {
+				return errors.New("read buckets: got = not covered, want = covered")
+			}
+			var rows []string
+			for _, t := range totals {
+				row := t.SubscriptionID + "/" + *t.Groups["region"]
+				if read.PerBucket {
+					row += "@" + t.Bucket.Format("15:04")
+				}
+				rows = append(rows, fmt.Sprintf("%s=%s:%d", row, t.Sum.Reduce(), t.EventsCount))
+			}
+			slices.Sort(rows)
+			if got := strings.Join(rows, " "); got != want {
+				return fmt.Errorf("totals got = %q, want = %q", got, want)
+			}
+			return nil
+		}
+	}
+	listed := []string{DefaultSubscriptionID, "sub_2"}
+	return []bucketSpec{
+		{
+			name: "reads every listed subscription on its own", source: src + "287", metric: sumMetric, dims: []string{"region"}, events: events,
+			check: read(metering.BucketRead{Subscriptions: listed, BySubscription: true}, "sub_1/eu=3:1 sub_1/us=7:1 sub_2/eu=6:2"),
+		},
+		{
+			name: "adds the listed subscriptions up per bucket", source: src + "72", metric: sumMetric, dims: []string{"region"}, events: events,
+			check: read(metering.BucketRead{Subscriptions: []string{"sub_2", "sub_3"}, PerBucket: true}, "/eu@09:00=106:3"),
+		},
+		{
+			name: "reads every subscription of the organization", source: src + "287", metric: sumMetric, dims: []string{"region"},
+			events: append(slices.Clone(events), metering.Event{
+				OrganizationID: "org_other", SubscriptionID: DefaultSubscriptionID, Code: DefaultCode, TransactionID: "o1",
+				Timestamp: at(9, 1), IngestedAt: at(9, 1), Properties: metering.Properties{"value": "1000", "region": "eu"},
+			}),
+			check: read(metering.BucketRead{AllSubscriptions: true, BySubscription: true}, "sub_1/eu=3:1 sub_1/us=7:1 sub_2/eu=6:2 sub_3/eu=100:1"),
+		},
+		{
+			name: "reads nothing without subscriptions", source: src + "314", metric: sumMetric, dims: []string{"region"}, events: events,
+			check: read(metering.BucketRead{Subscriptions: []string{}}, ""),
+		},
 	}
 }

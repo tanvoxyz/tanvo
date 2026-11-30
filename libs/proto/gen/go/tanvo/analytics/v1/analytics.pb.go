@@ -15,6 +15,7 @@ package analyticsv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	v11 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/catalog/v1"
 	v1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/common/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	date "google.golang.org/genproto/googleapis/type/date"
@@ -31,6 +32,55 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+// RealtimeUsageGranularity is the length of the periods of a real-time
+// usage report.
+type RealtimeUsageGranularity int32
+
+const (
+	// Not set.
+	RealtimeUsageGranularity_REALTIME_USAGE_GRANULARITY_UNSPECIFIED RealtimeUsageGranularity = 0
+	// Hours, for windows of at most 48 hours.
+	RealtimeUsageGranularity_REALTIME_USAGE_GRANULARITY_HOUR RealtimeUsageGranularity = 1
+	// Days of the organization's time zone, for longer windows.
+	RealtimeUsageGranularity_REALTIME_USAGE_GRANULARITY_DAY RealtimeUsageGranularity = 2
+)
+
+// Enum value maps for RealtimeUsageGranularity.
+var (
+	RealtimeUsageGranularity_name = map[int32]string{
+		0: "REALTIME_USAGE_GRANULARITY_UNSPECIFIED",
+		1: "REALTIME_USAGE_GRANULARITY_HOUR",
+		2: "REALTIME_USAGE_GRANULARITY_DAY",
+	}
+	RealtimeUsageGranularity_value = map[string]int32{
+		"REALTIME_USAGE_GRANULARITY_UNSPECIFIED": 0,
+		"REALTIME_USAGE_GRANULARITY_HOUR":        1,
+		"REALTIME_USAGE_GRANULARITY_DAY":         2,
+	}
+)
+
+func (x RealtimeUsageGranularity) Enum() *RealtimeUsageGranularity {
+	p := new(RealtimeUsageGranularity)
+	*p = x
+	return p
+}
+
+func (x RealtimeUsageGranularity) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (RealtimeUsageGranularity) Descriptor() protoreflect.EnumDescriptor {
+	return file_tanvo_analytics_v1_analytics_proto_enumTypes[0].Descriptor()
+}
+
+func (RealtimeUsageGranularity) Type() protoreflect.EnumType {
+	return &file_tanvo_analytics_v1_analytics_proto_enumTypes[0]
+}
+
+func (x RealtimeUsageGranularity) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
 
 // AnalyticsScope restricts an analytics series.
 type AnalyticsScope struct {
@@ -1798,11 +1848,2688 @@ func (b0 CreateDataApiTokenResponse_builder) Build() *CreateDataApiTokenResponse
 	return m0
 }
 
+// RealtimeUsageScope is the window and the subscriptions a real-time
+// usage report reads.
+type RealtimeUsageScope struct {
+	state                             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ExternalCustomerId     *string                `protobuf:"bytes,1,opt,name=external_customer_id,json=externalCustomerId"`
+	xxx_hidden_ExternalSubscriptionId *string                `protobuf:"bytes,2,opt,name=external_subscription_id,json=externalSubscriptionId"`
+	xxx_hidden_From                   *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=from"`
+	xxx_hidden_To                     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=to"`
+	XXX_raceDetectHookData            protoimpl.RaceDetectHookData
+	XXX_presence                      [1]uint32
+	unknownFields                     protoimpl.UnknownFields
+	sizeCache                         protoimpl.SizeCache
+}
+
+func (x *RealtimeUsageScope) Reset() {
+	*x = RealtimeUsageScope{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RealtimeUsageScope) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RealtimeUsageScope) ProtoMessage() {}
+
+func (x *RealtimeUsageScope) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RealtimeUsageScope) GetExternalCustomerId() string {
+	if x != nil {
+		if x.xxx_hidden_ExternalCustomerId != nil {
+			return *x.xxx_hidden_ExternalCustomerId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RealtimeUsageScope) GetExternalSubscriptionId() string {
+	if x != nil {
+		if x.xxx_hidden_ExternalSubscriptionId != nil {
+			return *x.xxx_hidden_ExternalSubscriptionId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RealtimeUsageScope) GetFrom() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_From
+	}
+	return nil
+}
+
+func (x *RealtimeUsageScope) GetTo() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_To
+	}
+	return nil
+}
+
+func (x *RealtimeUsageScope) SetExternalCustomerId(v string) {
+	x.xxx_hidden_ExternalCustomerId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+}
+
+func (x *RealtimeUsageScope) SetExternalSubscriptionId(v string) {
+	x.xxx_hidden_ExternalSubscriptionId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+}
+
+func (x *RealtimeUsageScope) SetFrom(v *timestamppb.Timestamp) {
+	x.xxx_hidden_From = v
+}
+
+func (x *RealtimeUsageScope) SetTo(v *timestamppb.Timestamp) {
+	x.xxx_hidden_To = v
+}
+
+func (x *RealtimeUsageScope) HasExternalCustomerId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *RealtimeUsageScope) HasExternalSubscriptionId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *RealtimeUsageScope) HasFrom() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_From != nil
+}
+
+func (x *RealtimeUsageScope) HasTo() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_To != nil
+}
+
+func (x *RealtimeUsageScope) ClearExternalCustomerId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ExternalCustomerId = nil
+}
+
+func (x *RealtimeUsageScope) ClearExternalSubscriptionId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_ExternalSubscriptionId = nil
+}
+
+func (x *RealtimeUsageScope) ClearFrom() {
+	x.xxx_hidden_From = nil
+}
+
+func (x *RealtimeUsageScope) ClearTo() {
+	x.xxx_hidden_To = nil
+}
+
+type RealtimeUsageScope_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Keeps the subscriptions of the customers with this external ID,
+	// deleted customers included.
+	ExternalCustomerId *string
+	// Keeps the subscriptions with this external ID, of any status.
+	ExternalSubscriptionId *string
+	// The start of the window; 24 hours before its end by default. It is
+	// moved to the start of its 15-minute bucket.
+	From *timestamppb.Timestamp
+	// The end of the window; now by default. It is moved to the end of its
+	// 15-minute bucket. The window spans at most 31 days.
+	To *timestamppb.Timestamp
+}
+
+func (b0 RealtimeUsageScope_builder) Build() *RealtimeUsageScope {
+	m0 := &RealtimeUsageScope{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ExternalCustomerId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		x.xxx_hidden_ExternalCustomerId = b.ExternalCustomerId
+	}
+	if b.ExternalSubscriptionId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		x.xxx_hidden_ExternalSubscriptionId = b.ExternalSubscriptionId
+	}
+	x.xxx_hidden_From = b.From
+	x.xxx_hidden_To = b.To
+	return m0
+}
+
+// RealtimeUsageSpan is the window a report read and how it cut it.
+type RealtimeUsageSpan struct {
+	state                      protoimpl.MessageState   `protogen:"opaque.v1"`
+	xxx_hidden_From            *timestamppb.Timestamp   `protobuf:"bytes,1,opt,name=from"`
+	xxx_hidden_To              *timestamppb.Timestamp   `protobuf:"bytes,2,opt,name=to"`
+	xxx_hidden_Timezone        *string                  `protobuf:"bytes,3,opt,name=timezone"`
+	xxx_hidden_TimeGranularity RealtimeUsageGranularity `protobuf:"varint,4,opt,name=time_granularity,json=timeGranularity,enum=tanvo.analytics.v1.RealtimeUsageGranularity"`
+	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
+	XXX_presence               [1]uint32
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *RealtimeUsageSpan) Reset() {
+	*x = RealtimeUsageSpan{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RealtimeUsageSpan) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RealtimeUsageSpan) ProtoMessage() {}
+
+func (x *RealtimeUsageSpan) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RealtimeUsageSpan) GetFrom() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_From
+	}
+	return nil
+}
+
+func (x *RealtimeUsageSpan) GetTo() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_To
+	}
+	return nil
+}
+
+func (x *RealtimeUsageSpan) GetTimezone() string {
+	if x != nil {
+		if x.xxx_hidden_Timezone != nil {
+			return *x.xxx_hidden_Timezone
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RealtimeUsageSpan) GetTimeGranularity() RealtimeUsageGranularity {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 3) {
+			return x.xxx_hidden_TimeGranularity
+		}
+	}
+	return RealtimeUsageGranularity_REALTIME_USAGE_GRANULARITY_UNSPECIFIED
+}
+
+func (x *RealtimeUsageSpan) SetFrom(v *timestamppb.Timestamp) {
+	x.xxx_hidden_From = v
+}
+
+func (x *RealtimeUsageSpan) SetTo(v *timestamppb.Timestamp) {
+	x.xxx_hidden_To = v
+}
+
+func (x *RealtimeUsageSpan) SetTimezone(v string) {
+	x.xxx_hidden_Timezone = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *RealtimeUsageSpan) SetTimeGranularity(v RealtimeUsageGranularity) {
+	x.xxx_hidden_TimeGranularity = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *RealtimeUsageSpan) HasFrom() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_From != nil
+}
+
+func (x *RealtimeUsageSpan) HasTo() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_To != nil
+}
+
+func (x *RealtimeUsageSpan) HasTimezone() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *RealtimeUsageSpan) HasTimeGranularity() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *RealtimeUsageSpan) ClearFrom() {
+	x.xxx_hidden_From = nil
+}
+
+func (x *RealtimeUsageSpan) ClearTo() {
+	x.xxx_hidden_To = nil
+}
+
+func (x *RealtimeUsageSpan) ClearTimezone() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Timezone = nil
+}
+
+func (x *RealtimeUsageSpan) ClearTimeGranularity() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_TimeGranularity = RealtimeUsageGranularity_REALTIME_USAGE_GRANULARITY_UNSPECIFIED
+}
+
+type RealtimeUsageSpan_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The bucket wall the report read from.
+	From *timestamppb.Timestamp
+	// The bucket wall the report read to.
+	To *timestamppb.Timestamp
+	// The organization's time zone, which the periods are cut in.
+	Timezone *string
+	// The length of the periods.
+	TimeGranularity *RealtimeUsageGranularity
+}
+
+func (b0 RealtimeUsageSpan_builder) Build() *RealtimeUsageSpan {
+	m0 := &RealtimeUsageSpan{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_From = b.From
+	x.xxx_hidden_To = b.To
+	if b.Timezone != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		x.xxx_hidden_Timezone = b.Timezone
+	}
+	if b.TimeGranularity != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_TimeGranularity = *b.TimeGranularity
+	}
+	return m0
+}
+
+// RealtimeUsageEventsPoint is the number of events of one period.
+type RealtimeUsageEventsPoint struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Time        *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=time"`
+	xxx_hidden_EventsCount int64                  `protobuf:"varint,2,opt,name=events_count,json=eventsCount"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *RealtimeUsageEventsPoint) Reset() {
+	*x = RealtimeUsageEventsPoint{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RealtimeUsageEventsPoint) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RealtimeUsageEventsPoint) ProtoMessage() {}
+
+func (x *RealtimeUsageEventsPoint) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RealtimeUsageEventsPoint) GetTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_Time
+	}
+	return nil
+}
+
+func (x *RealtimeUsageEventsPoint) GetEventsCount() int64 {
+	if x != nil {
+		return x.xxx_hidden_EventsCount
+	}
+	return 0
+}
+
+func (x *RealtimeUsageEventsPoint) SetTime(v *timestamppb.Timestamp) {
+	x.xxx_hidden_Time = v
+}
+
+func (x *RealtimeUsageEventsPoint) SetEventsCount(v int64) {
+	x.xxx_hidden_EventsCount = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *RealtimeUsageEventsPoint) HasTime() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Time != nil
+}
+
+func (x *RealtimeUsageEventsPoint) HasEventsCount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *RealtimeUsageEventsPoint) ClearTime() {
+	x.xxx_hidden_Time = nil
+}
+
+func (x *RealtimeUsageEventsPoint) ClearEventsCount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_EventsCount = 0
+}
+
+type RealtimeUsageEventsPoint_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The start of the period.
+	Time *timestamppb.Timestamp
+	// The number of events.
+	EventsCount *int64
+}
+
+func (b0 RealtimeUsageEventsPoint_builder) Build() *RealtimeUsageEventsPoint {
+	m0 := &RealtimeUsageEventsPoint{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Time = b.Time
+	if b.EventsCount != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_EventsCount = *b.EventsCount
+	}
+	return m0
+}
+
+// RealtimeUsageDimensionValues is the values of one key of a dimension.
+type RealtimeUsageDimensionValues struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Key         *string                `protobuf:"bytes,1,opt,name=key"`
+	xxx_hidden_Values      []string               `protobuf:"bytes,2,rep,name=values"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *RealtimeUsageDimensionValues) Reset() {
+	*x = RealtimeUsageDimensionValues{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RealtimeUsageDimensionValues) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RealtimeUsageDimensionValues) ProtoMessage() {}
+
+func (x *RealtimeUsageDimensionValues) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RealtimeUsageDimensionValues) GetKey() string {
+	if x != nil {
+		if x.xxx_hidden_Key != nil {
+			return *x.xxx_hidden_Key
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RealtimeUsageDimensionValues) GetValues() []string {
+	if x != nil {
+		return x.xxx_hidden_Values
+	}
+	return nil
+}
+
+func (x *RealtimeUsageDimensionValues) SetKey(v string) {
+	x.xxx_hidden_Key = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *RealtimeUsageDimensionValues) SetValues(v []string) {
+	x.xxx_hidden_Values = v
+}
+
+func (x *RealtimeUsageDimensionValues) HasKey() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *RealtimeUsageDimensionValues) ClearKey() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Key = nil
+}
+
+type RealtimeUsageDimensionValues_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The filter or pricing group key.
+	Key *string
+	// Its values; empty for a pricing group without a value.
+	Values []string
+}
+
+func (b0 RealtimeUsageDimensionValues_builder) Build() *RealtimeUsageDimensionValues {
+	m0 := &RealtimeUsageDimensionValues{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Key != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_Key = b.Key
+	}
+	x.xxx_hidden_Values = b.Values
+	return m0
+}
+
+// RealtimeUsageDimension is a series of a metric's usage: a charge filter,
+// a pricing group, both, or the default.
+type RealtimeUsageDimension struct {
+	state                  protoimpl.MessageState           `protogen:"opaque.v1"`
+	xxx_hidden_Key         *string                          `protobuf:"bytes,1,opt,name=key"`
+	xxx_hidden_Name        *string                          `protobuf:"bytes,2,opt,name=name"`
+	xxx_hidden_Values      *[]*RealtimeUsageDimensionValues `protobuf:"bytes,3,rep,name=values"`
+	xxx_hidden_Units       *string                          `protobuf:"bytes,4,opt,name=units"`
+	xxx_hidden_Other       bool                             `protobuf:"varint,5,opt,name=other"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *RealtimeUsageDimension) Reset() {
+	*x = RealtimeUsageDimension{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RealtimeUsageDimension) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RealtimeUsageDimension) ProtoMessage() {}
+
+func (x *RealtimeUsageDimension) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RealtimeUsageDimension) GetKey() string {
+	if x != nil {
+		if x.xxx_hidden_Key != nil {
+			return *x.xxx_hidden_Key
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RealtimeUsageDimension) GetName() string {
+	if x != nil {
+		if x.xxx_hidden_Name != nil {
+			return *x.xxx_hidden_Name
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RealtimeUsageDimension) GetValues() []*RealtimeUsageDimensionValues {
+	if x != nil {
+		if x.xxx_hidden_Values != nil {
+			return *x.xxx_hidden_Values
+		}
+	}
+	return nil
+}
+
+func (x *RealtimeUsageDimension) GetUnits() string {
+	if x != nil {
+		if x.xxx_hidden_Units != nil {
+			return *x.xxx_hidden_Units
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RealtimeUsageDimension) GetOther() bool {
+	if x != nil {
+		return x.xxx_hidden_Other
+	}
+	return false
+}
+
+func (x *RealtimeUsageDimension) SetKey(v string) {
+	x.xxx_hidden_Key = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+}
+
+func (x *RealtimeUsageDimension) SetName(v string) {
+	x.xxx_hidden_Name = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+}
+
+func (x *RealtimeUsageDimension) SetValues(v []*RealtimeUsageDimensionValues) {
+	x.xxx_hidden_Values = &v
+}
+
+func (x *RealtimeUsageDimension) SetUnits(v string) {
+	x.xxx_hidden_Units = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *RealtimeUsageDimension) SetOther(v bool) {
+	x.xxx_hidden_Other = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+}
+
+func (x *RealtimeUsageDimension) HasKey() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *RealtimeUsageDimension) HasName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *RealtimeUsageDimension) HasUnits() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *RealtimeUsageDimension) HasOther() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *RealtimeUsageDimension) ClearKey() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Key = nil
+}
+
+func (x *RealtimeUsageDimension) ClearName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Name = nil
+}
+
+func (x *RealtimeUsageDimension) ClearUnits() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Units = nil
+}
+
+func (x *RealtimeUsageDimension) ClearOther() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Other = false
+}
+
+type RealtimeUsageDimension_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The key of the dimension, which dimension_keys take; `__other__` for
+	// the series folding the smallest dimensions.
+	Key *string
+	// The name: its values joined with commas; empty for the default and the
+	// folded series.
+	Name *string
+	// The values, by key.
+	Values []*RealtimeUsageDimensionValues
+	// The units of the window.
+	Units *string
+	// Marks the series folding the dimensions past the biggest five.
+	Other *bool
+}
+
+func (b0 RealtimeUsageDimension_builder) Build() *RealtimeUsageDimension {
+	m0 := &RealtimeUsageDimension{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Key != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		x.xxx_hidden_Key = b.Key
+	}
+	if b.Name != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		x.xxx_hidden_Name = b.Name
+	}
+	x.xxx_hidden_Values = &b.Values
+	if b.Units != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		x.xxx_hidden_Units = b.Units
+	}
+	if b.Other != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_Other = *b.Other
+	}
+	return m0
+}
+
+// RealtimeUsagePointBreakdown is the units of one series in one period.
+type RealtimeUsagePointBreakdown struct {
+	state                   protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_DimensionKey *string                `protobuf:"bytes,1,opt,name=dimension_key,json=dimensionKey"`
+	xxx_hidden_Units        *string                `protobuf:"bytes,2,opt,name=units"`
+	XXX_raceDetectHookData  protoimpl.RaceDetectHookData
+	XXX_presence            [1]uint32
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *RealtimeUsagePointBreakdown) Reset() {
+	*x = RealtimeUsagePointBreakdown{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RealtimeUsagePointBreakdown) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RealtimeUsagePointBreakdown) ProtoMessage() {}
+
+func (x *RealtimeUsagePointBreakdown) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RealtimeUsagePointBreakdown) GetDimensionKey() string {
+	if x != nil {
+		if x.xxx_hidden_DimensionKey != nil {
+			return *x.xxx_hidden_DimensionKey
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RealtimeUsagePointBreakdown) GetUnits() string {
+	if x != nil {
+		if x.xxx_hidden_Units != nil {
+			return *x.xxx_hidden_Units
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RealtimeUsagePointBreakdown) SetDimensionKey(v string) {
+	x.xxx_hidden_DimensionKey = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *RealtimeUsagePointBreakdown) SetUnits(v string) {
+	x.xxx_hidden_Units = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *RealtimeUsagePointBreakdown) HasDimensionKey() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *RealtimeUsagePointBreakdown) HasUnits() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *RealtimeUsagePointBreakdown) ClearDimensionKey() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_DimensionKey = nil
+}
+
+func (x *RealtimeUsagePointBreakdown) ClearUnits() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Units = nil
+}
+
+type RealtimeUsagePointBreakdown_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The key of the series' dimension.
+	DimensionKey *string
+	// The units of the period.
+	Units *string
+}
+
+func (b0 RealtimeUsagePointBreakdown_builder) Build() *RealtimeUsagePointBreakdown {
+	m0 := &RealtimeUsagePointBreakdown{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.DimensionKey != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_DimensionKey = b.DimensionKey
+	}
+	if b.Units != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_Units = b.Units
+	}
+	return m0
+}
+
+// RealtimeUsagePoint is the units of one period of a metric.
+type RealtimeUsagePoint struct {
+	state                  protoimpl.MessageState          `protogen:"opaque.v1"`
+	xxx_hidden_Time        *timestamppb.Timestamp          `protobuf:"bytes,1,opt,name=time"`
+	xxx_hidden_Units       *string                         `protobuf:"bytes,2,opt,name=units"`
+	xxx_hidden_Breakdown   *[]*RealtimeUsagePointBreakdown `protobuf:"bytes,3,rep,name=breakdown"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *RealtimeUsagePoint) Reset() {
+	*x = RealtimeUsagePoint{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RealtimeUsagePoint) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RealtimeUsagePoint) ProtoMessage() {}
+
+func (x *RealtimeUsagePoint) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RealtimeUsagePoint) GetTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_Time
+	}
+	return nil
+}
+
+func (x *RealtimeUsagePoint) GetUnits() string {
+	if x != nil {
+		if x.xxx_hidden_Units != nil {
+			return *x.xxx_hidden_Units
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RealtimeUsagePoint) GetBreakdown() []*RealtimeUsagePointBreakdown {
+	if x != nil {
+		if x.xxx_hidden_Breakdown != nil {
+			return *x.xxx_hidden_Breakdown
+		}
+	}
+	return nil
+}
+
+func (x *RealtimeUsagePoint) SetTime(v *timestamppb.Timestamp) {
+	x.xxx_hidden_Time = v
+}
+
+func (x *RealtimeUsagePoint) SetUnits(v string) {
+	x.xxx_hidden_Units = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *RealtimeUsagePoint) SetBreakdown(v []*RealtimeUsagePointBreakdown) {
+	x.xxx_hidden_Breakdown = &v
+}
+
+func (x *RealtimeUsagePoint) HasTime() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Time != nil
+}
+
+func (x *RealtimeUsagePoint) HasUnits() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *RealtimeUsagePoint) ClearTime() {
+	x.xxx_hidden_Time = nil
+}
+
+func (x *RealtimeUsagePoint) ClearUnits() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Units = nil
+}
+
+type RealtimeUsagePoint_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The start of the period.
+	Time *timestamppb.Timestamp
+	// The units of the period: the sum of the breakdown.
+	Units *string
+	// The units of each series, in the order of the dimensions.
+	Breakdown []*RealtimeUsagePointBreakdown
+}
+
+func (b0 RealtimeUsagePoint_builder) Build() *RealtimeUsagePoint {
+	m0 := &RealtimeUsagePoint{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Time = b.Time
+	if b.Units != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		x.xxx_hidden_Units = b.Units
+	}
+	x.xxx_hidden_Breakdown = &b.Breakdown
+	return m0
+}
+
+// RealtimeUsageMetricReport is the units of a billable metric over a
+// window, per period and stacked by dimension.
+type RealtimeUsageMetricReport struct {
+	state                         protoimpl.MessageState     `protogen:"opaque.v1"`
+	xxx_hidden_BillableMetricId   *string                    `protobuf:"bytes,1,opt,name=billable_metric_id,json=billableMetricId"`
+	xxx_hidden_BillableMetricCode *string                    `protobuf:"bytes,2,opt,name=billable_metric_code,json=billableMetricCode"`
+	xxx_hidden_BillableMetricName *string                    `protobuf:"bytes,3,opt,name=billable_metric_name,json=billableMetricName"`
+	xxx_hidden_AggregationType    v11.AggregationType        `protobuf:"varint,4,opt,name=aggregation_type,json=aggregationType,enum=tanvo.catalog.v1.AggregationType"`
+	xxx_hidden_Units              *string                    `protobuf:"bytes,5,opt,name=units"`
+	xxx_hidden_Dimensions         *[]*RealtimeUsageDimension `protobuf:"bytes,6,rep,name=dimensions"`
+	xxx_hidden_Points             *[]*RealtimeUsagePoint     `protobuf:"bytes,7,rep,name=points"`
+	XXX_raceDetectHookData        protoimpl.RaceDetectHookData
+	XXX_presence                  [1]uint32
+	unknownFields                 protoimpl.UnknownFields
+	sizeCache                     protoimpl.SizeCache
+}
+
+func (x *RealtimeUsageMetricReport) Reset() {
+	*x = RealtimeUsageMetricReport{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RealtimeUsageMetricReport) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RealtimeUsageMetricReport) ProtoMessage() {}
+
+func (x *RealtimeUsageMetricReport) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RealtimeUsageMetricReport) GetBillableMetricId() string {
+	if x != nil {
+		if x.xxx_hidden_BillableMetricId != nil {
+			return *x.xxx_hidden_BillableMetricId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RealtimeUsageMetricReport) GetBillableMetricCode() string {
+	if x != nil {
+		if x.xxx_hidden_BillableMetricCode != nil {
+			return *x.xxx_hidden_BillableMetricCode
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RealtimeUsageMetricReport) GetBillableMetricName() string {
+	if x != nil {
+		if x.xxx_hidden_BillableMetricName != nil {
+			return *x.xxx_hidden_BillableMetricName
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RealtimeUsageMetricReport) GetAggregationType() v11.AggregationType {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 3) {
+			return x.xxx_hidden_AggregationType
+		}
+	}
+	return v11.AggregationType(0)
+}
+
+func (x *RealtimeUsageMetricReport) GetUnits() string {
+	if x != nil {
+		if x.xxx_hidden_Units != nil {
+			return *x.xxx_hidden_Units
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RealtimeUsageMetricReport) GetDimensions() []*RealtimeUsageDimension {
+	if x != nil {
+		if x.xxx_hidden_Dimensions != nil {
+			return *x.xxx_hidden_Dimensions
+		}
+	}
+	return nil
+}
+
+func (x *RealtimeUsageMetricReport) GetPoints() []*RealtimeUsagePoint {
+	if x != nil {
+		if x.xxx_hidden_Points != nil {
+			return *x.xxx_hidden_Points
+		}
+	}
+	return nil
+}
+
+func (x *RealtimeUsageMetricReport) SetBillableMetricId(v string) {
+	x.xxx_hidden_BillableMetricId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 7)
+}
+
+func (x *RealtimeUsageMetricReport) SetBillableMetricCode(v string) {
+	x.xxx_hidden_BillableMetricCode = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 7)
+}
+
+func (x *RealtimeUsageMetricReport) SetBillableMetricName(v string) {
+	x.xxx_hidden_BillableMetricName = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 7)
+}
+
+func (x *RealtimeUsageMetricReport) SetAggregationType(v v11.AggregationType) {
+	x.xxx_hidden_AggregationType = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 7)
+}
+
+func (x *RealtimeUsageMetricReport) SetUnits(v string) {
+	x.xxx_hidden_Units = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 7)
+}
+
+func (x *RealtimeUsageMetricReport) SetDimensions(v []*RealtimeUsageDimension) {
+	x.xxx_hidden_Dimensions = &v
+}
+
+func (x *RealtimeUsageMetricReport) SetPoints(v []*RealtimeUsagePoint) {
+	x.xxx_hidden_Points = &v
+}
+
+func (x *RealtimeUsageMetricReport) HasBillableMetricId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *RealtimeUsageMetricReport) HasBillableMetricCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *RealtimeUsageMetricReport) HasBillableMetricName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *RealtimeUsageMetricReport) HasAggregationType() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *RealtimeUsageMetricReport) HasUnits() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *RealtimeUsageMetricReport) ClearBillableMetricId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_BillableMetricId = nil
+}
+
+func (x *RealtimeUsageMetricReport) ClearBillableMetricCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_BillableMetricCode = nil
+}
+
+func (x *RealtimeUsageMetricReport) ClearBillableMetricName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_BillableMetricName = nil
+}
+
+func (x *RealtimeUsageMetricReport) ClearAggregationType() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_AggregationType = v11.AggregationType_AGGREGATION_TYPE_UNSPECIFIED
+}
+
+func (x *RealtimeUsageMetricReport) ClearUnits() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Units = nil
+}
+
+type RealtimeUsageMetricReport_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The billable metric.
+	BillableMetricId *string
+	// Its code.
+	BillableMetricCode *string
+	// Its name.
+	BillableMetricName *string
+	// Its aggregation type.
+	AggregationType *v11.AggregationType
+	// The units of the window: the sum of the dimensions. A max or latest
+	// metric reads them on the whole window, so its periods do not add up
+	// to them.
+	Units *string
+	// The five biggest dimensions, biggest first, then the folded series.
+	Dimensions []*RealtimeUsageDimension
+	// The units of each period.
+	Points []*RealtimeUsagePoint
+}
+
+func (b0 RealtimeUsageMetricReport_builder) Build() *RealtimeUsageMetricReport {
+	m0 := &RealtimeUsageMetricReport{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.BillableMetricId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 7)
+		x.xxx_hidden_BillableMetricId = b.BillableMetricId
+	}
+	if b.BillableMetricCode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 7)
+		x.xxx_hidden_BillableMetricCode = b.BillableMetricCode
+	}
+	if b.BillableMetricName != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 7)
+		x.xxx_hidden_BillableMetricName = b.BillableMetricName
+	}
+	if b.AggregationType != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 7)
+		x.xxx_hidden_AggregationType = *b.AggregationType
+	}
+	if b.Units != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 7)
+		x.xxx_hidden_Units = b.Units
+	}
+	x.xxx_hidden_Dimensions = &b.Dimensions
+	x.xxx_hidden_Points = &b.Points
+	return m0
+}
+
+// RealtimeUsageDimensionPoint is the units of a dimension in one period.
+type RealtimeUsageDimensionPoint struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Time        *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=time"`
+	xxx_hidden_Units       *string                `protobuf:"bytes,2,opt,name=units"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *RealtimeUsageDimensionPoint) Reset() {
+	*x = RealtimeUsageDimensionPoint{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RealtimeUsageDimensionPoint) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RealtimeUsageDimensionPoint) ProtoMessage() {}
+
+func (x *RealtimeUsageDimensionPoint) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RealtimeUsageDimensionPoint) GetTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_Time
+	}
+	return nil
+}
+
+func (x *RealtimeUsageDimensionPoint) GetUnits() string {
+	if x != nil {
+		if x.xxx_hidden_Units != nil {
+			return *x.xxx_hidden_Units
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *RealtimeUsageDimensionPoint) SetTime(v *timestamppb.Timestamp) {
+	x.xxx_hidden_Time = v
+}
+
+func (x *RealtimeUsageDimensionPoint) SetUnits(v string) {
+	x.xxx_hidden_Units = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *RealtimeUsageDimensionPoint) HasTime() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Time != nil
+}
+
+func (x *RealtimeUsageDimensionPoint) HasUnits() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *RealtimeUsageDimensionPoint) ClearTime() {
+	x.xxx_hidden_Time = nil
+}
+
+func (x *RealtimeUsageDimensionPoint) ClearUnits() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Units = nil
+}
+
+type RealtimeUsageDimensionPoint_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The start of the period.
+	Time *timestamppb.Timestamp
+	// The units of the period.
+	Units *string
+}
+
+func (b0 RealtimeUsageDimensionPoint_builder) Build() *RealtimeUsageDimensionPoint {
+	m0 := &RealtimeUsageDimensionPoint{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Time = b.Time
+	if b.Units != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_Units = b.Units
+	}
+	return m0
+}
+
+// RealtimeUsageDimensionRow is a dimension with its units per period.
+type RealtimeUsageDimensionRow struct {
+	state                protoimpl.MessageState          `protogen:"opaque.v1"`
+	xxx_hidden_Dimension *RealtimeUsageDimension         `protobuf:"bytes,1,opt,name=dimension"`
+	xxx_hidden_Points    *[]*RealtimeUsageDimensionPoint `protobuf:"bytes,2,rep,name=points"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *RealtimeUsageDimensionRow) Reset() {
+	*x = RealtimeUsageDimensionRow{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RealtimeUsageDimensionRow) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RealtimeUsageDimensionRow) ProtoMessage() {}
+
+func (x *RealtimeUsageDimensionRow) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RealtimeUsageDimensionRow) GetDimension() *RealtimeUsageDimension {
+	if x != nil {
+		return x.xxx_hidden_Dimension
+	}
+	return nil
+}
+
+func (x *RealtimeUsageDimensionRow) GetPoints() []*RealtimeUsageDimensionPoint {
+	if x != nil {
+		if x.xxx_hidden_Points != nil {
+			return *x.xxx_hidden_Points
+		}
+	}
+	return nil
+}
+
+func (x *RealtimeUsageDimensionRow) SetDimension(v *RealtimeUsageDimension) {
+	x.xxx_hidden_Dimension = v
+}
+
+func (x *RealtimeUsageDimensionRow) SetPoints(v []*RealtimeUsageDimensionPoint) {
+	x.xxx_hidden_Points = &v
+}
+
+func (x *RealtimeUsageDimensionRow) HasDimension() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Dimension != nil
+}
+
+func (x *RealtimeUsageDimensionRow) ClearDimension() {
+	x.xxx_hidden_Dimension = nil
+}
+
+type RealtimeUsageDimensionRow_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The dimension.
+	Dimension *RealtimeUsageDimension
+	// Its units of each period.
+	Points []*RealtimeUsageDimensionPoint
+}
+
+func (b0 RealtimeUsageDimensionRow_builder) Build() *RealtimeUsageDimensionRow {
+	m0 := &RealtimeUsageDimensionRow{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Dimension = b.Dimension
+	x.xxx_hidden_Points = &b.Points
+	return m0
+}
+
+// GetRealtimeUsageEventsRequest is the request of AnalyticsService.GetRealtimeUsageEvents.
+type GetRealtimeUsageEventsRequest struct {
+	state            protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Scope *RealtimeUsageScope    `protobuf:"bytes,1,opt,name=scope"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *GetRealtimeUsageEventsRequest) Reset() {
+	*x = GetRealtimeUsageEventsRequest{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetRealtimeUsageEventsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetRealtimeUsageEventsRequest) ProtoMessage() {}
+
+func (x *GetRealtimeUsageEventsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetRealtimeUsageEventsRequest) GetScope() *RealtimeUsageScope {
+	if x != nil {
+		return x.xxx_hidden_Scope
+	}
+	return nil
+}
+
+func (x *GetRealtimeUsageEventsRequest) SetScope(v *RealtimeUsageScope) {
+	x.xxx_hidden_Scope = v
+}
+
+func (x *GetRealtimeUsageEventsRequest) HasScope() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Scope != nil
+}
+
+func (x *GetRealtimeUsageEventsRequest) ClearScope() {
+	x.xxx_hidden_Scope = nil
+}
+
+type GetRealtimeUsageEventsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The window and subscriptions.
+	Scope *RealtimeUsageScope
+}
+
+func (b0 GetRealtimeUsageEventsRequest_builder) Build() *GetRealtimeUsageEventsRequest {
+	m0 := &GetRealtimeUsageEventsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Scope = b.Scope
+	return m0
+}
+
+// GetRealtimeUsageEventsResponse is the response of AnalyticsService.GetRealtimeUsageEvents.
+type GetRealtimeUsageEventsResponse struct {
+	state                     protoimpl.MessageState       `protogen:"opaque.v1"`
+	xxx_hidden_Span           *RealtimeUsageSpan           `protobuf:"bytes,1,opt,name=span"`
+	xxx_hidden_EventsCount    int64                        `protobuf:"varint,2,opt,name=events_count,json=eventsCount"`
+	xxx_hidden_LastIngestedAt *timestamppb.Timestamp       `protobuf:"bytes,3,opt,name=last_ingested_at,json=lastIngestedAt"`
+	xxx_hidden_Points         *[]*RealtimeUsageEventsPoint `protobuf:"bytes,4,rep,name=points"`
+	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
+	XXX_presence              [1]uint32
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *GetRealtimeUsageEventsResponse) Reset() {
+	*x = GetRealtimeUsageEventsResponse{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetRealtimeUsageEventsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetRealtimeUsageEventsResponse) ProtoMessage() {}
+
+func (x *GetRealtimeUsageEventsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetRealtimeUsageEventsResponse) GetSpan() *RealtimeUsageSpan {
+	if x != nil {
+		return x.xxx_hidden_Span
+	}
+	return nil
+}
+
+func (x *GetRealtimeUsageEventsResponse) GetEventsCount() int64 {
+	if x != nil {
+		return x.xxx_hidden_EventsCount
+	}
+	return 0
+}
+
+func (x *GetRealtimeUsageEventsResponse) GetLastIngestedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_LastIngestedAt
+	}
+	return nil
+}
+
+func (x *GetRealtimeUsageEventsResponse) GetPoints() []*RealtimeUsageEventsPoint {
+	if x != nil {
+		if x.xxx_hidden_Points != nil {
+			return *x.xxx_hidden_Points
+		}
+	}
+	return nil
+}
+
+func (x *GetRealtimeUsageEventsResponse) SetSpan(v *RealtimeUsageSpan) {
+	x.xxx_hidden_Span = v
+}
+
+func (x *GetRealtimeUsageEventsResponse) SetEventsCount(v int64) {
+	x.xxx_hidden_EventsCount = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+}
+
+func (x *GetRealtimeUsageEventsResponse) SetLastIngestedAt(v *timestamppb.Timestamp) {
+	x.xxx_hidden_LastIngestedAt = v
+}
+
+func (x *GetRealtimeUsageEventsResponse) SetPoints(v []*RealtimeUsageEventsPoint) {
+	x.xxx_hidden_Points = &v
+}
+
+func (x *GetRealtimeUsageEventsResponse) HasSpan() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Span != nil
+}
+
+func (x *GetRealtimeUsageEventsResponse) HasEventsCount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *GetRealtimeUsageEventsResponse) HasLastIngestedAt() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_LastIngestedAt != nil
+}
+
+func (x *GetRealtimeUsageEventsResponse) ClearSpan() {
+	x.xxx_hidden_Span = nil
+}
+
+func (x *GetRealtimeUsageEventsResponse) ClearEventsCount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_EventsCount = 0
+}
+
+func (x *GetRealtimeUsageEventsResponse) ClearLastIngestedAt() {
+	x.xxx_hidden_LastIngestedAt = nil
+}
+
+type GetRealtimeUsageEventsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The window read.
+	Span *RealtimeUsageSpan
+	// The number of events of the window.
+	EventsCount *int64
+	// The latest ingestion time of the events counted; unset without any.
+	LastIngestedAt *timestamppb.Timestamp
+	// The events of each period.
+	Points []*RealtimeUsageEventsPoint
+}
+
+func (b0 GetRealtimeUsageEventsResponse_builder) Build() *GetRealtimeUsageEventsResponse {
+	m0 := &GetRealtimeUsageEventsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Span = b.Span
+	if b.EventsCount != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		x.xxx_hidden_EventsCount = *b.EventsCount
+	}
+	x.xxx_hidden_LastIngestedAt = b.LastIngestedAt
+	x.xxx_hidden_Points = &b.Points
+	return m0
+}
+
+// ListRealtimeUsageMetricsRequest is the request of AnalyticsService.ListRealtimeUsageMetrics.
+type ListRealtimeUsageMetricsRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Scope       *RealtimeUsageScope    `protobuf:"bytes,1,opt,name=scope"`
+	xxx_hidden_PageSize    int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize"`
+	xxx_hidden_PageToken   *string                `protobuf:"bytes,3,opt,name=page_token,json=pageToken"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ListRealtimeUsageMetricsRequest) Reset() {
+	*x = ListRealtimeUsageMetricsRequest{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListRealtimeUsageMetricsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListRealtimeUsageMetricsRequest) ProtoMessage() {}
+
+func (x *ListRealtimeUsageMetricsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListRealtimeUsageMetricsRequest) GetScope() *RealtimeUsageScope {
+	if x != nil {
+		return x.xxx_hidden_Scope
+	}
+	return nil
+}
+
+func (x *ListRealtimeUsageMetricsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.xxx_hidden_PageSize
+	}
+	return 0
+}
+
+func (x *ListRealtimeUsageMetricsRequest) GetPageToken() string {
+	if x != nil {
+		if x.xxx_hidden_PageToken != nil {
+			return *x.xxx_hidden_PageToken
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListRealtimeUsageMetricsRequest) SetScope(v *RealtimeUsageScope) {
+	x.xxx_hidden_Scope = v
+}
+
+func (x *ListRealtimeUsageMetricsRequest) SetPageSize(v int32) {
+	x.xxx_hidden_PageSize = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *ListRealtimeUsageMetricsRequest) SetPageToken(v string) {
+	x.xxx_hidden_PageToken = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+}
+
+func (x *ListRealtimeUsageMetricsRequest) HasScope() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Scope != nil
+}
+
+func (x *ListRealtimeUsageMetricsRequest) HasPageSize() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *ListRealtimeUsageMetricsRequest) HasPageToken() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *ListRealtimeUsageMetricsRequest) ClearScope() {
+	x.xxx_hidden_Scope = nil
+}
+
+func (x *ListRealtimeUsageMetricsRequest) ClearPageSize() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_PageSize = 0
+}
+
+func (x *ListRealtimeUsageMetricsRequest) ClearPageToken() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_PageToken = nil
+}
+
+type ListRealtimeUsageMetricsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The window and subscriptions.
+	Scope *RealtimeUsageScope
+	// The maximum number of reports; 20 by default, at most 100.
+	PageSize *int32
+	// The next_page_token of the previous page.
+	PageToken *string
+}
+
+func (b0 ListRealtimeUsageMetricsRequest_builder) Build() *ListRealtimeUsageMetricsRequest {
+	m0 := &ListRealtimeUsageMetricsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Scope = b.Scope
+	if b.PageSize != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		x.xxx_hidden_PageSize = *b.PageSize
+	}
+	if b.PageToken != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_PageToken = b.PageToken
+	}
+	return m0
+}
+
+// ListRealtimeUsageMetricsResponse is the response of AnalyticsService.ListRealtimeUsageMetrics.
+type ListRealtimeUsageMetricsResponse struct {
+	state                    protoimpl.MessageState        `protogen:"opaque.v1"`
+	xxx_hidden_Span          *RealtimeUsageSpan            `protobuf:"bytes,1,opt,name=span"`
+	xxx_hidden_Reports       *[]*RealtimeUsageMetricReport `protobuf:"bytes,2,rep,name=reports"`
+	xxx_hidden_TotalCount    int32                         `protobuf:"varint,3,opt,name=total_count,json=totalCount"`
+	xxx_hidden_NextPageToken *string                       `protobuf:"bytes,4,opt,name=next_page_token,json=nextPageToken"`
+	XXX_raceDetectHookData   protoimpl.RaceDetectHookData
+	XXX_presence             [1]uint32
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *ListRealtimeUsageMetricsResponse) Reset() {
+	*x = ListRealtimeUsageMetricsResponse{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListRealtimeUsageMetricsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListRealtimeUsageMetricsResponse) ProtoMessage() {}
+
+func (x *ListRealtimeUsageMetricsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListRealtimeUsageMetricsResponse) GetSpan() *RealtimeUsageSpan {
+	if x != nil {
+		return x.xxx_hidden_Span
+	}
+	return nil
+}
+
+func (x *ListRealtimeUsageMetricsResponse) GetReports() []*RealtimeUsageMetricReport {
+	if x != nil {
+		if x.xxx_hidden_Reports != nil {
+			return *x.xxx_hidden_Reports
+		}
+	}
+	return nil
+}
+
+func (x *ListRealtimeUsageMetricsResponse) GetTotalCount() int32 {
+	if x != nil {
+		return x.xxx_hidden_TotalCount
+	}
+	return 0
+}
+
+func (x *ListRealtimeUsageMetricsResponse) GetNextPageToken() string {
+	if x != nil {
+		if x.xxx_hidden_NextPageToken != nil {
+			return *x.xxx_hidden_NextPageToken
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListRealtimeUsageMetricsResponse) SetSpan(v *RealtimeUsageSpan) {
+	x.xxx_hidden_Span = v
+}
+
+func (x *ListRealtimeUsageMetricsResponse) SetReports(v []*RealtimeUsageMetricReport) {
+	x.xxx_hidden_Reports = &v
+}
+
+func (x *ListRealtimeUsageMetricsResponse) SetTotalCount(v int32) {
+	x.xxx_hidden_TotalCount = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *ListRealtimeUsageMetricsResponse) SetNextPageToken(v string) {
+	x.xxx_hidden_NextPageToken = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *ListRealtimeUsageMetricsResponse) HasSpan() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Span != nil
+}
+
+func (x *ListRealtimeUsageMetricsResponse) HasTotalCount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *ListRealtimeUsageMetricsResponse) HasNextPageToken() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *ListRealtimeUsageMetricsResponse) ClearSpan() {
+	x.xxx_hidden_Span = nil
+}
+
+func (x *ListRealtimeUsageMetricsResponse) ClearTotalCount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_TotalCount = 0
+}
+
+func (x *ListRealtimeUsageMetricsResponse) ClearNextPageToken() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_NextPageToken = nil
+}
+
+type ListRealtimeUsageMetricsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The window read.
+	Span *RealtimeUsageSpan
+	// The reports of this page, by metric name.
+	Reports []*RealtimeUsageMetricReport
+	// The number of metrics the reports answer.
+	TotalCount *int32
+	// The token of the next page; empty on the last page.
+	NextPageToken *string
+}
+
+func (b0 ListRealtimeUsageMetricsResponse_builder) Build() *ListRealtimeUsageMetricsResponse {
+	m0 := &ListRealtimeUsageMetricsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Span = b.Span
+	x.xxx_hidden_Reports = &b.Reports
+	if b.TotalCount != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		x.xxx_hidden_TotalCount = *b.TotalCount
+	}
+	if b.NextPageToken != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_NextPageToken = b.NextPageToken
+	}
+	return m0
+}
+
+// GetRealtimeUsageMetricRequest is the request of AnalyticsService.GetRealtimeUsageMetric.
+type GetRealtimeUsageMetricRequest struct {
+	state                         protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_BillableMetricCode *string                `protobuf:"bytes,1,opt,name=billable_metric_code,json=billableMetricCode"`
+	xxx_hidden_Scope              *RealtimeUsageScope    `protobuf:"bytes,2,opt,name=scope"`
+	xxx_hidden_DimensionKeys      []string               `protobuf:"bytes,3,rep,name=dimension_keys,json=dimensionKeys"`
+	XXX_raceDetectHookData        protoimpl.RaceDetectHookData
+	XXX_presence                  [1]uint32
+	unknownFields                 protoimpl.UnknownFields
+	sizeCache                     protoimpl.SizeCache
+}
+
+func (x *GetRealtimeUsageMetricRequest) Reset() {
+	*x = GetRealtimeUsageMetricRequest{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetRealtimeUsageMetricRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetRealtimeUsageMetricRequest) ProtoMessage() {}
+
+func (x *GetRealtimeUsageMetricRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetRealtimeUsageMetricRequest) GetBillableMetricCode() string {
+	if x != nil {
+		if x.xxx_hidden_BillableMetricCode != nil {
+			return *x.xxx_hidden_BillableMetricCode
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetRealtimeUsageMetricRequest) GetScope() *RealtimeUsageScope {
+	if x != nil {
+		return x.xxx_hidden_Scope
+	}
+	return nil
+}
+
+func (x *GetRealtimeUsageMetricRequest) GetDimensionKeys() []string {
+	if x != nil {
+		return x.xxx_hidden_DimensionKeys
+	}
+	return nil
+}
+
+func (x *GetRealtimeUsageMetricRequest) SetBillableMetricCode(v string) {
+	x.xxx_hidden_BillableMetricCode = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+}
+
+func (x *GetRealtimeUsageMetricRequest) SetScope(v *RealtimeUsageScope) {
+	x.xxx_hidden_Scope = v
+}
+
+func (x *GetRealtimeUsageMetricRequest) SetDimensionKeys(v []string) {
+	x.xxx_hidden_DimensionKeys = v
+}
+
+func (x *GetRealtimeUsageMetricRequest) HasBillableMetricCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *GetRealtimeUsageMetricRequest) HasScope() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Scope != nil
+}
+
+func (x *GetRealtimeUsageMetricRequest) ClearBillableMetricCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_BillableMetricCode = nil
+}
+
+func (x *GetRealtimeUsageMetricRequest) ClearScope() {
+	x.xxx_hidden_Scope = nil
+}
+
+type GetRealtimeUsageMetricRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The billable metric's code.
+	BillableMetricCode *string
+	// The window and subscriptions.
+	Scope *RealtimeUsageScope
+	// Keeps these dimensions only; at most 100.
+	DimensionKeys []string
+}
+
+func (b0 GetRealtimeUsageMetricRequest_builder) Build() *GetRealtimeUsageMetricRequest {
+	m0 := &GetRealtimeUsageMetricRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.BillableMetricCode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		x.xxx_hidden_BillableMetricCode = b.BillableMetricCode
+	}
+	x.xxx_hidden_Scope = b.Scope
+	x.xxx_hidden_DimensionKeys = b.DimensionKeys
+	return m0
+}
+
+// GetRealtimeUsageMetricResponse is the response of AnalyticsService.GetRealtimeUsageMetric.
+type GetRealtimeUsageMetricResponse struct {
+	state             protoimpl.MessageState     `protogen:"opaque.v1"`
+	xxx_hidden_Span   *RealtimeUsageSpan         `protobuf:"bytes,1,opt,name=span"`
+	xxx_hidden_Report *RealtimeUsageMetricReport `protobuf:"bytes,2,opt,name=report"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *GetRealtimeUsageMetricResponse) Reset() {
+	*x = GetRealtimeUsageMetricResponse{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetRealtimeUsageMetricResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetRealtimeUsageMetricResponse) ProtoMessage() {}
+
+func (x *GetRealtimeUsageMetricResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetRealtimeUsageMetricResponse) GetSpan() *RealtimeUsageSpan {
+	if x != nil {
+		return x.xxx_hidden_Span
+	}
+	return nil
+}
+
+func (x *GetRealtimeUsageMetricResponse) GetReport() *RealtimeUsageMetricReport {
+	if x != nil {
+		return x.xxx_hidden_Report
+	}
+	return nil
+}
+
+func (x *GetRealtimeUsageMetricResponse) SetSpan(v *RealtimeUsageSpan) {
+	x.xxx_hidden_Span = v
+}
+
+func (x *GetRealtimeUsageMetricResponse) SetReport(v *RealtimeUsageMetricReport) {
+	x.xxx_hidden_Report = v
+}
+
+func (x *GetRealtimeUsageMetricResponse) HasSpan() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Span != nil
+}
+
+func (x *GetRealtimeUsageMetricResponse) HasReport() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Report != nil
+}
+
+func (x *GetRealtimeUsageMetricResponse) ClearSpan() {
+	x.xxx_hidden_Span = nil
+}
+
+func (x *GetRealtimeUsageMetricResponse) ClearReport() {
+	x.xxx_hidden_Report = nil
+}
+
+type GetRealtimeUsageMetricResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The window read.
+	Span *RealtimeUsageSpan
+	// The report.
+	Report *RealtimeUsageMetricReport
+}
+
+func (b0 GetRealtimeUsageMetricResponse_builder) Build() *GetRealtimeUsageMetricResponse {
+	m0 := &GetRealtimeUsageMetricResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Span = b.Span
+	x.xxx_hidden_Report = b.Report
+	return m0
+}
+
+// ListRealtimeUsageDimensionsRequest is the request of AnalyticsService.ListRealtimeUsageDimensions.
+type ListRealtimeUsageDimensionsRequest struct {
+	state                         protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_BillableMetricCode *string                `protobuf:"bytes,1,opt,name=billable_metric_code,json=billableMetricCode"`
+	xxx_hidden_Scope              *RealtimeUsageScope    `protobuf:"bytes,2,opt,name=scope"`
+	xxx_hidden_DimensionKeys      []string               `protobuf:"bytes,3,rep,name=dimension_keys,json=dimensionKeys"`
+	xxx_hidden_PageSize           int32                  `protobuf:"varint,4,opt,name=page_size,json=pageSize"`
+	xxx_hidden_PageToken          *string                `protobuf:"bytes,5,opt,name=page_token,json=pageToken"`
+	XXX_raceDetectHookData        protoimpl.RaceDetectHookData
+	XXX_presence                  [1]uint32
+	unknownFields                 protoimpl.UnknownFields
+	sizeCache                     protoimpl.SizeCache
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) Reset() {
+	*x = ListRealtimeUsageDimensionsRequest{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListRealtimeUsageDimensionsRequest) ProtoMessage() {}
+
+func (x *ListRealtimeUsageDimensionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) GetBillableMetricCode() string {
+	if x != nil {
+		if x.xxx_hidden_BillableMetricCode != nil {
+			return *x.xxx_hidden_BillableMetricCode
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) GetScope() *RealtimeUsageScope {
+	if x != nil {
+		return x.xxx_hidden_Scope
+	}
+	return nil
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) GetDimensionKeys() []string {
+	if x != nil {
+		return x.xxx_hidden_DimensionKeys
+	}
+	return nil
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.xxx_hidden_PageSize
+	}
+	return 0
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) GetPageToken() string {
+	if x != nil {
+		if x.xxx_hidden_PageToken != nil {
+			return *x.xxx_hidden_PageToken
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) SetBillableMetricCode(v string) {
+	x.xxx_hidden_BillableMetricCode = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) SetScope(v *RealtimeUsageScope) {
+	x.xxx_hidden_Scope = v
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) SetDimensionKeys(v []string) {
+	x.xxx_hidden_DimensionKeys = v
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) SetPageSize(v int32) {
+	x.xxx_hidden_PageSize = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) SetPageToken(v string) {
+	x.xxx_hidden_PageToken = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) HasBillableMetricCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) HasScope() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Scope != nil
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) HasPageSize() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) HasPageToken() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) ClearBillableMetricCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_BillableMetricCode = nil
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) ClearScope() {
+	x.xxx_hidden_Scope = nil
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) ClearPageSize() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_PageSize = 0
+}
+
+func (x *ListRealtimeUsageDimensionsRequest) ClearPageToken() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_PageToken = nil
+}
+
+type ListRealtimeUsageDimensionsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The billable metric's code.
+	BillableMetricCode *string
+	// The window and subscriptions.
+	Scope *RealtimeUsageScope
+	// Keeps these dimensions only; at most 100.
+	DimensionKeys []string
+	// The maximum number of dimensions; 20 by default, at most 100.
+	PageSize *int32
+	// The next_page_token of the previous page.
+	PageToken *string
+}
+
+func (b0 ListRealtimeUsageDimensionsRequest_builder) Build() *ListRealtimeUsageDimensionsRequest {
+	m0 := &ListRealtimeUsageDimensionsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.BillableMetricCode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		x.xxx_hidden_BillableMetricCode = b.BillableMetricCode
+	}
+	x.xxx_hidden_Scope = b.Scope
+	x.xxx_hidden_DimensionKeys = b.DimensionKeys
+	if b.PageSize != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		x.xxx_hidden_PageSize = *b.PageSize
+	}
+	if b.PageToken != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_PageToken = b.PageToken
+	}
+	return m0
+}
+
+// ListRealtimeUsageDimensionsResponse is the response of AnalyticsService.ListRealtimeUsageDimensions.
+type ListRealtimeUsageDimensionsResponse struct {
+	state                    protoimpl.MessageState        `protogen:"opaque.v1"`
+	xxx_hidden_Span          *RealtimeUsageSpan            `protobuf:"bytes,1,opt,name=span"`
+	xxx_hidden_Dimensions    *[]*RealtimeUsageDimensionRow `protobuf:"bytes,2,rep,name=dimensions"`
+	xxx_hidden_TotalCount    int32                         `protobuf:"varint,3,opt,name=total_count,json=totalCount"`
+	xxx_hidden_NextPageToken *string                       `protobuf:"bytes,4,opt,name=next_page_token,json=nextPageToken"`
+	XXX_raceDetectHookData   protoimpl.RaceDetectHookData
+	XXX_presence             [1]uint32
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *ListRealtimeUsageDimensionsResponse) Reset() {
+	*x = ListRealtimeUsageDimensionsResponse{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListRealtimeUsageDimensionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListRealtimeUsageDimensionsResponse) ProtoMessage() {}
+
+func (x *ListRealtimeUsageDimensionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListRealtimeUsageDimensionsResponse) GetSpan() *RealtimeUsageSpan {
+	if x != nil {
+		return x.xxx_hidden_Span
+	}
+	return nil
+}
+
+func (x *ListRealtimeUsageDimensionsResponse) GetDimensions() []*RealtimeUsageDimensionRow {
+	if x != nil {
+		if x.xxx_hidden_Dimensions != nil {
+			return *x.xxx_hidden_Dimensions
+		}
+	}
+	return nil
+}
+
+func (x *ListRealtimeUsageDimensionsResponse) GetTotalCount() int32 {
+	if x != nil {
+		return x.xxx_hidden_TotalCount
+	}
+	return 0
+}
+
+func (x *ListRealtimeUsageDimensionsResponse) GetNextPageToken() string {
+	if x != nil {
+		if x.xxx_hidden_NextPageToken != nil {
+			return *x.xxx_hidden_NextPageToken
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListRealtimeUsageDimensionsResponse) SetSpan(v *RealtimeUsageSpan) {
+	x.xxx_hidden_Span = v
+}
+
+func (x *ListRealtimeUsageDimensionsResponse) SetDimensions(v []*RealtimeUsageDimensionRow) {
+	x.xxx_hidden_Dimensions = &v
+}
+
+func (x *ListRealtimeUsageDimensionsResponse) SetTotalCount(v int32) {
+	x.xxx_hidden_TotalCount = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *ListRealtimeUsageDimensionsResponse) SetNextPageToken(v string) {
+	x.xxx_hidden_NextPageToken = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *ListRealtimeUsageDimensionsResponse) HasSpan() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Span != nil
+}
+
+func (x *ListRealtimeUsageDimensionsResponse) HasTotalCount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *ListRealtimeUsageDimensionsResponse) HasNextPageToken() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *ListRealtimeUsageDimensionsResponse) ClearSpan() {
+	x.xxx_hidden_Span = nil
+}
+
+func (x *ListRealtimeUsageDimensionsResponse) ClearTotalCount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_TotalCount = 0
+}
+
+func (x *ListRealtimeUsageDimensionsResponse) ClearNextPageToken() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_NextPageToken = nil
+}
+
+type ListRealtimeUsageDimensionsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The window read.
+	Span *RealtimeUsageSpan
+	// The dimensions of this page, biggest first.
+	Dimensions []*RealtimeUsageDimensionRow
+	// The number of dimensions.
+	TotalCount *int32
+	// The token of the next page; empty on the last page.
+	NextPageToken *string
+}
+
+func (b0 ListRealtimeUsageDimensionsResponse_builder) Build() *ListRealtimeUsageDimensionsResponse {
+	m0 := &ListRealtimeUsageDimensionsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Span = b.Span
+	x.xxx_hidden_Dimensions = &b.Dimensions
+	if b.TotalCount != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		x.xxx_hidden_TotalCount = *b.TotalCount
+	}
+	if b.NextPageToken != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_NextPageToken = b.NextPageToken
+	}
+	return m0
+}
+
+// ListRealtimeUsageDimensionNamesRequest is the request of AnalyticsService.ListRealtimeUsageDimensionNames.
+type ListRealtimeUsageDimensionNamesRequest struct {
+	state                         protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_BillableMetricCode *string                `protobuf:"bytes,1,opt,name=billable_metric_code,json=billableMetricCode"`
+	xxx_hidden_Scope              *RealtimeUsageScope    `protobuf:"bytes,2,opt,name=scope"`
+	xxx_hidden_Limit              int32                  `protobuf:"varint,3,opt,name=limit"`
+	XXX_raceDetectHookData        protoimpl.RaceDetectHookData
+	XXX_presence                  [1]uint32
+	unknownFields                 protoimpl.UnknownFields
+	sizeCache                     protoimpl.SizeCache
+}
+
+func (x *ListRealtimeUsageDimensionNamesRequest) Reset() {
+	*x = ListRealtimeUsageDimensionNamesRequest{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListRealtimeUsageDimensionNamesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListRealtimeUsageDimensionNamesRequest) ProtoMessage() {}
+
+func (x *ListRealtimeUsageDimensionNamesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListRealtimeUsageDimensionNamesRequest) GetBillableMetricCode() string {
+	if x != nil {
+		if x.xxx_hidden_BillableMetricCode != nil {
+			return *x.xxx_hidden_BillableMetricCode
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListRealtimeUsageDimensionNamesRequest) GetScope() *RealtimeUsageScope {
+	if x != nil {
+		return x.xxx_hidden_Scope
+	}
+	return nil
+}
+
+func (x *ListRealtimeUsageDimensionNamesRequest) GetLimit() int32 {
+	if x != nil {
+		return x.xxx_hidden_Limit
+	}
+	return 0
+}
+
+func (x *ListRealtimeUsageDimensionNamesRequest) SetBillableMetricCode(v string) {
+	x.xxx_hidden_BillableMetricCode = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+}
+
+func (x *ListRealtimeUsageDimensionNamesRequest) SetScope(v *RealtimeUsageScope) {
+	x.xxx_hidden_Scope = v
+}
+
+func (x *ListRealtimeUsageDimensionNamesRequest) SetLimit(v int32) {
+	x.xxx_hidden_Limit = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+}
+
+func (x *ListRealtimeUsageDimensionNamesRequest) HasBillableMetricCode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ListRealtimeUsageDimensionNamesRequest) HasScope() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Scope != nil
+}
+
+func (x *ListRealtimeUsageDimensionNamesRequest) HasLimit() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *ListRealtimeUsageDimensionNamesRequest) ClearBillableMetricCode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_BillableMetricCode = nil
+}
+
+func (x *ListRealtimeUsageDimensionNamesRequest) ClearScope() {
+	x.xxx_hidden_Scope = nil
+}
+
+func (x *ListRealtimeUsageDimensionNamesRequest) ClearLimit() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Limit = 0
+}
+
+type ListRealtimeUsageDimensionNamesRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The billable metric's code.
+	BillableMetricCode *string
+	// The window and subscriptions; without a start, the longest window the
+	// reports allow, from the midnight 30 days before its end.
+	Scope *RealtimeUsageScope
+	// The maximum number of dimensions; 100 by default, at most 100.
+	Limit *int32
+}
+
+func (b0 ListRealtimeUsageDimensionNamesRequest_builder) Build() *ListRealtimeUsageDimensionNamesRequest {
+	m0 := &ListRealtimeUsageDimensionNamesRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.BillableMetricCode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		x.xxx_hidden_BillableMetricCode = b.BillableMetricCode
+	}
+	x.xxx_hidden_Scope = b.Scope
+	if b.Limit != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_Limit = *b.Limit
+	}
+	return m0
+}
+
+// ListRealtimeUsageDimensionNamesResponse is the response of AnalyticsService.ListRealtimeUsageDimensionNames.
+type ListRealtimeUsageDimensionNamesResponse struct {
+	state                 protoimpl.MessageState     `protogen:"opaque.v1"`
+	xxx_hidden_Dimensions *[]*RealtimeUsageDimension `protobuf:"bytes,1,rep,name=dimensions"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *ListRealtimeUsageDimensionNamesResponse) Reset() {
+	*x = ListRealtimeUsageDimensionNamesResponse{}
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListRealtimeUsageDimensionNamesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListRealtimeUsageDimensionNamesResponse) ProtoMessage() {}
+
+func (x *ListRealtimeUsageDimensionNamesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_analytics_v1_analytics_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListRealtimeUsageDimensionNamesResponse) GetDimensions() []*RealtimeUsageDimension {
+	if x != nil {
+		if x.xxx_hidden_Dimensions != nil {
+			return *x.xxx_hidden_Dimensions
+		}
+	}
+	return nil
+}
+
+func (x *ListRealtimeUsageDimensionNamesResponse) SetDimensions(v []*RealtimeUsageDimension) {
+	x.xxx_hidden_Dimensions = &v
+}
+
+type ListRealtimeUsageDimensionNamesResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The dimensions, biggest first, without their units.
+	Dimensions []*RealtimeUsageDimension
+}
+
+func (b0 ListRealtimeUsageDimensionNamesResponse_builder) Build() *ListRealtimeUsageDimensionNamesResponse {
+	m0 := &ListRealtimeUsageDimensionNamesResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Dimensions = &b.Dimensions
+	return m0
+}
+
 var File_tanvo_analytics_v1_analytics_proto protoreflect.FileDescriptor
 
 const file_tanvo_analytics_v1_analytics_proto_rawDesc = "" +
 	"\n" +
-	"\"tanvo/analytics/v1/analytics.proto\x12\x12tanvo.analytics.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16google/type/date.proto\x1a\x1btanvo/common/v1/enums.proto\x1a\x1dtanvo/common/v1/options.proto\x1a\x1btanvo/common/v1/types.proto\"\xa6\x01\n" +
+	"\"tanvo/analytics/v1/analytics.proto\x12\x12tanvo.analytics.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16google/type/date.proto\x1a\x1dtanvo/catalog/v1/metric.proto\x1a\x1btanvo/common/v1/enums.proto\x1a\x1dtanvo/common/v1/options.proto\x1a\x1btanvo/common/v1/types.proto\"\xa6\x01\n" +
 	"\x0eAnalyticsScope\x12&\n" +
 	"\bcurrency\x18\x01 \x01(\tB\n" +
 	"\xbaH\ar\x05ؤ\xca\x06\x01R\bcurrency\x126\n" +
@@ -1864,7 +4591,105 @@ const file_tanvo_analytics_v1_analytics_proto_rawDesc = "" +
 	"\x1aCreateDataApiTokenResponse\x12\x14\n" +
 	"\x05token\x18\x01 \x01(\tR\x05token\x129\n" +
 	"\n" +
-	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt2\xcc\b\n" +
+	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\xd5\x02\n" +
+	"\x12RealtimeUsageScope\x12:\n" +
+	"\x14external_customer_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\x12externalCustomerId\x12B\n" +
+	"\x18external_subscription_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\x16externalSubscriptionId\x12.\n" +
+	"\x04from\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x04from\x12*\n" +
+	"\x02to\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x02to:c\xbaH`\x1a^\n" +
+	"\vrange.order\x12\x16from must be before to\x1a7!has(this.from) || !has(this.to) || this.from < this.to\"\xe4\x01\n" +
+	"\x11RealtimeUsageSpan\x12.\n" +
+	"\x04from\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x04from\x12*\n" +
+	"\x02to\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x02to\x12\x1a\n" +
+	"\btimezone\x18\x03 \x01(\tR\btimezone\x12W\n" +
+	"\x10time_granularity\x18\x04 \x01(\x0e2,.tanvo.analytics.v1.RealtimeUsageGranularityR\x0ftimeGranularity\"m\n" +
+	"\x18RealtimeUsageEventsPoint\x12.\n" +
+	"\x04time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x04time\x12!\n" +
+	"\fevents_count\x18\x02 \x01(\x03R\veventsCount\"H\n" +
+	"\x1cRealtimeUsageDimensionValues\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x16\n" +
+	"\x06values\x18\x02 \x03(\tR\x06values\"\xb4\x01\n" +
+	"\x16RealtimeUsageDimension\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12H\n" +
+	"\x06values\x18\x03 \x03(\v20.tanvo.analytics.v1.RealtimeUsageDimensionValuesR\x06values\x12\x14\n" +
+	"\x05units\x18\x04 \x01(\tR\x05units\x12\x14\n" +
+	"\x05other\x18\x05 \x01(\bR\x05other\"X\n" +
+	"\x1bRealtimeUsagePointBreakdown\x12#\n" +
+	"\rdimension_key\x18\x01 \x01(\tR\fdimensionKey\x12\x14\n" +
+	"\x05units\x18\x02 \x01(\tR\x05units\"\xa9\x01\n" +
+	"\x12RealtimeUsagePoint\x12.\n" +
+	"\x04time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x04time\x12\x14\n" +
+	"\x05units\x18\x02 \x01(\tR\x05units\x12M\n" +
+	"\tbreakdown\x18\x03 \x03(\v2/.tanvo.analytics.v1.RealtimeUsagePointBreakdownR\tbreakdown\"\x9d\x03\n" +
+	"\x19RealtimeUsageMetricReport\x12,\n" +
+	"\x12billable_metric_id\x18\x01 \x01(\tR\x10billableMetricId\x120\n" +
+	"\x14billable_metric_code\x18\x02 \x01(\tR\x12billableMetricCode\x120\n" +
+	"\x14billable_metric_name\x18\x03 \x01(\tR\x12billableMetricName\x12L\n" +
+	"\x10aggregation_type\x18\x04 \x01(\x0e2!.tanvo.catalog.v1.AggregationTypeR\x0faggregationType\x12\x14\n" +
+	"\x05units\x18\x05 \x01(\tR\x05units\x12J\n" +
+	"\n" +
+	"dimensions\x18\x06 \x03(\v2*.tanvo.analytics.v1.RealtimeUsageDimensionR\n" +
+	"dimensions\x12>\n" +
+	"\x06points\x18\a \x03(\v2&.tanvo.analytics.v1.RealtimeUsagePointR\x06points\"c\n" +
+	"\x1bRealtimeUsageDimensionPoint\x12.\n" +
+	"\x04time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x04time\x12\x14\n" +
+	"\x05units\x18\x02 \x01(\tR\x05units\"\xae\x01\n" +
+	"\x19RealtimeUsageDimensionRow\x12H\n" +
+	"\tdimension\x18\x01 \x01(\v2*.tanvo.analytics.v1.RealtimeUsageDimensionR\tdimension\x12G\n" +
+	"\x06points\x18\x02 \x03(\v2/.tanvo.analytics.v1.RealtimeUsageDimensionPointR\x06points\"]\n" +
+	"\x1dGetRealtimeUsageEventsRequest\x12<\n" +
+	"\x05scope\x18\x01 \x01(\v2&.tanvo.analytics.v1.RealtimeUsageScopeR\x05scope\"\x8a\x02\n" +
+	"\x1eGetRealtimeUsageEventsResponse\x129\n" +
+	"\x04span\x18\x01 \x01(\v2%.tanvo.analytics.v1.RealtimeUsageSpanR\x04span\x12!\n" +
+	"\fevents_count\x18\x02 \x01(\x03R\veventsCount\x12D\n" +
+	"\x10last_ingested_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x0elastIngestedAt\x12D\n" +
+	"\x06points\x18\x04 \x03(\v2,.tanvo.analytics.v1.RealtimeUsageEventsPointR\x06points\"\xb0\x01\n" +
+	"\x1fListRealtimeUsageMetricsRequest\x12<\n" +
+	"\x05scope\x18\x01 \x01(\v2&.tanvo.analytics.v1.RealtimeUsageScopeR\x05scope\x12&\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12'\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\tpageToken\"\xef\x01\n" +
+	" ListRealtimeUsageMetricsResponse\x129\n" +
+	"\x04span\x18\x01 \x01(\v2%.tanvo.analytics.v1.RealtimeUsageSpanR\x04span\x12G\n" +
+	"\areports\x18\x02 \x03(\v2-.tanvo.analytics.v1.RealtimeUsageMetricReportR\areports\x12\x1f\n" +
+	"\vtotal_count\x18\x03 \x01(\x05R\n" +
+	"totalCount\x12&\n" +
+	"\x0fnext_page_token\x18\x04 \x01(\tR\rnextPageToken\"\xd8\x01\n" +
+	"\x1dGetRealtimeUsageMetricRequest\x12A\n" +
+	"\x14billable_metric_code\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\x18\xff\x01R\x12billableMetricCode\x12<\n" +
+	"\x05scope\x18\x02 \x01(\v2&.tanvo.analytics.v1.RealtimeUsageScopeR\x05scope\x126\n" +
+	"\x0edimension_keys\x18\x03 \x03(\tB\x0f\xbaH\f\x92\x01\t\x10d\"\x05r\x03\x18\x80 R\rdimensionKeys\"\xa2\x01\n" +
+	"\x1eGetRealtimeUsageMetricResponse\x129\n" +
+	"\x04span\x18\x01 \x01(\v2%.tanvo.analytics.v1.RealtimeUsageSpanR\x04span\x12E\n" +
+	"\x06report\x18\x02 \x01(\v2-.tanvo.analytics.v1.RealtimeUsageMetricReportR\x06report\"\xae\x02\n" +
+	"\"ListRealtimeUsageDimensionsRequest\x12A\n" +
+	"\x14billable_metric_code\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\x18\xff\x01R\x12billableMetricCode\x12<\n" +
+	"\x05scope\x18\x02 \x01(\v2&.tanvo.analytics.v1.RealtimeUsageScopeR\x05scope\x126\n" +
+	"\x0edimension_keys\x18\x03 \x03(\tB\x0f\xbaH\f\x92\x01\t\x10d\"\x05r\x03\x18\x80 R\rdimensionKeys\x12&\n" +
+	"\tpage_size\x18\x04 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\bpageSize\x12'\n" +
+	"\n" +
+	"page_token\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\tpageToken\"\xf8\x01\n" +
+	"#ListRealtimeUsageDimensionsResponse\x129\n" +
+	"\x04span\x18\x01 \x01(\v2%.tanvo.analytics.v1.RealtimeUsageSpanR\x04span\x12M\n" +
+	"\n" +
+	"dimensions\x18\x02 \x03(\v2-.tanvo.analytics.v1.RealtimeUsageDimensionRowR\n" +
+	"dimensions\x12\x1f\n" +
+	"\vtotal_count\x18\x03 \x01(\x05R\n" +
+	"totalCount\x12&\n" +
+	"\x0fnext_page_token\x18\x04 \x01(\tR\rnextPageToken\"\xca\x01\n" +
+	"&ListRealtimeUsageDimensionNamesRequest\x12A\n" +
+	"\x14billable_metric_code\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\x18\xff\x01R\x12billableMetricCode\x12<\n" +
+	"\x05scope\x18\x02 \x01(\v2&.tanvo.analytics.v1.RealtimeUsageScopeR\x05scope\x12\x1f\n" +
+	"\x05limit\x18\x03 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\x05limit\"u\n" +
+	"'ListRealtimeUsageDimensionNamesResponse\x12J\n" +
+	"\n" +
+	"dimensions\x18\x01 \x03(\v2*.tanvo.analytics.v1.RealtimeUsageDimensionR\n" +
+	"dimensions*\x8f\x01\n" +
+	"\x18RealtimeUsageGranularity\x12*\n" +
+	"&REALTIME_USAGE_GRANULARITY_UNSPECIFIED\x10\x00\x12#\n" +
+	"\x1fREALTIME_USAGE_GRANULARITY_HOUR\x10\x01\x12\"\n" +
+	"\x1eREALTIME_USAGE_GRANULARITY_DAY\x10\x022\x94\x12\n" +
 	"\x10AnalyticsService\x12\xb0\x01\n" +
 	"\x0fGetGrossRevenue\x12*.tanvo.analytics.v1.GetGrossRevenueRequest\x1a+.tanvo.analytics.v1.GetGrossRevenueResponse\"D\xca\xf3\x18\x1a\n" +
 	"\x0eanalytics:read*\banalytic\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/analytics/gross_revenue\x90\x02\x01\x12\x8b\x01\n" +
@@ -1877,71 +4702,144 @@ const file_tanvo_analytics_v1_analytics_proto_rawDesc = "" +
 	"\x12CreateDataApiToken\x12-.tanvo.analytics.v1.CreateDataApiTokenRequest\x1a..tanvo.analytics.v1.CreateDataApiTokenResponse\"H\xca\xf3\x18\x19\n" +
 	"\rdata_api:read*\banalytic\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/v1/analytics/data_api_tokens\x90\x02\x01\x12\xb8\x01\n" +
 	"\x11GetOverdueBalance\x12,.tanvo.analytics.v1.GetOverdueBalanceRequest\x1a-.tanvo.analytics.v1.GetOverdueBalanceResponse\"F\xca\xf3\x18\x1a\n" +
-	"\x0eanalytics:read*\banalytic\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/analytics/overdue_balance\x90\x02\x01B\xde\x01\n" +
+	"\x0eanalytics:read*\banalytic\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/analytics/overdue_balance\x90\x02\x01\x12\xcd\x01\n" +
+	"\x16GetRealtimeUsageEvents\x121.tanvo.analytics.v1.GetRealtimeUsageEventsRequest\x1a2.tanvo.analytics.v1.GetRealtimeUsageEventsResponse\"L\xca\xf3\x18\x1a\n" +
+	"\x0eanalytics:read*\banalytic\x82\xd3\xe4\x93\x02%\x12#/v1/analytics/realtime_usage/events\x90\x02\x01\x12\xdd\x01\n" +
+	"\x18ListRealtimeUsageMetrics\x123.tanvo.analytics.v1.ListRealtimeUsageMetricsRequest\x1a4.tanvo.analytics.v1.ListRealtimeUsageMetricsResponse\"V\xca\xf3\x18\x1a\n" +
+	"\x0eanalytics:read*\banalytic\x82\xd3\xe4\x93\x02/\x12-/v1/analytics/realtime_usage/billable_metrics\x90\x02\x01\x12\xee\x01\n" +
+	"\x16GetRealtimeUsageMetric\x121.tanvo.analytics.v1.GetRealtimeUsageMetricRequest\x1a2.tanvo.analytics.v1.GetRealtimeUsageMetricResponse\"m\xca\xf3\x18\x1a\n" +
+	"\x0eanalytics:read*\banalytic\x82\xd3\xe4\x93\x02F\x12D/v1/analytics/realtime_usage/billable_metrics/{billable_metric_code}\x90\x02\x01\x12\x88\x02\n" +
+	"\x1bListRealtimeUsageDimensions\x126.tanvo.analytics.v1.ListRealtimeUsageDimensionsRequest\x1a7.tanvo.analytics.v1.ListRealtimeUsageDimensionsResponse\"x\xca\xf3\x18\x1a\n" +
+	"\x0eanalytics:read*\banalytic\x82\xd3\xe4\x93\x02Q\x12O/v1/analytics/realtime_usage/billable_metrics/{billable_metric_code}/dimensions\x90\x02\x01\x12\x99\x02\n" +
+	"\x1fListRealtimeUsageDimensionNames\x12:.tanvo.analytics.v1.ListRealtimeUsageDimensionNamesRequest\x1a;.tanvo.analytics.v1.ListRealtimeUsageDimensionNamesResponse\"}\xca\xf3\x18\x1a\n" +
+	"\x0eanalytics:read*\banalytic\x82\xd3\xe4\x93\x02V\x12T/v1/analytics/realtime_usage/billable_metrics/{billable_metric_code}/dimension_names\x90\x02\x01B\xde\x01\n" +
 	"\x16com.tanvo.analytics.v1B\x0eAnalyticsProtoP\x01ZJgithub.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/analytics/v1;analyticsv1\xa2\x02\x03TAX\xaa\x02\x12Tanvo.Analytics.V1\xca\x02\x12Tanvo\\Analytics\\V1\xe2\x02\x1eTanvo\\Analytics\\V1\\GPBMetadata\xea\x02\x14Tanvo::Analytics::V1b\beditionsp\xe8\a"
 
-var file_tanvo_analytics_v1_analytics_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_tanvo_analytics_v1_analytics_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_tanvo_analytics_v1_analytics_proto_msgTypes = make([]protoimpl.MessageInfo, 37)
 var file_tanvo_analytics_v1_analytics_proto_goTypes = []any{
-	(*AnalyticsScope)(nil),               // 0: tanvo.analytics.v1.AnalyticsScope
-	(*RevenuePoint)(nil),                 // 1: tanvo.analytics.v1.RevenuePoint
-	(*GetGrossRevenueRequest)(nil),       // 2: tanvo.analytics.v1.GetGrossRevenueRequest
-	(*GetGrossRevenueResponse)(nil),      // 3: tanvo.analytics.v1.GetGrossRevenueResponse
-	(*GetMrrRequest)(nil),                // 4: tanvo.analytics.v1.GetMrrRequest
-	(*GetMrrResponse)(nil),               // 5: tanvo.analytics.v1.GetMrrResponse
-	(*InvoiceCollectionPoint)(nil),       // 6: tanvo.analytics.v1.InvoiceCollectionPoint
-	(*GetInvoiceCollectionRequest)(nil),  // 7: tanvo.analytics.v1.GetInvoiceCollectionRequest
-	(*GetInvoiceCollectionResponse)(nil), // 8: tanvo.analytics.v1.GetInvoiceCollectionResponse
-	(*InvoicedUsagePoint)(nil),           // 9: tanvo.analytics.v1.InvoicedUsagePoint
-	(*GetInvoicedUsageRequest)(nil),      // 10: tanvo.analytics.v1.GetInvoicedUsageRequest
-	(*GetInvoicedUsageResponse)(nil),     // 11: tanvo.analytics.v1.GetInvoicedUsageResponse
-	(*OverdueBalancePoint)(nil),          // 12: tanvo.analytics.v1.OverdueBalancePoint
-	(*GetOverdueBalanceRequest)(nil),     // 13: tanvo.analytics.v1.GetOverdueBalanceRequest
-	(*GetOverdueBalanceResponse)(nil),    // 14: tanvo.analytics.v1.GetOverdueBalanceResponse
-	(*CreateDataApiTokenRequest)(nil),    // 15: tanvo.analytics.v1.CreateDataApiTokenRequest
-	(*CreateDataApiTokenResponse)(nil),   // 16: tanvo.analytics.v1.CreateDataApiTokenResponse
-	(*date.Date)(nil),                    // 17: google.type.Date
-	(*v1.Money)(nil),                     // 18: tanvo.common.v1.Money
-	(v1.PaymentStatus)(0),                // 19: tanvo.common.v1.PaymentStatus
-	(*timestamppb.Timestamp)(nil),        // 20: google.protobuf.Timestamp
+	(RealtimeUsageGranularity)(0),                   // 0: tanvo.analytics.v1.RealtimeUsageGranularity
+	(*AnalyticsScope)(nil),                          // 1: tanvo.analytics.v1.AnalyticsScope
+	(*RevenuePoint)(nil),                            // 2: tanvo.analytics.v1.RevenuePoint
+	(*GetGrossRevenueRequest)(nil),                  // 3: tanvo.analytics.v1.GetGrossRevenueRequest
+	(*GetGrossRevenueResponse)(nil),                 // 4: tanvo.analytics.v1.GetGrossRevenueResponse
+	(*GetMrrRequest)(nil),                           // 5: tanvo.analytics.v1.GetMrrRequest
+	(*GetMrrResponse)(nil),                          // 6: tanvo.analytics.v1.GetMrrResponse
+	(*InvoiceCollectionPoint)(nil),                  // 7: tanvo.analytics.v1.InvoiceCollectionPoint
+	(*GetInvoiceCollectionRequest)(nil),             // 8: tanvo.analytics.v1.GetInvoiceCollectionRequest
+	(*GetInvoiceCollectionResponse)(nil),            // 9: tanvo.analytics.v1.GetInvoiceCollectionResponse
+	(*InvoicedUsagePoint)(nil),                      // 10: tanvo.analytics.v1.InvoicedUsagePoint
+	(*GetInvoicedUsageRequest)(nil),                 // 11: tanvo.analytics.v1.GetInvoicedUsageRequest
+	(*GetInvoicedUsageResponse)(nil),                // 12: tanvo.analytics.v1.GetInvoicedUsageResponse
+	(*OverdueBalancePoint)(nil),                     // 13: tanvo.analytics.v1.OverdueBalancePoint
+	(*GetOverdueBalanceRequest)(nil),                // 14: tanvo.analytics.v1.GetOverdueBalanceRequest
+	(*GetOverdueBalanceResponse)(nil),               // 15: tanvo.analytics.v1.GetOverdueBalanceResponse
+	(*CreateDataApiTokenRequest)(nil),               // 16: tanvo.analytics.v1.CreateDataApiTokenRequest
+	(*CreateDataApiTokenResponse)(nil),              // 17: tanvo.analytics.v1.CreateDataApiTokenResponse
+	(*RealtimeUsageScope)(nil),                      // 18: tanvo.analytics.v1.RealtimeUsageScope
+	(*RealtimeUsageSpan)(nil),                       // 19: tanvo.analytics.v1.RealtimeUsageSpan
+	(*RealtimeUsageEventsPoint)(nil),                // 20: tanvo.analytics.v1.RealtimeUsageEventsPoint
+	(*RealtimeUsageDimensionValues)(nil),            // 21: tanvo.analytics.v1.RealtimeUsageDimensionValues
+	(*RealtimeUsageDimension)(nil),                  // 22: tanvo.analytics.v1.RealtimeUsageDimension
+	(*RealtimeUsagePointBreakdown)(nil),             // 23: tanvo.analytics.v1.RealtimeUsagePointBreakdown
+	(*RealtimeUsagePoint)(nil),                      // 24: tanvo.analytics.v1.RealtimeUsagePoint
+	(*RealtimeUsageMetricReport)(nil),               // 25: tanvo.analytics.v1.RealtimeUsageMetricReport
+	(*RealtimeUsageDimensionPoint)(nil),             // 26: tanvo.analytics.v1.RealtimeUsageDimensionPoint
+	(*RealtimeUsageDimensionRow)(nil),               // 27: tanvo.analytics.v1.RealtimeUsageDimensionRow
+	(*GetRealtimeUsageEventsRequest)(nil),           // 28: tanvo.analytics.v1.GetRealtimeUsageEventsRequest
+	(*GetRealtimeUsageEventsResponse)(nil),          // 29: tanvo.analytics.v1.GetRealtimeUsageEventsResponse
+	(*ListRealtimeUsageMetricsRequest)(nil),         // 30: tanvo.analytics.v1.ListRealtimeUsageMetricsRequest
+	(*ListRealtimeUsageMetricsResponse)(nil),        // 31: tanvo.analytics.v1.ListRealtimeUsageMetricsResponse
+	(*GetRealtimeUsageMetricRequest)(nil),           // 32: tanvo.analytics.v1.GetRealtimeUsageMetricRequest
+	(*GetRealtimeUsageMetricResponse)(nil),          // 33: tanvo.analytics.v1.GetRealtimeUsageMetricResponse
+	(*ListRealtimeUsageDimensionsRequest)(nil),      // 34: tanvo.analytics.v1.ListRealtimeUsageDimensionsRequest
+	(*ListRealtimeUsageDimensionsResponse)(nil),     // 35: tanvo.analytics.v1.ListRealtimeUsageDimensionsResponse
+	(*ListRealtimeUsageDimensionNamesRequest)(nil),  // 36: tanvo.analytics.v1.ListRealtimeUsageDimensionNamesRequest
+	(*ListRealtimeUsageDimensionNamesResponse)(nil), // 37: tanvo.analytics.v1.ListRealtimeUsageDimensionNamesResponse
+	(*date.Date)(nil),                               // 38: google.type.Date
+	(*v1.Money)(nil),                                // 39: tanvo.common.v1.Money
+	(v1.PaymentStatus)(0),                           // 40: tanvo.common.v1.PaymentStatus
+	(*timestamppb.Timestamp)(nil),                   // 41: google.protobuf.Timestamp
+	(v11.AggregationType)(0),                        // 42: tanvo.catalog.v1.AggregationType
 }
 var file_tanvo_analytics_v1_analytics_proto_depIdxs = []int32{
-	17, // 0: tanvo.analytics.v1.RevenuePoint.month:type_name -> google.type.Date
-	18, // 1: tanvo.analytics.v1.RevenuePoint.amount:type_name -> tanvo.common.v1.Money
-	0,  // 2: tanvo.analytics.v1.GetGrossRevenueRequest.scope:type_name -> tanvo.analytics.v1.AnalyticsScope
-	1,  // 3: tanvo.analytics.v1.GetGrossRevenueResponse.points:type_name -> tanvo.analytics.v1.RevenuePoint
-	0,  // 4: tanvo.analytics.v1.GetMrrRequest.scope:type_name -> tanvo.analytics.v1.AnalyticsScope
-	1,  // 5: tanvo.analytics.v1.GetMrrResponse.points:type_name -> tanvo.analytics.v1.RevenuePoint
-	17, // 6: tanvo.analytics.v1.InvoiceCollectionPoint.month:type_name -> google.type.Date
-	19, // 7: tanvo.analytics.v1.InvoiceCollectionPoint.payment_status:type_name -> tanvo.common.v1.PaymentStatus
-	18, // 8: tanvo.analytics.v1.InvoiceCollectionPoint.amount:type_name -> tanvo.common.v1.Money
-	0,  // 9: tanvo.analytics.v1.GetInvoiceCollectionRequest.scope:type_name -> tanvo.analytics.v1.AnalyticsScope
-	6,  // 10: tanvo.analytics.v1.GetInvoiceCollectionResponse.points:type_name -> tanvo.analytics.v1.InvoiceCollectionPoint
-	17, // 11: tanvo.analytics.v1.InvoicedUsagePoint.month:type_name -> google.type.Date
-	18, // 12: tanvo.analytics.v1.InvoicedUsagePoint.amount:type_name -> tanvo.common.v1.Money
-	0,  // 13: tanvo.analytics.v1.GetInvoicedUsageRequest.scope:type_name -> tanvo.analytics.v1.AnalyticsScope
-	9,  // 14: tanvo.analytics.v1.GetInvoicedUsageResponse.points:type_name -> tanvo.analytics.v1.InvoicedUsagePoint
-	17, // 15: tanvo.analytics.v1.OverdueBalancePoint.month:type_name -> google.type.Date
-	18, // 16: tanvo.analytics.v1.OverdueBalancePoint.amount:type_name -> tanvo.common.v1.Money
-	0,  // 17: tanvo.analytics.v1.GetOverdueBalanceRequest.scope:type_name -> tanvo.analytics.v1.AnalyticsScope
-	12, // 18: tanvo.analytics.v1.GetOverdueBalanceResponse.points:type_name -> tanvo.analytics.v1.OverdueBalancePoint
-	20, // 19: tanvo.analytics.v1.CreateDataApiTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
-	2,  // 20: tanvo.analytics.v1.AnalyticsService.GetGrossRevenue:input_type -> tanvo.analytics.v1.GetGrossRevenueRequest
-	4,  // 21: tanvo.analytics.v1.AnalyticsService.GetMrr:input_type -> tanvo.analytics.v1.GetMrrRequest
-	7,  // 22: tanvo.analytics.v1.AnalyticsService.GetInvoiceCollection:input_type -> tanvo.analytics.v1.GetInvoiceCollectionRequest
-	10, // 23: tanvo.analytics.v1.AnalyticsService.GetInvoicedUsage:input_type -> tanvo.analytics.v1.GetInvoicedUsageRequest
-	15, // 24: tanvo.analytics.v1.AnalyticsService.CreateDataApiToken:input_type -> tanvo.analytics.v1.CreateDataApiTokenRequest
-	13, // 25: tanvo.analytics.v1.AnalyticsService.GetOverdueBalance:input_type -> tanvo.analytics.v1.GetOverdueBalanceRequest
-	3,  // 26: tanvo.analytics.v1.AnalyticsService.GetGrossRevenue:output_type -> tanvo.analytics.v1.GetGrossRevenueResponse
-	5,  // 27: tanvo.analytics.v1.AnalyticsService.GetMrr:output_type -> tanvo.analytics.v1.GetMrrResponse
-	8,  // 28: tanvo.analytics.v1.AnalyticsService.GetInvoiceCollection:output_type -> tanvo.analytics.v1.GetInvoiceCollectionResponse
-	11, // 29: tanvo.analytics.v1.AnalyticsService.GetInvoicedUsage:output_type -> tanvo.analytics.v1.GetInvoicedUsageResponse
-	16, // 30: tanvo.analytics.v1.AnalyticsService.CreateDataApiToken:output_type -> tanvo.analytics.v1.CreateDataApiTokenResponse
-	14, // 31: tanvo.analytics.v1.AnalyticsService.GetOverdueBalance:output_type -> tanvo.analytics.v1.GetOverdueBalanceResponse
-	26, // [26:32] is the sub-list for method output_type
-	20, // [20:26] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	38, // 0: tanvo.analytics.v1.RevenuePoint.month:type_name -> google.type.Date
+	39, // 1: tanvo.analytics.v1.RevenuePoint.amount:type_name -> tanvo.common.v1.Money
+	1,  // 2: tanvo.analytics.v1.GetGrossRevenueRequest.scope:type_name -> tanvo.analytics.v1.AnalyticsScope
+	2,  // 3: tanvo.analytics.v1.GetGrossRevenueResponse.points:type_name -> tanvo.analytics.v1.RevenuePoint
+	1,  // 4: tanvo.analytics.v1.GetMrrRequest.scope:type_name -> tanvo.analytics.v1.AnalyticsScope
+	2,  // 5: tanvo.analytics.v1.GetMrrResponse.points:type_name -> tanvo.analytics.v1.RevenuePoint
+	38, // 6: tanvo.analytics.v1.InvoiceCollectionPoint.month:type_name -> google.type.Date
+	40, // 7: tanvo.analytics.v1.InvoiceCollectionPoint.payment_status:type_name -> tanvo.common.v1.PaymentStatus
+	39, // 8: tanvo.analytics.v1.InvoiceCollectionPoint.amount:type_name -> tanvo.common.v1.Money
+	1,  // 9: tanvo.analytics.v1.GetInvoiceCollectionRequest.scope:type_name -> tanvo.analytics.v1.AnalyticsScope
+	7,  // 10: tanvo.analytics.v1.GetInvoiceCollectionResponse.points:type_name -> tanvo.analytics.v1.InvoiceCollectionPoint
+	38, // 11: tanvo.analytics.v1.InvoicedUsagePoint.month:type_name -> google.type.Date
+	39, // 12: tanvo.analytics.v1.InvoicedUsagePoint.amount:type_name -> tanvo.common.v1.Money
+	1,  // 13: tanvo.analytics.v1.GetInvoicedUsageRequest.scope:type_name -> tanvo.analytics.v1.AnalyticsScope
+	10, // 14: tanvo.analytics.v1.GetInvoicedUsageResponse.points:type_name -> tanvo.analytics.v1.InvoicedUsagePoint
+	38, // 15: tanvo.analytics.v1.OverdueBalancePoint.month:type_name -> google.type.Date
+	39, // 16: tanvo.analytics.v1.OverdueBalancePoint.amount:type_name -> tanvo.common.v1.Money
+	1,  // 17: tanvo.analytics.v1.GetOverdueBalanceRequest.scope:type_name -> tanvo.analytics.v1.AnalyticsScope
+	13, // 18: tanvo.analytics.v1.GetOverdueBalanceResponse.points:type_name -> tanvo.analytics.v1.OverdueBalancePoint
+	41, // 19: tanvo.analytics.v1.CreateDataApiTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
+	41, // 20: tanvo.analytics.v1.RealtimeUsageScope.from:type_name -> google.protobuf.Timestamp
+	41, // 21: tanvo.analytics.v1.RealtimeUsageScope.to:type_name -> google.protobuf.Timestamp
+	41, // 22: tanvo.analytics.v1.RealtimeUsageSpan.from:type_name -> google.protobuf.Timestamp
+	41, // 23: tanvo.analytics.v1.RealtimeUsageSpan.to:type_name -> google.protobuf.Timestamp
+	0,  // 24: tanvo.analytics.v1.RealtimeUsageSpan.time_granularity:type_name -> tanvo.analytics.v1.RealtimeUsageGranularity
+	41, // 25: tanvo.analytics.v1.RealtimeUsageEventsPoint.time:type_name -> google.protobuf.Timestamp
+	21, // 26: tanvo.analytics.v1.RealtimeUsageDimension.values:type_name -> tanvo.analytics.v1.RealtimeUsageDimensionValues
+	41, // 27: tanvo.analytics.v1.RealtimeUsagePoint.time:type_name -> google.protobuf.Timestamp
+	23, // 28: tanvo.analytics.v1.RealtimeUsagePoint.breakdown:type_name -> tanvo.analytics.v1.RealtimeUsagePointBreakdown
+	42, // 29: tanvo.analytics.v1.RealtimeUsageMetricReport.aggregation_type:type_name -> tanvo.catalog.v1.AggregationType
+	22, // 30: tanvo.analytics.v1.RealtimeUsageMetricReport.dimensions:type_name -> tanvo.analytics.v1.RealtimeUsageDimension
+	24, // 31: tanvo.analytics.v1.RealtimeUsageMetricReport.points:type_name -> tanvo.analytics.v1.RealtimeUsagePoint
+	41, // 32: tanvo.analytics.v1.RealtimeUsageDimensionPoint.time:type_name -> google.protobuf.Timestamp
+	22, // 33: tanvo.analytics.v1.RealtimeUsageDimensionRow.dimension:type_name -> tanvo.analytics.v1.RealtimeUsageDimension
+	26, // 34: tanvo.analytics.v1.RealtimeUsageDimensionRow.points:type_name -> tanvo.analytics.v1.RealtimeUsageDimensionPoint
+	18, // 35: tanvo.analytics.v1.GetRealtimeUsageEventsRequest.scope:type_name -> tanvo.analytics.v1.RealtimeUsageScope
+	19, // 36: tanvo.analytics.v1.GetRealtimeUsageEventsResponse.span:type_name -> tanvo.analytics.v1.RealtimeUsageSpan
+	41, // 37: tanvo.analytics.v1.GetRealtimeUsageEventsResponse.last_ingested_at:type_name -> google.protobuf.Timestamp
+	20, // 38: tanvo.analytics.v1.GetRealtimeUsageEventsResponse.points:type_name -> tanvo.analytics.v1.RealtimeUsageEventsPoint
+	18, // 39: tanvo.analytics.v1.ListRealtimeUsageMetricsRequest.scope:type_name -> tanvo.analytics.v1.RealtimeUsageScope
+	19, // 40: tanvo.analytics.v1.ListRealtimeUsageMetricsResponse.span:type_name -> tanvo.analytics.v1.RealtimeUsageSpan
+	25, // 41: tanvo.analytics.v1.ListRealtimeUsageMetricsResponse.reports:type_name -> tanvo.analytics.v1.RealtimeUsageMetricReport
+	18, // 42: tanvo.analytics.v1.GetRealtimeUsageMetricRequest.scope:type_name -> tanvo.analytics.v1.RealtimeUsageScope
+	19, // 43: tanvo.analytics.v1.GetRealtimeUsageMetricResponse.span:type_name -> tanvo.analytics.v1.RealtimeUsageSpan
+	25, // 44: tanvo.analytics.v1.GetRealtimeUsageMetricResponse.report:type_name -> tanvo.analytics.v1.RealtimeUsageMetricReport
+	18, // 45: tanvo.analytics.v1.ListRealtimeUsageDimensionsRequest.scope:type_name -> tanvo.analytics.v1.RealtimeUsageScope
+	19, // 46: tanvo.analytics.v1.ListRealtimeUsageDimensionsResponse.span:type_name -> tanvo.analytics.v1.RealtimeUsageSpan
+	27, // 47: tanvo.analytics.v1.ListRealtimeUsageDimensionsResponse.dimensions:type_name -> tanvo.analytics.v1.RealtimeUsageDimensionRow
+	18, // 48: tanvo.analytics.v1.ListRealtimeUsageDimensionNamesRequest.scope:type_name -> tanvo.analytics.v1.RealtimeUsageScope
+	22, // 49: tanvo.analytics.v1.ListRealtimeUsageDimensionNamesResponse.dimensions:type_name -> tanvo.analytics.v1.RealtimeUsageDimension
+	3,  // 50: tanvo.analytics.v1.AnalyticsService.GetGrossRevenue:input_type -> tanvo.analytics.v1.GetGrossRevenueRequest
+	5,  // 51: tanvo.analytics.v1.AnalyticsService.GetMrr:input_type -> tanvo.analytics.v1.GetMrrRequest
+	8,  // 52: tanvo.analytics.v1.AnalyticsService.GetInvoiceCollection:input_type -> tanvo.analytics.v1.GetInvoiceCollectionRequest
+	11, // 53: tanvo.analytics.v1.AnalyticsService.GetInvoicedUsage:input_type -> tanvo.analytics.v1.GetInvoicedUsageRequest
+	16, // 54: tanvo.analytics.v1.AnalyticsService.CreateDataApiToken:input_type -> tanvo.analytics.v1.CreateDataApiTokenRequest
+	14, // 55: tanvo.analytics.v1.AnalyticsService.GetOverdueBalance:input_type -> tanvo.analytics.v1.GetOverdueBalanceRequest
+	28, // 56: tanvo.analytics.v1.AnalyticsService.GetRealtimeUsageEvents:input_type -> tanvo.analytics.v1.GetRealtimeUsageEventsRequest
+	30, // 57: tanvo.analytics.v1.AnalyticsService.ListRealtimeUsageMetrics:input_type -> tanvo.analytics.v1.ListRealtimeUsageMetricsRequest
+	32, // 58: tanvo.analytics.v1.AnalyticsService.GetRealtimeUsageMetric:input_type -> tanvo.analytics.v1.GetRealtimeUsageMetricRequest
+	34, // 59: tanvo.analytics.v1.AnalyticsService.ListRealtimeUsageDimensions:input_type -> tanvo.analytics.v1.ListRealtimeUsageDimensionsRequest
+	36, // 60: tanvo.analytics.v1.AnalyticsService.ListRealtimeUsageDimensionNames:input_type -> tanvo.analytics.v1.ListRealtimeUsageDimensionNamesRequest
+	4,  // 61: tanvo.analytics.v1.AnalyticsService.GetGrossRevenue:output_type -> tanvo.analytics.v1.GetGrossRevenueResponse
+	6,  // 62: tanvo.analytics.v1.AnalyticsService.GetMrr:output_type -> tanvo.analytics.v1.GetMrrResponse
+	9,  // 63: tanvo.analytics.v1.AnalyticsService.GetInvoiceCollection:output_type -> tanvo.analytics.v1.GetInvoiceCollectionResponse
+	12, // 64: tanvo.analytics.v1.AnalyticsService.GetInvoicedUsage:output_type -> tanvo.analytics.v1.GetInvoicedUsageResponse
+	17, // 65: tanvo.analytics.v1.AnalyticsService.CreateDataApiToken:output_type -> tanvo.analytics.v1.CreateDataApiTokenResponse
+	15, // 66: tanvo.analytics.v1.AnalyticsService.GetOverdueBalance:output_type -> tanvo.analytics.v1.GetOverdueBalanceResponse
+	29, // 67: tanvo.analytics.v1.AnalyticsService.GetRealtimeUsageEvents:output_type -> tanvo.analytics.v1.GetRealtimeUsageEventsResponse
+	31, // 68: tanvo.analytics.v1.AnalyticsService.ListRealtimeUsageMetrics:output_type -> tanvo.analytics.v1.ListRealtimeUsageMetricsResponse
+	33, // 69: tanvo.analytics.v1.AnalyticsService.GetRealtimeUsageMetric:output_type -> tanvo.analytics.v1.GetRealtimeUsageMetricResponse
+	35, // 70: tanvo.analytics.v1.AnalyticsService.ListRealtimeUsageDimensions:output_type -> tanvo.analytics.v1.ListRealtimeUsageDimensionsResponse
+	37, // 71: tanvo.analytics.v1.AnalyticsService.ListRealtimeUsageDimensionNames:output_type -> tanvo.analytics.v1.ListRealtimeUsageDimensionNamesResponse
+	61, // [61:72] is the sub-list for method output_type
+	50, // [50:61] is the sub-list for method input_type
+	50, // [50:50] is the sub-list for extension type_name
+	50, // [50:50] is the sub-list for extension extendee
+	0,  // [0:50] is the sub-list for field type_name
 }
 
 func init() { file_tanvo_analytics_v1_analytics_proto_init() }
@@ -1954,13 +4852,14 @@ func file_tanvo_analytics_v1_analytics_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tanvo_analytics_v1_analytics_proto_rawDesc), len(file_tanvo_analytics_v1_analytics_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   17,
+			NumEnums:      1,
+			NumMessages:   37,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_tanvo_analytics_v1_analytics_proto_goTypes,
 		DependencyIndexes: file_tanvo_analytics_v1_analytics_proto_depIdxs,
+		EnumInfos:         file_tanvo_analytics_v1_analytics_proto_enumTypes,
 		MessageInfos:      file_tanvo_analytics_v1_analytics_proto_msgTypes,
 	}.Build()
 	File_tanvo_analytics_v1_analytics_proto = out.File

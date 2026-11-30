@@ -222,6 +222,20 @@ FROM chain
 JOIN subscriptions s ON s.organization_id = @organization_id AND s.id = chain.id
 ORDER BY chain.depth DESC;
 
+-- name: ListSubscriptionsByExternalIDs :many
+-- The subscriptions of the real-time usage reports: any status, contracts
+-- included, of the customer with @external_customer_id, deleted or not,
+-- when it is not empty.
+SELECT sqlc.embed(s),
+  ARRAY(SELECT c.invoice_custom_section_id FROM subscription_invoice_custom_sections c
+        WHERE c.organization_id = s.organization_id AND c.subscription_id = s.id ORDER BY c.position)::uuid[] AS invoice_custom_section_ids
+FROM subscriptions s
+WHERE s.organization_id = @organization_id AND s.external_id = ANY(@external_ids::text[])
+  AND (@external_customer_id::text = '' OR EXISTS (
+    SELECT 1 FROM customers c
+    WHERE c.organization_id = s.organization_id AND c.id = s.customer_id AND c.external_id = @external_customer_id::text))
+ORDER BY s.id;
+
 -- name: ListSubscriptionsEndingBetween :many
 SELECT sqlc.embed(s),
   ARRAY(SELECT c.invoice_custom_section_id FROM subscription_invoice_custom_sections c

@@ -452,6 +452,22 @@ func (r subscriptionRepo) Chain(ctx context.Context, org core.OrganizationID, id
 	})
 }
 
+func (r subscriptionRepo) ListByExternalIDs(ctx context.Context, org core.OrganizationID, externalIDs []string, externalCustomerID string) ([]*subscription.Subscription, error) {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := q.ListSubscriptionsByExternalIDs(ctx, db.ListSubscriptionsByExternalIDsParams{
+		OrganizationID: org.UUID(), ExternalIds: externalIDs, ExternalCustomerID: externalCustomerID,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("list subscriptions by external IDs: %w", mapErr(err))
+	}
+	return convAll(rows, func(r db.ListSubscriptionsByExternalIDsRow) (*subscription.Subscription, error) {
+		return subscriptionOf(subscriptionRow(r))
+	})
+}
+
 func (r subscriptionRepo) ListEndingBetween(ctx context.Context, org core.OrganizationID, from, to time.Time) ([]*subscription.Subscription, error) {
 	q, err := r.t.queries(ctx, org)
 	if err != nil {

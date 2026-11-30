@@ -10,8 +10,10 @@ package tanvo.analytics.v1;
 
 import "buf/validate/validate.proto";
 import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
 import "google/protobuf/timestamp.proto";
 import "google/type/date.proto";
+import "tanvo/catalog/v1/metric.proto";
 import "tanvo/common/v1/enums.proto";
 import "tanvo/common/v1/options.proto";
 import "tanvo/common/v1/types.proto";
@@ -83,6 +85,61 @@ service AnalyticsService {
   rpc GetOverdueBalance(GetOverdueBalanceRequest) returns (GetOverdueBalanceResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
     option (google.api.http) = {get: "/v1/analytics/overdue_balance"};
+    option (tanvo.common.v1.access) = {
+      permission: "analytics:read"
+      api_resource: "analytic"
+    };
+  }
+
+  // Returns the number of events ingested per period of a window, for the
+  // metrics the real-time usage reports answer.
+  rpc GetRealtimeUsageEvents(GetRealtimeUsageEventsRequest) returns (GetRealtimeUsageEventsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/analytics/realtime_usage/events"};
+    option (tanvo.common.v1.access) = {
+      permission: "analytics:read"
+      api_resource: "analytic"
+    };
+  }
+
+  // Lists the real-time usage reports of the billable metrics the usage
+  // buckets serve, by name: the units of each metric per period, stacked
+  // by dimension.
+  rpc ListRealtimeUsageMetrics(ListRealtimeUsageMetricsRequest) returns (ListRealtimeUsageMetricsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/analytics/realtime_usage/billable_metrics"};
+    option (tanvo.common.v1.access) = {
+      permission: "analytics:read"
+      api_resource: "analytic"
+    };
+  }
+
+  // Returns the real-time usage report of one billable metric.
+  rpc GetRealtimeUsageMetric(GetRealtimeUsageMetricRequest) returns (GetRealtimeUsageMetricResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/analytics/realtime_usage/billable_metrics/{billable_metric_code}"};
+    option (tanvo.common.v1.access) = {
+      permission: "analytics:read"
+      api_resource: "analytic"
+    };
+  }
+
+  // Lists every dimension of a billable metric, biggest first, with its
+  // units per period; nothing folds.
+  rpc ListRealtimeUsageDimensions(ListRealtimeUsageDimensionsRequest) returns (ListRealtimeUsageDimensionsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/analytics/realtime_usage/billable_metrics/{billable_metric_code}/dimensions"};
+    option (tanvo.common.v1.access) = {
+      permission: "analytics:read"
+      api_resource: "analytic"
+    };
+  }
+
+  // Lists the biggest dimensions of a billable metric without their
+  // periods: what a dimension filter offers.
+  rpc ListRealtimeUsageDimensionNames(ListRealtimeUsageDimensionNamesRequest) returns (ListRealtimeUsageDimensionNamesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/analytics/realtime_usage/billable_metrics/{billable_metric_code}/dimension_names"};
     option (tanvo.common.v1.access) = {
       permission: "analytics:read"
       api_resource: "analytic"
@@ -246,4 +303,269 @@ message CreateDataApiTokenResponse {
   string token = 1;
   // The end of the token's validity.
   google.protobuf.Timestamp expires_at = 2;
+}
+
+// RealtimeUsageGranularity is the length of the periods of a real-time
+// usage report.
+enum RealtimeUsageGranularity {
+  // Not set.
+  REALTIME_USAGE_GRANULARITY_UNSPECIFIED = 0;
+  // Hours, for windows of at most 48 hours.
+  REALTIME_USAGE_GRANULARITY_HOUR = 1;
+  // Days of the organization's time zone, for longer windows.
+  REALTIME_USAGE_GRANULARITY_DAY = 2;
+}
+
+// RealtimeUsageScope is the window and the subscriptions a real-time
+// usage report reads.
+message RealtimeUsageScope {
+  option (buf.validate.message).cel = {
+    id: "range.order"
+    message: "from must be before to"
+    expression: "!has(this.from) || !has(this.to) || this.from < this.to"
+  };
+
+  // Keeps the subscriptions of the customers with this external ID,
+  // deleted customers included.
+  string external_customer_id = 1 [(buf.validate.field).string.max_len = 255];
+  // Keeps the subscriptions with this external ID, of any status.
+  string external_subscription_id = 2 [(buf.validate.field).string.max_len = 255];
+  // The start of the window; 24 hours before its end by default. It is
+  // moved to the start of its 15-minute bucket.
+  google.protobuf.Timestamp from = 3;
+  // The end of the window; now by default. It is moved to the end of its
+  // 15-minute bucket. The window spans at most 31 days.
+  google.protobuf.Timestamp to = 4;
+}
+
+// RealtimeUsageSpan is the window a report read and how it cut it.
+message RealtimeUsageSpan {
+  // The bucket wall the report read from.
+  google.protobuf.Timestamp from = 1;
+  // The bucket wall the report read to.
+  google.protobuf.Timestamp to = 2;
+  // The organization's time zone, which the periods are cut in.
+  string timezone = 3;
+  // The length of the periods.
+  RealtimeUsageGranularity time_granularity = 4;
+}
+
+// RealtimeUsageEventsPoint is the number of events of one period.
+message RealtimeUsageEventsPoint {
+  // The start of the period.
+  google.protobuf.Timestamp time = 1;
+  // The number of events.
+  int64 events_count = 2;
+}
+
+// RealtimeUsageDimensionValues is the values of one key of a dimension.
+message RealtimeUsageDimensionValues {
+  // The filter or pricing group key.
+  string key = 1;
+  // Its values; empty for a pricing group without a value.
+  repeated string values = 2;
+}
+
+// RealtimeUsageDimension is a series of a metric's usage: a charge filter,
+// a pricing group, both, or the default.
+message RealtimeUsageDimension {
+  // The key of the dimension, which dimension_keys take; `__other__` for
+  // the series folding the smallest dimensions.
+  string key = 1;
+  // The name: its values joined with commas; empty for the default and the
+  // folded series.
+  string name = 2;
+  // The values, by key.
+  repeated RealtimeUsageDimensionValues values = 3;
+  // The units of the window.
+  string units = 4;
+  // Marks the series folding the dimensions past the biggest five.
+  bool other = 5;
+}
+
+// RealtimeUsagePointBreakdown is the units of one series in one period.
+message RealtimeUsagePointBreakdown {
+  // The key of the series' dimension.
+  string dimension_key = 1;
+  // The units of the period.
+  string units = 2;
+}
+
+// RealtimeUsagePoint is the units of one period of a metric.
+message RealtimeUsagePoint {
+  // The start of the period.
+  google.protobuf.Timestamp time = 1;
+  // The units of the period: the sum of the breakdown.
+  string units = 2;
+  // The units of each series, in the order of the dimensions.
+  repeated RealtimeUsagePointBreakdown breakdown = 3;
+}
+
+// RealtimeUsageMetricReport is the units of a billable metric over a
+// window, per period and stacked by dimension.
+message RealtimeUsageMetricReport {
+  // The billable metric.
+  string billable_metric_id = 1;
+  // Its code.
+  string billable_metric_code = 2;
+  // Its name.
+  string billable_metric_name = 3;
+  // Its aggregation type.
+  tanvo.catalog.v1.AggregationType aggregation_type = 4;
+  // The units of the window: the sum of the dimensions. A max or latest
+  // metric reads them on the whole window, so its periods do not add up
+  // to them.
+  string units = 5;
+  // The five biggest dimensions, biggest first, then the folded series.
+  repeated RealtimeUsageDimension dimensions = 6;
+  // The units of each period.
+  repeated RealtimeUsagePoint points = 7;
+}
+
+// RealtimeUsageDimensionPoint is the units of a dimension in one period.
+message RealtimeUsageDimensionPoint {
+  // The start of the period.
+  google.protobuf.Timestamp time = 1;
+  // The units of the period.
+  string units = 2;
+}
+
+// RealtimeUsageDimensionRow is a dimension with its units per period.
+message RealtimeUsageDimensionRow {
+  // The dimension.
+  RealtimeUsageDimension dimension = 1;
+  // Its units of each period.
+  repeated RealtimeUsageDimensionPoint points = 2;
+}
+
+// GetRealtimeUsageEventsRequest is the request of AnalyticsService.GetRealtimeUsageEvents.
+message GetRealtimeUsageEventsRequest {
+  // The window and subscriptions.
+  RealtimeUsageScope scope = 1;
+}
+
+// GetRealtimeUsageEventsResponse is the response of AnalyticsService.GetRealtimeUsageEvents.
+message GetRealtimeUsageEventsResponse {
+  // The window read.
+  RealtimeUsageSpan span = 1;
+  // The number of events of the window.
+  int64 events_count = 2;
+  // The latest ingestion time of the events counted; unset without any.
+  google.protobuf.Timestamp last_ingested_at = 3;
+  // The events of each period.
+  repeated RealtimeUsageEventsPoint points = 4;
+}
+
+// ListRealtimeUsageMetricsRequest is the request of AnalyticsService.ListRealtimeUsageMetrics.
+message ListRealtimeUsageMetricsRequest {
+  // The window and subscriptions.
+  RealtimeUsageScope scope = 1;
+  // The maximum number of reports; 20 by default, at most 100.
+  int32 page_size = 2 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+  // The next_page_token of the previous page.
+  string page_token = 3 [(buf.validate.field).string.max_len = 1024];
+}
+
+// ListRealtimeUsageMetricsResponse is the response of AnalyticsService.ListRealtimeUsageMetrics.
+message ListRealtimeUsageMetricsResponse {
+  // The window read.
+  RealtimeUsageSpan span = 1;
+  // The reports of this page, by metric name.
+  repeated RealtimeUsageMetricReport reports = 2;
+  // The number of metrics the reports answer.
+  int32 total_count = 3;
+  // The token of the next page; empty on the last page.
+  string next_page_token = 4;
+}
+
+// GetRealtimeUsageMetricRequest is the request of AnalyticsService.GetRealtimeUsageMetric.
+message GetRealtimeUsageMetricRequest {
+  // The billable metric's code.
+  string billable_metric_code = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.max_len = 255
+  ];
+  // The window and subscriptions.
+  RealtimeUsageScope scope = 2;
+  // Keeps these dimensions only; at most 100.
+  repeated string dimension_keys = 3 [(buf.validate.field).repeated = {
+    max_items: 100
+    items: {
+      string: {max_len: 4096}
+    }
+  }];
+}
+
+// GetRealtimeUsageMetricResponse is the response of AnalyticsService.GetRealtimeUsageMetric.
+message GetRealtimeUsageMetricResponse {
+  // The window read.
+  RealtimeUsageSpan span = 1;
+  // The report.
+  RealtimeUsageMetricReport report = 2;
+}
+
+// ListRealtimeUsageDimensionsRequest is the request of AnalyticsService.ListRealtimeUsageDimensions.
+message ListRealtimeUsageDimensionsRequest {
+  // The billable metric's code.
+  string billable_metric_code = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.max_len = 255
+  ];
+  // The window and subscriptions.
+  RealtimeUsageScope scope = 2;
+  // Keeps these dimensions only; at most 100.
+  repeated string dimension_keys = 3 [(buf.validate.field).repeated = {
+    max_items: 100
+    items: {
+      string: {max_len: 4096}
+    }
+  }];
+  // The maximum number of dimensions; 20 by default, at most 100.
+  int32 page_size = 4 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+  // The next_page_token of the previous page.
+  string page_token = 5 [(buf.validate.field).string.max_len = 1024];
+}
+
+// ListRealtimeUsageDimensionsResponse is the response of AnalyticsService.ListRealtimeUsageDimensions.
+message ListRealtimeUsageDimensionsResponse {
+  // The window read.
+  RealtimeUsageSpan span = 1;
+  // The dimensions of this page, biggest first.
+  repeated RealtimeUsageDimensionRow dimensions = 2;
+  // The number of dimensions.
+  int32 total_count = 3;
+  // The token of the next page; empty on the last page.
+  string next_page_token = 4;
+}
+
+// ListRealtimeUsageDimensionNamesRequest is the request of AnalyticsService.ListRealtimeUsageDimensionNames.
+message ListRealtimeUsageDimensionNamesRequest {
+  // The billable metric's code.
+  string billable_metric_code = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.max_len = 255
+  ];
+  // The window and subscriptions; without a start, the longest window the
+  // reports allow, from the midnight 30 days before its end.
+  RealtimeUsageScope scope = 2;
+  // The maximum number of dimensions; 100 by default, at most 100.
+  int32 limit = 3 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+}
+
+// ListRealtimeUsageDimensionNamesResponse is the response of AnalyticsService.ListRealtimeUsageDimensionNames.
+message ListRealtimeUsageDimensionNamesResponse {
+  // The dimensions, biggest first, without their units.
+  repeated RealtimeUsageDimension dimensions = 1;
 }

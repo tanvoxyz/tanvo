@@ -131,7 +131,7 @@ func (b *MemoryBuckets) ReadBuckets(ctx context.Context, r BucketRead) ([]Bucket
 		index = map[string]int{}
 	)
 	for _, row := range b.rows {
-		if row.organizationID != q.OrganizationID || row.subscriptionID != q.SubscriptionID || row.code != q.Code ||
+		if row.organizationID != q.OrganizationID || !r.readsSubscription(row.subscriptionID) || row.code != q.Code ||
 			row.definitionID != id || row.bucket.Before(r.From) || !row.bucket.Before(r.To) ||
 			!q.GroupValues.matches(row.dimensions) || !q.Filter.Matches(row.dimensions) {
 			continue
@@ -147,11 +147,16 @@ func (b *MemoryBuckets) ReadBuckets(ctx context.Context, r BucketRead) ([]Bucket
 			bucket = row.bucket
 			k += bucket.String()
 		}
+		var sub string
+		if r.BySubscription {
+			sub = row.subscriptionID
+			k += "\x00" + sub
+		}
 		i, ok := index[k]
 		if !ok {
 			i = len(out)
 			index[k] = i
-			out = append(out, BucketTotal{Groups: groups, Bucket: bucket, Sum: money.Zero, PreciseTotalAmountCents: money.Zero})
+			out = append(out, BucketTotal{Groups: groups, Bucket: bucket, SubscriptionID: sub, Sum: money.Zero, PreciseTotalAmountCents: money.Zero})
 			latest = append(latest, struct {
 				at  time.Time
 				seq int

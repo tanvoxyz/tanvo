@@ -27,6 +27,11 @@ info:
     AlertService manages alerts. An alert watches one subscription or one
      wallet; requests carry exactly one of subscription_id and wallet_id.
 
+    ## tanvo.catalog.v1.BillableMetricService
+
+    BillableMetricService manages billable metrics: how events of one code
+     aggregate into a billable quantity.
+
     ## tanvo.analytics.v1.AnalyticsService
 
     AnalyticsService returns monthly analytics series. Every series covers
@@ -63,11 +68,6 @@ info:
     FixedChargeService manages the fixed charges of a plan (add-ons billed
      per unit each period), and the unit overrides of a subscription's fixed
      charges.
-
-    ## tanvo.catalog.v1.BillableMetricService
-
-    BillableMetricService manages billable metrics: how events of one code
-     aggregate into a billable quantity.
 
     ## tanvo.catalog.v1.PlanService
 
@@ -739,6 +739,365 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.analytics.v1.GetOverdueBalanceResponse'
+  /v1/analytics/realtime_usage/billable_metrics:
+    get:
+      tags:
+        - AnalyticsService
+      summary: ListRealtimeUsageMetrics
+      description: |-
+        Lists the real-time usage reports of the billable metrics the usage
+         buckets serve, by name: the units of each metric per period, stacked
+         by dimension.
+      operationId: tanvo.analytics.v1.AnalyticsService.ListRealtimeUsageMetrics
+      parameters:
+        - name: scope.external_customer_id
+          in: query
+          description: |-
+            Keeps the subscriptions of the customers with this external ID,
+             deleted customers included.
+          schema:
+            type: string
+            title: external_customer_id
+            maxLength: 255
+        - name: scope.external_subscription_id
+          in: query
+          description: Keeps the subscriptions with this external ID, of any status.
+          schema:
+            type: string
+            title: external_subscription_id
+            maxLength: 255
+        - name: scope.from
+          in: query
+          description: |-
+            The start of the window; 24 hours before its end by default. It is
+             moved to the start of its 15-minute bucket.
+          schema:
+            type: string
+            examples:
+              - "2023-01-15T01:30:15.01Z"
+              - "2024-12-25T12:00:00Z"
+            format: date-time
+        - name: scope.to
+          in: query
+          description: |-
+            The end of the window; now by default. It is moved to the end of its
+             15-minute bucket. The window spans at most 31 days.
+          schema:
+            type: string
+            examples:
+              - "2023-01-15T01:30:15.01Z"
+              - "2024-12-25T12:00:00Z"
+            format: date-time
+        - name: page_size
+          in: query
+          description: The maximum number of reports; 20 by default, at most 100.
+          schema:
+            type: integer
+            title: page_size
+            maximum: 100
+            minimum: 0
+            format: int32
+        - name: page_token
+          in: query
+          description: The next_page_token of the previous page.
+          schema:
+            type: string
+            title: page_token
+            maxLength: 1024
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.analytics.v1.ListRealtimeUsageMetricsResponse'
+  /v1/analytics/realtime_usage/billable_metrics/{billable_metric_code}:
+    get:
+      tags:
+        - AnalyticsService
+      summary: GetRealtimeUsageMetric
+      description: Returns the real-time usage report of one billable metric.
+      operationId: tanvo.analytics.v1.AnalyticsService.GetRealtimeUsageMetric
+      parameters:
+        - name: billable_metric_code
+          in: path
+          description: The billable metric's code.
+          required: true
+          schema:
+            type: string
+            title: billable_metric_code
+            maxLength: 255
+        - name: scope.external_customer_id
+          in: query
+          description: |-
+            Keeps the subscriptions of the customers with this external ID,
+             deleted customers included.
+          schema:
+            type: string
+            title: external_customer_id
+            maxLength: 255
+        - name: scope.external_subscription_id
+          in: query
+          description: Keeps the subscriptions with this external ID, of any status.
+          schema:
+            type: string
+            title: external_subscription_id
+            maxLength: 255
+        - name: scope.from
+          in: query
+          description: |-
+            The start of the window; 24 hours before its end by default. It is
+             moved to the start of its 15-minute bucket.
+          schema:
+            type: string
+            examples:
+              - "2023-01-15T01:30:15.01Z"
+              - "2024-12-25T12:00:00Z"
+            format: date-time
+        - name: scope.to
+          in: query
+          description: |-
+            The end of the window; now by default. It is moved to the end of its
+             15-minute bucket. The window spans at most 31 days.
+          schema:
+            type: string
+            examples:
+              - "2023-01-15T01:30:15.01Z"
+              - "2024-12-25T12:00:00Z"
+            format: date-time
+        - name: dimension_keys
+          in: query
+          description: Keeps these dimensions only; at most 100.
+          schema:
+            type: array
+            items:
+              type: string
+              maxLength: 4096
+            title: dimension_keys
+            maxItems: 100
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.analytics.v1.GetRealtimeUsageMetricResponse'
+  /v1/analytics/realtime_usage/billable_metrics/{billable_metric_code}/dimension_names:
+    get:
+      tags:
+        - AnalyticsService
+      summary: ListRealtimeUsageDimensionNames
+      description: |-
+        Lists the biggest dimensions of a billable metric without their
+         periods: what a dimension filter offers.
+      operationId: tanvo.analytics.v1.AnalyticsService.ListRealtimeUsageDimensionNames
+      parameters:
+        - name: billable_metric_code
+          in: path
+          description: The billable metric's code.
+          required: true
+          schema:
+            type: string
+            title: billable_metric_code
+            maxLength: 255
+        - name: scope.external_customer_id
+          in: query
+          description: |-
+            Keeps the subscriptions of the customers with this external ID,
+             deleted customers included.
+          schema:
+            type: string
+            title: external_customer_id
+            maxLength: 255
+        - name: scope.external_subscription_id
+          in: query
+          description: Keeps the subscriptions with this external ID, of any status.
+          schema:
+            type: string
+            title: external_subscription_id
+            maxLength: 255
+        - name: scope.from
+          in: query
+          description: |-
+            The start of the window; 24 hours before its end by default. It is
+             moved to the start of its 15-minute bucket.
+          schema:
+            type: string
+            examples:
+              - "2023-01-15T01:30:15.01Z"
+              - "2024-12-25T12:00:00Z"
+            format: date-time
+        - name: scope.to
+          in: query
+          description: |-
+            The end of the window; now by default. It is moved to the end of its
+             15-minute bucket. The window spans at most 31 days.
+          schema:
+            type: string
+            examples:
+              - "2023-01-15T01:30:15.01Z"
+              - "2024-12-25T12:00:00Z"
+            format: date-time
+        - name: limit
+          in: query
+          description: The maximum number of dimensions; 100 by default, at most 100.
+          schema:
+            type: integer
+            title: limit
+            maximum: 100
+            minimum: 0
+            format: int32
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.analytics.v1.ListRealtimeUsageDimensionNamesResponse'
+  /v1/analytics/realtime_usage/billable_metrics/{billable_metric_code}/dimensions:
+    get:
+      tags:
+        - AnalyticsService
+      summary: ListRealtimeUsageDimensions
+      description: |-
+        Lists every dimension of a billable metric, biggest first, with its
+         units per period; nothing folds.
+      operationId: tanvo.analytics.v1.AnalyticsService.ListRealtimeUsageDimensions
+      parameters:
+        - name: billable_metric_code
+          in: path
+          description: The billable metric's code.
+          required: true
+          schema:
+            type: string
+            title: billable_metric_code
+            maxLength: 255
+        - name: scope.external_customer_id
+          in: query
+          description: |-
+            Keeps the subscriptions of the customers with this external ID,
+             deleted customers included.
+          schema:
+            type: string
+            title: external_customer_id
+            maxLength: 255
+        - name: scope.external_subscription_id
+          in: query
+          description: Keeps the subscriptions with this external ID, of any status.
+          schema:
+            type: string
+            title: external_subscription_id
+            maxLength: 255
+        - name: scope.from
+          in: query
+          description: |-
+            The start of the window; 24 hours before its end by default. It is
+             moved to the start of its 15-minute bucket.
+          schema:
+            type: string
+            examples:
+              - "2023-01-15T01:30:15.01Z"
+              - "2024-12-25T12:00:00Z"
+            format: date-time
+        - name: scope.to
+          in: query
+          description: |-
+            The end of the window; now by default. It is moved to the end of its
+             15-minute bucket. The window spans at most 31 days.
+          schema:
+            type: string
+            examples:
+              - "2023-01-15T01:30:15.01Z"
+              - "2024-12-25T12:00:00Z"
+            format: date-time
+        - name: dimension_keys
+          in: query
+          description: Keeps these dimensions only; at most 100.
+          schema:
+            type: array
+            items:
+              type: string
+              maxLength: 4096
+            title: dimension_keys
+            maxItems: 100
+        - name: page_size
+          in: query
+          description: The maximum number of dimensions; 20 by default, at most 100.
+          schema:
+            type: integer
+            title: page_size
+            maximum: 100
+            minimum: 0
+            format: int32
+        - name: page_token
+          in: query
+          description: The next_page_token of the previous page.
+          schema:
+            type: string
+            title: page_token
+            maxLength: 1024
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.analytics.v1.ListRealtimeUsageDimensionsResponse'
+  /v1/analytics/realtime_usage/events:
+    get:
+      tags:
+        - AnalyticsService
+      summary: GetRealtimeUsageEvents
+      description: |-
+        Returns the number of events ingested per period of a window, for the
+         metrics the real-time usage reports answer.
+      operationId: tanvo.analytics.v1.AnalyticsService.GetRealtimeUsageEvents
+      parameters:
+        - name: scope.external_customer_id
+          in: query
+          description: |-
+            Keeps the subscriptions of the customers with this external ID,
+             deleted customers included.
+          schema:
+            type: string
+            title: external_customer_id
+            maxLength: 255
+        - name: scope.external_subscription_id
+          in: query
+          description: Keeps the subscriptions with this external ID, of any status.
+          schema:
+            type: string
+            title: external_subscription_id
+            maxLength: 255
+        - name: scope.from
+          in: query
+          description: |-
+            The start of the window; 24 hours before its end by default. It is
+             moved to the start of its 15-minute bucket.
+          schema:
+            type: string
+            examples:
+              - "2023-01-15T01:30:15.01Z"
+              - "2024-12-25T12:00:00Z"
+            format: date-time
+        - name: scope.to
+          in: query
+          description: |-
+            The end of the window; now by default. It is moved to the end of its
+             15-minute bucket. The window spans at most 31 days.
+          schema:
+            type: string
+            examples:
+              - "2023-01-15T01:30:15.01Z"
+              - "2024-12-25T12:00:00Z"
+            format: date-time
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.analytics.v1.GetRealtimeUsageEventsResponse'
   /v1/api_keys:
     get:
       tags:
@@ -19302,6 +19661,86 @@ components:
       title: GetOverdueBalanceResponse
       additionalProperties: false
       description: GetOverdueBalanceResponse is the response of AnalyticsService.GetOverdueBalance.
+    tanvo.analytics.v1.GetRealtimeUsageEventsRequest:
+      type: object
+      properties:
+        scope:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageScope'
+          title: scope
+          description: The window and subscriptions.
+      title: GetRealtimeUsageEventsRequest
+      additionalProperties: false
+      description: GetRealtimeUsageEventsRequest is the request of AnalyticsService.GetRealtimeUsageEvents.
+    tanvo.analytics.v1.GetRealtimeUsageEventsResponse:
+      type: object
+      properties:
+        span:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageSpan'
+          title: span
+          description: The window read.
+        events_count:
+          type: string
+          title: events_count
+          format: int64
+          description: The number of events of the window.
+        last_ingested_at:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: last_ingested_at
+          description: The latest ingestion time of the events counted; unset without any.
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageEventsPoint'
+          title: points
+          description: The events of each period.
+      title: GetRealtimeUsageEventsResponse
+      additionalProperties: false
+      description: GetRealtimeUsageEventsResponse is the response of AnalyticsService.GetRealtimeUsageEvents.
+    tanvo.analytics.v1.GetRealtimeUsageMetricRequest:
+      type: object
+      properties:
+        billable_metric_code:
+          type: string
+          title: billable_metric_code
+          maxLength: 255
+          description: The billable metric's code.
+        scope:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageScope'
+          title: scope
+          description: The window and subscriptions.
+        dimension_keys:
+          type: array
+          items:
+            type: string
+            maxLength: 4096
+          title: dimension_keys
+          maxItems: 100
+          description: Keeps these dimensions only; at most 100.
+      title: GetRealtimeUsageMetricRequest
+      required:
+        - billable_metric_code
+      additionalProperties: false
+      description: GetRealtimeUsageMetricRequest is the request of AnalyticsService.GetRealtimeUsageMetric.
+    tanvo.analytics.v1.GetRealtimeUsageMetricResponse:
+      type: object
+      properties:
+        span:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageSpan'
+          title: span
+          description: The window read.
+        report:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageMetricReport'
+          title: report
+          description: The report.
+      title: GetRealtimeUsageMetricResponse
+      additionalProperties: false
+      description: GetRealtimeUsageMetricResponse is the response of AnalyticsService.GetRealtimeUsageMetric.
     tanvo.analytics.v1.InvoiceCollectionPoint:
       type: object
       properties:
@@ -19352,6 +19791,158 @@ components:
       description: |-
         InvoicedUsagePoint is the usage invoiced in one month and currency for
          one billable metric.
+    tanvo.analytics.v1.ListRealtimeUsageDimensionNamesRequest:
+      type: object
+      properties:
+        billable_metric_code:
+          type: string
+          title: billable_metric_code
+          maxLength: 255
+          description: The billable metric's code.
+        scope:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageScope'
+          title: scope
+          description: |-
+            The window and subscriptions; without a start, the longest window the
+             reports allow, from the midnight 30 days before its end.
+        limit:
+          type: integer
+          title: limit
+          maximum: 100
+          minimum: 0
+          format: int32
+          description: The maximum number of dimensions; 100 by default, at most 100.
+      title: ListRealtimeUsageDimensionNamesRequest
+      required:
+        - billable_metric_code
+      additionalProperties: false
+      description: ListRealtimeUsageDimensionNamesRequest is the request of AnalyticsService.ListRealtimeUsageDimensionNames.
+    tanvo.analytics.v1.ListRealtimeUsageDimensionNamesResponse:
+      type: object
+      properties:
+        dimensions:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageDimension'
+          title: dimensions
+          description: The dimensions, biggest first, without their units.
+      title: ListRealtimeUsageDimensionNamesResponse
+      additionalProperties: false
+      description: ListRealtimeUsageDimensionNamesResponse is the response of AnalyticsService.ListRealtimeUsageDimensionNames.
+    tanvo.analytics.v1.ListRealtimeUsageDimensionsRequest:
+      type: object
+      properties:
+        billable_metric_code:
+          type: string
+          title: billable_metric_code
+          maxLength: 255
+          description: The billable metric's code.
+        scope:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageScope'
+          title: scope
+          description: The window and subscriptions.
+        dimension_keys:
+          type: array
+          items:
+            type: string
+            maxLength: 4096
+          title: dimension_keys
+          maxItems: 100
+          description: Keeps these dimensions only; at most 100.
+        page_size:
+          type: integer
+          title: page_size
+          maximum: 100
+          minimum: 0
+          format: int32
+          description: The maximum number of dimensions; 20 by default, at most 100.
+        page_token:
+          type: string
+          title: page_token
+          maxLength: 1024
+          description: The next_page_token of the previous page.
+      title: ListRealtimeUsageDimensionsRequest
+      required:
+        - billable_metric_code
+      additionalProperties: false
+      description: ListRealtimeUsageDimensionsRequest is the request of AnalyticsService.ListRealtimeUsageDimensions.
+    tanvo.analytics.v1.ListRealtimeUsageDimensionsResponse:
+      type: object
+      properties:
+        span:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageSpan'
+          title: span
+          description: The window read.
+        dimensions:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageDimensionRow'
+          title: dimensions
+          description: The dimensions of this page, biggest first.
+        total_count:
+          type: integer
+          title: total_count
+          format: int32
+          description: The number of dimensions.
+        next_page_token:
+          type: string
+          title: next_page_token
+          description: The token of the next page; empty on the last page.
+      title: ListRealtimeUsageDimensionsResponse
+      additionalProperties: false
+      description: ListRealtimeUsageDimensionsResponse is the response of AnalyticsService.ListRealtimeUsageDimensions.
+    tanvo.analytics.v1.ListRealtimeUsageMetricsRequest:
+      type: object
+      properties:
+        scope:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageScope'
+          title: scope
+          description: The window and subscriptions.
+        page_size:
+          type: integer
+          title: page_size
+          maximum: 100
+          minimum: 0
+          format: int32
+          description: The maximum number of reports; 20 by default, at most 100.
+        page_token:
+          type: string
+          title: page_token
+          maxLength: 1024
+          description: The next_page_token of the previous page.
+      title: ListRealtimeUsageMetricsRequest
+      additionalProperties: false
+      description: ListRealtimeUsageMetricsRequest is the request of AnalyticsService.ListRealtimeUsageMetrics.
+    tanvo.analytics.v1.ListRealtimeUsageMetricsResponse:
+      type: object
+      properties:
+        span:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageSpan'
+          title: span
+          description: The window read.
+        reports:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageMetricReport'
+          title: reports
+          description: The reports of this page, by metric name.
+        total_count:
+          type: integer
+          title: total_count
+          format: int32
+          description: The number of metrics the reports answer.
+        next_page_token:
+          type: string
+          title: next_page_token
+          description: The token of the next page; empty on the last page.
+      title: ListRealtimeUsageMetricsResponse
+      additionalProperties: false
+      description: ListRealtimeUsageMetricsResponse is the response of AnalyticsService.ListRealtimeUsageMetrics.
     tanvo.analytics.v1.OverdueBalancePoint:
       type: object
       properties:
@@ -19380,6 +19971,253 @@ components:
       description: |-
         OverdueBalancePoint is the overdue balance at the end of one month in
          one currency for one billing entity.
+    tanvo.analytics.v1.RealtimeUsageDimension:
+      type: object
+      properties:
+        key:
+          type: string
+          title: key
+          description: |-
+            The key of the dimension, which dimension_keys take; `__other__` for
+             the series folding the smallest dimensions.
+        name:
+          type: string
+          title: name
+          description: |-
+            The name: its values joined with commas; empty for the default and the
+             folded series.
+        values:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageDimensionValues'
+          title: values
+          description: The values, by key.
+        units:
+          type: string
+          title: units
+          description: The units of the window.
+        other:
+          type: boolean
+          title: other
+          description: Marks the series folding the dimensions past the biggest five.
+      title: RealtimeUsageDimension
+      additionalProperties: false
+      description: |-
+        RealtimeUsageDimension is a series of a metric's usage: a charge filter,
+         a pricing group, both, or the default.
+    tanvo.analytics.v1.RealtimeUsageDimensionPoint:
+      type: object
+      properties:
+        time:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: time
+          description: The start of the period.
+        units:
+          type: string
+          title: units
+          description: The units of the period.
+      title: RealtimeUsageDimensionPoint
+      additionalProperties: false
+      description: RealtimeUsageDimensionPoint is the units of a dimension in one period.
+    tanvo.analytics.v1.RealtimeUsageDimensionRow:
+      type: object
+      properties:
+        dimension:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageDimension'
+          title: dimension
+          description: The dimension.
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageDimensionPoint'
+          title: points
+          description: Its units of each period.
+      title: RealtimeUsageDimensionRow
+      additionalProperties: false
+      description: RealtimeUsageDimensionRow is a dimension with its units per period.
+    tanvo.analytics.v1.RealtimeUsageDimensionValues:
+      type: object
+      properties:
+        key:
+          type: string
+          title: key
+          description: The filter or pricing group key.
+        values:
+          type: array
+          items:
+            type: string
+          title: values
+          description: Its values; empty for a pricing group without a value.
+      title: RealtimeUsageDimensionValues
+      additionalProperties: false
+      description: RealtimeUsageDimensionValues is the values of one key of a dimension.
+    tanvo.analytics.v1.RealtimeUsageEventsPoint:
+      type: object
+      properties:
+        time:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: time
+          description: The start of the period.
+        events_count:
+          type: string
+          title: events_count
+          format: int64
+          description: The number of events.
+      title: RealtimeUsageEventsPoint
+      additionalProperties: false
+      description: RealtimeUsageEventsPoint is the number of events of one period.
+    tanvo.analytics.v1.RealtimeUsageGranularity:
+      type: string
+      title: RealtimeUsageGranularity
+      enum:
+        - REALTIME_USAGE_GRANULARITY_UNSPECIFIED
+        - REALTIME_USAGE_GRANULARITY_HOUR
+        - REALTIME_USAGE_GRANULARITY_DAY
+      description: |-
+        RealtimeUsageGranularity is the length of the periods of a real-time
+         usage report.
+    tanvo.analytics.v1.RealtimeUsageMetricReport:
+      type: object
+      properties:
+        billable_metric_id:
+          type: string
+          title: billable_metric_id
+          description: The billable metric.
+        billable_metric_code:
+          type: string
+          title: billable_metric_code
+          description: Its code.
+        billable_metric_name:
+          type: string
+          title: billable_metric_name
+          description: Its name.
+        aggregation_type:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.catalog.v1.AggregationType'
+          title: aggregation_type
+          description: Its aggregation type.
+        units:
+          type: string
+          title: units
+          description: |-
+            The units of the window: the sum of the dimensions. A max or latest
+             metric reads them on the whole window, so its periods do not add up
+             to them.
+        dimensions:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageDimension'
+          title: dimensions
+          description: The five biggest dimensions, biggest first, then the folded series.
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsagePoint'
+          title: points
+          description: The units of each period.
+      title: RealtimeUsageMetricReport
+      additionalProperties: false
+      description: |-
+        RealtimeUsageMetricReport is the units of a billable metric over a
+         window, per period and stacked by dimension.
+    tanvo.analytics.v1.RealtimeUsagePoint:
+      type: object
+      properties:
+        time:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: time
+          description: The start of the period.
+        units:
+          type: string
+          title: units
+          description: 'The units of the period: the sum of the breakdown.'
+        breakdown:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsagePointBreakdown'
+          title: breakdown
+          description: The units of each series, in the order of the dimensions.
+      title: RealtimeUsagePoint
+      additionalProperties: false
+      description: RealtimeUsagePoint is the units of one period of a metric.
+    tanvo.analytics.v1.RealtimeUsagePointBreakdown:
+      type: object
+      properties:
+        dimension_key:
+          type: string
+          title: dimension_key
+          description: The key of the series' dimension.
+        units:
+          type: string
+          title: units
+          description: The units of the period.
+      title: RealtimeUsagePointBreakdown
+      additionalProperties: false
+      description: RealtimeUsagePointBreakdown is the units of one series in one period.
+    tanvo.analytics.v1.RealtimeUsageScope:
+      type: object
+      properties:
+        external_customer_id:
+          type: string
+          title: external_customer_id
+          maxLength: 255
+          description: |-
+            Keeps the subscriptions of the customers with this external ID,
+             deleted customers included.
+        external_subscription_id:
+          type: string
+          title: external_subscription_id
+          maxLength: 255
+          description: Keeps the subscriptions with this external ID, of any status.
+        from:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: from
+          description: |-
+            The start of the window; 24 hours before its end by default. It is
+             moved to the start of its 15-minute bucket.
+        to:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: to
+          description: |-
+            The end of the window; now by default. It is moved to the end of its
+             15-minute bucket. The window spans at most 31 days.
+      title: RealtimeUsageScope
+      additionalProperties: false
+      description: |
+        RealtimeUsageScope is the window and the subscriptions a real-time
+         usage report reads.
+        range.order // from must be before to
+    tanvo.analytics.v1.RealtimeUsageSpan:
+      type: object
+      properties:
+        from:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: from
+          description: The bucket wall the report read from.
+        to:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: to
+          description: The bucket wall the report read to.
+        timezone:
+          type: string
+          title: timezone
+          description: The organization's time zone, which the periods are cut in.
+        time_granularity:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.analytics.v1.RealtimeUsageGranularity'
+          title: time_granularity
+          description: The length of the periods.
+      title: RealtimeUsageSpan
+      additionalProperties: false
+      description: RealtimeUsageSpan is the window a report read and how it cut it.
     tanvo.analytics.v1.RevenuePoint:
       type: object
       properties:
@@ -41813,6 +42651,10 @@ tags:
     description: |-
       AlertService manages alerts. An alert watches one subscription or one
        wallet; requests carry exactly one of subscription_id and wallet_id.
+  - name: BillableMetricService
+    description: |-
+      BillableMetricService manages billable metrics: how events of one code
+       aggregate into a billable quantity.
   - name: AnalyticsService
     description: |-
       AnalyticsService returns monthly analytics series. Every series covers
@@ -41842,10 +42684,6 @@ tags:
       FixedChargeService manages the fixed charges of a plan (add-ons billed
        per unit each period), and the unit overrides of a subscription's fixed
        charges.
-  - name: BillableMetricService
-    description: |-
-      BillableMetricService manages billable metrics: how events of one code
-       aggregate into a billable quantity.
   - name: PlanService
     description: |-
       PlanService manages plans: the subscription fee, charges, fixed charges,

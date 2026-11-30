@@ -549,6 +549,21 @@ func (s *Store) AllBucketDefinitions(ctx context.Context) ([]metering.BucketDefi
 const readyDefinitionSQL = `SELECT EXISTS (SELECT 1 FROM __schema__.usage_bucket_definitions
 	WHERE organization_id = $1 AND code = $2 AND definition_id = $3 AND generation = $4 AND ready)`
 
+// subscriptionCondition returns the condition on the external
+// subscriptions of the read r.
+func subscriptionCondition(a *args, r metering.BucketRead) string {
+	switch {
+	case r.AllSubscriptions:
+		return "true"
+	case r.Subscriptions != nil && len(r.Subscriptions) == 0:
+		return "false"
+	}
+	if r.Subscriptions != nil {
+		return "b.subscription_id = ANY(" + a.add(r.Subscriptions) + "::text[])"
+	}
+	return "b.subscription_id = " + a.add(r.Query.SubscriptionID)
+}
+
 // ReadBuckets implements [metering.BucketReader]. It reads the ready
 // definitions only. The statement reading the rows checks that the
 // definition is still in place, in the generation the read chose, in the
@@ -580,7 +595,7 @@ func (s *Store) ReadBuckets(ctx context.Context, r metering.BucketRead) ([]meter
 	org, code, id, gen := a.add(q.OrganizationID), a.add(q.Code), a.add(d.ID()), a.add(generation)
 	where := []string{
 		"b.organization_id = " + org,
-		"b.subscription_id = " + a.add(q.SubscriptionID),
+		subscriptionCondition(&a, r),
 		"b.code = " + code,
 		"b.definition_id = " + id,
 		"b.bucket >= " + a.add(r.From.UTC()) + "::timestamptz",
@@ -604,6 +619,11 @@ func (s *Store) ReadBuckets(ctx context.Context, r metering.BucketRead) ([]meter
 		cols = append(cols, "b.bucket")
 		n++
 	}
+	bucketPos := n
+	if r.BySubscription {
+		cols = append(cols, "b.subscription_id")
+		n++
+	}
 	const latestOrder = "ORDER BY b.latest_at DESC, b.latest_sequence DESC) FILTER (WHERE b.latest_at IS NOT NULL))[1]"
 	cols = append(cols,
 		"sum("+count+")::bigint", "sum(b.events_count)::bigint", "sum("+amount+")::text", "sum(b.units)::text", "max(b.max_value)::text",
@@ -614,7 +634,7 @@ func (s *Store) ReadBuckets(ctx context.Context, r metering.BucketRead) ([]meter
 	}
 	sql := "SELECT " + strings.Join(cols, ", ") + " FROM __schema__.usage_buckets b WHERE " + strings.Join(where, " AND ") + " " + groupBy(n) + " HAVING count(*) > 0"
 	if r.PerBucket {
-		sql += fmt.Sprintf(" ORDER BY %d", n)
+		sql += fmt.Sprintf(" ORDER BY %d", bucketPos)
 	}
 
 	groupVals, dest := groupDest(len(r.By))
@@ -626,8 +646,12 @@ func (s *Store) ReadBuckets(ctx context.Context, r metering.BucketRead) ([]meter
 		lastAt            *time.Time
 		ingested          time.Time
 	)
+	var sub string
 	if r.PerBucket {
 		dest = append(dest, &bucket)
+	}
+	if r.BySubscription {
+		dest = append(dest, &sub)
 	}
 	dest = append(dest, &total.Count, &total.EventsCount, &amt, &sum, &maxVal, &latestVal, &lastAt, &ingested)
 	colVals, colDest := groupDest(len(r.Columns))
@@ -644,6 +668,7 @@ func (s *Store) ReadBuckets(ctx context.Context, r metering.BucketRead) ([]meter
 		if r.PerBucket {
 			t.Bucket = bucket.UTC()
 		}
+		t.SubscriptionID = sub
 		if !q.Numeric {
 			t.Sum = money.Zero
 		}

@@ -345,6 +345,17 @@ func testSubscription(t *testing.T, h Harness) {
 			noErr(t, "ListPendingToActivate() before", err)
 			equal(t, "ListPendingToActivate() before", len(toActivate), 0)
 
+			// The real-time usage reports read every status, by external ID.
+			byExternal, err := r.Subscriptions.ListByExternalIDs(ctx, org, []string{"s1", "s3", "missing"}, "")
+			noErr(t, "ListByExternalIDs()", err)
+			equal(t, "ListByExternalIDs()", sortedIDs(ids(byExternal, subID)...), sortedIDs(s1.ID, s3.ID, s4.ID))
+			byExternal, err = r.Subscriptions.ListByExternalIDs(ctx, org, []string{"s1", "s2"}, p.other.ExternalID)
+			noErr(t, "ListByExternalIDs() of a customer", err)
+			equal(t, "ListByExternalIDs() of a customer", ids(byExternal, subID), []core.SubscriptionID{s2.ID})
+			byExternal, err = r.Subscriptions.ListByExternalIDs(ctx, other.org, []string{"s1", "s2"}, "")
+			noErr(t, "ListByExternalIDs() of another organization", err)
+			equal(t, "ListByExternalIDs() of another organization", ids(byExternal, subID), []core.SubscriptionID{o.ID})
+
 			ending, err := r.Subscriptions.ListEndingBetween(ctx, org, at(10*24*time.Hour), at(20*24*time.Hour))
 			noErr(t, "ListEndingBetween()", err)
 			equal(t, "ListEndingBetween()", ids(ending, subID), []core.SubscriptionID{s1.ID})

@@ -47,6 +47,21 @@ const (
 	// AnalyticsServiceGetOverdueBalanceProcedure is the procedure name of the AnalyticsService's
 	// GetOverdueBalance RPC.
 	AnalyticsServiceGetOverdueBalanceProcedure = "/tanvo.analytics.v1.AnalyticsService/GetOverdueBalance"
+	// AnalyticsServiceGetRealtimeUsageEventsProcedure is the procedure name of the AnalyticsService's
+	// GetRealtimeUsageEvents RPC.
+	AnalyticsServiceGetRealtimeUsageEventsProcedure = "/tanvo.analytics.v1.AnalyticsService/GetRealtimeUsageEvents"
+	// AnalyticsServiceListRealtimeUsageMetricsProcedure is the procedure name of the AnalyticsService's
+	// ListRealtimeUsageMetrics RPC.
+	AnalyticsServiceListRealtimeUsageMetricsProcedure = "/tanvo.analytics.v1.AnalyticsService/ListRealtimeUsageMetrics"
+	// AnalyticsServiceGetRealtimeUsageMetricProcedure is the procedure name of the AnalyticsService's
+	// GetRealtimeUsageMetric RPC.
+	AnalyticsServiceGetRealtimeUsageMetricProcedure = "/tanvo.analytics.v1.AnalyticsService/GetRealtimeUsageMetric"
+	// AnalyticsServiceListRealtimeUsageDimensionsProcedure is the procedure name of the
+	// AnalyticsService's ListRealtimeUsageDimensions RPC.
+	AnalyticsServiceListRealtimeUsageDimensionsProcedure = "/tanvo.analytics.v1.AnalyticsService/ListRealtimeUsageDimensions"
+	// AnalyticsServiceListRealtimeUsageDimensionNamesProcedure is the procedure name of the
+	// AnalyticsService's ListRealtimeUsageDimensionNames RPC.
+	AnalyticsServiceListRealtimeUsageDimensionNamesProcedure = "/tanvo.analytics.v1.AnalyticsService/ListRealtimeUsageDimensionNames"
 )
 
 var (
@@ -98,6 +113,46 @@ var (
 			IdempotencyLevel: connect.IdempotencyNoSideEffects,
 		}
 	})
+	analyticsServiceGetRealtimeUsageEventsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_tanvo_analytics_v1_analytics_proto.Services().ByName("AnalyticsService").Methods().ByName("GetRealtimeUsageEvents"),
+			Procedure:        AnalyticsServiceGetRealtimeUsageEventsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	analyticsServiceListRealtimeUsageMetricsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_tanvo_analytics_v1_analytics_proto.Services().ByName("AnalyticsService").Methods().ByName("ListRealtimeUsageMetrics"),
+			Procedure:        AnalyticsServiceListRealtimeUsageMetricsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	analyticsServiceGetRealtimeUsageMetricSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_tanvo_analytics_v1_analytics_proto.Services().ByName("AnalyticsService").Methods().ByName("GetRealtimeUsageMetric"),
+			Procedure:        AnalyticsServiceGetRealtimeUsageMetricProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	analyticsServiceListRealtimeUsageDimensionsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_tanvo_analytics_v1_analytics_proto.Services().ByName("AnalyticsService").Methods().ByName("ListRealtimeUsageDimensions"),
+			Procedure:        AnalyticsServiceListRealtimeUsageDimensionsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	analyticsServiceListRealtimeUsageDimensionNamesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_tanvo_analytics_v1_analytics_proto.Services().ByName("AnalyticsService").Methods().ByName("ListRealtimeUsageDimensionNames"),
+			Procedure:        AnalyticsServiceListRealtimeUsageDimensionNamesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // AnalyticsServiceClient is a client for the tanvo.analytics.v1.AnalyticsService service.
@@ -120,6 +175,21 @@ type AnalyticsServiceClient interface {
 	CreateDataApiToken(context.Context, *v1.CreateDataApiTokenRequest) (*v1.CreateDataApiTokenResponse, error)
 	// Returns the overdue balance at the end of each month.
 	GetOverdueBalance(context.Context, *v1.GetOverdueBalanceRequest) (*v1.GetOverdueBalanceResponse, error)
+	// Returns the number of events ingested per period of a window, for the
+	// metrics the real-time usage reports answer.
+	GetRealtimeUsageEvents(context.Context, *v1.GetRealtimeUsageEventsRequest) (*v1.GetRealtimeUsageEventsResponse, error)
+	// Lists the real-time usage reports of the billable metrics the usage
+	// buckets serve, by name: the units of each metric per period, stacked
+	// by dimension.
+	ListRealtimeUsageMetrics(context.Context, *v1.ListRealtimeUsageMetricsRequest) (*v1.ListRealtimeUsageMetricsResponse, error)
+	// Returns the real-time usage report of one billable metric.
+	GetRealtimeUsageMetric(context.Context, *v1.GetRealtimeUsageMetricRequest) (*v1.GetRealtimeUsageMetricResponse, error)
+	// Lists every dimension of a billable metric, biggest first, with its
+	// units per period; nothing folds.
+	ListRealtimeUsageDimensions(context.Context, *v1.ListRealtimeUsageDimensionsRequest) (*v1.ListRealtimeUsageDimensionsResponse, error)
+	// Lists the biggest dimensions of a billable metric without their
+	// periods: what a dimension filter offers.
+	ListRealtimeUsageDimensionNames(context.Context, *v1.ListRealtimeUsageDimensionNamesRequest) (*v1.ListRealtimeUsageDimensionNamesResponse, error)
 }
 
 // NewAnalyticsServiceClient constructs a client for the tanvo.analytics.v1.AnalyticsService
@@ -148,6 +218,21 @@ type AnalyticsServiceHandler interface {
 	CreateDataApiToken(context.Context, *v1.CreateDataApiTokenRequest) (*v1.CreateDataApiTokenResponse, error)
 	// Returns the overdue balance at the end of each month.
 	GetOverdueBalance(context.Context, *v1.GetOverdueBalanceRequest) (*v1.GetOverdueBalanceResponse, error)
+	// Returns the number of events ingested per period of a window, for the
+	// metrics the real-time usage reports answer.
+	GetRealtimeUsageEvents(context.Context, *v1.GetRealtimeUsageEventsRequest) (*v1.GetRealtimeUsageEventsResponse, error)
+	// Lists the real-time usage reports of the billable metrics the usage
+	// buckets serve, by name: the units of each metric per period, stacked
+	// by dimension.
+	ListRealtimeUsageMetrics(context.Context, *v1.ListRealtimeUsageMetricsRequest) (*v1.ListRealtimeUsageMetricsResponse, error)
+	// Returns the real-time usage report of one billable metric.
+	GetRealtimeUsageMetric(context.Context, *v1.GetRealtimeUsageMetricRequest) (*v1.GetRealtimeUsageMetricResponse, error)
+	// Lists every dimension of a billable metric, biggest first, with its
+	// units per period; nothing folds.
+	ListRealtimeUsageDimensions(context.Context, *v1.ListRealtimeUsageDimensionsRequest) (*v1.ListRealtimeUsageDimensionsResponse, error)
+	// Lists the biggest dimensions of a billable metric without their
+	// periods: what a dimension filter offers.
+	ListRealtimeUsageDimensionNames(context.Context, *v1.ListRealtimeUsageDimensionNamesRequest) (*v1.ListRealtimeUsageDimensionNamesResponse, error)
 }
 
 // RegisterAnalyticsServiceHandler registers svc as the tanvo.analytics.v1.AnalyticsService
@@ -161,6 +246,11 @@ func RegisterAnalyticsServiceHandler(server *connect.Server, svc AnalyticsServic
 		connect.Method{Spec: analyticsServiceGetInvoicedUsageSpec(), Handler: adapter.getInvoicedUsage},
 		connect.Method{Spec: analyticsServiceCreateDataApiTokenSpec(), Handler: adapter.createDataApiToken},
 		connect.Method{Spec: analyticsServiceGetOverdueBalanceSpec(), Handler: adapter.getOverdueBalance},
+		connect.Method{Spec: analyticsServiceGetRealtimeUsageEventsSpec(), Handler: adapter.getRealtimeUsageEvents},
+		connect.Method{Spec: analyticsServiceListRealtimeUsageMetricsSpec(), Handler: adapter.listRealtimeUsageMetrics},
+		connect.Method{Spec: analyticsServiceGetRealtimeUsageMetricSpec(), Handler: adapter.getRealtimeUsageMetric},
+		connect.Method{Spec: analyticsServiceListRealtimeUsageDimensionsSpec(), Handler: adapter.listRealtimeUsageDimensions},
+		connect.Method{Spec: analyticsServiceListRealtimeUsageDimensionNamesSpec(), Handler: adapter.listRealtimeUsageDimensionNames},
 	)
 }
 
@@ -189,6 +279,26 @@ func (UnimplementedAnalyticsServiceHandler) CreateDataApiToken(context.Context, 
 
 func (UnimplementedAnalyticsServiceHandler) GetOverdueBalance(context.Context, *v1.GetOverdueBalanceRequest) (*v1.GetOverdueBalanceResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.analytics.v1.AnalyticsService.GetOverdueBalance is not implemented")
+}
+
+func (UnimplementedAnalyticsServiceHandler) GetRealtimeUsageEvents(context.Context, *v1.GetRealtimeUsageEventsRequest) (*v1.GetRealtimeUsageEventsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.analytics.v1.AnalyticsService.GetRealtimeUsageEvents is not implemented")
+}
+
+func (UnimplementedAnalyticsServiceHandler) ListRealtimeUsageMetrics(context.Context, *v1.ListRealtimeUsageMetricsRequest) (*v1.ListRealtimeUsageMetricsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.analytics.v1.AnalyticsService.ListRealtimeUsageMetrics is not implemented")
+}
+
+func (UnimplementedAnalyticsServiceHandler) GetRealtimeUsageMetric(context.Context, *v1.GetRealtimeUsageMetricRequest) (*v1.GetRealtimeUsageMetricResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.analytics.v1.AnalyticsService.GetRealtimeUsageMetric is not implemented")
+}
+
+func (UnimplementedAnalyticsServiceHandler) ListRealtimeUsageDimensions(context.Context, *v1.ListRealtimeUsageDimensionsRequest) (*v1.ListRealtimeUsageDimensionsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.analytics.v1.AnalyticsService.ListRealtimeUsageDimensions is not implemented")
+}
+
+func (UnimplementedAnalyticsServiceHandler) ListRealtimeUsageDimensionNames(context.Context, *v1.ListRealtimeUsageDimensionNamesRequest) (*v1.ListRealtimeUsageDimensionNamesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.analytics.v1.AnalyticsService.ListRealtimeUsageDimensionNames is not implemented")
 }
 
 type analyticsServiceClient struct {
@@ -238,6 +348,46 @@ func (c *analyticsServiceClient) CreateDataApiToken(ctx context.Context, req *v1
 func (c *analyticsServiceClient) GetOverdueBalance(ctx context.Context, req *v1.GetOverdueBalanceRequest) (*v1.GetOverdueBalanceResponse, error) {
 	var res v1.GetOverdueBalanceResponse
 	if err := c.client.CallUnary(ctx, analyticsServiceGetOverdueBalanceSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *analyticsServiceClient) GetRealtimeUsageEvents(ctx context.Context, req *v1.GetRealtimeUsageEventsRequest) (*v1.GetRealtimeUsageEventsResponse, error) {
+	var res v1.GetRealtimeUsageEventsResponse
+	if err := c.client.CallUnary(ctx, analyticsServiceGetRealtimeUsageEventsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *analyticsServiceClient) ListRealtimeUsageMetrics(ctx context.Context, req *v1.ListRealtimeUsageMetricsRequest) (*v1.ListRealtimeUsageMetricsResponse, error) {
+	var res v1.ListRealtimeUsageMetricsResponse
+	if err := c.client.CallUnary(ctx, analyticsServiceListRealtimeUsageMetricsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *analyticsServiceClient) GetRealtimeUsageMetric(ctx context.Context, req *v1.GetRealtimeUsageMetricRequest) (*v1.GetRealtimeUsageMetricResponse, error) {
+	var res v1.GetRealtimeUsageMetricResponse
+	if err := c.client.CallUnary(ctx, analyticsServiceGetRealtimeUsageMetricSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *analyticsServiceClient) ListRealtimeUsageDimensions(ctx context.Context, req *v1.ListRealtimeUsageDimensionsRequest) (*v1.ListRealtimeUsageDimensionsResponse, error) {
+	var res v1.ListRealtimeUsageDimensionsResponse
+	if err := c.client.CallUnary(ctx, analyticsServiceListRealtimeUsageDimensionsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *analyticsServiceClient) ListRealtimeUsageDimensionNames(ctx context.Context, req *v1.ListRealtimeUsageDimensionNamesRequest) (*v1.ListRealtimeUsageDimensionNamesResponse, error) {
+	var res v1.ListRealtimeUsageDimensionNamesResponse
+	if err := c.client.CallUnary(ctx, analyticsServiceListRealtimeUsageDimensionNamesSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -311,6 +461,66 @@ func (h analyticsServiceHandler) getOverdueBalance(ctx context.Context, _ connec
 		return err
 	}
 	res, err := h.svc.GetOverdueBalance(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h analyticsServiceHandler) getRealtimeUsageEvents(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetRealtimeUsageEventsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetRealtimeUsageEvents(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h analyticsServiceHandler) listRealtimeUsageMetrics(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListRealtimeUsageMetricsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListRealtimeUsageMetrics(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h analyticsServiceHandler) getRealtimeUsageMetric(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetRealtimeUsageMetricRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetRealtimeUsageMetric(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h analyticsServiceHandler) listRealtimeUsageDimensions(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListRealtimeUsageDimensionsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListRealtimeUsageDimensions(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h analyticsServiceHandler) listRealtimeUsageDimensionNames(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListRealtimeUsageDimensionNamesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListRealtimeUsageDimensionNames(ctx, &req)
 	if err != nil {
 		return err
 	}

@@ -40,6 +40,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/billing/payments"
 	"github.com/tanvoxyz/tanvo/libs/billing/pricingunits"
 	"github.com/tanvoxyz/tanvo/libs/billing/products"
+	"github.com/tanvoxyz/tanvo/libs/billing/realtimeusage"
 	"github.com/tanvoxyz/tanvo/libs/billing/subscriptions"
 	"github.com/tanvoxyz/tanvo/libs/billing/taxes"
 	"github.com/tanvoxyz/tanvo/libs/billing/usageattribution"
@@ -444,11 +445,18 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 	// The x402 credit grants create the agent's customer, wallet and
 	// subscription.
 	x402Grants := x402pay.Grants{Customers: customerSvc, Wallets: walletSvc}
+	analyticsRPC := rpc.NewAnalytics(analyticsSvc, serviceTokens, authz)
 	if o.Billing != nil {
 		// The subscriptions read the engine's events for the hourly usage.
 		subscriptionDeps := *billingDeps
 		subscriptionDeps.Events = o.Billing.Events()
 		subscriptionSvc := subscriptions.New(&subscriptionDeps, o.Billing.Lifecycle, o.Billing.Usage, o.Billing.Plans)
+		// The real-time usage reports read the same events.
+		realtimeSvc, err := realtimeusage.New(&subscriptionDeps)
+		if err != nil {
+			return nil, fmt.Errorf("api: real-time usage: %w", err)
+		}
+		analyticsRPC.WithRealtimeUsage(realtimeSvc)
 		x402Grants.Subscriptions = subscriptionSvc
 		subscriptionv1connect.RegisterSubscriptionServiceHandler(server, rpc.NewSubscriptions(subscriptionSvc).WithPayments(paymentSvc))
 		subscriptionv1connect.RegisterContractServiceHandler(server, rpc.NewContracts(o.Billing.Contracts, productSvc))
@@ -470,7 +478,7 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 		SecurityLog: rpc.WebhookSecurityLog(ad.SecurityLog),
 	}))
 	integrationv1connect.RegisterIntegrationServiceHandler(server, rpc.NewIntegrations(integrationSvc))
-	analyticsv1connect.RegisterAnalyticsServiceHandler(server, rpc.NewAnalytics(analyticsSvc, serviceTokens, authz))
+	analyticsv1connect.RegisterAnalyticsServiceHandler(server, analyticsRPC)
 	exportv1connect.RegisterDataExportServiceHandler(server, rpc.NewDataExports(exports.New(billingDeps, o.Blobs, rpc.ExportFilters()), ad.SecurityLog))
 	accessv1connect.RegisterMemberServiceHandler(server, rpc.NewMembers(auth.NewMemberships(ad), auth.NewRoles(ad), invites))
 	accessv1connect.RegisterApiKeyServiceHandler(server, rpc.NewAPIKeys(keys, o.Clock))
