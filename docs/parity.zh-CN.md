@@ -904,6 +904,7 @@ v1.55.0 中只有准入检查可达（`config/routes/shared_api.rb:174`）：路
 | 功能 | Lago 源码 | Tanvo 模块 | 状态 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | 按列表过滤条件以 CSV 导出发票、发票费用、贷项通知单、贷项通知单条目 | `app/services/data_exports/` | libs/billing、apps/server | 已完成 | `DataExportService` 的 Export* RPC 基于 libs/billing/exports；仅限成员调用（lago 的 mutation 需要用户），并写 `export.created` 安全日志。CSV 列遵循 `app/services/data_exports/csv/`；总是写出 `progressive_billing_credit_amount_cents`（不设高级版门槛，`csv/invoices.rb:16`）。发票过滤接受 lago 发票导出过滤的字段；贷项通知单过滤另外接受 `customer_id` 与 `customer_external_id`。附加项费用的日期取所存边界的 UTC 日期。安全日志在导出所在事务中写入（`create_service.rb:28`）。`exports.*` 任务在 exports 队列上运行；合并后的 CSV 存入 blob 存储，`exports.send_completed_email` 将其链接发送给发起人（`combine_parts_service.rb:38-39`、`data_export_mailer.rb`）。响应带有导出的 `id` 与 `status`，与 lago mutation 的结果一致 |
+| CSV 导出值加引号并转义公式（v1.57.0） | `app/services/data_exports/csv/quoted_writer.rb`、`formula_escaper.rb` | libs/billing | 已完成 | 每个导出值都加引号，使按 `;` 分列的电子表格仍将其保留在一个单元格中；缺失值仍为不加引号的空字段，表头行不加引号。以 `=`、`+`、`-`、`@` 或其全角形式开头（前面可有空白或控制字符），或以制表符、回车、换行开头的值前加一个撇号；`-1.5` 这类普通数字保持不变。exports `TestEscapeFormula`、`TestCSVWriter` |
 | 导出拆分为多个部分再合并 | `app/models/data_export_part.rb` | libs/billing | 已完成 | 每部分 20 个对象；合并任务按导出唯一；在 cli `TestScenarioAdminEmails` 中端到端运行：分片、合并、就绪邮件与文件下载 |
 | 导出文件 7 天后过期 | `app/models/data_export.rb` | libs/billing | 已完成 | 文件在过期前由服务器提供（cli `TestScenarioAdminEmails`） |
 | 导出完成邮件 | `app/mailers/data_export_mailer.rb` | libs/mail | 已完成 | 在 cli `TestScenarioAdminEmails` 中端到端运行：分片、合并、就绪邮件与文件下载 |

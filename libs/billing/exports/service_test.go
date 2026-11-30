@@ -307,7 +307,7 @@ func TestProcessAndCombine(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ProcessPart: %v", err)
 	}
-	if !got.Completed || !strings.HasPrefix(got.CSVLines, inv2.ID.String()+",") {
+	if !got.Completed || !strings.HasPrefix(got.CSVLines, `"`+inv2.ID.String()+`",`) {
 		t.Errorf("part got = %v %q, want = completed with %s", got.Completed, got.CSVLines, inv2.ID)
 	}
 	if n := len(jobs(e, exports.JobCombineParts)); n != 0 {
@@ -339,7 +339,7 @@ func TestProcessAndCombine(t *testing.T) {
 	if lines[0] != strings.Join(exports.InvoiceHeaders, ",") {
 		t.Errorf("header got = %q", lines[0])
 	}
-	if len(lines) != 3 || !strings.HasPrefix(lines[1], inv1.ID.String()) || !strings.HasPrefix(lines[2], inv2.ID.String()) {
+	if len(lines) != 3 || !strings.HasPrefix(lines[1], `"`+inv1.ID.String()+`"`) || !strings.HasPrefix(lines[2], `"`+inv2.ID.String()+`"`) {
 		t.Errorf("rows got = %q, want = %s then %s", lines[1:], inv1.ID, inv2.ID)
 	}
 	if u, _ := e.svc.FileURL(e.Ctx, done); u != "https://files.test/"+string(done.File) {

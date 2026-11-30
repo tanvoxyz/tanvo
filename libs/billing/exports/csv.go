@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/google/uuid"
 
@@ -659,8 +660,14 @@ func (l *loader) fileURL(ctx context.Context, ref core.BlobRef) (*string, error)
 	return str(u), nil
 }
 
-// csvWriter writes rows as Ruby's CSV does: a nil cell is empty, an empty
-// string is "", and a cell with a comma, quote or line break is quoted.
+// csvWriter writes rows with every value quoted, so that a spreadsheet
+// splitting rows on another separator than the comma (Excel uses the
+// locale's list separator, often ";") keeps each value in one cell. A nil
+// cell is an empty unquoted field, as Ruby's CSV writes it, so that readers
+// still tell a missing value from an empty string. Values that would be
+// read as a formula are escaped ([escapeFormula]).
+//
+// source: app/services/data_exports/csv/quoted_writer.rb (v1.57.0)
 type csvWriter struct{ b strings.Builder }
 
 // Write appends a row.
@@ -672,16 +679,52 @@ func (w *csvWriter) Write(row []*string) {
 		if c == nil {
 			continue
 		}
-		v := *c
-		if v == "" || strings.ContainsAny(v, ",\"\r\n") {
-			w.b.WriteByte('"')
-			w.b.WriteString(strings.ReplaceAll(v, `"`, `""`))
-			w.b.WriteByte('"')
-			continue
-		}
-		w.b.WriteString(v)
+		w.b.WriteByte('"')
+		w.b.WriteString(strings.ReplaceAll(escapeFormula(*c), `"`, `""`))
+		w.b.WriteByte('"')
 	}
 	w.b.WriteByte('\n')
+}
+
+// escapeFormula prefixes an apostrophe to a value a spreadsheet would
+// evaluate as a formula: one starting with =, +, -, @ or their full-width
+// forms, possibly after whitespace or control characters, or starting with
+// a tab, carriage return or line feed. Exported values can come from end
+// customers (names, emails, tax IDs set through the customer portal).
+// Plain numbers such as "-150" or "-1.5" are kept so that they stay
+// numbers.
+//
+// source: app/services/data_exports/csv/formula_escaper.rb (v1.57.0)
+func escapeFormula(v string) string {
+	if plainNumber(v) {
+		return v
+	}
+	for i, r := range v {
+		if i == 0 && (r == '\t' || r == '\r' || r == '\n') {
+			return "'" + v
+		}
+		switch {
+		case strings.ContainsRune("=+-@＝＋－＠", r):
+			return "'" + v
+		case unicode.Is(unicode.White_Space, r) || unicode.Is(unicode.Cc, r):
+			continue
+		}
+		return v
+	}
+	return v
+}
+
+// plainNumber reports whether v is an optionally signed decimal number
+// written with ASCII digits ("-150", "+42", "0.5").
+func plainNumber(v string) bool {
+	if v != "" && (v[0] == '+' || v[0] == '-') {
+		v = v[1:]
+	}
+	whole, frac, dot := strings.Cut(v, ".")
+	digits := func(s string) bool {
+		return s != "" && strings.IndexFunc(s, func(r rune) bool { return r < '0' || r > '9' }) < 0
+	}
+	return digits(whole) && (!dot || digits(frac))
 }
 
 // String returns the written rows.
