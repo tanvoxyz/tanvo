@@ -14,6 +14,11 @@ import (
 // Resource is the resource name of the not-found errors.
 const Resource = "pricing_unit"
 
+// CodeInUse is the rule broken by deleting a pricing unit that a charge
+// (deleted ones included), a rate card, a billing segment or a fee still
+// references.
+const CodeInUse = "pricing_unit_in_use"
+
 // Service manages pricing units. It uses d.Tx, d.Clock and d.IDs only:
 // lago emits no webhook for pricing units, and the premium license check
 // of lago is not a Tanvo gate (architecture §14).
@@ -117,6 +122,26 @@ func (s *Service) Update(ctx context.Context, org core.OrganizationID, id core.P
 		return nil, fmt.Errorf("update pricing unit %s: %w", id, err)
 	}
 	return out, nil
+}
+
+// Delete removes the pricing unit id. lago-api cannot delete a pricing
+// unit; Tanvo addition. A unit that anything references stays, with rule
+// code pricing_unit_in_use: the amounts priced in it keep their meaning.
+func (s *Service) Delete(ctx context.Context, org core.OrganizationID, id core.PricingUnitID) error {
+	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
+		err := r.PricingUnits.Delete(ctx, org, id)
+		switch {
+		case errors.Is(err, core.ErrConflict):
+			return core.NewRuleError(CodeInUse, "charges, rate cards or fees reference the pricing unit")
+		case err != nil:
+			return notFound(err)
+		}
+		return nil
+	})
+	if err != nil {
+		return fmt.Errorf("delete pricing unit %s: %w", id, err)
+	}
+	return nil
 }
 
 // Get returns the pricing unit id.

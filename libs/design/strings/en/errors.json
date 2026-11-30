@@ -11,6 +11,7 @@
   "errors.currencyInvalid": {"message": "Choose a valid currency", "description": "Error of an unknown currency."},
   "errors.currenciesDoesNotMatch": {"message": "The currencies do not match", "description": "Error of mismatching currencies."},
   "errors.valueAlreadyExist": {"message": "Already used by another record", "description": "Error of a value that must be unique."},
+  "errors.pricingUnitInUse": {"message": "Charges, rate cards or invoices use this pricing unit, so it cannot be deleted.", "description": "Error of deleting a pricing unit in use."},
   "errors.valueIsNotEditable": {"message": "This field can't be changed here", "description": "Error of a customer portal change to a locked field."},
   "errors.invalidCharacters": {"message": "Remove line breaks, tabs and invisible characters", "description": "Error of a portal value holding control or invisible characters."},
   "errors.duplicatedValue": {"message": "Listed more than once", "description": "Error of a value repeated in a list."},

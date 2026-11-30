@@ -39,6 +39,9 @@ const (
 	// PricingUnitServiceUpdatePricingUnitProcedure is the procedure name of the PricingUnitService's
 	// UpdatePricingUnit RPC.
 	PricingUnitServiceUpdatePricingUnitProcedure = "/tanvo.catalog.v1.PricingUnitService/UpdatePricingUnit"
+	// PricingUnitServiceDeletePricingUnitProcedure is the procedure name of the PricingUnitService's
+	// DeletePricingUnit RPC.
+	PricingUnitServiceDeletePricingUnitProcedure = "/tanvo.catalog.v1.PricingUnitService/DeletePricingUnit"
 )
 
 var (
@@ -72,6 +75,13 @@ var (
 			Procedure:  PricingUnitServiceUpdatePricingUnitProcedure,
 		}
 	})
+	pricingUnitServiceDeletePricingUnitSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_tanvo_catalog_v1_pricing_unit_proto.Services().ByName("PricingUnitService").Methods().ByName("DeletePricingUnit"),
+			Procedure:  PricingUnitServiceDeletePricingUnitProcedure,
+		}
+	})
 )
 
 // PricingUnitServiceClient is a client for the tanvo.catalog.v1.PricingUnitService service.
@@ -85,6 +95,10 @@ type PricingUnitServiceClient interface {
 	// Updates a pricing unit's name, short name and description; the code is
 	// immutable.
 	UpdatePricingUnit(context.Context, *v1.UpdatePricingUnitRequest) (*v1.UpdatePricingUnitResponse, error)
+	// Deletes a pricing unit that nothing references: a unit priced by a
+	// charge (deleted ones included), a rate card, a billing segment or a fee
+	// fails with FAILED_PRECONDITION `pricing_unit_in_use`.
+	DeletePricingUnit(context.Context, *v1.DeletePricingUnitRequest) (*v1.DeletePricingUnitResponse, error)
 }
 
 // NewPricingUnitServiceClient constructs a client for the tanvo.catalog.v1.PricingUnitService
@@ -105,6 +119,10 @@ type PricingUnitServiceHandler interface {
 	// Updates a pricing unit's name, short name and description; the code is
 	// immutable.
 	UpdatePricingUnit(context.Context, *v1.UpdatePricingUnitRequest) (*v1.UpdatePricingUnitResponse, error)
+	// Deletes a pricing unit that nothing references: a unit priced by a
+	// charge (deleted ones included), a rate card, a billing segment or a fee
+	// fails with FAILED_PRECONDITION `pricing_unit_in_use`.
+	DeletePricingUnit(context.Context, *v1.DeletePricingUnitRequest) (*v1.DeletePricingUnitResponse, error)
 }
 
 // RegisterPricingUnitServiceHandler registers svc as the tanvo.catalog.v1.PricingUnitService
@@ -116,6 +134,7 @@ func RegisterPricingUnitServiceHandler(server *connect.Server, svc PricingUnitSe
 		connect.Method{Spec: pricingUnitServiceGetPricingUnitSpec(), Handler: adapter.getPricingUnit},
 		connect.Method{Spec: pricingUnitServiceListPricingUnitsSpec(), Handler: adapter.listPricingUnits},
 		connect.Method{Spec: pricingUnitServiceUpdatePricingUnitSpec(), Handler: adapter.updatePricingUnit},
+		connect.Method{Spec: pricingUnitServiceDeletePricingUnitSpec(), Handler: adapter.deletePricingUnit},
 	)
 }
 
@@ -136,6 +155,10 @@ func (UnimplementedPricingUnitServiceHandler) ListPricingUnits(context.Context, 
 
 func (UnimplementedPricingUnitServiceHandler) UpdatePricingUnit(context.Context, *v1.UpdatePricingUnitRequest) (*v1.UpdatePricingUnitResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.catalog.v1.PricingUnitService.UpdatePricingUnit is not implemented")
+}
+
+func (UnimplementedPricingUnitServiceHandler) DeletePricingUnit(context.Context, *v1.DeletePricingUnitRequest) (*v1.DeletePricingUnitResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.catalog.v1.PricingUnitService.DeletePricingUnit is not implemented")
 }
 
 type pricingUnitServiceClient struct {
@@ -169,6 +192,14 @@ func (c *pricingUnitServiceClient) ListPricingUnits(ctx context.Context, req *v1
 func (c *pricingUnitServiceClient) UpdatePricingUnit(ctx context.Context, req *v1.UpdatePricingUnitRequest) (*v1.UpdatePricingUnitResponse, error) {
 	var res v1.UpdatePricingUnitResponse
 	if err := c.client.CallUnary(ctx, pricingUnitServiceUpdatePricingUnitSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *pricingUnitServiceClient) DeletePricingUnit(ctx context.Context, req *v1.DeletePricingUnitRequest) (*v1.DeletePricingUnitResponse, error) {
+	var res v1.DeletePricingUnitResponse
+	if err := c.client.CallUnary(ctx, pricingUnitServiceDeletePricingUnitSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -218,6 +249,18 @@ func (h pricingUnitServiceHandler) updatePricingUnit(ctx context.Context, _ conn
 		return err
 	}
 	res, err := h.svc.UpdatePricingUnit(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h pricingUnitServiceHandler) deletePricingUnit(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeletePricingUnitRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeletePricingUnit(ctx, &req)
 	if err != nil {
 		return err
 	}

@@ -143,6 +143,23 @@ func testCatalog(t *testing.T, h Harness) {
 				return r.PricingUnits.List(ctx, b.OrganizationID, catalog.PricingUnitFilter{}, p)
 			})
 			equal(t, "List() of another organization", ids(other2, catalogPricingUnitID), []core.PricingUnitID{ob.ID})
+
+			// Delete.
+			wantErr(t, "Delete() through another organization", r.PricingUnits.Delete(ctx, b.OrganizationID, u3.ID), core.ErrNotFound)
+			noErr(t, "Delete()", r.PricingUnits.Delete(ctx, org, u3.ID))
+			_, err = r.PricingUnits.Get(ctx, org, u3.ID)
+			wantErr(t, "Get() after Delete()", err, core.ErrNotFound)
+			wantErr(t, "Delete() again", r.PricingUnits.Delete(ctx, org, u3.ID), core.ErrNotFound)
+			metric := catalogFixtureMetric(e, org, "calls")
+			plan := catalogFixturePlan(e, org, "starter")
+			noErr(t, "Metrics.Create()", r.Metrics.Create(ctx, metric))
+			noErr(t, "Plans.Create()", r.Plans.Create(ctx, plan))
+			charge := catalogFixtureCharge(e, org, plan.ID, metric.ID, "calls")
+			charge.AppliedPricingUnit = &catalog.AppliedPricingUnit{PricingUnitID: u2.ID, ConversionRate: money.MustParse("0.5")}
+			noErr(t, "Charges.Create()", r.Charges.Create(ctx, charge))
+			wantErr(t, "Delete() of a unit priced by a charge", r.PricingUnits.Delete(ctx, org, u2.ID), core.ErrConflict)
+			_, err = r.PricingUnits.Get(ctx, org, u2.ID)
+			noErr(t, "Get() after a refused Delete()", err)
 			return nil
 		})
 	})

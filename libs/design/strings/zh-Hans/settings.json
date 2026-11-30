@@ -180,6 +180,7 @@
   "settings.newUnit": "新建计价单位",
   "settings.editUnit": "编辑计价单位",
   "settings.unitCreated": "已创建计价单位",
+  "settings.unitDeleteHint": "收费、费率卡或发票使用中的单位无法删除。此操作无法撤销。",
   "settings.unitDialogHint": "收费可使用的计价单位，例如积分或代币，会换算为发票币种。",
   "settings.noUnits": "暂无计价单位",
   "settings.noUnitsHint": "创建单位，以积分或代币而非货币为收费定价。",

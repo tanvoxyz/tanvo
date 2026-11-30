@@ -408,6 +408,23 @@ func (q *Queries) DeletePlanTaxes(ctx context.Context, arg DeletePlanTaxesParams
 	return err
 }
 
+const deletePricingUnit = `-- name: DeletePricingUnit :execrows
+DELETE FROM pricing_units WHERE organization_id = $1 AND id = $2
+`
+
+type DeletePricingUnitParams struct {
+	OrganizationID uuid.UUID
+	ID             uuid.UUID
+}
+
+func (q *Queries) DeletePricingUnit(ctx context.Context, arg DeletePricingUnitParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deletePricingUnit, arg.OrganizationID, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const discardAddOn = `-- name: DiscardAddOn :execrows
 UPDATE add_ons SET deleted_at = $1, updated_at = $1
 WHERE organization_id = $2 AND id = $3 AND deleted_at IS NULL
@@ -2284,6 +2301,32 @@ func (q *Queries) ListPricingUnits(ctx context.Context, arg ListPricingUnitsPara
 		return nil, err
 	}
 	return items, nil
+}
+
+const pricingUnitReferenced = `-- name: PricingUnitReferenced :one
+SELECT EXISTS (
+  SELECT 1 FROM billing_segments s
+  WHERE s.organization_id = $1::uuid AND s.pricing_unit_id = $2::uuid
+) OR EXISTS (
+  SELECT 1 FROM fees f
+  WHERE f.organization_id = $1::uuid AND f.pricing_unit_usage IS NOT NULL
+    AND (f.pricing_unit_usage ->> 'pricing_unit_id')::uuid = $2::uuid
+) AS referenced
+`
+
+type PricingUnitReferencedParams struct {
+	OrganizationID uuid.UUID
+	ID             uuid.UUID
+}
+
+// The references without a foreign key: billing segments and the pricing
+// unit usage of fees. Charges and rate cards restrict the delete through
+// their keys.
+func (q *Queries) PricingUnitReferenced(ctx context.Context, arg PricingUnitReferencedParams) (*bool, error) {
+	row := q.db.QueryRow(ctx, pricingUnitReferenced, arg.OrganizationID, arg.ID)
+	var referenced *bool
+	err := row.Scan(&referenced)
+	return referenced, err
 }
 
 const updateAddOn = `-- name: UpdateAddOn :execrows

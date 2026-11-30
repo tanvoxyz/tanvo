@@ -132,6 +132,26 @@ func (r pricingUnitRepo) GetByCode(ctx context.Context, org core.OrganizationID,
 	return pricingUnitOf(row)
 }
 
+func (r pricingUnitRepo) Delete(ctx context.Context, org core.OrganizationID, id core.PricingUnitID) error {
+	q, err := r.t.queries(ctx, org)
+	if err != nil {
+		return err
+	}
+	var n int64
+	err = r.t.guard(ctx, func() error {
+		ref, err := q.PricingUnitReferenced(ctx, db.PricingUnitReferencedParams{OrganizationID: org.UUID(), ID: id.UUID()})
+		if err != nil {
+			return err
+		}
+		if ref != nil && *ref {
+			return conflict("pricing_unit", "still referenced")
+		}
+		n, err = q.DeletePricingUnit(ctx, db.DeletePricingUnitParams{OrganizationID: org.UUID(), ID: id.UUID()})
+		return err
+	})
+	return updateErr("pricing_unit", id, n, err)
+}
+
 func (r pricingUnitRepo) List(ctx context.Context, org core.OrganizationID, f catalog.PricingUnitFilter, page core.PageRequest) (core.Page[*catalog.PricingUnit], error) {
 	q, err := r.t.queries(ctx, org)
 	if err != nil {

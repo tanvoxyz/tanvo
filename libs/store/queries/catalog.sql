@@ -23,6 +23,22 @@ SELECT * FROM pricing_units WHERE organization_id = @organization_id AND id = @i
 -- name: GetPricingUnitByCode :one
 SELECT * FROM pricing_units WHERE organization_id = @organization_id AND code = @code;
 
+-- name: PricingUnitReferenced :one
+-- The references without a foreign key: billing segments and the pricing
+-- unit usage of fees. Charges and rate cards restrict the delete through
+-- their keys.
+SELECT EXISTS (
+  SELECT 1 FROM billing_segments s
+  WHERE s.organization_id = @organization_id::uuid AND s.pricing_unit_id = @id::uuid
+) OR EXISTS (
+  SELECT 1 FROM fees f
+  WHERE f.organization_id = @organization_id::uuid AND f.pricing_unit_usage IS NOT NULL
+    AND (f.pricing_unit_usage ->> 'pricing_unit_id')::uuid = @id::uuid
+) AS referenced;
+
+-- name: DeletePricingUnit :execrows
+DELETE FROM pricing_units WHERE organization_id = @organization_id AND id = @id;
+
 -- name: ListPricingUnits :many
 -- @by_name lists by name (byte order), then by created_at, newest first,
 -- then by id (pricing_units_query.rb:8-11); its cursor is (@after_name,

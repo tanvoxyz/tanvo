@@ -9,6 +9,7 @@ import {
 import { Badge } from "@tanvo/ui/badge";
 import { Button } from "@tanvo/ui/button";
 import { columnsOf, DataTable } from "@tanvo/ui/data-table";
+import { Confirm } from "@tanvo/ui/dialog";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
 import { DateTime } from "@tanvo/ui/money";
@@ -22,7 +23,7 @@ import { listSearch, SearchField, useListSearch } from "~/components/search.tsx"
 import { useList } from "~/lib/list.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
-import { FormDialog } from "../-layout.tsx";
+import { FormDialog, RowMenu } from "../-layout.tsx";
 import { changedPaths, str } from "../-lib.ts";
 
 export const Route = createFileRoute("/o/$org/settings/invoices/pricing-units")({
@@ -38,7 +39,12 @@ function PricingUnits() {
   const q = useListSearch();
   const list = useList(PricingUnitService.method.listPricingUnits, { search: q }, rows);
   const [editing, setEditing] = useState<PricingUnit | "new" | null>(null);
+  const [deleting, setDeleting] = useState<PricingUnit | null>(null);
   const canUpdate = org.can("pricing_units:update");
+  const canDelete = org.can("pricing_units:delete");
+  const queryClient = useQueryClient();
+  const errors = useServerErrors();
+  const remove = useMutation(PricingUnitService.method.deletePricingUnit, { meta: { silent: true } });
   const col = columnsOf<PricingUnit>();
   const columns = useMemo(
     () => [
@@ -68,8 +74,21 @@ function PricingUnits() {
         meta: { width: "9rem", align: "end" },
         cell: (c) => <DateTime value={c.getValue()} />,
       }),
+      col.display({
+        id: "actions",
+        meta: { width: "3rem", align: "end" },
+        cell: ({ row: { original: u } }) => (
+          <RowMenu
+            items={[
+              canUpdate && { label: t("common.edit"), icon: "edit", onClick: () => setEditing(u) },
+              canUpdate && canDelete && "separator",
+              canDelete && { label: t("common.delete"), icon: "delete", danger: true, onClick: () => setDeleting(u) },
+            ]}
+          />
+        ),
+      }),
     ],
-    [col, t],
+    [col, t, canUpdate, canDelete],
   );
   const create = org.can("pricing_units:create") && (
     <Button variant="primary" size="sm" icon="add" onClick={() => setEditing("new")}>
@@ -111,6 +130,25 @@ function PricingUnits() {
           onClose={() => setEditing(null)}
         />
       )}
+      <Confirm
+        open={!!deleting}
+        onOpenChange={(o) => !o && setDeleting(null)}
+        title={t("common.deleteTitle", { name: deleting?.name ?? "" })}
+        description={t("settings.unitDeleteHint")}
+        confirmLabel={t("common.delete")}
+        danger
+        onConfirm={async () => {
+          if (!deleting) return;
+          try {
+            await remove.mutateAsync({ pricingUnitId: deleting.id });
+            await queryClient.invalidateQueries();
+            toast(t("common.deleted"), { type: "success" });
+          } catch (err) {
+            errors.capture(err);
+          }
+          setDeleting(null);
+        }}
+      />
     </>
   );
 }

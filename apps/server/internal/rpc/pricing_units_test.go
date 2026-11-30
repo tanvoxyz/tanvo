@@ -127,6 +127,45 @@ func TestUpdatePricingUnit(t *testing.T) {
 	}
 }
 
+// Deleting a pricing unit is a Tanvo addition; a unit in use stays
+// (libs/billing/pricingunits TestDelete).
+func TestDeletePricingUnit(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name   string
+		ref    string
+		status int
+	}{
+		{"by id", "", http.StatusOK},
+		{"by code", "code%3Acloud_token", http.StatusOK},
+		{"not found", "code%3Aunknown", http.StatusNotFound},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			s := rpctest.New(t)
+			u := createPricingUnit(t, s, "cloud_token", "Cloud token")
+			ref := tt.ref
+			if ref == "" {
+				ref = u.ID
+			}
+			status, body := s.REST(t, s.APIKey, http.MethodDelete, "/v1/pricing_units/"+ref, nil)
+			if status != tt.status {
+				t.Fatalf("got status = %d (%s), want = %d", status, body, tt.status)
+			}
+			if status != http.StatusOK {
+				return
+			}
+			if got := decode[restPricingUnitBody](t, body).PricingUnit; got != u {
+				t.Errorf("got %+v, want = %+v", got, u)
+			}
+			if status, _ := s.REST(t, s.APIKey, http.MethodGet, "/v1/pricing_units/"+u.ID, nil); status != http.StatusNotFound {
+				t.Errorf("get after delete: got status = %d, want = 404", status)
+			}
+		})
+	}
+}
+
 func TestGetPricingUnit(t *testing.T) {
 	t.Parallel()
 	s := rpctest.New(t)

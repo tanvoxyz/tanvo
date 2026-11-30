@@ -995,6 +995,156 @@ func (b0 UpdatePricingUnitResponse_builder) Build() *UpdatePricingUnitResponse {
 	return m0
 }
 
+// DeletePricingUnitRequest is the request of PricingUnitService.DeletePricingUnit.
+type DeletePricingUnitRequest struct {
+	state                    protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_PricingUnitId *string                `protobuf:"bytes,1,opt,name=pricing_unit_id,json=pricingUnitId"`
+	XXX_raceDetectHookData   protoimpl.RaceDetectHookData
+	XXX_presence             [1]uint32
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *DeletePricingUnitRequest) Reset() {
+	*x = DeletePricingUnitRequest{}
+	mi := &file_tanvo_catalog_v1_pricing_unit_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeletePricingUnitRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeletePricingUnitRequest) ProtoMessage() {}
+
+func (x *DeletePricingUnitRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_catalog_v1_pricing_unit_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DeletePricingUnitRequest) GetPricingUnitId() string {
+	if x != nil {
+		if x.xxx_hidden_PricingUnitId != nil {
+			return *x.xxx_hidden_PricingUnitId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *DeletePricingUnitRequest) SetPricingUnitId(v string) {
+	x.xxx_hidden_PricingUnitId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *DeletePricingUnitRequest) HasPricingUnitId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *DeletePricingUnitRequest) ClearPricingUnitId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_PricingUnitId = nil
+}
+
+type DeletePricingUnitRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The pricing unit's ID or `code:<code>`.
+	PricingUnitId *string
+}
+
+func (b0 DeletePricingUnitRequest_builder) Build() *DeletePricingUnitRequest {
+	m0 := &DeletePricingUnitRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.PricingUnitId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_PricingUnitId = b.PricingUnitId
+	}
+	return m0
+}
+
+// DeletePricingUnitResponse is the response of PricingUnitService.DeletePricingUnit.
+type DeletePricingUnitResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_PricingUnit *PricingUnit           `protobuf:"bytes,1,opt,name=pricing_unit,json=pricingUnit"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *DeletePricingUnitResponse) Reset() {
+	*x = DeletePricingUnitResponse{}
+	mi := &file_tanvo_catalog_v1_pricing_unit_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeletePricingUnitResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeletePricingUnitResponse) ProtoMessage() {}
+
+func (x *DeletePricingUnitResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_catalog_v1_pricing_unit_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DeletePricingUnitResponse) GetPricingUnit() *PricingUnit {
+	if x != nil {
+		return x.xxx_hidden_PricingUnit
+	}
+	return nil
+}
+
+func (x *DeletePricingUnitResponse) SetPricingUnit(v *PricingUnit) {
+	x.xxx_hidden_PricingUnit = v
+}
+
+func (x *DeletePricingUnitResponse) HasPricingUnit() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_PricingUnit != nil
+}
+
+func (x *DeletePricingUnitResponse) ClearPricingUnit() {
+	x.xxx_hidden_PricingUnit = nil
+}
+
+type DeletePricingUnitResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The deleted pricing unit.
+	PricingUnit *PricingUnit
+}
+
+func (b0 DeletePricingUnitResponse_builder) Build() *DeletePricingUnitResponse {
+	m0 := &DeletePricingUnitResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_PricingUnit = b.PricingUnit
+	return m0
+}
+
 var File_tanvo_catalog_v1_pricing_unit_proto protoreflect.FileDescriptor
 
 const file_tanvo_catalog_v1_pricing_unit_proto_rawDesc = "" +
@@ -1039,7 +1189,12 @@ const file_tanvo_catalog_v1_pricing_unit_proto_rawDesc = "" +
 	"updateMask:N\xbaHK\x1aI\n" +
 	"\x0fpricing_unit.id\x12\x1bpricing_unit.id is required\x1a\x19has(this.pricing_unit.id)\"]\n" +
 	"\x19UpdatePricingUnitResponse\x12@\n" +
-	"\fpricing_unit\x18\x01 \x01(\v2\x1d.tanvo.catalog.v1.PricingUnitR\vpricingUnit2\xf2\x05\n" +
+	"\fpricing_unit\x18\x01 \x01(\v2\x1d.tanvo.catalog.v1.PricingUnitR\vpricingUnit\"U\n" +
+	"\x18DeletePricingUnitRequest\x129\n" +
+	"\x0fpricing_unit_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
+	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\rpricingUnitId\"]\n" +
+	"\x19DeletePricingUnitResponse\x12@\n" +
+	"\fpricing_unit\x18\x01 \x01(\v2\x1d.tanvo.catalog.v1.PricingUnitR\vpricingUnit2\xae\a\n" +
 	"\x12PricingUnitService\x12\xb5\x01\n" +
 	"\x11CreatePricingUnit\x12*.tanvo.catalog.v1.CreatePricingUnitRequest\x1a+.tanvo.catalog.v1.CreatePricingUnitResponse\"G\xca\xf3\x18\x1c\n" +
 	"\x14pricing_units:create*\x04plan\x82\xd3\xe4\x93\x02!:\fpricing_unit\"\x11/v1/pricing_units\x12\xb1\x01\n" +
@@ -1048,10 +1203,12 @@ const file_tanvo_catalog_v1_pricing_unit_proto_rawDesc = "" +
 	"\x10ListPricingUnits\x12).tanvo.catalog.v1.ListPricingUnitsRequest\x1a*.tanvo.catalog.v1.ListPricingUnitsResponse\":\xca\xf3\x18\x1a\n" +
 	"\x12pricing_units:read*\x04plan\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/pricing_units\x90\x02\x01\x12\xc7\x01\n" +
 	"\x11UpdatePricingUnit\x12*.tanvo.catalog.v1.UpdatePricingUnitRequest\x1a+.tanvo.catalog.v1.UpdatePricingUnitResponse\"Y\xca\xf3\x18\x1c\n" +
-	"\x14pricing_units:update*\x04plan\x82\xd3\xe4\x93\x023:\fpricing_unit2#/v1/pricing_units/{pricing_unit.id}B\xd2\x01\n" +
+	"\x14pricing_units:update*\x04plan\x82\xd3\xe4\x93\x023:\fpricing_unit2#/v1/pricing_units/{pricing_unit.id}\x12\xb9\x01\n" +
+	"\x11DeletePricingUnit\x12*.tanvo.catalog.v1.DeletePricingUnitRequest\x1a+.tanvo.catalog.v1.DeletePricingUnitResponse\"K\xca\xf3\x18\x1c\n" +
+	"\x14pricing_units:delete*\x04plan\x82\xd3\xe4\x93\x02%*#/v1/pricing_units/{pricing_unit_id}B\xd2\x01\n" +
 	"\x14com.tanvo.catalog.v1B\x10PricingUnitProtoP\x01ZFgithub.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/catalog/v1;catalogv1\xa2\x02\x03TCX\xaa\x02\x10Tanvo.Catalog.V1\xca\x02\x10Tanvo\\Catalog\\V1\xe2\x02\x1cTanvo\\Catalog\\V1\\GPBMetadata\xea\x02\x12Tanvo::Catalog::V1b\beditionsp\xe8\a"
 
-var file_tanvo_catalog_v1_pricing_unit_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_tanvo_catalog_v1_pricing_unit_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_tanvo_catalog_v1_pricing_unit_proto_goTypes = []any{
 	(*PricingUnit)(nil),               // 0: tanvo.catalog.v1.PricingUnit
 	(*CreatePricingUnitRequest)(nil),  // 1: tanvo.catalog.v1.CreatePricingUnitRequest
@@ -1062,32 +1219,37 @@ var file_tanvo_catalog_v1_pricing_unit_proto_goTypes = []any{
 	(*ListPricingUnitsResponse)(nil),  // 6: tanvo.catalog.v1.ListPricingUnitsResponse
 	(*UpdatePricingUnitRequest)(nil),  // 7: tanvo.catalog.v1.UpdatePricingUnitRequest
 	(*UpdatePricingUnitResponse)(nil), // 8: tanvo.catalog.v1.UpdatePricingUnitResponse
-	(*timestamppb.Timestamp)(nil),     // 9: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),     // 10: google.protobuf.FieldMask
+	(*DeletePricingUnitRequest)(nil),  // 9: tanvo.catalog.v1.DeletePricingUnitRequest
+	(*DeletePricingUnitResponse)(nil), // 10: tanvo.catalog.v1.DeletePricingUnitResponse
+	(*timestamppb.Timestamp)(nil),     // 11: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),     // 12: google.protobuf.FieldMask
 }
 var file_tanvo_catalog_v1_pricing_unit_proto_depIdxs = []int32{
-	9,  // 0: tanvo.catalog.v1.PricingUnit.created_at:type_name -> google.protobuf.Timestamp
-	9,  // 1: tanvo.catalog.v1.PricingUnit.updated_at:type_name -> google.protobuf.Timestamp
+	11, // 0: tanvo.catalog.v1.PricingUnit.created_at:type_name -> google.protobuf.Timestamp
+	11, // 1: tanvo.catalog.v1.PricingUnit.updated_at:type_name -> google.protobuf.Timestamp
 	0,  // 2: tanvo.catalog.v1.CreatePricingUnitRequest.pricing_unit:type_name -> tanvo.catalog.v1.PricingUnit
 	0,  // 3: tanvo.catalog.v1.CreatePricingUnitResponse.pricing_unit:type_name -> tanvo.catalog.v1.PricingUnit
 	0,  // 4: tanvo.catalog.v1.GetPricingUnitResponse.pricing_unit:type_name -> tanvo.catalog.v1.PricingUnit
 	0,  // 5: tanvo.catalog.v1.ListPricingUnitsResponse.pricing_units:type_name -> tanvo.catalog.v1.PricingUnit
 	0,  // 6: tanvo.catalog.v1.UpdatePricingUnitRequest.pricing_unit:type_name -> tanvo.catalog.v1.PricingUnit
-	10, // 7: tanvo.catalog.v1.UpdatePricingUnitRequest.update_mask:type_name -> google.protobuf.FieldMask
+	12, // 7: tanvo.catalog.v1.UpdatePricingUnitRequest.update_mask:type_name -> google.protobuf.FieldMask
 	0,  // 8: tanvo.catalog.v1.UpdatePricingUnitResponse.pricing_unit:type_name -> tanvo.catalog.v1.PricingUnit
-	1,  // 9: tanvo.catalog.v1.PricingUnitService.CreatePricingUnit:input_type -> tanvo.catalog.v1.CreatePricingUnitRequest
-	3,  // 10: tanvo.catalog.v1.PricingUnitService.GetPricingUnit:input_type -> tanvo.catalog.v1.GetPricingUnitRequest
-	5,  // 11: tanvo.catalog.v1.PricingUnitService.ListPricingUnits:input_type -> tanvo.catalog.v1.ListPricingUnitsRequest
-	7,  // 12: tanvo.catalog.v1.PricingUnitService.UpdatePricingUnit:input_type -> tanvo.catalog.v1.UpdatePricingUnitRequest
-	2,  // 13: tanvo.catalog.v1.PricingUnitService.CreatePricingUnit:output_type -> tanvo.catalog.v1.CreatePricingUnitResponse
-	4,  // 14: tanvo.catalog.v1.PricingUnitService.GetPricingUnit:output_type -> tanvo.catalog.v1.GetPricingUnitResponse
-	6,  // 15: tanvo.catalog.v1.PricingUnitService.ListPricingUnits:output_type -> tanvo.catalog.v1.ListPricingUnitsResponse
-	8,  // 16: tanvo.catalog.v1.PricingUnitService.UpdatePricingUnit:output_type -> tanvo.catalog.v1.UpdatePricingUnitResponse
-	13, // [13:17] is the sub-list for method output_type
-	9,  // [9:13] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	0,  // 9: tanvo.catalog.v1.DeletePricingUnitResponse.pricing_unit:type_name -> tanvo.catalog.v1.PricingUnit
+	1,  // 10: tanvo.catalog.v1.PricingUnitService.CreatePricingUnit:input_type -> tanvo.catalog.v1.CreatePricingUnitRequest
+	3,  // 11: tanvo.catalog.v1.PricingUnitService.GetPricingUnit:input_type -> tanvo.catalog.v1.GetPricingUnitRequest
+	5,  // 12: tanvo.catalog.v1.PricingUnitService.ListPricingUnits:input_type -> tanvo.catalog.v1.ListPricingUnitsRequest
+	7,  // 13: tanvo.catalog.v1.PricingUnitService.UpdatePricingUnit:input_type -> tanvo.catalog.v1.UpdatePricingUnitRequest
+	9,  // 14: tanvo.catalog.v1.PricingUnitService.DeletePricingUnit:input_type -> tanvo.catalog.v1.DeletePricingUnitRequest
+	2,  // 15: tanvo.catalog.v1.PricingUnitService.CreatePricingUnit:output_type -> tanvo.catalog.v1.CreatePricingUnitResponse
+	4,  // 16: tanvo.catalog.v1.PricingUnitService.GetPricingUnit:output_type -> tanvo.catalog.v1.GetPricingUnitResponse
+	6,  // 17: tanvo.catalog.v1.PricingUnitService.ListPricingUnits:output_type -> tanvo.catalog.v1.ListPricingUnitsResponse
+	8,  // 18: tanvo.catalog.v1.PricingUnitService.UpdatePricingUnit:output_type -> tanvo.catalog.v1.UpdatePricingUnitResponse
+	10, // 19: tanvo.catalog.v1.PricingUnitService.DeletePricingUnit:output_type -> tanvo.catalog.v1.DeletePricingUnitResponse
+	15, // [15:20] is the sub-list for method output_type
+	10, // [10:15] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_tanvo_catalog_v1_pricing_unit_proto_init() }
@@ -1101,7 +1263,7 @@ func file_tanvo_catalog_v1_pricing_unit_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tanvo_catalog_v1_pricing_unit_proto_rawDesc), len(file_tanvo_catalog_v1_pricing_unit_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

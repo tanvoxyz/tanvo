@@ -114,6 +114,7 @@ func catalog() []grant {
 		{"plans:read", true, true},
 		{"plans:update", false, false},
 		{"pricing_units:create", false, false},
+		{"pricing_units:delete", false, false},
 		{"pricing_units:read", true, false},
 		{"pricing_units:update", false, false},
 		{"product_categories:create", false, false},

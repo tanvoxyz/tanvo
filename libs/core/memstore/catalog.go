@@ -11,6 +11,8 @@ import (
 
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
+	"github.com/tanvoxyz/tanvo/libs/core/invoice"
+	"github.com/tanvoxyz/tanvo/libs/core/subscription"
 )
 
 // catalogData holds the tables of billable metrics, plans, charges, fixed
@@ -723,7 +725,10 @@ func (r addOnRepo) List(_ context.Context, org core.OrganizationID, f catalog.Ad
 }
 
 // pricingUnitRepo implements catalog.PricingUnitRepository.
-type pricingUnitRepo struct{ d *catalogData }
+type pricingUnitRepo struct {
+	d  *catalogData
+	st *state
+}
 
 func (r pricingUnitRepo) check(p *catalog.PricingUnit) error {
 	if r.d.pricingUnits.any(func(x *catalog.PricingUnit) bool {
@@ -784,6 +789,29 @@ func (r pricingUnitRepo) List(_ context.Context, org core.OrganizationID, f cata
 		return paginateByName(rows, func(p *catalog.PricingUnit) nameKey { return nameKey{p.Name, p.CreatedAt, p.ID.UUID()} }, page)
 	}
 	return paginate(rows, func(p *catalog.PricingUnit) core.PricingUnitID { return p.ID }, page)
+}
+
+func (r pricingUnitRepo) Delete(_ context.Context, org core.OrganizationID, id core.PricingUnitID) error {
+	p, ok := r.d.pricingUnits.get(id)
+	if !ok || p.OrganizationID != org {
+		return notFound("pricing_unit", id)
+	}
+	switch {
+	case r.d.charges.any(func(c *catalog.Charge) bool {
+		return c.AppliedPricingUnit != nil && c.AppliedPricingUnit.PricingUnitID == id
+	}):
+		return conflict("pricing_unit", "still referenced by a charge")
+	case r.st.productCatalog.rateCards.any(func(c *catalog.RateCard) bool { return c.PricingUnitID == id }):
+		return conflict("pricing_unit", "still referenced by a rate card")
+	case r.st.subscription.segments.any(func(s *subscription.BillingSegment) bool { return s.PricingUnitID == id }):
+		return conflict("pricing_unit", "still referenced by a billing segment")
+	case r.st.invoice.fees.any(func(f *invoice.Fee) bool {
+		return f.PricingUnitUsage != nil && f.PricingUnitUsage.PricingUnitID == id
+	}):
+		return conflict("pricing_unit", "still referenced by a fee")
+	}
+	r.d.pricingUnits.del(id)
+	return nil
 }
 
 var (

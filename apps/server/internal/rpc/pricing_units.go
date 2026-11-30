@@ -123,6 +123,23 @@ func (s *PricingUnits) UpdatePricingUnit(ctx context.Context, req *catalogv1.Upd
 	return catalogv1.UpdatePricingUnitResponse_builder{PricingUnit: pricingUnitProto(u)}.Build(), nil
 }
 
+// DeletePricingUnit implements PricingUnitService.DeletePricingUnit, a
+// Tanvo addition. pricing_unit_id is an ID or code:<code>.
+func (s *PricingUnits) DeletePricingUnit(ctx context.Context, req *catalogv1.DeletePricingUnitRequest) (*catalogv1.DeletePricingUnitResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	u, err := s.lookup(p.OrganizationID).Find(ctx, "pricing_unit_id", req.GetPricingUnitId())
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	if err := s.svc.Delete(ctx, p.OrganizationID, u.ID); err != nil {
+		return nil, Error(ctx, err)
+	}
+	return catalogv1.DeletePricingUnitResponse_builder{PricingUnit: pricingUnitProto(u)}.Build(), nil
+}
+
 func (s *PricingUnits) lookup(org core.OrganizationID) Lookup[core.PricingUnitID, *catalog.PricingUnit] {
 	return Lookup[core.PricingUnitID, *catalog.PricingUnit]{
 		ByID: func(ctx context.Context, id core.PricingUnitID) (*catalog.PricingUnit, error) {

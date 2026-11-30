@@ -13,6 +13,8 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/money"
+	"github.com/tanvoxyz/tanvo/libs/period"
 )
 
 var now = time.Date(2024, 3, 15, 10, 0, 0, 0, time.UTC)
@@ -138,6 +140,59 @@ func TestUpdate(t *testing.T) {
 			t.Fatalf("error = %v, want pricing_unit_not_found", err)
 		}
 	})
+}
+
+// Deleting a pricing unit is a Tanvo addition: lago-api has no delete.
+func TestDelete(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name     string
+		priced   bool
+		missing  bool
+		wantCode string
+		wantGone bool
+	}{
+		{name: "an unused unit is deleted", wantGone: true},
+		{name: "a unit priced by a charge is pricing_unit_in_use", priced: true, wantCode: pricingunits.CodeInUse},
+		{name: "a missing unit is pricing_unit_not_found", missing: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			h, s := setup(t)
+			p := create(t, h, s, "tokens", "Tokens")
+			id := p.ID
+			if tt.missing {
+				id = core.NewID[core.PricingUnitID](h.IDs)
+			}
+			if tt.priced {
+				m := h.Metric("calls", catalog.AggregationTypeCount, "")
+				h.Charge(h.Plan(period.Monthly, 0), m, catalog.ChargeModelStandard, `{"amount":"1"}`, func(c *catalog.Charge) {
+					c.AppliedPricingUnit = &catalog.AppliedPricingUnit{PricingUnitID: p.ID, ConversionRate: money.MustParse("0.5")}
+				})
+			}
+			err := s.Delete(t.Context(), h.OrgID(), id)
+			var (
+				re *core.RuleError
+				nf *core.NotFoundError
+			)
+			switch {
+			case tt.missing:
+				if !errors.As(err, &nf) || nf.Resource != pricingunits.Resource {
+					t.Fatalf("Delete() error got = %v, want = pricing_unit_not_found", err)
+				}
+			case tt.wantCode != "":
+				if !errors.As(err, &re) || re.Code != tt.wantCode {
+					t.Fatalf("Delete() error got = %v, want = %s", err, tt.wantCode)
+				}
+			case err != nil:
+				t.Fatalf("Delete() error got = %v, want = nil", err)
+			}
+			if got := count(h) == 0; got != tt.wantGone {
+				t.Errorf("deleted got = %v, want = %v", got, tt.wantGone)
+			}
+		})
+	}
 }
 
 func TestList(t *testing.T) {

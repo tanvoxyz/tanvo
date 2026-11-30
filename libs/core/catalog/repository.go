@@ -280,6 +280,11 @@ type PricingUnitRepository interface {
 	// List returns the organization's pricing units matching f in the
 	// order f.Order; an undeclared order fails with core.ErrInvalidValue.
 	List(ctx context.Context, org core.OrganizationID, f PricingUnitFilter, page core.PageRequest) (core.Page[*PricingUnit], error)
+	// Delete removes the pricing unit id, or fails with core.ErrNotFound;
+	// a unit still referenced by a charge (deleted ones included), a rate
+	// card, a billing segment or a fee's pricing unit usage fails with
+	// core.ErrConflict.
+	Delete(ctx context.Context, org core.OrganizationID, id core.PricingUnitID) error
 }
 
 // PricingUnitFilter narrows [PricingUnitRepository.List].

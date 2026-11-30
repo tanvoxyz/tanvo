@@ -60,6 +60,17 @@ service PricingUnitService {
       api_resource: "plan"
     };
   }
+
+  // Deletes a pricing unit that nothing references: a unit priced by a
+  // charge (deleted ones included), a rate card, a billing segment or a fee
+  // fails with FAILED_PRECONDITION `pricing_unit_in_use`.
+  rpc DeletePricingUnit(DeletePricingUnitRequest) returns (DeletePricingUnitResponse) {
+    option (google.api.http) = {delete: "/v1/pricing_units/{pricing_unit_id}"};
+    option (tanvo.common.v1.access) = {
+      permission: "pricing_units:delete"
+      api_resource: "plan"
+    };
+  }
 }
 
 // PricingUnit is a custom unit of price.
@@ -182,5 +193,21 @@ message UpdatePricingUnitRequest {
 // UpdatePricingUnitResponse is the response of PricingUnitService.UpdatePricingUnit.
 message UpdatePricingUnitResponse {
   // The updated pricing unit.
+  PricingUnit pricing_unit = 1;
+}
+
+// DeletePricingUnitRequest is the request of PricingUnitService.DeletePricingUnit.
+message DeletePricingUnitRequest {
+  // The pricing unit's ID or `code:<code>`.
+  string pricing_unit_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.(tanvo.common.v1.ref) = true
+  ];
+}
+
+// DeletePricingUnitResponse is the response of PricingUnitService.DeletePricingUnit.
+message DeletePricingUnitResponse {
+  // The deleted pricing unit.
   PricingUnit pricing_unit = 1;
 }

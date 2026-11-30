@@ -180,6 +180,7 @@
   "settings.newUnit": {"message": "New pricing unit", "description": "Button and dialog title."},
   "settings.editUnit": {"message": "Edit pricing unit", "description": "Dialog title."},
   "settings.unitCreated": {"message": "Pricing unit created", "description": "Toast."},
+  "settings.unitDeleteHint": {"message": "A unit that charges, rate cards or invoices use cannot be deleted. This cannot be undone.", "description": "Description of the dialog confirming a pricing unit's deletion."},
   "settings.unitDialogHint": {"message": "A unit such as credits or tokens that charges can be priced in, converted to the invoice currency.", "description": "Dialog description."},
   "settings.noUnits": {"message": "No pricing units", "description": "Empty state title."},
   "settings.noUnitsHint": {"message": "Create a unit to price charges in credits or tokens instead of a currency.", "description": "Empty state description."},

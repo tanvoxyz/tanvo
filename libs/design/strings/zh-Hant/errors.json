@@ -11,6 +11,7 @@
   "errors.currencyInvalid": "請選擇有效的幣別",
   "errors.currenciesDoesNotMatch": "幣別不一致",
   "errors.valueAlreadyExist": "已被其他紀錄使用",
+  "errors.pricingUnitInUse": "收費、費率卡或發票正在使用此計價單位，無法刪除。",
   "errors.valueIsNotEditable": "無法在此修改此欄位",
   "errors.invalidCharacters": "請刪除換行、定位字元和不可見字元",
   "errors.duplicatedValue": "重複出現",

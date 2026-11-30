@@ -225,7 +225,7 @@ func (tx *storeTx) bind() port.Repos {
 		Charges:         chargeRepo{st.catalog},
 		FixedCharges:    fixedChargeRepo{st.catalog},
 		AddOns:          addOnRepo{st.catalog},
-		PricingUnits:    pricingUnitRepo{st.catalog},
+		PricingUnits:    pricingUnitRepo{st.catalog, st},
 		Taxes:           taxRepo{st.catalogPart2, st},
 		Commitments:     commitmentRepo{st.catalogPart2},
 		UsageThresholds: usageThresholdRepo{st.catalogPart2},

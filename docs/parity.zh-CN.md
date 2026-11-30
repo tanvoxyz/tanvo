@@ -295,7 +295,7 @@ Lago 有两套目录：上面的套餐/计费项目录，以及受 `product_cata
 
 | 功能 | Lago 源码 | Tanvo 模块 | 状态 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| 定价单位（名称、代码、最多 3 个字符的简称、描述） | `app/models/pricing_unit.rb`、`app/services/pricing_units/` | libs/billing、apps/server | 已完成 | 公开 API，而不只供管理界面使用：由基于 libs/billing/pricingunits 的 `PricingUnitService` 提供，没有 v1.55.0 的高级版检查（[架构 §14](architecture.zh-CN.md#14-企业版ee)）。代码不可修改，也没有删除操作，与 v1.55.0 一致；列表可按名称和代码搜索（`search`，即 `pricing_units_resolver.rb` 中 lago 的 `search_term`） |
+| 定价单位（名称、代码、最多 3 个字符的简称、描述） | `app/models/pricing_unit.rb`、`app/services/pricing_units/` | libs/billing、apps/server | 已完成 | 公开 API，而不只供管理界面使用：由基于 libs/billing/pricingunits 的 `PricingUnitService` 提供，没有 v1.55.0 的高级版检查（[架构 §14](architecture.zh-CN.md#14-企业版ee)）。代码不可修改，与 v1.57.0 一致。Tanvo 新增：`DeletePricingUnit` 删除未被引用的单位；被收费项（含已删除的）、费率卡、计费区间或费用引用的单位以 `pricing_unit_in_use` 拒绝删除，使以其定价的金额保持含义（lago-api 没有删除操作）；列表可按名称和代码搜索（`search`，即 `pricing_units_resolver.rb` 中 lago 的 `search_term`） |
 | 以定价单位计价并带换算率的计费项 | `app/models/applied_pricing_unit.rb` | libs/pricing | 已完成 | 通过 `PricingUnitService` 与计费项 `applied_pricing_unit`（rpc pricing_units_test.go）及计费任务触达 |
 | 在费用上记录定价单位用量 | `app/models/pricing_unit_usage.rb` | libs/billing | 已完成 | 见 `InvoiceService` 与 `FeeService` 的费用（rpc/invoices_convert.go） |
 
@@ -1059,7 +1059,7 @@ Lago 前端（`front/src/pages/`）的管理控制台与客户门户，在 `apps
 | 发票：列表、一次性发票、详情（费用、抵扣、税）、重新生成、作废、付款、贷记单、CSV 导出 | `InvoicesPage.tsx`、`CustomerInvoiceDetails.tsx`、`CreateInvoice.tsx`、`CustomerInvoiceRegenerate.tsx`、`CustomerInvoiceVoid.tsx`、`pages/invoiceDetails/` | apps/web | 已完成 | 费用显示服务器解析出的名称（`Fee.invoice_display_name`），与 PDF 一致。导出（发票或其费用）沿用列表的过滤与搜索，并通过邮件发给成员 |
 | 付款：列表、手动付款、详情 | `PaymentsPage.tsx`、`CreatePayment.tsx`、`PaymentDetails.tsx` | apps/web | 已完成 | 手动付款的日期是日期，显示时不带时间 |
 | 贷记单：列表、创建、详情、CSV 导出 | `CreditNotesPage.tsx`、`pages/createCreditNote/`、`pages/creditNoteDetails/`、`components/exports/ExportDialog.tsx` | apps/web | 已完成 | 导出（贷记单或其条目）沿用列表的过滤与搜索，并通过邮件发给成员 |
-| 产品目录：计费指标、套餐（收费项、固定收费、覆盖套餐、费率卡、承诺、阈值）、产品与费率卡、附加项、优惠券、功能 | `BillableMetric*.tsx`、`Plan*.tsx`、`CreatePlan.tsx`、`pages/catalog/`、`AddOn*.tsx`、`Coupon*.tsx`、`pages/features/` | apps/web | 已完成 | 表达式在浏览器中由与服务器相同的 WASM 模块校验（libs/expression）。以计价单位定价的费率卡显示每个费率的换算率，表单对固定产品隐藏已付费用合并选项，服务器也拒绝该设置（v1.57.0，`RateCardRateDetailsOverview.tsx`、`RateCardDrawerContent.tsx`）。缺口：计价单位不能删除；附加项没有活动日志 |
+| 产品目录：计费指标、套餐（收费项、固定收费、覆盖套餐、费率卡、承诺、阈值）、产品与费率卡、附加项、优惠券、功能 | `BillableMetric*.tsx`、`Plan*.tsx`、`CreatePlan.tsx`、`pages/catalog/`、`AddOn*.tsx`、`Coupon*.tsx`、`pages/features/` | apps/web | 已完成 | 表达式在浏览器中由与服务器相同的 WASM 模块校验（libs/expression）。以计价单位定价的费率卡显示每个费率的换算率，表单对固定产品隐藏已付费用合并选项，服务器也拒绝该设置（v1.57.0，`RateCardRateDetailsOverview.tsx`、`RateCardDrawerContent.tsx`）。缺口：附加项没有活动日志 |
 | 报价、版本、订单表（签署）与订单（执行） | `pages/quotes/` | apps/web | 已完成 | 偏差：版本需显式保存，批准版本后进入其订单表；费率卡在侧边面板中打开；方案项的计费项与固定费用在其侧边面板中议价（方案多次使用的计费指标除外，其覆盖会有歧义）。订单表与订单带有其报价的编号（`quote_number`；lago `OrderForms::Object.quote`）。`ListQuotes` 可按编号与客户搜索（Tanvo 新增）。报价中的钱包额度可设置自动充值规则（Lago 的报价编辑器不支持）。版本与订单表可下载为 PDF（Tanvo 新增，见下文） |
 | 合同及其费率卡 | `pages/contracts/` | apps/web | 已完成 | 列表通过 `ListContracts` 的 `plan_code` 过滤按套餐筛选 |
 | 分析：收入、MRR、用量（按指标）、预付额度、发票、收入确认 | `AnalyticsV2.tsx`、`pages/analytics/`、`pages/dashboards/` | apps/web | 已完成 | 图表的数据经控制台服务器来自 Data API，服务器以成员的会话换取服务令牌（web §5）；没有分析服务时，页面退回核心 `AnalyticsService` 的报表，过滤条件较少，并予以说明。偏差：每个数字都与上一周期比较；逾期数字是最近一个月的余额；收入确认单独成为一个标签页。用量可限定为单个客户、套餐或订阅（Data API 过滤的 `external_customer_id`、`plan_code`、`external_subscription_id`）；与 lago 控制台一样，没有界面设置 `GetInvoicedUsage` 的 `grouped_by` 与 `filter_values` |

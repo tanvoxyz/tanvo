@@ -180,6 +180,7 @@
   "settings.newUnit": "新增計價單位",
   "settings.editUnit": "編輯計價單位",
   "settings.unitCreated": "已建立計價單位",
+  "settings.unitDeleteHint": "收費、費率卡或發票使用中的單位無法刪除。此操作無法復原。",
   "settings.unitDialogHint": "收費可使用的計價單位，例如點數或代幣，會換算為發票幣別。",
   "settings.noUnits": "尚無計價單位",
   "settings.noUnitsHint": "建立單位，以點數或代幣而非貨幣為收費定價。",
