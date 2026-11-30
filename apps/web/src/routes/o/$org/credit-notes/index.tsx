@@ -4,6 +4,7 @@ import { useT } from "@tanvo/ui/i18n";
 import { PageHeader, Toolbar } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
 import { Segmented } from "@tanvo/ui/tabs";
+import { ExportButton } from "~/components/export.tsx";
 import { SearchField } from "~/components/search.tsx";
 import { FilteredEmpty } from "../invoices/-lib.tsx";
 import { CreditNoteTable } from "./-lib.tsx";
@@ -37,7 +38,11 @@ function CreditNotes() {
   const filter = views[view];
   return (
     <Main>
-      <PageHeader title={t("creditNotes.title")} description={t("creditNotes.description")} />
+      <PageHeader
+        title={t("creditNotes.title")}
+        description={t("creditNotes.description")}
+        actions={<ExportButton kind="creditNotes" filter={filter} search={q} />}
+      />
       <Toolbar>
         <SearchField placeholder={t("creditNotes.searchPlaceholder")} />
         <div className="overflow-x-auto">

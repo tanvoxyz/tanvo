@@ -1055,16 +1055,16 @@ Lago 前端（`front/src/pages/`）的管理控制台与客户门户，在 `apps
 | 首页与组织切换 | `pages/home/` | apps/web | 已完成 | |
 | 客户：列表、创建、编辑、概览、订阅、发票、付款、贷记单、用量、钱包、报价、合同、设置、逾期付款请求 | `CustomersList.tsx`、`CustomerDetails.tsx`、`pages/createCustomers/`、`CustomerRequestOverduePayment/`、`pages/wallet/` | apps/web | 已完成 | 偏差：其他资源的列表响应不带客户名称，因此显示客户名称的页面另行获取；日期以 UTC 日期输入 |
 | 订阅：列表、创建、编辑、变更套餐、概览、用量、发票、功能权益、用量告警 | `SubscriptionsPage.tsx`、`pages/subscriptions/`、`AlertForm.tsx`、`pages/alertForm/` | apps/web | 已完成 | 周期结束显示为其最后一刻（周期为半开区间）。订阅的发票来自 `ListInvoices` 的 `subscription_id` 过滤 |
-| 发票：列表、一次性发票、详情（费用、抵扣、税）、重新生成、作废、付款、贷记单 | `InvoicesPage.tsx`、`CustomerInvoiceDetails.tsx`、`CreateInvoice.tsx`、`CustomerInvoiceRegenerate.tsx`、`CustomerInvoiceVoid.tsx`、`pages/invoiceDetails/` | apps/web | 已完成 | 费用显示服务器解析出的名称（`Fee.invoice_display_name`），与 PDF 一致 |
+| 发票：列表、一次性发票、详情（费用、抵扣、税）、重新生成、作废、付款、贷记单、CSV 导出 | `InvoicesPage.tsx`、`CustomerInvoiceDetails.tsx`、`CreateInvoice.tsx`、`CustomerInvoiceRegenerate.tsx`、`CustomerInvoiceVoid.tsx`、`pages/invoiceDetails/` | apps/web | 已完成 | 费用显示服务器解析出的名称（`Fee.invoice_display_name`），与 PDF 一致。导出（发票或其费用）沿用列表的过滤与搜索，并通过邮件发给成员 |
 | 付款：列表、手动付款、详情 | `PaymentsPage.tsx`、`CreatePayment.tsx`、`PaymentDetails.tsx` | apps/web | 已完成 | 手动付款的日期是日期，显示时不带时间 |
-| 贷记单：列表、创建、详情 | `CreditNotesPage.tsx`、`pages/createCreditNote/`、`pages/creditNoteDetails/` | apps/web | 已完成 | |
+| 贷记单：列表、创建、详情、CSV 导出 | `CreditNotesPage.tsx`、`pages/createCreditNote/`、`pages/creditNoteDetails/`、`components/exports/ExportDialog.tsx` | apps/web | 已完成 | 导出（贷记单或其条目）沿用列表的过滤与搜索，并通过邮件发给成员 |
 | 产品目录：计费指标、套餐（收费项、固定收费、覆盖套餐、费率卡、承诺、阈值）、产品与费率卡、附加项、优惠券、功能 | `BillableMetric*.tsx`、`Plan*.tsx`、`CreatePlan.tsx`、`pages/catalog/`、`AddOn*.tsx`、`Coupon*.tsx`、`pages/features/` | apps/web | 已完成 | 表达式在浏览器中由与服务器相同的 WASM 模块校验（libs/expression）。以计价单位定价的费率卡显示每个费率的换算率，表单对固定产品隐藏已付费用合并选项，服务器也拒绝该设置（v1.57.0，`RateCardRateDetailsOverview.tsx`、`RateCardDrawerContent.tsx`）。缺口：计价单位不能删除；附加项没有活动日志 |
 | 报价、版本、订单表（签署）与订单（执行） | `pages/quotes/` | apps/web | 已完成 | 偏差：版本需显式保存，批准版本后进入其订单表；费率卡在侧边面板中打开。缺口：报价与订单表没有 PDF；`ListQuotes` 不支持搜索；订单表与订单不带报价编号，因此其页面另行获取；编辑器不能编辑收费覆盖与钱包规则 |
 | 合同及其费率卡 | `pages/contracts/` | apps/web | 已完成 | 列表通过 `ListContracts` 的 `plan_code` 过滤按套餐筛选 |
 | 分析：收入、MRR、用量（按指标）、预付额度、发票、收入确认 | `AnalyticsV2.tsx`、`pages/analytics/`、`pages/dashboards/` | apps/web | 已完成 | 图表的数据经控制台服务器来自 Data API，服务器以成员的会话换取服务令牌（web §5）；没有分析服务时，页面退回核心 `AnalyticsService` 的报表，过滤条件较少，并予以说明。偏差：每个数字都与上一周期比较；逾期数字是最近一个月的余额；收入确认单独成为一个标签页。缺口：没有按客户的用量，也没有 `grouped_by` 分组 |
 | 实时用量（v1.56.0） | `pages/realtimeUsage/` | apps/web | 已完成 | 实时用量报表（§1.44）之上的分析标签页：时间窗口内摄入的事件及最近一次摄入时间，以及桶所服务的每个指标按周期的用量，按其最大的五个维度和其余部分堆叠；指标页面可选择保留的维度，并按周期列出每个维度。窗口为最近 6、12 或 24 小时，或至多 31 天的自定义范围，可按客户和订阅过滤；页面可见时每 1、5 或 10 秒刷新（默认 1 秒），也可关闭刷新；事件存储不保留桶的服务器会显示报表不可用。偏差：窗口和过滤条件是搜索参数，因此视图可以分享；max 和 latest 指标会说明其总量读取整个窗口。测试：`-realtime.test.ts` |
 | 开发者：API 密钥、Webhook（端点、投递、重试）、事件、API 日志与活动日志 | `pages/developers/` | apps/web | 已完成 | 另有 MCP 令牌，每个只显示一次（[§1.49](#149-平台服务)）。Webhook 端点的签名密钥可以轮换，旧密钥在过渡期内与新密钥一起签名（[领域模型 §18.1](domain.zh-CN.md#181-webhook-端点)） |
-| 设置：组织、开票主体（开票、税、催收、邮件、版块）、税、发票设置与计价单位、催收活动、集成（含映射与条目）、身份验证（OIDC）、团队（成员、邀请、角色）、安全日志、用量归因 | `pages/settings/`、`CreateTax.tsx`、`pages/createTax/` | apps/web | 已完成 | 偏差：集成的 OAuth 回调按组织区分（`/o/$org/settings/integrations/callback`）。缺口：API 中组织名称只读；集成不显示连接状态；数据导出没有页面 |
+| 设置：组织、开票主体（开票、税、催收、邮件、版块）、税、发票设置与计价单位、催收活动、集成（含映射与条目）、身份验证（OIDC）、团队（成员、邀请、角色）、安全日志、用量归因 | `pages/settings/`、`CreateTax.tsx`、`pages/createTax/` | apps/web | 已完成 | 偏差：集成的 OAuth 回调按组织区分（`/o/$org/settings/integrations/callback`）。缺口：API 中组织名称只读；集成不显示连接状态 |
 | 客户门户：概览（订阅、用量、钱包、发票、逾期余额）、按订阅的用量、钱包充值、客户信息 | `pages/customerPortal/` | apps/web | 已完成 | `/customer-portal/$token`；控制台服务器只以链接的令牌转发门户自己的服务。偏差：用量卡片显示用量金额；客户信息表单包含单据语言；已生成的发票可下载 XML；充值以额度输入。缺口：未付发票没有付款链接（没有返回它的 RPC）；订阅不显示套餐详情；没有历史用量 |
 | 带 API 参考的文档站点 | lago 的文档是独立站点 | apps/web | 已完成 | Tanvo 新增：`/docs/<lang>` 下的 Fumadocs，参考由 OpenAPI 文档生成 |
 

@@ -10,6 +10,7 @@ import { Select } from "@tanvo/ui/select";
 import { Main } from "@tanvo/ui/shell";
 import { Segmented } from "@tanvo/ui/tabs";
 import { toast } from "@tanvo/ui/toast";
+import { ExportButton } from "~/components/export.tsx";
 import { SearchField } from "~/components/search.tsx";
 import { useOrg } from "~/lib/org.tsx";
 import { enumKey, enumValues } from "~/lib/proto.ts";
@@ -82,9 +83,12 @@ function Invoices() {
         title={t("invoices.title")}
         description={t("invoices.description")}
         actions={
-          org.can("invoices:update") && (
-            <Menu trigger={<Button icon="more" aria-label={t("common.more")} />} items={items} />
-          )
+          <>
+            <ExportButton kind="invoices" filter={filter} search={q} />
+            {org.can("invoices:update") && (
+              <Menu trigger={<Button icon="more" aria-label={t("common.more")} />} items={items} />
+            )}
+          </>
         }
       />
       <Toolbar>

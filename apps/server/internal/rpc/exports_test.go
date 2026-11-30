@@ -66,6 +66,25 @@ func TestExportInvoices(t *testing.T) {
 			t.Errorf("security logs got = %+v, want = one export.created of invoices by the member", logs)
 		}
 	})
+	t.Run("console views", func(t *testing.T) {
+		// The console exports its invoice list with the list's filter
+		// (apps/web/src/routes/o/$org/invoices/index.tsx).
+		tests := []struct{ name, filter string }{
+			{"draft", `status = "draft"`},
+			{"outstanding", `status = "finalized" AND payment_status = "pending" OR payment_status = "failed"`},
+			{"overdue", `payment_overdue = true AND invoice_type = "one_off"`},
+			{"paid", `status = "finalized" AND payment_status = "succeeded"`},
+			{"voided", `status = "voided"`},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				_, err := c.ExportInvoiceFees(t.Context(), exportv1.ExportInvoiceFeesRequest_builder{Filter: new(tt.filter)}.Build())
+				if err != nil {
+					t.Errorf("ExportInvoiceFees(%s) error got = %v, want = nil", tt.filter, err)
+				}
+			})
+		}
+	})
 	t.Run("invalid filter", func(t *testing.T) {
 		_, err := c.ExportInvoices(t.Context(), exportv1.ExportInvoicesRequest_builder{Filter: new(`partially_paid = true`)}.Build())
 		if connect.CodeOf(err) != connect.CodeInvalidArgument {
