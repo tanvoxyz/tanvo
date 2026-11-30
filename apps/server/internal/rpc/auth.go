@@ -177,12 +177,16 @@ func (s *AuthService) LookupInvite(ctx context.Context, req *accessv1.LookupInvi
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
+	existing, err := s.d.Invites.ExistingUser(ctx, inv)
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
 	methods := make([]string, len(org.AuthenticationMethods))
 	for i, m := range org.AuthenticationMethods {
 		methods[i] = string(m)
 	}
 	return accessv1.LookupInviteResponse_builder{
-		Email: &inv.Email, OrganizationName: &org.Name, AuthenticationMethods: methods,
+		Email: &inv.Email, OrganizationName: &org.Name, AuthenticationMethods: methods, ExistingUser: &existing,
 	}.Build(), nil
 }
 

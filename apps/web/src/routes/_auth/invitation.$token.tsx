@@ -1,6 +1,7 @@
 // An invitation to join an organization.
 import { Code } from "@connectrpc/connect";
 import { useMutation, useQuery } from "@connectrpc/connect-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AuthService } from "@tanvo/proto/tanvo/access/v1/auth_pb";
 import { Button } from "@tanvo/ui/button";
@@ -12,6 +13,7 @@ import { z } from "zod";
 import { useAppForm } from "~/components/form.tsx";
 import { GoogleButton, OidcIntent } from "~/components/oidc.tsx";
 import { errorMessage, isCode } from "~/lib/query.ts";
+import { announceSession } from "~/lib/session-sync.ts";
 
 export const Route = createFileRoute("/_auth/invitation/$token")({ component: Invitation });
 
@@ -24,7 +26,10 @@ function Invitation() {
   const me = useQuery(AuthService.method.getCurrentUser, {}, { retry: false });
   const accept = useMutation(AuthService.method.acceptInvite, { meta: { silent: true } });
   const join = useMutation(AuthService.method.joinOrganization, { meta: { silent: true } });
+  const signOut = useMutation(AuthService.method.signOut);
+  const queryClient = useQueryClient();
   const [error, setError] = useState<string>();
+  const [signedOut, setSignedOut] = useState(false);
   const form = useAppForm({
     defaultValues: { password: "" },
     onSubmit: async ({ value }) => {
@@ -45,11 +50,21 @@ function Invitation() {
       setError(errorMessage(err));
     }
   };
+  // Another signed-in user signs out here, then accepts as the invitee.
+  const onSignOut = async () => {
+    await signOut.mutateAsync({});
+    announceSession("signed-out");
+    queryClient.clear();
+    setSignedOut(true);
+  };
   if (invite.isPending) return <SkeletonText lines={4} />;
   if (invite.isError) return <Callout tone="danger">{t("auth.invitationInvalid")}</Callout>;
   const methods = invite.data.authenticationMethods;
   const password = methods.length === 0 || methods.includes("email_password");
-  const signedIn = me.data?.user?.email.toLowerCase() === invite.data.email.toLowerCase() ? me.data.user : undefined;
+  const current = signedOut ? undefined : me.data?.user;
+  const signedIn = current?.email.toLowerCase() === invite.data.email.toLowerCase() ? current : undefined;
+  const other = current && !signedIn ? current : undefined;
+  const existing = invite.data.existingUser;
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1.5">
@@ -67,10 +82,18 @@ function Invitation() {
           </Button>
         </div>
       )}
-      {!signedIn && methods.includes("google_oauth") && (
+      {other && (
+        <div className="flex flex-col gap-3">
+          <p className="text-callout text-fg-muted">{t("auth.invitationOtherUser", { email: other.email })}</p>
+          <Button size="lg" className="w-full" onClick={onSignOut} loading={signOut.isPending}>
+            {t("nav.signOut")}
+          </Button>
+        </div>
+      )}
+      {!current && methods.includes("google_oauth") && (
         <GoogleButton intent={OidcIntent.ACCEPT_INVITE} inviteToken={token} />
       )}
-      {!signedIn && password && (
+      {!current && password && (
         <form
           className="flex flex-col gap-4"
           onSubmit={(e) => {
@@ -78,13 +101,20 @@ function Invitation() {
             form.handleSubmit();
           }}
         >
-          <form.AppField name="password" validators={{ onBlur: z.string().min(8, t("auth.passwordTooShort")) }}>
+          <form.AppField
+            name="password"
+            validators={existing ? undefined : { onBlur: z.string().min(8, t("auth.passwordTooShort")) }}
+          >
             {(f) => (
               <f.TextField
                 label={t("auth.password")}
-                description={t("auth.invitationPasswordHint")}
+                description={
+                  existing
+                    ? t("auth.invitationExistingHint", { email: invite.data.email })
+                    : t("auth.invitationNewPasswordHint")
+                }
                 type="password"
-                autoComplete="new-password"
+                autoComplete={existing ? "current-password" : "new-password"}
                 required
               />
             )}

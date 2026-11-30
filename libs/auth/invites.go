@@ -330,6 +330,25 @@ func (s *Invites) Lookup(ctx context.Context, token string) (*access.Invite, err
 	return inv, err
 }
 
+// ExistingUser reports whether the email of inv already has an account, so
+// that the invitation page asks for that account's password instead of a
+// new one (lago Invite#existing_user?).
+func (s *Invites) ExistingUser(ctx context.Context, inv *access.Invite) (bool, error) {
+	var found bool
+	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
+		_, err := r.Users.GetByEmail(ctx, inv.Email)
+		if errors.Is(err, core.ErrNotFound) {
+			return nil
+		}
+		if err != nil {
+			return fmt.Errorf("get user: %w", err)
+		}
+		found = true
+		return nil
+	})
+	return found, err
+}
+
 // Accept accepts the invite of token with a password: it creates the user,
 // or signs in the one with the invite's email when password is theirs,
 // then creates the membership with the invite's roles and opens a session.

@@ -279,8 +279,24 @@ func TestAcceptInviteExistingUser(t *testing.T) {
 	signUpUser(t, anon)
 	token := inviteToken(t, s, "foo@bar.com")
 
+	t.Log("source: spec/models/invite_spec.rb:13")
+	look, err := anon.LookupInvite(ctx, accessv1.LookupInviteRequest_builder{Token: new(token)}.Build())
+	if err != nil {
+		t.Fatalf("LookupInvite: %v", err)
+	}
+	if !look.GetExistingUser() {
+		t.Errorf("existing_user got = false, want = true")
+	}
+	fresh, err := anon.LookupInvite(ctx, accessv1.LookupInviteRequest_builder{Token: new(inviteToken(t, s, "new@bar.com"))}.Build())
+	if err != nil {
+		t.Fatalf("LookupInvite: %v", err)
+	}
+	if fresh.GetExistingUser() {
+		t.Errorf("existing_user of a new email got = true, want = false")
+	}
+
 	t.Log("source: spec/graphql/mutations/invites/accept_spec.rb:95")
-	_, err := anon.AcceptInvite(ctx, accessv1.AcceptInviteRequest_builder{Token: new(token), Password: new("SomeoneElse1!")}.Build())
+	_, err = anon.AcceptInvite(ctx, accessv1.AcceptInviteRequest_builder{Token: new(token), Password: new("SomeoneElse1!")}.Build())
 	if rpc.ErrorReason(err) != "incorrect_login_or_password" {
 		t.Errorf("other password got = %v (reason %q), want = incorrect_login_or_password", err, rpc.ErrorReason(err))
 	}

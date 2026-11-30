@@ -2299,6 +2299,7 @@ type LookupInviteResponse struct {
 	xxx_hidden_Email                 *string                `protobuf:"bytes,1,opt,name=email"`
 	xxx_hidden_OrganizationName      *string                `protobuf:"bytes,2,opt,name=organization_name,json=organizationName"`
 	xxx_hidden_AuthenticationMethods []string               `protobuf:"bytes,3,rep,name=authentication_methods,json=authenticationMethods"`
+	xxx_hidden_ExistingUser          bool                   `protobuf:"varint,4,opt,name=existing_user,json=existingUser"`
 	XXX_raceDetectHookData           protoimpl.RaceDetectHookData
 	XXX_presence                     [1]uint32
 	unknownFields                    protoimpl.UnknownFields
@@ -2357,18 +2358,30 @@ func (x *LookupInviteResponse) GetAuthenticationMethods() []string {
 	return nil
 }
 
+func (x *LookupInviteResponse) GetExistingUser() bool {
+	if x != nil {
+		return x.xxx_hidden_ExistingUser
+	}
+	return false
+}
+
 func (x *LookupInviteResponse) SetEmail(v string) {
 	x.xxx_hidden_Email = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
 }
 
 func (x *LookupInviteResponse) SetOrganizationName(v string) {
 	x.xxx_hidden_OrganizationName = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
 }
 
 func (x *LookupInviteResponse) SetAuthenticationMethods(v []string) {
 	x.xxx_hidden_AuthenticationMethods = v
+}
+
+func (x *LookupInviteResponse) SetExistingUser(v bool) {
+	x.xxx_hidden_ExistingUser = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
 }
 
 func (x *LookupInviteResponse) HasEmail() bool {
@@ -2385,6 +2398,13 @@ func (x *LookupInviteResponse) HasOrganizationName() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
 }
 
+func (x *LookupInviteResponse) HasExistingUser() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
 func (x *LookupInviteResponse) ClearEmail() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Email = nil
@@ -2393,6 +2413,11 @@ func (x *LookupInviteResponse) ClearEmail() {
 func (x *LookupInviteResponse) ClearOrganizationName() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
 	x.xxx_hidden_OrganizationName = nil
+}
+
+func (x *LookupInviteResponse) ClearExistingUser() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_ExistingUser = false
 }
 
 type LookupInviteResponse_builder struct {
@@ -2404,6 +2429,9 @@ type LookupInviteResponse_builder struct {
 	OrganizationName *string
 	// The sign-in methods the organization allows.
 	AuthenticationMethods []string
+	// Whether the invited email already has an account: accepting with a
+	// password then needs that account's password.
+	ExistingUser *bool
 }
 
 func (b0 LookupInviteResponse_builder) Build() *LookupInviteResponse {
@@ -2411,14 +2439,18 @@ func (b0 LookupInviteResponse_builder) Build() *LookupInviteResponse {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Email != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
 		x.xxx_hidden_Email = b.Email
 	}
 	if b.OrganizationName != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
 		x.xxx_hidden_OrganizationName = b.OrganizationName
 	}
 	x.xxx_hidden_AuthenticationMethods = b.AuthenticationMethods
+	if b.ExistingUser != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_ExistingUser = *b.ExistingUser
+	}
 	return m0
 }
 
@@ -4231,11 +4263,12 @@ const file_tanvo_access_v1_auth_proto_rawDesc = "" +
 	"\x04user\x18\x02 \x01(\v2\x15.tanvo.access.v1.UserR\x04user\x12I\n" +
 	"\rorganizations\x18\x03 \x03(\v2#.tanvo.access.v1.OrganizationAccessR\rorganizations\"<\n" +
 	"\x13LookupInviteRequest\x12%\n" +
-	"\x05token\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\x18\xff\x01R\x05token\"\x90\x01\n" +
+	"\x05token\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\x18\xff\x01R\x05token\"\xb5\x01\n" +
 	"\x14LookupInviteResponse\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\x12+\n" +
 	"\x11organization_name\x18\x02 \x01(\tR\x10organizationName\x125\n" +
-	"\x16authentication_methods\x18\x03 \x03(\tR\x15authenticationMethods\"l\n" +
+	"\x16authentication_methods\x18\x03 \x03(\tR\x15authenticationMethods\x12#\n" +
+	"\rexisting_user\x18\x04 \x01(\bR\fexistingUser\"l\n" +
 	"\x13AcceptInviteRequest\x12%\n" +
 	"\x05token\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\x18\xff\x01R\x05token\x12.\n" +
 	"\bpassword\x18\x02 \x01(\tB\x12\xe2A\x02\x02\x04\xbaH\n" +

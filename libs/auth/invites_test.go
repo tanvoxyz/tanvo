@@ -562,3 +562,35 @@ func TestInvitesJoin(t *testing.T) {
 		}
 	})
 }
+
+func TestInvitesExistingUser(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		email  string
+		want   bool
+	}{
+		{name: "email of an account", source: "spec/models/invite_spec.rb:13", email: "old@hooli.com", want: true},
+		{name: "email of an account in another case", source: "spec/models/invite_spec.rb:21", email: "Old@Hooli.com", want: true},
+		{name: "new email", source: "spec/models/invite_spec.rb:31", email: "new@hooli.com", want: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Log("source: " + tt.source)
+			e := newEnv(t)
+			e.user("old@hooli.com", "old_password")
+			ci := newInvite(t, e, e.org(), tt.email, permission.BuiltInRoleFinance)
+			inv, err := e.invites.Lookup(e.ctx, ci.Token)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := e.invites.ExistingUser(e.ctx, inv)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tt.want {
+				t.Errorf("got = %v, want = %v", got, tt.want)
+			}
+		})
+	}
+}

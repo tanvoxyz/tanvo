@@ -488,6 +488,9 @@ message LookupInviteResponse {
   string organization_name = 2;
   // The sign-in methods the organization allows.
   repeated string authentication_methods = 3;
+  // Whether the invited email already has an account: accepting with a
+  // password then needs that account's password.
+  bool existing_user = 4;
 }
 
 // AcceptInviteRequest is the request of AuthService.AcceptInvite.

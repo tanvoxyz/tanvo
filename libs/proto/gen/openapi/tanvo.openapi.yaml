@@ -18100,6 +18100,12 @@ components:
             type: string
           title: authentication_methods
           description: The sign-in methods the organization allows.
+        existing_user:
+          type: boolean
+          title: existing_user
+          description: |-
+            Whether the invited email already has an account: accepting with a
+             password then needs that account's password.
       title: LookupInviteResponse
       additionalProperties: false
       description: LookupInviteResponse is the response of AuthService.LookupInvite.
