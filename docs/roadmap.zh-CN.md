@@ -28,7 +28,7 @@
 
 ## 3. 当前进度
 
-* 阶段 1–5，即 lago-api v1.55.0 的后端移植，已完成。每个未弃用的功能都有对应的 Tanvo 模块，并在[功能对齐](parity.zh-CN.md)中标为 `已完成`；例外是 v1.55.0 同样未接入的三行 x402（`逻辑已完成`），以及阶段 7 的企业版（`ee/*`）各行。
+* 阶段 1–5，即 lago-api v1.55.0 的后端移植，已完成；基线已于 2026-11-30 移到 v1.57.0，两个版本之间的每处变更都已分类，需要的已在 API 与控制台中实现（[功能对齐](parity.zh-CN.md#对齐基线)）。每个未弃用的功能都有对应的 Tanvo 模块，并在[功能对齐](parity.zh-CN.md)中标为 `已完成`；例外是阶段 7 的企业版（`ee/*`）各行。
 * 已移植领域的每个上游 spec 用例，要么带 `source:` 引用移植，要么写明原因跳过，由 `tools/speccov` 检查（0 个未覆盖）。
 * `apps/server` 经 Connect 与 REST 提供每个 API 资源，运行任务与周期调度、PostgreSQL 与 Kafka 两种模式的摄取、文档、邮件、webhook、支付提供者、集成与流式目的地。基于 PostgreSQL、ClickHouse 与 Redpanda 容器的端到端场景覆盖计费周期、计费模型、渐进式计费、按比例计费、贷项通知单、催收、文档、摄取、表达式、用量桶与各提供者。
 * `pnpm nx run-many -t buf-lint lint tidy-check build test` 在 CI 中对全部 38 个项目通过，生成代码与 WASM 模块均与源码一致。

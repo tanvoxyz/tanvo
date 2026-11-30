@@ -6,7 +6,7 @@
 
 ## 1. 范围
 
-控制台覆盖 lago 前端 v1.55.0 版本的全部页面，员工管理页面与旧版分析除外，并基于 Tanvo 自己的 API 与设计实现。它只通过公开客户端使用的 Connect API 与服务器通信（[架构 §4](architecture.zh-CN.md#4-契约与-apilibsproto-appsserver)），没有私有的控制台 API。各页面及其状态列于[对等性](parity.zh-CN.md)。
+控制台覆盖 lago 前端 v1.57.0 版本的全部页面，员工管理页面与旧版分析除外，并基于 Tanvo 自己的 API 与设计实现。它只通过公开客户端使用的 Connect API 与服务器通信（[架构 §4](architecture.zh-CN.md#4-契约与-apilibsproto-appsserver)），没有私有的控制台 API。各页面及其状态列于[对等性](parity.zh-CN.md)。
 
 ## 2. 技术
 

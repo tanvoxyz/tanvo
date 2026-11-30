@@ -6,7 +6,7 @@ The design of `apps/web`, the administration console (phase 6 of the [Roadmap](r
 
 ## 1. Scope
 
-The console covers every page of lago's front end at release v1.55.0 except the staff administration pages and the legacy analytics, on Tanvo's own API and design. It talks to the server only through the Connect API that public clients use ([Architecture §4](architecture.md#4-contracts-and-api-libsproto-appsserver)); there is no private console API. The pages and their status are listed in [Parity](parity.md).
+The console covers every page of lago's front end at release v1.57.0 except the staff administration pages and the legacy analytics, on Tanvo's own API and design. It talks to the server only through the Connect API that public clients use ([Architecture §4](architecture.md#4-contracts-and-api-libsproto-appsserver)); there is no private console API. The pages and their status are listed in [Parity](parity.md).
 
 ## 2. Technology
 

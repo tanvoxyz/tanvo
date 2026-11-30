@@ -138,7 +138,7 @@ pnpm nx graph                                       # 依赖图
 
 分层见[架构 §4.6](architecture.zh-CN.md#46-服务端分层)；`BillableMetricService`（`libs/billing/metrics`、`apps/server/internal/rpc/metrics.go`、`metrics_test.go`）是参考实现。实现一个服务的步骤：
 
-1. **阅读 Lago 源码**（对齐目标 v1.55.0）：控制器、其服务、序列化器与 request spec。列出每一处偏离及其 `file:line`。
+1. **阅读 Lago 源码**（对齐目标 v1.57.0）：控制器、其服务、序列化器与 request spec。列出每一处偏离及其 `file:line`。
 2. **编写领域服务**，放在 `libs/billing/<area>`（或所属的库）中：一个基于 `kernel.Deps` 的 `Service`，每个操作一个方法，各自在一个 `Store.InTx` 中执行，用 `core.Validator` 校验，并在同一事务中通过 `Deps.Webhooks` 发出 webhook、通过 `Repos.Jobs` 入队任务。把 service spec 移植为它在 `memstore` 上的测试，并带 `source:` 行。
 3. **编写 handler**，放在 `apps/server/internal/rpc/<service>.go`：嵌入生成的 `Unimplemented…Handler`，用 `principal(ctx)` 读取主体，并使用以下辅助函数：
    * 引用：`Lookup{ByID, ByCode, ByExternalID}.Find(ctx, field, ref)`，只接受 ID 的字段用 `ParseID`；

@@ -138,7 +138,7 @@ Generated files are committed and never edited by hand; CI fails when they are s
 
 The layering is [architecture §4.6](architecture.md#46-server-layering); `BillableMetricService` (`libs/billing/metrics`, `apps/server/internal/rpc/metrics.go`, `metrics_test.go`) is the reference implementation. To implement a service:
 
-1. **Read the Lago sources** at the v1.55.0 parity target: the controller, its services, serializer and request spec. List every deviation with its `file:line`.
+1. **Read the Lago sources** at the parity target (v1.57.0): the controller, its services, serializer and request spec. List every deviation with its `file:line`.
 2. **Write the domain service** in `libs/billing/<area>` (or the owning library): a `Service` over `kernel.Deps` with one method per operation, each in one `Store.InTx`, validating with `core.Validator` and emitting webhooks through `Deps.Webhooks` and jobs through `Repos.Jobs` in the same transaction. Port the service specs to its tests on `memstore`, with `source:` lines.
 3. **Write the handler** in `apps/server/internal/rpc/<service>.go`: embed the generated `Unimplemented…Handler`, read the principal with `principal(ctx)`, and use the helpers:
    * references: `Lookup{ByID, ByCode, ByExternalID}.Find(ctx, field, ref)` and `ParseID` for fields that take only IDs;

@@ -28,7 +28,7 @@
 
 ## 3. Current Status
 
-* Phases 1–5, the backend port of lago-api v1.55.0, are done. Every non-deprecated feature has its Tanvo module and is marked `done` in [Parity](parity.md), except the three x402 rows that v1.55.0 does not wire either (`logic done`), and the Enterprise (`ee/*`) rows of phase 7.
+* Phases 1–5, the backend port of lago-api v1.55.0, are done, and the baseline moved to v1.57.0 on 2026-11-30 with every change between the releases triaged and the needed ones implemented, in the API and the console ([Parity](parity.md#alignment-baseline)). Every non-deprecated feature has its Tanvo module and is marked `done` in [Parity](parity.md), except the Enterprise (`ee/*`) rows of phase 7.
 * Every upstream spec case of the ported areas is either ported with its `source:` citation or skipped with a reason, as `tools/speccov` checks (0 uncovered).
 * `apps/server` runs every API resource over Connect and REST, the jobs and periodic schedule, ingestion in PostgreSQL and Kafka modes, documents, email, webhooks, payment providers, integrations and streaming destinations. End-to-end scenarios against PostgreSQL, ClickHouse and Redpanda containers cover billing cycles, charge models, progressive billing, prorations, credit notes, dunning, documents, ingestion, expressions, usage buckets and the providers.
 * `pnpm nx run-many -t buf-lint lint tidy-check build test` passes on all 38 projects in CI, and the generated code and WASM module match their sources.
