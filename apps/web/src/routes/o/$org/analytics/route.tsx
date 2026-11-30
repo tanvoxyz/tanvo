@@ -34,6 +34,7 @@ function AnalyticsLayout() {
           { to: "/o/$org/analytics", params, search: true, exact: true, label: t("analytics.tabRevenue") },
           { to: "/o/$org/analytics/mrr", params, search: true, label: t("analytics.tabMrr") },
           { to: "/o/$org/analytics/usage", params, search: true, label: t("analytics.tabUsage") },
+          { to: "/o/$org/analytics/realtime", params, search: true, label: t("analytics.tabRealtime") },
           { to: "/o/$org/analytics/prepaid-credits", params, search: true, label: t("analytics.tabPrepaidCredits") },
           { to: "/o/$org/analytics/invoices", params, search: true, label: t("analytics.tabInvoices") },
           {

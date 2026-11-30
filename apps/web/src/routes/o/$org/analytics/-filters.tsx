@@ -55,6 +55,8 @@ export function Filters({
   dims = [],
   granularity = !core,
   entity = true,
+  period = true,
+  leading,
   extra,
 }: {
   /** The report is the core analytics' rather than the Data API's. */
@@ -65,6 +67,10 @@ export function Filters({
   granularity?: boolean;
   /** Offers the billing entity. */
   entity?: boolean;
+  /** Offers the period; a page with its own window picker leaves it out. */
+  period?: boolean;
+  /** Controls at the start of the row. */
+  leading?: ReactNode;
   /** Controls at the end of the row. */
   extra?: ReactNode;
 }) {
@@ -79,23 +85,26 @@ export function Filters({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="w-40">
-        <Select
-          size="sm"
-          aria-label={t("analytics.period")}
-          value={range}
-          onValueChange={(v) =>
-            set(
-              v === "custom"
-                ? { range: v, from: s.from ?? p.from, to: s.to ?? p.to }
-                : { range: v === "12m" ? undefined : v, from: undefined, to: undefined },
-            )
-          }
-          options={ranges.map((r) => ({ value: r, label: t(rangeKey[r]) }))}
-        />
-      </div>
-      {!core && range === "custom" && <CustomRange from={p.from} to={p.to} />}
-      {granularity && (
+      {leading}
+      {period && (
+        <div className="w-40">
+          <Select
+            size="sm"
+            aria-label={t("analytics.period")}
+            value={range}
+            onValueChange={(v) =>
+              set(
+                v === "custom"
+                  ? { range: v, from: s.from ?? p.from, to: s.to ?? p.to }
+                  : { range: v === "12m" ? undefined : v, from: undefined, to: undefined },
+              )
+            }
+            options={ranges.map((r) => ({ value: r, label: t(rangeKey[r]) }))}
+          />
+        </div>
+      )}
+      {period && !core && range === "custom" && <CustomRange from={p.from} to={p.to} />}
+      {period && granularity && (
         <Segmented
           size="sm"
           aria-label={t("analytics.granularity")}

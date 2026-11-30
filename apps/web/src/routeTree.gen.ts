@@ -88,6 +88,8 @@ import { Route as OOrgSubscriptionsIndexRouteImport } from './routes/o/$org/subs
 import { Route as OOrgSubscriptionsSubscriptionIdRouteRouteImport } from './routes/o/$org/subscriptions/$subscriptionId/route'
 import { Route as OOrgSubscriptionsNewRouteImport } from './routes/o/$org/subscriptions/new'
 import { Route as OOrgAddOnsAddOnIdEditRouteImport } from './routes/o/$org/add-ons/$addOnId_.edit'
+import { Route as OOrgAnalyticsRealtimeIndexRouteImport } from './routes/o/$org/analytics/realtime/index'
+import { Route as OOrgAnalyticsRealtimeMetricCodeRouteImport } from './routes/o/$org/analytics/realtime/$metricCode'
 import { Route as OOrgAnalyticsUsageIndexRouteImport } from './routes/o/$org/analytics/usage/index'
 import { Route as OOrgAnalyticsUsageMetricCodeRouteImport } from './routes/o/$org/analytics/usage/$metricCode'
 import { Route as OOrgBillableMetricsMetricIdIndexRouteImport } from './routes/o/$org/billable-metrics/$metricId/index'
@@ -603,6 +605,18 @@ const OOrgAddOnsAddOnIdEditRoute = OOrgAddOnsAddOnIdEditRouteImport.update({
   path: '/add-ons/$addOnId/edit',
   getParentRoute: () => OOrgRouteRoute,
 } as any)
+const OOrgAnalyticsRealtimeIndexRoute =
+  OOrgAnalyticsRealtimeIndexRouteImport.update({
+    id: '/realtime/',
+    path: '/realtime/',
+    getParentRoute: () => OOrgAnalyticsRouteRoute,
+  } as any)
+const OOrgAnalyticsRealtimeMetricCodeRoute =
+  OOrgAnalyticsRealtimeMetricCodeRouteImport.update({
+    id: '/realtime/$metricCode',
+    path: '/realtime/$metricCode',
+    getParentRoute: () => OOrgAnalyticsRouteRoute,
+  } as any)
 const OOrgAnalyticsUsageIndexRoute = OOrgAnalyticsUsageIndexRouteImport.update({
   id: '/usage/',
   path: '/usage/',
@@ -1268,6 +1282,7 @@ export interface FileRoutesByFullPath {
   '/o/$org/settings/billing-entities/$entityId': typeof OOrgSettingsBillingEntitiesEntityIdRouteRouteWithChildren
   '/o/$org/settings/integrations/$integrationId': typeof OOrgSettingsIntegrationsIntegrationIdRouteRouteWithChildren
   '/o/$org/add-ons/$addOnId/edit': typeof OOrgAddOnsAddOnIdEditRoute
+  '/o/$org/analytics/realtime/$metricCode': typeof OOrgAnalyticsRealtimeMetricCodeRoute
   '/o/$org/analytics/usage/$metricCode': typeof OOrgAnalyticsUsageMetricCodeRoute
   '/o/$org/billable-metrics/$metricId/activity': typeof OOrgBillableMetricsMetricIdActivityRoute
   '/o/$org/billable-metrics/$metricId/edit': typeof OOrgBillableMetricsMetricIdEditRoute
@@ -1322,6 +1337,7 @@ export interface FileRoutesByFullPath {
   '/o/$org/subscriptions/$subscriptionId/usage': typeof OOrgSubscriptionsSubscriptionIdUsageRoute
   '/o/$org/subscriptions/$subscriptionId/change-plan': typeof OOrgSubscriptionsSubscriptionIdChangePlanRoute
   '/o/$org/subscriptions/$subscriptionId/edit': typeof OOrgSubscriptionsSubscriptionIdEditRoute
+  '/o/$org/analytics/realtime/': typeof OOrgAnalyticsRealtimeIndexRoute
   '/o/$org/analytics/usage/': typeof OOrgAnalyticsUsageIndexRoute
   '/o/$org/billable-metrics/$metricId/': typeof OOrgBillableMetricsMetricIdIndexRoute
   '/o/$org/contracts/$externalId/': typeof OOrgContractsExternalIdIndexRoute
@@ -1427,6 +1443,7 @@ export interface FileRoutesByTo {
   '/o/$org/settings': typeof OOrgSettingsIndexRoute
   '/o/$org/subscriptions': typeof OOrgSubscriptionsIndexRoute
   '/o/$org/add-ons/$addOnId/edit': typeof OOrgAddOnsAddOnIdEditRoute
+  '/o/$org/analytics/realtime/$metricCode': typeof OOrgAnalyticsRealtimeMetricCodeRoute
   '/o/$org/analytics/usage/$metricCode': typeof OOrgAnalyticsUsageMetricCodeRoute
   '/o/$org/billable-metrics/$metricId/activity': typeof OOrgBillableMetricsMetricIdActivityRoute
   '/o/$org/billable-metrics/$metricId/edit': typeof OOrgBillableMetricsMetricIdEditRoute
@@ -1481,6 +1498,7 @@ export interface FileRoutesByTo {
   '/o/$org/subscriptions/$subscriptionId/usage': typeof OOrgSubscriptionsSubscriptionIdUsageRoute
   '/o/$org/subscriptions/$subscriptionId/change-plan': typeof OOrgSubscriptionsSubscriptionIdChangePlanRoute
   '/o/$org/subscriptions/$subscriptionId/edit': typeof OOrgSubscriptionsSubscriptionIdEditRoute
+  '/o/$org/analytics/realtime': typeof OOrgAnalyticsRealtimeIndexRoute
   '/o/$org/analytics/usage': typeof OOrgAnalyticsUsageIndexRoute
   '/o/$org/billable-metrics/$metricId': typeof OOrgBillableMetricsMetricIdIndexRoute
   '/o/$org/contracts/$externalId': typeof OOrgContractsExternalIdIndexRoute
@@ -1608,6 +1626,7 @@ export interface FileRoutesById {
   '/o/$org/settings/billing-entities/$entityId': typeof OOrgSettingsBillingEntitiesEntityIdRouteRouteWithChildren
   '/o/$org/settings/integrations/$integrationId': typeof OOrgSettingsIntegrationsIntegrationIdRouteRouteWithChildren
   '/o/$org/add-ons/$addOnId_/edit': typeof OOrgAddOnsAddOnIdEditRoute
+  '/o/$org/analytics/realtime/$metricCode': typeof OOrgAnalyticsRealtimeMetricCodeRoute
   '/o/$org/analytics/usage/$metricCode': typeof OOrgAnalyticsUsageMetricCodeRoute
   '/o/$org/billable-metrics/$metricId/activity': typeof OOrgBillableMetricsMetricIdActivityRoute
   '/o/$org/billable-metrics/$metricId_/edit': typeof OOrgBillableMetricsMetricIdEditRoute
@@ -1662,6 +1681,7 @@ export interface FileRoutesById {
   '/o/$org/subscriptions/$subscriptionId/usage': typeof OOrgSubscriptionsSubscriptionIdUsageRoute
   '/o/$org/subscriptions/$subscriptionId_/change-plan': typeof OOrgSubscriptionsSubscriptionIdChangePlanRoute
   '/o/$org/subscriptions/$subscriptionId_/edit': typeof OOrgSubscriptionsSubscriptionIdEditRoute
+  '/o/$org/analytics/realtime/': typeof OOrgAnalyticsRealtimeIndexRoute
   '/o/$org/analytics/usage/': typeof OOrgAnalyticsUsageIndexRoute
   '/o/$org/billable-metrics/$metricId/': typeof OOrgBillableMetricsMetricIdIndexRoute
   '/o/$org/contracts/$externalId/': typeof OOrgContractsExternalIdIndexRoute
@@ -1789,6 +1809,7 @@ export interface FileRouteTypes {
     | '/o/$org/settings/billing-entities/$entityId'
     | '/o/$org/settings/integrations/$integrationId'
     | '/o/$org/add-ons/$addOnId/edit'
+    | '/o/$org/analytics/realtime/$metricCode'
     | '/o/$org/analytics/usage/$metricCode'
     | '/o/$org/billable-metrics/$metricId/activity'
     | '/o/$org/billable-metrics/$metricId/edit'
@@ -1843,6 +1864,7 @@ export interface FileRouteTypes {
     | '/o/$org/subscriptions/$subscriptionId/usage'
     | '/o/$org/subscriptions/$subscriptionId/change-plan'
     | '/o/$org/subscriptions/$subscriptionId/edit'
+    | '/o/$org/analytics/realtime/'
     | '/o/$org/analytics/usage/'
     | '/o/$org/billable-metrics/$metricId/'
     | '/o/$org/contracts/$externalId/'
@@ -1948,6 +1970,7 @@ export interface FileRouteTypes {
     | '/o/$org/settings'
     | '/o/$org/subscriptions'
     | '/o/$org/add-ons/$addOnId/edit'
+    | '/o/$org/analytics/realtime/$metricCode'
     | '/o/$org/analytics/usage/$metricCode'
     | '/o/$org/billable-metrics/$metricId/activity'
     | '/o/$org/billable-metrics/$metricId/edit'
@@ -2002,6 +2025,7 @@ export interface FileRouteTypes {
     | '/o/$org/subscriptions/$subscriptionId/usage'
     | '/o/$org/subscriptions/$subscriptionId/change-plan'
     | '/o/$org/subscriptions/$subscriptionId/edit'
+    | '/o/$org/analytics/realtime'
     | '/o/$org/analytics/usage'
     | '/o/$org/billable-metrics/$metricId'
     | '/o/$org/contracts/$externalId'
@@ -2128,6 +2152,7 @@ export interface FileRouteTypes {
     | '/o/$org/settings/billing-entities/$entityId'
     | '/o/$org/settings/integrations/$integrationId'
     | '/o/$org/add-ons/$addOnId_/edit'
+    | '/o/$org/analytics/realtime/$metricCode'
     | '/o/$org/analytics/usage/$metricCode'
     | '/o/$org/billable-metrics/$metricId/activity'
     | '/o/$org/billable-metrics/$metricId_/edit'
@@ -2182,6 +2207,7 @@ export interface FileRouteTypes {
     | '/o/$org/subscriptions/$subscriptionId/usage'
     | '/o/$org/subscriptions/$subscriptionId_/change-plan'
     | '/o/$org/subscriptions/$subscriptionId_/edit'
+    | '/o/$org/analytics/realtime/'
     | '/o/$org/analytics/usage/'
     | '/o/$org/billable-metrics/$metricId/'
     | '/o/$org/contracts/$externalId/'
@@ -2792,6 +2818,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/o/$org/add-ons/$addOnId/edit'
       preLoaderRoute: typeof OOrgAddOnsAddOnIdEditRouteImport
       parentRoute: typeof OOrgRouteRoute
+    }
+    '/o/$org/analytics/realtime/': {
+      id: '/o/$org/analytics/realtime/'
+      path: '/realtime'
+      fullPath: '/o/$org/analytics/realtime/'
+      preLoaderRoute: typeof OOrgAnalyticsRealtimeIndexRouteImport
+      parentRoute: typeof OOrgAnalyticsRouteRoute
+    }
+    '/o/$org/analytics/realtime/$metricCode': {
+      id: '/o/$org/analytics/realtime/$metricCode'
+      path: '/realtime/$metricCode'
+      fullPath: '/o/$org/analytics/realtime/$metricCode'
+      preLoaderRoute: typeof OOrgAnalyticsRealtimeMetricCodeRouteImport
+      parentRoute: typeof OOrgAnalyticsRouteRoute
     }
     '/o/$org/analytics/usage/': {
       id: '/o/$org/analytics/usage/'
@@ -3537,7 +3577,9 @@ interface OOrgAnalyticsRouteRouteChildren {
   OOrgAnalyticsPrepaidCreditsRoute: typeof OOrgAnalyticsPrepaidCreditsRoute
   OOrgAnalyticsRevenueRecognitionRoute: typeof OOrgAnalyticsRevenueRecognitionRoute
   OOrgAnalyticsIndexRoute: typeof OOrgAnalyticsIndexRoute
+  OOrgAnalyticsRealtimeMetricCodeRoute: typeof OOrgAnalyticsRealtimeMetricCodeRoute
   OOrgAnalyticsUsageMetricCodeRoute: typeof OOrgAnalyticsUsageMetricCodeRoute
+  OOrgAnalyticsRealtimeIndexRoute: typeof OOrgAnalyticsRealtimeIndexRoute
   OOrgAnalyticsUsageIndexRoute: typeof OOrgAnalyticsUsageIndexRoute
 }
 
@@ -3547,7 +3589,9 @@ const OOrgAnalyticsRouteRouteChildren: OOrgAnalyticsRouteRouteChildren = {
   OOrgAnalyticsPrepaidCreditsRoute: OOrgAnalyticsPrepaidCreditsRoute,
   OOrgAnalyticsRevenueRecognitionRoute: OOrgAnalyticsRevenueRecognitionRoute,
   OOrgAnalyticsIndexRoute: OOrgAnalyticsIndexRoute,
+  OOrgAnalyticsRealtimeMetricCodeRoute: OOrgAnalyticsRealtimeMetricCodeRoute,
   OOrgAnalyticsUsageMetricCodeRoute: OOrgAnalyticsUsageMetricCodeRoute,
+  OOrgAnalyticsRealtimeIndexRoute: OOrgAnalyticsRealtimeIndexRoute,
   OOrgAnalyticsUsageIndexRoute: OOrgAnalyticsUsageIndexRoute,
 }
 
