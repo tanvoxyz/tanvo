@@ -1112,6 +1112,7 @@ total_amount                     = sub_total_including_taxes_amount − credit_n
 | `balance_amount`、`credits_balance` | `Money`、`Decimal` | |
 | `ongoing_balance_amount`、`credits_ongoing_balance` | `Money`、`Decimal` | 余额 − 尚未开票的当前用量 |
 | `ongoing_usage_balance_amount`、`credits_ongoing_usage_balance` | | |
+| `ongoing_billable_metric_amounts` | `{subscription_id: {period_start: {metric_key: Money}}}` | 钱包承担的进行中用量按订阅、其计费周期起点和指标键（指标，或 `metric/target_wallet_code`）分列的金额，不含税，与计费将扣取的一致；仅在组织推送用量流时由刷新维护，否则为空 |
 | `consumed_amount`、`consumed_credits` | | 累计 |
 | `paid_top_up_min_amount`、`paid_top_up_max_amount` | `Money?` | 最小值 ≤ 最大值 |
 | `invoice_requires_successful_payment` | `bool` | |
@@ -1154,6 +1155,7 @@ total_amount                     = sub_total_including_taxes_amount − credit_n
 | `invoice_requires_successful_payment` | `bool` | |
 | `purchase_order_number` | `string(255)?` | 手动交易取请求的；规则执行和初始充值取规则的，否则取钱包的；重新入账取原交易的；其 `credit` 发票取它，否则取钱包的 |
 | `voided_invoice_id` | `ID?` | 重新入账：退回其已消耗额度的那张已作废发票 |
+| `billable_metric_amounts` | `{subscription_id: {metric_key: Money}}?` | 预付额度的支出交易：按订阅和指标键分列的、为计费项费用支付的金额，不含税；其他交易为 null |
 | `billing_entity_id` | `ID` | 创建时的快照：钱包的计费主体，否则取客户的；指定目标的作废取其入账交易的。其 `credit` 发票由它开具 |
 | `skip_invoice_custom_sections`、`invoice_custom_section_ids` | `bool`、`[]ID` | 手动交易取请求的，规则执行取规则的；初始充值没有 |
 | `payment_method_type`、`payment_method_id` | | 取请求的，否则取钱包的 |

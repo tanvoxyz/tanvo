@@ -1112,6 +1112,7 @@ On a draft invoice, a fee can be adjusted: display name only, units only (the pr
 | `balance_amount`, `credits_balance` | `Money`, `Decimal` | |
 | `ongoing_balance_amount`, `credits_ongoing_balance` | `Money`, `Decimal` | balance − current usage not yet invoiced |
 | `ongoing_usage_balance_amount`, `credits_ongoing_usage_balance` | | |
+| `ongoing_billable_metric_amounts` | `{subscription_id: {period_start: {metric_key: Money}}}` | what the ongoing usage the wallet covers pays per subscription, start of its billing period and metric key (the metric, or `metric/target_wallet_code`), excluding tax, as billing will take it; kept by refreshes only while the organization streams usage, empty otherwise |
 | `consumed_amount`, `consumed_credits` | | lifetime |
 | `paid_top_up_min_amount`, `paid_top_up_max_amount` | `Money?` | min ≤ max |
 | `invoice_requires_successful_payment` | `bool` | |
@@ -1154,6 +1155,7 @@ Rules:
 | `invoice_requires_successful_payment` | `bool` | |
 | `purchase_order_number` | `string(255)?` | the request's (manual), the rule's else the wallet's (rule runs and the initial top-up), the original's (recredit); its `credit` invoice takes it, else the wallet's |
 | `voided_invoice_id` | `ID?` | recredit: the voided invoice whose consumed credits it gives back |
+| `billable_metric_amounts` | `{subscription_id: {metric_key: Money}}?` | outbound transactions of prepaid credits: what they paid for charge fees per subscription and metric key, excluding tax; null on others |
 | `billing_entity_id` | `ID` | snapshot at creation: the wallet's billing entity, else the customer's; a targeted void takes its inbound transaction's. Its `credit` invoice is issued by it |
 | `skip_invoice_custom_sections`, `invoice_custom_section_ids` | `bool`, `[]ID` | the request's (manual) or the rule's (rule runs); the initial top-up has none |
 | `payment_method_type`, `payment_method_id` | | the request's, else the wallet's |

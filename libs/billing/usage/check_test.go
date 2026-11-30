@@ -14,6 +14,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/core/subscription"
+	"github.com/tanvoxyz/tanvo/libs/money"
 )
 
 // amounts returns the amounts of thresholds.
@@ -154,7 +155,7 @@ func TestOngoingUsage(t *testing.T) {
 	pb := f.invoiceOf(f.sub, invoice.TypeProgressiveBilling, invoice.StatusFinalized)
 	f.StoredFee(pb, 500, billingtest.ChargeFee(f.sub, f.charge.ID), func(fee *invoice.Fee) { fee.TaxesAmount = 50 })
 	draft := f.StoredInvoice(f.cust, func(i *invoice.Invoice) { i.Status, i.TotalAmount = invoice.StatusDraft, 300 })
-	f.StoredFee(draft, 300, billingtest.ChargeFee(f.sub, f.charge.ID))
+	f.StoredFee(draft, 300, billingtest.ChargeFee(f.sub, f.charge.ID), func(fee *invoice.Fee) { fee.PreciseCouponsAmount = money.MustParse("0.4") })
 	empty := f.StoredInvoice(f.cust, func(i *invoice.Invoice) { i.Status = invoice.StatusDraft })
 	f.StoredFee(empty, 999, billingtest.ChargeFee(f.sub, f.charge.ID))
 
@@ -174,6 +175,27 @@ func TestOngoingUsage(t *testing.T) {
 	// calls: usage 2000 − progressive 550 + draft 300; seats: 100 − 100.
 	if sums[f.charge.ID] != 1750 || sums[inAdvance.ID] != 0 || total != 1750 {
 		t.Errorf("got amounts = %v (total %d) from %+v, want calls 1750, seats 0", sums, total, got)
+	}
+	// What the per-metric split reads: the subscription and charges period
+	// of the fees (the stored fixture fees carry no period), the exact
+	// amount, and the subtotal and taxes of the current usage and draft
+	// fees only.
+	var shares, periods int
+	exact := money.Zero
+	for _, uf := range got {
+		exact = exact.Add(uf.Exact)
+		if uf.SubscriptionID != f.sub.ID {
+			t.Errorf("got fee %+v, want = subscription %s", uf, f.sub.ID)
+		}
+		if uf.Share {
+			shares++
+		}
+		if !uf.ChargesTo.IsZero() {
+			periods++
+		}
+	}
+	if want := money.MustParse("1749.6"); exact.Cmp(want) != 0 || shares != 3 || periods != 3 {
+		t.Errorf("got exact total = %s, shares = %d, periods = %d, want = %s, 3, 3", exact, shares, periods, want)
 	}
 }
 

@@ -14,6 +14,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/money"
 )
 
 var _ wallets.ComputedUsageSource = (*Service)(nil)
@@ -61,8 +62,16 @@ func (s *Service) ongoingFees(ctx context.Context, r port.Repos, c *customer.Cus
 	org := c.OrganizationID
 	charges := chargeCache{r: r, org: org}
 	var out []wallets.UsageFee
-	add := func(f *invoice.Fee, amount int64) error {
-		uf := wallets.UsageFee{FeeType: f.Type, Currency: f.Currency, Amount: amount}
+	// add adds fee f netting amount, exactly exact; a share fee is a
+	// current usage or draft invoice fee ([wallets.UsageFee.Share]).
+	add := func(f *invoice.Fee, amount int64, exact money.Decimal, share bool) error {
+		uf := wallets.UsageFee{
+			FeeType: f.Type, Currency: f.Currency, Amount: amount, Exact: exact,
+			SubscriptionID: f.SubscriptionID, ChargesFrom: f.Properties.ChargesFrom, ChargesTo: f.Properties.ChargesTo,
+		}
+		if share {
+			uf.Share, uf.SubTotal, uf.Taxes = true, f.SubTotalExcludingTaxesPreciseAmount(), f.TaxesAmount
+		}
 		if f.Type == core.FeeTypeCharge && !f.ChargeID.IsZero() {
 			ch, err := charges.get(ctx, f.ChargeID)
 			if err != nil {
@@ -79,7 +88,7 @@ func (s *Service) ongoingFees(ctx context.Context, r port.Repos, c *customer.Cus
 	now := s.d.Now()
 	for _, u := range usages {
 		for _, f := range u.Fees {
-			if err := add(f, f.TotalAmount()); err != nil {
+			if err := add(f, f.TotalAmount(), money.NewFromInt(f.TotalAmount()), true); err != nil {
 				return nil, err
 			}
 		}
@@ -91,7 +100,7 @@ func (s *Service) ongoingFees(ctx context.Context, r port.Repos, c *customer.Cus
 			if !ch.inAdvance {
 				continue
 			}
-			if err := add(f, -f.TotalAmount()); err != nil {
+			if err := add(f, -f.TotalAmount(), money.NewFromInt(-f.TotalAmount()), false); err != nil {
 				return nil, err
 			}
 		}
@@ -100,7 +109,8 @@ func (s *Service) ongoingFees(ctx context.Context, r port.Repos, c *customer.Cus
 			return nil, err
 		}
 		for _, f := range pbs {
-			if err := add(f, -(kernel.RoundCents(f.SubTotalExcludingTaxesPreciseAmount()) + f.TaxesAmount)); err != nil {
+			amount := -(kernel.RoundCents(f.SubTotalExcludingTaxesPreciseAmount()) + f.TaxesAmount)
+			if err := add(f, amount, money.NewFromInt(amount), false); err != nil {
 				return nil, err
 			}
 		}
@@ -120,7 +130,8 @@ func (s *Service) ongoingFees(ctx context.Context, r port.Repos, c *customer.Cus
 			return nil, fmt.Errorf("list fees of invoice %s: %w", inv.ID, err)
 		}
 		for _, f := range fs {
-			if err := add(f, f.TotalAmount()-kernel.RoundCents(f.PreciseCouponsAmount)); err != nil {
+			exact := money.NewFromInt(f.TotalAmount()).Sub(f.PreciseCouponsAmount)
+			if err := add(f, f.TotalAmount()-kernel.RoundCents(f.PreciseCouponsAmount), exact, true); err != nil {
 				return nil, err
 			}
 		}

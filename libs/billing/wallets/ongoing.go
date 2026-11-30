@@ -41,6 +41,23 @@ type UsageFee struct {
 	// Amount is signed: positive for usage to pay, negative for usage
 	// already billed.
 	Amount int64
+	// Exact is Amount before the coupons of a draft invoice fee are
+	// rounded to minor units; the per-metric split ([SplitUsage]) reads it.
+	Exact money.Decimal
+	// SubscriptionID is the subscription the fee bills; zero for none.
+	SubscriptionID core.SubscriptionID
+	// ChargesFrom and ChargesTo are the fee's charges period; zero when
+	// unset. The split knows a billing period by its end and records it
+	// under its start.
+	ChargesFrom, ChargesTo time.Time
+	// Share reports a current usage fee or a draft invoice fee, whose
+	// SubTotal and Taxes make what a wallet covers tax-exclusive in the
+	// split; other fees only net.
+	Share bool
+	// SubTotal is the fee amount minus its precise coupons, on Share fees.
+	SubTotal money.Decimal
+	// Taxes is the fee's taxes, on Share fees.
+	Taxes int64
 }
 
 // UsageSource reports the usage a customer's ongoing wallet balances
@@ -71,17 +88,26 @@ type ComputedUsageSource interface {
 	OngoingUsageComputed(ctx context.Context, r port.Repos, c *customer.Customer) ([]UsageFee, ComputedUsage, error)
 }
 
+// StreamTargets are the streaming destinations a [Streamer] read for a
+// refresh. The wallets service does not read them: it hands them back to
+// the [Streamer], so that a refresh reads the destinations once.
+type StreamTargets any
+
 // Streamer delivers the streaming events of a refresh of ongoing balances
 // (lago Customers::RefreshWalletsService#deliver_streaming_events,
 // app/services/customers/refresh_wallets_service.rb:46-54).
 type Streamer interface {
+	// Streams reads the destinations of the organization and reports
+	// whether an active one streams an event type, in which case a
+	// refresh keeps the per-metric split of its wallets ([SplitUsage]).
+	Streams(ctx context.Context, r port.Repos, org core.OrganizationID) (StreamTargets, bool, error)
 	// WalletsRefreshed runs in the transaction that saved the refreshed
 	// balances of customer c, computed from usage (nil when the usage
-	// source does not return it). It enqueues, in that transaction, the
-	// deliveries that run as jobs, and returns what runs once the
-	// transaction committed, or nil: a rolled back refresh reaches no
-	// stream.
-	WalletsRefreshed(ctx context.Context, r port.Repos, org core.OrganizationID, c core.CustomerID, usage ComputedUsage) (func(context.Context), error)
+	// source does not return it), for the targets Streams read (nil reads
+	// them). It enqueues, in that transaction, the deliveries that run as
+	// jobs, and returns what runs once the transaction committed, or nil:
+	// a rolled back refresh reaches no stream.
+	WalletsRefreshed(ctx context.Context, r port.Repos, org core.OrganizationID, c core.CustomerID, targets StreamTargets, usage ComputedUsage) (func(context.Context), error)
 }
 
 // RefreshWallet refreshes the ongoing balances of the customer of a wallet
@@ -250,7 +276,16 @@ func (s *Service) RefreshOngoingBalances(ctx context.Context, org core.Organizat
 				return nil
 			}
 			out = ws
-			if err := s.allocate(ctx, r, org, ws, fees); err != nil {
+			var (
+				targets StreamTargets
+				split   bool
+			)
+			if s.streamer != nil {
+				if targets, split, err = s.streamer.Streams(ctx, r, org); err != nil {
+					return fmt.Errorf("streaming destinations of organization %s: %w", org, err)
+				}
+			}
+			if err := s.allocate(ctx, r, org, ws, fees, split); err != nil {
 				return err
 			}
 			// lago app/services/customers/refresh_wallets_service.rb:36 clears
@@ -259,7 +294,7 @@ func (s *Service) RefreshOngoingBalances(ctx context.Context, org core.Organizat
 				return fmt.Errorf("clear wallet refresh of customer %s: %w", c, err)
 			}
 			if s.streamer != nil {
-				if after, err = s.streamer.WalletsRefreshed(ctx, r, org, c, computed); err != nil {
+				if after, err = s.streamer.WalletsRefreshed(ctx, r, org, c, targets, computed); err != nil {
 					return fmt.Errorf("stream refresh of customer %s: %w", c, err)
 				}
 			}
@@ -392,8 +427,10 @@ func sameBalances(a, b []*wallet.Wallet) bool {
 }
 
 // allocate allocates the usage fees across the wallets ws and saves their
-// ongoing balances.
-func (s *Service) allocate(ctx context.Context, r port.Repos, org core.OrganizationID, ws []*wallet.Wallet, fees []UsageFee) error {
+// ongoing balances and, when split is set, the per-metric split of what
+// each covers; without it the split is emptied (lago
+// app/services/customers/refresh_wallets_service.rb:17-36).
+func (s *Service) allocate(ctx context.Context, r port.Repos, org core.OrganizationID, ws []*wallet.Wallet, fees []UsageFee, split bool) error {
 	now := s.d.Now()
 	threshold := make([]bool, len(ws))
 	for i, w := range ws {
@@ -404,7 +441,12 @@ func (s *Service) allocate(ctx context.Context, r port.Repos, org core.Organizat
 		threshold[i] = len(rules) > 0
 	}
 	alloc := AllocateUsage(ws, threshold, fees)
+	amounts := make([]wallet.OngoingBillableMetricAmounts, len(ws))
+	if split {
+		amounts = SplitUsage(ws, fees)
+	}
 	for i, w := range ws {
+		w.OngoingBillableMetricAmounts = amounts[i]
 		if err := s.refreshWallet(ctx, r, w, alloc[i], threshold[i]); err != nil {
 			return err
 		}

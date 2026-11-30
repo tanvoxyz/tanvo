@@ -751,7 +751,7 @@ func TestRefreshRolledBack(t *testing.T) {
 		f.producer.noCredentials = !creds
 		err := f.Deps.Tx.InTx(f.Ctx, func(ctx context.Context, r port.Repos) error {
 			// What runs after commit is dropped with the transaction.
-			if _, err := f.svc.WalletsRefreshed(ctx, r, f.OrgID(), f.cust.ID, nil); err != nil {
+			if _, err := f.svc.WalletsRefreshed(ctx, r, f.OrgID(), f.cust.ID, nil, nil); err != nil {
 				return err
 			}
 			return errRollback
@@ -798,7 +798,16 @@ func TestRefreshReadsDestinationsOnce(t *testing.T) {
 	f.Do(func(ctx context.Context, r port.Repos) error {
 		c := &countingDestinations{Repository: r.StreamingDestinations}
 		r.StreamingDestinations = c
-		_, err := f.svc.WalletsRefreshed(ctx, r, f.OrgID(), f.cust.ID, nil)
+		// The refresh asks whether the organization streams, then streams
+		// to the destinations that answer read.
+		targets, streams, err := f.svc.Streams(ctx, r, f.OrgID())
+		if err != nil {
+			return err
+		}
+		if !streams {
+			return errors.New("streams: got = false, want = true")
+		}
+		_, err = f.svc.WalletsRefreshed(ctx, r, f.OrgID(), f.cust.ID, targets, nil)
 		n = c.n
 		return err
 	})

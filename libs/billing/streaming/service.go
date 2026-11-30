@@ -60,14 +60,19 @@ func New(d *kernel.Deps, u *usage.Service, p port.StreamProducer) *Service {
 // Customers::RefreshWalletsService#deliver_streaming_events,
 // app/services/customers/refresh_wallets_service.rb:46-54): every event
 // type an active destination of the organization claims is delivered for
-// customer c. The current usage is delivered from the usage the refresh
-// computed once the transaction commits when the producer holds
-// credentials for its destination; the full usage, and the current usage
-// otherwise, are enqueued as [JobDeliverEvent] in the transaction.
-func (s *Service) WalletsRefreshed(ctx context.Context, r port.Repos, org core.OrganizationID, c core.CustomerID, computed wallets.ComputedUsage) (func(context.Context), error) {
-	ds, err := r.StreamingDestinations.ListActive(ctx, org)
-	if err != nil {
-		return nil, fmt.Errorf("list streaming destinations: %w", err)
+// customer c, the destinations being the ones [Service.Streams] read
+// (targets), read again when nil. The current usage is delivered from the
+// usage the refresh computed once the transaction commits when the
+// producer holds credentials for its destination; the full usage, and the
+// current usage otherwise, are enqueued as [JobDeliverEvent] in the
+// transaction.
+func (s *Service) WalletsRefreshed(ctx context.Context, r port.Repos, org core.OrganizationID, c core.CustomerID, targets wallets.StreamTargets, computed wallets.ComputedUsage) (func(context.Context), error) {
+	ds, ok := targets.(destinations)
+	if !ok {
+		var err error
+		if ds, err = r.StreamingDestinations.ListActive(ctx, org); err != nil {
+			return nil, fmt.Errorf("list streaming destinations: %w", err)
+		}
 	}
 	// Read once, as lago's destinations_by_event_type: one destination
 	// claims each type.
@@ -110,6 +115,26 @@ func (s *Service) WalletsRefreshed(ctx context.Context, r port.Repos, org core.O
 			s.produceCurrentUsage(ctx, org, c, inline, usages)
 		}
 	}, nil
+}
+
+// destinations are the active destinations of an organization, as
+// [wallets.StreamTargets].
+type destinations []*sd.Destination
+
+// Streams implements [wallets.Streamer]: the active destinations of the
+// organization, and whether one claims an event type (lago
+// Customers::RefreshWalletsService#streamed_event_types.any?).
+//
+// source: app/services/customers/refresh_wallets_service.rb:24,103-113
+func (s *Service) Streams(ctx context.Context, r port.Repos, org core.OrganizationID) (wallets.StreamTargets, bool, error) {
+	ds, err := r.StreamingDestinations.ListActive(ctx, org)
+	if err != nil {
+		return nil, false, fmt.Errorf("list streaming destinations: %w", err)
+	}
+	streams := slices.ContainsFunc(ds, func(d *sd.Destination) bool {
+		return slices.ContainsFunc(d.EventTypes, func(t sd.EventType) bool { return slices.Contains(sd.EventTypes(), t) })
+	})
+	return destinations(ds), streams, nil
 }
 
 // produceCurrentUsage delivers the current usage of customer c from the
