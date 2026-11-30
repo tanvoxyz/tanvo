@@ -250,7 +250,7 @@ func TestWalletAlertScenarios(t *testing.T) {
 			ths: []alert.Threshold{th(90, "initial"), rth(10, "low")}, steps: []walAlertStep{
 				{amount: "5", value: 95},
 				{amount: "25", value: 70, crossed: []walCross{walOnce("initial", 90), walRec("low", 70), walRec("low", 80)}},
-				{amount: "20", value: 50, crossed: []walCross{walRec("low", 50), walRec("low", 60), walRec("low", 70)}},
+				{amount: "20", value: 50, crossed: []walCross{walRec("low", 50), walRec("low", 60)}}, // 70 was reported already (wallet_credits_balance_alert_spec.rb:207)
 			},
 		},
 	}

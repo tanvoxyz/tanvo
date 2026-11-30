@@ -72,7 +72,9 @@ func recurringIncreasing(previous, current money.Decimal, step *money.Decimal, i
 	if step == nil {
 		return nil
 	}
-	prevSteps := previous.Sub(initial).Div(*step).Round(0, money.Ceiling)
+	// The step equal to previous was already crossed, so the first one
+	// crossed now is strictly above it (lago alert.rb, v1.57.0).
+	prevSteps := previous.Sub(initial).Div(*step).Round(0, money.Floor).Add(money.NewFromInt(1))
 	prevSteps = money.Max(prevSteps, money.NewFromInt(1))
 	from := initial.Add(prevSteps.Mul(*step))
 	curSteps := current.Sub(initial).Div(*step).Round(0, money.Floor)
@@ -94,7 +96,9 @@ func recurringDecreasing(previous, current money.Decimal, step *money.Decimal, i
 	if step == nil {
 		return nil
 	}
-	prevSteps := initial.Sub(previous).Div(*step).Round(0, money.Ceiling)
+	// The step equal to previous was already crossed, so the first one
+	// crossed now is strictly below it.
+	prevSteps := initial.Sub(previous).Div(*step).Round(0, money.Floor).Add(money.NewFromInt(1))
 	prevSteps = money.Max(prevSteps, money.NewFromInt(1))
 	top := initial.Sub(prevSteps.Mul(*step))
 	curSteps := initial.Sub(current).Div(*step).Round(0, money.Floor)

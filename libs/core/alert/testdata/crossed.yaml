@@ -4,19 +4,29 @@
 # previous to current and lists the crossed values.
 defaults: {thresholds: ["10", "30", "50"], recurring: "100", direction: increasing}
 cases:
-  - {name: only recurring increasing, source: "spec/models/usage_monitoring/alert_spec.rb:102", thresholds: [], previous: "0", current: "150", want: ["100"]}
-  - {name: only recurring decreasing, source: "spec/models/usage_monitoring/alert_spec.rb:107", thresholds: [], direction: decreasing, previous: "50", current: "-150", want: ["-100"]}
-  - {name: increasing excludes the previous value, source: "spec/models/usage_monitoring/alert_spec.rb:115", previous: "8", current: "8", want: []}
-  - {name: increasing crosses 10 and 30, source: "spec/models/usage_monitoring/alert_spec.rb:115", previous: "8", current: "30", want: ["10", "30"]}
-  - {name: increasing crosses 50, source: "spec/models/usage_monitoring/alert_spec.rb:115", previous: "31", current: "60", want: ["50"]}
-  - {name: increasing value decreases, source: "spec/models/usage_monitoring/alert_spec.rb:123", previous: "30", current: "29", want: []}
-  - {name: increasing crosses recurring, source: "spec/models/usage_monitoring/alert_spec.rb:128", previous: "33", current: "351", want: ["50", "150", "250", "350"]}
-  - {name: decreasing excludes the previous value, source: "spec/models/usage_monitoring/alert_spec.rb:137", thresholds: ["200", "500", "800"], direction: decreasing, previous: "1000", current: "1000", want: []}
-  - {name: decreasing crosses 800 and 500, source: "spec/models/usage_monitoring/alert_spec.rb:137", thresholds: ["200", "500", "800"], direction: decreasing, previous: "1000", current: "500", want: ["500", "800"]}
-  - {name: decreasing crosses 200 and recurring 100, source: "spec/models/usage_monitoring/alert_spec.rb:137", thresholds: ["200", "500", "800"], direction: decreasing, previous: "450", current: "100", want: ["100", "200"]}
-  - {name: decreasing value increases, source: "spec/models/usage_monitoring/alert_spec.rb:145", thresholds: ["200", "500", "800"], direction: decreasing, previous: "400", current: "450", want: []}
-  - {name: decreasing crosses nothing, source: "spec/models/usage_monitoring/alert_spec.rb:150", thresholds: ["200", "500", "800"], direction: decreasing, previous: "700", current: "600", want: []}
-  - {name: decreasing crosses recurring below zero, source: "spec/models/usage_monitoring/alert_spec.rb:155", thresholds: ["200", "500", "800"], direction: decreasing, previous: "600", current: "-100", want: ["-100", "0", "100", "200", "500"]}
+  - {name: only recurring increasing, source: "spec/models/usage_monitoring/alert_spec.rb:106", thresholds: [], previous: "0", current: "150", want: ["100"]}
+  - {name: only recurring decreasing, source: "spec/models/usage_monitoring/alert_spec.rb:111", thresholds: [], direction: decreasing, previous: "50", current: "-150", want: ["-100"]}
+  - {name: increasing excludes the previous value, source: "spec/models/usage_monitoring/alert_spec.rb:119", previous: "8", current: "8", want: []}
+  - {name: increasing crosses 10 and 30, source: "spec/models/usage_monitoring/alert_spec.rb:119", previous: "8", current: "30", want: ["10", "30"]}
+  - {name: increasing crosses 50, source: "spec/models/usage_monitoring/alert_spec.rb:119", previous: "31", current: "60", want: ["50"]}
+  - {name: increasing value decreases, source: "spec/models/usage_monitoring/alert_spec.rb:127", previous: "30", current: "29", want: []}
+  - {name: increasing crosses recurring, source: "spec/models/usage_monitoring/alert_spec.rb:132", previous: "33", current: "351", want: ["50", "150", "250", "350"]}
+  - {name: decreasing excludes the previous value, source: "spec/models/usage_monitoring/alert_spec.rb:157", thresholds: ["200", "500", "800"], direction: decreasing, previous: "1000", current: "1000", want: []}
+  - {name: decreasing crosses 800 and 500, source: "spec/models/usage_monitoring/alert_spec.rb:157", thresholds: ["200", "500", "800"], direction: decreasing, previous: "1000", current: "500", want: ["500", "800"]}
+  - {name: decreasing crosses 200 and recurring 100, source: "spec/models/usage_monitoring/alert_spec.rb:157", thresholds: ["200", "500", "800"], direction: decreasing, previous: "450", current: "100", want: ["100", "200"]}
+  - {name: decreasing value increases, source: "spec/models/usage_monitoring/alert_spec.rb:165", thresholds: ["200", "500", "800"], direction: decreasing, previous: "400", current: "450", want: []}
+  - {name: decreasing crosses nothing, source: "spec/models/usage_monitoring/alert_spec.rb:170", thresholds: ["200", "500", "800"], direction: decreasing, previous: "700", current: "600", want: []}
+  - {name: decreasing crosses recurring below zero, source: "spec/models/usage_monitoring/alert_spec.rb:175", thresholds: ["200", "500", "800"], direction: decreasing, previous: "600", current: "-100", want: ["-100", "0", "100", "200", "500"]}
+  - {name: increasing recurring step equal to previous, source: "spec/models/usage_monitoring/alert_spec.rb:137", previous: "150", current: "260", want: ["250"]}
+  - {name: increasing one-time and recurring from 20, source: "spec/models/usage_monitoring/alert_spec.rb:142", previous: "20", current: "150", want: ["30", "50", "150"]}
+  - {name: increasing recurring from the last one-time, source: "spec/models/usage_monitoring/alert_spec.rb:142", previous: "50", current: "150", want: ["150"]}
+  - {name: increasing one-time from 30, source: "spec/models/usage_monitoring/alert_spec.rb:142", previous: "30", current: "50", want: ["50"]}
+  - {name: increasing first one-time from 0, source: "spec/models/usage_monitoring/alert_spec.rb:142", previous: "0", current: "10", want: ["10"]}
+  - {name: decreasing recurring step equal to previous, source: "spec/models/usage_monitoring/alert_spec.rb:180", thresholds: ["200", "500", "800"], direction: decreasing, previous: "100", current: "-50", want: ["0"]}
+  - {name: decreasing one-time and recurring from 900, source: "spec/models/usage_monitoring/alert_spec.rb:185", thresholds: ["200", "500", "800"], direction: decreasing, previous: "900", current: "100", want: ["100", "200", "500", "800"]}
+  - {name: decreasing from the first one-time, source: "spec/models/usage_monitoring/alert_spec.rb:185", thresholds: ["200", "500", "800"], direction: decreasing, previous: "200", current: "0", want: ["0", "100"]}
+  - {name: decreasing one-time from 500, source: "spec/models/usage_monitoring/alert_spec.rb:185", thresholds: ["200", "500", "800"], direction: decreasing, previous: "500", current: "200", want: ["200"]}
+  - {name: decreasing recurring from 50, source: "spec/models/usage_monitoring/alert_spec.rb:185", thresholds: ["200", "500", "800"], direction: decreasing, previous: "50", current: "0", want: ["0"]}
   - {name: no recurring threshold, source: "tanvo", recurring: null, previous: "0", current: "1000", want: ["10", "30", "50"]}
   - {name: below the first threshold, source: "tanvo", previous: "0", current: "9.99", want: []}
   - {name: decimal step, source: "tanvo", thresholds: [], recurring: "0.5", previous: "0.2", current: "1.7", want: ["0.5", "1", "1.5"]}
