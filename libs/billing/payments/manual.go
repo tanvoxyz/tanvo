@@ -334,3 +334,35 @@ func fieldError(field, code string) error {
 	v.Add(field, code)
 	return v.Err()
 }
+
+// advanceChargesReference is the reference of the manual payment of an
+// advance charges invoice (lago I18n invoice.charges_paid_in_advance, in
+// the default locale).
+const advanceChargesReference = "Charges paid in advance"
+
+// RecordAdvanceChargesPayment records the manual payment, for its total,
+// of the advance charges invoice a.InvoiceID, whose fees were paid out of
+// band (lago Payments::ManualCreateJob from
+// Invoices::FinalizeAndPublishAdvanceChargesService). An invoice with
+// nothing to pay gets none, as lago's job fails its amount validation.
+//
+// source: app/services/invoices/finalize_and_publish_advance_charges_service.rb:36-45
+func (s *Service) RecordAdvanceChargesPayment(ctx context.Context, org core.OrganizationID, a kernel.InvoiceArgs) error {
+	inv, err := inTx(ctx, s.d.Tx, func(ctx context.Context, r port.Repos) (*invoice.Invoice, error) {
+		inv, err := r.Invoices.Get(ctx, org, a.InvoiceID)
+		if isNotFound(err) {
+			return nil, nil
+		}
+		if err != nil {
+			return nil, wrap(err, "load invoice %s", a.InvoiceID)
+		}
+		return inv, nil
+	})
+	if err != nil || inv == nil || inv.Type != invoice.TypeAdvanceCharges || inv.TotalAmount <= 0 {
+		return err
+	}
+	_, err = s.CreateManual(ctx, ManualInput{
+		OrganizationID: org, InvoiceID: inv.ID, Amount: inv.Currency.FromMinor(inv.TotalAmount), Reference: advanceChargesReference,
+	})
+	return err
+}

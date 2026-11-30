@@ -29,6 +29,11 @@ const (
 	// with, then its receipt (args [PaymentMethodArgs]; lago
 	// Payments::SetPaymentMethodAndCreateReceiptJob).
 	JobSetPaymentMethod = "payments.set_payment_method"
+	// JobRecordAdvanceChargesPayment records the manual payment, for its
+	// total, of a published advance charges invoice, whose fees were paid
+	// out of band (args [InvoiceArgs]; lago Payments::ManualCreateJob from
+	// Invoices::FinalizeAndPublishAdvanceChargesService).
+	JobRecordAdvanceChargesPayment = "payments.record_advance_charges_payment"
 	// JobExpireCheckout expires a checkout session at the provider (args
 	// [CheckoutArgs]; lago PaymentIntents::ExpireJob).
 	JobExpireCheckout = "payments.expire_checkout"
@@ -108,7 +113,7 @@ func PaymentJobKinds() []string {
 		JobCreateInvoicePayment, JobCreateRequestPayment, JobSendPaymentRequestEmail, JobSyncProviderCustomer,
 		JobSetPaymentMethod, JobExpireCheckout, JobCancelAbandonedPayments, JobCancelAbandonedPayment,
 		JobRegisterProviderWebhook, JobExpireConnectionCheckouts, JobUpdatePaymentReference, JobCancelPayment,
-		JobCancelAuthorization, JobCreateX402Payment,
+		JobCancelAuthorization, JobCreateX402Payment, JobRecordAdvanceChargesPayment,
 	}
 }
 

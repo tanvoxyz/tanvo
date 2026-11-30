@@ -139,9 +139,9 @@ type BillingSegmentRepository interface {
 	// ListAwaitingInvoicing returns the customer's pending segments ready
 	// for invoicing at at, by billing time then ID (lago
 	// BillingSegment.ready_for_invoicing): those of metered in-advance
-	// rate cards, priced per event, are left out, except the segments of
-	// a card shown on invoices of a recurring metric billed by at, which
-	// invoice the usage carried over at renewal.
+	// rate cards, priced per event, once ended by at, to reconcile their
+	// paid fees, or, for a card shown on invoices of a recurring metric,
+	// once billed by at, to invoice the usage carried over at renewal.
 	ListAwaitingInvoicing(ctx context.Context, org core.OrganizationID, customer core.CustomerID, at time.Time) ([]*BillingSegment, error)
 	// CustomersAwaitingInvoicing returns the customers, not deleted,
 	// having a segment ready for invoicing at at (as

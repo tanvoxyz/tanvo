@@ -465,6 +465,7 @@ LEFT JOIN billable_metrics bm ON bm.organization_id = pr.organization_id AND bm.
 WHERE b.organization_id = $1 AND b.customer_id = $2
   AND b.status = 'pending'
   AND (NOT (pr.product_type = 'metered' AND c.billing_timing = 'advance')
+    OR b.ended_at <= $3::timestamptz
     OR (c.display_on_invoice AND bm.recurring AND b.billing_at <= $3::timestamptz))
 ORDER BY b.billing_at, b.id
 `
@@ -475,10 +476,10 @@ type ListBillingSegmentsAwaitingInvoicingParams struct {
 	At             time.Time
 }
 
-// billing_segment.rb ready_for_invoicing: pending, leaving out the
-// segments of metered in-advance rate cards (priced per event) except
-// those shown on invoices of a recurring metric, invoiced at renewal once
-// billed.
+// billing_segment.rb ready_for_invoicing: pending; the segments of
+// metered in-advance rate cards (priced per event) once ended, to
+// reconcile their paid fees, or, shown on invoices of a recurring metric,
+// once billed, invoiced at renewal.
 func (q *Queries) ListBillingSegmentsAwaitingInvoicing(ctx context.Context, arg ListBillingSegmentsAwaitingInvoicingParams) ([]BillingSegment, error) {
 	rows, err := q.db.Query(ctx, listBillingSegmentsAwaitingInvoicing, arg.OrganizationID, arg.CustomerID, arg.At)
 	if err != nil {
@@ -923,6 +924,7 @@ LEFT JOIN billable_metrics bm ON bm.organization_id = pr.organization_id AND bm.
 WHERE b.organization_id = $1 AND cu.deleted_at IS NULL
   AND b.status = 'pending'
   AND (NOT (pr.product_type = 'metered' AND c.billing_timing = 'advance')
+    OR b.ended_at <= $2::timestamptz
     OR (c.display_on_invoice AND bm.recurring AND b.billing_at <= $2::timestamptz))
 ORDER BY b.customer_id
 `

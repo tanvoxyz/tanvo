@@ -9,12 +9,14 @@ import (
 	"github.com/google/go-cmp/cmp"
 
 	"github.com/tanvoxyz/tanvo/libs/billing/billingtest"
+	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
 	"github.com/tanvoxyz/tanvo/libs/billing/products"
 	"github.com/tanvoxyz/tanvo/libs/billing/refs"
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/catalog"
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
 	"github.com/tanvoxyz/tanvo/libs/core/invoice"
+	"github.com/tanvoxyz/tanvo/libs/core/organization"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/core/subscription"
 	"github.com/tanvoxyz/tanvo/libs/money"
@@ -599,4 +601,138 @@ func TestProcessMeteredSegments(t *testing.T) {
 			}
 		}
 	})
+}
+
+// A prorated card on a recurring metric is priced over the full anchored
+// cycle, its segment's days over its proration ratio; the service window
+// stays the segment.
+func TestSegmentChargesDuration(t *testing.T) {
+	t.Parallel()
+	ratio := money.NewFromInt(25).Div(money.NewFromInt(31))
+	tests := []struct {
+		source    string
+		name      string
+		proration bool
+		ratio     money.Decimal
+		want      int
+	}{
+		{
+			source: "spec/services/fees/charge_service/sources/billing_segment_spec.rb:130",
+			name:   "uses the full anchored cycle", proration: true, ratio: ratio, want: 31,
+		},
+		{
+			source: "spec/services/fees/charge_service/sources/billing_segment_spec.rb:153",
+			name:   "keeps the segment duration without proration", ratio: ratio, want: 25,
+		},
+		{
+			source: "spec/services/fees/charge_service/sources/billing_segment_spec.rb:161",
+			name:   "keeps the segment duration with a zero ratio", proration: true, ratio: money.Zero, want: 25,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			f := newSegmentFixture(t, 0)
+			m := f.Metric("seats", catalog.AggregationTypeSum, "seats", func(m *catalog.BillableMetric) { m.Recurring = true })
+			p, err := f.cards.CreateProduct(f.Ctx, f.OrgID(), products.ProductInput{Code: "seats", Name: "seats", ProductType: catalog.ProductTypeMetered, Metric: refs.ByID(m.ID)})
+			if err != nil {
+				t.Fatalf("CreateProduct() error = %v", err)
+			}
+			card, err := f.cards.CreateRateCard(f.Ctx, f.OrgID(), products.RateCardInput{
+				Product: refs.ByID(p.ID), Code: "seats", Name: "seats", Currency: billingtest.USD, Proration: &tt.proration,
+				Rates: []products.RateInput{{
+					Code: "base", EffectiveFrom: f.Now(), RateModel: catalog.ChargeModelStandard,
+					Properties: catalog.MustProperties(`{"amount":"1.00"}`), BillingIntervalUnit: catalog.IntervalUnitMonth,
+				}},
+			})
+			if err != nil {
+				t.Fatalf("CreateRateCard() error = %v", err)
+			}
+			c := f.contract()
+			from, to := billingtest.Date(2026, time.October, 7), billingtest.Date(2026, time.November, 1)
+			f.segment(c, card, 0, "1.00", func(s *subscription.BillingSegment) {
+				s.CycleStartedAt, s.StartedAt, s.EndedAt, s.BillingAt = billingtest.Date(2026, time.October, 1), from, to, to
+				s.ProrationRatio = tt.ratio
+			})
+			f.Event(c, m.Code, billingtest.Date(2026, time.October, 10), "seats", "5")
+			invs := f.process()
+			if len(invs) != 1 {
+				t.Fatalf("%s: invoices got = %d, want = 1", tt.source, len(invs))
+			}
+			got := f.productFee(invs[0], card).Properties
+			if got.ChargesDurationDays != tt.want || !got.ChargesFrom.Equal(from) || !got.ChargesTo.Equal(to) {
+				t.Errorf("%s: charges got = %d days %s-%s, want = %d days %s-%s", tt.source, got.ChargesDurationDays, got.ChargesFrom, got.ChargesTo, tt.want, from, to)
+			}
+		})
+	}
+}
+
+// The segment invoice of a customer taxed by a provider waits for its
+// taxes: no local tax on its fees, no credit note consumed, and a pull of
+// the taxes, at once for a draft, else once concluded.
+func TestSegmentProviderTaxes(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		source string
+		name   string
+		grace  int
+		want   invoice.Status
+	}{
+		{
+			source: "spec/services/billing_segments/process_service_spec.rb:1307",
+			name:   "defers the taxes to the provider", want: invoice.StatusOpen,
+		},
+		{
+			source: "spec/services/billing_segments/process_service_spec.rb:1328",
+			name:   "keeps a draft while the provider computes", grace: 3, want: invoice.StatusDraft,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			f := newSegmentFixture(t, 0)
+			f.Taxes.Customers = map[core.CustomerID]bool{f.cust.ID: true}
+			f.Taxes.Compute = providerTaxes("0.1")
+			if tt.grace > 0 {
+				f.UpdateBillingEntity(func(b *organization.BillingEntity) { b.InvoiceGracePeriodDays = tt.grace })
+			}
+			source := f.StoredInvoice(f.cust, func(inv *invoice.Invoice) { inv.Status, inv.TotalAmount = invoice.StatusFinalized, 500 })
+			cn := f.StoredCreditNote(source, 500)
+			c := f.contract()
+			seg := f.segment(c, f.card, 5, "15.00")
+			invs := f.process()
+			if len(invs) != 1 {
+				t.Fatalf("%s: invoices got = %d, want = 1", tt.source, len(invs))
+			}
+			inv := f.Invoice(invs[0].ID)
+			if inv.Status != tt.want || inv.TaxStatus != invoice.TaxStatusPending || inv.FeesAmount != 7500 {
+				t.Errorf("%s: invoice got = %s, %s, %d, want = %s, pending, 7500", tt.source, inv.Status, inv.TaxStatus, inv.FeesAmount, tt.want)
+			}
+			for _, fee := range f.Fees(inv.ID) {
+				if fee.TaxesAmount != 0 || len(fee.AppliedTaxes) != 0 {
+					t.Errorf("%s: fee taxes got = %d, %d applied, want = none", tt.source, fee.TaxesAmount, len(fee.AppliedTaxes))
+				}
+			}
+			if f.enqueued(kernel.JobPullProviderTaxes) != 1 || len(f.Taxes.Requests) != 0 {
+				t.Errorf("%s: jobs got = %v, %d provider requests, want = one pull, none", tt.source, f.JobKinds(), len(f.Taxes.Requests))
+			}
+			// source: spec/services/billing_segments/process_service_spec.rb:1364
+			if credits := f.InvoiceCredits(inv.ID); len(credits) != 0 || f.ReloadCreditNote(cn.ID).BalanceAmount != cn.BalanceAmount {
+				t.Errorf("%s: credits got = %d, want = none, the credit note untouched", tt.source, len(credits))
+			}
+			if got := f.segmentsOf(c); got[0].ID != seg.ID || got[0].Status != subscription.SegmentDone || got[0].InvoiceID != inv.ID {
+				t.Errorf("%s: segment got = %s on %s, want = done on %s", tt.source, got[0].Status, got[0].InvoiceID, inv.ID)
+			}
+			if tt.want == invoice.StatusDraft {
+				return
+			}
+			pulled, err := f.svc.PullTaxes(f.Ctx, f.OrgID(), inv.ID)
+			if err != nil {
+				t.Fatalf("%s: PullTaxes() error = %v", tt.source, err)
+			}
+			if pulled.Status != invoice.StatusFinalized || pulled.TaxesAmount != 750 {
+				t.Errorf("%s: pulled invoice got = %s, taxes %d, want = finalized, 750", tt.source, pulled.Status, pulled.TaxesAmount)
+			}
+		})
+	}
 }

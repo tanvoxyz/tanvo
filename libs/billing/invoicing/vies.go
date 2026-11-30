@@ -223,20 +223,27 @@ func resetTaxesOnly(f *invoice.Fee) {
 // app/models/invoice.rb:493-499); nil when none is.
 func gatingSubscription(ctx context.Context, r port.Repos, org core.OrganizationID, iss []*invoice.Subscription) (*kernel.SubscriptionEnv, []*subscription.ActivationRule, error) {
 	for _, is := range iss {
-		env, err := kernel.LoadSubscriptionEnv(ctx, r, org, is.SubscriptionID)
+		// Only an incomplete subscription can be gated, and only a gated
+		// one needs its plan: a contract may have none.
+		sub, err := r.Subscriptions.Get(ctx, org, is.SubscriptionID)
+		if err != nil {
+			return nil, nil, fmt.Errorf("load subscription %s: %w", is.SubscriptionID, err)
+		}
+		if sub.Status != subscription.StatusIncomplete {
+			continue
+		}
+		rules, err := r.ActivationRules.ListBySubscription(ctx, org, sub.ID)
+		if err != nil {
+			return nil, nil, fmt.Errorf("load activation rules of %s: %w", sub.ID, err)
+		}
+		if !subscription.Gated(sub, rules) {
+			continue
+		}
+		env, err := kernel.LoadSubscriptionEnvOf(ctx, r, sub)
 		if err != nil {
 			return nil, nil, err
 		}
-		if env.Subscription.Status != subscription.StatusIncomplete {
-			continue
-		}
-		rules, err := r.ActivationRules.ListBySubscription(ctx, org, env.Subscription.ID)
-		if err != nil {
-			return nil, nil, fmt.Errorf("load activation rules of %s: %w", env.Subscription.ID, err)
-		}
-		if subscription.Gated(env.Subscription, rules) {
-			return env, rules, nil
-		}
+		return env, rules, nil
 	}
 	return nil, nil, nil
 }

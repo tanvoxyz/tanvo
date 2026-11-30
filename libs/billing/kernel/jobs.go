@@ -241,7 +241,7 @@ func QueueOf(kind string) port.Queue {
 	case JobCreateInvoicePayment, JobProcessDunningCampaigns, JobProcessDunningCustomer, JobProcessDunningAttempt,
 		JobCreateRequestPayment, JobSendPaymentRequestEmail, JobSyncProviderCustomer, JobSetPaymentMethod,
 		JobExpireCheckout, JobCancelAbandonedPayments, JobCancelAbandonedPayment, JobRegisterProviderWebhook, JobExpireConnectionCheckouts,
-		JobUpdatePaymentReference, JobCancelPayment, JobCancelAuthorization, JobCreateX402Payment,
+		JobUpdatePaymentReference, JobCancelPayment, JobCancelAuthorization, JobCreateX402Payment, JobRecordAdvanceChargesPayment,
 		JobReconcileX402Settlements, JobReconcileX402Settlement, JobCleanX402SignInNonces:
 		return port.QueuePayments
 	case JobSendDocumentEmail:

@@ -184,13 +184,17 @@ func (s *Service) pullTaxes(ctx context.Context, r port.Repos, inv *invoice.Invo
 }
 
 // planResolver returns a tax resolver knowing the plans of the invoice's
-// subscriptions.
+// subscriptions, those that have one.
 func (s *Service) planResolver(ctx context.Context, r port.Repos, cenv *kernel.CustomerEnv, iss []*invoice.Subscription) (*kernel.TaxResolver, error) {
 	resolver := kernel.NewTaxResolver(r, cenv)
 	for _, is := range iss {
 		sub, err := r.Subscriptions.Get(ctx, cenv.OrganizationID(), is.SubscriptionID)
 		if err != nil {
 			return nil, fmt.Errorf("load subscription %s: %w", is.SubscriptionID, err)
+		}
+		// A contract may have no plan.
+		if sub.PlanID.IsZero() {
+			continue
 		}
 		plan, err := r.Plans.Get(ctx, cenv.OrganizationID(), sub.PlanID)
 		if err != nil {

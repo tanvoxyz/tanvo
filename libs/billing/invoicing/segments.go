@@ -35,6 +35,10 @@ type segmentGroupKey struct {
 	paymentMethodID core.PaymentMethodID
 	paymentType     core.PaymentMethodType
 	purchaseOrder   string
+	// advance marks the ended segments of metered in-advance rate cards
+	// whose paid fees are reconciled, grouped by the date their cycle
+	// started (lago pending_advance_segments).
+	advance bool
 }
 
 // segmentGroup is the segments billed on one invoice, in billing order.
@@ -46,14 +50,16 @@ type segmentGroup struct {
 // ProcessSegments invoices the customer's billing segments awaiting it,
 // one invoice per group sharing a billing date, currency, billing entity,
 // payment method and purchase order number (each segment of a contract
-// that does not consolidate alone), then finalizes the invoices of its
+// that does not consolidate alone), then reconciles its ended segments of
+// metered in-advance rate cards, grouped alike by the date their cycle
+// started, on advance charges invoices, then finalizes the invoices of its
 // invoiced segments still generating, so that a retry finalizes what a
 // failed run built (lago BillingSegments::ProcessService). Each group is
 // invoiced in its own transaction under the customer's segment lock.
 // The segments are those ready for invoicing at at (see
 // [subscription.BillingSegmentRepository.ListAwaitingInvoicing]).
 //
-// source: app/services/billing_segments/process_service.rb:7-37
+// source: app/services/billing_segments/process_service.rb:7-37, :48-80
 func (s *Service) ProcessSegments(ctx context.Context, org core.OrganizationID, c core.CustomerID, at time.Time) ([]*invoice.Invoice, error) {
 	var groups []segmentGroup
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
@@ -75,7 +81,11 @@ func (s *Service) ProcessSegments(ctx context.Context, org core.OrganizationID, 
 				return fmt.Errorf("lock segments of customer %s: %w", c, err)
 			}
 			var err error
-			inv, err = s.invoiceSegments(ctx, r, org, c, g, at)
+			if g.key.advance {
+				inv, err = s.reconcileAdvanceSegments(ctx, r, org, c, g, at)
+			} else {
+				inv, err = s.invoiceSegments(ctx, r, org, c, g, at)
+			}
 			return err
 		})
 		if errors.Is(err, errEmptyRenewal) {
@@ -152,20 +162,29 @@ func (s *Service) segmentGroups(ctx context.Context, r port.Repos, org core.Orga
 	if err != nil {
 		return nil, fmt.Errorf("load default payment method of %s: %w", c, err)
 	}
-	contracts := map[core.SubscriptionID]*subscription.Subscription{}
-	var groups []segmentGroup
+	var (
+		contracts []*subscription.Subscription
+		groups    []segmentGroup
+	)
 	for _, seg := range segs {
-		ct, ok := contracts[seg.SubscriptionID]
-		if !ok {
-			if ct, err = r.Subscriptions.Get(ctx, org, seg.SubscriptionID); err != nil {
-				return nil, fmt.Errorf("load contract %s: %w", seg.SubscriptionID, err)
-			}
-			contracts[seg.SubscriptionID] = ct
+		bs, err := s.loadBilledSegment(ctx, r, seg, contracts)
+		if err != nil {
+			return nil, err
+		}
+		ct := bs.Contract
+		if !slices.Contains(contracts, ct) {
+			contracts = append(contracts, ct)
+		}
+		advance := isAdvanceMetered(bs) && !bs.renewal
+		billingAt := seg.BillingAt
+		if advance {
+			billingAt = seg.CycleStartedAt
 		}
 		key := segmentGroupKey{
-			billingDate:   core.DateOf(seg.BillingAt, cenv.Location),
+			billingDate:   core.DateOf(billingAt, cenv.Location),
 			currency:      seg.Currency.Code(),
 			billingEntity: ct.BillingEntityID,
+			advance:       advance,
 		}
 		if !ct.ConsolidateInvoice {
 			key.segment = seg.ID
@@ -193,7 +212,24 @@ func (s *Service) segmentGroups(ctx context.Context, r port.Repos, org core.Orga
 		}
 		groups[i].ids = append(groups[i].ids, seg.ID)
 	}
+	// The segments invoiced come before those reconciled
+	// (process_service.rb:16-24).
+	slices.SortStableFunc(groups, func(a, b segmentGroup) int {
+		switch {
+		case a.key.advance == b.key.advance:
+			return 0
+		case b.key.advance:
+			return -1
+		}
+		return 1
+	})
 	return groups, nil
+}
+
+// isAdvanceMetered reports whether bs is of a metered rate card billed in
+// advance, whose events are priced as they come.
+func isAdvanceMetered(bs billedSegment) bool {
+	return bs.RateCard.BillingTiming == catalog.BillingTimingAdvance && bs.Product.ProductType == catalog.ProductTypeMetered
 }
 
 // billedSegment is a segment being invoiced with what its fees need.
@@ -208,12 +244,14 @@ type billedSegment struct {
 // awaiting invoicing: a generating contract invoice of the first
 // segment's billing instant and contract, one invoice subscription per
 // contract, the fees of the fixed products then of the metered ones, the
-// local taxes and totals, the contracts' custom sections; the segments
+// taxes and totals, the contracts' custom sections; the segments
 // are then done with the invoice (lago
 // BillingSegments::ProcessService#build_invoice). Under the customer's
 // grace period, resolved against the invoice's billing entity, the
 // invoice is a draft, announced with invoice.drafted and
-// invoice.ready_to_finalize. It returns nil when no segment of the group
+// invoice.ready_to_finalize. The invoice of a customer taxed by a
+// provider waits for its taxes: a draft pulls them at once, another
+// invoice when [Service.finalizeSegmentInvoices] concludes it. It returns nil when no segment of the group
 // awaits invoicing any more, and errEmptyRenewal when a finalized invoice
 // of segments all invoiced at renewal bills no fee.
 //
@@ -274,6 +312,13 @@ func (s *Service) invoiceSegments(ctx context.Context, r port.Repos, org core.Or
 		}
 		if err := s.announceDraft(ctx, r, inv); err != nil {
 			return nil, err
+		}
+		// A draft waiting for its provider taxes pulls them
+		// (compute_taxes_and_totals_service.rb).
+		if inv.TaxStatus == invoice.TaxStatusPending {
+			if err := s.announce(ctx, r, inv, webhook.EventTypeInvoiceCreated, false); err != nil {
+				return nil, err
+			}
 		}
 	}
 	now := s.d.Now()
@@ -400,7 +445,7 @@ func (s *Service) loadBilledSegment(ctx context.Context, r port.Repos, seg *subs
 	if bs.Product, err = r.Products.Get(ctx, org, bs.RateCard.ProductID); err != nil {
 		return bs, fmt.Errorf("load product %s: %w", bs.RateCard.ProductID, err)
 	}
-	if bs.RateCard.BillingTiming == catalog.BillingTimingAdvance && bs.Product.ProductType == catalog.ProductTypeMetered {
+	if isAdvanceMetered(bs) {
 		m, err := r.Metrics.Get(ctx, org, bs.Product.BillableMetricID)
 		if err != nil {
 			return bs, fmt.Errorf("load metric of product %s: %w", bs.Product.ID, err)
@@ -453,8 +498,9 @@ func (s *Service) linkContract(ctx context.Context, r port.Repos, inv *invoice.I
 // customer's invoiced segments to their final status, by issuing date:
 // finalized, or closed for a zero-amount invoice the customer does not
 // finalize, with no grace period (lago
-// BillingSegments::ProcessService#finalize_generating_invoices). A
-// contract invoice is paid when its total is not positive, and published
+// BillingSegments::ProcessService#finalize_generating_invoices). An
+// advance charges invoice is published as [Service.publishAdvanceCharges]
+// does. A contract invoice is paid when its total is not positive, and published
 // unless closed: invoice.created with its activity log, its documents and
 // its payment (lago Invoices::FinalizeContractInvoiceService); an invoice
 // no longer generating is left alone, so none is published twice.
@@ -473,6 +519,12 @@ func (s *Service) finalizeSegmentInvoices(ctx context.Context, r port.Repos, org
 		cenv, err := kernel.LoadCustomerEnv(ctx, r, org, c, inv.BillingEntityID)
 		if err != nil {
 			return err
+		}
+		if inv.Type == invoice.TypeAdvanceCharges {
+			if err := s.publishAdvanceCharges(ctx, r, cenv, inv); err != nil {
+				return err
+			}
+			continue
 		}
 		if inv.Type != invoice.TypeContract {
 			if err := s.conclude(ctx, r, cenv, inv, subscriptionKind(true), settled{}, true); err != nil {

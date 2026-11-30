@@ -277,10 +277,10 @@ ORDER BY cycle_started_at DESC
 LIMIT 1;
 
 -- name: ListBillingSegmentsAwaitingInvoicing :many
--- billing_segment.rb ready_for_invoicing: pending, leaving out the
--- segments of metered in-advance rate cards (priced per event) except
--- those shown on invoices of a recurring metric, invoiced at renewal once
--- billed.
+-- billing_segment.rb ready_for_invoicing: pending; the segments of
+-- metered in-advance rate cards (priced per event) once ended, to
+-- reconcile their paid fees, or, shown on invoices of a recurring metric,
+-- once billed, invoiced at renewal.
 SELECT b.* FROM billing_segments b
 JOIN subscription_rate_cards rc ON rc.organization_id = b.organization_id AND rc.id = b.subscription_rate_card_id
 JOIN rate_cards c ON c.organization_id = rc.organization_id AND c.id = rc.rate_card_id
@@ -289,6 +289,7 @@ LEFT JOIN billable_metrics bm ON bm.organization_id = pr.organization_id AND bm.
 WHERE b.organization_id = @organization_id AND b.customer_id = @customer_id
   AND b.status = 'pending'
   AND (NOT (pr.product_type = 'metered' AND c.billing_timing = 'advance')
+    OR b.ended_at <= @at::timestamptz
     OR (c.display_on_invoice AND bm.recurring AND b.billing_at <= @at::timestamptz))
 ORDER BY b.billing_at, b.id;
 
@@ -302,6 +303,7 @@ LEFT JOIN billable_metrics bm ON bm.organization_id = pr.organization_id AND bm.
 WHERE b.organization_id = @organization_id AND cu.deleted_at IS NULL
   AND b.status = 'pending'
   AND (NOT (pr.product_type = 'metered' AND c.billing_timing = 'advance')
+    OR b.ended_at <= @at::timestamptz
     OR (c.display_on_invoice AND bm.recurring AND b.billing_at <= @at::timestamptz))
 ORDER BY b.customer_id;
 

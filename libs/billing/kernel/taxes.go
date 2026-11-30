@@ -381,10 +381,6 @@ type TaxInput struct {
 	// wallets' ongoing balances runs under no lock
 	// (wallets.Service.RefreshOngoingBalances).
 	Inline bool
-	// LocalOnly applies the organization's own taxes even to a customer
-	// taxed by a provider (billing segment invoices, whose taxes lago
-	// computes without provider taxes, Invoices::ComputeAmountsFromFees).
-	LocalOnly bool
 }
 
 // TaxOutcome is the result of [TaxResolver.Compute].
@@ -405,7 +401,7 @@ type TaxOutcome struct {
 func (t *TaxResolver) Compute(ctx context.Context, d *Deps, in TaxInput) (TaxOutcome, error) {
 	useProvider := false
 	var results map[string]*tax.ProviderTaxResult
-	if d.Taxes != nil && !in.SkipFeeTaxes && !in.AggregateFeeTaxes && !in.LocalOnly && len(in.Fees) > 0 {
+	if d.Taxes != nil && !in.SkipFeeTaxes && !in.AggregateFeeTaxes && len(in.Fees) > 0 {
 		on, err := d.Taxes.Enabled(ctx, t.env.Customer)
 		if err != nil {
 			return TaxOutcome{}, fmt.Errorf("%w: %w", ErrTaxProvider, err)

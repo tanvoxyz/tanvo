@@ -47,14 +47,15 @@ func newContractScenario(t *testing.T, now time.Time, loc *time.Location) *contr
 }
 
 // product creates a product of the type, of the metric when metered.
-func (s *contractScenario) product(code string, typ catalog.ProductType, m *catalog.BillableMetric) {
+func (s *contractScenario) product(code string, typ catalog.ProductType, m *catalog.BillableMetric) *catalog.Product {
 	s.T.Helper()
 	in := products.ProductInput{Code: code, Name: code, ProductType: typ}
 	if m != nil {
 		in.Metric = refs.ByID(m.ID)
 	}
-	_, err := s.cards.CreateProduct(s.Ctx, s.OrgID(), in)
+	p, err := s.cards.CreateProduct(s.Ctx, s.OrgID(), in)
 	s.must(err)
+	return p
 }
 
 // addRateCard creates a USD rate card of the product with a monthly
@@ -66,13 +67,24 @@ func (s *contractScenario) addRateCard(code, product string, timing catalog.Bill
 	for _, t := range taxes {
 		taxRefs = append(taxRefs, refs.ByCode(t))
 	}
-	c, err := s.cards.CreateRateCard(s.Ctx, s.OrgID(), products.RateCardInput{
-		Product: refs.ByCode(product), Code: code, Name: code, Currency: billingtest.USD, BillingTiming: timing, Proration: &proration, Taxes: taxRefs,
+	s.addRateCardWith(code, product, timing, proration, from, amount, func(in *products.RateCardInput) { in.Taxes = taxRefs })
+}
+
+// addRateCardWith is [contractScenario.addRateCard] with the input
+// changed by opts.
+func (s *contractScenario) addRateCardWith(code, product string, timing catalog.BillingTiming, proration bool, from time.Time, amount string, opts ...func(*products.RateCardInput)) {
+	s.T.Helper()
+	in := products.RateCardInput{
+		Product: refs.ByCode(product), Code: code, Name: code, Currency: billingtest.USD, BillingTiming: timing, Proration: &proration,
 		Rates: []products.RateInput{{
 			Code: code + "-rate", EffectiveFrom: from, RateModel: catalog.ChargeModelStandard,
 			Properties: catalog.MustProperties(`{"amount":"` + amount + `"}`), BillingIntervalUnit: catalog.IntervalUnitMonth,
 		}},
-	})
+	}
+	for _, o := range opts {
+		o(&in)
+	}
+	c, err := s.cards.CreateRateCard(s.Ctx, s.OrgID(), in)
 	s.must(err)
 	_, err = s.cards.CreatePlanRateCard(s.Ctx, s.OrgID(), refs.ByID(s.plan.ID), products.PlanRateCardInput{RateCard: refs.ByID(c.ID), Units: ptrTo(money.NewFromInt(1))})
 	s.must(err)
@@ -322,4 +334,97 @@ func TestScenarioProductFeeTaxes(t *testing.T) {
 			}
 		})
 	}
+}
+
+// A metered advance card not shown on invoices that regroups its paid
+// fees: a 40-unit event on 15 January bills a $40 fee paid at once, left
+// off any invoice while the period runs; once the contract terminates
+// after the period ends, the ended segment regroups the fee on a finalized
+// advance charges invoice.
+func TestScenarioAdvanceUsageFeeUntilContractEnds(t *testing.T) {
+	t.Parallel()
+	t.Log("source: spec/scenarios/billing_segments/advance_usage_fee_until_contract_ends_spec.rb:111-123")
+	started := time.Date(2027, time.January, 1, 0, 0, 0, 0, time.UTC)
+	ended := time.Date(2027, time.February, 1, 0, 0, 0, 0, time.UTC)
+	eventAt := time.Date(2027, time.January, 15, 12, 0, 0, 0, time.UTC)
+	s := newContractScenario(t, started.Add(-12*time.Hour), time.UTC)
+	m := s.Metric("advance-period-usage", catalog.AggregationTypeSum, "quantity")
+	s.product("advance-period-product", catalog.ProductTypeMetered, m)
+	s.addRateCardWith("advance-period-card", "advance-period-product", catalog.BillingTimingAdvance, false, started, "1",
+		func(in *products.RateCardInput) {
+			in.DisplayOnInvoice, in.RegroupPaidFees = ptrTo(false), catalog.RegroupPaidFeesInvoice
+		})
+	s.travelTo(started.Add(5 * time.Minute))
+	ct := s.createContract("advance-period-contract", started, time.Time{})
+	s.contractClock(kernel.JobCreateBillingSegments, kernel.JobProcessBillingSegmentsAll)
+
+	s.travelTo(eventAt)
+	s.ingest(ct, m.Code, "quantity", "40")
+	fees := s.contractFees(ct)
+	if len(fees) != 1 {
+		t.Fatalf("fees: got = %d, want = 1", len(fees))
+	}
+	fee := fees[0]
+	if fee.Amount != 4_000 || !fee.Units.Equal(money.NewFromInt(40)) || !fee.PayInAdvance || !fee.InvoiceID.IsZero() {
+		t.Errorf("fee: got = %d %s in advance %t on %s, want = 4000 40 in advance on none", fee.Amount, fee.Units, fee.PayInAdvance, fee.InvoiceID)
+	}
+	s.Do(func(ctx context.Context, r port.Repos) error {
+		at := s.Now()
+		fee.PaymentStatus, fee.SucceededAt = invoice.FeePaymentStatusSucceeded, &at
+		return r.Fees.Update(ctx, fee)
+	})
+	s.contractClock(kernel.JobProcessBillingSegmentsAll)
+	if segs := s.segments(ct); len(segs) != 1 || segs[0].Status != subscription.SegmentPending || !segs[0].InvoiceID.IsZero() {
+		t.Errorf("active period segments: got = %v, want = one pending without invoice", segs)
+	}
+	if got := len(s.Invoices(s.cust.ID)); got != 0 {
+		t.Errorf("active period invoices: got = %d, want = 0", got)
+	}
+
+	s.travelTo(ended.Add(5 * time.Minute))
+	_, err := s.E.Contracts.Terminate(s.Ctx, s.OrgID(), ct.ExternalID)
+	s.must(err)
+	s.drain()
+	s.contractClock(kernel.JobCreateBillingSegments, kernel.JobProcessBillingSegmentsAll)
+	var seg *subscription.BillingSegment
+	for _, x := range s.segments(ct) {
+		if x.StartedAt.Equal(started) {
+			seg = x
+		}
+	}
+	if seg == nil {
+		t.Fatalf("segment of %s: got = none, want = one", started)
+	}
+	invs := s.Invoices(s.cust.ID)
+	if len(invs) != 1 {
+		t.Fatalf("invoices: got = %d, want = 1", len(invs))
+	}
+	inv := invs[0]
+	if seg.Status != subscription.SegmentDone || seg.InvoiceID != inv.ID {
+		t.Errorf("segment: got = %s on %s, want = done on %s", seg.Status, seg.InvoiceID, inv.ID)
+	}
+	if inv.Status != invoice.StatusFinalized || inv.TotalAmount != 4_000 || !inv.CreatedAt.After(ended) {
+		t.Errorf("invoice: got = %s %d created %s, want = finalized 4000 created after %s", inv.Status, inv.TotalAmount, inv.CreatedAt, ended)
+	}
+	if got := s.contractFees(ct)[0].InvoiceID; got != inv.ID {
+		t.Errorf("fee invoice: got = %s, want = %s", got, inv.ID)
+	}
+}
+
+// contractFees returns the product fees of the contract.
+func (s *contractScenario) contractFees(ct *subscription.Subscription) []*invoice.Fee {
+	s.T.Helper()
+	return billingtest.Read(s.Harness, func(ctx context.Context, r port.Repos) ([]*invoice.Fee, error) {
+		return kernel.All(func(p core.PageRequest) (core.Page[*invoice.Fee], error) {
+			return r.Fees.List(ctx, s.OrgID(), invoice.FeeFilter{SubscriptionID: ct.ID, Types: []core.FeeType{core.FeeTypeProduct}}, p)
+		})
+	})
+}
+
+// segments returns the billing segments of the contract.
+func (s *contractScenario) segments(ct *subscription.Subscription) []*subscription.BillingSegment {
+	s.T.Helper()
+	return billingtest.Read(s.Harness, func(ctx context.Context, r port.Repos) ([]*subscription.BillingSegment, error) {
+		return r.BillingSegments.ListBySubscription(ctx, s.OrgID(), ct.ID)
+	})
 }

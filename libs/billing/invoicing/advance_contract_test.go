@@ -56,8 +56,8 @@ func (f *contractAdvance) advanceCard(code string, m *catalog.BillableMetric, di
 }
 
 // pricedCard is [contractAdvance.advanceCard] with the rate's model and
-// properties.
-func (f *contractAdvance) pricedCard(code string, m *catalog.BillableMetric, display bool, region string, model catalog.ChargeModel, props string) (*catalog.RateCard, *subscription.RateCard) {
+// properties, and the options applied to the rate card's input.
+func (f *contractAdvance) pricedCard(code string, m *catalog.BillableMetric, display bool, region string, model catalog.ChargeModel, props string, opts ...func(*products.RateCardInput)) (*catalog.RateCard, *subscription.RateCard) {
 	f.T.Helper()
 	ctx, org := f.Ctx, f.OrgID()
 	p, err := f.cards.CreateProduct(ctx, org, products.ProductInput{Code: code, Name: code, ProductType: catalog.ProductTypeMetered, Metric: refs.ByID(m.ID)})
@@ -80,6 +80,9 @@ func (f *contractAdvance) pricedCard(code string, m *catalog.BillableMetric, dis
 			f.T.Fatalf("CreateFilter() error = %v", err)
 		}
 		in.Filter = refs.ByID(pf.ID)
+	}
+	for _, o := range opts {
+		o(&in)
 	}
 	c, err := f.cards.CreateRateCard(ctx, org, in)
 	if err != nil {

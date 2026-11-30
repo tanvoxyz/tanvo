@@ -175,8 +175,8 @@ func testContract(t *testing.T, h Harness) {
 			}
 		}
 		// The periodic segment is ready whatever its billing time; the
-		// per-event ones only at the renewal of a recurring metric shown on
-		// invoices.
+		// per-event ones once ended, to reconcile their paid fees, or at the
+		// renewal of a recurring metric shown on invoices.
 		periodic := segment(arrears, 5, subscription.SegmentPending)
 		processing := segment(arrears, 40, subscription.SegmentProcessing)
 		perEvent := segment(advance, 0, subscription.SegmentPending)
@@ -209,7 +209,8 @@ func testContract(t *testing.T, h Harness) {
 			}{
 				{"before the renewal", day(0), []core.BillingSegmentID{periodic.ID}},
 				{"at the renewal", day(1), []core.BillingSegmentID{renewing.ID, periodic.ID}},
-				{"past every renewal", day(41), []core.BillingSegmentID{renewing.ID, periodic.ID, later.ID}},
+				{"at the first per-event end", day(30), []core.BillingSegmentID{perEvent.ID, renewing.ID, periodic.ID}},
+				{"past every renewal", day(41), []core.BillingSegmentID{perEvent.ID, renewing.ID, hiddenSeg.ID, periodic.ID, later.ID}},
 			} {
 				got, err := r.BillingSegments.ListAwaitingInvoicing(ctx, p.org, ct.CustomerID, c.at)
 				noErr(t, "ListAwaitingInvoicing("+c.name+")", err)

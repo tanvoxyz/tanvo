@@ -303,6 +303,8 @@ func (p paymentJobs) runKind(ctx context.Context, j *jobs.Job[json.RawMessage]) 
 		return runWith(j, func(a kernel.PaymentArgs) error { return svc.CancelPayment(ctx, org, a) })
 	case kernel.JobCancelAuthorization:
 		return runWith(j, func(a kernel.AuthorizationArgs) error { return svc.CancelAuthorization(ctx, org, a) })
+	case kernel.JobRecordAdvanceChargesPayment:
+		return runWith(j, func(a kernel.InvoiceArgs) error { return svc.RecordAdvanceChargesPayment(ctx, org, a) })
 	case kernel.JobCreateX402Payment:
 		return runWith(j, func(a kernel.X402PaymentArgs) error { return svc.PayX402CreditInvoice(ctx, org, a) })
 	}

@@ -450,9 +450,9 @@ func (r billingSegmentRepo) MaxCycleStartedAt(_ context.Context, org core.Organi
 }
 
 // awaiting reports whether x awaits invoicing at at (lago
-// BillingSegment.ready_for_invoicing): pending, and not of a metered
-// in-advance rate card unless the card shows on invoices, its metric is
-// recurring and x is billed by at.
+// BillingSegment.ready_for_invoicing): pending, and, for a metered
+// in-advance rate card, ended by at, or billed by at when the card shows
+// on invoices and its metric is recurring.
 func (r billingSegmentRepo) awaiting(x *subscription.BillingSegment, at time.Time) bool {
 	if x.Status != subscription.SegmentPending {
 		return false
@@ -470,6 +470,9 @@ func (r billingSegmentRepo) awaiting(x *subscription.BillingSegment, at time.Tim
 		return false
 	}
 	if p.ProductType != catalog.ProductTypeMetered || rc.BillingTiming != catalog.BillingTimingAdvance {
+		return true
+	}
+	if !x.EndedAt.After(at) {
 		return true
 	}
 	m, ok := r.st.catalog.metrics.get(p.BillableMetricID)

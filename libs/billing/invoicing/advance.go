@@ -119,6 +119,13 @@ func (s *Service) AdvanceCharges(ctx context.Context, r port.Repos, org core.Org
 	if err := s.finish(ctx, r, cenv, inv, kindAdvanceCharges, st, modeNew); err != nil {
 		return nil, err
 	}
+	// The fees were paid out of band: the invoice records their payment
+	// (finalize_and_publish_advance_charges_service.rb:24).
+	if inv.Status == invoice.StatusFinalized {
+		if err := enqueueAdvanceChargesPayment(ctx, r, s.d.Now(), inv); err != nil {
+			return nil, err
+		}
+	}
 	return inv, nil
 }
 

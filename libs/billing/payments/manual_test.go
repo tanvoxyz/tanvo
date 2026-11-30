@@ -3,9 +3,11 @@ package payments_test
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 
 	"github.com/tanvoxyz/tanvo/libs/billing/billingtest"
+	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
 	"github.com/tanvoxyz/tanvo/libs/billing/payments"
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/customer"
@@ -213,5 +215,59 @@ func TestCreateManualSyncsPayment(t *testing.T) {
 	}
 	if len(sync.payments) != 1 || sync.payments[0].ID != p.ID {
 		t.Errorf("synced payments: got = %v, want = [%s]", sync.payments, p.ID)
+	}
+}
+
+// A published advance charges invoice records the payment, for its
+// total, of the fees paid out of band; other invoices, and one with
+// nothing to pay, get none.
+func TestRecordAdvanceChargesPayment(t *testing.T) {
+	tests := []struct {
+		source string
+		name   string
+		typ    invoice.Type
+		total  int64
+		want   []int64
+	}{
+		{
+			source: "spec/services/billing_segments/process_service_spec.rb:321",
+			name:   "records the total", typ: invoice.TypeAdvanceCharges, total: 600, want: []int64{600},
+		},
+		{
+			source: "app/services/payments/manual_create_service.rb:92-94",
+			name:   "skips an invoice with nothing to pay", typ: invoice.TypeAdvanceCharges,
+		},
+		{
+			source: "app/services/invoices/finalize_and_publish_advance_charges_service.rb:13",
+			name:   "skips another invoice type", typ: invoice.TypeSubscription, total: 600,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newManualFixture(t, func(inv *invoice.Invoice) {
+				inv.Type, inv.TotalAmount, inv.PaymentStatus = tt.typ, tt.total, core.PaymentStatusSucceeded
+			})
+			if err := f.svc.RecordAdvanceChargesPayment(f.h.Ctx, f.h.OrgID(), kernel.InvoiceArgs{InvoiceID: f.inv.ID}); err != nil {
+				t.Fatalf("%s: RecordAdvanceChargesPayment() error = %v", tt.source, err)
+			}
+			ps := billingtest.Read(f.h, func(ctx context.Context, r port.Repos) ([]*payment.Payment, error) {
+				return r.Payments.ListByPayable(ctx, f.h.OrgID(), payment.InvoicePayable(f.inv.ID))
+			})
+			var got []int64
+			for _, p := range ps {
+				got = append(got, p.Amount)
+				if p.Kind != payment.KindManual || p.Reference == nil || *p.Reference != "Charges paid in advance" {
+					t.Errorf("%s: payment got = %s %v, want = manual \"Charges paid in advance\"", tt.source, p.Kind, p.Reference)
+				}
+			}
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("%s: payments got = %v, want = %v", tt.source, got, tt.want)
+			}
+			if tt.want != nil {
+				if inv := f.h.Invoice(f.inv.ID); inv.TotalPaidAmount != tt.total {
+					t.Errorf("%s: total paid got = %d, want = %d", tt.source, inv.TotalPaidAmount, tt.total)
+				}
+			}
+		})
 	}
 }

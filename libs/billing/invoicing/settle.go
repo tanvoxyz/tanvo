@@ -97,10 +97,11 @@ type settleOptions struct {
 	// Integrations::Aggregator::Taxes::Invoices::CreateDraftService for a
 	// gated invoice).
 	draftTaxes bool
-	// segments applies no deduction before or after taxes and only the
-	// organization's own taxes (billing segment invoices, lago
-	// Invoices::ComputeAmountsFromFees without provider taxes,
-	// app/services/billing_segments/process_service.rb:94).
+	// segments applies no deduction before or after taxes (billing
+	// segment invoices); a customer taxed by a provider waits for its
+	// taxes, as lago Invoices::ComputeTaxesAndTotalsService.
+	//
+	// source: app/services/billing_segments/compute_invoice_service.rb:86-96
 	segments bool
 	// creditNotes applies, with segments, the available credit notes after
 	// taxes, once the taxes are computed: a billing segment invoice being
@@ -156,7 +157,7 @@ func (s *Service) settle(ctx context.Context, r port.Repos, env *kernel.Customer
 	var res kernel.TaxOutcome
 	err := s.holdForVIES(ctx, r, env, resolver, inv, fees, o)
 	if err == nil {
-		res, err = resolver.Compute(ctx, s.d, kernel.TaxInput{Invoice: inv, Fees: fees, Deductions: ded, AggregateFeeTaxes: o.aggregate, Draft: o.draft || o.draftTaxes || o.preview, Inline: o.preview, LocalOnly: o.segments})
+		res, err = resolver.Compute(ctx, s.d, kernel.TaxInput{Invoice: inv, Fees: fees, Deductions: ded, AggregateFeeTaxes: o.aggregate, Draft: o.draft || o.draftTaxes || o.preview, Inline: o.preview})
 	}
 	switch {
 	case err == nil:

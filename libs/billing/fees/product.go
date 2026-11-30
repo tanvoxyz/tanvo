@@ -73,6 +73,24 @@ type segmentPricing struct {
 	days int
 }
 
+// chargesDuration sets the charges duration of sp, a segment of a
+// product of metric m, to the full anchored cycle when its rate card
+// prorates a recurring metric: the segment's days over its positive
+// proration ratio, rounded half away from zero (lago
+// Fees::ChargeService::Sources::BillingSegment#duration_in_days). The
+// service window stays the segment.
+//
+// source: app/services/fees/charge_service/sources/billing_segment.rb:156-164
+func (sp *segmentPricing) chargesDuration(m *catalog.BillableMetric) {
+	ratio := sp.Segment.ProrationRatio
+	if !sp.RateCard.Proration || !m.Recurring || !ratio.IsPositive() {
+		return
+	}
+	if days, ok := money.NewFromInt(int64(sp.days)).Div(ratio).Round(0, money.HalfUp).Int64(); ok {
+		sp.days = int(days)
+	}
+}
+
 // rateNotFound is the failure of a segment whose rate is gone (lago
 // not_found_failure!(resource: "rate")).
 func rateNotFound() error { return core.NotFound("rate") }
@@ -303,6 +321,7 @@ func (s *Service) meteredProductFees(ctx context.Context, r port.Repos, sp *segm
 	if err != nil {
 		return nil, fmt.Errorf("load metric of product %s: %w", sp.Product.ID, err)
 	}
+	sp.chargesDuration(m)
 	filters, err := r.ProductFilters.ListAll(ctx, org, sp.Product.ID)
 	if err != nil {
 		return nil, fmt.Errorf("list filters of product %s: %w", sp.Product.ID, err)

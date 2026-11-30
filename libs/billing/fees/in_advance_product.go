@@ -39,6 +39,7 @@ func (s *Service) InAdvanceProductFees(ctx context.Context, r port.Repos, ps Pro
 	if err != nil {
 		return nil, fmt.Errorf("load metric of product %s: %w", ps.Product.ID, err)
 	}
+	sp.chargesDuration(m)
 	filters, err := r.ProductFilters.ListAll(ctx, org, ps.Product.ID)
 	if err != nil {
 		return nil, fmt.Errorf("list filters of product %s: %w", ps.Product.ID, err)
