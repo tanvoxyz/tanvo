@@ -1,0 +1,30 @@
+# The chart's smoke test: one cell on a shared regional layout, with a
+# heavy queue split off, against the throwaway PostgreSQL.
+image:
+  repository: tanvo
+  tag: smoke
+  pullPolicy: Never
+cell:
+  id: smoke-1
+  region: tst
+  shared: true
+config:
+  TANVO_LOG_FORMAT: json
+  # No collector runs in the test.
+  OTEL_SDK_DISABLED: "true"
+secret:
+  env:
+    TANVO_DATABASE_URL: postgres://tanvo:tanvo@postgres:5432/tanvo?sslmode=disable
+    TANVO_SECRET_KEY: c21va2UtdGVzdC1zZWNyZXQta2V5LW9mLTMyLWJ5dGVzIQ==
+api:
+  replicas: 1
+  resources: {}
+workers:
+  - name: worker
+    queues: [billing, payments, webhooks, webhooks_high_priority, integrations, exports, alerts, alerts_high_priority, wallets, streaming, default]
+    replicas: 1
+    resources: {}
+  - name: worker-documents
+    queues: [documents]
+    replicas: 1
+    resources: {}

@@ -1,0 +1,10 @@
+*
+!libs
+!providers
+!apps/server
+**/node_modules
+**/target
+**/dist
+**/*.test
+libs/design
+libs/ui

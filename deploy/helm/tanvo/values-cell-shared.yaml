@@ -1,0 +1,56 @@
+# A Tanvo Cloud cell on its region's shared clusters (docs/cloud.md §2.2):
+# the cell owns its PostgreSQL cluster and shares the regional Kafka,
+# ClickHouse, Valkey and bucket, partitioned by its ID. The cell registry
+# generates these values from the cell's entry; its capacity stays in the
+# registry, read by the control plane.
+cell:
+  id: fra-2
+  region: fra
+  # Prefixes the topics, consumer groups, cache keys and blobs with
+  # "cell-fra-2".
+  shared: true
+
+config:
+  TANVO_ENVIRONMENT: production
+  TANVO_LOG_FORMAT: json
+  TANVO_INGEST_MODE: kafka
+  TANVO_KAFKA_BROKERS: kafka-0.kafka.fra.internal:9092,kafka-1.kafka.fra.internal:9092
+  TANVO_BLOB_BACKEND: s3
+  TANVO_BLOB_REGION: eu-central-1
+  TANVO_BLOB_BUCKET: tanvo-fra
+  TANVO_APP_URL: https://app.tanvo.cloud
+  TANVO_API_URL: https://fra.api.tanvo.cloud
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability:4318
+
+secret:
+  # Created by the cell's provisioning: TANVO_DATABASE_URL and
+  # TANVO_DATABASE_DIRECT_URL (the cell's PostgreSQL cluster),
+  # TANVO_CLICKHOUSE_URL (the cell's database on the regional cluster),
+  # TANVO_CACHE_URL, TANVO_SECRET_KEY, TANVO_ACCESS_TOKEN_PUBLIC_KEYS and
+  # TANVO_CELL_ADMIN_PUBLIC_KEYS.
+  existingSecret: tanvo-fra-2
+
+api:
+  replicas: 3
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 20
+
+workers:
+  - name: worker
+    queues: [payments, webhooks, webhooks_high_priority, integrations, exports, alerts, alerts_high_priority, wallets, streaming, default]
+    replicas: 2
+  - name: worker-billing
+    queues: [billing]
+    replicas: 2
+  - name: worker-documents
+    queues: [documents]
+    replicas: 2
+
+consumer:
+  enabled: true
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 12

@@ -420,7 +420,7 @@ POST /v1/events, /v1/events:batch
 * 可选：用于大量事件的 Redpanda/Kafka + ClickHouse，用于各副本共享缓存的 Redis/Valkey（§13.6），S3 兼容存储。
 * **位于 PgBouncer 之后。** 当 `TANVO_DATABASE_DIRECT_URL` 直连 PostgreSQL 时，`TANVO_DATABASE_URL` 可以指向事务模式的 PgBouncer（或其他连接池）。主连接池上运行的都是事务范围的操作：行级安全设置使用 `set_config(…, true)`，计费锁是 `pg_advisory_xact_lock`，`pg_notify` 在写入事务内发送。会话状态都在直连池（"direct"）上：目录变更的 `LISTEN` 连接（§7.2）、River 的通知监听器（River 经主连接池查询，在直连连接上监听，因此新任务仍会立即被取走），以及以会话级咨询锁串行化的迁移；每个服务进程最多保持四个直连连接。集成同步的并发槽位（§9）是以单条语句写入的租约，因此经由连接池。pgx 按连接缓存具名预处理语句，因此 PgBouncer 必须为 1.21 或更高版本且 `max_prepared_statements` 大于零；更旧的连接池需在 `TANVO_DATABASE_URL` 中加 `default_query_exec_mode=exec`，每次查询多一次往返。PgBouncer 的 `default_pool_size` 覆盖各主连接池（每个进程 `TANVO_DATABASE_MAX_CONNS`）；直连连接另计入 PostgreSQL 的 `max_connections`。
 * **只读副本。** 当 `TANVO_DATABASE_REPLICA_URL` 指向主库的流复制副本时，无副作用的 RPC（`idempotency_level = NO_SIDE_EFFECTS`，即 Get 与 List 方法）在副本上以只读事务运行其存储事务；其余一切（写入、任务、摄取、计费、事件存储）留在主库。存储至多每秒测量一次副本的回放延迟，延迟超过 `TANVO_DATABASE_REPLICA_MAX_LAG` 或副本无响应时，这些读取改走主库。写后固定：若某个读 RPC 仍然写入，写入在副本上失败；若尚未发送任何内容，该 RPC 在主库上再运行一次，其所有读取随之走主库，并以警告记下其名称。读取可能落后于客户端在之前请求中的写入，最多为允许的延迟；副本的连接池计入副本自己的 `max_connections`
-* 以容器镜像和 Docker Compose 文件分发；一个 Helm chart 同时服务于自托管 Kubernetes 与 Tanvo Cloud。
+* 以容器镜像（`apps/server/Dockerfile`；每个 `ee/*` 服务由 `ee/Dockerfile` 构建）和 Docker Compose 文件分发；Helm chart `deploy/helm/tanvo` 同时服务于自托管 Kubernetes 与 Tanvo Cloud，各 cell 只在 values 上不同。
 
 ### 13.3 Tanvo Cloud
 * Kubernetes：每个角色（以及每个繁重的队列）一个 Deployment，迁移作为 Job，`api` 与 `consumer` 水平自动扩缩。

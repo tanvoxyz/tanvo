@@ -1,0 +1,14 @@
+apiVersion: v2
+name: tanvo
+description: Tanvo, usage-based billing and metering. One release is one installation, self-hosted or a Tanvo Cloud cell.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/tanvoxyz/tanvo
+sources:
+  - https://github.com/tanvoxyz/tanvo
+annotations:
+  licenses: AGPL-3.0-or-later
+keywords:
+  - billing
+  - metering

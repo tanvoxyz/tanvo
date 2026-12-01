@@ -1,0 +1,98 @@
+---
+title: 容器与 Kubernetes
+description: 运行服务器的容器镜像，或用 Helm chart 在 Kubernetes 上安装 Tanvo。
+---
+
+## 容器镜像
+
+`apps/server/Dockerfile` 构建 `tanvo` 二进制文件的镜像，其中包含 Typst 与 Noto CJK 字体，因此能渲染所有 PDF，包括中文单据。在仓库根目录构建：
+
+```bash
+docker build -f apps/server/Dockerfile -t tanvo .
+docker run -p 8080:8080 \
+  -e TANVO_DATABASE_URL="postgres://tanvo:…@db.internal:5432/tanvo" \
+  -e TANVO_SECRET_KEY="…" tanvo
+```
+
+镜像以非特权用户（65532）在 8080 端口运行 `tanvo serve`；其他命令写在镜像名之后，例如 `tanvo migrate` 或 `tanvo admin bootstrap`。构建参数 `GO` 与 `BASE` 可选用其他 Go 与 Debian 镜像。
+
+企业版服务各有一个由 `ee/Dockerfile` 构建的镜像，通过 `--build-arg SERVICE=analytics`（或 `assistant`、`mcp`、`pipeline`）指定。
+
+## Helm chart
+
+`deploy/helm/tanvo` 中的 chart 安装一套 Tanvo：每个角色一个 Deployment、迁移 Job，以及可选的企业版服务。Tanvo Cloud 也用同一个 chart 部署每个 cell。
+
+<Steps>
+
+<Step>
+
+### 保存密钥
+
+```bash
+kubectl create secret generic tanvo \
+  --from-literal=TANVO_DATABASE_URL="postgres://tanvo:…@postgres:5432/tanvo" \
+  --from-literal=TANVO_SECRET_KEY="$(openssl rand -base64 32)"
+```
+
+Secret 的每个键都是服务器的一个环境变量（见[服务器](/docs/zh-Hans/self-hosting/server#配置)）。
+
+</Step>
+
+<Step>
+
+### 安装
+
+```yaml title="values.yaml"
+image:
+  repository: registry.example.com/tanvo
+  tag: "0.1.0"
+secret:
+  existingSecret: tanvo
+config:
+  TANVO_APP_URL: https://billing.example.com
+  TANVO_API_URL: https://api.billing.example.com
+api:
+  ingress:
+    enabled: true
+    hosts:
+      - host: api.billing.example.com
+        paths: [{ path: /, pathType: Prefix }]
+```
+
+```bash
+helm install tanvo deploy/helm/tanvo -f values.yaml
+```
+
+每次安装与升级之前，迁移 Job 运行 `tanvo migrate`，之后各进程启动时不再迁移。`migrate.enabled: false` 去掉该 Job，改由各进程在启动时迁移。
+
+</Step>
+
+<Step>
+
+### 创建第一个组织
+
+```bash
+kubectl exec -it deploy/tanvo-api -- \
+  tanvo admin bootstrap --organization-name "Acme" --email admin@example.com --password-stdin
+```
+
+</Step>
+
+</Steps>
+
+### Values
+
+| 值 | 含义 |
+| :--- | :--- |
+| `config` | 不含密钥的设置，即 `TANVO_*`（及 `OTEL_*`）变量 |
+| `secret.existingSecret` | 保存含密钥设置的 Secret；或用 `secret.env`，由 chart 据此创建 |
+| `api` | API 的副本数、资源、自动扩缩、中断预算、Service 与 Ingress |
+| `workers` | 每项一个 Deployment，处理其列出的 `queues`，未列出时处理所有队列。为 `billing`、`documents` 等繁重队列单独设一项，其他项则列出其余队列 |
+| `consumer.enabled` | Kafka 消费者，需 `TANVO_INGEST_MODE=kafka` 与 `TANVO_KAFKA_BROKERS` |
+| `ee.<service>.enabled` | 一个企业版服务（`analytics`、`assistant`、`mcp`、`pipeline`），及其镜像、端口与 `env` |
+| `migrate` | 迁移 Job |
+| `cell.id`、`cell.region`、`cell.shared` | 仅用于 Tanvo Cloud：cell 的标识，以及划分共享区域集群的前缀 |
+
+chart 中的 `values-cell-shared.yaml` 与 `values-cell-dedicated.yaml` 展示了 Tanvo Cloud cell 的两种布局。
+
+遥测发送到 `config` 中的 `OTEL_EXPORTER_OTLP_ENDPOINT`。没有 collector 时，设置 `OTEL_SDK_DISABLED: "true"`，或把 `OTEL_TRACES_EXPORTER`、`OTEL_METRICS_EXPORTER` 与 `OTEL_LOGS_EXPORTER` 设为 `none`。

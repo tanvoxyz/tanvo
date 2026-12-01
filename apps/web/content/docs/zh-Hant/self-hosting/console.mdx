@@ -39,7 +39,7 @@ docker run -p 3000:3000 -e TANVO_API_URL=http://api.internal:8080 tanvo-web
 映像檔以 `node` 使用者在 3000 連接埠執行。建置參數 `NODE` 可選擇其他 Node.js 基礎映像檔。
 
 <Callout type="info">
-儲存庫中沒有 API 伺服器的容器映像檔：請依[伺服器](/docs/zh-Hant/self-hosting/server)中的說明建置 `tanvo` 二進位檔，並依你的平台需求封裝。
+API 伺服器有自己的映像檔 `apps/server/Dockerfile`：見[容器與 Kubernetes](/docs/zh-Hant/self-hosting/kubernetes)。
 </Callout>
 
 ## Cloudflare Workers

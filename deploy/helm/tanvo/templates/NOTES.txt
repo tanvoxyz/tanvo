@@ -1,0 +1,10 @@
+Tanvo {{ .Chart.AppVersion }} is installed as {{ include "tanvo.fullname" . }}{{ with .Values.cell.id }} (cell {{ . }}{{ with $.Values.cell.region }}, region {{ . }}{{ end }}){{ end }}.
+
+The API listens on the {{ include "tanvo.fullname" . }}-api service, port {{ .Values.api.service.port }}:
+
+  kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "tanvo.fullname" . }}-api 8080:{{ .Values.api.service.port }}
+
+Create the first organization of a new installation:
+
+  kubectl --namespace {{ .Release.Namespace }} exec -it deploy/{{ include "tanvo.fullname" . }}-api -- \
+    tanvo admin bootstrap --organization-name "Acme" --email admin@example.com --password-stdin

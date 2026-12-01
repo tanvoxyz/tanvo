@@ -55,3 +55,32 @@ jobs:
           key: check
           lint: true
           save: true
+
+  helm:
+    name: Helm chart
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: v4.0.4
+      - name: Lint the chart and its example values
+        run: |
+          helm lint deploy/helm/tanvo
+          for v in deploy/helm/tanvo/values-cell-*.yaml; do helm lint deploy/helm/tanvo -f "$v"; done
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/server/Dockerfile
+          tags: tanvo:smoke
+          load: true
+          cache-from: type=gha,scope=server-image
+          cache-to: type=gha,scope=server-image,mode=max
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: tanvo-smoke
+      - run: kind load docker-image tanvo:smoke --name tanvo-smoke
+      # Installs the chart with a throwaway PostgreSQL, bootstraps an
+      # organization, calls the API and upgrades the release.
+      - run: deploy/helm/tanvo/ci/smoke.sh

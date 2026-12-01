@@ -1,0 +1,98 @@
+---
+title: Container and Kubernetes
+description: Run the server's container image, or install Tanvo on Kubernetes with its Helm chart.
+---
+
+## Container image
+
+`apps/server/Dockerfile` builds an image of the `tanvo` binary with Typst and the Noto CJK fonts, so it renders every PDF, Chinese documents included. Build it from the repository root:
+
+```bash
+docker build -f apps/server/Dockerfile -t tanvo .
+docker run -p 8080:8080 \
+  -e TANVO_DATABASE_URL="postgres://tanvo:…@db.internal:5432/tanvo" \
+  -e TANVO_SECRET_KEY="…" tanvo
+```
+
+The image runs `tanvo serve` as an unprivileged user (65532) on port 8080; any other command goes after the image name, such as `tanvo migrate` or `tanvo admin bootstrap`. The `GO` and `BASE` build arguments pick other Go and Debian images.
+
+The Enterprise Edition services each get their own image from `ee/Dockerfile`, with `--build-arg SERVICE=analytics` (or `assistant`, `mcp`, `pipeline`).
+
+## Helm chart
+
+The chart in `deploy/helm/tanvo` installs one Tanvo installation: a Deployment per role, the migration Job, and optionally the Enterprise Edition services. Tanvo Cloud deploys each of its cells with the same chart.
+
+<Steps>
+
+<Step>
+
+### Store the secrets
+
+```bash
+kubectl create secret generic tanvo \
+  --from-literal=TANVO_DATABASE_URL="postgres://tanvo:…@postgres:5432/tanvo" \
+  --from-literal=TANVO_SECRET_KEY="$(openssl rand -base64 32)"
+```
+
+Every key of the Secret is an environment variable of the server (see [Server](/docs/en/self-hosting/server#configuration)).
+
+</Step>
+
+<Step>
+
+### Install
+
+```yaml title="values.yaml"
+image:
+  repository: registry.example.com/tanvo
+  tag: "0.1.0"
+secret:
+  existingSecret: tanvo
+config:
+  TANVO_APP_URL: https://billing.example.com
+  TANVO_API_URL: https://api.billing.example.com
+api:
+  ingress:
+    enabled: true
+    hosts:
+      - host: api.billing.example.com
+        paths: [{ path: /, pathType: Prefix }]
+```
+
+```bash
+helm install tanvo deploy/helm/tanvo -f values.yaml
+```
+
+Before each install and upgrade, the migration Job runs `tanvo migrate`; the processes then start without migrating. `migrate.enabled: false` drops the Job and lets each process migrate as it starts.
+
+</Step>
+
+<Step>
+
+### Create the first organization
+
+```bash
+kubectl exec -it deploy/tanvo-api -- \
+  tanvo admin bootstrap --organization-name "Acme" --email admin@example.com --password-stdin
+```
+
+</Step>
+
+</Steps>
+
+### Values
+
+| Value | Meaning |
+| :--- | :--- |
+| `config` | Settings without secrets, as `TANVO_*` (and `OTEL_*`) variables |
+| `secret.existingSecret` | A Secret holding the settings with secrets; or `secret.env`, from which the chart creates one |
+| `api` | Replicas, resources, autoscaling, the disruption budget, the Service and the Ingress of the API |
+| `workers` | One Deployment per entry, each working the `queues` it names, or every queue when it names none. Give heavy queues, such as `billing` or `documents`, their own entry; the other entries then list the remaining queues |
+| `consumer.enabled` | The Kafka consumers, with `TANVO_INGEST_MODE=kafka` and `TANVO_KAFKA_BROKERS` |
+| `ee.<service>.enabled` | An Enterprise Edition service (`analytics`, `assistant`, `mcp`, `pipeline`), with its image, port and `env` |
+| `migrate` | The migration Job |
+| `cell.id`, `cell.region`, `cell.shared` | Tanvo Cloud only: the cell's identity, and the prefixes that partition shared regional clusters |
+
+The chart's `values-cell-shared.yaml` and `values-cell-dedicated.yaml` show the two layouts of a Tanvo Cloud cell.
+
+Telemetry goes to `OTEL_EXPORTER_OTLP_ENDPOINT` in `config`. Without a collector, set `OTEL_SDK_DISABLED: "true"`, or `OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER` and `OTEL_LOGS_EXPORTER` to `none`.

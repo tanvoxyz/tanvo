@@ -1,0 +1,73 @@
+{{- range $name, $svc := .Values.ee }}
+{{- if $svc.enabled }}
+{{- $component := printf "ee-%s" $name }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tanvo.fullname" $ }}-{{ $component }}
+  labels:
+    {{- include "tanvo.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $component }}
+spec:
+  replicas: {{ $svc.replicas }}
+  selector:
+    matchLabels:
+      {{- include "tanvo.selectorLabels" (dict "root" $ "component" $component) | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "tanvo.labels" $ | nindent 8 }}
+        {{- include "tanvo.selectorLabels" (dict "root" $ "component" $component) | nindent 8 }}
+    spec:
+      {{- include "tanvo.podSpec" $ | nindent 6 }}
+      containers:
+        - name: {{ $name }}
+          image: {{ $svc.image.repository }}:{{ $svc.image.tag | default $.Chart.AppVersion }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          args: ["serve"]
+          env:
+            - name: TANVO_{{ upper $name }}_LISTEN
+              value: {{ printf ":%v" $svc.port | quote }}
+            {{- with $.Values.cell.id }}
+            - name: TANVO_CELL_ID
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with $.Values.cell.region }}
+            - name: TANVO_REGION
+              value: {{ . | quote }}
+            {{- end }}
+            {{- range $k, $v := $svc.env }}
+            - name: {{ $k }}
+              value: {{ $v | toString | quote }}
+            {{- end }}
+            {{- with $svc.secretEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ $svc.port }}
+          readinessProbe:
+            tcpSocket: { port: http }
+            periodSeconds: 5
+          resources:
+            {{- toYaml $svc.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml $.Values.securityContext | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "tanvo.fullname" $ }}-{{ $component }}
+  labels:
+    {{- include "tanvo.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $component }}
+spec:
+  selector:
+    {{- include "tanvo.selectorLabels" (dict "root" $ "component" $component) | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ $svc.port }}
+      targetPort: http
+{{- end }}
+{{- end }}

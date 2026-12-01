@@ -39,7 +39,7 @@ docker run -p 3000:3000 -e TANVO_API_URL=http://api.internal:8080 tanvo-web
 The image runs as the `node` user on port 3000. The `NODE` build argument picks another Node.js base image.
 
 <Callout type="info">
-The repository has no container image for the API server: build the `tanvo` binary as described in [Server](/docs/en/self-hosting/server) and package it as your platform needs.
+The API server has its own image, `apps/server/Dockerfile`: see [Container and Kubernetes](/docs/en/self-hosting/kubernetes).
 </Callout>
 
 ## Cloudflare Workers

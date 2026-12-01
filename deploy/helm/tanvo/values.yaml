@@ -1,0 +1,167 @@
+# Default values of the tanvo chart. One release is one Tanvo
+# installation: a self-hosted install, or one cell of Tanvo Cloud
+# (docs/cloud.md §10). values-cell-shared.yaml and
+# values-cell-dedicated.yaml show the two layouts of a cell.
+
+image:
+  repository: ghcr.io/tanvoxyz/tanvo
+  # The chart's appVersion when empty.
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+# The cell this release is in Tanvo Cloud; leave empty for a self-hosted
+# install.
+cell:
+  # TANVO_CELL_ID, such as fra-2.
+  id: ""
+  # TANVO_REGION, the region's city code, such as fra.
+  region: ""
+  # true when the cell shares its region's Kafka, Valkey and bucket with
+  # other cells (docs/cloud.md §2.2): the chart then prefixes the cell's
+  # topics, consumer groups, cache keys and blobs with its ID, unless
+  # config sets the prefixes. ClickHouse is partitioned by the database of
+  # TANVO_CLICKHOUSE_URL, which the secret holds.
+  shared: false
+
+# Settings without secrets, as TANVO_* environment variables
+# (docs: Self-hosting → Server). Values must be strings.
+config:
+  TANVO_LOG_FORMAT: "json"
+
+# Settings with secrets, such as TANVO_DATABASE_URL and TANVO_SECRET_KEY.
+secret:
+  # The name of an existing Secret whose keys are TANVO_* variables; the
+  # chart then creates none.
+  existingSecret: ""
+  # The variables of the Secret the chart creates when existingSecret is
+  # empty.
+  env: {}
+    # TANVO_DATABASE_URL: postgres://tanvo:…@postgres:5432/tanvo
+    # TANVO_SECRET_KEY: …
+
+# Extra environment variables of every tanvo container, in the Kubernetes
+# form (valueFrom included).
+extraEnv: []
+
+# The migration Job, run before each install and upgrade
+# (`tanvo migrate`). Disabled, every process applies the migrations as it
+# starts instead.
+migrate:
+  enabled: true
+  backoffLimit: 3
+  activeDeadlineSeconds: 900
+  resources: {}
+
+# The api role: the API, provider webhooks and document downloads.
+api:
+  replicas: 2
+  resources:
+    requests: { cpu: 250m, memory: 256Mi }
+    limits: { memory: 1Gi }
+  autoscaling:
+    enabled: false
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
+  service:
+    type: ClusterIP
+    port: 80
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    hosts: []
+      # - host: api.billing.example.com
+      #   paths: [{ path: /, pathType: Prefix }]
+    tls: []
+
+# The worker role, one Deployment per entry: heavy queues get their own
+# workers. An entry without queues works every queue; give it the queues
+# of no other entry when the others take some (TANVO_WORKER_QUEUES).
+workers:
+  - name: worker
+    queues: []
+    replicas: 1
+    resources:
+      requests: { cpu: 250m, memory: 256Mi }
+      limits: { memory: 1Gi }
+
+# The consumer role: the Kafka consumers. Needs TANVO_KAFKA_BROKERS.
+consumer:
+  enabled: false
+  replicas: 1
+  resources:
+    requests: { cpu: 250m, memory: 256Mi }
+    limits: { memory: 1Gi }
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
+
+# The Enterprise Edition services (ee/*, Elastic License 2.0), each its
+# own image built from ee/Dockerfile. Their settings go in env, and their
+# secrets in secretEnv as references.
+ee:
+  analytics:
+    enabled: false
+    image: { repository: ghcr.io/tanvoxyz/tanvo-analytics, tag: "" }
+    port: 8090
+    replicas: 1
+    env: {}
+    secretEnv: []
+    resources: {}
+  assistant:
+    enabled: false
+    image: { repository: ghcr.io/tanvoxyz/tanvo-assistant, tag: "" }
+    port: 8091
+    replicas: 1
+    env: {}
+    secretEnv: []
+    resources: {}
+  mcp:
+    enabled: false
+    image: { repository: ghcr.io/tanvoxyz/tanvo-mcp, tag: "" }
+    port: 8092
+    replicas: 1
+    env: {}
+    secretEnv: []
+    resources: {}
+  pipeline:
+    enabled: false
+    image: { repository: ghcr.io/tanvoxyz/tanvo-pipeline, tag: "" }
+    port: 8093
+    replicas: 1
+    env: {}
+    secretEnv: []
+    resources: {}
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+podAnnotations: {}
+podLabels: {}
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  fsGroup: 65532
+  seccompProfile: { type: RuntimeDefault }
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: { drop: [ALL] }
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+terminationGracePeriodSeconds: 45

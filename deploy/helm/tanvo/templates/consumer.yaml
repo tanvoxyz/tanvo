@@ -1,0 +1,4 @@
+{{- if .Values.consumer.enabled }}
+{{ include "tanvo.deployment" (dict "root" $ "component" "consumer" "role" "consumer" "spec" .Values.consumer "queues" list) }}
+{{ include "tanvo.hpa" (dict "root" $ "component" "consumer" "spec" .Values.consumer) }}
+{{- end }}

@@ -121,6 +121,7 @@ Generated files are committed and never edited by hand; CI fails when they are s
 2. `pnpm nx affected -t buf-lint lint tidy-check build test e2e test-replicated migrate-check migrate-lint sqlc-check` (`run-many` on `main` and when the CI or the toolchain changed). `store:migrate-check` fails when `libs/store/schema/` has a change without its migration, `store:sqlc-check` (`sqlc diff`) when `libs/store/internal/db/` is stale, and `store:migrate-lint` on an unsafe new migration (§4.1).
 3. Regenerate (`generate` targets such as `proto:generate`, and `expression:wasm`) and fail on `git diff`.
 4. Integration tests with PostgreSQL, ClickHouse and Redpanda containers (Linux runners).
+5. The `helm` job lints `deploy/helm/tanvo` with its example values, builds the server image (`apps/server/Dockerfile`), and runs `deploy/helm/tanvo/ci/smoke.sh` on a kind cluster: the chart is installed with a throwaway PostgreSQL, an organization is bootstrapped and its API key used, and the release is upgraded. The script runs on any Kubernetes context that can run the image `tanvo:smoke`, such as OrbStack's or Docker Desktop's.
 
 ---
 

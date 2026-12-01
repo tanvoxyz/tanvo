@@ -39,7 +39,7 @@ docker run -p 3000:3000 -e TANVO_API_URL=http://api.internal:8080 tanvo-web
 镜像以 `node` 用户在 3000 端口运行。构建参数 `NODE` 可选择其他 Node.js 基础镜像。
 
 <Callout type="info">
-仓库中没有 API 服务器的容器镜像：请按[服务器](/docs/zh-Hans/self-hosting/server)中的说明构建 `tanvo` 二进制文件，并按你的平台需要打包。
+API 服务器有自己的镜像 `apps/server/Dockerfile`：见[容器与 Kubernetes](/docs/zh-Hans/self-hosting/kubernetes)。
 </Callout>
 
 ## Cloudflare Workers

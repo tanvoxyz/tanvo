@@ -1,0 +1,55 @@
+# A dedicated Tanvo Cloud cell (docs/cloud.md §2.2): its own Kafka and
+# ClickHouse clusters and a larger PostgreSQL deployment, for one large
+# customer. The same chart, with no prefixes, since nothing is shared,
+# and its pods kept on the cell's own nodes.
+cell:
+  id: fra-acme
+  region: fra
+  shared: false
+
+config:
+  TANVO_ENVIRONMENT: production
+  TANVO_LOG_FORMAT: json
+  TANVO_INGEST_MODE: kafka
+  TANVO_KAFKA_BROKERS: kafka-0.kafka.fra-acme.internal:9092,kafka-1.kafka.fra-acme.internal:9092
+  TANVO_BLOB_BACKEND: s3
+  TANVO_BLOB_REGION: eu-central-1
+  TANVO_BLOB_BUCKET: tanvo-fra-acme
+  TANVO_APP_URL: https://app.tanvo.cloud
+  TANVO_API_URL: https://fra.api.tanvo.cloud
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability:4318
+
+secret:
+  existingSecret: tanvo-fra-acme
+
+nodeSelector:
+  tanvo.xyz/cell: fra-acme
+tolerations:
+  - key: tanvo.xyz/cell
+    operator: Equal
+    value: fra-acme
+    effect: NoSchedule
+
+api:
+  autoscaling:
+    enabled: true
+    minReplicas: 4
+    maxReplicas: 40
+
+workers:
+  - name: worker
+    queues: [payments, webhooks, webhooks_high_priority, integrations, exports, alerts, alerts_high_priority, wallets, streaming, default]
+    replicas: 3
+  - name: worker-billing
+    queues: [billing]
+    replicas: 6
+  - name: worker-documents
+    queues: [documents]
+    replicas: 3
+
+consumer:
+  enabled: true
+  autoscaling:
+    enabled: true
+    minReplicas: 4
+    maxReplicas: 24

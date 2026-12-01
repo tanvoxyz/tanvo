@@ -1,0 +1,9 @@
+{{- $names := dict }}
+{{- range .Values.workers }}
+{{- if hasKey $names .name }}
+{{- fail (printf "workers: the name %q is used twice" .name) }}
+{{- end }}
+{{- $_ := set $names .name true }}
+---
+{{ include "tanvo.deployment" (dict "root" $ "component" .name "role" "worker" "spec" . "queues" (.queues | default list)) }}
+{{- end }}

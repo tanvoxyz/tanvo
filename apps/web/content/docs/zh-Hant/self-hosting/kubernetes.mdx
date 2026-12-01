@@ -1,0 +1,98 @@
+---
+title: 容器與 Kubernetes
+description: 執行伺服器的容器映像檔，或用 Helm chart 在 Kubernetes 上安裝 Tanvo。
+---
+
+## 容器映像檔
+
+`apps/server/Dockerfile` 建置 `tanvo` 二進位檔的映像檔，其中包含 Typst 與 Noto CJK 字型，因此能轉譯所有 PDF，包括中文單據。在儲存庫根目錄建置：
+
+```bash
+docker build -f apps/server/Dockerfile -t tanvo .
+docker run -p 8080:8080 \
+  -e TANVO_DATABASE_URL="postgres://tanvo:…@db.internal:5432/tanvo" \
+  -e TANVO_SECRET_KEY="…" tanvo
+```
+
+映像檔以非特權使用者（65532）在 8080 連接埠執行 `tanvo serve`；其他命令寫在映像檔名稱之後，例如 `tanvo migrate` 或 `tanvo admin bootstrap`。建置參數 `GO` 與 `BASE` 可選用其他 Go 與 Debian 映像檔。
+
+企業版服務各有一個由 `ee/Dockerfile` 建置的映像檔，透過 `--build-arg SERVICE=analytics`（或 `assistant`、`mcp`、`pipeline`）指定。
+
+## Helm chart
+
+`deploy/helm/tanvo` 中的 chart 安裝一套 Tanvo：每個角色一個 Deployment、遷移 Job，以及選用的企業版服務。Tanvo Cloud 也用同一個 chart 部署每個 cell。
+
+<Steps>
+
+<Step>
+
+### 儲存密鑰
+
+```bash
+kubectl create secret generic tanvo \
+  --from-literal=TANVO_DATABASE_URL="postgres://tanvo:…@postgres:5432/tanvo" \
+  --from-literal=TANVO_SECRET_KEY="$(openssl rand -base64 32)"
+```
+
+Secret 的每個鍵都是伺服器的一個環境變數（見[伺服器](/docs/zh-Hant/self-hosting/server#設定)）。
+
+</Step>
+
+<Step>
+
+### 安裝
+
+```yaml title="values.yaml"
+image:
+  repository: registry.example.com/tanvo
+  tag: "0.1.0"
+secret:
+  existingSecret: tanvo
+config:
+  TANVO_APP_URL: https://billing.example.com
+  TANVO_API_URL: https://api.billing.example.com
+api:
+  ingress:
+    enabled: true
+    hosts:
+      - host: api.billing.example.com
+        paths: [{ path: /, pathType: Prefix }]
+```
+
+```bash
+helm install tanvo deploy/helm/tanvo -f values.yaml
+```
+
+每次安裝與升級之前，遷移 Job 執行 `tanvo migrate`，之後各行程啟動時不再遷移。`migrate.enabled: false` 移除該 Job，改由各行程在啟動時遷移。
+
+</Step>
+
+<Step>
+
+### 建立第一個組織
+
+```bash
+kubectl exec -it deploy/tanvo-api -- \
+  tanvo admin bootstrap --organization-name "Acme" --email admin@example.com --password-stdin
+```
+
+</Step>
+
+</Steps>
+
+### Values
+
+| 值 | 意義 |
+| :--- | :--- |
+| `config` | 不含密鑰的設定，即 `TANVO_*`（及 `OTEL_*`）變數 |
+| `secret.existingSecret` | 保存含密鑰設定的 Secret；或用 `secret.env`，由 chart 據此建立 |
+| `api` | API 的副本數、資源、自動擴縮、中斷預算、Service 與 Ingress |
+| `workers` | 每項一個 Deployment，處理其列出的 `queues`，未列出時處理所有佇列。為 `billing`、`documents` 等繁重佇列單獨設一項，其他項則列出其餘佇列 |
+| `consumer.enabled` | Kafka 消費者，需 `TANVO_INGEST_MODE=kafka` 與 `TANVO_KAFKA_BROKERS` |
+| `ee.<service>.enabled` | 一個企業版服務（`analytics`、`assistant`、`mcp`、`pipeline`），及其映像檔、連接埠與 `env` |
+| `migrate` | 遷移 Job |
+| `cell.id`、`cell.region`、`cell.shared` | 僅用於 Tanvo Cloud：cell 的識別，以及劃分共享區域叢集的前綴 |
+
+chart 中的 `values-cell-shared.yaml` 與 `values-cell-dedicated.yaml` 展示了 Tanvo Cloud cell 的兩種佈局。
+
+遙測傳送到 `config` 中的 `OTEL_EXPORTER_OTLP_ENDPOINT`。沒有 collector 時，設定 `OTEL_SDK_DISABLED: "true"`，或把 `OTEL_TRACES_EXPORTER`、`OTEL_METRICS_EXPORTER` 與 `OTEL_LOGS_EXPORTER` 設為 `none`。

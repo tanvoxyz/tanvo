@@ -1,0 +1,34 @@
+# A throwaway PostgreSQL for the chart's smoke test.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: postgres }
+  template:
+    metadata:
+      labels: { app: postgres }
+    spec:
+      containers:
+        - name: postgres
+          image: docker.io/library/postgres:18
+          env:
+            - { name: POSTGRES_USER, value: tanvo }
+            - { name: POSTGRES_PASSWORD, value: tanvo }
+            - { name: POSTGRES_DB, value: tanvo }
+          ports:
+            - containerPort: 5432
+          readinessProbe:
+            exec: { command: [pg_isready, -h, 127.0.0.1, -U, tanvo] }
+            periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  selector: { app: postgres }
+  ports:
+    - port: 5432

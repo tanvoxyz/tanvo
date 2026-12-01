@@ -1,0 +1,5 @@
+*
+!libs/proto
+!ee
+**/node_modules
+**/*.test
