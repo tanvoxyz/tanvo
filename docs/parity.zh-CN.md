@@ -99,7 +99,7 @@ Lago 用 `License.premium?`、`organization.premium_integrations` 或 `organizat
 
 | 功能 | Lago 源码 | Tanvo 模块 | 状态 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| 邮箱密码登录与注册 | `app/services/users_service.rb`、`app/graphql/mutations/` | libs/auth、apps/server | 已完成 | argon2id 哈希；以不透明会话代替 JWT（§3）。`AuthService`（注册、密码与 OIDC 登录、邀请、当前用户、登出）；会话在 `X-Tanvo-Organization` 请求头指定的组织中操作（[架构 §4.4](architecture.zh-CN.md#44-认证与授权)）；过期会话由每小时的 `clock.purge_sessions` 任务清理。注册创建的组织会得到其默认计费主体，代码为以 `_` 参数化的名称（`organizations/create_service.rb:22-35`）；不随之创建 API 密钥，因为密钥以哈希存储且只显示一次（§3），第一个密钥在 API 密钥设置中创建 |
+| 邮箱密码登录与注册 | `app/services/users_service.rb`、`app/graphql/mutations/` | libs/auth、apps/server | 已完成 | argon2id 哈希；不用 JWT，会话由以哈希形式保存的不透明刷新令牌和 10 分钟有效、离线验证的 Ed25519 签名访问令牌组成，由 `RefreshSession` 续期，并有被吊销会话的拒绝列表（[Cloud §4.1](cloud.zh-CN.md#41-签名访问令牌)；测试：auth `TestSessions`、`TestAccessTokens`、`TestRevokedSessions`，rpc `TestAuthSessionLifecycle`）。`AuthService`（注册、密码与 OIDC 登录、邀请、当前用户、会话刷新、登出）；会话在 `X-Tanvo-Organization` 请求头指定的组织中操作（[架构 §4.4](architecture.zh-CN.md#44-认证与授权)）；过期会话由每小时的 `clock.purge_sessions` 任务清理。注册创建的组织会得到其默认计费主体，代码为以 `_` 参数化的名称（`organizations/create_service.rb:22-35`）；不随之创建 API 密钥，因为密钥以哈希存储且只显示一次（§3），第一个密钥在 API 密钥设置中创建 |
 | Google 登录、注册与接受邀请 | `app/services/auth/google_service.rb` | libs/auth | 已完成 | 经由 OIDC 身份提供者；Google 自身的流程见 libs/auth `TestOIDCGoogle`；通过 `AuthService.StartOidcSignIn` 与 `CompleteOidcSignIn` 触达，在 cli `TestScenarioOIDCSignIn` 中对本地提供方端到端运行 |
 | Okta 登录（authorize、token、userinfo、state 校验） | `app/services/auth/okta/` | libs/auth | 已完成 | OIDC 连接；一次性 state 存储在 PostgreSQL（`oidc_states`，10 分钟而非 90 秒）；通过 `AuthService.StartOidcSignIn` 与 `CompleteOidcSignIn` 触达，在 cli `TestScenarioOIDCSignIn` 中对本地提供方端到端运行 |
 | 带租户与附加域名的 Entra ID 登录 | `app/services/auth/entra_id/` | libs/auth | 已完成 | OIDC 连接；通过 `AuthService.StartOidcSignIn` 与 `CompleteOidcSignIn` 触达，在 cli `TestScenarioOIDCSignIn` 中对本地提供方端到端运行 |
@@ -1053,7 +1053,7 @@ Lago 前端（`front/src/pages/`）的管理控制台与客户门户，在 `apps
 
 | 功能 | Lago 源码 | Tanvo 模块 | 状态 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| 注册、登录（密码、Google、OIDC）、邀请、重置密码 | `pages/auth/`、`Invitation.tsx`、`InvitationInit.tsx` | apps/web | 已完成 | 会话令牌保存在控制台服务器设置的 httpOnly Cookie 中，从不进入浏览器存储（web §5）。在一个标签页退出登录会立即使其他标签页退出，以其他用户登录会重新加载它们（v1.57.0，`crossTabAuth.ts`）：标签页通过 `BroadcastChannel` 互相通知，并在重新可见时再次检查会话（`lib/session-sync.ts`） |
+| 注册、登录（密码、Google、OIDC）、邀请、重置密码 | `pages/auth/`、`Invitation.tsx`、`InvitationInit.tsx` | apps/web | 已完成 | 会话的刷新令牌和访问令牌保存在控制台服务器设置的 httpOnly Cookie 中，从不进入浏览器存储（web §5）；访问令牌由服务器续期（[Cloud §4.1](cloud.zh-CN.md#41-签名访问令牌)）。在一个标签页退出登录会立即使其他标签页退出，以其他用户登录会重新加载它们（v1.57.0，`crossTabAuth.ts`）：标签页通过 `BroadcastChannel` 互相通知，并在重新可见时再次检查会话（`lib/session-sync.ts`） |
 | 首页与组织切换 | `pages/home/` | apps/web | 已完成 | |
 | 客户：列表、创建、编辑、概览、订阅、发票、付款、贷记单、用量、钱包、报价、合同、设置、逾期付款请求 | `CustomersList.tsx`、`CustomerDetails.tsx`、`pages/createCustomers/`、`CustomerRequestOverduePayment/`、`pages/wallet/` | apps/web | 已完成 | 偏差：其他资源的列表响应不带客户名称，因此显示客户名称的页面另行获取；日期以 UTC 日期输入 |
 | 订阅：列表、创建、编辑、变更套餐、概览、用量、发票、功能权益、用量告警 | `SubscriptionsPage.tsx`、`pages/subscriptions/`、`AlertForm.tsx`、`pages/alertForm/` | apps/web | 已完成 | 周期结束显示为其最后一刻（周期为半开区间）。订阅的发票来自 `ListInvoices` 的 `subscription_id` 过滤 |

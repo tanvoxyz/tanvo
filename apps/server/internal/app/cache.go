@@ -23,6 +23,9 @@ const (
 	cacheAnalytics = "analytics"
 	cacheDraftTax  = "anrok-draft-taxes"
 	cacheAPIKeys   = "api-keys"
+	// cacheRevokedSessions is the namespace of the deny list of revoked
+	// sessions.
+	cacheRevokedSessions = "revoked-sessions"
 	// counterRateLimits is the namespace of the provider rate limits.
 	counterRateLimits = "rate-limits"
 	// counterAuthAttempts is the namespace of the authentication attempt

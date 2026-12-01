@@ -88,17 +88,21 @@ func (r sessionRepo) Revoke(ctx context.Context, id core.SessionID, at time.Time
 	return updateErr("session", id, n, err)
 }
 
-func (r sessionRepo) RevokeByUser(ctx context.Context, user core.UserID, keep core.SessionID, at time.Time) (int, error) {
+func (r sessionRepo) RevokeByUser(ctx context.Context, user core.UserID, keep core.SessionID, at time.Time) ([]core.SessionID, error) {
 	q, err := r.t.queriesAll(ctx)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 	at = utc(at)
-	n, err := q.RevokeUserSessions(ctx, db.RevokeUserSessionsParams{RevokedAt: &at, UserID: user.UUID(), Keep: keep.UUID()})
+	rows, err := q.RevokeUserSessions(ctx, db.RevokeUserSessionsParams{RevokedAt: &at, UserID: user.UUID(), Keep: keep.UUID()})
 	if err != nil {
-		return 0, fmt.Errorf("revoke sessions of user %s: %w", user, mapErr(err))
+		return nil, fmt.Errorf("revoke sessions of user %s: %w", user, mapErr(err))
 	}
-	return int(n), nil
+	ids := make([]core.SessionID, len(rows))
+	for i, u := range rows {
+		ids[i] = idOf[core.SessionID](u)
+	}
+	return ids, nil
 }
 
 func (r sessionRepo) DeleteExpired(ctx context.Context, before time.Time) (int, error) {

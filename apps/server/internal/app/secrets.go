@@ -1,6 +1,7 @@
 package app
 
 import (
+	"crypto/ed25519"
 	"crypto/hkdf"
 	"crypto/rand"
 	"crypto/sha256"
@@ -16,6 +17,7 @@ import (
 const (
 	purposePortalTokens = "tanvo/portal-tokens/v1"
 	purposeSecretBox    = "tanvo/secret-box/v1"
+	purposeAccessTokens = "tanvo/access-tokens/v1"
 )
 
 // deriveKey returns the 32-byte key for purpose derived from secret with
@@ -59,4 +61,19 @@ func NewPortalTokens(secret []byte, appURL string, clock core.Clock) (*auth.Port
 		return nil, fmt.Errorf("portal tokens: %w", err)
 	}
 	return t, nil
+}
+
+// accessTokenKeyID names the access token key derived from the
+// installation secret.
+const accessTokenKeyID = "secret"
+
+// NewAccessTokenKey returns the Ed25519 key signing the access tokens of
+// sessions derived from the installation secret, used when
+// TANVO_ACCESS_TOKEN_KEYS is unset.
+func NewAccessTokenKey(secret []byte) (auth.ServiceTokenKey, error) {
+	seed, err := deriveKey(secret, purposeAccessTokens)
+	if err != nil {
+		return auth.ServiceTokenKey{}, err
+	}
+	return auth.ServiceTokenKey{ID: accessTokenKeyID, PrivateKey: ed25519.NewKeyFromSeed(seed)}, nil
 }

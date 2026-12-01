@@ -115,7 +115,7 @@ func newScenario(t *testing.T, at time.Time, opts scenarioOptions) *scenario {
 	up := s.do(http.MethodPost, "/v1/auth:sign_up", "", "", map[string]any{
 		"email": "admin@acme.test", "password": "correct-horse-battery-staple", "organization_name": "Acme",
 	})
-	s.session, s.org = up.str("session.token"), up.str("organization.organization_id")
+	s.session, s.org = up.str("session.access_token"), up.str("organization.organization_id")
 	key := s.do(http.MethodPost, "/v1/api_keys", s.session, s.org, map[string]any{"name": "scenario"})
 	s.key = key.str("api_key.secret")
 	if s.session == "" || s.org == "" || s.key == "" {

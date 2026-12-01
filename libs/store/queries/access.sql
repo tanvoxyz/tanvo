@@ -301,9 +301,10 @@ UPDATE sessions SET last_seen_at = @last_seen_at WHERE id = @id;
 -- name: RevokeSession :execrows
 UPDATE sessions SET revoked_at = coalesce(revoked_at, @revoked_at::timestamptz) WHERE id = @id;
 
--- name: RevokeUserSessions :execrows
+-- name: RevokeUserSessions :many
 UPDATE sessions SET revoked_at = @revoked_at
-WHERE user_id = @user_id AND revoked_at IS NULL AND id <> @keep;
+WHERE user_id = @user_id AND revoked_at IS NULL AND id <> @keep
+RETURNING id;
 
 -- name: DeleteExpiredSessions :execrows
 DELETE FROM sessions WHERE expires_at < @before OR revoked_at < @before;

@@ -56,6 +56,8 @@ const (
 	AuthServiceJoinOrganizationProcedure = "/tanvo.access.v1.AuthService/JoinOrganization"
 	// AuthServiceSignOutProcedure is the procedure name of the AuthService's SignOut RPC.
 	AuthServiceSignOutProcedure = "/tanvo.access.v1.AuthService/SignOut"
+	// AuthServiceRefreshSessionProcedure is the procedure name of the AuthService's RefreshSession RPC.
+	AuthServiceRefreshSessionProcedure = "/tanvo.access.v1.AuthService/RefreshSession"
 	// SsoConnectionServiceCreateSsoConnectionProcedure is the procedure name of the
 	// SsoConnectionService's CreateSsoConnection RPC.
 	SsoConnectionServiceCreateSsoConnectionProcedure = "/tanvo.access.v1.SsoConnectionService/CreateSsoConnection"
@@ -153,6 +155,13 @@ var (
 			Procedure:  AuthServiceSignOutProcedure,
 		}
 	})
+	authServiceRefreshSessionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_tanvo_access_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("RefreshSession"),
+			Procedure:  AuthServiceRefreshSessionProcedure,
+		}
+	})
 )
 
 // AuthServiceClient is a client for the tanvo.access.v1.AuthService service.
@@ -187,6 +196,9 @@ type AuthServiceClient interface {
 	JoinOrganization(context.Context, *v1.JoinOrganizationRequest) (*v1.JoinOrganizationResponse, error)
 	// Ends the current session.
 	SignOut(context.Context, *v1.SignOutRequest) (*v1.SignOutResponse, error)
+	// Returns a new access token of the session of a refresh token. An
+	// unknown, expired, idle or revoked session fails with Unauthenticated.
+	RefreshSession(context.Context, *v1.RefreshSessionRequest) (*v1.RefreshSessionResponse, error)
 }
 
 // NewAuthServiceClient constructs a client for the tanvo.access.v1.AuthService service. Multiple
@@ -227,6 +239,9 @@ type AuthServiceHandler interface {
 	JoinOrganization(context.Context, *v1.JoinOrganizationRequest) (*v1.JoinOrganizationResponse, error)
 	// Ends the current session.
 	SignOut(context.Context, *v1.SignOutRequest) (*v1.SignOutResponse, error)
+	// Returns a new access token of the session of a refresh token. An
+	// unknown, expired, idle or revoked session fails with Unauthenticated.
+	RefreshSession(context.Context, *v1.RefreshSessionRequest) (*v1.RefreshSessionResponse, error)
 }
 
 // RegisterAuthServiceHandler registers svc as the tanvo.access.v1.AuthService implementation on
@@ -245,6 +260,7 @@ func RegisterAuthServiceHandler(server *connect.Server, svc AuthServiceHandler) 
 		connect.Method{Spec: authServiceGetCurrentUserSpec(), Handler: adapter.getCurrentUser},
 		connect.Method{Spec: authServiceJoinOrganizationSpec(), Handler: adapter.joinOrganization},
 		connect.Method{Spec: authServiceSignOutSpec(), Handler: adapter.signOut},
+		connect.Method{Spec: authServiceRefreshSessionSpec(), Handler: adapter.refreshSession},
 	)
 }
 
@@ -293,6 +309,10 @@ func (UnimplementedAuthServiceHandler) JoinOrganization(context.Context, *v1.Joi
 
 func (UnimplementedAuthServiceHandler) SignOut(context.Context, *v1.SignOutRequest) (*v1.SignOutResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.access.v1.AuthService.SignOut is not implemented")
+}
+
+func (UnimplementedAuthServiceHandler) RefreshSession(context.Context, *v1.RefreshSessionRequest) (*v1.RefreshSessionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.access.v1.AuthService.RefreshSession is not implemented")
 }
 
 type authServiceClient struct {
@@ -382,6 +402,14 @@ func (c *authServiceClient) JoinOrganization(ctx context.Context, req *v1.JoinOr
 func (c *authServiceClient) SignOut(ctx context.Context, req *v1.SignOutRequest) (*v1.SignOutResponse, error) {
 	var res v1.SignOutResponse
 	if err := c.client.CallUnary(ctx, authServiceSignOutSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) RefreshSession(ctx context.Context, req *v1.RefreshSessionRequest) (*v1.RefreshSessionResponse, error) {
+	var res v1.RefreshSessionResponse
+	if err := c.client.CallUnary(ctx, authServiceRefreshSessionSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -515,6 +543,18 @@ func (h authServiceHandler) signOut(ctx context.Context, _ connect.Spec, stream 
 		return err
 	}
 	res, err := h.svc.SignOut(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) refreshSession(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RefreshSessionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RefreshSession(ctx, &req)
 	if err != nil {
 		return err
 	}

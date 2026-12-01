@@ -4,9 +4,9 @@
 // and forwards the call with it, so that the browser never holds either.
 import { AnalyticsService } from "@tanvo/proto/tanvo/analytics/v1/analytics_pb";
 import { DataApiService } from "@tanvo/proto/tanvo/dataapi/v1/data_api_pb";
+import { resolveAccess } from "./access.ts";
 import { analyticsUrl, apiUrl } from "./config.ts";
 import { proxyConnect } from "./proxy.ts";
-import { readCookie, sessionCookie } from "./session.ts";
 import { fetchUpstream } from "./upstream.ts";
 
 /** Whether procedure is a method of the Data API. */
@@ -80,24 +80,34 @@ export async function mint(
   return { token: out.token ?? "", expires };
 }
 
-/** The session and organization of a request to the proxy; a Response when it has none. */
-export function caller(request: Request): { session: string; org: string } | Response {
-  const session = readCookie(request, sessionCookie);
+/**
+ * The session of a request to the proxy: its access token, the key its
+ * service tokens are cached under (the hash of the refresh token, which
+ * outlives access tokens), its organization and the cookies to set; a
+ * Response when it has none.
+ */
+export async function caller(
+  request: Request,
+): Promise<{ session: string; key: string; org: string; cookies: string[] } | Response> {
+  const access = await resolveAccess(request);
   const org = request.headers.get("x-tanvo-organization");
-  if (!session || !org) {
-    return Response.json({ code: "unauthenticated", message: "no session" }, { status: 401 });
+  if (!access.token || !access.refresh || !org) {
+    return Response.json(
+      { code: "unauthenticated", message: "no session" },
+      { status: 401, headers: access.cookies.map((c): [string, string] => ["set-cookie", c]) },
+    );
   }
-  return { session, org };
+  return { session: access.token, key: await digest(access.refresh), org, cookies: access.cookies };
 }
 
 /** The member's Data API token, from cache or minted; a Response when the core refuses. */
 export async function dataApiToken(
   request: Request,
-  session: string,
-  org: string,
+  c: { session: string; key: string; org: string },
   cache: TokenCache,
 ): Promise<string | Response> {
-  const key = `${await digest(session)}:${org}`;
+  const { session, org } = c;
+  const key = `${c.key}:${org}`;
   const cached = cache.get(key);
   if (cached) return cached;
   const minted = await mint(request, session, org, procedure);
@@ -108,11 +118,11 @@ export async function dataApiToken(
 
 /** Forwards a Data API call to the analytics service with a token for the member's session. */
 export async function proxyDataApi(request: Request, procedure: string, cache: TokenCache): Promise<Response> {
-  const c = caller(request);
+  const c = await caller(request);
   if (c instanceof Response) return c;
-  const token = await dataApiToken(request, c.session, c.org, cache);
+  const token = await dataApiToken(request, c, cache);
   if (token instanceof Response) return token;
-  return proxyConnect(request, procedure, { credential: token, base: analyticsUrl() });
+  return proxyConnect(request, procedure, { credential: token, base: analyticsUrl(), cookies: c.cookies });
 }
 
 /** The hex SHA-256 of s: caches key sessions by their hash, never by the token itself. */

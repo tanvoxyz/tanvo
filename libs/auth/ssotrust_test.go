@@ -100,10 +100,10 @@ func TestAcceptsSession(t *testing.T) {
 func TestSessionSSOClaimsRequired(t *testing.T) {
 	t.Log("source: app/services/utils/auth_token.rb:26-31")
 	_, s, user := sessionEnv(t, DefaultSessionConfig())
-	if _, _, err := s.Issue(t.Context(), user.ID, okta, access.SSOClaims{}, SessionMeta{}); err == nil {
+	if _, _, _, err := s.Issue(t.Context(), user.ID, okta, access.SSOClaims{}, SessionMeta{}); err == nil {
 		t.Error("Issue() of an okta session without claims error got = nil, want = invalid")
 	}
-	if _, _, err := s.Issue(t.Context(), user.ID, google, access.SSOClaims{OrganizationID: core.NewID[core.OrganizationID](core.UUIDv7Generator{})}, SessionMeta{}); err == nil {
+	if _, _, _, err := s.Issue(t.Context(), user.ID, google, access.SSOClaims{OrganizationID: core.NewID[core.OrganizationID](core.UUIDv7Generator{})}, SessionMeta{}); err == nil {
 		t.Error("Issue() of a google session with claims error got = nil, want = invalid")
 	}
 }

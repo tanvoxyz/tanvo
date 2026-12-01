@@ -186,6 +186,22 @@ type APIOptions struct {
 	// (TANVO_SERVICE_TOKEN_KEYS), the first one signing; none leaves the
 	// Data API tokens unconfigured.
 	ServiceTokenKeys []auth.ServiceTokenKey
+	// AccessTokenKeys sign the access tokens of sessions
+	// (TANVO_ACCESS_TOKEN_KEYS), the first one signing; none signs with
+	// the key derived from SecretKey ([NewAccessTokenKey]), and without
+	// SecretKey with a key of this process only.
+	AccessTokenKeys []auth.ServiceTokenKey
+	// AccessTokenPublicKeys verify the access tokens signed elsewhere
+	// (TANVO_ACCESS_TOKEN_PUBLIC_KEYS), such as by Tanvo Cloud's identity
+	// service.
+	AccessTokenPublicKeys []auth.ServiceTokenPublicKey
+	// AccessTokenTTL is the validity of the access tokens; 0 is
+	// [auth.DefaultAccessTokenTTL].
+	AccessTokenTTL time.Duration
+	// RevokedSessions shares the deny list of revoked sessions between
+	// the server processes; nil keeps it in this process, where a
+	// sign-out on another process is seen once its access tokens expire.
+	RevokedSessions port.Cache
 	// X402Facilitators reaches the x402 facilitators; nil is the HTTP
 	// clients of providers/x402. Without SecretKey, every facilitator
 	// call fails.
@@ -250,7 +266,10 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 		SecurityLog:          auth.NewRepoSecurityLogger(o.Tx, o.Clock, core.UUIDv7Generator{}, rpc.SecurityContext(clientip.New(o.TrustedProxies...))),
 	}
 	keys := auth.NewAPIKeys(ad, a.usage).WithCache(o.APIKeyCache, o.APIKeyCacheTTL)
-	sessions := auth.NewSessions(ad, auth.DefaultSessionConfig())
+	sessions, err := newSessions(ad, o)
+	if err != nil {
+		return nil, err
+	}
 	// A sign-up's organization gets its default billing entity once the
 	// billing entity service is built below.
 	signupOrgs := &organizationCreator{base: auth.BasicOrganizationCreator{Clock: o.Clock, IDs: core.UUIDv7Generator{}}}
@@ -560,6 +579,37 @@ func walletPaymentURLs(svc *payments.Service) rpc.WalletPaymentURLs {
 		return nil
 	}
 	return svc
+}
+
+// newSessions returns the session service of o's access token keys
+// (cloud §4.1).
+func newSessions(ad auth.Deps, o APIOptions) (*auth.Sessions, error) {
+	keys := o.AccessTokenKeys
+	if len(keys) == 0 && o.SecretKey != nil {
+		k, err := NewAccessTokenKey(o.SecretKey)
+		if err != nil {
+			return nil, fmt.Errorf("api: %w", err)
+		}
+		keys = []auth.ServiceTokenKey{k}
+	}
+	var tokens *auth.AccessTokens
+	if len(keys) > 0 || len(o.AccessTokenPublicKeys) > 0 {
+		var err error
+		if tokens, err = auth.NewAccessTokens(auth.AccessTokenConfig{Keys: keys, PublicKeys: o.AccessTokenPublicKeys, TTL: o.AccessTokenTTL}, o.Clock); err != nil {
+			return nil, fmt.Errorf("api: %w", err)
+		}
+	} else if o.Log != nil {
+		o.Log.Warn("auth: no access token key: sessions work only on this process; set TANVO_SECRET_KEY or TANVO_ACCESS_TOKEN_KEYS")
+	}
+	var revoked port.RevokedSessions
+	if o.RevokedSessions != nil {
+		revoked = auth.NewRevokedSessions(o.Clock, o.RevokedSessions)
+	}
+	s, err := auth.NewSessions(ad, auth.DefaultSessionConfig(), tokens, revoked)
+	if err != nil {
+		return nil, fmt.Errorf("api: %w", err)
+	}
+	return s, nil
 }
 
 // authenticators are the credentials the API accepts: API keys, user

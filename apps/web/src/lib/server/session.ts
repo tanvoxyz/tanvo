@@ -1,10 +1,14 @@
-// The user session of the console: its token lives in an httpOnly cookie on
-// the console's origin, which the browser cannot read; the console server
-// adds it to the API calls it forwards.
+// The user session of the console: its refresh and access tokens live in
+// httpOnly cookies on the console's origin, which the browser cannot read;
+// the console server adds the access token to the API calls it forwards
+// (see access.ts).
 import { secureCookies } from "./config.ts";
 
-/** The cookie holding the session token. */
+/** The cookie holding the session's refresh token. */
 export const sessionCookie = "tanvo_session";
+
+/** The cookie holding the session's current access token. */
+export const accessCookie = "tanvo_access";
 
 /** The cookie holding a customer portal token, scoped to the portal. */
 export const portalCookie = "tanvo_portal";

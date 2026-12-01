@@ -82,13 +82,15 @@ func (r sessionRepo) Revoke(_ context.Context, id core.SessionID, at time.Time) 
 	return nil
 }
 
-func (r sessionRepo) RevokeByUser(_ context.Context, user core.UserID, keep core.SessionID, at time.Time) (int, error) {
+func (r sessionRepo) RevokeByUser(_ context.Context, user core.UserID, keep core.SessionID, at time.Time) ([]core.SessionID, error) {
 	rows := r.d.sessions.find(func(x *access.Session) bool { return x.UserID == user && x.ID != keep && x.RevokedAt == nil })
-	for _, s := range rows {
+	ids := make([]core.SessionID, len(rows))
+	for i, s := range rows {
 		s.RevokedAt = &at
 		r.d.sessions.put(s.ID, *s)
+		ids[i] = s.ID
 	}
-	return len(rows), nil
+	return ids, nil
 }
 
 func (r sessionRepo) DeleteExpired(_ context.Context, before time.Time) (int, error) {

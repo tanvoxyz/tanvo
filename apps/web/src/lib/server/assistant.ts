@@ -6,7 +6,7 @@
 import { ServiceTokenService } from "@tanvo/proto/tanvo/access/v1/service_token_pb";
 import { AssistantService } from "@tanvo/proto/tanvo/assistant/v1/assistant_pb";
 import { assistantUrl } from "./config.ts";
-import { caller, dataApiToken, digest, mint, TokenCache } from "./dataapi.ts";
+import { caller, dataApiToken, mint, TokenCache } from "./dataapi.ts";
 import { proxyConnect } from "./proxy.ts";
 
 /** Whether procedure is a method of the assistant. */
@@ -40,10 +40,10 @@ export async function proxyAssistant(
   procedure: string,
   caches: ReturnType<typeof assistantCaches>,
 ): Promise<Response> {
-  const c = caller(request);
+  const c = await caller(request);
   if (c instanceof Response) return c;
   const writes = request.headers.get(writesHeader) === "1";
-  const key = `${await digest(c.session)}:${c.org}:${writes ? "w" : "r"}`;
+  const key = `${c.key}:${c.org}:${writes ? "w" : "r"}`;
   let token = caches.mcp.get(key);
   if (!token) {
     const minted = await mint(request, c.session, c.org, mcpProcedure, JSON.stringify({ allowWrites: writes, ttl }));
@@ -54,7 +54,7 @@ export async function proxyAssistant(
   const headers: Record<string, string> = {};
   // Without the Data API (no permission, no license, not configured) the
   // assistant answers from the core alone.
-  const data = await dataApiToken(request, c.session, c.org, caches.dataApi);
+  const data = await dataApiToken(request, c, caches.dataApi);
   if (typeof data === "string") headers[dataApiHeader] = data;
-  return proxyConnect(request, procedure, { credential: token, base: assistantUrl(), headers });
+  return proxyConnect(request, procedure, { credential: token, base: assistantUrl(), headers, cookies: c.cookies });
 }

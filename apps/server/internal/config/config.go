@@ -482,6 +482,17 @@ type Config struct {
 	// API unconfigured. The services verify with the public keys
 	// (`tanvo admin service-token-key public`).
 	ServiceTokenKeys []string `koanf:"service_token_keys"`
+	// AccessTokenKeys are the Ed25519 keys signing the access tokens of
+	// user sessions (cloud §4.1), in the form of ServiceTokenKeys; the
+	// first signs, the others still verify during a rotation. Unset signs
+	// with a key derived from SecretKey, and without SecretKey with a key
+	// of the process, which suits a single process only.
+	AccessTokenKeys []string `koanf:"access_token_keys"`
+	// AccessTokenPublicKeys are the public keys of access tokens signed
+	// elsewhere, such as by Tanvo Cloud's identity service,
+	// comma-separated "<key id>:<public key>" entries
+	// (`tanvo admin service-token-key public`).
+	AccessTokenPublicKeys []string `koanf:"access_token_public_keys"`
 }
 
 // The blob backends of [Config.BlobBackend].
@@ -518,6 +529,25 @@ func (c Config) ServiceTokenKeyList() ([]auth.ServiceTokenKey, error) {
 	keys, err := auth.ParseServiceTokenKeys(c.ServiceTokenKeys)
 	if err != nil {
 		return nil, fmt.Errorf("service_token_keys: %w", err)
+	}
+	return keys, nil
+}
+
+// AccessTokenKeyList returns the parsed AccessTokenKeys, the signing key
+// first; none when unset.
+func (c Config) AccessTokenKeyList() ([]auth.ServiceTokenKey, error) {
+	keys, err := auth.ParseServiceTokenKeys(c.AccessTokenKeys)
+	if err != nil {
+		return nil, fmt.Errorf("access_token_keys: %w", err)
+	}
+	return keys, nil
+}
+
+// AccessTokenPublicKeyList returns the parsed AccessTokenPublicKeys.
+func (c Config) AccessTokenPublicKeyList() ([]auth.ServiceTokenPublicKey, error) {
+	keys, err := auth.ParseServiceTokenPublicKeys(c.AccessTokenPublicKeys)
+	if err != nil {
+		return nil, fmt.Errorf("access_token_public_keys: %w", err)
 	}
 	return keys, nil
 }
@@ -656,6 +686,8 @@ func (c *Config) normalize() {
 	c.JobsShardConcurrency = trimAll(c.JobsShardConcurrency)
 	c.KafkaBrokers = trimAll(c.KafkaBrokers)
 	c.ServiceTokenKeys = trimAll(c.ServiceTokenKeys)
+	c.AccessTokenKeys = trimAll(c.AccessTokenKeys)
+	c.AccessTokenPublicKeys = trimAll(c.AccessTokenPublicKeys)
 	c.IngestKafkaOrganizations = trimAll(c.IngestKafkaOrganizations)
 	c.IngestPostgresOrganizations = trimAll(c.IngestPostgresOrganizations)
 	c.LogLevel = strings.ToLower(strings.TrimSpace(c.LogLevel))
@@ -893,6 +925,12 @@ func (c Config) Validate() error {
 	}
 	if _, err := c.ServiceTokenKeyList(); err != nil {
 		bad("service_token_keys", "%v", err)
+	}
+	if _, err := c.AccessTokenKeyList(); err != nil {
+		bad("access_token_keys", "%v", err)
+	}
+	if _, err := c.AccessTokenPublicKeyList(); err != nil {
+		bad("access_token_public_keys", "%v", err)
 	}
 	if c.BlobBackend != "" {
 		// The permanent file links are signed and served under the API.

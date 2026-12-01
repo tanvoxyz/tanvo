@@ -159,7 +159,7 @@ func TestScenarioOIDCSignIn(t *testing.T) {
 	if got := done.str("user.email"); got != "jane@corp.test" {
 		t.Errorf("signed-in user: got = %s, want = jane@corp.test", got)
 	}
-	if done.str("session.token") == "" {
+	if done.str("session.access_token") == "" {
 		t.Fatal("session: got = none, want = a token")
 	}
 	orgs := done.list("organizations")

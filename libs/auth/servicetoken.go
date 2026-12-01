@@ -165,6 +165,38 @@ func (k ServiceTokenPublicKey) String() string {
 	return k.ID + ":" + base64.RawURLEncoding.EncodeToString(k.PublicKey)
 }
 
+// ParseServiceTokenPublicKeys parses comma-separated or listed
+// "<key id>:<public key>" entries, the form of
+// [ServiceTokenPublicKey.String], skipping blank ones; key IDs must be
+// distinct.
+func ParseServiceTokenPublicKeys(entries []string) ([]ServiceTokenPublicKey, error) {
+	var out []ServiceTokenPublicKey
+	seen := map[string]bool{}
+	for _, e := range entries {
+		e = strings.TrimSpace(e)
+		if e == "" {
+			continue
+		}
+		id, enc, ok := strings.Cut(e, ":")
+		if !ok || !validServiceTokenKeyID(id) {
+			return nil, fmt.Errorf("service token public key %q: want <key id>:<public key>", e)
+		}
+		b, err := base64.RawURLEncoding.DecodeString(enc)
+		if err != nil {
+			return nil, fmt.Errorf("service token public key %q: want the key in base64url without padding: %w", id, err)
+		}
+		if len(b) != ed25519.PublicKeySize {
+			return nil, fmt.Errorf("service token public key %q: got %d bytes, want %d", id, len(b), ed25519.PublicKeySize)
+		}
+		if seen[id] {
+			return nil, fmt.Errorf("service token public key: duplicate key id %q", id)
+		}
+		seen[id] = true
+		out = append(out, ServiceTokenPublicKey{ID: id, PublicKey: b})
+	}
+	return out, nil
+}
+
 // ServiceClaims are the claims of a service token
 // (tanvo.access.v1.ServiceTokenClaims).
 type ServiceClaims struct {

@@ -1,8 +1,9 @@
 // The console server's proxy of the Connect API: the browser calls
 // /api/connect/<service>/<method> on the console's origin, and the proxy
-// forwards the call to the API server with the session token of the
-// cookie. The RPCs that open a session have their token moved from the
-// response into the cookie; SignOut clears it.
+// forwards the call to the API server with the session's access token,
+// refreshed when its cookie expired (access.ts). The RPCs that open a
+// session have its tokens moved from the response into the cookies;
+// SignOut clears them.
 import { type DescMessage, fromBinary, fromJsonString, type Message, toBinary, toJsonString } from "@bufbuild/protobuf";
 import {
   AcceptInviteResponseSchema,
@@ -12,8 +13,8 @@ import {
   SignInWithPasswordResponseSchema,
   SignUpResponseSchema,
 } from "@tanvo/proto/tanvo/access/v1/auth_pb";
+import { type Access, clearSessionCookies, resolveAccess, sessionCookies } from "./access.ts";
 import { apiUrl } from "./config.ts";
-import { clearCookieHeader, cookieHeader, readCookie, sessionCookie } from "./session.ts";
 import { fetchUpstream } from "./upstream.ts";
 
 /** The path the browser calls the API on. */
@@ -65,12 +66,13 @@ function crossSite(request: Request): boolean {
 
 /**
  * Forwards a Connect call to the API server; credential overrides the
- * session cookie, base the server, and headers are added to the request.
+ * session's access token, base the server, headers are added to the
+ * request and cookies to the response.
  */
 export async function proxyConnect(
   request: Request,
   procedure: string,
-  opts: { credential?: string; base?: string; headers?: Record<string, string> } = {},
+  opts: { credential?: string; base?: string; headers?: Record<string, string>; cookies?: string[] } = {},
 ): Promise<Response> {
   if (request.method !== "GET" && request.method !== "POST") return new Response(null, { status: 405 });
   if (request.method === "POST" && crossSite(request)) {
@@ -86,8 +88,10 @@ export async function proxyConnect(
   const xff = request.headers.get("x-forwarded-for");
   if (ip || xff) headers.set("x-forwarded-for", xff ? (ip ? `${xff}, ${ip}` : xff) : (ip as string));
   for (const [k, v] of Object.entries(opts.headers ?? {})) headers.set(k, v);
-  const token = opts.credential ?? readCookie(request, sessionCookie);
-  if (token) headers.set("authorization", `Bearer ${token}`);
+  const access: Access = opts.credential
+    ? { token: opts.credential, cookies: opts.cookies ?? [] }
+    : await resolveAccess(request);
+  if (access.token) headers.set("authorization", `Bearer ${access.token}`);
 
   const url = new URL(request.url);
   const target = `${opts.base ?? apiUrl()}/${procedure}${url.search}`;
@@ -108,27 +112,39 @@ export async function proxyConnect(
 
   const schema = sessionResponses[procedure];
   if (schema && upstream.ok) return withSession(request, upstream, out, schema);
-  if (procedure === signOut) out.append("set-cookie", clearCookieHeader(request, sessionCookie));
-  if (upstream.status === 401 && token && !opts.credential) {
-    // The session expired or was revoked: drop the stale cookie.
-    out.append("set-cookie", clearCookieHeader(request, sessionCookie));
+  if (procedure === signOut || (upstream.status === 401 && access.token && !opts.credential)) {
+    // Signed out, or the session expired or was revoked: drop its cookies.
+    for (const c of clearSessionCookies(request)) out.append("set-cookie", c);
+  } else {
+    for (const c of access.cookies) out.append("set-cookie", c);
   }
   return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: out });
 }
 
-// Moves the session of a response into the cookie, the response sent
+// Moves the session of a response into the cookies, the response sent
 // without it.
 async function withSession(request: Request, upstream: Response, out: Headers, schema: DescMessage): Promise<Response> {
   const type = upstream.headers.get("content-type") ?? "";
   const json = type.includes("json");
   const body = new Uint8Array(await upstream.arrayBuffer());
   const msg = (json ? fromJsonString(schema, new TextDecoder().decode(body)) : fromBinary(schema, body)) as Message & {
-    session?: { token: string; expiresAt?: { seconds: bigint } };
+    session?: {
+      refreshToken: string;
+      accessToken: string;
+      expiresAt?: { seconds: bigint };
+      accessTokenExpiresAt?: { seconds: bigint };
+    };
   };
   const session = msg.session;
-  if (session?.token) {
-    const expires = session.expiresAt ? new Date(Number(session.expiresAt.seconds) * 1000) : undefined;
-    out.append("set-cookie", cookieHeader(request, sessionCookie, session.token, { expires }));
+  if (session?.refreshToken) {
+    const date = (t?: { seconds: bigint }) => (t ? new Date(Number(t.seconds) * 1000) : undefined);
+    const cookies = sessionCookies(request, {
+      refreshToken: session.refreshToken,
+      accessToken: session.accessToken,
+      expiresAt: date(session.expiresAt),
+      accessTokenExpiresAt: date(session.accessTokenExpiresAt),
+    });
+    for (const c of cookies) out.append("set-cookie", c);
     msg.session = undefined;
   }
   const encoded = json ? new TextEncoder().encode(toJsonString(schema, msg)) : toBinary(schema, msg);

@@ -277,7 +277,7 @@ func TestInvitesAccept(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if out.User.Email != "new@hooli.com" || out.Organization.ID != o.ID || !slices.Equal(out.Membership.RoleIDs, roleIDs(permission.BuiltInRoleManager)) || out.Token == "" {
+		if out.User.Email != "new@hooli.com" || out.Organization.ID != o.ID || !slices.Equal(out.Membership.RoleIDs, roleIDs(permission.BuiltInRoleManager)) || out.RefreshToken == "" {
 			t.Errorf("got = %+v, want a manager membership in the inviting organization and a session", out)
 		}
 		inv, err := e.invites.Lookup(e.ctx, ci.Token)
@@ -350,7 +350,7 @@ func TestInvitesAccept(t *testing.T) {
 				}
 				return
 			}
-			if out.User.ID != u.ID || out.Membership.UserID != u.ID || out.Token == "" {
+			if out.User.ID != u.ID || out.Membership.UserID != u.ID || out.RefreshToken == "" {
 				t.Errorf("got user %s membership of %s, want = the existing user %s with a session", out.User.ID, out.Membership.UserID, u.ID)
 			}
 		})
@@ -456,7 +456,7 @@ func TestInvitesMultipleRoles(t *testing.T) {
 	if !slices.Equal(out.Membership.RoleIDs, want) {
 		t.Errorf("membership roles got = %v, want = %v", out.Membership.RoleIDs, want)
 	}
-	sess, err := e.sessions.Authenticate(e.ctx, out.Token)
+	sess, err := e.sessions.Authenticate(e.ctx, out.Access.Token)
 	if err != nil {
 		t.Fatal(err)
 	}

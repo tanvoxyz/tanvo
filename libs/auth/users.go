@@ -70,8 +70,10 @@ type SignedIn struct {
 	Membership *access.Membership
 	// Session is the opened session.
 	Session *Session
-	// Token is the session token, shown once.
-	Token string
+	// RefreshToken is the session's refresh token, shown once.
+	RefreshToken string
+	// Access is the session's first access token.
+	Access AccessToken
 
 	// newUser is set when the flow created the user; the first device is
 	// then not logged (lago skip_log).
@@ -154,11 +156,11 @@ func (u *Users) Login(ctx context.Context, email, password string, meta SessionM
 // open issues the session of s.User, bound by sso, and records its
 // device.
 func (u *Users) open(ctx context.Context, s *SignedIn, method organization.AuthenticationMethod, sso access.SSOClaims, meta SessionMeta) (*SignedIn, error) {
-	tok, sess, err := u.sessions.Issue(ctx, s.User.ID, method, sso, meta)
+	refresh, at, sess, err := u.sessions.Issue(ctx, s.User.ID, method, sso, meta)
 	if err != nil {
 		return nil, err
 	}
-	s.Token, s.Session = tok, sess
+	s.RefreshToken, s.Access, s.Session = refresh, at, sess
 	u.registerDevice(ctx, s.User, meta, s.newUser)
 	return s, nil
 }

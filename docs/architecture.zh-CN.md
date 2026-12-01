@@ -184,7 +184,7 @@ ee/* ──▶ proto / ee/*  (never any other in-repo module)
 ### 4.4 认证与授权
 * **主体**：API key（限定于组织，以 SHA-256 哈希存储，只显示一次，可选过期时间，轮换时新旧并存一段时间，记录最近使用时间）或用户会话（组织成员身份）。
 * **权限**：如 `customers:read`、`invoices:write` 这样的字符串。角色（内置与自定义）是权限的集合；API key 带有自己的一组权限。每个 RPC 在 proto 选项中声明所需的权限；由拦截器检查。
-* **用户**以邮箱和密码（argon2id）或 OIDC（Google、Okta、Entra ID、通用）登录。会话是以哈希形式存储在 PostgreSQL（`sessions`）中的不透明令牌，可吊销，过期后清理（[领域 §5.7](domain.zh-CN.md#57-会话与登录状态)）。
+* **用户**以邮箱和密码（argon2id）或 OIDC（Google、Okta、Entra ID、通用）登录。会话有一个不透明的刷新令牌，以哈希形式存储在 PostgreSQL（`sessions`）中，可吊销，过期后清理（[领域 §5.7](domain.zh-CN.md#57-会话与登录状态)）；以及短期有效、Ed25519 签名的访问令牌，验证时无需查询。只有 `AuthService.RefreshSession` 读取 `sessions`（[Cloud §4.1](cloud.zh-CN.md#41-签名访问令牌)）。
 * **OIDC** 使用带 state、nonce 和 PKCE 的授权码流程。流程状态是 `oidc_states` 中的一次性行，以 `state` 参数的 SHA-256 为键，因此任一副本都能完成登录。Google 是整个实例共用的一个连接，由环境变量配置；Okta、Entra ID 和通用连接是组织的 `auth` 集成（[领域 §17.1](domain.zh-CN.md#171-集成)），以其声明的邮箱域名跨组织路由登录。
 * **OIDC 客户端**：libs/auth 中一个基于标准的客户端（go-oidc 与 x/oauth2）服务所有连接；Google、Okta 与 Entra ID 是固定了 issuer、scope 与声明规则的预设，通用 `oidc` 连接（Tanvo 扩展）以 `issuer_url` 接入任意 OpenID 提供者。
   * *发现*：`/.well-known/openid-configuration` 报告的 issuer 必须与配置完全相同，必须提供 `code` 响应类型与一种可接受的签名算法，并且除非设置 `TANVO_OIDC_ALLOW_PRIVATE`（开发模式），issuer 与所有端点都必须使用 https。发现文档按 issuer 缓存 1 小时，重新获取失败时保留旧文档。
@@ -197,7 +197,7 @@ ee/* ──▶ proto / ee/*  (never any other in-repo module)
 * **设备**：每次登录都会在 `user_devices` 中记录客户端（指纹为 user agent 的 SHA-256）；apps/server 把 user agent 解析为浏览器、操作系统和设备类型。新设备会写入安全日志（[领域 §5.8](domain.zh-CN.md#58-用户设备)）。
 * **邮件**：libs/auth 发出的是携带数据而非链接的 `mail.send` 任务：密码重置携带其令牌，由 libs/mail 根据应用 URL 构建链接。
 * **客户门户**：限定于一个客户的短期签名令牌（HMAC-SHA256，12 小时，密钥由 `TANVO_SECRET_KEY` 派生），作为 `portal` RPC 的 bearer 凭据发送；仅当其客户存在且未被删除时令牌才被接受。
-* **线上凭据**：所有凭据都以 `Authorization: Bearer <token>` 发送。API key 在其所属组织中操作。会话在 `X-Tanvo-Organization` 请求头指定的组织中操作，用户必须在该组织拥有有效成员身份，且该组织必须允许会话的登录方式；不带该请求头时，会话只能调用标记为 `authenticated` 的 RPC（当前用户、登出、服务器信息、数据导出下载），其他 RPC 以 `PermissionDenied` / `organization_required` 失败。
+* **线上凭据**：所有凭据都以 `Authorization: Bearer <token>` 发送。API key 在其所属组织中操作。会话发送其访问令牌，在 `X-Tanvo-Organization` 请求头指定的组织中操作，用户必须在该组织拥有有效成员身份，且该组织必须允许会话的登录方式；不带该请求头时，会话只能调用标记为 `authenticated` 的 RPC（当前用户、登出、服务器信息、数据导出下载），其他 RPC 以 `PermissionDenied` / `organization_required` 失败。
 * **访问规则**：每个 RPC 的 `tanvo.common.v1.access` 选项是 `anonymous`、`portal`、`authenticated` 或一个 `permission`（API key 可调用时另带 `api_resource`）之一。API key 调用 `NO_SIDE_EFFECTS` RPC 需要该资源的 `read`，其他 RPC 需要 `write`；拒绝时返回 `PermissionDenied`，reason 为 `<level>_action_not_allowed_for_<resource>`。
 * **会话清理**：每小时运行的时钟任务 `clock.purge_sessions` 删除过期或吊销超过 24 小时的会话。
 
@@ -544,6 +544,8 @@ POST /v1/events, /v1/events:batch
 | `TANVO_DISABLE_SIGNUP` | `false` | 关闭自助注册 |
 | `TANVO_GOOGLE_AUTH_CLIENT_ID`、`TANVO_GOOGLE_AUTH_CLIENT_SECRET` | | Google 登录的 OAuth 客户端，回调到 `TANVO_APP_URL/auth/google/callback`；未设置则关闭 |
 | `TANVO_SECRET_KEY` | | 安装密钥，至少 32 字节的 base64；用 HKDF-SHA256 从中派生签发客户门户令牌的密钥，以及加密集成密钥（SSO 客户端密钥与 x402 连接凭据）的 AES-256-GCM 密钥。未设置则关闭客户门户与 SSO 连接，并使每次 x402 结算方调用失败；更换后门户链接失效，已加密的密钥无法解密 |
+| `TANVO_ACCESS_TOKEN_KEYS` | | 签发会话访问令牌的 Ed25519 密钥（[Cloud §4.1](cloud.zh-CN.md#41-签名访问令牌)），格式同 `TANVO_SERVICE_TOKEN_KEYS`；第一个用于签名，其余在轮换期间仍可校验。未设置时用从 `TANVO_SECRET_KEY` 派生的密钥签名；两者都没有时，用进程自己生成的密钥，只适合单进程 |
+| `TANVO_ACCESS_TOKEN_PUBLIC_KEYS` | | 校验在别处签发的访问令牌（例如 Tanvo Cloud 的身份服务）的公钥，`<key_id>:<base64url 公钥>[,…]` |
 | `TANVO_SERVICE_TOKEN_KEYS` | | 签发企业版服务令牌（§14.1）的 Ed25519 密钥，`<key_id>:<base64url 种子>[,…]`；第一个用于签名，其余在轮换期间仍可校验。`tanvo admin service-token-key generate` 生成密钥，`public` 打印供 `TANVO_ANALYTICS_TOKEN_KEYS` 与 `TANVO_MCP_TOKEN_KEYS` 使用的公钥。未设置时 `CreateDataApiToken` 与 `CreateMcpToken` 以 `not_configured` 失败 |
 
 

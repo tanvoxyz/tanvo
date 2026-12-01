@@ -425,3 +425,39 @@ func TestLoadDocuments(t *testing.T) {
 		t.Errorf("Load() got = %q %q %v, want = /usr/bin/typst [/a /b] true", cfg.TypstPath, cfg.DocumentsFontPaths, cfg.DisablePDFGeneration)
 	}
 }
+
+func TestAccessTokenKeys(t *testing.T) {
+	seed := strings.Repeat("A", 43) // 32 bytes of zeros, base64url without padding
+	tests := []struct {
+		name    string
+		env     []string
+		keys    int
+		publics int
+		errKey  string
+	}{
+		{name: "unset"},
+		{name: "signing keys", env: []string{"TANVO_ACCESS_TOKEN_KEYS=k2:" + seed + ",k1:" + seed}, keys: 2},
+		{name: "public keys", env: []string{"TANVO_ACCESS_TOKEN_PUBLIC_KEYS=id1:" + seed}, publics: 1},
+		{name: "bad signing key", env: []string{"TANVO_ACCESS_TOKEN_KEYS=" + seed}, errKey: "access_token_keys"},
+		{name: "bad public key", env: []string{"TANVO_ACCESS_TOKEN_PUBLIC_KEYS=id1:AAAA"}, errKey: "access_token_public_keys"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c, _, err := config.Load(config.Source{Environ: append([]string{dsn}, tt.env...)})
+			if (err != nil) != (tt.errKey != "") {
+				t.Fatalf("Load() error got = %v, want error = %v", err, tt.errKey != "")
+			}
+			if err != nil {
+				if !strings.Contains(err.Error(), tt.errKey) {
+					t.Errorf("Load() error got = %v, want = one naming %s", err, tt.errKey)
+				}
+				return
+			}
+			keys, err1 := c.AccessTokenKeyList()
+			pubs, err2 := c.AccessTokenPublicKeyList()
+			if err1 != nil || err2 != nil || len(keys) != tt.keys || len(pubs) != tt.publics {
+				t.Errorf("keys got = %d, %d (%v, %v), want = %d, %d", len(keys), len(pubs), err1, err2, tt.keys, tt.publics)
+			}
+		})
+	}
+}

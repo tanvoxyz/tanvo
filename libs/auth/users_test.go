@@ -18,7 +18,7 @@ func TestUsersRegister(t *testing.T) {
 		if out.User.Email != "user@email.com" || out.Organization.Name != "organization_name" || len(out.Membership.RoleIDs) == 0 {
 			t.Errorf("got = %+v, want a user, an organization and a membership", out)
 		}
-		if out.Token == "" || out.Session.Method != organization.AuthenticationMethodEmailPassword {
+		if out.RefreshToken == "" || out.Session.Method != organization.AuthenticationMethodEmailPassword {
 			t.Errorf("session = %+v, want an email_password session", out.Session)
 		}
 		if !out.User.HasPassword() || string(out.User.PasswordHash) == "password" {
@@ -128,7 +128,7 @@ func TestUsersLogin(t *testing.T) {
 			if out.Session.Method != organization.AuthenticationMethodEmailPassword || out.User.LastSignInAt == nil {
 				t.Errorf("got = %+v, want a signed-in user with an email_password session", out)
 			}
-			if _, err := e.sessions.Authenticate(e.ctx, out.Token); err != nil {
+			if _, err := e.sessions.Authenticate(e.ctx, out.Access.Token); err != nil {
 				t.Errorf("session token does not authenticate: %v", err)
 			}
 		})

@@ -151,6 +151,8 @@ placement:
 
 **自托管在一个进程内使用同一套方案。** `tanvo serve` 同时包含身份服务和验证方，用自己的密钥签名，把刷新令牌存在 `sessions` 中。控制台仍是一个 HTTP-only cookie，里面放刷新令牌，由控制台服务端获取并续期访问令牌。按请求查询不透明会话的旧方式直接删除，不与新方案并存。
 
+实现：`auth.Sessions` 在登录时签发两种令牌。`Refresh`（`AuthService.RefreshSession`，`POST /v1/auth:refresh_session`，匿名）是唯一读取 `sessions` 的地方；`Authenticate` 离线验证访问令牌（`auth.AccessTokens`），只再查一次拒绝列表。访问令牌的格式是 `base64url(claims).base64url(signature)`：claims 是 `tanvo.access.v1.AccessTokenClaims` 的确定性编码，在上下文前缀 `tanvo.access_token.v1.` 之后用 Ed25519 签名，过期时间不会晚于会话的过期时间。签名密钥来自 `TANVO_ACCESS_TOKEN_KEYS`，未设置时从 `TANVO_SECRET_KEY` 派生；`TANVO_ACCESS_TOKEN_PUBLIC_KEYS` 追加只用于验证的公钥，例如身份服务的公钥。两者都没有时，进程用自己生成的密钥签名，只适合单进程。登出和 `RevokeUser`（密码重置）吊销数据库行，并把会话 ID 放进拒绝列表（`port.RevokedSessions`），直到它们的访问令牌过期；列表保存在进程内，配置了 `TANVO_CACHE_URL` 时也写入共享缓存，因此每个进程都能立即看到登出。移除成员不需要拒绝列表：单元每个请求都会检查成员关系。自托管的成员资料副本就是单元自己的 `users` 表。控制台把刷新令牌放在 `tanvo_session` cookie 中，把访问令牌放在 `tanvo_access` cookie 中，后者比令牌早 30 秒过期；该 cookie 不存在时，控制台服务端会刷新令牌，刷新被拒绝时清除两个 cookie。
+
 ### 4.2 单元中的成员资料
 
 单元需要成员的邮箱和姓名，用于成员页面、邀请和审计日志。身份服务在变更流上发布资料变更，每个单元按用户 ID 保存一份只读副本，只复制在本单元某个组织中有成员关系的用户。身份服务才是事实来源。

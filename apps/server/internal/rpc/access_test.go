@@ -2,7 +2,6 @@ package rpc_test
 
 import (
 	"context"
-	"crypto/rand"
 	"maps"
 	"net/http"
 	"slices"
@@ -21,7 +20,6 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/access"
 	"github.com/tanvoxyz/tanvo/libs/core/auditlog"
-	"github.com/tanvoxyz/tanvo/libs/core/organization"
 	"github.com/tanvoxyz/tanvo/libs/core/permission"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	accessv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/access/v1"
@@ -155,12 +153,7 @@ func TestMemberships(t *testing.T) {
 // session returns a session of the user of m acting in s.Org.
 func session(t *testing.T, s *rpctest.Server, m *access.Membership) rpctest.Credential {
 	t.Helper()
-	d := auth.Deps{Tx: s.Store, Clock: s.Clock, IDs: core.UUIDv7Generator{}, Rand: rand.Reader}
-	token, _, err := auth.NewSessions(d, auth.DefaultSessionConfig()).Issue(t.Context(), m.UserID, organization.AuthenticationMethodEmailPassword, access.SSOClaims{}, auth.SessionMeta{})
-	if err != nil {
-		t.Fatalf("issue session: %v", err)
-	}
-	return rpctest.Credential{Token: token, Organization: s.Org.ID.String()}
+	return s.SessionOf(t, m.UserID)
 }
 
 func TestRoles(t *testing.T) {

@@ -1,14 +1,15 @@
 // The Connect transport of the console. In the browser it calls the
 // console server's proxy (/api/connect), which adds the session; during
-// server rendering it calls the API server directly with the session of
-// the request's cookie.
+// server rendering it calls the API server directly with the session's
+// access token, refreshed for the render when its cookie expired (the
+// browser's next call through the proxy stores the new one).
 import type { Interceptor, Transport } from "@connectrpc/connect";
 import { addStaticKeyToTransport } from "@connectrpc/connect-query";
 import { createConnectTransport } from "@connectrpc/connect-web";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
+import { type Access, resolveAccess } from "./server/access.ts";
 import { apiUrl } from "./server/config.ts";
-import { readCookie, sessionCookie } from "./server/session.ts";
 import { fetchUpstream } from "./server/upstream.ts";
 
 /** The header naming the organization a session acts in. */
@@ -28,8 +29,10 @@ const serverFetch: typeof fetch = (input, init) => fetchUpstream(input, { ...ini
 
 const serverTransport = (organizationId?: string): Transport => {
   const request = getRequest();
-  const token = readCookie(request, sessionCookie);
-  const forward: Interceptor = (next) => (req) => {
+  let access: Promise<Access> | undefined;
+  const forward: Interceptor = (next) => async (req) => {
+    access ??= resolveAccess(request);
+    const { token } = await access;
     if (token) req.header.set("authorization", `Bearer ${token}`);
     const lang = request.headers.get("accept-language");
     if (lang) req.header.set("accept-language", lang);

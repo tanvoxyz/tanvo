@@ -198,8 +198,8 @@ type SessionRepository interface {
 	// revoked, or fails with core.ErrNotFound.
 	Revoke(ctx context.Context, id core.SessionID, at time.Time) error
 	// RevokeByUser revokes every unrevoked session of user except keep
-	// (zero keeps none) and returns how many.
-	RevokeByUser(ctx context.Context, user core.UserID, keep core.SessionID, at time.Time) (int, error)
+	// (zero keeps none) and returns their IDs.
+	RevokeByUser(ctx context.Context, user core.UserID, keep core.SessionID, at time.Time) ([]core.SessionID, error)
 	// DeleteExpired removes the sessions that expired or were revoked
 	// before before, and returns how many.
 	DeleteExpired(ctx context.Context, before time.Time) (int, error)

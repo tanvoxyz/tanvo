@@ -223,11 +223,34 @@ func (s *Server) seed(t testing.TB) {
 		t.Fatalf("rpctest: create admin: %v", err)
 	}
 	s.User = u
-	token, _, err := auth.NewSessions(d, auth.DefaultSessionConfig()).Issue(ctx, u.ID, organization.AuthenticationMethodEmailPassword, access.SSOClaims{}, auth.SessionMeta{})
+	s.Session = s.SessionOf(t, u.ID)
+}
+
+// SessionOf opens a session of user and returns its access token acting
+// in Org. The token is signed with the key the servers derive from
+// SecretKey and lives as long as the session, so that tests may move the
+// clock.
+func (s *Server) SessionOf(t testing.TB, user core.UserID) Credential {
+	t.Helper()
+	d := auth.Deps{Tx: s.Store, Clock: s.Clock, IDs: core.UUIDv7Generator{}, Rand: rand.Reader}
+	key, err := app.NewAccessTokenKey(SecretKey)
+	if err != nil {
+		t.Fatalf("rpctest: access token key: %v", err)
+	}
+	cfg := auth.DefaultSessionConfig()
+	tokens, err := auth.NewAccessTokens(auth.AccessTokenConfig{Keys: []auth.ServiceTokenKey{key}, TTL: cfg.Lifetime}, s.Clock)
+	if err != nil {
+		t.Fatalf("rpctest: access tokens: %v", err)
+	}
+	sessions, err := auth.NewSessions(d, cfg, tokens, nil)
+	if err != nil {
+		t.Fatalf("rpctest: sessions: %v", err)
+	}
+	_, at, _, err := sessions.Issue(t.Context(), user, organization.AuthenticationMethodEmailPassword, access.SSOClaims{}, auth.SessionMeta{})
 	if err != nil {
 		t.Fatalf("rpctest: issue session: %v", err)
 	}
-	s.Session = Credential{Token: token, Organization: s.Org.ID.String()}
+	return Credential{Token: at.Token, Organization: s.Org.ID.String()}
 }
 
 // HTTPClient returns a client sending c with every request.

@@ -290,14 +290,23 @@ func New(ctx context.Context, o Options) (_ *App, err error) {
 		if err != nil {
 			return nil, err
 		}
+		accessTokenKeys, err := cfg.AccessTokenKeyList()
+		if err != nil {
+			return nil, err
+		}
+		accessTokenPublicKeys, err := cfg.AccessTokenPublicKeyList()
+		if err != nil {
+			return nil, err
+		}
 		if a.api, err = newAPI(mux, APIOptions{
 			Tx: a.store, Ingest: svc, EventReader: reader, AttributedUsage: a.stores, Billing: a.billing, MaxBytes: cfg.HTTPMaxBodyBytes, TrustedProxies: cfg.TrustedProxies,
 			Log: a.log, TracerProvider: tp, MeterProvider: mp, Clock: clock, AppURL: cfg.AppURL, APIURL: cfg.APIURL,
 			DisableSignup: cfg.DisableSignup, AnalyticsCacheTTL: cfg.AnalyticsCacheTTL,
 			AnalyticsCache: a.caches.named(cacheAnalytics, memoryCacheEntries), X402Reservations: a.caches.x402Reservations(), APIKeyCache: a.caches.sharedOnly(cacheAPIKeys), APIKeyCacheTTL: cfg.APIKeyCacheTTL, AuthAttempts: a.caches.attempts(), GoogleClientID: cfg.GoogleAuthClientID, GoogleClientSecret: cfg.GoogleAuthClientSecret,
 			WebhooksAllowPrivate: cfg.WebhooksAllowPrivate, OIDCAllowPrivate: cfg.OIDCAllowPrivate, SSOCrossOrganizationSessions: cfg.SSOCrossOrganizationSessions, SecretKey: secretKey,
-			ServiceTokenKeys: serviceTokenKeys,
-			Payments:         pay.svc, InboundWebhooks: pay.inbound, Integrations: integ.svc,
+			ServiceTokenKeys: serviceTokenKeys, AccessTokenKeys: accessTokenKeys, AccessTokenPublicKeys: accessTokenPublicKeys,
+			RevokedSessions: a.caches.sharedOnly(cacheRevokedSessions),
+			Payments:        pay.svc, InboundWebhooks: pay.inbound, Integrations: integ.svc,
 			Files: a.docs, Blobs: a.blobs.blobOrNil(),
 		}); err != nil {
 			return nil, err

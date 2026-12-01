@@ -23,9 +23,12 @@ func (h jobHandlers) registerAccessPurges(reg *jobs.Registry) error {
 		jobs.HandlerFunc[struct{}](func(ctx context.Context, j *jobs.Job[struct{}]) error {
 			// Sessions have no organization: the clock job deletes them
 			// itself, in one indexed delete.
-			sessions := auth.NewSessions(auth.Deps{
+			sessions, err := auth.NewSessions(auth.Deps{
 				Tx: h.tx, Clock: core.FixedClock(j.ScheduledAt), IDs: core.UUIDv7Generator{}, Rand: rand.Reader,
-			}, auth.DefaultSessionConfig())
+			}, auth.DefaultSessionConfig(), nil, nil)
+			if err != nil {
+				return err
+			}
 			s, st, err := sessions.Purge(ctx, sessionRetention)
 			if err != nil {
 				return err

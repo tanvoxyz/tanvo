@@ -26,7 +26,7 @@ type AuthDeps struct {
 	Resets *auth.PasswordResets
 	// OIDC runs the OpenID Connect sign-ins.
 	OIDC *auth.OIDC
-	// Sessions revokes the session of a sign-out.
+	// Sessions refreshes sessions and revokes the session of a sign-out.
 	Sessions *auth.Sessions
 	// IPs resolves the client address recorded with a session.
 	IPs *clientip.Resolver
@@ -273,15 +273,26 @@ func (s *AuthService) JoinOrganization(ctx context.Context, req *accessv1.JoinOr
 	return accessv1.JoinOrganizationResponse_builder{Organization: org}.Build(), nil
 }
 
+// RefreshSession implements AuthService.RefreshSession: it returns a new
+// access token of the session of a refresh token (cloud §4.1). The
+// refresh token is returned unchanged.
+func (s *AuthService) RefreshSession(ctx context.Context, req *accessv1.RefreshSessionRequest) (*accessv1.RefreshSessionResponse, error) {
+	sess, at, err := s.d.Sessions.Refresh(ctx, req.GetRefreshToken())
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	return accessv1.RefreshSessionResponse_builder{Session: session(&auth.SignedIn{RefreshToken: req.GetRefreshToken(), Access: at, Session: sess})}.Build(), nil
+}
+
 // SignOut implements AuthService.SignOut: it revokes the request's
-// session.
+// session, its refresh token at once and its access tokens through the
+// deny list.
 func (s *AuthService) SignOut(ctx context.Context, _ *accessv1.SignOutRequest) (*accessv1.SignOutResponse, error) {
-	if _, err := userSession(ctx); err != nil {
+	sess, err := userSession(ctx)
+	if err != nil {
 		return nil, err
 	}
-	info, _ := connect.CallInfoForServerContext(ctx)
-	token, _ := bearer(info)
-	if err := s.d.Sessions.Revoke(ctx, token); err != nil {
+	if err := s.d.Sessions.Revoke(ctx, sess.ID); err != nil {
 		return nil, Error(ctx, err)
 	}
 	return &accessv1.SignOutResponse{}, nil
@@ -363,7 +374,10 @@ func organizationAccess(o auth.OrganizationAccess) *accessv1.OrganizationAccess 
 }
 
 func session(in *auth.SignedIn) *accessv1.Session {
-	return accessv1.Session_builder{Token: new(in.Token), ExpiresAt: Timestamp(in.Session.ExpiresAt)}.Build()
+	return accessv1.Session_builder{
+		RefreshToken: new(in.RefreshToken), ExpiresAt: Timestamp(in.Session.ExpiresAt),
+		AccessToken: new(in.Access.Token), AccessTokenExpiresAt: Timestamp(in.Access.ExpiresAt),
+	}.Build()
 }
 
 func user(u *access.User) *accessv1.User {

@@ -247,7 +247,7 @@ func TestOIDCGoogle(t *testing.T) {
 			ci := newInvite(e.t, e.env, e.org(), "invited@bar.com", permission.BuiltInRoleManager)
 			return BeginRequest{Method: google, Intent: IntentAcceptInvite, InviteToken: ci.Token}
 		}, claims: email("invited@bar.com"), check: func(t *testing.T, e *oidcEnv, out *SignedIn) {
-			if out.User.Email != "invited@bar.com" || !slices.Equal(out.Membership.RoleIDs, roleIDs(permission.BuiltInRoleManager)) || out.Session.Method != google || out.Token == "" {
+			if out.User.Email != "invited@bar.com" || !slices.Equal(out.Membership.RoleIDs, roleIDs(permission.BuiltInRoleManager)) || out.Session.Method != google || out.RefreshToken == "" {
 				t.Errorf("got = %+v", out)
 			}
 			if len(out.User.PasswordHash) != 0 {
@@ -382,7 +382,7 @@ func TestOIDCOrganizationLogin(t *testing.T) {
 			if code(err) != tt.code || fieldOf(err) != tt.field {
 				t.Fatalf("got = %s on %q, want = %s on %q", code(err), fieldOf(err), tt.code, tt.field)
 			}
-			if err == nil && (out.User.Email != access.NormalizeEmail(tt.typed) || out.Token == "") {
+			if err == nil && (out.User.Email != access.NormalizeEmail(tt.typed) || out.RefreshToken == "") {
 				t.Errorf("signed in %s, want = %s", out.User.Email, tt.typed)
 			}
 			if tt.check != nil {

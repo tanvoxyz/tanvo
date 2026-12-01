@@ -58,7 +58,8 @@ var cachedKeyProcedures = map[string]bool{
 	eventv1connect.EventServiceEstimateInstantFeesProcedure: true,
 }
 
-// SessionAuthenticator resolves a session token (libs/auth Sessions).
+// SessionAuthenticator resolves the access token of a session (libs/auth
+// Sessions).
 type SessionAuthenticator interface {
 	// Authenticate returns the live session of token, or
 	// auth.ErrUnauthenticated.
@@ -115,12 +116,12 @@ func WithPrincipal(ctx context.Context, p auth.Principal) context.Context {
 //
 //   - anonymous RPCs pass without one;
 //   - portal RPCs take a customer portal token;
-//   - the other RPCs take an MCP token, an API key or a user session
-//     token. An MCP token acts as its member in its organization, whatever
-//     the header. A session acts in the organization named by
-//     [OrganizationHeader], where the user needs an active membership;
-//     with the header the token is only tried as a session, without it as
-//     an API key first.
+//   - the other RPCs take an MCP token, an API key or the access token of
+//     a user session (cloud §4.1), verified offline. MCP and access tokens
+//     hold a dot and API keys do not. An MCP token acts as its member in
+//     its organization, whatever the header. A session acts in the
+//     organization named by [OrganizationHeader], where the user needs an
+//     active membership; an API key is refused with the header.
 //
 // An API key may call only RPCs with an api_resource, granted at the read
 // level for NO_SIDE_EFFECTS RPCs and the write level otherwise. A user
@@ -181,25 +182,30 @@ func (a Authenticators) authenticate(ctx context.Context, rule *commonv1.Access,
 		}
 		return auth.PortalPrincipal(c), nil
 	}
-	if a.ServiceTokens != nil && strings.Contains(token, ".") {
-		// Service tokens hold a dot, which API keys and session tokens
-		// do not; a token that does not verify is tried as the others.
-		if c, err := a.ServiceTokens.Verify(token, auth.ServiceTokenAudienceMCP); err == nil {
-			return a.Authz.ServicePrincipal(ctx, c)
-		}
-	}
 	orgHeader := strings.TrimSpace(info.RequestHeader().Get(OrganizationHeader))
-	if orgHeader == "" && a.Keys != nil {
-		authenticate := a.Keys.Authenticate
-		if cached {
-			authenticate = a.Keys.AuthenticateCached
+	if !strings.Contains(token, ".") {
+		// API keys hold no dot; service and access tokens do.
+		if orgHeader != "" || a.Keys == nil {
+			return auth.Principal{}, auth.ErrUnauthenticated
 		}
-		key, err := authenticate(ctx, token)
-		if err == nil {
+		if cached {
+			key, err := a.Keys.AuthenticateCached(ctx, token)
+			if err != nil {
+				return auth.Principal{}, err
+			}
 			return auth.APIKeyPrincipal(key), nil
 		}
-		if !errors.Is(err, auth.ErrUnauthenticated) {
+		key, err := a.Keys.Authenticate(ctx, token)
+		if err != nil {
 			return auth.Principal{}, err
+		}
+		return auth.APIKeyPrincipal(key), nil
+	}
+	if a.ServiceTokens != nil {
+		// A token that does not verify as a service token is tried as an
+		// access token.
+		if c, err := a.ServiceTokens.Verify(token, auth.ServiceTokenAudienceMCP); err == nil {
+			return a.Authz.ServicePrincipal(ctx, c)
 		}
 	}
 	if a.Sessions == nil {

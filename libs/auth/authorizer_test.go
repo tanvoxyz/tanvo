@@ -175,7 +175,7 @@ func TestAuthorizerUserPrincipal(t *testing.T) {
 			if tt.claims != nil {
 				claims = tt.claims(e, o)
 			}
-			_, sess, err := e.sessions.Issue(e.ctx, u.ID, tt.method, claims, SessionMeta{})
+			_, _, sess, err := e.sessions.Issue(e.ctx, u.ID, tt.method, claims, SessionMeta{})
 			if err != nil {
 				t.Fatal(err)
 			}

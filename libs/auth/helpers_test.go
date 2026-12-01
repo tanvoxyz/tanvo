@@ -94,7 +94,7 @@ func newEnv(t *testing.T, cfg ...UsersConfig) *env {
 	t.Helper()
 	e := &env{t: t, ctx: t.Context(), store: memstore.New(), clock: &testClock{t: time.Date(2026, 5, 4, 10, 0, 0, 0, time.UTC)}, log: &recorder{}}
 	e.deps = Deps{Tx: e.store, Clock: e.clock, IDs: core.UUIDv7Generator{}, Rand: rand.Reader, SecurityLog: e.log, Logger: slog.New(slog.DiscardHandler)}
-	e.sessions = NewSessions(e.deps, DefaultSessionConfig())
+	e.sessions = mustSessions(t, e.deps, DefaultSessionConfig())
 	e.hasher = testHasher()
 	var uc UsersConfig
 	if len(cfg) > 0 {
@@ -242,3 +242,13 @@ func fieldOf(err error) string {
 }
 
 func ptr[T any](v T) *T { return &v }
+
+// mustSessions returns the session service of d with a per-process key.
+func mustSessions(t *testing.T, d Deps, cfg SessionConfig) *Sessions {
+	t.Helper()
+	s, err := NewSessions(d, cfg, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s
+}

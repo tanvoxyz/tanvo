@@ -37,8 +37,8 @@ func TestAuthSessionLifecycle(t *testing.T) {
 	if got := up.GetOrganization().GetOrganizationName(); got != "FooBar" {
 		t.Errorf("got organization = %q, want = FooBar", got)
 	}
-	if up.GetSession().GetToken() == "" || up.GetOrganization().GetRoleCode() == "" {
-		t.Errorf("got session %q, role %q, want both set", up.GetSession().GetToken(), up.GetOrganization().GetRoleCode())
+	if up.GetSession().GetRefreshToken() == "" || up.GetSession().GetAccessToken() == "" || up.GetOrganization().GetRoleCode() == "" {
+		t.Errorf("got session %v, role %q, want both tokens and the role set", up.GetSession(), up.GetOrganization().GetRoleCode())
 	}
 	// The organization gets its default billing entity, coded after its
 	// name.
@@ -77,7 +77,7 @@ func TestAuthSessionLifecycle(t *testing.T) {
 	}
 
 	// The session acts without an organization on the authenticated RPCs.
-	sess := rpctest.Credential{Token: in.GetSession().GetToken()}
+	sess := rpctest.Credential{Token: in.GetSession().GetAccessToken()}
 	me, err := authClient(s, sess).GetCurrentUser(ctx, accessv1.GetCurrentUserRequest_builder{}.Build())
 	if err != nil {
 		t.Fatalf("GetCurrentUser: %v", err)
@@ -86,12 +86,31 @@ func TestAuthSessionLifecycle(t *testing.T) {
 		t.Errorf("got %s with %d organizations, want = foo@bar.com with 1", me.GetUser().GetEmail(), len(me.GetOrganizations()))
 	}
 
+	// The refresh token is not an access token, and refreshes the session.
+	if _, err := authClient(s, rpctest.Credential{Token: in.GetSession().GetRefreshToken()}).GetCurrentUser(ctx, accessv1.GetCurrentUserRequest_builder{}.Build()); connect.CodeOf(err) != connect.CodeUnauthenticated {
+		t.Errorf("GetCurrentUser() with the refresh token got = %v, want = Unauthenticated", err)
+	}
+	refresh := accessv1.RefreshSessionRequest_builder{RefreshToken: new(in.GetSession().GetRefreshToken())}.Build()
+	re, err := anon.RefreshSession(ctx, refresh)
+	if err != nil {
+		t.Fatalf("RefreshSession: %v", err)
+	}
+	if re.GetSession().GetAccessToken() == "" || re.GetSession().GetRefreshToken() != in.GetSession().GetRefreshToken() || re.GetSession().GetAccessTokenExpiresAt() == nil {
+		t.Errorf("RefreshSession() got = %v, want = a new access token and the same refresh token", re.GetSession())
+	}
+	if _, err := authClient(s, rpctest.Credential{Token: re.GetSession().GetAccessToken()}).GetCurrentUser(ctx, accessv1.GetCurrentUserRequest_builder{}.Build()); err != nil {
+		t.Errorf("GetCurrentUser() with the refreshed token got = %v, want = nil", err)
+	}
+
 	if _, err := authClient(s, sess).SignOut(ctx, accessv1.SignOutRequest_builder{}.Build()); err != nil {
 		t.Fatalf("SignOut: %v", err)
 	}
 	_, err = authClient(s, sess).GetCurrentUser(ctx, accessv1.GetCurrentUserRequest_builder{}.Build())
 	if connect.CodeOf(err) != connect.CodeUnauthenticated {
 		t.Errorf("got %v after sign-out, want = Unauthenticated", err)
+	}
+	if _, err := anon.RefreshSession(ctx, refresh); connect.CodeOf(err) != connect.CodeUnauthenticated {
+		t.Errorf("RefreshSession() after sign-out got = %v, want = Unauthenticated", err)
 	}
 }
 
@@ -239,7 +258,7 @@ func TestJoinOrganization(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	user := authClient(s, rpctest.Credential{Token: in.GetSession().GetToken()})
+	user := authClient(s, rpctest.Credential{Token: in.GetSession().GetAccessToken()})
 
 	t.Log("source: spec/graphql/mutations/invites/join_organization_spec.rb:46")
 	other := inviteToken(t, s, "other@bar.com")
@@ -306,7 +325,7 @@ func TestAcceptInviteExistingUser(t *testing.T) {
 	if err != nil {
 		t.Fatalf("AcceptInvite: %v", err)
 	}
-	if got := out.GetOrganization().GetOrganizationId(); got != s.Org.ID.String() || out.GetSession().GetToken() == "" {
+	if got := out.GetOrganization().GetOrganizationId(); got != s.Org.ID.String() || out.GetSession().GetAccessToken() == "" {
 		t.Errorf("got organization %s, want = %s with a session", got, s.Org.ID)
 	}
 }

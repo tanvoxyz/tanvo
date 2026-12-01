@@ -68,13 +68,13 @@ func TestPasswordResetsReset(t *testing.T) {
 		e := newEnv(t)
 		u := e.user("gavin@hooli.com", "old")
 		e.member(u, e.org(), permission.BuiltInRoleAdmin)
-		old, _, _ := e.sessions.Issue(e.ctx, u.ID, organization.AuthenticationMethodEmailPassword, access.SSOClaims{}, SessionMeta{})
+		_, old, _, _ := e.sessions.Issue(e.ctx, u.ID, organization.AuthenticationMethodEmailPassword, access.SSOClaims{}, SessionMeta{})
 		tok := e.resetToken(u.Email)
 		out, err := e.resets.Reset(e.ctx, tok, "new", SessionMeta{})
 		if err != nil {
 			t.Fatal(err)
 		}
-		if out.User.ID != u.ID || out.Token == "" {
+		if out.User.ID != u.ID || out.RefreshToken == "" {
 			t.Errorf("got = %+v", out)
 		}
 		if _, err := e.users.Login(e.ctx, u.Email, "new", SessionMeta{}); err != nil {
@@ -83,10 +83,10 @@ func TestPasswordResetsReset(t *testing.T) {
 		if _, err := e.users.Login(e.ctx, u.Email, "old", SessionMeta{}); code(err) != CodeIncorrectLoginOrPassword {
 			t.Errorf("login with the old password = %v", err)
 		}
-		if _, err := e.sessions.Authenticate(e.ctx, old); err == nil {
+		if _, err := e.sessions.Authenticate(e.ctx, old.Token); err == nil {
 			t.Error("session from before the reset still valid")
 		}
-		if _, err := e.sessions.Authenticate(e.ctx, out.Token); err != nil {
+		if _, err := e.sessions.Authenticate(e.ctx, out.Access.Token); err != nil {
 			t.Errorf("new session: %v", err)
 		}
 		if _, err := e.resets.Reset(e.ctx, tok, "again", SessionMeta{}); code(err) != "password_reset_not_found" {

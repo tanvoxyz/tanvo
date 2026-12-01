@@ -1,0 +1,45 @@
+// Copyright 2026 The Tanvo Authors
+// SPDX-License-Identifier: Apache-2.0
+
+edition = "2023";
+
+package tanvo.access.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// AccessTokenClaims are what an access token of a session proves: who
+// signed in, in which session and how, until expires_at (cloud §4.1).
+// They name no organization: the cell checks the membership and the
+// organization's sign-in methods on each request.
+//
+// A token is
+//
+//	base64url(claims) "." base64url(signature)
+//
+// without padding, where claims is the binary encoding of this message
+// and signature is the Ed25519 signature of the bytes
+// "tanvo.access_token.v1." followed by claims, made with the key that
+// key_id names.
+message AccessTokenClaims {
+  // The format version; 1.
+  int32 version = 1;
+  // The ID of the signing key.
+  string key_id = 2;
+  // The session the token was issued for.
+  string session_id = 3;
+  // The signed-in user.
+  string user_id = 4;
+  // The sign-in method (`email_password`, `google_oauth`, `okta`,
+  // `entra_id`, `oidc`).
+  string method = 5;
+  // For a single sign-on session, the organization whose connection
+  // authenticated the user.
+  string sso_organization_id = 6;
+  // For a single sign-on session, the identity provider tenant of that
+  // connection; empty when the connection serves several tenants.
+  string sso_issuer = 7;
+  // The issue instant.
+  google.protobuf.Timestamp issued_at = 8;
+  // The end of validity.
+  google.protobuf.Timestamp expires_at = 9;
+}

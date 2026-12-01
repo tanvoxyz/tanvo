@@ -75,9 +75,9 @@ func testSession(t *testing.T, h Harness) {
 			equal(t, "GetByTokenHash() after Revoke() keeps the first instant", got, s3)
 			wantErr(t, "Revoke() unknown", r.Sessions.Revoke(ctx, core.NewID[core.SessionID](e.ids), now), core.ErrNotFound)
 
-			n, err := r.Sessions.RevokeByUser(ctx, alice.ID, s1.ID, at(3*time.Hour))
+			ids, err := r.Sessions.RevokeByUser(ctx, alice.ID, s1.ID, at(3*time.Hour))
 			noErr(t, "RevokeByUser()", err)
-			equal(t, "RevokeByUser() count", n, 1)
+			equal(t, "RevokeByUser() ids", ids, []core.SessionID{s2.ID})
 			for _, c := range []struct {
 				token string
 				want  *time.Time
@@ -89,7 +89,7 @@ func testSession(t *testing.T, h Harness) {
 
 			// s2 and s3 are revoked before the cut-off; b1 expires before it.
 			b1.ExpiresAt = at(time.Hour)
-			n, err = r.Sessions.DeleteExpired(ctx, at(4*time.Hour))
+			n, err := r.Sessions.DeleteExpired(ctx, at(4*time.Hour))
 			noErr(t, "DeleteExpired()", err)
 			equal(t, "DeleteExpired() count", n, 2)
 			for _, c := range []struct {

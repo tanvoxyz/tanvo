@@ -122,6 +122,16 @@ service AuthService {
     };
     option (tanvo.common.v1.access) = {authenticated: true};
   }
+
+  // Returns a new access token of the session of a refresh token. An
+  // unknown, expired, idle or revoked session fails with Unauthenticated.
+  rpc RefreshSession(RefreshSessionRequest) returns (RefreshSessionResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth:refresh_session"
+      body: "*"
+    };
+    option (tanvo.common.v1.access) = {anonymous: true};
+  }
 }
 
 // SsoConnectionService configures the OpenID Connect providers members may
@@ -214,12 +224,18 @@ enum OidcIntent {
   OIDC_INTENT_ACCEPT_INVITE = 3;
 }
 
-// Session is a signed-in session.
+// Session is a signed-in session and its credentials (cloud §4.1).
 message Session {
-  // The opaque session token.
-  string token = 1;
-  // When the session expires unless used.
+  // The opaque refresh token, which only RefreshSession accepts. The
+  // console keeps it in an HTTP-only cookie.
+  string refresh_token = 1;
+  // When the session expires, unless it is idle or revoked first.
   google.protobuf.Timestamp expires_at = 2;
+  // A signed access token of the session, the bearer credential of the
+  // other RPCs, valid for ten minutes.
+  string access_token = 3;
+  // When the access token expires.
+  google.protobuf.Timestamp access_token_expires_at = 4;
 }
 
 // OrganizationAccess is one organization the signed-in user belongs to.
@@ -584,6 +600,23 @@ message SignOutRequest {}
 
 // SignOutResponse is the response of AuthService.SignOut.
 message SignOutResponse {}
+
+// RefreshSessionRequest is the request of AuthService.RefreshSession.
+message RefreshSessionRequest {
+  // The refresh token of the session.
+  string refresh_token = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.field_behavior) = INPUT_ONLY,
+    (buf.validate.field).required = true
+  ];
+}
+
+// RefreshSessionResponse is the response of AuthService.RefreshSession.
+message RefreshSessionResponse {
+  // The session, with its new access token; the refresh token is not
+  // repeated.
+  Session session = 1;
+}
 
 // JoinOrganizationRequest is the request of AuthService.JoinOrganization.
 message JoinOrganizationRequest {

@@ -1721,6 +1721,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.access.v1.LookupInviteResponse'
+  /v1/auth:refresh_session:
+    post:
+      tags:
+        - AuthService
+      summary: RefreshSession
+      description: |-
+        Returns a new access token of the session of a refresh token. An
+         unknown, expired, idle or revoked session fails with Unauthenticated.
+      operationId: tanvo.access.v1.AuthService.RefreshSession
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/tanvo.access.v1.RefreshSessionRequest'
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.access.v1.RefreshSessionResponse'
   /v1/auth:request_password_reset:
     post:
       tags:
@@ -17816,6 +17838,70 @@ components:
       title: AcceptInviteResponse
       additionalProperties: false
       description: AcceptInviteResponse is the response of AuthService.AcceptInvite.
+    tanvo.access.v1.AccessTokenClaims:
+      type: object
+      properties:
+        version:
+          type: integer
+          title: version
+          format: int32
+          description: The format version; 1.
+        key_id:
+          type: string
+          title: key_id
+          description: The ID of the signing key.
+        session_id:
+          type: string
+          title: session_id
+          description: The session the token was issued for.
+        user_id:
+          type: string
+          title: user_id
+          description: The signed-in user.
+        method:
+          type: string
+          title: method
+          description: |-
+            The sign-in method (`email_password`, `google_oauth`, `okta`,
+             `entra_id`, `oidc`).
+        sso_organization_id:
+          type: string
+          title: sso_organization_id
+          description: |-
+            For a single sign-on session, the organization whose connection
+             authenticated the user.
+        sso_issuer:
+          type: string
+          title: sso_issuer
+          description: |-
+            For a single sign-on session, the identity provider tenant of that
+             connection; empty when the connection serves several tenants.
+        issued_at:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: issued_at
+          description: The issue instant.
+        expires_at:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: expires_at
+          description: The end of validity.
+      title: AccessTokenClaims
+      additionalProperties: false
+      description: |-
+        AccessTokenClaims are what an access token of a session proves: who
+         signed in, in which session and how, until expires_at (cloud §4.1).
+         They name no organization: the cell checks the membership and the
+         organization's sign-in methods on each request.
+
+         A token is
+
+        	base64url(claims) "." base64url(signature)
+
+         without padding, where claims is the binary encoding of this message
+         and signature is the Ed25519 signature of the bytes
+         "tanvo.access_token.v1." followed by claims, made with the key that
+         key_id names.
     tanvo.access.v1.ApiAccessLevel:
       type: string
       title: ApiAccessLevel
@@ -18762,6 +18848,32 @@ components:
       title: OrganizationAccess
       additionalProperties: false
       description: OrganizationAccess is one organization the signed-in user belongs to.
+    tanvo.access.v1.RefreshSessionRequest:
+      type: object
+      properties:
+        refresh_token:
+          type: string
+          title: refresh_token
+          description: The refresh token of the session.
+          writeOnly: true
+      title: RefreshSessionRequest
+      required:
+        - refresh_token
+      additionalProperties: false
+      description: RefreshSessionRequest is the request of AuthService.RefreshSession.
+    tanvo.access.v1.RefreshSessionResponse:
+      type: object
+      properties:
+        session:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.access.v1.Session'
+          title: session
+          description: |-
+            The session, with its new access token; the refresh token is not
+             repeated.
+      title: RefreshSessionResponse
+      additionalProperties: false
+      description: RefreshSessionResponse is the response of AuthService.RefreshSession.
     tanvo.access.v1.RequestPasswordResetRequest:
       type: object
       properties:
@@ -19033,18 +19145,31 @@ components:
     tanvo.access.v1.Session:
       type: object
       properties:
-        token:
+        refresh_token:
           type: string
-          title: token
-          description: The opaque session token.
+          title: refresh_token
+          description: |-
+            The opaque refresh token, which only RefreshSession accepts. The
+             console keeps it in an HTTP-only cookie.
         expires_at:
           allOf:
             - $ref: '#/components/schemas/google.protobuf.Timestamp'
           title: expires_at
-          description: When the session expires unless used.
+          description: When the session expires, unless it is idle or revoked first.
+        access_token:
+          type: string
+          title: access_token
+          description: |-
+            A signed access token of the session, the bearer credential of the
+             other RPCs, valid for ten minutes.
+        access_token_expires_at:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: access_token_expires_at
+          description: When the access token expires.
       title: Session
       additionalProperties: false
-      description: Session is a signed-in session.
+      description: Session is a signed-in session and its credentials (cloud §4.1).
     tanvo.access.v1.SignInWithPasswordRequest:
       type: object
       properties:

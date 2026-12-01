@@ -107,6 +107,45 @@ func TestParseServiceTokenKeys(t *testing.T) {
 	}
 }
 
+func TestParseServiceTokenPublicKeys(t *testing.T) {
+	k, err := ParseServiceTokenKey("a:" + base64.RawURLEncoding.EncodeToString(bytes.Repeat([]byte{7}, 32)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pub := k.Public().String()
+	tests := []struct {
+		name    string
+		entries []string
+		ids     []string
+		ok      bool
+	}{
+		{name: "none", ok: true},
+		{name: "blank skipped", entries: []string{"", pub}, ids: []string{"a"}, ok: true},
+		{name: "duplicate", entries: []string{pub, pub}},
+		{name: "no id", entries: []string{"abc"}},
+		{name: "bad base64", entries: []string{"a:!!"}},
+		{name: "short key", entries: []string{"a:AAAA"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			keys, err := ParseServiceTokenPublicKeys(tt.entries)
+			if (err == nil) != tt.ok {
+				t.Fatalf("error got = %v, want ok = %v", err, tt.ok)
+			}
+			var ids []string
+			for _, k := range keys {
+				ids = append(ids, k.ID)
+			}
+			if !slices.Equal(ids, tt.ids) {
+				t.Errorf("ids got = %v, want = %v", ids, tt.ids)
+			}
+			if tt.ok && len(keys) == 1 && !bytes.Equal(keys[0].PublicKey, k.Public().PublicKey) {
+				t.Errorf("key got = %x, want = %x", keys[0].PublicKey, k.Public().PublicKey)
+			}
+		})
+	}
+}
+
 func TestGenerateServiceTokenKey(t *testing.T) {
 	rnd := bytes.NewReader(bytes.Repeat([]byte{9}, 64))
 	k, err := GenerateServiceTokenKey(rnd, "")
