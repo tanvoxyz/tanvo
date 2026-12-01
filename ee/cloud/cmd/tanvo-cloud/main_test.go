@@ -62,3 +62,38 @@ func TestRegistryValidate(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadRouterConfig(t *testing.T) {
+	valid := map[string]string{
+		"TANVO_ROUTER_REGION": "fra", "TANVO_ROUTER_CLOUD_URL": "http://cloud.svc", "TANVO_ROUTER_CLOUD_TOKEN": "token",
+		"TANVO_ROUTER_IDENTITY_URL": "http://identity.svc",
+	}
+	for _, tt := range []struct {
+		name string
+		set  map[string]string
+		want string
+	}{
+		{name: "valid"},
+		{name: "bad region", set: map[string]string{"TANVO_ROUTER_REGION": "Frankfurt"}, want: "TANVO_ROUTER_REGION"},
+		{name: "no identity", set: map[string]string{"TANVO_ROUTER_IDENTITY_URL": ""}, want: "TANVO_ROUTER_IDENTITY_URL"},
+		{name: "bad burst", set: map[string]string{"TANVO_ROUTER_BURST": "-1"}, want: "TANVO_ROUTER_BURST"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg, err := loadRouterConfig(func(k string) string {
+				if v, ok := tt.set[k]; ok {
+					return v
+				}
+				return valid[k]
+			})
+			if tt.want == "" {
+				if err != nil || cfg.listen != ":8095" || cfg.defaults.RequestsPerSecond != 100 {
+					t.Errorf("loadRouterConfig() got = %+v, %v, want = valid with the defaults", cfg, err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Errorf("loadRouterConfig() error got = %v, want = %q", err, tt.want)
+			}
+		})
+	}
+}

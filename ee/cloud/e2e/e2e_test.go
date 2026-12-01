@@ -13,11 +13,11 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -36,6 +36,7 @@ import (
 	"github.com/tanvoxyz/tanvo/ee/cloud/directory"
 	"github.com/tanvoxyz/tanvo/ee/cloud/internal/pgtest"
 	"github.com/tanvoxyz/tanvo/ee/cloud/registry"
+	"github.com/tanvoxyz/tanvo/ee/cloud/router"
 	"github.com/tanvoxyz/tanvo/ee/cloud/tokens"
 	accessv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/access/v1"
 	"github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/access/v1/accessv1connect"
@@ -289,6 +290,34 @@ func TestCloud(t *testing.T) {
 	}
 
 	dir := cloudv1connect.NewDirectoryServiceClient(client(cloud.URL, headers{"Authorization": "Bearer " + routerToken}))
+
+	// The region's router, following the directory.
+	identityURL, _ := url.Parse("http://" + identityAddr)
+	routes := router.NewDirectory(dir, "fra", nil)
+	followCtx, stopFollowing := context.WithCancel(context.Background())
+	following := make(chan struct{})
+	go func() {
+		routes.Follow(followCtx)
+		close(following)
+	}()
+	t.Cleanup(func() {
+		stopFollowing()
+		<-following
+	})
+	edge := httptest.NewServer(router.New(router.Config{
+		Region: "fra", Directory: routes, Identity: identityURL, Limiter: router.NewLocalLimiter(),
+		Defaults: router.Limits{RequestsPerSecond: 100, MaxBodyBytes: 1 << 20},
+	}))
+	t.Cleanup(edge.Close)
+	for !routes.Loaded() {
+		time.Sleep(10 * time.Millisecond)
+	}
+	// A request naming no organization reaches identity.
+	me, err := accessv1connect.NewAuthServiceClient(client(edge.URL, headers{"Authorization": "Bearer " + token})).GetCurrentUser(ctx, &accessv1.GetCurrentUserRequest{})
+	if err != nil || me.GetUser().GetEmail() != "ada@example.com" {
+		t.Errorf("GetCurrentUser() through the router got = %v (%v), want = ada@example.com", me, err)
+	}
+
 	seen := map[string]bool{}
 	for _, o := range orgs {
 		look, err := dir.LookupOrganization(ctx, cloudv1.LookupOrganizationRequest_builder{OrganizationId: new(o.GetId())}.Build())
@@ -297,10 +326,10 @@ func TestCloud(t *testing.T) {
 		}
 		e := look.GetEntry()
 		seen[e.GetCellId()] = true
-		// The member reaches the organization in its cell, as the router
-		// forwards it, with the cell's copy of their membership.
-		org, err := organizationv1connect.NewOrganizationServiceClient(client(e.GetCellUrl(), headers{
-			"Authorization": "Bearer " + token, "X-Tanvo-Organization": o.GetId(), "X-Tanvo-Cell-Epoch": fmt.Sprint(e.GetEpoch()),
+		// The member reaches the organization in its cell through the
+		// router, with the cell's copy of their membership.
+		org, err := organizationv1connect.NewOrganizationServiceClient(client(edge.URL, headers{
+			"Authorization": "Bearer " + token, "X-Tanvo-Organization": o.GetId(),
 		})).GetOrganization(ctx, &organizationv1.GetOrganizationRequest{})
 		if err != nil {
 			t.Errorf("GetOrganization() in %s: %v", e.GetCellId(), err)

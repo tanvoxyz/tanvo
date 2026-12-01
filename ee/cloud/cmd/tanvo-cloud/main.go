@@ -3,9 +3,11 @@
 
 // Command tanvo-cloud runs Tanvo Cloud's control plane (cloud §5): the
 // organization directory and its change feed, the global claims, and the
-// creation of organizations in the cells of their regions.
+// creation of organizations in the cells of their regions; and its
+// regional router (cloud §5.4).
 //
 //	tanvo-cloud serve                    migrate, then serve the control plane
+//	tanvo-cloud router                   serve a region's router
 //	tanvo-cloud migrate                  apply the directory's migrations
 //	tanvo-cloud registry validate [DIR]  check the region and cell registries
 //	tanvo-cloud public-key               print the cell admin key's public key, for the cells
@@ -20,6 +22,18 @@
 //	TANVO_CLOUD_CELL_ADMIN_KEY            the key signing cell admin tokens, <key id>:<seed> (serve, public-key)
 //	TANVO_CLOUD_LISTEN                    the listen address, :8094 by default (serve)
 //	TANVO_LOG_LEVEL                       debug, info (default), warn or error
+//
+// The router reads:
+//
+//	TANVO_ROUTER_REGION               the region's code (required)
+//	TANVO_ROUTER_CLOUD_URL            the control plane's internal URL (required)
+//	TANVO_ROUTER_CLOUD_TOKEN          the router's token at the control plane (required)
+//	TANVO_ROUTER_IDENTITY_URL         identity's internal URL, for requests naming no organization (required)
+//	TANVO_ROUTER_VALKEY_URL           the region's Valkey, sharing the rate limits between replicas; each replica limits alone when unset
+//	TANVO_ROUTER_REQUESTS_PER_SECOND  the rate of an organization whose plan sets none, 100 by default
+//	TANVO_ROUTER_BURST                its burst, 200 by default
+//	TANVO_ROUTER_MAX_BODY_BYTES       its largest request body, 16 MiB by default
+//	TANVO_ROUTER_LISTEN               the listen address, :8095 by default
 //
 // Telemetry is configured by the standard OTEL_* variables.
 package main
@@ -49,6 +63,7 @@ const usage = `usage: tanvo-cloud <command>
 
 commands:
   serve                    apply the migrations, then serve the control plane
+  router                   serve a region's router
   migrate                  apply the directory's migrations
   registry validate [DIR]  check the region and cell registries (DIR or TANVO_CLOUD_REGISTRY)
   public-key               print the cell admin key's public key, for the cells' TANVO_CELL_ADMIN_PUBLIC_KEYS
@@ -97,7 +112,7 @@ func run(ctx context.Context, args []string, getenv func(string) string) error {
 		}
 		fmt.Println(key.Public())
 		return nil
-	case "serve", "migrate":
+	case "serve", "migrate", "router":
 		if len(args) > 1 {
 			return fmt.Errorf("%s: unexpected arguments %q", args[0], args[1:])
 		}
@@ -110,6 +125,22 @@ func run(ctx context.Context, args []string, getenv func(string) string) error {
 		if err := level.UnmarshalText([]byte(v)); err != nil {
 			return fmt.Errorf("TANVO_LOG_LEVEL: %w", err)
 		}
+	}
+	if args[0] == "router" {
+		cfg, err := loadRouterConfig(getenv)
+		if err != nil {
+			return err
+		}
+		tel, err := setupTelemetry(ctx, level)
+		if err != nil {
+			return err
+		}
+		defer func() {
+			if err := tel.shutdown(context.WithoutCancel(ctx)); err != nil {
+				tel.log.Warn("telemetry shutdown", "error", err)
+			}
+		}()
+		return serveRouter(ctx, tel, cfg)
 	}
 	var cfg serveConfig
 	if args[0] == "serve" {
@@ -127,7 +158,7 @@ func run(ctx context.Context, args []string, getenv func(string) string) error {
 			tel.log.Warn("telemetry shutdown", "error", err)
 		}
 	}()
-	pool, err := connect(ctx, getenv("TANVO_CLOUD_DATABASE_URL"))
+	pool, err := connectDB(ctx, getenv("TANVO_CLOUD_DATABASE_URL"))
 	if err != nil {
 		return err
 	}
@@ -195,8 +226,8 @@ func loadRegistry(dir string) (*registry.Registry, error) {
 	return reg, nil
 }
 
-// connect opens the pool of url.
-func connect(ctx context.Context, url string) (*pgxpool.Pool, error) {
+// connectDB opens the pool of url.
+func connectDB(ctx context.Context, url string) (*pgxpool.Pool, error) {
 	const env = "TANVO_CLOUD_DATABASE_URL"
 	if url == "" {
 		return nil, fmt.Errorf("%s is required: the directory's database", env)
