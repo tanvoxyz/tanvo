@@ -139,8 +139,10 @@ func TestCreateWebhookEndpointRules(t *testing.T) {
 	t.Run("duplicate url", func(t *testing.T) {
 		t.Log("source: app/models/webhook_endpoint.rb:27")
 		c := webhooksClient(s, s.APIKey)
+		// A public IP literal needs no DNS: a resolver may map any name
+		// into a blocked range (such as a proxy's 198.18.0.0/15).
 		req := webhookv1.CreateWebhookEndpointRequest_builder{
-			WebhookEndpoint: webhookv1.WebhookEndpoint_builder{Url: new("https://hooks.example.com/a")}.Build(),
+			WebhookEndpoint: webhookv1.WebhookEndpoint_builder{Url: new("https://8.8.8.8/a")}.Build(),
 		}.Build()
 		if _, err := c.CreateWebhookEndpoint(t.Context(), req); err != nil {
 			t.Fatal(err)
