@@ -78,10 +78,19 @@ jobs:
           load: true
           cache-from: type=gha,scope=server-image
           cache-to: type=gha,scope=server-image,mode=max
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          tags: tanvo-web:smoke
+          load: true
+          cache-from: type=gha,scope=web-image
+          cache-to: type=gha,scope=web-image,mode=max
       - uses: helm/kind-action@v1
         with:
           cluster_name: tanvo-smoke
-      - run: kind load docker-image tanvo:smoke --name tanvo-smoke
+      - run: kind load docker-image tanvo:smoke tanvo-web:smoke --name tanvo-smoke
       # Installs the chart with a throwaway PostgreSQL, bootstraps an
-      # organization, calls the API and upgrades the release.
+      # organization, calls the API, signs in through the console and
+      # upgrades the release.
       - run: deploy/helm/tanvo/ci/smoke.sh

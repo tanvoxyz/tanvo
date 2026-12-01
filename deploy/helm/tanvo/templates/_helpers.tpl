@@ -245,3 +245,53 @@ spec:
           averageUtilization: {{ .spec.autoscaling.targetCPUUtilizationPercentage }}
 {{- end }}
 {{- end }}
+
+{{/*
+An Ingress to a component's Service, when enabled; call with (dict "root"
+$ "component" "api" "ingress" .Values.api.ingress).
+*/}}
+{{- define "tanvo.ingress" -}}
+{{- if .ingress.enabled }}
+{{- $name := printf "%s-%s" (include "tanvo.fullname" .root) .component }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "tanvo.labels" .root | nindent 4 }}
+    app.kubernetes.io/component: {{ .component }}
+  {{- with .ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with .ingress.tls }}
+  tls:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  rules:
+    {{- range .ingress.hosts }}
+    - host: {{ .host | quote }}
+      http:
+        paths:
+          {{- range .paths }}
+          - path: {{ .path }}
+            pathType: {{ .pathType }}
+            backend:
+              service:
+                name: {{ $name }}
+                port:
+                  name: http
+          {{- end }}
+    {{- end }}
+{{- end }}
+{{- end }}
+
+{{/* The web console's image. */}}
+{{- define "tanvo.webImage" -}}
+{{ .Values.web.image.repository }}:{{ .Values.web.image.tag | default .Chart.AppVersion }}
+{{- end }}

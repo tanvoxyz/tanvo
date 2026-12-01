@@ -10,3 +10,8 @@ It applies the directory's migrations at start. Give the cells its cell admin pu
 The router, the region's public API endpoint: service {{ include "tanvo-cloud.fullname" . }}-router, port {{ .Values.router.port }}.
 Put the region's load balancer or ingress in front of it, at the endpoint of the region's registry entry.
 {{- end }}
+{{- if .Values.console.enabled }}
+
+The console: service {{ include "tanvo-cloud.fullname" . }}-console, port {{ .Values.console.port }}.
+Put the console's load balancer or ingress in front of it, at the Cloud's console URL (TANVO_APP_URL of the cells).
+{{- end }}

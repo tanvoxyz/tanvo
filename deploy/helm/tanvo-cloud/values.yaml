@@ -79,6 +79,35 @@ router:
     requests: { cpu: 100m, memory: 128Mi }
     limits: { memory: 512Mi }
 
+# The Cloud's console (apps/web, cloud §12) on Kubernetes, in the home
+# region's release; leave it off when the console runs on Cloudflare
+# Workers instead (apps/web/cloudflare.config.ts). One console serves
+# every region: it sends each organization's calls to its region.
+console:
+  enabled: false
+  image:
+    repository: ghcr.io/tanvoxyz/tanvo-web
+    # The chart's appVersion when empty.
+    tag: ""
+    # image.pullPolicy when empty.
+    pullPolicy: ""
+  replicas: 2
+  port: 3000
+  # TANVO_API_URL, the home region's router; this release's when empty.
+  apiUrl: ""
+  # TANVO_CLOUD_URL, the control plane; this release's when empty.
+  cloudUrl: ""
+  # More variables, such as TANVO_WEB_TRUST_PROXY behind the load balancer.
+  env: {}
+  # Variables read from Secrets, in the Kubernetes form.
+  secretEnv: []
+  service:
+    type: ClusterIP
+    annotations: {}
+  resources:
+    requests: { cpu: 100m, memory: 192Mi }
+    limits: { memory: 512Mi }
+
 podSecurityContext:
   runAsNonRoot: true
   seccompProfile: { type: RuntimeDefault }

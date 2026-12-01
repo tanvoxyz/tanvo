@@ -20,7 +20,7 @@ docker run -p 8080:8080 \
 
 ## Helm chart
 
-`deploy/helm/tanvo` 中的 chart 安装一套 Tanvo：每个角色一个 Deployment、迁移 Job，以及可选的企业版服务。Tanvo Cloud 也用同一个 chart 部署每个 cell。
+`deploy/helm/tanvo` 中的 chart 安装一套 Tanvo：每个角色一个 Deployment、[控制台](/docs/zh-Hans/self-hosting/console)、迁移 Job，以及可选的企业版服务。Tanvo Cloud 也用同一个 chart 部署每个 cell。
 
 <Steps>
 
@@ -57,6 +57,15 @@ api:
     hosts:
       - host: api.billing.example.com
         paths: [{ path: /, pathType: Prefix }]
+web:
+  image:
+    repository: registry.example.com/tanvo-web
+    tag: "0.1.0"
+  ingress:
+    enabled: true
+    hosts:
+      - host: billing.example.com
+        paths: [{ path: /, pathType: Prefix }]
 ```
 
 ```bash
@@ -88,10 +97,15 @@ kubectl exec -it deploy/tanvo-api -- \
 | `secret.existingSecret` | 保存含密钥设置的 Secret；或用 `secret.env`，由 chart 据此创建 |
 | `api` | API 的副本数、资源、自动扩缩、中断预算、Service 与 Ingress |
 | `workers` | 每项一个 Deployment，处理其列出的 `queues`，未列出时处理所有队列。为 `billing`、`documents` 等繁重队列单独设一项，其他项则列出其余队列 |
+| `web` | 控制台（`apps/web/Dockerfile`）：镜像、副本数、资源、自动扩缩、中断预算、Service 与 Ingress。它调用本 release 的 API 以及已启用的 analytics、assistant 服务，除非 `web.apiUrl` 或 `web.env` 指定了别的地址；在 Ingress 后面时信任转发头。`web.enabled: false` 去掉它，例如控制台运行在 Cloudflare Workers 上时 |
 | `consumer.enabled` | Kafka 消费者，需 `TANVO_INGEST_MODE=kafka` 与 `TANVO_KAFKA_BROKERS` |
 | `ee.<service>.enabled` | 一个企业版服务（`analytics`、`assistant`、`mcp`、`pipeline`），及其镜像、端口与 `env` |
 | `migrate` | 迁移 Job |
 | `cell.id`、`cell.region`、`cell.shared` | 仅用于 Tanvo Cloud：cell 的标识，以及划分共享区域集群的前缀 |
+
+### 外部服务
+
+chart 运行 Tanvo，不运行它的数据存储：PostgreSQL，以及按需要的 ClickHouse、Kafka（或 Redpanda）、Valkey 和兼容 S3 的存储桶，运行在旁边，可以是托管服务，也可以用它们各自的 chart。用服务器的变量把 Tanvo 指向它们，地址放在 `config`，凭据放在 Secret：`TANVO_DATABASE_URL`（连接池之后另设 `TANVO_DATABASE_DIRECT_URL`，读副本用 `TANVO_DATABASE_REPLICA_URL`）、`TANVO_CLICKHOUSE_URL`、`TANVO_KAFKA_BROKERS`（及 `TANVO_KAFKA_SASL_*`）、`TANVO_CACHE_URL` 与 `TANVO_BLOB_*`（见[服务器](/docs/zh-Hans/self-hosting/server#配置)）。
 
 chart 中的 `values-cell-shared.yaml` 与 `values-cell-dedicated.yaml` 展示了 Tanvo Cloud cell 的两种布局。
 

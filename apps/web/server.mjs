@@ -3,7 +3,8 @@
 //
 // Environment: PORT (3000), HOST (all interfaces), TANVO_API_URL (the API),
 // TANVO_WEB_TRUST_PROXY ("true", "loopback" or a comma-separated list of
-// proxy addresses whose forwarded headers are trusted).
+// proxy addresses whose forwarded headers are trusted). GET /healthz answers
+// 200 while the server runs, for the probes of an orchestrator.
 import { fileURLToPath } from "node:url";
 import { serve } from "srvx";
 import { staticMiddleware } from "srvx/static";
@@ -23,6 +24,7 @@ serve({
     trust === "true" ? true : trust === "loopback" ? "loopback" : trust ? trust.split(",").map((s) => s.trim()) : false,
   gracefulShutdown: true,
   middleware: [
+    (request, next) => (new URL(request.url).pathname === "/healthz" ? new Response("ok\n") : next()),
     (request, next) =>
       new URL(request.url).pathname.startsWith("/assets/") ? assets(request, next) : files(request, next),
   ],

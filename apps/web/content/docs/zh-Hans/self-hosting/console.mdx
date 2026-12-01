@@ -36,7 +36,11 @@ docker build -f apps/web/Dockerfile -t tanvo-web .
 docker run -p 3000:3000 -e TANVO_API_URL=http://api.internal:8080 tanvo-web
 ```
 
-镜像以 `node` 用户在 3000 端口运行。构建参数 `NODE` 可选择其他 Node.js 基础镜像。
+镜像以 `node` 用户在 3000 端口运行。构建参数 `NODE` 可选择其他 Node.js 基础镜像。服务器运行期间，`GET /healthz` 返回 200，供健康检查使用。
+
+## Kubernetes
+
+Helm chart 在 API 旁边运行控制台，带有它自己的 Service 与 Ingress（values 中的 `web`）：见[容器与 Kubernetes](/docs/zh-Hans/self-hosting/kubernetes#helm-chart)。
 
 <Callout type="info">
 API 服务器有自己的镜像 `apps/server/Dockerfile`：见[容器与 Kubernetes](/docs/zh-Hans/self-hosting/kubernetes)。

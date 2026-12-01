@@ -19,6 +19,13 @@ secret:
 api:
   replicas: 1
   resources: {}
+web:
+  image:
+    repository: tanvo-web
+    tag: smoke
+    pullPolicy: Never
+  replicas: 1
+  resources: {}
 workers:
   - name: worker
     queues: [billing, payments, webhooks, webhooks_high_priority, integrations, exports, alerts, alerts_high_priority, wallets, streaming, default]

@@ -20,7 +20,7 @@ The Enterprise Edition services each get their own image from `ee/Dockerfile`, w
 
 ## Helm chart
 
-The chart in `deploy/helm/tanvo` installs one Tanvo installation: a Deployment per role, the migration Job, and optionally the Enterprise Edition services. Tanvo Cloud deploys each of its cells with the same chart.
+The chart in `deploy/helm/tanvo` installs one Tanvo installation: a Deployment per role, the [console](/docs/en/self-hosting/console), the migration Job, and optionally the Enterprise Edition services. Tanvo Cloud deploys each of its cells with the same chart.
 
 <Steps>
 
@@ -57,6 +57,15 @@ api:
     hosts:
       - host: api.billing.example.com
         paths: [{ path: /, pathType: Prefix }]
+web:
+  image:
+    repository: registry.example.com/tanvo-web
+    tag: "0.1.0"
+  ingress:
+    enabled: true
+    hosts:
+      - host: billing.example.com
+        paths: [{ path: /, pathType: Prefix }]
 ```
 
 ```bash
@@ -88,10 +97,15 @@ kubectl exec -it deploy/tanvo-api -- \
 | `secret.existingSecret` | A Secret holding the settings with secrets; or `secret.env`, from which the chart creates one |
 | `api` | Replicas, resources, autoscaling, the disruption budget, the Service and the Ingress of the API |
 | `workers` | One Deployment per entry, each working the `queues` it names, or every queue when it names none. Give heavy queues, such as `billing` or `documents`, their own entry; the other entries then list the remaining queues |
+| `web` | The console (`apps/web/Dockerfile`): its image, replicas, resources, autoscaling, the disruption budget, the Service and the Ingress. It calls this release's API, and the enabled analytics and assistant services, unless `web.apiUrl` or `web.env` name others; behind the Ingress it trusts the forwarded headers. `web.enabled: false` drops it, as when the console runs on Cloudflare Workers |
 | `consumer.enabled` | The Kafka consumers, with `TANVO_INGEST_MODE=kafka` and `TANVO_KAFKA_BROKERS` |
 | `ee.<service>.enabled` | An Enterprise Edition service (`analytics`, `assistant`, `mcp`, `pipeline`), with its image, port and `env` |
 | `migrate` | The migration Job |
 | `cell.id`, `cell.region`, `cell.shared` | Tanvo Cloud only: the cell's identity, and the prefixes that partition shared regional clusters |
+
+### External services
+
+The chart runs Tanvo, not its data stores: PostgreSQL and, as the installation needs them, ClickHouse, Kafka (or Redpanda), Valkey and an S3-compatible bucket run beside it, managed or in their own charts. Point Tanvo at them with the server's variables, the addresses in `config` and the credentials in the Secret: `TANVO_DATABASE_URL` (with `TANVO_DATABASE_DIRECT_URL` behind a pooler and `TANVO_DATABASE_REPLICA_URL` for reads), `TANVO_CLICKHOUSE_URL`, `TANVO_KAFKA_BROKERS` (and `TANVO_KAFKA_SASL_*`), `TANVO_CACHE_URL` and `TANVO_BLOB_*` (see [Server](/docs/en/self-hosting/server#configuration)).
 
 The chart's `values-cell-shared.yaml` and `values-cell-dedicated.yaml` show the two layouts of a Tanvo Cloud cell.
 

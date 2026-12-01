@@ -1,0 +1,122 @@
+{{- if .Values.web.enabled }}
+{{- $web := .Values.web }}
+{{- $fullname := include "tanvo.fullname" . }}
+{{- /* The console's variables: the services of this release, unless web.env names others. */}}
+{{- $env := dict "TANVO_API_URL" ($web.apiUrl | default (printf "http://%s-api:%v" $fullname .Values.api.service.port)) }}
+{{- if .Values.ee.analytics.enabled }}
+{{- $_ := set $env "TANVO_ANALYTICS_URL" (printf "http://%s-ee-analytics:%v" $fullname .Values.ee.analytics.port) }}
+{{- end }}
+{{- if .Values.ee.assistant.enabled }}
+{{- $_ := set $env "TANVO_ASSISTANT_URL" (printf "http://%s-ee-assistant:%v" $fullname .Values.ee.assistant.port) }}
+{{- end }}
+{{- if $web.ingress.enabled }}
+{{- /* Reached only through the Service, behind the ingress controller that terminates TLS. */}}
+{{- $_ := set $env "TANVO_WEB_TRUST_PROXY" "true" }}
+{{- end }}
+{{- $env = merge (deepCopy $web.env) $env }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullname }}-web
+  labels:
+    {{- include "tanvo.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  {{- if not $web.autoscaling.enabled }}
+  replicas: {{ $web.replicas }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "tanvo.selectorLabels" (dict "root" $ "component" "web") | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "tanvo.labels" . | nindent 8 }}
+        {{- include "tanvo.selectorLabels" (dict "root" $ "component" "web") | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- include "tanvo.podSpec" . | nindent 6 }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              {{- include "tanvo.selectorLabels" (dict "root" $ "component" "web") | nindent 14 }}
+      containers:
+        - name: web
+          image: {{ include "tanvo.webImage" . }}
+          imagePullPolicy: {{ $web.image.pullPolicy | default .Values.image.pullPolicy }}
+          env:
+            - name: HOME
+              value: /tmp
+            - name: PORT
+              value: "3000"
+            {{- range $k, $v := $env }}
+            - name: {{ $k }}
+              value: {{ $v | toString | quote }}
+            {{- end }}
+            {{- with $web.secretEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: 3000
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+            failureThreshold: 6
+          resources:
+            {{- toYaml $web.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+{{ include "tanvo.hpa" (dict "root" $ "component" "web" "spec" $web) }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $fullname }}-web
+  labels:
+    {{- include "tanvo.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  type: {{ $web.service.type }}
+  selector:
+    {{- include "tanvo.selectorLabels" (dict "root" $ "component" "web") | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ $web.service.port }}
+      targetPort: http
+{{- if $web.podDisruptionBudget.enabled }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $fullname }}-web
+  labels:
+    {{- include "tanvo.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  minAvailable: {{ $web.podDisruptionBudget.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "tanvo.selectorLabels" (dict "root" $ "component" "web") | nindent 6 }}
+{{- end }}
+{{ include "tanvo.ingress" (dict "root" $ "component" "web" "ingress" $web.ingress) }}
+{{- end }}

@@ -121,7 +121,7 @@ pnpm nx graph                                       # 依赖图
 2. `pnpm nx affected -t buf-lint lint tidy-check build test e2e test-replicated migrate-check migrate-lint sqlc-check`（在 `main` 上以及 CI 或工具链变更时为 `run-many`）。`libs/store/schema/` 有变更却缺少对应迁移时 `store:migrate-check` 失败，`libs/store/internal/db/` 过时时 `store:sqlc-check`（`sqlc diff`）失败，新迁移不安全时 `store:migrate-lint` 失败（§4.1）。
 3. 重新生成（`proto:generate` 等 `generate` target，以及 `expression:wasm`），`git diff` 有差异即失败。
 4. 使用 PostgreSQL、ClickHouse 与 Redpanda 容器的集成测试（Linux runner）。
-5. `helm` job 用示例 values 对 `deploy/helm/tanvo` 做 lint，构建服务端镜像（`apps/server/Dockerfile`），并在 kind 集群上运行 `deploy/helm/tanvo/ci/smoke.sh`：用一个临时 PostgreSQL 安装 chart，bootstrap 一个组织并使用其 API key，然后升级 release。该脚本可在任何能运行 `tanvo:smoke` 镜像的 Kubernetes context 上运行，例如 OrbStack 或 Docker Desktop 的。
+5. `helm` job 用示例 values 对 `deploy/helm/tanvo` 做 lint，构建服务端和控制台镜像（`apps/server/Dockerfile`、`apps/web/Dockerfile`），并在 kind 集群上运行 `deploy/helm/tanvo/ci/smoke.sh`：用一个临时 PostgreSQL 安装 chart，bootstrap 一个组织并使用其 API key，管理员通过控制台登录，然后升级 release。该脚本可在任何能运行 `tanvo:smoke` 与 `tanvo-web:smoke` 镜像的 Kubernetes context 上运行，例如 OrbStack 或 Docker Desktop 的。
 
 ---
 

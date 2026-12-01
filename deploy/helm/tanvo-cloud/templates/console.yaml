@@ -1,0 +1,90 @@
+{{- if .Values.console.enabled }}
+{{- $c := .Values.console }}
+{{- $fullname := include "tanvo-cloud.fullname" . }}
+{{- $apiUrl := $c.apiUrl }}
+{{- if not $apiUrl }}
+{{- if not .Values.router.enabled }}{{ fail "console.apiUrl is required when this release runs no router: the home region's router" }}{{ end }}
+{{- $apiUrl = printf "http://%s-router:%v" $fullname .Values.router.port }}
+{{- end }}
+{{- $cloudUrl := $c.cloudUrl }}
+{{- if not $cloudUrl }}
+{{- if not .Values.controlPlane.enabled }}{{ fail "console.cloudUrl is required when this release runs no control plane" }}{{ end }}
+{{- $cloudUrl = printf "http://%s-control-plane:%v" $fullname .Values.controlPlane.port }}
+{{- end }}
+{{- $env := merge (deepCopy $c.env) (dict "TANVO_API_URL" $apiUrl "TANVO_CLOUD_URL" $cloudUrl) }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullname }}-console
+  labels:
+    {{- include "tanvo-cloud.labels" . | nindent 4 }}
+    app.kubernetes.io/component: console
+spec:
+  replicas: {{ $c.replicas }}
+  selector:
+    matchLabels:
+      {{- include "tanvo-cloud.selectorLabels" (dict "root" $ "component" "console") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "tanvo-cloud.labels" . | nindent 8 }}
+        {{- include "tanvo-cloud.selectorLabels" (dict "root" $ "component" "console") | nindent 8 }}
+    spec:
+      {{- include "tanvo-cloud.podSpec" . | nindent 6 }}
+      containers:
+        - name: console
+          image: {{ $c.image.repository }}:{{ $c.image.tag | default .Chart.AppVersion }}
+          imagePullPolicy: {{ $c.image.pullPolicy | default .Values.image.pullPolicy }}
+          env:
+            - name: HOME
+              value: /tmp
+            - name: PORT
+              value: {{ $c.port | quote }}
+            {{- range $k, $v := $env }}
+            - name: {{ $k }}
+              value: {{ $v | toString | quote }}
+            {{- end }}
+            {{- with $c.secretEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ $c.port }}
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+            failureThreshold: 6
+          resources:
+            {{- toYaml $c.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $fullname }}-console
+  labels:
+    {{- include "tanvo-cloud.labels" . | nindent 4 }}
+    app.kubernetes.io/component: console
+  {{- with $c.service.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ $c.service.type }}
+  selector:
+    {{- include "tanvo-cloud.selectorLabels" (dict "root" $ "component" "console") | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ $c.port }}
+      targetPort: http
+{{- end }}

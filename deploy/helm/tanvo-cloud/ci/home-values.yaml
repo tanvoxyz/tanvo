@@ -1,4 +1,5 @@
-# The home region's release, for helm lint: the control plane and the router.
+# The home region's release, for helm lint: the control plane, the router
+# and the console.
 secret:
   values:
     TANVO_CLOUD_DATABASE_URL: postgres://tanvo:tanvo@postgres:5432/cloud
@@ -25,3 +26,7 @@ controlPlane:
 router:
   region: fra
   identityUrl: http://tanvo-identity-api.identity.svc:8080
+console:
+  enabled: true
+  env:
+    TANVO_WEB_TRUST_PROXY: "true"

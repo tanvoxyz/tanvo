@@ -8,3 +8,11 @@ Create the first organization of a new installation:
 
   kubectl --namespace {{ .Release.Namespace }} exec -it deploy/{{ include "tanvo.fullname" . }}-api -- \
     tanvo admin bootstrap --organization-name "Acme" --email admin@example.com --password-stdin
+{{- if .Values.web.enabled }}
+
+The console listens on the {{ include "tanvo.fullname" . }}-web service, port {{ .Values.web.service.port }}:
+
+  kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "tanvo.fullname" . }}-web 3000:{{ .Values.web.service.port }}
+
+Set config.TANVO_APP_URL to the console's public URL, so that email and portal links point to it.
+{{- end }}

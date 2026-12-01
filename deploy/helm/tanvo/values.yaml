@@ -106,6 +106,51 @@ consumer:
     maxReplicas: 6
     targetCPUUtilizationPercentage: 70
 
+# The web console (apps/web, docs/web.md §8): the console, the customer
+# portal and the documentation, from the image apps/web/Dockerfile builds.
+# A Tanvo Cloud cell runs none: the Cloud's console serves every cell.
+web:
+  enabled: true
+  image:
+    repository: ghcr.io/tanvoxyz/tanvo-web
+    # The chart's appVersion when empty.
+    tag: ""
+    # image.pullPolicy when empty.
+    pullPolicy: ""
+  # TANVO_API_URL, the API the console calls; this release's api Service
+  # when empty. TANVO_ANALYTICS_URL and TANVO_ASSISTANT_URL default to the
+  # enabled ee services, and TANVO_WEB_TRUST_PROXY to "true" behind the
+  # Ingress.
+  apiUrl: ""
+  # More variables of the console, such as TANVO_WEB_TRUST_PROXY; they win
+  # over the defaults above.
+  env: {}
+  # Variables read from Secrets, in the Kubernetes form.
+  secretEnv: []
+  replicas: 2
+  resources:
+    requests: { cpu: 100m, memory: 192Mi }
+    limits: { memory: 512Mi }
+  autoscaling:
+    enabled: false
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
+  service:
+    type: ClusterIP
+    port: 80
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    hosts: []
+      # - host: billing.example.com
+      #   paths: [{ path: /, pathType: Prefix }]
+    tls: []
+
 # The Enterprise Edition services (ee/*, Elastic License 2.0), each its
 # own image built from ee/Dockerfile. Their settings go in env, and their
 # secrets in secretEnv as references.

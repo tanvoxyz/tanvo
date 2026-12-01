@@ -86,7 +86,7 @@ apps/web/src/
 | `TANVO_WEB_TRUST_PROXY` | | `true`、`loopback` 或一组代理地址，信任其转发头（Node） |
 | `TANVO_WEB_INSECURE_COOKIES` | | `1` 表示即使在 HTTPS 下也去掉 Secure 标志，用于位于终止 TLS 的代理之后的本地环境 |
 
-容器镜像在仓库根目录以 `docker build -f apps/web/Dockerfile .` 构建（构建参数 `NODE` 选择 Node 基础镜像），以非特权用户在 3000 端口运行 `server.mjs`。在 Node 上，`server.mjs` 以一年期的 immutable 缓存提供带哈希的静态资源，其余请求交给 TanStack Start 处理器。在 Workers 上，`cloudflare.config.ts` 为 Cloudflare 的 `cf` CLI 和 Cloudflare Vite 插件描述 Worker：`pnpm build:cloudflare` 运行 `cf build`，`pnpm deploy` 运行 `cf deploy`；上表中的变量取自构建时的环境，可选变量未设置时不加入。
+容器镜像在仓库根目录以 `docker build -f apps/web/Dockerfile .` 构建（构建参数 `NODE` 选择 Node 基础镜像），以非特权用户在 3000 端口运行 `server.mjs`；`GET /healthz` 返回 200，供探针使用。在 Kubernetes 上，Helm chart `deploy/helm/tanvo` 把它作为 `web` 组件运行在 API 旁边；Cloud 的控制台不在 Workers 上时，由 `tanvo-cloud` chart 在主地域的 release 中运行（`console`）。在 Node 上，`server.mjs` 以一年期的 immutable 缓存提供带哈希的静态资源，其余请求交给 TanStack Start 处理器。在 Workers 上，`cloudflare.config.ts` 为 Cloudflare 的 `cf` CLI 和 Cloudflare Vite 插件描述 Worker：`pnpm build:cloudflare` 运行 `cf build`，`pnpm deploy` 运行 `cf deploy`；上表中的变量取自构建时的环境，可选变量未设置时不加入。
 
 ## 9. 质量
 

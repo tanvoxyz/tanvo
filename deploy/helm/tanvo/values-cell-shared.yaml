@@ -30,6 +30,10 @@ secret:
   # TANVO_CELL_ADMIN_PUBLIC_KEYS.
   existingSecret: tanvo-fra-2
 
+# The Cloud's console, in the tanvo-cloud chart, serves every cell.
+web:
+  enabled: false
+
 api:
   replicas: 3
   autoscaling:

@@ -302,8 +302,8 @@ placement:
 
 ## 10. 部署与发布
 
-* **一个 Helm chart `tanvo` 部署一个单元。** 它也是自托管 Kubernetes 的 chart，包含 `api`、`worker`（每个重型队列一个）、`consumer`、迁移 Job，以及可选的 `ee/*` Deployment。
-* **第二个 chart `tanvo-cloud`**（`deploy/helm/tanvo-cloud`，Elastic License 2.0）部署单元之上的一层，镜像由 `ee/Dockerfile` 以 `SERVICE=cloud` 构建。每个地域一个 release，运行该地域的路由器（`router.region`），即地域的公开端点，在目录加载完成后就绪。主地域的 release 还运行控制面：它在启动时于咨询锁下执行目录的迁移，并从 ConfigMap 挂载地域和单元注册表。`tanvo-cloud move` 和 `tanvo-cloud bill` 仍是运维命令：迁移还需要 `tanvo` 可执行文件和各单元的配置。
+* **一个 Helm chart `tanvo` 部署一个单元。** 它也是自托管 Kubernetes 的 chart，包含 `api`、`worker`（每个重型队列一个）、`consumer`、`web`（控制台）、迁移 Job，以及可选的 `ee/*` Deployment。单元不运行 `web`：一个控制台服务所有单元。
+* **第二个 chart `tanvo-cloud`**（`deploy/helm/tanvo-cloud`，Elastic License 2.0）部署单元之上的一层，镜像由 `ee/Dockerfile` 以 `SERVICE=cloud` 构建。每个地域一个 release，运行该地域的路由器（`router.region`），即地域的公开端点，在目录加载完成后就绪。主地域的 release 还运行控制面：它在启动时于咨询锁下执行目录的迁移，并从 ConfigMap 挂载地域和单元注册表。控制台运行在 Cloudflare Workers 上，或者开启 `console.enabled` 后运行在主地域的 release 中，调用该 release 的路由器和控制面。`tanvo-cloud move` 和 `tanvo-cloud bill` 仍是运维命令：迁移还需要 `tanvo` 可执行文件和各单元的配置。
 * **Cloud 层**是一个 GitOps 仓库，存放**地域注册表**（代码、城市、端点、是否为控制面主地域、默认单元容量、连接的备份地域）和**单元注册表**（每个单元一个文件，见 [§2.3](#23-单元容量是每个单元自己的配置)）。ApplicationSet 根据每个单元的记录生成它的 release。Terraform 模块负责开通地域（网络、Kafka、ClickHouse、存储桶、Valkey）和单元（PostgreSQL 集群、密钥）。
 * **发布波次：**先是运行 Tanvo 自身计费的内部单元（[§11](#11-tanvo-cloud-用自己计费)），然后每个地域一个单元，再按地域逐个发布其余单元，每一波都以错误预算为门槛。每个单元在滚动发布前以 Job 运行 `tanvo migrate`。同一版本内的迁移只做扩展（[架构 §5.2](architecture.zh-CN.md#52-schema-与迁移)），所以滚动期间单元可以在 N 版本的 schema 上运行 N−1 版本。
 * **版本偏差：**控制面和路由器支持比它们落后一个版本的单元。单元管理契约是有版本的 proto。

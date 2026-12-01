@@ -36,7 +36,11 @@ docker build -f apps/web/Dockerfile -t tanvo-web .
 docker run -p 3000:3000 -e TANVO_API_URL=http://api.internal:8080 tanvo-web
 ```
 
-The image runs as the `node` user on port 3000. The `NODE` build argument picks another Node.js base image.
+The image runs as the `node` user on port 3000. The `NODE` build argument picks another Node.js base image. `GET /healthz` answers 200 while the server runs, for health checks.
+
+## Kubernetes
+
+The Helm chart runs the console beside the API, with its own Service and Ingress (`web` in its values): see [Container and Kubernetes](/docs/en/self-hosting/kubernetes#helm-chart).
 
 <Callout type="info">
 The API server has its own image, `apps/server/Dockerfile`: see [Container and Kubernetes](/docs/en/self-hosting/kubernetes).

@@ -31,40 +31,4 @@ spec:
     matchLabels:
       {{- include "tanvo.selectorLabels" (dict "root" $ "component" "api") | nindent 6 }}
 {{- end }}
-{{- if .Values.api.ingress.enabled }}
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: {{ include "tanvo.fullname" . }}-api
-  labels:
-    {{- include "tanvo.labels" . | nindent 4 }}
-    app.kubernetes.io/component: api
-  {{- with .Values.api.ingress.annotations }}
-  annotations:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-spec:
-  {{- with .Values.api.ingress.className }}
-  ingressClassName: {{ . }}
-  {{- end }}
-  {{- with .Values.api.ingress.tls }}
-  tls:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
-  rules:
-    {{- range .Values.api.ingress.hosts }}
-    - host: {{ .host | quote }}
-      http:
-        paths:
-          {{- range .paths }}
-          - path: {{ .path }}
-            pathType: {{ .pathType }}
-            backend:
-              service:
-                name: {{ include "tanvo.fullname" $ }}-api
-                port:
-                  name: http
-          {{- end }}
-    {{- end }}
-{{- end }}
+{{ include "tanvo.ingress" (dict "root" $ "component" "api" "ingress" .Values.api.ingress) }}

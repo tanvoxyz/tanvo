@@ -30,6 +30,10 @@ tolerations:
     value: fra-acme
     effect: NoSchedule
 
+# The Cloud's console, in the tanvo-cloud chart, serves every cell.
+web:
+  enabled: false
+
 api:
   autoscaling:
     enabled: true
