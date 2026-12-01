@@ -424,7 +424,8 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 			return nil, err
 		}
 	}
-	placements := auth.NewPlacements(o.Tx, o.Clock, 0)
+	// The cache expires on the wall clock, whatever the billing clock.
+	placements := auth.NewPlacements(o.Tx, core.SystemClock{}, 0)
 	authn := authenticators(keys, sessions, authz, portal, serviceTokens, o.Tx)
 	var cellAdmin *auth.CellAdminTokens
 	if len(o.CellAdminPublicKeys) > 0 {
