@@ -199,36 +199,33 @@ func (s *S3) Put(ctx context.Context, org core.OrganizationID, name, contentType
 		return "", fmt.Errorf("blob: %w: object larger than %d bytes", core.ErrInvalidValue, s.maxPut)
 	}
 	ref := newRef(name)
-	key, _ := s.key(org, ref)
-	resp, err := s.do(ctx, http.MethodPut, key, data, http.Header{"Content-Type": {contentType}})
-	if err != nil {
+	if err := s.putAt(ctx, org, ref, contentType, data); err != nil {
 		return "", err
-	}
-	defer drain(resp)
-	if resp.StatusCode/100 != 2 {
-		return "", fmt.Errorf("blob: put %q: %w", ref, readS3Error(resp))
 	}
 	return ref, nil
 }
 
-// Get implements port.BlobStore with GetObject.
-func (s *S3) Get(ctx context.Context, org core.OrganizationID, ref core.BlobRef) (io.ReadCloser, error) {
+// putAt stores data as the object ref of org with PutObject.
+func (s *S3) putAt(ctx context.Context, org core.OrganizationID, ref core.BlobRef, contentType string, data []byte) error {
 	key, err := s.key(org, ref)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	resp, err := s.do(ctx, http.MethodGet, key, nil, nil)
+	resp, err := s.do(ctx, http.MethodPut, key, data, http.Header{"Content-Type": {contentType}})
 	if err != nil {
-		return nil, err
-	}
-	if resp.StatusCode == http.StatusOK {
-		return resp.Body, nil
+		return err
 	}
 	defer drain(resp)
-	if err := readS3Error(resp); !isNoSuchKey(err) {
-		return nil, fmt.Errorf("blob: get %q: %w", ref, err)
+	if resp.StatusCode/100 != 2 {
+		return fmt.Errorf("blob: put %q: %w", ref, readS3Error(resp))
 	}
-	return nil, fmt.Errorf("blob: %q: %w", ref, core.ErrNotFound)
+	return nil
+}
+
+// Get implements port.BlobStore with GetObject.
+func (s *S3) Get(ctx context.Context, org core.OrganizationID, ref core.BlobRef) (io.ReadCloser, error) {
+	body, _, err := s.Open(ctx, org, ref)
+	return body, err
 }
 
 // Delete implements port.BlobStore with DeleteObject.

@@ -140,10 +140,21 @@ func (l *Local) Put(ctx context.Context, org core.OrganizationID, name, contentT
 		return "", err
 	}
 	ref := newRef(name)
-	random, file, _ := checkRef(ref)
+	if err := l.putAt(ctx, org, ref, contentType, body); err != nil {
+		return "", err
+	}
+	return ref, nil
+}
+
+// putAt stores body as the object ref of org, replacing it.
+func (l *Local) putAt(ctx context.Context, org core.OrganizationID, ref core.BlobRef, contentType string, body io.Reader) error {
+	random, file, err := checkRef(ref)
+	if err != nil {
+		return err
+	}
 	dir := org.String() + "/" + random
 	if err := l.root.MkdirAll(dir, dirPerm); err != nil {
-		return "", fmt.Errorf("blob: create directory: %w", err)
+		return fmt.Errorf("blob: create directory: %w", err)
 	}
 	err = l.writeAtomic(ctx, dir, contentTypeFile, strings.NewReader(contentType))
 	if err == nil {
@@ -153,9 +164,9 @@ func (l *Local) Put(ctx context.Context, org core.OrganizationID, name, contentT
 		if rmErr := l.root.RemoveAll(dir); rmErr != nil {
 			l.logger.WarnContext(ctx, "blob: remove partial object", "dir", dir, "error", rmErr)
 		}
-		return "", err
+		return err
 	}
-	return ref, nil
+	return nil
 }
 
 // writeAtomic writes src to dir/name through a temporary file renamed into

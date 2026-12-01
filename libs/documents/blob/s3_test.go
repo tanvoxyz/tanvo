@@ -94,6 +94,10 @@ func (f *fakeS3) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case http.MethodPut:
 		f.objects[key] = fakeObject{body: body, contentType: r.Header.Get("Content-Type")}
 	case http.MethodGet:
+		if key == "" && r.URL.Query().Get("list-type") == "2" {
+			f.list(w, r.URL.Query())
+			return
+		}
 		o, ok := f.objects[key]
 		if !ok {
 			s3Error(w, http.StatusNotFound, "NoSuchKey")
@@ -107,6 +111,25 @@ func (f *fakeS3) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	default:
 		s3Error(w, http.StatusMethodNotAllowed, "MethodNotAllowed")
 	}
+}
+
+// list answers ListObjectsV2, one key per page so that the continuation is
+// exercised.
+func (f *fakeS3) list(w http.ResponseWriter, q url.Values) {
+	var keys []string
+	for k := range f.objects {
+		if strings.HasPrefix(k, q.Get("prefix")) && k > q.Get("continuation-token") {
+			keys = append(keys, k)
+		}
+	}
+	slices.Sort(keys)
+	w.Header().Set("Content-Type", "application/xml")
+	if len(keys) == 0 {
+		_, _ = fmt.Fprint(w, `<ListBucketResult><IsTruncated>false</IsTruncated></ListBucketResult>`)
+		return
+	}
+	_, _ = fmt.Fprintf(w, `<ListBucketResult><Contents><Key>%s</Key></Contents><IsTruncated>%t</IsTruncated><NextContinuationToken>%s</NextContinuationToken></ListBucketResult>`,
+		keys[0], len(keys) > 1, keys[0])
 }
 
 // verify recomputes the request signature; it returns an S3 error code, or
