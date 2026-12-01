@@ -25,6 +25,7 @@ import (
 // on either, in turn, and replicas holds one connection to each.
 var testDB struct {
 	conn     driver.Conn
+	dsn      string
 	replicas []driver.Conn
 	skip     string
 }
@@ -94,7 +95,7 @@ func run(m *testing.M) int {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
-	testDB.conn = conn
+	testDB.conn, testDB.dsn = conn, dsn
 	return m.Run()
 }
 
