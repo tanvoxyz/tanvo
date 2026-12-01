@@ -40,7 +40,7 @@ func newReprocess(env *Env, file *string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			defer shutdownTelemetry(ctx, tel, &err)
+			defer shutdownTelemetry(ctx, tel)
 			found, err := app.ReprocessEvents(ctx, cfg, in, tel.TracerProvider, tel.MeterProvider)
 			if err != nil {
 				tel.Logger.ErrorContext(ctx, "tanvo: events reprocess", "error", err)
@@ -104,7 +104,7 @@ func newReplayDeadLetters(env *Env, file *string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			defer shutdownTelemetry(ctx, tel, &err)
+			defer shutdownTelemetry(ctx, tel)
 			got, err := app.ReplayDeadLetters(ctx, cfg, in, tel.TracerProvider, tel.MeterProvider, tel.Propagator)
 			if err != nil {
 				tel.Logger.ErrorContext(ctx, "tanvo: events replay-dead-letters", "error", err)

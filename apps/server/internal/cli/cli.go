@@ -112,11 +112,14 @@ func setup(ctx context.Context, env *Env, file, role string) (config.Config, *te
 	return cfg, tel, nil
 }
 
-func shutdownTelemetry(ctx context.Context, tel *telemetry.Telemetry, err *error) {
+// shutdownTelemetry flushes the telemetry of a command. A flush that fails,
+// such as with no collector reachable, is logged and does not fail the
+// command, whose work is done.
+func shutdownTelemetry(ctx context.Context, tel *telemetry.Telemetry) {
 	sctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), telemetryFlushTimeout)
 	defer cancel()
-	if serr := tel.Shutdown(sctx); serr != nil && *err == nil {
-		*err = serr
+	if err := tel.Shutdown(sctx); err != nil {
+		tel.Logger.WarnContext(sctx, "telemetry: flush failed", "error", err)
 	}
 }
 
@@ -142,7 +145,7 @@ func newServe(env *Env, file *string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			defer shutdownTelemetry(ctx, tel, &err)
+			defer shutdownTelemetry(ctx, tel)
 			if len(queues) > 0 {
 				cfg.WorkerQueues = queues
 				if err := cfg.Validate(); err != nil {
@@ -180,7 +183,7 @@ func newMigrate(env *Env, file *string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			defer shutdownTelemetry(ctx, tel, &err)
+			defer shutdownTelemetry(ctx, tel)
 			if err := app.Migrate(ctx, cfg, tel.TracerProvider, tel.MeterProvider); err != nil {
 				tel.Logger.ErrorContext(ctx, "tanvo: migrate", "error", err)
 				return err

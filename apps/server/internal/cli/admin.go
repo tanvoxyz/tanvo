@@ -155,7 +155,7 @@ func newGrantAnalytics(env *Env, file *string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			defer shutdownTelemetry(ctx, tel, &err)
+			defer shutdownTelemetry(ctx, tel)
 			res, err := app.GrantAnalytics(ctx, cfg, args[0], schema, tel.TracerProvider, tel.MeterProvider)
 			if err != nil {
 				tel.Logger.ErrorContext(ctx, "tanvo: grant analytics", "error", err)
@@ -201,7 +201,7 @@ func newOrg(env *Env, file *string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			defer shutdownTelemetry(ctx, tel, &err)
+			defer shutdownTelemetry(ctx, tel)
 			p, err := app.SetOrganizationState(ctx, cfg, org, state, epoch, tel.TracerProvider, tel.MeterProvider)
 			if err != nil {
 				tel.Logger.ErrorContext(ctx, "tanvo: set organization state", "organization_id", org.String(), "error", err)
@@ -244,7 +244,7 @@ func newOrgMove(env *Env, file *string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			defer shutdownTelemetry(ctx, tel, &err)
+			defer shutdownTelemetry(ctx, tel)
 			if target == "" {
 				return errors.New("--target-config is required")
 			}
@@ -292,7 +292,7 @@ func newOrgPurge(env *Env, file *string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			defer shutdownTelemetry(ctx, tel, &err)
+			defer shutdownTelemetry(ctx, tel)
 			rep, err := app.PurgeOrganization(ctx, cfg, org, tel.Logger, tel.TracerProvider, tel.MeterProvider)
 			if err != nil {
 				return err
@@ -334,7 +334,7 @@ func newBootstrap(env *Env, file *string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			defer shutdownTelemetry(ctx, tel, &err)
+			defer shutdownTelemetry(ctx, tel)
 			res, err := app.Bootstrap(ctx, cfg, in, tel.TracerProvider, tel.MeterProvider)
 			if err != nil {
 				tel.Logger.ErrorContext(ctx, "tanvo: bootstrap", "error", err)
