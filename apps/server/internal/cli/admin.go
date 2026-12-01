@@ -14,6 +14,8 @@ import (
 	"github.com/tanvoxyz/tanvo/apps/server/internal/app"
 	"github.com/tanvoxyz/tanvo/apps/server/internal/config"
 	"github.com/tanvoxyz/tanvo/libs/auth"
+	"github.com/tanvoxyz/tanvo/libs/core"
+	"github.com/tanvoxyz/tanvo/libs/core/organization"
 )
 
 // Environment variables of `tanvo admin bootstrap`'s secrets, which stay
@@ -32,7 +34,7 @@ func newAdmin(env *Env, file *string) *cobra.Command {
 		Short: "Administer the installation",
 		Args:  cobra.NoArgs,
 	}
-	admin.AddCommand(newBootstrap(env, file), newServiceTokenKey(env, file), newGrantAnalytics(env, file))
+	admin.AddCommand(newBootstrap(env, file), newServiceTokenKey(env, file), newGrantAnalytics(env, file), newOrg(env, file))
 	return admin
 }
 
@@ -123,6 +125,52 @@ func newGrantAnalytics(env *Env, file *string) *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&schema, "schema", app.DefaultAnalyticsSchema, "schema of the analytics service, created owned by <role>")
+	return cmd
+}
+
+func newOrg(env *Env, file *string) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "org",
+		Short: "Administer the organizations of the installation",
+		Args:  cobra.NoArgs,
+	}
+	var epoch int64
+	setState := &cobra.Command{
+		Use:   "set-state <organization id> <active|read_only|moved>",
+		Short: "Set the lifecycle state of an organization",
+		Long: "Set the lifecycle state of an organization in this installation. A read_only organization serves reads\n" +
+			"and refuses writes, ingestion and provider webhooks with a retry, and its jobs wait; a moved one is\n" +
+			"refused everything, and its jobs and clock work are dropped. --epoch sets the placement epoch, which\n" +
+			"never decreases; requests routed with another epoch in X-Tanvo-Cell-Epoch are refused. The servers\n" +
+			"see the change within two seconds.",
+		Args: cobra.ExactArgs(2),
+		RunE: func(cmd *cobra.Command, args []string) (err error) {
+			ctx := cmd.Context()
+			org, err := core.ParseID[core.OrganizationID](args[0])
+			if err != nil {
+				return fmt.Errorf("organization id %q: %w", args[0], err)
+			}
+			state, err := organization.ParseLifecycle(args[1])
+			if err != nil {
+				return err
+			}
+			cfg, tel, err := setup(ctx, env, *file, "admin")
+			if err != nil {
+				return err
+			}
+			defer shutdownTelemetry(ctx, tel, &err)
+			p, err := app.SetOrganizationState(ctx, cfg, org, state, epoch, tel.TracerProvider, tel.MeterProvider)
+			if err != nil {
+				tel.Logger.ErrorContext(ctx, "tanvo: set organization state", "organization_id", org.String(), "error", err)
+				return err
+			}
+			tel.Logger.InfoContext(ctx, "tanvo: organization state set", "organization_id", org.String(), "state", string(p.Lifecycle), "epoch", p.Epoch)
+			_, err = fmt.Fprintf(cmd.OutOrStdout(), "organization_id: %s\nstate: %s\nepoch: %d\n", org, p.Lifecycle, p.Epoch)
+			return err
+		},
+	}
+	setState.Flags().Int64Var(&epoch, "epoch", 0, "placement epoch to set, at least the current one (default: keep it)")
+	cmd.AddCommand(setState)
 	return cmd
 }
 

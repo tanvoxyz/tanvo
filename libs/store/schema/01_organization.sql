@@ -46,10 +46,17 @@ CREATE TABLE organizations (
   audit_logs_retention_days integer NOT NULL,
   max_wallets_per_customer integer NOT NULL,
   document_number_prefix text NOT NULL,
+  -- The organization's lifecycle in this cell and its placement epoch,
+  -- raised by each move between cells (cloud §7.2, §7.3; a Tanvo
+  -- addition).
+  lifecycle_state text NOT NULL DEFAULT 'active',
+  epoch bigint NOT NULL DEFAULT 1,
   created_at timestamptz NOT NULL,
   updated_at timestamptz NOT NULL,
   PRIMARY KEY (id),
   CONSTRAINT organizations_slug_key UNIQUE (slug),
+  CONSTRAINT organizations_lifecycle_state_check CHECK (lifecycle_state IN ('active', 'read_only', 'moved')),
+  CONSTRAINT organizations_epoch_check CHECK (epoch > 0),
   CONSTRAINT organizations_authentication_methods_check CHECK (authentication_methods <@ ARRAY['email_password', 'google_oauth', 'okta', 'entra_id', 'oidc']::text[]),
   CONSTRAINT organizations_customer_portal_locked_fields_check CHECK (customer_portal_locked_fields <@ ARRAY['customer_type', 'document_locale', 'email', 'firstname', 'lastname', 'legal_name', 'name', 'tax_identification_number', 'address_line1', 'address_line2', 'city', 'country', 'state', 'zipcode', 'shipping_address']::text[]),
   CONSTRAINT organizations_audit_logs_retention_days_check CHECK (audit_logs_retention_days > 0),

@@ -4,11 +4,13 @@
 INSERT INTO organizations (
   id, name, slug, email, logo,
   address_line1, address_line2, address_city, address_state, address_zipcode, address_country,
-  authentication_methods, from_email_enabled, x402_mainnet, customer_portal_locked_fields, audit_logs_retention_days, max_wallets_per_customer, document_number_prefix, created_at, updated_at
+  authentication_methods, from_email_enabled, x402_mainnet, customer_portal_locked_fields, audit_logs_retention_days, max_wallets_per_customer, document_number_prefix, created_at, updated_at,
+  lifecycle_state, epoch
 ) VALUES (
   @id, @name, @slug, @email, @logo,
   @address_line1, @address_line2, @address_city, @address_state, @address_zipcode, @address_country,
-  @authentication_methods, @from_email_enabled, @x402_mainnet, @customer_portal_locked_fields, @audit_logs_retention_days, @max_wallets_per_customer, @document_number_prefix, @created_at, @updated_at
+  @authentication_methods, @from_email_enabled, @x402_mainnet, @customer_portal_locked_fields, @audit_logs_retention_days, @max_wallets_per_customer, @document_number_prefix, @created_at, @updated_at,
+  @lifecycle_state, @epoch
 )
 ON CONFLICT DO NOTHING;
 
@@ -25,6 +27,18 @@ UPDATE organizations SET
   max_wallets_per_customer = @max_wallets_per_customer, document_number_prefix = @document_number_prefix,
   created_at = @created_at, updated_at = @updated_at
 WHERE id = @id;
+
+-- SetOrganizationPlacement never lowers the epoch: a stale move does not
+-- win (no row is updated).
+-- name: SetOrganizationPlacement :execrows
+UPDATE organizations SET lifecycle_state = @lifecycle_state, epoch = @epoch
+WHERE id = @id AND epoch <= @epoch;
+
+-- name: OrganizationExists :one
+SELECT EXISTS (SELECT 1 FROM organizations WHERE id = @id);
+
+-- name: ListMovedOrganizations :many
+SELECT id FROM organizations WHERE lifecycle_state = 'moved' ORDER BY id;
 
 -- name: GetOrganization :one
 SELECT * FROM organizations WHERE id = @id;

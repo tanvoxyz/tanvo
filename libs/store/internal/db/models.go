@@ -1822,6 +1822,8 @@ type Organization struct {
 	AuditLogsRetentionDays     int32
 	MaxWalletsPerCustomer      int32
 	DocumentNumberPrefix       string
+	LifecycleState             string
+	Epoch                      int64
 	CreatedAt                  time.Time
 	UpdatedAt                  time.Time
 }

@@ -163,11 +163,13 @@ const createOrganization = `-- name: CreateOrganization :execrows
 INSERT INTO organizations (
   id, name, slug, email, logo,
   address_line1, address_line2, address_city, address_state, address_zipcode, address_country,
-  authentication_methods, from_email_enabled, x402_mainnet, customer_portal_locked_fields, audit_logs_retention_days, max_wallets_per_customer, document_number_prefix, created_at, updated_at
+  authentication_methods, from_email_enabled, x402_mainnet, customer_portal_locked_fields, audit_logs_retention_days, max_wallets_per_customer, document_number_prefix, created_at, updated_at,
+  lifecycle_state, epoch
 ) VALUES (
   $1, $2, $3, $4, $5,
   $6, $7, $8, $9, $10, $11,
-  $12, $13, $14, $15, $16, $17, $18, $19, $20
+  $12, $13, $14, $15, $16, $17, $18, $19, $20,
+  $21, $22
 )
 ON CONFLICT DO NOTHING
 `
@@ -193,6 +195,8 @@ type CreateOrganizationParams struct {
 	DocumentNumberPrefix       string
 	CreatedAt                  time.Time
 	UpdatedAt                  time.Time
+	LifecycleState             string
+	Epoch                      int64
 }
 
 // Organizations, billing entities and invoice custom sections.
@@ -218,6 +222,8 @@ func (q *Queries) CreateOrganization(ctx context.Context, arg CreateOrganization
 		arg.DocumentNumberPrefix,
 		arg.CreatedAt,
 		arg.UpdatedAt,
+		arg.LifecycleState,
+		arg.Epoch,
 	)
 	if err != nil {
 		return 0, err
@@ -572,7 +578,7 @@ func (q *Queries) GetInvoiceCustomSectionByCode(ctx context.Context, arg GetInvo
 }
 
 const getOrganization = `-- name: GetOrganization :one
-SELECT id, name, slug, email, logo, address_line1, address_line2, address_city, address_state, address_zipcode, address_country, authentication_methods, from_email_enabled, x402_mainnet, customer_portal_locked_fields, audit_logs_retention_days, max_wallets_per_customer, document_number_prefix, created_at, updated_at FROM organizations WHERE id = $1
+SELECT id, name, slug, email, logo, address_line1, address_line2, address_city, address_state, address_zipcode, address_country, authentication_methods, from_email_enabled, x402_mainnet, customer_portal_locked_fields, audit_logs_retention_days, max_wallets_per_customer, document_number_prefix, lifecycle_state, epoch, created_at, updated_at FROM organizations WHERE id = $1
 `
 
 func (q *Queries) GetOrganization(ctx context.Context, id uuid.UUID) (Organization, error) {
@@ -597,6 +603,8 @@ func (q *Queries) GetOrganization(ctx context.Context, id uuid.UUID) (Organizati
 		&i.AuditLogsRetentionDays,
 		&i.MaxWalletsPerCustomer,
 		&i.DocumentNumberPrefix,
+		&i.LifecycleState,
+		&i.Epoch,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
@@ -604,7 +612,7 @@ func (q *Queries) GetOrganization(ctx context.Context, id uuid.UUID) (Organizati
 }
 
 const getOrganizationBySlug = `-- name: GetOrganizationBySlug :one
-SELECT id, name, slug, email, logo, address_line1, address_line2, address_city, address_state, address_zipcode, address_country, authentication_methods, from_email_enabled, x402_mainnet, customer_portal_locked_fields, audit_logs_retention_days, max_wallets_per_customer, document_number_prefix, created_at, updated_at FROM organizations WHERE slug = $1
+SELECT id, name, slug, email, logo, address_line1, address_line2, address_city, address_state, address_zipcode, address_country, authentication_methods, from_email_enabled, x402_mainnet, customer_portal_locked_fields, audit_logs_retention_days, max_wallets_per_customer, document_number_prefix, lifecycle_state, epoch, created_at, updated_at FROM organizations WHERE slug = $1
 `
 
 func (q *Queries) GetOrganizationBySlug(ctx context.Context, slug string) (Organization, error) {
@@ -629,6 +637,8 @@ func (q *Queries) GetOrganizationBySlug(ctx context.Context, slug string) (Organ
 		&i.AuditLogsRetentionDays,
 		&i.MaxWalletsPerCustomer,
 		&i.DocumentNumberPrefix,
+		&i.LifecycleState,
+		&i.Epoch,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
@@ -913,6 +923,62 @@ func (q *Queries) ListManualInvoiceCustomSections(ctx context.Context, arg ListM
 		return nil, err
 	}
 	return items, nil
+}
+
+const listMovedOrganizations = `-- name: ListMovedOrganizations :many
+SELECT id FROM organizations WHERE lifecycle_state = 'moved' ORDER BY id
+`
+
+func (q *Queries) ListMovedOrganizations(ctx context.Context) ([]uuid.UUID, error) {
+	rows, err := q.db.Query(ctx, listMovedOrganizations)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []uuid.UUID{}
+	for rows.Next() {
+		var id uuid.UUID
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const organizationExists = `-- name: OrganizationExists :one
+SELECT EXISTS (SELECT 1 FROM organizations WHERE id = $1)
+`
+
+func (q *Queries) OrganizationExists(ctx context.Context, id uuid.UUID) (bool, error) {
+	row := q.db.QueryRow(ctx, organizationExists, id)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}
+
+const setOrganizationPlacement = `-- name: SetOrganizationPlacement :execrows
+UPDATE organizations SET lifecycle_state = $1, epoch = $2
+WHERE id = $3 AND epoch <= $2
+`
+
+type SetOrganizationPlacementParams struct {
+	LifecycleState string
+	Epoch          int64
+	ID             uuid.UUID
+}
+
+// SetOrganizationPlacement never lowers the epoch: a stale move does not
+// win (no row is updated).
+func (q *Queries) SetOrganizationPlacement(ctx context.Context, arg SetOrganizationPlacementParams) (int64, error) {
+	result, err := q.db.Exec(ctx, setOrganizationPlacement, arg.LifecycleState, arg.Epoch, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const updateBillingEntity = `-- name: UpdateBillingEntity :execrows

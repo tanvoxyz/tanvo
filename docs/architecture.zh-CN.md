@@ -241,6 +241,7 @@ ee/* ──▶ proto / ee/*  (never any other in-repo module)
 * 每张业务表都把 `organization_id` 作为主键或某个唯一索引的第一列，每个查询都按它过滤。
 * 例外是 x402 结算的支付摘要和交易哈希，它们在所有组织间唯一，使共用收款地址的两个组织绝不会为同一笔转账都入账（[领域模型 §24](domain.zh-CN.md#24-设计决定)，第 14 条）；以及发票的 x402 支付令牌，它是一个带唯一索引的列，由发票支付链接设置（[领域模型 §11.1](domain.zh-CN.md#111-字段)）。读取仍按组织过滤。
 * Tanvo Cloud 另外启用绑定到 `SET LOCAL tanvo.organization_id` 的行级安全策略，作为纵深防御。
+* 每个组织都有生命周期状态（`active`、`read_only`、`moved`）和放置纪元，在 RPC、支付服务商 webhook、任务和时钟上执行；自托管运维者用 `tanvo admin org set-state` 做维护，Tanvo Cloud 用它们做迁移（[Cloud §7.2](cloud.zh-CN.md#72-组织生命周期)）。
 
 ### 5.5 约定
 * ID 是 UUIDv7；面向客户的标识符（`external_id`、`code`）在每个组织内唯一。

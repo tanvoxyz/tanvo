@@ -61,6 +61,10 @@ type Organization struct {
 	// DocumentNumberPrefix is 1–10 characters, upper-cased; it prefixes
 	// customer slugs. See [DefaultOrganizationDocumentNumberPrefix].
 	DocumentNumberPrefix string
+	// Placement is the organization's lifecycle in this cell and its
+	// epoch; the zero value is stored as [ActivePlacement]. Update keeps
+	// the stored placement: only [Repository.SetPlacement] changes it.
+	Placement Placement
 	// CreatedAt is the creation instant.
 	CreatedAt time.Time
 	// UpdatedAt is the instant of the last change.
@@ -89,6 +93,7 @@ func New(id core.OrganizationID, name string, now time.Time) *Organization {
 		AuditLogsRetentionDays:     DefaultAuditLogsRetentionDays,
 		MaxWalletsPerCustomer:      DefaultMaxWalletsPerCustomer,
 		DocumentNumberPrefix:       DefaultOrganizationDocumentNumberPrefix(name, id),
+		Placement:                  ActivePlacement(),
 		CreatedAt:                  now,
 		UpdatedAt:                  now,
 	}

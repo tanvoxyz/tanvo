@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"strconv"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -27,6 +28,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/billing/kernel"
 	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/core/export"
+	"github.com/tanvoxyz/tanvo/libs/core/organization"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/eventstore/clickhouse"
 	"github.com/tanvoxyz/tanvo/libs/jobs"
@@ -275,11 +277,12 @@ func stepObserver(inv *invoicing.Service, log *slog.Logger) jobs.Observer {
 
 // newJobs creates the River client of the roles: a working client on
 // the configured queues (with the periodic schedule unless disabled) for
-// the worker role, an insert-only client otherwise. manualClock works the
+// the worker role, an insert-only client otherwise. The jobs of an
+// organization that is not active wait or are cancelled ([jobLifecycle]). manualClock works the
 // clock queue but schedules no periodic job ([Options.ManualClockJobs]).
 // River listens for its notifications on a connection of listener when it
 // is not nil (TANVO_DATABASE_DIRECT_URL), of pool otherwise.
-func newJobs(pool, listener *pgxpool.Pool, reg *jobs.Registry, cfg config.Config, roles config.Roles, manualClock bool, observer jobs.Observer, log *slog.Logger, tp trace.TracerProvider, mp metric.MeterProvider) (*jobs.Client, error) {
+func newJobs(pool, listener *pgxpool.Pool, reg *jobs.Registry, cfg config.Config, roles config.Roles, manualClock bool, observer jobs.Observer, placements rpc.PlacementReader, log *slog.Logger, tp trace.TracerProvider, mp metric.MeterProvider) (*jobs.Client, error) {
 	jc := jobs.Config{
 		Schema:            cfg.JobsSchema,
 		Observer:          observer,
@@ -298,6 +301,7 @@ func newJobs(pool, listener *pgxpool.Pool, reg *jobs.Registry, cfg config.Config
 				DurationUnit:           "s",
 			}),
 			jobContext(),
+			jobLifecycle(placements),
 		},
 	}
 	if cfg.DisableEventsValidation {
@@ -357,6 +361,41 @@ func jobContext() rivertype.Middleware {
 			trace.SpanFromContext(ctx).SetAttributes(attribute.String(logctx.OrganizationKey, env.Org.String()))
 		}
 		return doInner(logctx.With(ctx, attrs...))
+	})
+}
+
+// LifecycleSnooze is how long a job of a read-only organization waits
+// before it is tried again.
+const LifecycleSnooze = time.Minute
+
+// jobLifecycle holds the jobs of the organizations that are not active (a
+// Tanvo addition, cloud §7.2): a read-only organization's jobs are
+// snoozed for [LifecycleSnooze] without spending an attempt, a moved
+// organization's are cancelled, the organization's new cell holding its
+// copy. Jobs without an organization, and those of an organization this
+// cell does not know, run.
+func jobLifecycle(p rpc.PlacementReader) rivertype.Middleware {
+	return river.WorkerMiddlewareFunc(func(ctx context.Context, job *rivertype.JobRow, doInner func(context.Context) error) error {
+		var env struct {
+			Org core.OrganizationID `json:"org"`
+		}
+		if json.Unmarshal(job.EncodedArgs, &env) != nil || env.Org.IsZero() {
+			return doInner(ctx)
+		}
+		pl, err := p.Get(ctx, env.Org)
+		if errors.Is(err, core.ErrNotFound) {
+			return doInner(ctx)
+		}
+		if err != nil {
+			return fmt.Errorf("jobs: read the placement: %w", err)
+		}
+		switch pl.OrDefault().Lifecycle {
+		case organization.LifecycleMoved:
+			return river.JobCancel(fmt.Errorf("organization %s has moved to another cell", env.Org))
+		case organization.LifecycleReadOnly:
+			return river.JobSnooze(LifecycleSnooze)
+		}
+		return doInner(ctx)
 	})
 }
 

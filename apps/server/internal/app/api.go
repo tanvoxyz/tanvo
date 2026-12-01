@@ -227,7 +227,8 @@ var oidcCallbacks = map[organization.AuthenticationMethod]string{
 
 // newAPI mounts the API on mux. Every RPC passes through the
 // interceptors, outermost first: telemetry, panic recovery,
-// authentication and authorization (the RPC's access option), the API
+// authentication and authorization (the RPC's access option), the
+// organization's lifecycle (cloud §7.2), the API
 // logs, request validation (protovalidate) and idempotency keys.
 func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 	if o.Clock == nil {
@@ -393,8 +394,10 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 			return nil, err
 		}
 	}
+	placements := auth.NewPlacements(o.Tx, o.Clock, 0)
 	server := connect.NewServer(telemetry, rpc.Recover(),
 		rpc.Auth(authenticators(keys, sessions, authz, portal, serviceTokens, o.Tx)),
+		rpc.Lifecycle(placements),
 		rpc.APILogs(a.apiLogs, o.Clock, core.UUIDv7Generator{}),
 		rpc.Validate(validator),
 		rpc.Idempotency(o.Tx, o.Clock),
@@ -538,13 +541,14 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 	if o.APIURL != "" {
 		payLinks := &rpc.X402InvoicePayments{
 			Tx: o.Tx, X402: x402Svc, PaymentURLs: strings.TrimSuffix(o.APIURL, "/") + rpc.X402InvoicePaymentPath, Log: o.Log,
+			Placements: placements,
 		}
 		for _, p := range rpc.X402InvoicePaymentPatterns {
 			mux.Handle(p, payLinks)
 		}
 	}
 	if o.InboundWebhooks != nil {
-		mux.Handle(rpc.InboundWebhookPattern, &rpc.InboundWebhooks{Tx: o.Tx, Receiver: o.InboundWebhooks, Acks: paymentSvc, Log: o.Log})
+		mux.Handle(rpc.InboundWebhookPattern, &rpc.InboundWebhooks{Tx: o.Tx, Receiver: o.InboundWebhooks, Acks: paymentSvc, Log: o.Log, Placements: placements})
 	}
 	return a, nil
 }

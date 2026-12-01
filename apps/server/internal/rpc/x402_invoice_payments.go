@@ -59,12 +59,22 @@ type X402InvoicePayments struct {
 	PaymentURLs string
 	// Log reports the failures.
 	Log *slog.Logger
+	// Placements, when set, refuses the links of a moved organization, and
+	// its payments while it is read-only, with 503 and Retry-After (cloud
+	// §7.2).
+	Placements PlacementReader
 }
 
 // ServeHTTP implements [http.Handler].
 func (h *X402InvoicePayments) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	token := r.PathValue("token")
+	if org, _, ok := core.SplitScopedToken(token); ok {
+		pay := strings.TrimSpace(r.Header.Get(x402pay.HeaderPaymentSignature)) != ""
+		if refusePlacement(ctx, w, h.Placements, org, pay) {
+			return
+		}
+	}
 	inv, err := h.invoice(ctx, token)
 	if err != nil {
 		h.renderError(ctx, w, err)

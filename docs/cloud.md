@@ -237,11 +237,13 @@ Organizations gain a lifecycle state, kept in the cell and mirrored in the direc
 | :--- | :--- | :--- | :--- |
 | `active` | Yes | Yes | Yes |
 | `read_only` | Yes | Refused: `Unavailable` / `organization_read_only`, with `Retry-After` | Held (snoozed) |
-| `moved` | Refused in the old cell: `moved`, with the new epoch | Refused in the old cell | Skipped in the old cell |
+| `moved` | Refused in the old cell: `FailedPrecondition` / `organization_moved`, with the epoch | Refused in the old cell | Cancelled and skipped in the old cell |
+
+The state is `organizations.lifecycle_state`, beside the placement `epoch` (§7.3), and `tanvo admin org set-state <org> <state> [--epoch n]` sets both. Each server process reads an organization's placement through a cache of two seconds (`auth.Placements`), so a change reaches every process within that time, which the cut-over waits for (§7.4). The RPC interceptor `rpc.Lifecycle` runs after authentication; a `read_only` organization still serves the RPCs marked `NO_SIDE_EFFECTS`, and its refusals carry `Retry-After` and the ErrorInfo metadata `retry_after`. Provider webhooks and x402 payment links, which are not RPCs, answer `503` with `Retry-After` for a `moved` organization and, for writes, a `read_only` one, so that the provider delivers again through the router. A job of a `read_only` organization is snoozed for a minute without spending an attempt; a job of a `moved` one is cancelled, its copy having moved with the organization; and the clock dispatches no work to a `moved` organization (`organization.Repository.WithWork` leaves it out). Requests without an organization, such as sign-in, are not affected.
 
 ### 7.3 Fencing
 
-Every placement has an **epoch**, which increases with each move. A cell stores the epoch of each organization it owns; the router sends the epoch it routed by; a cell refuses a request whose epoch differs. A router with a stale directory can never write to an organization's old cell. The clock and the job workers check ownership too: the old cell's periodic billing skips a `moved` organization, so the 1st of the month never bills it twice.
+Every placement has an **epoch**, which increases with each move and never decreases (a lower epoch is refused with `conflict`). A cell stores the epoch of each organization it owns (`organizations.epoch`, 1 at creation); the router sends the epoch it routed by in `X-Tanvo-Cell-Epoch`; a cell refuses a request whose epoch differs with `FailedPrecondition` / `stale_epoch`, answering its own epoch in the same header and in the ErrorInfo metadata `epoch`. A request without the header, as on a self-hosted installation, is not fenced. A router with a stale directory can never write to an organization's old cell. The clock and the job workers check ownership too: the old cell's periodic billing skips a `moved` organization, so the 1st of the month never bills it twice.
 
 ### 7.4 Moving Between Cells
 

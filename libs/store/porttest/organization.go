@@ -54,6 +54,52 @@ func testOrganization(t *testing.T, h Harness) {
 		})
 	})
 
+	t.Run("organization placements", func(t *testing.T) {
+		t.Parallel()
+		e := newEnv(t, h)
+		o := organization.New(core.NewID[core.OrganizationID](e.ids), "Placed", now)
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			noErr(t, "Create()", r.Organizations.Create(ctx, o))
+			got, err := r.Organizations.Get(ctx, o.ID)
+			noErr(t, "Get()", err)
+			if got.Placement != organization.ActivePlacement() {
+				t.Errorf("Get() placement got = %+v, want = %+v", got.Placement, organization.ActivePlacement())
+			}
+			for _, tt := range []struct {
+				name string
+				p    organization.Placement
+				want error
+			}{
+				{"read only", organization.Placement{Lifecycle: organization.LifecycleReadOnly, Epoch: 1}, nil},
+				{"moved at a higher epoch", organization.Placement{Lifecycle: organization.LifecycleMoved, Epoch: 3}, nil},
+				{"a lower epoch", organization.Placement{Lifecycle: organization.LifecycleActive, Epoch: 2}, core.ErrConflict},
+				{"an unknown lifecycle", organization.Placement{Lifecycle: "gone", Epoch: 4}, core.ErrInvalidValue},
+			} {
+				err := r.Organizations.SetPlacement(ctx, o.ID, tt.p)
+				if tt.want == nil {
+					noErr(t, "SetPlacement() "+tt.name, err)
+					continue
+				}
+				wantErr(t, "SetPlacement() "+tt.name, err, tt.want)
+			}
+			wantErr(t, "SetPlacement() unknown", r.Organizations.SetPlacement(ctx, core.NewID[core.OrganizationID](e.ids), organization.ActivePlacement()), core.ErrNotFound)
+			got, err = r.Organizations.Get(ctx, o.ID)
+			noErr(t, "Get() after SetPlacement()", err)
+			if want := (organization.Placement{Lifecycle: organization.LifecycleMoved, Epoch: 3}); got.Placement != want {
+				t.Errorf("Get() placement got = %+v, want = %+v", got.Placement, want)
+			}
+			// Update keeps the placement.
+			got.Name, got.Placement = "Placed again", organization.ActivePlacement()
+			noErr(t, "Update()", r.Organizations.Update(ctx, got))
+			got, err = r.Organizations.Get(ctx, o.ID)
+			noErr(t, "Get() after Update()", err)
+			if got.Placement.Lifecycle != organization.LifecycleMoved {
+				t.Errorf("Get() after Update() placement got = %+v, want = moved", got.Placement)
+			}
+			return nil
+		})
+	})
+
 	t.Run("billing entities", func(t *testing.T) {
 		t.Parallel()
 		e := newEnv(t, h)

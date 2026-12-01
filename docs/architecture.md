@@ -241,6 +241,7 @@ Billing relies on exact `numeric` arithmetic, transactions spanning many tables,
 * Every business table has `organization_id` as the first column of its primary key or of a unique index, and every query filters by it.
 * The exceptions are the x402 settlement's payment digest and transaction hash, which are unique across all organizations so that two organizations sharing a payout address are never both credited for one transfer ([Domain §24](domain.md#24-design-decisions), item 14), and the invoice's x402 payment token, a column with a unique index that the invoice payment link sets ([Domain §11.1](domain.md#111-fields)). Reads still filter by organization.
 * Tanvo Cloud additionally enables row-level security policies bound to `SET LOCAL tanvo.organization_id`, as defense in depth.
+* Each organization has a lifecycle state (`active`, `read_only`, `moved`) and a placement epoch, enforced on the RPCs, the provider webhooks, the jobs and the clock; self-hosted operators set them with `tanvo admin org set-state` for maintenance, and Tanvo Cloud for moves ([Cloud §7.2](cloud.md#72-organization-lifecycle)).
 
 ### 5.5 Conventions
 * IDs are UUIDv7; customer-facing identifiers (`external_id`, `code`) are unique per organization.

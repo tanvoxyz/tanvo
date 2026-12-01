@@ -118,6 +118,17 @@ func testWork(t *testing.T, h Harness) {
 				return nil
 			})
 		}
+		// An organization moved to another cell has no work here.
+		e.tx(func(ctx context.Context, r port.Repos) error {
+			noErr(t, "SetPlacement()", r.Organizations.SetPlacement(ctx, b, organization.Placement{Lifecycle: organization.LifecycleMoved, Epoch: 2}))
+			got, err := r.Organizations.WithWork(ctx, organization.WorkDraftInvoices, now)
+			noErr(t, "WithWork() moved", err)
+			got = slices.DeleteFunc(got, func(o core.OrganizationID) bool { return o != a && o != b })
+			if want := []core.OrganizationID{a}; !slices.Equal(got, want) {
+				t.Errorf("WithWork() with b moved got = %v, want = %v", got, want)
+			}
+			return nil
+		})
 		e.tx(func(ctx context.Context, r port.Repos) error {
 			_, err := r.Organizations.WithWork(ctx, "nope", now)
 			wantErr(t, "WithWork() undeclared", err, core.ErrInvalidValue)

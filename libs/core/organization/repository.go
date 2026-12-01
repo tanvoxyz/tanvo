@@ -19,9 +19,15 @@ type Repository interface {
 	// GetBySlug returns the organization with that slug, or
 	// core.ErrNotFound.
 	GetBySlug(ctx context.Context, slug string) (*Organization, error)
+	// SetPlacement sets the lifecycle and the epoch of the organization
+	// id; an epoch below the stored one fails with core.ErrConflict, so
+	// that a stale move never wins, and an unknown id with
+	// core.ErrNotFound.
+	SetPlacement(ctx context.Context, id core.OrganizationID, p Placement) error
 	// WithWork returns, in ascending order, the organizations with due
-	// work w at the instant at ([Work]); an undeclared w or a zero at
-	// fails with core.ErrInvalidValue ([CheckWork]).
+	// work w at the instant at ([Work]), leaving out those moved to
+	// another cell ([LifecycleMoved]); an undeclared w or a zero at fails
+	// with core.ErrInvalidValue ([CheckWork]).
 	WithWork(ctx context.Context, w Work, at time.Time) ([]core.OrganizationID, error)
 }
 

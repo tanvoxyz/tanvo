@@ -28,7 +28,10 @@ type organizationRepo struct{ t *txState }
 var _ organization.Repository = organizationRepo{}
 
 func organizationParams(o *organization.Organization) db.CreateOrganizationParams {
+	p := o.Placement.OrDefault()
 	return db.CreateOrganizationParams{
+		LifecycleState:             string(p.Lifecycle),
+		Epoch:                      p.Epoch,
 		ID:                         o.ID.UUID(),
 		Name:                       o.Name,
 		Slug:                       o.Slug,
@@ -70,6 +73,7 @@ func organizationOf(r db.Organization) (*organization.Organization, error) {
 		AuditLogsRetentionDays:     int(r.AuditLogsRetentionDays),
 		MaxWalletsPerCustomer:      int(r.MaxWalletsPerCustomer),
 		DocumentNumberPrefix:       r.DocumentNumberPrefix,
+		Placement:                  organization.Placement{Lifecycle: organization.Lifecycle(r.LifecycleState), Epoch: r.Epoch},
 		CreatedAt:                  utc(r.CreatedAt),
 		UpdatedAt:                  utc(r.UpdatedAt),
 	}, nil
@@ -93,10 +97,50 @@ func (r organizationRepo) Update(ctx context.Context, o *organization.Organizati
 	// transaction usable.
 	var n int64
 	err = r.t.guard(ctx, func() (err error) {
-		n, err = q.UpdateOrganization(ctx, db.UpdateOrganizationParams(organizationParams(o)))
+		n, err = q.UpdateOrganization(ctx, updateOrganizationParams(o))
 		return err
 	})
 	return updateErr("organization", o.ID, n, err)
+}
+
+// updateOrganizationParams are the parameters of [organizationParams]
+// without the placement, which Update keeps.
+func updateOrganizationParams(o *organization.Organization) db.UpdateOrganizationParams {
+	p := organizationParams(o)
+	return db.UpdateOrganizationParams{
+		ID: p.ID, Name: p.Name, Slug: p.Slug, Email: p.Email, Logo: p.Logo,
+		AddressLine1: p.AddressLine1, AddressLine2: p.AddressLine2, AddressCity: p.AddressCity,
+		AddressState: p.AddressState, AddressZipcode: p.AddressZipcode, AddressCountry: p.AddressCountry,
+		AuthenticationMethods: p.AuthenticationMethods, FromEmailEnabled: p.FromEmailEnabled,
+		X402Mainnet: p.X402Mainnet, CustomerPortalLockedFields: p.CustomerPortalLockedFields,
+		AuditLogsRetentionDays: p.AuditLogsRetentionDays, MaxWalletsPerCustomer: p.MaxWalletsPerCustomer,
+		DocumentNumberPrefix: p.DocumentNumberPrefix, CreatedAt: p.CreatedAt, UpdatedAt: p.UpdatedAt,
+	}
+}
+
+func (r organizationRepo) SetPlacement(ctx context.Context, id core.OrganizationID, p organization.Placement) error {
+	if err := p.Validate(); err != nil {
+		return err
+	}
+	q, err := r.t.queries(ctx, id)
+	if err != nil {
+		return err
+	}
+	n, err := q.SetOrganizationPlacement(ctx, db.SetOrganizationPlacementParams{ID: id.UUID(), LifecycleState: string(p.Lifecycle), Epoch: p.Epoch})
+	if err != nil {
+		return fmt.Errorf("set organization placement: %w", mapErr(err))
+	}
+	if n == 1 {
+		return nil
+	}
+	exists, err := q.OrganizationExists(ctx, id.UUID())
+	if err != nil {
+		return fmt.Errorf("set organization placement: %w", mapErr(err))
+	}
+	if !exists {
+		return fmt.Errorf("organization %s: %w", id, core.ErrNotFound)
+	}
+	return fmt.Errorf("organization %s: epoch %d is below the stored one: %w", id, p.Epoch, core.ErrConflict)
 }
 
 func (r organizationRepo) Get(ctx context.Context, id core.OrganizationID) (*organization.Organization, error) {

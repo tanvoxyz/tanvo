@@ -257,6 +257,9 @@ func (r organizationRepo) WithWork(_ context.Context, w organization.Work, at ti
 	}
 	out := make([]core.OrganizationID, 0, len(seen))
 	for org := range seen {
+		if o, ok := r.d.organizations.get(org); ok && o.Placement.Lifecycle == organization.LifecycleMoved {
+			continue
+		}
 		out = append(out, org)
 	}
 	slices.SortFunc(out, core.OrganizationID.Compare)

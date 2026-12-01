@@ -51,7 +51,12 @@ func (r organizationRepo) Create(_ context.Context, o *organization.Organization
 	if r.d.organizations.any(func(x *organization.Organization) bool { return x.Slug == o.Slug }) {
 		return conflict("organization", "slug")
 	}
-	r.d.organizations.put(o.ID, *o)
+	c := *o
+	c.Placement = c.Placement.OrDefault()
+	if err := c.Placement.Validate(); err != nil {
+		return err
+	}
+	r.d.organizations.put(o.ID, c)
 	return nil
 }
 
@@ -62,7 +67,26 @@ func (r organizationRepo) Update(_ context.Context, o *organization.Organization
 	if r.d.organizations.any(func(x *organization.Organization) bool { return x.ID != o.ID && x.Slug == o.Slug }) {
 		return conflict("organization", "slug")
 	}
-	r.d.organizations.put(o.ID, *o)
+	stored, _ := r.d.organizations.get(o.ID)
+	c := *o
+	c.Placement = stored.Placement
+	r.d.organizations.put(o.ID, c)
+	return nil
+}
+
+func (r organizationRepo) SetPlacement(_ context.Context, id core.OrganizationID, p organization.Placement) error {
+	if err := p.Validate(); err != nil {
+		return err
+	}
+	o, ok := r.d.organizations.get(id)
+	if !ok {
+		return notFound("organization", id)
+	}
+	if p.Epoch < o.Placement.Epoch {
+		return conflict("organization", "epoch")
+	}
+	o.Placement = p
+	r.d.organizations.put(id, *o)
 	return nil
 }
 

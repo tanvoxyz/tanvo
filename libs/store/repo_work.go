@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/google/uuid"
@@ -96,6 +97,13 @@ func (r organizationRepo) WithWork(ctx context.Context, w organization.Work, at 
 	}
 	if err != nil {
 		return nil, fmt.Errorf("list organizations with %s: %w", w, mapErr(err))
+	}
+	if len(rows) > 0 {
+		moved, err := q.ListMovedOrganizations(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("list moved organizations: %w", mapErr(err))
+		}
+		rows = slices.DeleteFunc(rows, func(u uuid.UUID) bool { return slices.Contains(moved, u) })
 	}
 	out := make([]core.OrganizationID, len(rows))
 	for i, u := range rows {

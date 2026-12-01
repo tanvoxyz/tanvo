@@ -55,6 +55,10 @@ type InboundWebhooks struct {
 	Acks WebhookAcknowledger
 	// Log reports the failures.
 	Log *slog.Logger
+	// Placements, when set, holds the deliveries of an organization that
+	// is read-only or moved: 503 with Retry-After, for the provider to
+	// deliver again (cloud §7.2).
+	Placements PlacementReader
 }
 
 // ServeHTTP implements [http.Handler].
@@ -69,6 +73,9 @@ func (h *InboundWebhooks) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	connID, err2 := core.ParseID[core.IntegrationID](r.PathValue("connection_id"))
 	if err1 != nil || err2 != nil {
 		http.NotFound(w, r)
+		return
+	}
+	if refusePlacement(ctx, w, h.Placements, org, true) {
 		return
 	}
 	err := h.Tx.InTx(ctx, func(ctx context.Context, repos port.Repos) error {
