@@ -1,6 +1,7 @@
 // The developers panel at the bottom of the console (lib/devtools.tsx): a
 // handle dragging its height, the sections as tabs, and the section at
-// the panel's place. On phones it fills the screen.
+// the panel's place. On phones it fills the screen. It rises from the
+// bottom when it opens and sinks back when it closes.
 import { Button } from "@tanvo/ui/button";
 import { cx } from "@tanvo/ui/cx";
 import { EmptyState } from "@tanvo/ui/empty";
@@ -9,7 +10,7 @@ import { Icon } from "@tanvo/ui/icon";
 import { Spinner } from "@tanvo/ui/spinner";
 import { toast } from "@tanvo/ui/toast";
 import { Tooltip } from "@tanvo/ui/tooltip";
-import { Component, type CSSProperties, type ReactNode, Suspense, useRef } from "react";
+import { Component, type CSSProperties, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { ActivityLogs } from "~/devtools/activity-logs.tsx";
 import { ApiKeys } from "~/devtools/api-keys.tsx";
 import { ApiLogs } from "~/devtools/api-logs.tsx";
@@ -23,13 +24,61 @@ import { useOrg } from "~/lib/org.tsx";
 import { errorMessage } from "~/lib/query.ts";
 import { ListSearchContext } from "./search.tsx";
 
-/** The developers panel, when open. */
+/** How long the panel takes to open, close or change size, in milliseconds. */
+const motionMs = 200;
+
+/**
+ * The panel's presence: mounted while open or closing, shown once it has
+ * risen, and moving while it rises, sinks or is maximized or restored, so
+ * that its height follows a dragged handle without delay otherwise.
+ */
+function usePresence(open: boolean, full: boolean) {
+  const [mounted, setMounted] = useState(open);
+  const [shown, setShown] = useState(open);
+  const [moving, setMoving] = useState(false);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      if (!open) return;
+    }
+    setMoving(true);
+    let frame = 0;
+    if (open) {
+      setMounted(true);
+      // Two frames, so that the closed height is painted before the open one.
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => setShown(true));
+      });
+    } else setShown(false);
+    const done = setTimeout(() => {
+      setMoving(false);
+      if (!open) setMounted(false);
+    }, motionMs + 40);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(done);
+    };
+  }, [open]);
+  const wasFull = useRef(full);
+  useEffect(() => {
+    if (wasFull.current === full) return;
+    wasFull.current = full;
+    setMoving(true);
+    const done = setTimeout(() => setMoving(false), motionMs + 40);
+    return () => clearTimeout(done);
+  }, [full]);
+  return { mounted, shown, moving };
+}
+
+/** The developers panel, while open or closing. */
 export function DevtoolsPanel() {
   const t = useT();
   const dev = useDevtools();
   const org = useOrg();
   const sections = useDeveloperSections().filter((s) => !s.permission || org.can(s.permission));
-  if (!dev.open) return null;
+  const presence = usePresence(dev.open, dev.full);
+  if (!presence.mounted) return null;
   const path = dev.place.path;
   const current = sections.find((s) => path === s.path || path.startsWith(`${s.path}/`));
   // The panel's home is its first section the member may open.
@@ -37,16 +86,24 @@ export function DevtoolsPanel() {
   return (
     <section
       aria-label={t("developers.panel")}
-      style={{ "--devtools-size": `${dev.full ? 100 : dev.size}dvh` } as CSSProperties}
+      aria-hidden={!dev.open || undefined}
+      inert={!dev.open || undefined}
+      style={
+        { "--devtools-size": `${dev.full ? 100 : dev.size}dvh`, transitionDuration: `${motionMs}ms` } as CSSProperties
+      }
       className={cx(
         "flex flex-col bg-background",
-        // Phones: the whole screen, over the page.
+        // Phones: the whole screen, over the page, sliding up from below.
         "fixed inset-0 z-40",
-        // Wider: a band under the console, its height the panel's size.
-        "md:relative md:inset-auto md:z-20 md:h-(--devtools-size) md:shrink-0 md:border-t md:border-border md:shadow-[0_-12px_32px_-16px_rgb(0_0_0/0.22)]",
+        !presence.shown && "max-md:translate-y-full",
+        // Wider: a band under the console, its height the panel's size,
+        // growing from nothing.
+        "md:relative md:inset-auto md:z-20 md:shrink-0 md:border-t md:border-border md:shadow-[0_-12px_32px_-16px_rgb(0_0_0/0.22)]",
+        presence.shown ? "md:h-(--devtools-size)" : "md:h-0",
+        presence.moving && "overflow-hidden transition-[height,translate] ease-out",
       )}
     >
-      {!dev.full && <ResizeHandle />}
+      {!dev.full && !presence.moving && <ResizeHandle />}
       <div className="flex h-11 shrink-0 items-center gap-1 border-b border-divider pr-2 pl-3">
         <nav
           aria-label={t("nav.developers")}
