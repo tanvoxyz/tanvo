@@ -137,5 +137,6 @@ TANVO_BOOTSTRAP_PASSWORD='…' ./tanvo admin bootstrap \
 | 指令 | 工作 |
 | :--- | :--- |
 | `tanvo migrate` | 套用資料庫 schema，設定了 ClickHouse 時也套用其 schema |
+| `tanvo health` | 本機伺服器在 `TANVO_HTTP_ADDR` 的連接埠上回應 `/readyz`（或 `--path /healthz`）時以 0 結束：用作容器的健康檢查，因為映像檔中沒有 HTTP 用戶端 |
 | `tanvo events reprocess --organization <id>` | 列出因開始後新增了收費項或收費項篩選條件、其事件可能需要重新補全的訂閱；`--reprocess` 執行補全 |
 | `tanvo events replay-dead-letters --organization <id>` | 統計 Kafka 管線無法處理的事件，可選擇只統計在 `--from` 與 `--to` 之間失敗或具有某個 `--error-code` 的事件；`--replay` 重新產生它們 |

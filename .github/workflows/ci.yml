@@ -56,8 +56,8 @@ jobs:
           lint: true
           save: true
 
-  helm:
-    name: Helm chart
+  deploy:
+    name: Helm chart and Compose
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -94,3 +94,26 @@ jobs:
       # organization, calls the API, signs in through the console and
       # upgrades the release.
       - run: deploy/helm/tanvo/ci/smoke.sh
+      - name: Check the Compose files
+        working-directory: deploy/compose
+        env:
+          TANVO_SECRET_KEY: x
+          POSTGRES_PASSWORD: x
+          CLICKHOUSE_PASSWORD: x
+          TANVO_WEB_HOST: billing.example.com
+          TANVO_API_HOST: api.billing.example.com
+          TANVO_ACME_EMAIL: ops@example.com
+        run: |
+          docker compose -f compose.yaml config -q
+          docker compose -f compose.yaml -f compose.events.yaml config -q
+          docker compose -f compose.yaml -f compose.https.yaml config -q
+          docker compose -f compose.yaml -f compose.events.yaml -f compose.https.yaml config -q
+      # Runs compose.yaml with compose.events.yaml on the images built
+      # above, bootstraps an organization, calls the API, signs in through
+      # the console and sends an event through Redpanda to ClickHouse.
+      - run: deploy/compose/ci/smoke.sh
+        env:
+          TANVO_IMAGE: tanvo
+          TANVO_WEB_IMAGE: tanvo-web
+          TANVO_VERSION: smoke
+          TANVO_PULL_POLICY: never

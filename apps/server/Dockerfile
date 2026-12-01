@@ -29,6 +29,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && rm -rf /var/lib/apt/lists/*
 COPY --from=typst /usr/local/bin/typst /usr/local/bin/typst
 COPY --from=build /out/tanvo /usr/local/bin/tanvo
+# The directory of the local blob backend, owned by the server's user so
+# that a volume mounted there starts writable (deploy/compose).
+RUN mkdir -p /var/lib/tanvo/blobs && chown -R 65532:65532 /var/lib/tanvo
 USER 65532:65532
 EXPOSE 8080
 ENTRYPOINT ["tanvo"]

@@ -1,0 +1,95 @@
+---
+title: Docker Compose
+description: Run a self-hosted Tanvo on one host with Docker Compose.
+---
+
+`deploy/compose` runs a complete installation on one host: PostgreSQL, the migrations, the server and the [console](/docs/en/self-hosting/console). Two optional files add high-volume event ingestion and HTTPS. Tanvo Cloud and clusters of hosts use the [Helm chart](/docs/en/self-hosting/kubernetes) instead.
+
+<Steps>
+
+<Step>
+
+### Configure
+
+From a clone of the repository:
+
+```bash
+cd deploy/compose
+cp .env.example .env
+```
+
+Fill in `.env`: `TANVO_SECRET_KEY` (`openssl rand -base64 32`), `POSTGRES_PASSWORD` (`openssl rand -hex 24`), and `TANVO_APP_URL` and `TANVO_API_URL`, the console's and the API's public URLs. Keep the secrets: changing `TANVO_SECRET_KEY` invalidates portal links and stored integration credentials.
+
+</Step>
+
+<Step>
+
+### Start
+
+```bash
+docker compose up -d --wait
+```
+
+The `migrate` service applies the database schemas, then the server and the console start. The console listens on `127.0.0.1:3000` and the API on `127.0.0.1:8080`. When the images `ghcr.io/tanvoxyz/tanvo` and `ghcr.io/tanvoxyz/tanvo-web` of `TANVO_VERSION` cannot be pulled, Compose builds them from the repository.
+
+</Step>
+
+<Step>
+
+### Create the first organization
+
+```bash
+docker compose exec tanvo tanvo admin bootstrap \
+  --organization-name "Acme" --email admin@example.com --password-stdin
+```
+
+Type the admin's password, then sign in to the console with it. The command also prints an API key, shown only once.
+
+</Step>
+
+</Steps>
+
+## Services
+
+| Service | Work |
+| :--- | :--- |
+| `postgres` | PostgreSQL 18, with its data in the `postgres` volume |
+| `migrate` | Runs `tanvo migrate`, then exits; the server waits for it |
+| `tanvo` | The server, every role in one process; documents (PDFs, exports, logos) are kept in the `blobs` volume |
+| `web` | The console, calling the server inside the Compose network |
+
+Each service has a health check: the server's runs `tanvo health`, which asks its `/readyz`.
+
+## Optional files
+
+List the files to run in `COMPOSE_FILE` in `.env`, separated by `:`.
+
+| File | Adds |
+| :--- | :--- |
+| `compose.events.yaml` | Redpanda (Kafka), ClickHouse and Valkey: events go through Kafka to ClickHouse (`TANVO_INGEST_MODE=kafka`), the server also runs the consumer role, and the processes share a cache. Needs `CLICKHOUSE_PASSWORD`. Choose it before ingesting: events already in PostgreSQL are not moved |
+| `compose.https.yaml` | Caddy in front of the console and the API on ports 80 and 443, with Let's Encrypt certificates for `TANVO_WEB_HOST` and `TANVO_API_HOST`, which must resolve to the host. Needs `TANVO_ACME_EMAIL`. It sets the public URLs from the host names and publishes nothing else |
+
+For example, both:
+
+```bash title=".env"
+COMPOSE_FILE=compose.yaml:compose.events.yaml:compose.https.yaml
+TANVO_WEB_HOST=billing.example.com
+TANVO_API_HOST=api.billing.example.com
+TANVO_ACME_EMAIL=ops@example.com
+```
+
+Without `compose.https.yaml`, put a proxy of your own in front of `127.0.0.1:3000` and `127.0.0.1:8080`, and set `TANVO_WEB_TRUST_PROXY` (see [Console](/docs/en/self-hosting/console)). `TANVO_WEB_BIND` and `TANVO_API_BIND` change where they are published.
+
+## More settings
+
+Other server settings, such as email, sign-in with Google, integrations and telemetry, go in `tanvo.env` beside `.env`, one `VARIABLE=value` per line (start from `tanvo.env.example`); see [Server](/docs/en/self-hosting/server#configuration). Telemetry is off until `OTEL_SDK_DISABLED=false` is set in `.env` and an `OTEL_EXPORTER_OTLP_ENDPOINT` in `tanvo.env`.
+
+## Upgrade and back up
+
+```bash
+# In .env: TANVO_VERSION=<new version>
+docker compose pull
+docker compose up -d --wait
+```
+
+`up` runs the migrations again before the new server starts. Back up the database with `docker compose exec postgres pg_dump -U tanvo tanvo > tanvo.sql`, and the `blobs` volume with the documents.

@@ -1,0 +1,41 @@
+# HTTPS with Caddy, which obtains and renews the certificates of
+# TANVO_WEB_HOST (the console) and TANVO_API_HOST (the API) from Let's
+# Encrypt; both names must resolve to this host, with ports 80 and 443
+# open. Add to COMPOSE_FILE in .env: compose.yaml:compose.https.yaml.
+
+services:
+  tanvo:
+    environment:
+      TANVO_APP_URL: https://${TANVO_WEB_HOST:?set TANVO_WEB_HOST in .env}
+      TANVO_API_URL: https://${TANVO_API_HOST:?set TANVO_API_HOST in .env}
+    # Reached through Caddy only.
+    ports: !reset []
+
+  web:
+    environment:
+      # Caddy is the only client of the console.
+      TANVO_WEB_TRUST_PROXY: "true"
+    ports: !reset []
+
+  caddy:
+    image: docker.io/library/caddy:2.10
+    restart: unless-stopped
+    environment:
+      TANVO_WEB_HOST: ${TANVO_WEB_HOST}
+      TANVO_API_HOST: ${TANVO_API_HOST}
+      TANVO_ACME_EMAIL: ${TANVO_ACME_EMAIL:?set TANVO_ACME_EMAIL in .env}
+    ports:
+      - 80:80
+      - 443:443
+      - 443:443/udp
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  caddy-data:
+  caddy-config:

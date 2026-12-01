@@ -1,0 +1,15 @@
+# The HTTPS front of compose.https.yaml: the console and the API, each on
+# its own name.
+{
+	email {$TANVO_ACME_EMAIL}
+}
+
+{$TANVO_WEB_HOST} {
+	encode zstd gzip
+	reverse_proxy web:3000
+}
+
+{$TANVO_API_HOST} {
+	encode zstd gzip
+	reverse_proxy tanvo:8080
+}

@@ -1,1 +1,1 @@
-{ "title": "Self-hosting", "pages": ["server", "kubernetes", "console"] }
+{ "title": "Self-hosting", "pages": ["server", "docker-compose", "kubernetes", "console"] }

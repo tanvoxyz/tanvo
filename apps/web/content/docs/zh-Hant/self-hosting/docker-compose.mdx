@@ -1,0 +1,95 @@
+---
+title: Docker Compose
+description: 用 Docker Compose 在一台主機上自行架設 Tanvo。
+---
+
+`deploy/compose` 在一台主機上執行一套完整的安裝：PostgreSQL、遷移、伺服器和[控制台](/docs/zh-Hant/self-hosting/console)。兩個選用檔案分別加上大量事件擷取和 HTTPS。Tanvo Cloud 和多主機叢集改用 [Helm chart](/docs/zh-Hant/self-hosting/kubernetes)。
+
+<Steps>
+
+<Step>
+
+### 設定
+
+在儲存庫的複本中：
+
+```bash
+cd deploy/compose
+cp .env.example .env
+```
+
+填寫 `.env`：`TANVO_SECRET_KEY`（`openssl rand -base64 32`）、`POSTGRES_PASSWORD`（`openssl rand -hex 24`），以及 `TANVO_APP_URL` 和 `TANVO_API_URL`，即控制台和 API 的公開 URL。請妥善保存密鑰：變更 `TANVO_SECRET_KEY` 會使客戶入口連結和已儲存的整合憑證失效。
+
+</Step>
+
+<Step>
+
+### 啟動
+
+```bash
+docker compose up -d --wait
+```
+
+`migrate` 服務先套用資料庫 schema，隨後伺服器和控制台啟動。控制台監聽 `127.0.0.1:3000`，API 監聽 `127.0.0.1:8080`。無法拉取 `TANVO_VERSION` 對應的 `ghcr.io/tanvoxyz/tanvo` 與 `ghcr.io/tanvoxyz/tanvo-web` 映像檔時，Compose 會從儲存庫建置它們。
+
+</Step>
+
+<Step>
+
+### 建立第一個組織
+
+```bash
+docker compose exec tanvo tanvo admin bootstrap \
+  --organization-name "Acme" --email admin@example.com --password-stdin
+```
+
+輸入管理員的密碼，然後用它登入控制台。該指令還會印出一個 API key，只顯示一次。
+
+</Step>
+
+</Steps>
+
+## 服務
+
+| 服務 | 作用 |
+| :--- | :--- |
+| `postgres` | PostgreSQL 18，資料在 `postgres` 磁碟區中 |
+| `migrate` | 執行 `tanvo migrate` 後結束；伺服器等待它完成 |
+| `tanvo` | 伺服器，一個程序執行所有角色；單據（PDF、匯出、logo）保存在 `blobs` 磁碟區中 |
+| `web` | 控制台，在 Compose 網路內呼叫伺服器 |
+
+每個服務都有健康檢查：伺服器的健康檢查執行 `tanvo health`，詢問它的 `/readyz`。
+
+## 選用檔案
+
+在 `.env` 的 `COMPOSE_FILE` 中列出要執行的檔案，用 `:` 分隔。
+
+| 檔案 | 增加 |
+| :--- | :--- |
+| `compose.events.yaml` | Redpanda（Kafka）、ClickHouse 和 Valkey：事件經 Kafka 進入 ClickHouse（`TANVO_INGEST_MODE=kafka`），伺服器同時執行 consumer 角色，各程序共用快取。需要 `CLICKHOUSE_PASSWORD`。請在擷取事件之前選定：已存於 PostgreSQL 的事件不會搬移過去 |
+| `compose.https.yaml` | 在 80 和 443 連接埠上，Caddy 位於控制台和 API 之前，為 `TANVO_WEB_HOST` 與 `TANVO_API_HOST` 申請 Let's Encrypt 憑證，這兩個網域必須解析到本主機。需要 `TANVO_ACME_EMAIL`。它依網域設定公開 URL，不再對外發布其他連接埠 |
+
+例如兩者都用：
+
+```bash title=".env"
+COMPOSE_FILE=compose.yaml:compose.events.yaml:compose.https.yaml
+TANVO_WEB_HOST=billing.example.com
+TANVO_API_HOST=api.billing.example.com
+TANVO_ACME_EMAIL=ops@example.com
+```
+
+不用 `compose.https.yaml` 時，在 `127.0.0.1:3000` 和 `127.0.0.1:8080` 前面放你自己的代理，並設定 `TANVO_WEB_TRUST_PROXY`（見[控制台](/docs/zh-Hant/self-hosting/console)）。`TANVO_WEB_BIND` 和 `TANVO_API_BIND` 可以變更它們發布的位址。
+
+## 更多設定
+
+其他伺服器設定，例如郵件、Google 登入、整合和遙測，寫在 `.env` 旁邊的 `tanvo.env` 中，每行一個 `VARIABLE=value`（可從 `tanvo.env.example` 開始）；見[伺服器](/docs/zh-Hant/self-hosting/server#設定)。遙測預設關閉：在 `.env` 中設定 `OTEL_SDK_DISABLED=false`，並在 `tanvo.env` 中設定 `OTEL_EXPORTER_OTLP_ENDPOINT` 後開啟。
+
+## 升級與備份
+
+```bash
+# 在 .env 中：TANVO_VERSION=<新版本>
+docker compose pull
+docker compose up -d --wait
+```
+
+`up` 會在新伺服器啟動之前再次執行遷移。用 `docker compose exec postgres pg_dump -U tanvo tanvo > tanvo.sql` 備份資料庫，並備份存放單據的 `blobs` 磁碟區。

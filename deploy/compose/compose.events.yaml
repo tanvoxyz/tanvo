@@ -1,0 +1,84 @@
+# High event volumes: events go through Redpanda (Kafka) to ClickHouse
+# instead of PostgreSQL, and the processes share a Valkey cache. The
+# server's single process then also runs the consumer role. Add to
+# COMPOSE_FILE in .env: compose.yaml:compose.events.yaml.
+#
+# Switching an installation that already holds events in PostgreSQL does
+# not move them; choose the mode before ingesting.
+
+x-events-env: &events-env
+  TANVO_INGEST_MODE: kafka
+  TANVO_KAFKA_BROKERS: redpanda:9092
+  TANVO_KAFKA_CREATE_TOPICS: "true"
+  TANVO_KAFKA_TOPIC_REPLICAS: "1"
+  TANVO_CLICKHOUSE_URL: clickhouse://tanvo:${CLICKHOUSE_PASSWORD:?set CLICKHOUSE_PASSWORD in .env}@clickhouse:9000/tanvo
+  TANVO_CACHE_URL: redis://valkey:6379
+
+services:
+  migrate:
+    environment: *events-env
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+
+  tanvo:
+    environment: *events-env
+    depends_on:
+      redpanda:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v25.2.10
+    restart: unless-stopped
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=1G
+      - --overprovisioned
+      - --kafka-addr=internal://0.0.0.0:9092
+      - --advertise-kafka-addr=internal://redpanda:9092
+    volumes:
+      - redpanda:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health", "--exit-when-healthy"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  clickhouse:
+    image: docker.io/clickhouse/clickhouse-server:25.8
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_DB: tanvo
+      CLICKHOUSE_USER: tanvo
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?set CLICKHOUSE_PASSWORD in .env}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ulimits:
+      nofile: { soft: 262144, hard: 262144 }
+    volumes:
+      - clickhouse:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--user", "tanvo", "--password", "${CLICKHOUSE_PASSWORD}", "--query", "SELECT 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  valkey:
+    image: docker.io/valkey/valkey:8.1.10
+    restart: unless-stopped
+    command: ["valkey-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  redpanda:
+  clickhouse:

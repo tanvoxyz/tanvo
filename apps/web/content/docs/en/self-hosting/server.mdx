@@ -137,5 +137,6 @@ Traces, metrics and logs follow OpenTelemetry and are configured by the standard
 | Command | Work |
 | :--- | :--- |
 | `tanvo migrate` | Applies the database schemas, and ClickHouse's when configured |
+| `tanvo health` | Exits 0 when the server on this host answers its `/readyz` (or `--path /healthz`), at the port of `TANVO_HTTP_ADDR`: the health check of a container, whose image has no HTTP client |
 | `tanvo events reprocess --organization <id>` | Lists the subscriptions whose events may need enriching again, because a charge or charge filter was added after they started; `--reprocess` does it |
 | `tanvo events replay-dead-letters --organization <id>` | Counts the events the Kafka pipeline could not process, optionally only those failed between `--from` and `--to` or with one `--error-code`; `--replay` produces them again |

@@ -1,0 +1,110 @@
+# Tanvo on Docker Compose, for a self-hosted installation on one host
+# (docs: Self-hosting → Docker Compose). Copy .env.example to .env, fill it
+# in, then:
+#
+#   docker compose up -d
+#   docker compose exec tanvo tanvo admin bootstrap \
+#     --organization-name "Acme" --email admin@example.com --password-stdin
+#
+# This file runs PostgreSQL, the migrations, the server (every role in one
+# process) and the console, and keeps the documents in a volume. Add
+# compose.events.yaml for high event volumes (Redpanda, ClickHouse and
+# Valkey) and compose.https.yaml for HTTPS with Caddy, by listing them in
+# COMPOSE_FILE in .env.
+
+name: tanvo
+
+x-tanvo: &tanvo
+  image: ${TANVO_IMAGE:-ghcr.io/tanvoxyz/tanvo}:${TANVO_VERSION:-latest}
+  # Built from this repository when the image is not pulled.
+  build:
+    context: ../..
+    dockerfile: apps/server/Dockerfile
+  pull_policy: ${TANVO_PULL_POLICY:-missing}
+  restart: unless-stopped
+  env_file:
+    - path: tanvo.env
+      required: false
+  environment:
+    TANVO_DATABASE_URL: postgres://tanvo:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/tanvo?sslmode=disable
+    TANVO_SECRET_KEY: ${TANVO_SECRET_KEY:?set TANVO_SECRET_KEY in .env (openssl rand -base64 32)}
+    TANVO_APP_URL: ${TANVO_APP_URL:-http://localhost:3000}
+    TANVO_API_URL: ${TANVO_API_URL:-http://localhost:8080}
+    # The migrate service applies the schemas before the server starts.
+    TANVO_MIGRATE_ON_START: "false"
+    TANVO_BLOB_BACKEND: local
+    TANVO_BLOB_LOCAL_ROOT: /var/lib/tanvo/blobs
+    TANVO_LOG_FORMAT: ${TANVO_LOG_FORMAT:-text}
+    # No collector by default; set OTEL_* in tanvo.env to export telemetry.
+    OTEL_SDK_DISABLED: ${OTEL_SDK_DISABLED:-true}
+
+services:
+  postgres:
+    image: docker.io/library/postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tanvo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: tanvo
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tanvo", "-d", "tanvo"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Applies the schemas, then exits; each `docker compose up` runs it again
+  # before the server, so an upgrade migrates first.
+  migrate:
+    <<: *tanvo
+    restart: "no"
+    command: ["migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  tanvo:
+    <<: *tanvo
+    command: ["serve"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - ${TANVO_API_BIND:-127.0.0.1:8080}:8080
+    volumes:
+      - blobs:/var/lib/tanvo/blobs
+    healthcheck:
+      test: ["CMD", "tanvo", "health"]
+      interval: 10s
+      timeout: 6s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+
+  web:
+    image: ${TANVO_WEB_IMAGE:-ghcr.io/tanvoxyz/tanvo-web}:${TANVO_VERSION:-latest}
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+    pull_policy: ${TANVO_PULL_POLICY:-missing}
+    restart: unless-stopped
+    environment:
+      TANVO_API_URL: http://tanvo:8080
+      TANVO_WEB_TRUST_PROXY: ${TANVO_WEB_TRUST_PROXY:-}
+    depends_on:
+      tanvo:
+        condition: service_healthy
+    ports:
+      - ${TANVO_WEB_BIND:-127.0.0.1:3000}:3000
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+
+volumes:
+  postgres:
+  blobs:
