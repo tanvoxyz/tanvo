@@ -128,8 +128,9 @@ func placementError(code connect.Code, reason, msg string, md map[string]string)
 // refusePlacement answers 503 with Retry-After and returns true when the
 // organization may not serve an HTTP request outside the RPCs, such as a
 // provider webhook or an x402 payment link: it is moved (the router sends
-// the retry to its new cell) or, for a write, read-only. A nil p and an
-// unknown organization pass, for the handler to answer.
+// the retry to its new cell) or, for a write, read-only. Like the RPCs'
+// refusals, it answers the organization's epoch in [CellEpochHeader]. A
+// nil p and an unknown organization pass, for the handler to answer.
 func refusePlacement(ctx context.Context, w http.ResponseWriter, p PlacementReader, org core.OrganizationID, write bool) bool {
 	if p == nil {
 		return false
@@ -140,6 +141,7 @@ func refusePlacement(ctx context.Context, w http.ResponseWriter, p PlacementRead
 	}
 	pl = pl.OrDefault()
 	if pl.Lifecycle == organization.LifecycleMoved || (write && pl.Lifecycle == organization.LifecycleReadOnly) {
+		w.Header().Set(CellEpochHeader, strconv.FormatInt(pl.Epoch, 10))
 		w.Header().Set("Retry-After", strconv.Itoa(RetryAfterSeconds))
 		http.Error(w, "organization unavailable in this cell; retry later", http.StatusServiceUnavailable)
 		return true

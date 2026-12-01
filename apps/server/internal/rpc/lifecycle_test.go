@@ -139,8 +139,8 @@ func TestRefusePlacement(t *testing.T) {
 			if got != tt.want {
 				t.Fatalf("refusePlacement() got = %v, want = %v", got, tt.want)
 			}
-			if got && (w.Code != http.StatusServiceUnavailable || w.Header().Get("Retry-After") == "") {
-				t.Errorf("refusePlacement() answer got = %d %q, want = 503 with Retry-After", w.Code, w.Header().Get("Retry-After"))
+			if got && (w.Code != http.StatusServiceUnavailable || w.Header().Get("Retry-After") == "" || w.Header().Get(CellEpochHeader) == "") {
+				t.Errorf("refusePlacement() answer got = %d %v, want = 503 with Retry-After and the epoch", w.Code, w.Header())
 			}
 		})
 	}
