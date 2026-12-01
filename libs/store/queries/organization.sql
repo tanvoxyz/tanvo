@@ -37,12 +37,13 @@ WHERE id = @id AND epoch <= @epoch;
 -- name: OrganizationExists :one
 SELECT EXISTS (SELECT 1 FROM organizations WHERE id = @id);
 
--- name: ListMovedOrganizations :many
--- The organizations moved out of this installation, and those being moved
--- in: a move's subscription (Move.Name) is still copying their rows, so
--- that their copy is not billed beside the source (cloud §7.4).
+-- name: ListPausedOrganizations :many
+-- The organizations the clock leaves alone: those moved out of this
+-- installation, those read-only (a move's write pause, cloud §7.4), and
+-- those being moved in, whose rows a move's subscription (Move.Name) is
+-- still copying, so that their copy is not billed beside the source.
 SELECT o.id FROM organizations o
-WHERE o.lifecycle_state = 'moved'
+WHERE o.lifecycle_state IN ('moved', 'read_only')
    OR EXISTS (
      SELECT 1 FROM pg_catalog.pg_subscription s
      WHERE s.subdbid = (SELECT d.oid FROM pg_catalog.pg_database d WHERE d.datname = current_database())

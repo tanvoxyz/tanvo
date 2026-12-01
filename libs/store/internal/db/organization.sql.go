@@ -925,9 +925,9 @@ func (q *Queries) ListManualInvoiceCustomSections(ctx context.Context, arg ListM
 	return items, nil
 }
 
-const listMovedOrganizations = `-- name: ListMovedOrganizations :many
+const listPausedOrganizations = `-- name: ListPausedOrganizations :many
 SELECT o.id FROM organizations o
-WHERE o.lifecycle_state = 'moved'
+WHERE o.lifecycle_state IN ('moved', 'read_only')
    OR EXISTS (
      SELECT 1 FROM pg_catalog.pg_subscription s
      WHERE s.subdbid = (SELECT d.oid FROM pg_catalog.pg_database d WHERE d.datname = current_database())
@@ -936,11 +936,12 @@ WHERE o.lifecycle_state = 'moved'
 ORDER BY o.id
 `
 
-// The organizations moved out of this installation, and those being moved
-// in: a move's subscription (Move.Name) is still copying their rows, so
-// that their copy is not billed beside the source (cloud §7.4).
-func (q *Queries) ListMovedOrganizations(ctx context.Context) ([]uuid.UUID, error) {
-	rows, err := q.db.Query(ctx, listMovedOrganizations)
+// The organizations the clock leaves alone: those moved out of this
+// installation, those read-only (a move's write pause, cloud §7.4), and
+// those being moved in, whose rows a move's subscription (Move.Name) is
+// still copying, so that their copy is not billed beside the source.
+func (q *Queries) ListPausedOrganizations(ctx context.Context) ([]uuid.UUID, error) {
+	rows, err := q.db.Query(ctx, listPausedOrganizations)
 	if err != nil {
 		return nil, err
 	}

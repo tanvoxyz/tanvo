@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
@@ -113,8 +114,8 @@ func TestMoveOrganization(t *testing.T) {
 	}
 	// The copy being imported is no work for the target's clock: it would
 	// bill the organization beside the source.
-	if got, err := store.MovedOrganizations(ctx, dst); err != nil || !slices.Contains(got, org.ID.UUID()) {
-		t.Errorf("MovedOrganizations() in the target during the import got = %v (%v), want = %s", got, err, org.ID)
+	if got, err := store.PausedOrganizations(ctx, dst); err != nil || !slices.Contains(got, org.ID.UUID()) {
+		t.Errorf("PausedOrganizations() in the target during the import got = %v (%v), want = %s", got, err, org.ID)
 	}
 
 	// Writes after the initial copy: an insert, an update and a delete.
@@ -128,14 +129,26 @@ func TestMoveOrganization(t *testing.T) {
 	exec(t, src, "DELETE FROM customers WHERE organization_id = $1 AND external_id = 'cus_1'", org.ID.UUID())
 	exec(t, src, "INSERT INTO evs.events (organization_id, ts) VALUES ($1, '2026-03-03')", org.ID.String())
 
+	// The write pause: read-only, the organization is no work for the
+	// source's clock either.
+	exec(t, src, "UPDATE organizations SET lifecycle_state = 'read_only' WHERE id = $1", org.ID.UUID())
+	if got, err := store.PausedOrganizations(ctx, src); err != nil || !slices.Equal(got, []uuid.UUID{org.ID.UUID()}) {
+		t.Errorf("PausedOrganizations() in the read-only source got = %v (%v), want = [%s]", got, err, org.ID)
+	}
+
 	if err := m.WaitCaughtUp(wait, src, 100*time.Millisecond); err != nil {
 		t.Fatal(err)
 	}
 	if err := m.FinishImport(ctx, dst); err != nil {
 		t.Fatal(err)
 	}
-	if got, err := store.MovedOrganizations(ctx, dst); err != nil || slices.Contains(got, org.ID.UUID()) {
-		t.Errorf("MovedOrganizations() in the target after the import got = %v (%v), want = without %s", got, err, org.ID)
+	// The replica is read-only too until the switch makes it active.
+	if got, err := store.PausedOrganizations(ctx, dst); err != nil || !slices.Contains(got, org.ID.UUID()) {
+		t.Errorf("PausedOrganizations() in the target before the switch got = %v (%v), want = %s", got, err, org.ID)
+	}
+	exec(t, dst, "UPDATE organizations SET lifecycle_state = 'active', epoch = 2 WHERE id = $1", org.ID.UUID())
+	if got, err := store.PausedOrganizations(ctx, dst); err != nil || slices.Contains(got, org.ID.UUID()) {
+		t.Errorf("PausedOrganizations() in the target after the switch got = %v (%v), want = without %s", got, err, org.ID)
 	}
 	if err := m.AdvanceSequences(ctx, src, dst); err != nil {
 		t.Fatal(err)

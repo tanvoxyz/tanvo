@@ -240,10 +240,10 @@ placement:
 | 状态 | 读取 | 写入与摄取 | 任务与时钟 |
 | :--- | :--- | :--- | :--- |
 | `active` | 是 | 是 | 是 |
-| `read_only` | 是 | 拒绝：`Unavailable` / `organization_read_only`，带 `Retry-After` | 暂缓（snooze） |
+| `read_only` | 是 | 拒绝：`Unavailable` / `organization_read_only`，带 `Retry-After` | 暂缓（snooze）；无时钟工作 |
 | `moved` | 在旧单元中拒绝：`FailedPrecondition` / `organization_moved`，并给出纪元 | 在旧单元中拒绝 | 在旧单元中取消并跳过 |
 
-状态是 `organizations.lifecycle_state`，与放置纪元 `epoch`（§7.3）并列，由 `tanvo admin org set-state <org> <state> [--epoch n]` 同时设置。每个服务进程通过两秒的缓存（`auth.Placements`）读取组织的放置，因此变更会在这段时间内到达每个进程，切换（§7.4）会等待它。RPC 拦截器 `rpc.Lifecycle` 在认证之后运行；`read_only` 的组织仍提供标记为 `NO_SIDE_EFFECTS` 的 RPC，其拒绝带 `Retry-After` 和 ErrorInfo 元数据 `retry_after`。支付服务商 webhook 和 x402 支付链接不是 RPC，对 `moved` 的组织、以及对 `read_only` 组织的写入，回答 `503` 并带 `Retry-After`，让服务商经路由器重新投递。`read_only` 组织的任务暂缓一分钟，不消耗尝试次数；`moved` 组织的任务被取消，其副本已随组织迁走；时钟也不再给 `moved` 的组织分派工作（`organization.Repository.WithWork` 会把它排除）。没有组织的请求（如登录）不受影响。
+状态是 `organizations.lifecycle_state`，与放置纪元 `epoch`（§7.3）并列，由 `tanvo admin org set-state <org> <state> [--epoch n]` 同时设置。每个服务进程通过两秒的缓存（`auth.Placements`）读取组织的放置，因此变更会在这段时间内到达每个进程，切换（§7.4）会等待它。RPC 拦截器 `rpc.Lifecycle` 在认证之后运行；`read_only` 的组织仍提供标记为 `NO_SIDE_EFFECTS` 的 RPC，其拒绝带 `Retry-After` 和 ErrorInfo 元数据 `retry_after`。支付服务商 webhook 和 x402 支付链接不是 RPC，对 `moved` 的组织、以及对 `read_only` 组织的写入，回答 `503` 并带 `Retry-After`，让服务商经路由器重新投递。`read_only` 组织的任务暂缓一分钟，不消耗尝试次数；`moved` 组织的任务被取消，其副本已随组织迁走；时钟不给 `moved` 或 `read_only` 的组织、也不给迁移仍在复制进来的组织分派工作（`organization.Repository.WithWork` 会把它们排除），因此迁移期间只有拥有该组织的一侧为它计费。没有组织的请求（如登录）不受影响。
 
 ### 7.3 隔离（fencing）
 
