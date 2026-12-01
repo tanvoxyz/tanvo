@@ -15,7 +15,7 @@ const optional = (name: string) => {
 export default defineConfig({
   worker: {
     name: "tanvo-web",
-    compatibilityDate: "2025-09-02",
+    compatibilityDate: "2026-11-27",
     compatibilityFlags: ["nodejs_compat"],
     entrypoint: "@tanstack/react-start/server-entry",
     observability: { enabled: true },
