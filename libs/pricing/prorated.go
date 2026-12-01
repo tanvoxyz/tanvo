@@ -190,8 +190,8 @@ func proratedAdjacentGraduated(c calc, p GraduatedProperties) (output, error) {
 	if len(ranges) == 0 {
 		return output{}, fmt.Errorf("%w: no graduated ranges", ErrInvalidProperties)
 	}
-	// Catalog tiers stored before they were defined by their upper bound
-	// still step by one unit.
+	// Tiers that are not adjacent (lago's rule for tiers bounded by whole
+	// units, from_value = previous to_value + 1) step by one unit.
 	if len(ranges) >= 2 && !Adjacent(ranges) {
 		return proratedGraduated(c, p)
 	}
