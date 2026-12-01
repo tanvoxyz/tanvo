@@ -4,6 +4,9 @@
 // expires. The API is called with the access token; when its cookie is
 // gone, the console server gets a new one with the refresh token
 // (AuthService.RefreshSession).
+import { fromJson, type JsonValue } from "@bufbuild/protobuf";
+import { timestampDate } from "@bufbuild/protobuf/wkt";
+import { type RefreshSessionResponse, RefreshSessionResponseSchema } from "@tanvo/proto/tanvo/access/v1/auth_pb";
 import { apiUrl } from "./config.ts";
 import { accessCookie, clearCookieHeader, cookieHeader, readCookie, sessionCookie } from "./session.ts";
 import { fetchUpstream } from "./upstream.ts";
@@ -63,9 +66,19 @@ export async function resolveAccess(request: Request, fetcher: typeof fetch = fe
   });
   if (res.status === 401) return { refresh, cookies: clearSessionCookies(request) };
   if (!res.ok) return { refresh, cookies: [] };
-  const out = (await res.json()) as { session?: { accessToken?: string; accessTokenExpiresAt?: string } };
-  const access = out.session?.accessToken;
+  // Parsed with the schema: the API writes JSON with the proto names
+  // (access_token), which the schema reads as it reads the JSON names.
+  let session: RefreshSessionResponse["session"];
+  try {
+    session = fromJson(RefreshSessionResponseSchema, (await res.json()) as JsonValue, {
+      ignoreUnknownFields: true,
+    }).session;
+  } catch {
+    return { refresh, cookies: [] };
+  }
+  const access = session?.accessToken;
   if (!access) return { refresh, cookies: [] };
-  const at = out.session?.accessTokenExpiresAt;
-  return { token: access, refresh, cookies: [accessCookieHeader(request, access, at ? new Date(at) : undefined)] };
+  const at = session?.accessTokenExpiresAt;
+  const expires = at ? timestampDate(at) : undefined;
+  return { token: access, refresh, cookies: [accessCookieHeader(request, access, expires)] };
 }

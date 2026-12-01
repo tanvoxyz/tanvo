@@ -2,7 +2,9 @@
 // service rather than the core: the proxy exchanges the member's session
 // for a short-lived service token (AnalyticsService.CreateDataApiToken)
 // and forwards the call with it, so that the browser never holds either.
-import { AnalyticsService } from "@tanvo/proto/tanvo/analytics/v1/analytics_pb";
+import { fromJson, type JsonValue } from "@bufbuild/protobuf";
+import { timestampMs } from "@bufbuild/protobuf/wkt";
+import { AnalyticsService, CreateDataApiTokenResponseSchema } from "@tanvo/proto/tanvo/analytics/v1/analytics_pb";
 import { DataApiService } from "@tanvo/proto/tanvo/dataapi/v1/data_api_pb";
 import { resolveAccess } from "./access.ts";
 import { organizationBase, serviceBase } from "./cloud.ts";
@@ -75,9 +77,12 @@ export async function mint(
       headers: { "content-type": res.headers.get("content-type") ?? "application/json", "cache-control": "no-store" },
     });
   }
-  const out = (await res.json()) as { token?: string; expiresAt?: string };
-  const expires = out.expiresAt ? Date.parse(out.expiresAt) : Date.now() + 5 * 60_000;
-  return { token: out.token ?? "", expires };
+  // The API writes JSON with the proto names (expires_at): read with the schema.
+  const out = fromJson(CreateDataApiTokenResponseSchema, (await res.json()) as JsonValue, {
+    ignoreUnknownFields: true,
+  });
+  const expires = out.expiresAt ? timestampMs(out.expiresAt) : Date.now() + 5 * 60_000;
+  return { token: out.token, expires };
 }
 
 /**

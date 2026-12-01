@@ -32,7 +32,7 @@ describe("resolveAccess", () => {
     const expires = "2026-12-01T10:10:00Z";
     const got = await resolveAccess(
       request("tanvo_session=r"),
-      fetcher(200, { session: { accessToken: "new", accessTokenExpiresAt: expires } }, calls),
+      fetcher(200, { session: { access_token: "new", access_token_expires_at: expires } }, calls),
     );
     expect(calls).toHaveLength(1);
     expect(calls[0]).toContain("AuthService/RefreshSession");
