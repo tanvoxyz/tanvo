@@ -4,7 +4,7 @@
 
 This document designs Tanvo Cloud as one system: the control plane, regions, cells, routing, identity, placement, organization moves, releases and the console. It also keeps self-hosted Tanvo first-class. It extends [Architecture §13](architecture.md#13-deployment). Where this document and the architecture blueprint disagree about the Cloud, this document wins and the blueprint must be corrected.
 
-Status: **in progress**, revised 2026-12-01. Phases 0 to 2 and items 3.1 to 3.3 of the [implementation plan](#13-implementation-plan) are built; moves between cells, Cloud billing and the console are not.
+Status: **in progress**, revised 2026-12-01. Phases 0 to 2 and items 3.1 to 3.4 of the [implementation plan](#13-implementation-plan) are built; Cloud billing and the console are not.
 
 Tanvo has not been released, so this design carries no backward compatibility. Formats, URLs, schemas and contracts change in place, and [§13.1](#131-phase-0-pre-release-cleanup) removes what the code kept for its own earlier versions.
 
@@ -396,8 +396,17 @@ A request naming none goes to identity. The router can answer the following erro
 * `FailedPrecondition` / `wrong_region`, with the region and its endpoint in the metadata.
 * `ResourceExhausted` / `body_too_large`.
 * `ResourceExhausted` / `rate_limited`, with `Retry-After`.
+* `Unavailable` / `organization_moving`, with `Retry-After`, while a move has switched cells and the directory does not show it yet (3.4).
 
 Each error is written in the request's protocol: Connect, gRPC or gRPC-Web. Rate limits are token buckets in the region's Valkey, run by a script that reads the server's clock. Without Valkey each replica limits alone, and when Valkey fails the router lets requests through. The plan's limits come from the directory entry, and the router's defaults fill in the zeros. Requests reach the cell over h2c with `X-Tanvo-Cell-Epoch`; the router discards an epoch the client sent. Following a move: a cell refusal carrying an epoch makes the router look the organization up again. If the placement has a later epoch, the router keeps it and resends the request there, once. It does this when the body was at most 1 MiB and kept; a streamed body gets the refusal, and the next request goes to the new cell. An invitation token travels in a request body, so the console sends the organization header with it.
+
+**Moves (3.4).** `ee/cloud/moves` orchestrates moves between the open cells of a region. An operator runs `tanvo-cloud move <org> <cell>`, and `tanvo-cloud move resume` settles the moves an earlier run left running. The directory records each move in `cloud.moves` before anything changes, and allows one running move per organization. The data move is `tanvo admin org move`, run as a child process with the cells' TOML files from `TANVO_CLOUD_MOVE_CONFIGS`, and with an optional `<cell id>.args` file of extra arguments, such as `--source-conninfo`. The move holds a lock in the source database for its whole run, and the lock dies with its process. The control plane settles a move from what the cells report through `GetPlacement`:
+
+* If the target holds the organization `active` at a later epoch and the source holds it `moved` at that epoch, the directory places it in the target, in the transaction that marks the move completed.
+* Otherwise `tanvo admin org move --recover` completes or rolls back what the stopped move left, and the move is settled again: completed, or rolled back with the organization `active` at its epoch in the source and absent from the target.
+* A move the cells still disagree on, or whose recovery the lock refuses, stays running for the next resume.
+
+The directory changes only once, after the cells switched. Until then a router that meets the old cell's refusal at an epoch past the directory's answers `Unavailable` / `organization_moving` with `Retry-After`. The clock does no work for a `read_only` organization, nor for a copy still being imported, so only the side that owns the organization bills it, whenever the move runs. A chaos test injects each fault at each step: the orchestrator crashing, the mover killed or failing, and a cell not answering. It injects a second fault at each step of the first resume. After a last resume, exactly one cell owns the organization, the directory names that cell at its epoch, and no two cells were ever in a state to bill it. An end-to-end test moves an organization between two `tanvo` cells through the control plane and follows it through the router. Not done: the moves' rate limit and automatic rebalancing (4.3).
 
 ### 13.5 Phase 4: Console and Launch
 

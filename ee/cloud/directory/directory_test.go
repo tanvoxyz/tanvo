@@ -234,3 +234,64 @@ func TestMemberOrganizations(t *testing.T) {
 		t.Errorf("MemberOrganizations() got = %v, want = [Alpha Beta]", names)
 	}
 }
+
+func TestMoves(t *testing.T) {
+	s := newStore(t)
+	ctx := t.Context()
+	e := create(t, s, "Acme", "fra", "fra-1", "u1")
+
+	m, err := s.StartMove(ctx, e.ID, "fra-2")
+	if err != nil || m.State != directory.MoveRunning || m.Source != "fra-1" || m.Target != "fra-2" || m.SourceEpoch != 1 {
+		t.Fatalf("StartMove() got = %+v (%v), want = running fra-1 → fra-2 from epoch 1", m, err)
+	}
+	if _, err := s.StartMove(ctx, e.ID, "fra-3"); !errors.Is(err, directory.ErrMoveRunning) {
+		t.Errorf("StartMove() beside a running move error got = %v, want = %v", err, directory.ErrMoveRunning)
+	}
+	if _, err := s.StartMove(ctx, uuid.NewString(), "fra-2"); !errors.Is(err, directory.ErrNotFound) {
+		t.Errorf("StartMove() of an unknown organization error got = %v, want = %v", err, directory.ErrNotFound)
+	}
+	if m, err = s.FailMove(ctx, m.ID, errors.New("cell unreachable")); err != nil || m.Attempts != 1 || m.Error != "cell unreachable" {
+		t.Errorf("FailMove() got = %+v (%v), want = 1 attempt with the error", m, err)
+	}
+	if running, err := s.RunningMoves(ctx); err != nil || len(running) != 1 || running[0].ID != m.ID {
+		t.Errorf("RunningMoves() got = %+v (%v), want = [%d]", running, err, m.ID)
+	}
+	if _, err := s.CompleteMove(ctx, m.ID, 1); !errors.Is(err, directory.ErrStaleEpoch) {
+		t.Errorf("CompleteMove() at the source's epoch error got = %v, want = %v", err, directory.ErrStaleEpoch)
+	}
+	for range 2 {
+		if m, err = s.CompleteMove(ctx, m.ID, 2); err != nil || m.State != directory.MoveCompleted || m.Epoch != 2 {
+			t.Fatalf("CompleteMove() got = %+v (%v), want = completed at epoch 2", m, err)
+		}
+	}
+	got, err := s.Get(ctx, e.ID)
+	if err != nil || got.Cell != "fra-2" || got.State != directory.StateActive || got.Epoch != 2 || got.Version <= e.Version {
+		t.Errorf("entry after the move got = %+v (%v), want = active in fra-2 at epoch 2, at a later version", got, err)
+	}
+	if _, err := s.RollBackMove(ctx, m.ID, "late"); err == nil {
+		t.Error("RollBackMove() of a completed move error got = nil, want = refused")
+	}
+
+	// A move rolled back leaves the entry as it was.
+	back, err := s.StartMove(ctx, e.ID, "fra-1")
+	if err != nil || back.Source != "fra-2" || back.SourceEpoch != 2 {
+		t.Fatalf("StartMove() back got = %+v (%v), want = from fra-2 at epoch 2", back, err)
+	}
+	if back, err = s.RollBackMove(ctx, back.ID, "copy failed"); err != nil || back.State != directory.MoveRolledBack || back.Epoch != 2 || back.Error != "copy failed" {
+		t.Errorf("RollBackMove() got = %+v (%v), want = rolled back at epoch 2", back, err)
+	}
+	if after, err := s.Get(ctx, e.ID); err != nil || after.Cell != "fra-2" || after.Version != got.Version {
+		t.Errorf("entry after the rollback got = %+v (%v), want = unchanged", after, err)
+	}
+	if running, err := s.RunningMoves(ctx); err != nil || len(running) != 0 {
+		t.Errorf("RunningMoves() got = %+v (%v), want = none", running, err)
+	}
+
+	// A read-only organization does not move.
+	if _, err := s.SetPlacement(ctx, e.ID, directory.Placement{Cell: "fra-2", State: directory.StateReadOnly, Epoch: 2}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.StartMove(ctx, e.ID, "fra-1"); !errors.Is(err, directory.ErrNotActive) {
+		t.Errorf("StartMove() of a read-only organization error got = %v, want = %v", err, directory.ErrNotActive)
+	}
+}

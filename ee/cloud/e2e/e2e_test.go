@@ -3,7 +3,8 @@
 
 // Package e2e_test runs Tanvo Cloud end to end: the control plane in
 // process, and Tanvo Cloud's identity and two cells as `tanvo` processes,
-// each with its own database on one PostgreSQL server.
+// each with its own database on one PostgreSQL server, and moves an
+// organization between the cells.
 package e2e_test
 
 import (
@@ -35,6 +36,7 @@ import (
 	"github.com/tanvoxyz/tanvo/ee/cloud/controlplane"
 	"github.com/tanvoxyz/tanvo/ee/cloud/directory"
 	"github.com/tanvoxyz/tanvo/ee/cloud/internal/pgtest"
+	"github.com/tanvoxyz/tanvo/ee/cloud/moves"
 	"github.com/tanvoxyz/tanvo/ee/cloud/registry"
 	"github.com/tanvoxyz/tanvo/ee/cloud/router"
 	"github.com/tanvoxyz/tanvo/ee/cloud/tokens"
@@ -188,11 +190,20 @@ func TestCloud(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = pg.Close(context.WithoutCancel(ctx)) })
+	dbs := map[string]string{}
 	dsn := func() string {
 		db, err := pg.CreateDatabase(ctx, "")
 		if err != nil {
 			t.Fatal(err)
 		}
+		return pg.DSN(db, "", "")
+	}
+	cellDSN := func(cell string) string {
+		db, err := pg.CreateDatabase(ctx, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		dbs[cell] = db
 		return pg.DSN(db, "", "")
 	}
 	bin := buildTanvo(t)
@@ -253,7 +264,7 @@ func TestCloud(t *testing.T) {
 	})
 	for _, c := range []struct{ id, addr, token string }{{"fra-1", fra1Addr, fra1Token}, {"fra-2", fra2Addr, fra2Token}} {
 		startTanvo(t, bin, c.id, c.addr, map[string]string{
-			"TANVO_DATABASE_URL": dsn(), "TANVO_CELL_ID": c.id, "TANVO_REGION": "fra",
+			"TANVO_DATABASE_URL": cellDSN(c.id), "TANVO_CELL_ID": c.id, "TANVO_REGION": "fra",
 			"TANVO_ACCESS_TOKEN_PUBLIC_KEYS": accessPublic, "TANVO_CELL_ADMIN_PUBLIC_KEYS": cellAdminPublic,
 			"TANVO_CLOUD_URL": cloud.URL, "TANVO_CLOUD_TOKEN": c.token,
 		})
@@ -352,5 +363,57 @@ func TestCloud(t *testing.T) {
 	snap, err := dir.GetSnapshot(ctx, cloudv1.GetSnapshotRequest_builder{Region: new("fra")}.Build())
 	if err != nil || len(snap.GetEntries()) != 2 {
 		t.Errorf("GetSnapshot() got = %v (%v), want = two entries", snap, err)
+	}
+
+	// The first organization moves to the other cell: the control plane
+	// runs `tanvo admin org move`, and settles the move from the cells.
+	var level string
+	if err := pool.QueryRow(ctx, "SHOW wal_level").Scan(&level); err != nil || level != "logical" {
+		t.Logf("no move: wal_level got = %q (%v), want = logical", level, err)
+		return
+	}
+	moving := orgs[0].GetId()
+	before, err := dir.LookupOrganization(ctx, cloudv1.LookupOrganizationRequest_builder{OrganizationId: new(moving)}.Build())
+	if err != nil {
+		t.Fatal(err)
+	}
+	from, to := before.GetEntry().GetCellId(), "fra-2"
+	if from == "fra-2" {
+		to = "fra-1"
+	}
+	configs := t.TempDir()
+	for cell, db := range dbs {
+		if err := os.WriteFile(filepath.Join(configs, cell+".toml"), []byte("database_url = \""+pg.DSN(db, "", "")+"\"\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(configs, cell+".args"), []byte("--source-conninfo\n"+pg.LocalConninfo(db)+"\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mover := moves.New(moves.Config{
+		Directory: directory.New(pool, time.Now), Registry: reg, Cells: cells,
+		Mover: moves.CommandMover{Binary: bin, Configs: configs, Environ: os.Environ()},
+	})
+	m, err := mover.Move(ctx, moving, to)
+	if err != nil || m.State != directory.MoveCompleted || m.Epoch != 2 {
+		t.Fatalf("Move() got = %+v (%v), want = completed at epoch 2", m, err)
+	}
+	after, err := dir.LookupOrganization(ctx, cloudv1.LookupOrganizationRequest_builder{OrganizationId: new(moving)}.Build())
+	if err != nil || after.GetEntry().GetCellId() != to || after.GetEntry().GetEpoch() != 2 {
+		t.Errorf("LookupOrganization() after the move got = %v (%v), want = %s at epoch 2", after, err, to)
+	}
+	// The router follows the organization to its new cell, and the old
+	// cell refuses it.
+	member := headers{"Authorization": "Bearer " + token, "X-Tanvo-Organization": moving}
+	org, err := organizationv1connect.NewOrganizationServiceClient(client(edge.URL, member)).GetOrganization(ctx, &organizationv1.GetOrganizationRequest{})
+	if err != nil || org.GetOrganization().GetName() != "Acme" {
+		t.Errorf("GetOrganization() through the router after the move got = %v (%v), want = Acme", org, err)
+	}
+	old := map[string]string{"fra-1": fra1Addr, "fra-2": fra2Addr}[from]
+	if _, err := organizationv1connect.NewOrganizationServiceClient(client("http://"+old, member)).GetOrganization(ctx, &organizationv1.GetOrganizationRequest{}); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Errorf("GetOrganization() in the old cell error got = %v, want = failed_precondition (organization_moved)", err)
+	}
+	if running, err := directory.New(pool, time.Now).RunningMoves(ctx); err != nil || len(running) != 0 {
+		t.Errorf("RunningMoves() got = %v (%v), want = none", running, err)
 	}
 }

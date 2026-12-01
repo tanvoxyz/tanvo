@@ -16,6 +16,7 @@ import (
 	"connectrpc.com/connect/v2/connecthttp"
 
 	"github.com/tanvoxyz/tanvo/ee/cloud/directory"
+	"github.com/tanvoxyz/tanvo/ee/cloud/moves"
 	"github.com/tanvoxyz/tanvo/ee/cloud/placement"
 	"github.com/tanvoxyz/tanvo/ee/cloud/registry"
 	"github.com/tanvoxyz/tanvo/ee/cloud/tokens"
@@ -57,7 +58,10 @@ type CellClients struct {
 	http   *http.Client
 }
 
-var _ Cells = (*CellClients)(nil)
+var (
+	_ Cells       = (*CellClients)(nil)
+	_ moves.Cells = (*CellClients)(nil)
+)
 
 // NewCellClients returns the clients signing with signer and sending
 // with hc.
@@ -107,6 +111,35 @@ func (c *CellClients) Load(ctx context.Context, cell registry.Cell) (placement.L
 	return placement.Load{
 		PostgresDataBytes: l.GetPostgresDataBytes(), Organizations: l.GetOrganizations(), EventsPerDay: float64(l.GetEventsLastDay()),
 	}, nil
+}
+
+// Placement returns org's placement in cell, [moves.Absent] when the cell
+// does not hold it; it implements [moves.Cells].
+func (c *CellClients) Placement(ctx context.Context, cell registry.Cell, org string) (moves.Placement, error) {
+	cl, err := c.client(cell)
+	if err != nil {
+		return moves.Placement{}, err
+	}
+	res, err := cl.GetPlacement(ctx, celladminv1.GetPlacementRequest_builder{OrganizationId: new(org)}.Build())
+	if connect.CodeOf(err) == connect.CodeNotFound {
+		return moves.Placement{}, nil
+	}
+	if err != nil {
+		return moves.Placement{}, fmt.Errorf("controlplane: cell %s: get placement: %w", cell.ID, err)
+	}
+	p := res.GetPlacement()
+	var state moves.Lifecycle
+	switch p.GetState() {
+	case celladminv1.LifecycleState_LIFECYCLE_STATE_ACTIVE:
+		state = moves.Active
+	case celladminv1.LifecycleState_LIFECYCLE_STATE_READ_ONLY:
+		state = moves.ReadOnly
+	case celladminv1.LifecycleState_LIFECYCLE_STATE_MOVED:
+		state = moves.Moved
+	default:
+		return moves.Placement{}, fmt.Errorf("controlplane: cell %s: placement of %s: unknown state %v", cell.ID, org, p.GetState())
+	}
+	return moves.Placement{State: state, Epoch: p.GetEpoch()}, nil
 }
 
 // IdentityProfiles reads profiles from identity's AuthService.

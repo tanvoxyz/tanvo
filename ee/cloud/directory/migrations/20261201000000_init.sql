@@ -35,3 +35,25 @@ CREATE TABLE cloud.claims (
   claimed_at timestamptz NOT NULL,
   PRIMARY KEY (kind, key)
 );
+-- The moves of organizations between cells (cloud §7.4): one running at a
+-- time per organization, settled as completed or rolled back.
+CREATE TABLE cloud.moves (
+  id bigint GENERATED ALWAYS AS IDENTITY,
+  organization_id uuid NOT NULL REFERENCES cloud.organizations (id),
+  source_cell_id text NOT NULL,
+  target_cell_id text NOT NULL,
+  -- The organization's epoch in the source when the move started.
+  source_epoch bigint NOT NULL,
+  -- running until settled, then completed or rolled_back.
+  state text NOT NULL,
+  -- The epoch the organization ended at.
+  epoch bigint NOT NULL DEFAULT 0,
+  -- The last failure, while running or as the cause of a rollback.
+  error text NOT NULL DEFAULT '',
+  attempts integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL,
+  updated_at timestamptz NOT NULL,
+  PRIMARY KEY (id),
+  CONSTRAINT moves_state_check CHECK (state IN ('running', 'completed', 'rolled_back'))
+);
+CREATE UNIQUE INDEX moves_running_key ON cloud.moves (organization_id) WHERE state = 'running';

@@ -67,8 +67,8 @@ func Start(ctx context.Context) (*Server, error) {
 	return s, nil
 }
 
-// startContainer starts a postgres container with durability turned off
-// and its data on a tmpfs.
+// startContainer starts a postgres container with durability turned off,
+// its data on a tmpfs, and logical replication, which moves need.
 func (s *Server) startContainer(ctx context.Context) error {
 	if _, err := exec.LookPath("docker"); err != nil {
 		return fmt.Errorf("%w: docker is not on PATH", ErrUnavailable)
@@ -83,7 +83,7 @@ func (s *Server) startContainer(ctx context.Context) error {
 		"-e", "POSTGRES_PASSWORD="+password, "-e", "POSTGRES_INITDB_ARGS=--no-sync",
 		Image, "postgres",
 		"-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off",
-		"-c", "max_connections=300")
+		"-c", "max_connections=300", "-c", "wal_level=logical")
 	if err != nil {
 		return fmt.Errorf("pgtest: docker run %s: %w: %s", Image, err, out)
 	}
@@ -187,6 +187,16 @@ func (s *Server) DSN(db, user, password string) string {
 		dsn += " user=" + user + " password=" + password
 	}
 	return dsn
+}
+
+// LocalConninfo returns the conninfo by which the server reaches its own
+// database db, as a move's subscription does: inside the container when
+// there is one, else the DSN of db.
+func (s *Server) LocalConninfo(db string) string {
+	if s.container != "" {
+		return "host=localhost port=5432 user=postgres password=postgres dbname=" + db
+	}
+	return s.DSN(db, "", "")
 }
 
 // CreateDatabase creates a database, a clone of template unless it is

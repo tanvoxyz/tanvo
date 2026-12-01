@@ -47,6 +47,49 @@ func TestLoadServeConfig(t *testing.T) {
 	}
 }
 
+func TestLoadMoveConfig(t *testing.T) {
+	valid := map[string]string{
+		"TANVO_CLOUD_REGISTRY":       "../../registry/testdata/valid",
+		"TANVO_CLOUD_CELL_ADMIN_KEY": "c1:nWGxne_9WmC6hEr0kuwsxERJxWl7MmkZcDusAxyuf2A",
+		"TANVO_CLOUD_MOVE_CONFIGS":   t.TempDir(),
+	}
+	for _, tt := range []struct {
+		name       string
+		unset, set string
+		want       string
+	}{
+		{name: "valid"},
+		{name: "no registry", unset: "TANVO_CLOUD_REGISTRY", want: "TANVO_CLOUD_REGISTRY is required"},
+		{name: "no cell admin key", unset: "TANVO_CLOUD_CELL_ADMIN_KEY", want: "TANVO_CLOUD_CELL_ADMIN_KEY"},
+		{name: "no configurations", unset: "TANVO_CLOUD_MOVE_CONFIGS", want: "TANVO_CLOUD_MOVE_CONFIGS is required"},
+		{name: "missing configurations", set: "TANVO_CLOUD_MOVE_CONFIGS", want: "is not a directory"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg, err := loadMoveConfig(func(k string) string {
+				switch k {
+				case tt.unset:
+					return ""
+				case tt.set:
+					return "/nonexistent"
+				}
+				return valid[k]
+			})
+			if tt.want == "" {
+				if err != nil || cfg.binary != "tanvo" || len(cfg.registry.Cells) == 0 {
+					t.Errorf("loadMoveConfig() got = %+v, %v, want = valid with tanvo on PATH", cfg, err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Errorf("loadMoveConfig() error got = %v, want = %q", err, tt.want)
+			}
+		})
+	}
+	if err := run(t.Context(), []string{"move", "org-1"}, func(string) string { return "" }); err == nil || !strings.Contains(err.Error(), "usage") {
+		t.Errorf("run(move org-1) error got = %v, want = usage", err)
+	}
+}
+
 func TestRegistryValidate(t *testing.T) {
 	for _, tt := range []struct {
 		args    []string

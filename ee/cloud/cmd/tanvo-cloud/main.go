@@ -11,16 +11,20 @@
 //	tanvo-cloud migrate                  apply the directory's migrations
 //	tanvo-cloud registry validate [DIR]  check the region and cell registries
 //	tanvo-cloud public-key               print the cell admin key's public key, for the cells
+//	tanvo-cloud move <org> <cell>        move an organization to another cell of its region
+//	tanvo-cloud move resume              settle the moves an earlier run left running
 //
 // It reads its configuration from the environment:
 //
-//	TANVO_CLOUD_DATABASE_URL              the directory's database (serve, migrate)
-//	TANVO_CLOUD_REGISTRY                  the registries' directory, holding regions/ and cells/ (serve, registry)
+//	TANVO_CLOUD_DATABASE_URL              the directory's database (serve, migrate, move)
+//	TANVO_CLOUD_REGISTRY                  the registries' directory, holding regions/ and cells/ (serve, registry, move)
 //	TANVO_CLOUD_CALLERS                   the internal callers, comma-separated <role>:<name>:<token> (serve)
 //	TANVO_CLOUD_ACCESS_TOKEN_PUBLIC_KEYS  identity's access token keys, comma-separated <key id>:<public key> (serve)
 //	TANVO_CLOUD_IDENTITY_URL              identity's internal API URL, for members' profiles (serve)
-//	TANVO_CLOUD_CELL_ADMIN_KEY            the key signing cell admin tokens, <key id>:<seed> (serve, public-key)
+//	TANVO_CLOUD_CELL_ADMIN_KEY            the key signing cell admin tokens, <key id>:<seed> (serve, public-key, move)
 //	TANVO_CLOUD_LISTEN                    the listen address, :8094 by default (serve)
+//	TANVO_CLOUD_MOVE_CONFIGS              the directory of the cells' tanvo configurations, <cell id>.toml (move)
+//	TANVO_CLOUD_TANVO                     the tanvo executable that moves the data, tanvo on PATH by default (move)
 //	TANVO_LOG_LEVEL                       debug, info (default), warn or error
 //
 // The router reads:
@@ -67,6 +71,8 @@ commands:
   migrate                  apply the directory's migrations
   registry validate [DIR]  check the region and cell registries (DIR or TANVO_CLOUD_REGISTRY)
   public-key               print the cell admin key's public key, for the cells' TANVO_CELL_ADMIN_PUBLIC_KEYS
+  move <org> <cell>        move an organization to another open cell of its region
+  move resume              settle the moves an earlier run left running
 `
 
 // loadInterval is how often the cells' loads are measured.
@@ -116,6 +122,10 @@ func run(ctx context.Context, args []string, getenv func(string) string) error {
 		if len(args) > 1 {
 			return fmt.Errorf("%s: unexpected arguments %q", args[0], args[1:])
 		}
+	case "move":
+		if (len(args) != 2 || args[1] != "resume") && len(args) != 3 {
+			return errors.New("usage: tanvo-cloud move <organization id> <cell id> | tanvo-cloud move resume")
+		}
 	default:
 		fmt.Fprint(os.Stderr, usage)
 		return fmt.Errorf("unknown command %q", args[0])
@@ -142,12 +152,19 @@ func run(ctx context.Context, args []string, getenv func(string) string) error {
 		}()
 		return serveRouter(ctx, tel, cfg)
 	}
-	var cfg serveConfig
-	if args[0] == "serve" {
-		var err error
-		if cfg, err = loadServeConfig(getenv); err != nil {
-			return err
-		}
+	var (
+		cfg  serveConfig
+		mcfg moveConfig
+		err  error
+	)
+	switch args[0] {
+	case "serve":
+		cfg, err = loadServeConfig(getenv)
+	case "move":
+		mcfg, err = loadMoveConfig(getenv)
+	}
+	if err != nil {
+		return err
 	}
 	tel, err := setupTelemetry(ctx, level)
 	if err != nil {
@@ -166,8 +183,11 @@ func run(ctx context.Context, args []string, getenv func(string) string) error {
 	if err := directory.Migrate(ctx, pool, tel.log); err != nil {
 		return err
 	}
-	if args[0] == "migrate" {
+	switch args[0] {
+	case "migrate":
 		return nil
+	case "move":
+		return move(ctx, tel, pool, mcfg, args[1:], os.Stdout)
 	}
 	return serve(ctx, tel, pool, cfg)
 }
