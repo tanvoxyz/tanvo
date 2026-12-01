@@ -1,0 +1,117 @@
+{{- if .Values.controlPlane.enabled }}
+{{- $cp := .Values.controlPlane }}
+{{- if not $cp.identityUrl }}{{ fail "controlPlane.identityUrl is required: identity's internal API URL" }}{{ end }}
+{{- if not $cp.accessTokenPublicKeys }}{{ fail "controlPlane.accessTokenPublicKeys is required: identity's access token public keys" }}{{ end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tanvo-cloud.fullname" . }}-control-plane
+  labels:
+    {{- include "tanvo-cloud.labels" . | nindent 4 }}
+    app.kubernetes.io/component: control-plane
+spec:
+  replicas: {{ $cp.replicas }}
+  selector:
+    matchLabels:
+      {{- include "tanvo-cloud.selectorLabels" (dict "root" $ "component" "control-plane") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "tanvo-cloud.labels" . | nindent 8 }}
+        {{- include "tanvo-cloud.selectorLabels" (dict "root" $ "component" "control-plane") | nindent 8 }}
+      annotations:
+        # A changed registry restarts the control plane, which reads it at start.
+        checksum/registry: {{ toYaml .Values.registry | sha256sum }}
+    spec:
+      {{- include "tanvo-cloud.podSpec" . | nindent 6 }}
+      containers:
+        - name: control-plane
+          image: {{ include "tanvo-cloud.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["serve"]
+          env:
+            {{- include "tanvo-cloud.commonEnv" . | nindent 12 }}
+            - name: TANVO_CLOUD_LISTEN
+              value: {{ printf ":%v" $cp.port | quote }}
+            - name: TANVO_CLOUD_REGISTRY
+              value: /etc/tanvo-cloud/registry
+            - name: TANVO_CLOUD_IDENTITY_URL
+              value: {{ $cp.identityUrl | quote }}
+            - name: TANVO_CLOUD_ACCESS_TOKEN_PUBLIC_KEYS
+              value: {{ $cp.accessTokenPublicKeys | quote }}
+            {{- with $cp.billing.url }}
+            - name: TANVO_CLOUD_BILLING_URL
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with $cp.billing.plan }}
+            - name: TANVO_CLOUD_BILLING_PLAN
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with $cp.billing.interval }}
+            - name: TANVO_CLOUD_BILLING_INTERVAL
+              value: {{ . | quote }}
+            {{- end }}
+            {{- range $k, $v := $cp.env }}
+            - name: {{ $k }}
+              value: {{ $v | toString | quote }}
+            {{- end }}
+            - name: TANVO_CLOUD_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "tanvo-cloud.secretName" . }}
+                  key: TANVO_CLOUD_DATABASE_URL
+            - name: TANVO_CLOUD_CALLERS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "tanvo-cloud.secretName" . }}
+                  key: TANVO_CLOUD_CALLERS
+            - name: TANVO_CLOUD_CELL_ADMIN_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "tanvo-cloud.secretName" . }}
+                  key: TANVO_CLOUD_CELL_ADMIN_KEY
+            {{- include "tanvo-cloud.secretEnv" (dict "root" $ "key" "TANVO_CLOUD_BILLING_API_KEY") | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: {{ $cp.port }}
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+            failureThreshold: 6
+          volumeMounts:
+            - name: regions
+              mountPath: /etc/tanvo-cloud/registry/regions
+              readOnly: true
+            - name: cells
+              mountPath: /etc/tanvo-cloud/registry/cells
+              readOnly: true
+          resources:
+            {{- toYaml $cp.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+      volumes:
+        - name: regions
+          configMap:
+            name: {{ default (printf "%s-regions" (include "tanvo-cloud.fullname" .)) .Values.registry.existingRegionsConfigMap }}
+        - name: cells
+          configMap:
+            name: {{ default (printf "%s-cells" (include "tanvo-cloud.fullname" .)) .Values.registry.existingCellsConfigMap }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "tanvo-cloud.fullname" . }}-control-plane
+  labels:
+    {{- include "tanvo-cloud.labels" . | nindent 4 }}
+    app.kubernetes.io/component: control-plane
+spec:
+  selector:
+    {{- include "tanvo-cloud.selectorLabels" (dict "root" $ "component" "control-plane") | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ $cp.port }}
+      targetPort: http
+{{- end }}

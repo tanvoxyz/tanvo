@@ -1,0 +1,12 @@
+Tanvo Cloud {{ .Chart.AppVersion }}{{ with .Values.router.region }}, region {{ . }}{{ end }}.
+{{- if .Values.controlPlane.enabled }}
+
+The control plane: http://{{ include "tanvo-cloud.fullname" . }}-control-plane:{{ .Values.controlPlane.port }}
+It applies the directory's migrations at start. Give the cells its cell admin public key:
+  kubectl exec deploy/{{ include "tanvo-cloud.fullname" . }}-control-plane -- service public-key
+{{- end }}
+{{- if .Values.router.enabled }}
+
+The router, the region's public API endpoint: service {{ include "tanvo-cloud.fullname" . }}-router, port {{ .Values.router.port }}.
+Put the region's load balancer or ingress in front of it, at the endpoint of the region's registry entry.
+{{- end }}

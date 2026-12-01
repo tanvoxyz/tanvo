@@ -1,0 +1,29 @@
+{{- if .Values.controlPlane.enabled }}
+{{- if not .Values.registry.existingRegionsConfigMap }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "tanvo-cloud.fullname" . }}-regions
+  labels:
+    {{- include "tanvo-cloud.labels" . | nindent 4 }}
+data:
+  {{- range $file, $body := .Values.registry.regions }}
+  {{ $file }}: |
+    {{- $body | nindent 4 }}
+  {{- end }}
+{{- end }}
+{{- if not .Values.registry.existingCellsConfigMap }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "tanvo-cloud.fullname" . }}-cells
+  labels:
+    {{- include "tanvo-cloud.labels" . | nindent 4 }}
+data:
+  {{- range $file, $body := .Values.registry.cells }}
+  {{ $file }}: |
+    {{- $body | nindent 4 }}
+  {{- end }}
+{{- end }}
+{{- end }}

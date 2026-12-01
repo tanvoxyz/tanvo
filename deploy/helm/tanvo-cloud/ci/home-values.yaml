@@ -1,0 +1,27 @@
+# The home region's release, for helm lint: the control plane and the router.
+secret:
+  values:
+    TANVO_CLOUD_DATABASE_URL: postgres://tanvo:tanvo@postgres:5432/cloud
+    TANVO_CLOUD_CALLERS: cell:identity:token-identity,cell:fra-1:token-fra-1,router:fra:token-router
+    TANVO_CLOUD_CELL_ADMIN_KEY: celladmin-1:seed
+    TANVO_ROUTER_CLOUD_TOKEN: token-router
+registry:
+  regions:
+    fra.yaml: |
+      region: fra
+      city: Frankfurt
+      endpoint: https://fra.api.tanvo.cloud
+      home: true
+      capacity: {organizations: 5000}
+  cells:
+    fra-1.yaml: |
+      cell: fra-1
+      region: fra
+      state: open
+      api: http://tanvo-fra-1-api.cells.svc:8080
+controlPlane:
+  identityUrl: http://tanvo-identity-api.identity.svc:8080
+  accessTokenPublicKeys: access-1:public
+router:
+  region: fra
+  identityUrl: http://tanvo-identity-api.identity.svc:8080

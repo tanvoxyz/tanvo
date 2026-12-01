@@ -1,0 +1,92 @@
+# The tanvo-cloud image: docker build -f ee/Dockerfile --build-arg SERVICE=cloud .
+image:
+  repository: ghcr.io/tanvoxyz/tanvo-cloud
+  # The chart's appVersion when empty.
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+# debug, info, warn or error.
+logLevel: info
+
+# OTEL_* variables, such as OTEL_EXPORTER_OTLP_ENDPOINT.
+otel: {}
+
+# The Secret holding the secret variables. With existingSecret the chart
+# reads that Secret; otherwise it creates one from values (for trials
+# only: keep secrets out of values files).
+#   control plane: TANVO_CLOUD_DATABASE_URL, TANVO_CLOUD_CALLERS,
+#                  TANVO_CLOUD_CELL_ADMIN_KEY, TANVO_CLOUD_BILLING_API_KEY
+#   router:        TANVO_ROUTER_CLOUD_TOKEN, TANVO_ROUTER_VALKEY_URL
+secret:
+  existingSecret: ""
+  values: {}
+
+# The region and cell registries (cloud §2.3, §10), mounted where
+# TANVO_CLOUD_REGISTRY points. In production they come from the GitOps
+# repository as ConfigMaps (existing*ConfigMap); inline files suit trials.
+registry:
+  existingRegionsConfigMap: ""
+  existingCellsConfigMap: ""
+  # <code>.yaml: the region's entry.
+  regions: {}
+  # <cell id>.yaml: the cell's entry.
+  cells: {}
+
+# The control plane (tanvo-cloud serve), in the home region only.
+controlPlane:
+  enabled: true
+  replicas: 2
+  port: 8094
+  # Identity's internal API URL, for the members' profiles.
+  identityUrl: ""
+  # Identity's access token public keys, <key id>:<public key>, comma-separated.
+  accessTokenPublicKeys: ""
+  # Tanvo Cloud billing (cloud §11): off while url is empty.
+  billing:
+    url: ""
+    plan: ""
+    interval: ""
+  # More variables, such as TANVO_CLOUD_METER_WINDOW.
+  env: {}
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { memory: 512Mi }
+
+# The region's router (tanvo-cloud router), the region's public endpoint.
+router:
+  enabled: true
+  replicas: 2
+  port: 8095
+  # The region's code, such as fra.
+  region: ""
+  # The control plane's internal URL; this release's control plane when empty.
+  cloudUrl: ""
+  # Identity's internal URL, for the requests naming no organization.
+  identityUrl: ""
+  # The limits of an organization whose plan sets none; the router's defaults when empty.
+  requestsPerSecond: ""
+  burst: ""
+  maxBodyBytes: ""
+  env: {}
+  service:
+    type: ClusterIP
+    annotations: {}
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { memory: 512Mi }
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile: { type: RuntimeDefault }
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: { drop: [ALL] }
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

@@ -1,0 +1,12 @@
+# Another region's release, for helm lint: its router alone.
+controlPlane:
+  enabled: false
+secret:
+  existingSecret: tanvo-cloud-router
+router:
+  region: sin
+  cloudUrl: https://control-plane.internal.tanvo.cloud
+  identityUrl: https://identity.internal.tanvo.cloud
+  requestsPerSecond: 200
+  service:
+    type: LoadBalancer

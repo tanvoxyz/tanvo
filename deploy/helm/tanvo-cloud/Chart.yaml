@@ -1,0 +1,14 @@
+apiVersion: v2
+name: tanvo-cloud
+description: Tanvo Cloud's layer above the cells (cloud §5, §10). One release per region runs its router; the home region's release also runs the control plane.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/tanvoxyz/tanvo
+sources:
+  - https://github.com/tanvoxyz/tanvo
+annotations:
+  licenses: Elastic-2.0
+keywords:
+  - billing
+  - tanvo-cloud

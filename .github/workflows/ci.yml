@@ -64,10 +64,11 @@ jobs:
       - uses: azure/setup-helm@v4
         with:
           version: v4.0.4
-      - name: Lint the chart and its example values
+      - name: Lint the charts and their example values
         run: |
           helm lint deploy/helm/tanvo
           for v in deploy/helm/tanvo/values-cell-*.yaml; do helm lint deploy/helm/tanvo -f "$v"; done
+          for v in deploy/helm/tanvo-cloud/ci/*-values.yaml; do helm lint deploy/helm/tanvo-cloud -f "$v"; done
       - uses: docker/setup-buildx-action@v3
       - uses: docker/build-push-action@v6
         with:

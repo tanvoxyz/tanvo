@@ -1,0 +1,101 @@
+{{- if .Values.router.enabled }}
+{{- $rt := .Values.router }}
+{{- if not $rt.region }}{{ fail "router.region is required: the region's code" }}{{ end }}
+{{- if not $rt.identityUrl }}{{ fail "router.identityUrl is required: identity's internal URL" }}{{ end }}
+{{- $cloudUrl := $rt.cloudUrl }}
+{{- if not $cloudUrl }}
+{{- if not .Values.controlPlane.enabled }}{{ fail "router.cloudUrl is required when this release runs no control plane" }}{{ end }}
+{{- $cloudUrl = printf "http://%s-control-plane:%v" (include "tanvo-cloud.fullname" .) .Values.controlPlane.port }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tanvo-cloud.fullname" . }}-router
+  labels:
+    {{- include "tanvo-cloud.labels" . | nindent 4 }}
+    app.kubernetes.io/component: router
+spec:
+  replicas: {{ $rt.replicas }}
+  selector:
+    matchLabels:
+      {{- include "tanvo-cloud.selectorLabels" (dict "root" $ "component" "router") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "tanvo-cloud.labels" . | nindent 8 }}
+        {{- include "tanvo-cloud.selectorLabels" (dict "root" $ "component" "router") | nindent 8 }}
+    spec:
+      {{- include "tanvo-cloud.podSpec" . | nindent 6 }}
+      containers:
+        - name: router
+          image: {{ include "tanvo-cloud.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["router"]
+          env:
+            {{- include "tanvo-cloud.commonEnv" . | nindent 12 }}
+            - name: TANVO_ROUTER_LISTEN
+              value: {{ printf ":%v" $rt.port | quote }}
+            - name: TANVO_ROUTER_REGION
+              value: {{ $rt.region | quote }}
+            - name: TANVO_ROUTER_CLOUD_URL
+              value: {{ $cloudUrl | quote }}
+            - name: TANVO_ROUTER_IDENTITY_URL
+              value: {{ $rt.identityUrl | quote }}
+            {{- with $rt.requestsPerSecond }}
+            - name: TANVO_ROUTER_REQUESTS_PER_SECOND
+              value: {{ . | toString | quote }}
+            {{- end }}
+            {{- with $rt.burst }}
+            - name: TANVO_ROUTER_BURST
+              value: {{ . | toString | quote }}
+            {{- end }}
+            {{- with $rt.maxBodyBytes }}
+            - name: TANVO_ROUTER_MAX_BODY_BYTES
+              value: {{ . | toString | quote }}
+            {{- end }}
+            {{- range $k, $v := $rt.env }}
+            - name: {{ $k }}
+              value: {{ $v | toString | quote }}
+            {{- end }}
+            - name: TANVO_ROUTER_CLOUD_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "tanvo-cloud.secretName" . }}
+                  key: TANVO_ROUTER_CLOUD_TOKEN
+            {{- include "tanvo-cloud.secretEnv" (dict "root" $ "key" "TANVO_ROUTER_VALKEY_URL") | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: {{ $rt.port }}
+          # Ready once the region's directory is loaded.
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+            failureThreshold: 6
+          resources:
+            {{- toYaml $rt.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "tanvo-cloud.fullname" . }}-router
+  labels:
+    {{- include "tanvo-cloud.labels" . | nindent 4 }}
+    app.kubernetes.io/component: router
+  {{- with $rt.service.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ $rt.service.type }}
+  selector:
+    {{- include "tanvo-cloud.selectorLabels" (dict "root" $ "component" "router") | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ $rt.port }}
+      targetPort: http
+{{- end }}
