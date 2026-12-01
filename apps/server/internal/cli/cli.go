@@ -4,7 +4,8 @@
 // shows the service token keys, `tanvo admin grant-analytics` prepares
 // the database role of the analytics service, `tanvo events reprocess` re-enriches
 // stored events, `tanvo events replay-dead-letters` produces dead letters
-// again and `tanvo version` prints the build. Settings come from
+// again, `tanvo health` checks a running server for container health
+// checks and `tanvo version` prints the build. Settings come from
 // TANVO_* variables and an optional TOML file (internal/config);
 // telemetry from the OTEL_* variables (internal/telemetry).
 package cli
@@ -80,7 +81,7 @@ func newRoot(env *Env) *cobra.Command {
 		SilenceErrors: true,
 	}
 	root.PersistentFlags().StringVar(&file, "config", "", "TOML settings file (default $"+config.FileEnv+")")
-	root.AddCommand(newServe(env, &file), newMigrate(env, &file), newAdmin(env, &file), newEvents(env, &file), newVersion(env))
+	root.AddCommand(newServe(env, &file), newMigrate(env, &file), newAdmin(env, &file), newEvents(env, &file), newHealth(env), newVersion(env))
 	return root
 }
 
