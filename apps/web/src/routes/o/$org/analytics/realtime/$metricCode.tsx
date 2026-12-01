@@ -11,8 +11,8 @@ import { Card } from "@tanvo/ui/card";
 import { Checkbox } from "@tanvo/ui/checkbox";
 import { useFormat, useI18n, useT } from "@tanvo/ui/i18n";
 import { Icon } from "@tanvo/ui/icon";
+import { Loader } from "@tanvo/ui/loader";
 import { Popover } from "@tanvo/ui/popover";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { useState } from "react";
 import { QueryError } from "~/components/page.tsx";
 import { useOrg } from "~/lib/org.tsx";
@@ -156,7 +156,7 @@ function DimensionPicker({ code, scope }: { code: string; scope: Scope }) {
     >
       <div className="flex max-h-80 flex-col gap-2 overflow-y-auto">
         {q.isPending ? (
-          <Skeleton className="h-20" />
+          <Loader compact className="min-h-20" />
         ) : names.length === 0 ? (
           <span className="text-callout text-fg-muted">{t("analytics.realtimeNoDimensions")}</span>
         ) : (

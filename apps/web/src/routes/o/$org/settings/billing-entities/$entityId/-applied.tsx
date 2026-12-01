@@ -8,7 +8,7 @@ import { EmptyState } from "@tanvo/ui/empty";
 import { Field } from "@tanvo/ui/field";
 import { useT } from "@tanvo/ui/i18n";
 import type { IconName } from "@tanvo/ui/icon";
-import { Skeleton } from "@tanvo/ui/skeleton";
+import { Loader } from "@tanvo/ui/loader";
 import { type ReactNode, useState } from "react";
 import { Row, RowList } from "../../-layout.tsx";
 
@@ -61,7 +61,7 @@ export function AppliedList({
   return (
     <Section title={title} description={description} actions={applied.length > 0 && add}>
       {loading ? (
-        <Skeleton className="h-24" />
+        <Loader compact className="min-h-24" />
       ) : applied.length === 0 ? (
         <EmptyState
           compact

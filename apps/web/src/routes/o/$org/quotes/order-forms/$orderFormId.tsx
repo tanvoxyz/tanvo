@@ -7,11 +7,11 @@ import { Card, Section } from "@tanvo/ui/card";
 import { Confirm } from "@tanvo/ui/dialog";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
+import { Loader, LoadingValue } from "@tanvo/ui/loader";
 import { Menu, type MenuEntry } from "@tanvo/ui/menu";
 import { DateTime } from "@tanvo/ui/money";
 import { Breadcrumbs, DescriptionList, PageHeader } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { toast } from "@tanvo/ui/toast";
 import { useState } from "react";
 import { ButtonLink } from "~/components/link.tsx";
@@ -135,7 +135,7 @@ function OrderFormDetail() {
                 },
                 {
                   label: t("quotes.orderType"),
-                  value: quote ? t(orderTypeKey(quote.orderType)) : <Skeleton className="h-4 w-24" />,
+                  value: quote ? t(orderTypeKey(quote.orderType)) : <LoadingValue />,
                 },
                 {
                   label: t("quotes.sourceQuote"),
@@ -192,7 +192,7 @@ function OrderFormDetail() {
               currency={version?.currency ?? ""}
             />
           ) : (
-            <Skeleton className="h-24" />
+            <Loader compact className="min-h-24" />
           )}
         </Section>
         {org.can("orders:read") && (

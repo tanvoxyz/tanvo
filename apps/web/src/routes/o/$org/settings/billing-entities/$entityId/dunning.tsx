@@ -6,8 +6,8 @@ import { Section } from "@tanvo/ui/card";
 import { RadioGroup } from "@tanvo/ui/checkbox";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
+import { Loader } from "@tanvo/ui/loader";
 import { Money } from "@tanvo/ui/money";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { ButtonLink } from "~/components/link.tsx";
 import { useOrg } from "~/lib/org.tsx";
 import { useEntity, useUpdateEntity } from "./-entity.ts";
@@ -28,7 +28,7 @@ function EntityDunning() {
     <div className="flex w-full max-w-4xl flex-col gap-8 px-6 py-6">
       <Section title={t("settings.entityDunning")} description={t("settings.entityDunningHint")}>
         {campaigns.isPending ? (
-          <Skeleton className="h-32" />
+          <Loader compact className="min-h-32" />
         ) : list.length === 0 ? (
           <EmptyState
             compact

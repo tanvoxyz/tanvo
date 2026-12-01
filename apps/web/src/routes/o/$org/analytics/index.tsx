@@ -30,7 +30,7 @@ import {
   isEmpty,
   NoData,
   PeriodTable,
-  ReportSkeleton,
+  ReportLoading,
   Share,
   usePeriodLabels,
 } from "./-charts.tsx";
@@ -62,7 +62,7 @@ const DIMS: Dimension[] = ["customer", "plan", "subscription", "country", "custo
 
 function RevenueStreams() {
   const state = useDataApi();
-  if (state === "checking") return <ReportSkeleton />;
+  if (state === "checking") return <ReportLoading />;
   return state === "ready" ? <DataRevenue /> : <CoreRevenue />;
 }
 

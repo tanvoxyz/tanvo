@@ -12,8 +12,8 @@ import { Callout } from "@tanvo/ui/empty";
 import { Field } from "@tanvo/ui/field";
 import { useT } from "@tanvo/ui/i18n";
 import { Input } from "@tanvo/ui/input";
+import { Loader } from "@tanvo/ui/loader";
 import { Select } from "@tanvo/ui/select";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { toast } from "@tanvo/ui/toast";
 import { useMemo, useState } from "react";
 import { z } from "zod";
@@ -158,7 +158,7 @@ function EventTypePicker({
     }
     onChange(next);
   };
-  if (q.isPending) return <Skeleton className="h-48" />;
+  if (q.isPending) return <Loader className="min-h-48" />;
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3">

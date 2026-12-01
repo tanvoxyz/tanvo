@@ -12,7 +12,7 @@ import { Chart, type ChartSeries, chartColor, Sparkline } from "@tanvo/ui/chart"
 import { Switch } from "@tanvo/ui/checkbox";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useFormat, useT } from "@tanvo/ui/i18n";
-import { Skeleton } from "@tanvo/ui/skeleton";
+import { Loader } from "@tanvo/ui/loader";
 import { Segmented } from "@tanvo/ui/tabs";
 import { type ReactNode, useState } from "react";
 import { QueryError } from "~/components/page.tsx";
@@ -27,7 +27,7 @@ import {
   isEmpty,
   NoData,
   PeriodTable,
-  ReportSkeleton,
+  ReportLoading,
   usePeriodLabels,
 } from "../-charts.tsx";
 import { Filters } from "../-filters.tsx";
@@ -58,7 +58,7 @@ const DIMS: Dimension[] = ["customer", "plan", "subscription", "country", "custo
 
 function Usage() {
   const state = useDataApi();
-  if (state === "checking") return <ReportSkeleton />;
+  if (state === "checking") return <ReportLoading />;
   return state === "ready" ? <DataUsage /> : <CoreUsage />;
 }
 
@@ -285,11 +285,7 @@ function MetricGrid({
       </div>
       {error ??
         (loading ? (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            <Skeleton className="h-28" />
-            <Skeleton className="h-28" />
-            <Skeleton className="h-28" />
-          </div>
+          <Loader compact className="min-h-28" />
         ) : metrics.length === 0 ? (
           <EmptyState
             compact

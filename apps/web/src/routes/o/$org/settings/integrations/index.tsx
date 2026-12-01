@@ -6,9 +6,9 @@ import { Badge } from "@tanvo/ui/badge";
 import { Card, Section } from "@tanvo/ui/card";
 import { useT } from "@tanvo/ui/i18n";
 import { Icon } from "@tanvo/ui/icon";
+import { Loader } from "@tanvo/ui/loader";
 import { PageHeader } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { ButtonLink } from "~/components/link.tsx";
 import { QueryError } from "~/components/page.tsx";
 import { useOrg } from "~/lib/org.tsx";
@@ -34,7 +34,7 @@ function Integrations() {
         {list.isError ? (
           <QueryError error={list.error} retry={() => list.refetch()} />
         ) : list.isPending ? (
-          <Skeleton className="h-32" />
+          <Loader compact className="min-h-32" />
         ) : (
           connected.length > 0 && (
             <Section title={t("integrations.connected")} description={t("integrations.connectedHint")}>

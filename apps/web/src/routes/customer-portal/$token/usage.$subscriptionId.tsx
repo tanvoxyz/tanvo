@@ -9,9 +9,9 @@ import { Card, Section, Stat } from "@tanvo/ui/card";
 import { Switch } from "@tanvo/ui/checkbox";
 import { Callout, EmptyState } from "@tanvo/ui/empty";
 import { useFormat, useT } from "@tanvo/ui/i18n";
+import { Loader } from "@tanvo/ui/loader";
 import { Money } from "@tanvo/ui/money";
 import { DescriptionList } from "@tanvo/ui/page";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { Fragment, useState } from "react";
 import { QueryError } from "~/components/page.tsx";
 import { dateOf } from "~/lib/proto.ts";
@@ -107,10 +107,7 @@ function CurrentUsage({ subscriptionId }: { subscriptionId: string }) {
           <QueryError error={q.error} retry={() => q.refetch()} className="mx-0" />
         )
       ) : !u ? (
-        <>
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-48 w-full" />
-        </>
+        <Loader className="min-h-72" />
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -152,7 +149,7 @@ function PastUsage({ subscriptionId }: { subscriptionId: string }) {
       {q.isError ? (
         <QueryError error={q.error} retry={() => q.refetch()} className="mx-0" />
       ) : q.isPending ? (
-        <Skeleton className="h-32 w-full" />
+        <Loader compact className="min-h-32" />
       ) : q.data.usages.length === 0 ? (
         <Card>
           <EmptyState

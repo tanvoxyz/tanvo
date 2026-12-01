@@ -97,5 +97,6 @@
   "common.exportCreditNoteItems": "贷项通知单条目",
   "common.exportCreditNoteItemsHint": "每张贷项通知单的每个条目一行。",
   "common.exportGenerate": "生成导出",
-  "common.exportStarted": "正在导出，请查收邮件。"
+  "common.exportStarted": "正在导出，请查收邮件。",
+  "common.loadingText": "正在加载"
 }

@@ -12,7 +12,7 @@ import { Chart } from "@tanvo/ui/chart";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useFormat, useI18n, useT } from "@tanvo/ui/i18n";
 import { Icon } from "@tanvo/ui/icon";
-import { Skeleton } from "@tanvo/ui/skeleton";
+import { Loader } from "@tanvo/ui/loader";
 import { useState } from "react";
 import { QueryError } from "~/components/page.tsx";
 import { useOrg } from "~/lib/org.tsx";
@@ -121,13 +121,7 @@ function Metrics({ scope }: { scope: Scope }) {
     { placeholderData: keepPreviousData },
   );
   if (q.isError) return isUnavailable(q.error) ? null : <QueryError error={q.error} className="mx-0" />;
-  if (q.isPending)
-    return (
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Skeleton className="h-80" />
-        <Skeleton className="h-80" />
-      </div>
-    );
+  if (q.isPending) return <Loader className="min-h-80" />;
   const reports = q.data.reports;
   if (reports.length === 0)
     return (

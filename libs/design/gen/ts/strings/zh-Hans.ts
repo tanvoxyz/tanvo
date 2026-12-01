@@ -429,6 +429,7 @@ export const messages: Messages = {
   "common.exportCreditNoteItemsHint": "每张贷项通知单的每个条目一行。",
   "common.exportGenerate": "生成导出",
   "common.exportStarted": "正在导出，请查收邮件。",
+  "common.loadingText": "正在加载",
   "contracts.title": "合同",
   "contracts.description": "按所应用的费率卡定价的订阅。",
   "contracts.new": "新建合同",

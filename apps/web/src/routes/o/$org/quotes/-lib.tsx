@@ -27,8 +27,8 @@ import { Badge, type Tone } from "@tanvo/ui/badge";
 import type { ComboboxItem } from "@tanvo/ui/combobox";
 import { columnsOf, DataTable } from "@tanvo/ui/data-table";
 import { type MessageKey, useT } from "@tanvo/ui/i18n";
+import { LoadingValue } from "@tanvo/ui/loader";
 import { DateTime } from "@tanvo/ui/money";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { type ReactNode, useMemo } from "react";
 import { LinkTabs, QueryError } from "~/components/page.tsx";
 import { useList } from "~/lib/list.ts";
@@ -148,7 +148,7 @@ export function QuoteRef({ quoteId, versionId, number }: { quoteId: string; vers
   );
   if (!quoteId) return <span className="text-fg-subtle">—</span>;
   const n = number || q.data?.quote?.number;
-  if (!n && q.isPending) return <Skeleton className="h-4 w-20" />;
+  if (!n && q.isPending) return <LoadingValue />;
   return <span className="font-mono">{versionLabel(n ?? quoteId.slice(0, 8), v.data?.version?.version ?? 0)}</span>;
 }
 
@@ -156,7 +156,7 @@ export function QuoteRef({ quoteId, versionId, number }: { quoteId: string; vers
 export function OrderFormRef({ id }: { id: string }) {
   const q = useQuery(OrderFormService.method.getOrderForm, { orderFormId: id }, { enabled: !!id });
   if (!id) return <span className="text-fg-subtle">—</span>;
-  if (q.isPending) return <Skeleton className="h-4 w-20" />;
+  if (q.isPending) return <LoadingValue />;
   return <span className="font-mono">{q.data?.orderForm?.number ?? id.slice(0, 8)}</span>;
 }
 
@@ -183,7 +183,7 @@ export function Owners({ ids }: { ids: readonly string[] }) {
   const members = useMembers();
   if (ids.length === 0) return <span className="text-fg-subtle">—</span>;
   if (!members.allowed) return <>{t("quotes.ownersCount", { count: ids.length })}</>;
-  if (members.loading) return <Skeleton className="h-4 w-24" />;
+  if (members.loading) return <LoadingValue />;
   return (
     <span className="flex flex-wrap gap-1.5">
       {ids.map((id) => (
@@ -461,7 +461,7 @@ export function SubscriptionRef({ id }: { id: string }) {
   const org = useOrg();
   const q = useQuery(SubscriptionService.method.getSubscription, { subscriptionId: id }, { enabled: !!id });
   if (!id) return <span className="text-fg-subtle">—</span>;
-  if (q.isPending) return <Skeleton className="h-4 w-24" />;
+  if (q.isPending) return <LoadingValue />;
   const s = q.data?.subscription;
   return (
     <Link

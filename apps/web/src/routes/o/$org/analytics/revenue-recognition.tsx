@@ -16,7 +16,7 @@ import {
   NeedsService,
   NoData,
   PeriodTable,
-  ReportSkeleton,
+  ReportLoading,
   usePeriodLabels,
 } from "./-charts.tsx";
 import { Filters } from "./-filters.tsx";
@@ -44,7 +44,7 @@ const DIMS: Dimension[] = ["customer", "plan", "subscription", "country", "custo
 function RevenueRecognition() {
   const t = useT();
   const state = useDataApi();
-  if (state === "checking") return <ReportSkeleton />;
+  if (state === "checking") return <ReportLoading />;
   if (state !== "ready")
     return (
       <NeedsService title={t("analytics.revenueRecognition")} description={t("analytics.revenueRecognitionNeeds")} />

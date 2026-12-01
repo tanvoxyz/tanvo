@@ -11,9 +11,9 @@ import { Card, Section } from "@tanvo/ui/card";
 import { Confirm } from "@tanvo/ui/dialog";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useFormat, useT } from "@tanvo/ui/i18n";
+import { Loader } from "@tanvo/ui/loader";
 import { DateTime } from "@tanvo/ui/money";
 import { Code, DescriptionList } from "@tanvo/ui/page";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { toast } from "@tanvo/ui/toast";
 import { useState } from "react";
 import { QueryError } from "~/components/page.tsx";
@@ -88,7 +88,7 @@ function RateCardOverview() {
           {rates.isError ? (
             <QueryError error={rates.error} retry={() => rates.refetch()} />
           ) : rates.isPending ? (
-            <Skeleton className="h-24" />
+            <Loader compact className="min-h-24" />
           ) : sorted.length === 0 ? (
             <Card>
               <EmptyState compact icon="rateCards" title={t("products.rates.emptyTitle")} />

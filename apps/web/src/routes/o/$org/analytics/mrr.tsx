@@ -23,7 +23,7 @@ import {
   isEmpty,
   NoData,
   PeriodTable,
-  ReportSkeleton,
+  ReportLoading,
   Share,
   usePeriodLabels,
 } from "./-charts.tsx";
@@ -55,7 +55,7 @@ const DIMS: Dimension[] = ["customer", "country", "customerType", "tin"];
 
 function Mrr() {
   const state = useDataApi();
-  if (state === "checking") return <ReportSkeleton />;
+  if (state === "checking") return <ReportLoading />;
   return state === "ready" ? <DataMrr /> : <CoreMrr />;
 }
 

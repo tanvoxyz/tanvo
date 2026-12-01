@@ -19,7 +19,7 @@
 | 聚焦 | 键盘聚焦：控件外 2 px 的 `color.focus` 环，从不移除。文本控件在任何聚焦下：`color.accent` 边框与 4 px 的 `color.focusRing` 光晕 |
 | 按下 | `color.fillStrong`；按钮同时缩小到 98% |
 | 选中 | 导航目的地：以 `elevation.sm` 浮起在 `color.surfaceRaised` 上，图标为 `color.accent`；标签页：`color.fg` 文字与 2 px 的 `color.fg` 指示条；表格行：`color.accentSubtle` |
-| 加载 | 与最终尺寸相同、脉动的 `color.fill` 骨架，内容到达时不发生位移 |
+| 加载 | `Loader`：标志的蓝图——强调色斜线填充的 T，两根竖条起伏，周围是转动的虚线构造圆，下方是“正在加载”和依次出现的三个点，居中于内容将占据的空间；`LoadingValue`：只有这三个点，放在单个值的位置 |
 | 禁用 | 内容为 `color.fgDisabled`，无悬停 |
 | 无效 | `color.danger` 边框，控件下方以 `color.dangerFg` 显示第一条错误 |
 
@@ -42,7 +42,7 @@
 
 * **结构**：表头行（`typography.caption`、`color.fgMuted`、`color.surface`），行间以 `color.divider` 分隔；首尾单元格与页面边距对齐；数字右对齐。
 * **行为**：API 支持排序时可按列排序；操作适用于多行时提供复选框列选择行；点击行打开其实体；末尾的"加载更多"按钮获取下一页。
-* **状态**：加载时显示六行骨架；没有数据时显示带主要操作的空状态；搜索或筛选隐藏了全部数据时显示"没有匹配项"的空状态。
+* **状态**：加载时以 `Loader` 代替各行；没有数据时显示带主要操作的空状态；搜索或筛选隐藏了全部数据时显示"没有匹配项"的空状态。
 * **工具栏**位于上方：搜索框（防抖，以 `?q=` 保存在 URL 中）、筛选与操作。
 
 ## 表单

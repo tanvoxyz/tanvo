@@ -8,7 +8,7 @@ import { PaymentStatus } from "@tanvo/proto/tanvo/common/v1/enums_pb";
 import { Chart } from "@tanvo/ui/chart";
 import { useFormat, useT } from "@tanvo/ui/i18n";
 import { Icon } from "@tanvo/ui/icon";
-import { Skeleton } from "@tanvo/ui/skeleton";
+import { Loader } from "@tanvo/ui/loader";
 import { QueryError } from "~/components/page.tsx";
 import { useOrg } from "~/lib/org.tsx";
 import { ChartCard, chartData, Figure, Figures, isEmpty, NoData, PeriodTable, usePeriodLabels } from "./-charts.tsx";
@@ -142,10 +142,7 @@ function Invoices() {
       <div className="grid gap-5 xl:grid-cols-[2fr_3fr]">
         <ChartCard title={t("analytics.byPaymentStatus")} description={t("analytics.byPaymentStatusHint")}>
           {loading ? (
-            <div className="flex flex-col gap-3">
-              <Skeleton className="h-6 w-full" />
-              <Skeleton className="h-24 w-full" />
-            </div>
+            <Loader compact className="min-h-32" />
           ) : (
             <>
               <div

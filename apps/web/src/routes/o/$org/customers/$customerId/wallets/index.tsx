@@ -4,8 +4,8 @@ import { WalletService, WalletStatus } from "@tanvo/proto/tanvo/wallet/v1/wallet
 import { Card, Section } from "@tanvo/ui/card";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useFormat, useT } from "@tanvo/ui/i18n";
+import { Loader } from "@tanvo/ui/loader";
 import { DateTime } from "@tanvo/ui/money";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { ButtonLink } from "~/components/link.tsx";
 import { QueryError } from "~/components/page.tsx";
 import { useOrg } from "~/lib/org.tsx";
@@ -45,7 +45,7 @@ function CustomerWallets() {
         {q.isError ? (
           <QueryError error={q.error} retry={() => q.refetch()} />
         ) : q.isPending ? (
-          <Skeleton className="h-32 w-full" />
+          <Loader compact className="min-h-32" />
         ) : wallets.length === 0 ? (
           <EmptyState icon="wallets" title={t("wallets.emptyTitle")} description={t("wallets.emptyHint")} />
         ) : (

@@ -75,6 +75,34 @@
   }
 }
 
+/* The loading indicators' motion (loader.tsx). */
+@keyframes tanvo-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tanvo-rise {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes tanvo-dot {
+  0%,
+  20% {
+    opacity: 0;
+  }
+  40%,
+  100% {
+    opacity: 1;
+  }
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";

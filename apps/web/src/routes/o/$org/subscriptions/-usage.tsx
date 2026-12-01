@@ -10,7 +10,7 @@ import { Chart } from "@tanvo/ui/chart";
 import { Switch } from "@tanvo/ui/checkbox";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useFormat, useT } from "@tanvo/ui/i18n";
-import { Skeleton } from "@tanvo/ui/skeleton";
+import { Loader } from "@tanvo/ui/loader";
 import { Fragment, useState } from "react";
 import { QueryError } from "~/components/page.tsx";
 import { dateOf } from "~/lib/proto.ts";
@@ -200,7 +200,7 @@ export function UsagePanel({ customerId, subscriptionId }: { customerId: string;
         {q.isError ? (
           <QueryError error={q.error} retry={() => q.refetch()} />
         ) : !u ? (
-          <Skeleton className="h-48 w-full" />
+          <Loader className="min-h-48" />
         ) : (
           <>
             <div className="grid gap-4 sm:grid-cols-3">

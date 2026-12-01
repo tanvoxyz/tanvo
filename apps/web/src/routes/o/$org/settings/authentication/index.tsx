@@ -10,9 +10,9 @@ import { Confirm } from "@tanvo/ui/dialog";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
 import { Icon } from "@tanvo/ui/icon";
+import { Loader } from "@tanvo/ui/loader";
 import { PageHeader } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { toast } from "@tanvo/ui/toast";
 import { useState } from "react";
 import { ButtonLink } from "~/components/link.tsx";
@@ -101,7 +101,7 @@ function Authentication() {
           {sso.isError ? (
             <QueryError error={sso.error} retry={() => sso.refetch()} className="mx-0" />
           ) : sso.isPending ? (
-            <Skeleton className="h-20" />
+            <Loader compact className="min-h-20" />
           ) : connections.length === 0 ? (
             <EmptyState
               compact

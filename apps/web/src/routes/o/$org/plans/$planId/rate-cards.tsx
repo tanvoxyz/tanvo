@@ -19,9 +19,9 @@ import { EmptyState } from "@tanvo/ui/empty";
 import { Field } from "@tanvo/ui/field";
 import { useT } from "@tanvo/ui/i18n";
 import { Input } from "@tanvo/ui/input";
+import { Loader } from "@tanvo/ui/loader";
 import { Menu } from "@tanvo/ui/menu";
 import { Select } from "@tanvo/ui/select";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { toast } from "@tanvo/ui/toast";
 import { useState } from "react";
 import { FieldRow, QueryError } from "~/components/page.tsx";
@@ -75,7 +75,7 @@ function PlanRateCards() {
         )}
       </div>
       {list.isPending ? (
-        <Skeleton className="h-24" />
+        <Loader compact className="min-h-24" />
       ) : applied.length === 0 ? (
         <EmptyState
           compact

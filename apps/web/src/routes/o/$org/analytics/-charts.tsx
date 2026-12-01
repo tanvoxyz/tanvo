@@ -6,7 +6,7 @@ import { cx } from "@tanvo/ui/cx";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useFormat, useI18n, useT } from "@tanvo/ui/i18n";
 import { Icon } from "@tanvo/ui/icon";
-import { Skeleton } from "@tanvo/ui/skeleton";
+import { Loader, LoadingValue } from "@tanvo/ui/loader";
 import { Tooltip } from "@tanvo/ui/tooltip";
 import type { ReactNode } from "react";
 import type { Granularity } from "./-lib.ts";
@@ -103,17 +103,13 @@ export function Figure({
         )}
       </span>
       {loading ? (
-        <Skeleton className="h-8 w-32" />
+        <LoadingValue className="text-title-1" />
       ) : (
         <span className={cx("truncate text-title-1 tabular", tone === "danger" ? "text-danger-fg" : "text-fg")}>
           {value}
         </span>
       )}
-      {loading ? (
-        <Skeleton className="h-3.5 w-24" />
-      ) : (
-        hint && <span className="text-caption text-fg-muted">{hint}</span>
-      )}
+      {loading ? <LoadingValue /> : hint && <span className="text-caption text-fg-muted">{hint}</span>}
       {trend && !loading && trend.some((v) => v !== 0) && <Sparkline values={trend} color={color} className="mt-1" />}
     </Card>
   );
@@ -164,7 +160,7 @@ export function ChartCard({
 
 /** The value of a chart card's headline, with its change. */
 export function Headline({ value, change, loading }: { value: ReactNode; change?: ReactNode; loading?: boolean }) {
-  if (loading) return <Skeleton className="h-7 w-36" />;
+  if (loading) return <LoadingValue className="text-title-3" />;
   return (
     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
       <span className="text-title-2 text-fg tabular">{value}</span>
@@ -205,7 +201,7 @@ export function PeriodTable({
   label: string;
 }) {
   const t = useT();
-  if (loading) return <Skeleton className="h-28 w-full" />;
+  if (loading) return <Loader compact className="min-h-28" />;
   if (cats.length === 0) return null;
   const hasTotal = rows.some((r) => r.total !== undefined);
   const cell = "h-9 px-3 text-right whitespace-nowrap tabular";
@@ -326,17 +322,7 @@ export function NeedsService({ title, description }: { title: ReactNode; descrip
   );
 }
 
-/** The placeholder of a report while the analytics service is being checked. */
-export function ReportSkeleton() {
-  return (
-    <div className="flex flex-col gap-5">
-      <Skeleton className="h-control-small w-96 max-w-full" />
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Skeleton className="h-28" />
-        <Skeleton className="h-28" />
-        <Skeleton className="h-28" />
-      </div>
-      <Skeleton className="h-80" />
-    </div>
-  );
+/** A report loading while the analytics service is being checked. */
+export function ReportLoading() {
+  return <Loader className="min-h-96" />;
 }

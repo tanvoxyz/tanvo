@@ -20,11 +20,11 @@ import { Field } from "../src/field.tsx";
 import { I18nProvider, useFormat } from "../src/i18n.tsx";
 import { Icon, type IconName } from "../src/icon.tsx";
 import { Input, Textarea } from "../src/input.tsx";
+import { Loader, LoadingValue } from "../src/loader.tsx";
 import { Menu } from "../src/menu.tsx";
 import { DateTime, Money } from "../src/money.tsx";
 import { Breadcrumbs, Code, DescriptionList, Kbd, PageHeader } from "../src/page.tsx";
 import { Select } from "../src/select.tsx";
-import { Skeleton, SkeletonText } from "../src/skeleton.tsx";
 import { Spinner } from "../src/spinner.tsx";
 import { Segmented, Tabs } from "../src/tabs.tsx";
 import { ToastProvider, toast } from "../src/toast.tsx";
@@ -422,8 +422,8 @@ function Gallery({
           </Card>
         </Section>
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-8 w-48" />
-          <SkeletonText lines={3} />
+          <Loader />
+          <LoadingValue className="text-display" />
         </div>
       </Specimen>
 

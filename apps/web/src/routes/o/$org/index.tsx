@@ -25,11 +25,11 @@ import { Chart, type ChartDatum, ChartEmpty, type ChartSeries, chartColor, Spark
 import { cx } from "@tanvo/ui/cx";
 import { useFormat, useI18n, useT } from "@tanvo/ui/i18n";
 import { Icon } from "@tanvo/ui/icon";
+import { Loader, LoadingValue } from "@tanvo/ui/loader";
 import { DateTime } from "@tanvo/ui/money";
 import { PageHeader } from "@tanvo/ui/page";
 import { Select } from "@tanvo/ui/select";
 import { Main } from "@tanvo/ui/shell";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import type { ReactNode } from "react";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
@@ -373,7 +373,7 @@ function Figure({
         {link}
       </span>
       {loading ? (
-        <Skeleton className="h-8 w-32" />
+        <LoadingValue className="text-title-1" />
       ) : (
         <span className={cx("text-title-1", tone === "danger" ? "text-danger-fg" : "text-fg")}>{value}</span>
       )}
@@ -424,10 +424,7 @@ function RecentCustomers() {
         </Link>
       </div>
       {!customers ? (
-        <div className="flex flex-col gap-3 px-5 pt-2 pb-5">
-          <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-8 w-full" />
-        </div>
+        <Loader compact />
       ) : customers.length === 0 ? (
         <p className="px-5 pt-1 pb-5 text-callout text-fg-muted">{t("home.noCustomers")}</p>
       ) : (

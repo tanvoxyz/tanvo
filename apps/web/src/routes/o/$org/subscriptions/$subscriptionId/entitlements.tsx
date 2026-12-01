@@ -20,9 +20,9 @@ import { EmptyState } from "@tanvo/ui/empty";
 import { Field } from "@tanvo/ui/field";
 import { useT } from "@tanvo/ui/i18n";
 import { Input } from "@tanvo/ui/input";
+import { Loader } from "@tanvo/ui/loader";
 import { Menu } from "@tanvo/ui/menu";
 import { Select } from "@tanvo/ui/select";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { toast } from "@tanvo/ui/toast";
 import { useDeferredValue, useState } from "react";
 import { QueryError } from "~/components/page.tsx";
@@ -168,7 +168,7 @@ function EntitlementDialog({
             <FeaturePicker value={picked} onChange={setPicked} exclude={granted} />
           </Field>
         )}
-        {featureId && !feature && <Skeleton className="h-16 w-full" />}
+        {featureId && !feature && <Loader compact className="min-h-16" />}
         {privileges.map((p) => (
           <Field
             key={p.code}
@@ -225,7 +225,7 @@ function SubscriptionEntitlements() {
         {q.isError ? (
           <QueryError error={q.error} retry={() => q.refetch()} />
         ) : q.isPending ? (
-          <Skeleton className="h-32 w-full" />
+          <Loader compact className="min-h-32" />
         ) : list.length === 0 ? (
           <EmptyState
             icon="features"

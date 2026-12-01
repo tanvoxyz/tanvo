@@ -9,9 +9,9 @@ import { Card, Section } from "@tanvo/ui/card";
 import { Confirm } from "@tanvo/ui/dialog";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
+import { Loader } from "@tanvo/ui/loader";
 import { DateTime } from "@tanvo/ui/money";
 import { Code, DescriptionList } from "@tanvo/ui/page";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { toast } from "@tanvo/ui/toast";
 import { useState } from "react";
 import { QueryError } from "~/components/page.tsx";
@@ -124,7 +124,7 @@ function Filters({
       {list.isError ? (
         <QueryError error={list.error} retry={() => list.refetch()} />
       ) : list.isPending ? (
-        <Skeleton className="h-20" />
+        <Loader compact className="min-h-20" />
       ) : filters.length === 0 ? (
         <Card>
           <EmptyState

@@ -97,5 +97,6 @@
   "common.exportCreditNoteItems": {"message": "Credit note items", "description": "Export option: one row per credit note item."},
   "common.exportCreditNoteItemsHint": {"message": "One row per item of each credit note.", "description": "Description of the credit note items export."},
   "common.exportGenerate": {"message": "Generate export", "description": "Button starting a data export."},
-  "common.exportStarted": {"message": "Export in progress. Check your inbox.", "description": "Toast after starting a data export."}
+  "common.exportStarted": {"message": "Export in progress. Check your inbox.", "description": "Toast after starting a data export."},
+  "common.loadingText": {"message": "Loading", "description": "Visible text under the loading illustration, followed by animated dots."}
 }

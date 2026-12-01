@@ -4,7 +4,7 @@
 // visually hidden table carries the data for assistive technology.
 import { type ReactNode, useCallback, useId, useRef, useState } from "react";
 import { cx } from "./cx.tsx";
-import { Skeleton } from "./skeleton.tsx";
+import { Loader } from "./loader.tsx";
 
 /** A series of a chart. */
 export interface ChartSeries {
@@ -101,7 +101,7 @@ export function Chart({
   if (loading)
     return (
       <div className={className} style={{ height }}>
-        <Skeleton className="size-full" />
+        <Loader compact className="size-full" />
       </div>
     );
 

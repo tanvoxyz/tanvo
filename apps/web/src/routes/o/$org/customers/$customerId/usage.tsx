@@ -4,8 +4,8 @@ import { SubscriptionService } from "@tanvo/proto/tanvo/subscription/v1/subscrip
 import { EmptyState } from "@tanvo/ui/empty";
 import { Field } from "@tanvo/ui/field";
 import { useT } from "@tanvo/ui/i18n";
+import { Loader } from "@tanvo/ui/loader";
 import { Select } from "@tanvo/ui/select";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { QueryError } from "~/components/page.tsx";
 import { subscriptionName } from "../../subscriptions/-lib.tsx";
 import { UsagePanel } from "../../subscriptions/-usage.tsx";
@@ -34,7 +34,7 @@ function CustomerUsage() {
       {q.isError ? (
         <QueryError error={q.error} retry={() => q.refetch()} />
       ) : q.isPending ? (
-        <Skeleton className="h-48 w-full" />
+        <Loader className="min-h-48" />
       ) : !selected ? (
         <EmptyState icon="analytics" title={t("customers.noUsage")} description={t("customers.noUsageHint")} />
       ) : (

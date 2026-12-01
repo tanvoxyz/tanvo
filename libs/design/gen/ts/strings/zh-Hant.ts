@@ -429,6 +429,7 @@ export const messages: Messages = {
   "common.exportCreditNoteItemsHint": "每張折讓單的每個項目一列。",
   "common.exportGenerate": "產生匯出",
   "common.exportStarted": "正在匯出，請查收電子郵件。",
+  "common.loadingText": "正在載入",
   "contracts.title": "合約",
   "contracts.description": "依所套用的費率卡定價的訂閱。",
   "contracts.new": "新增合約",

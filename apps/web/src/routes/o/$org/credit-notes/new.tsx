@@ -10,9 +10,9 @@ import { Callout } from "@tanvo/ui/empty";
 import { Field } from "@tanvo/ui/field";
 import { useFormat, useT } from "@tanvo/ui/i18n";
 import { Input, Textarea } from "@tanvo/ui/input";
+import { Loader } from "@tanvo/ui/loader";
 import { Breadcrumbs, DescriptionList } from "@tanvo/ui/page";
 import { Select } from "@tanvo/ui/select";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { toast } from "@tanvo/ui/toast";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { FormPage, FormSection } from "~/components/page.tsx";
@@ -174,7 +174,7 @@ function NewCreditNote() {
       </FormSection>
       <FormSection title={t("creditNotes.items")} description={t("creditNotes.itemsHint")}>
         {invQ.isPending ? (
-          <Skeleton className="h-24 w-full" />
+          <Loader compact className="min-h-24" />
         ) : fees.length === 0 ? (
           <p className="text-callout text-fg-muted">{t("invoices.noFees")}</p>
         ) : (

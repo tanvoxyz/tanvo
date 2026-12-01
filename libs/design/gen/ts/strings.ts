@@ -439,6 +439,7 @@ export type MessageKey =
   | 'common.exportCreditNoteItemsHint'
   | 'common.exportGenerate'
   | 'common.exportStarted'
+  | 'common.loadingText'
   | 'contracts.title'
   | 'contracts.description'
   | 'contracts.new'

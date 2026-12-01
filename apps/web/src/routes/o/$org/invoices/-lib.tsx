@@ -17,8 +17,8 @@ import { Badge, type Tone } from "@tanvo/ui/badge";
 import { columnsOf, DataTable } from "@tanvo/ui/data-table";
 import { EmptyState } from "@tanvo/ui/empty";
 import { type MessageKey, useT } from "@tanvo/ui/i18n";
+import { LoadingValue } from "@tanvo/ui/loader";
 import { DateTime, Money } from "@tanvo/ui/money";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { toast } from "@tanvo/ui/toast";
 import { type ReactNode, useMemo } from "react";
 import { QueryError } from "~/components/page.tsx";
@@ -50,7 +50,7 @@ export const isZero = (v: string | undefined) => !v || Number(v) === 0;
 export function CustomerName({ id, fallback }: { id: string; fallback?: ReactNode }) {
   const q = useQuery(CustomerService.method.getCustomer, { customerId: id }, { enabled: !!id });
   if (!id) return <span className="text-fg-subtle">—</span>;
-  if (q.isPending) return <Skeleton className="h-4 w-24" />;
+  if (q.isPending) return <LoadingValue />;
   const c = q.data?.customer;
   return <>{c ? customerName(c) : (fallback ?? id)}</>;
 }

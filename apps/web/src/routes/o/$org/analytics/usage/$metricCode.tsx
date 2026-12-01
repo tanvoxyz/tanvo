@@ -22,7 +22,7 @@ import {
   isEmpty,
   NoData,
   PeriodTable,
-  ReportSkeleton,
+  ReportLoading,
   usePeriodLabels,
 } from "../-charts.tsx";
 import { Filters } from "../-filters.tsx";
@@ -71,7 +71,7 @@ function MetricUsage() {
         <span className="font-mono text-callout text-fg">{metricCode}</span>
       </div>
       {state === "checking" ? (
-        <ReportSkeleton />
+        <ReportLoading />
       ) : state === "ready" ? (
         <DataMetric code={metricCode} />
       ) : (

@@ -11,9 +11,9 @@ import { EmptyState } from "@tanvo/ui/empty";
 import { Field } from "@tanvo/ui/field";
 import { useT } from "@tanvo/ui/i18n";
 import { Input } from "@tanvo/ui/input";
+import { Loader } from "@tanvo/ui/loader";
 import { DateTime, Money } from "@tanvo/ui/money";
 import { Breadcrumbs } from "@tanvo/ui/page";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { toast } from "@tanvo/ui/toast";
 import { useState } from "react";
 import { FormPage, FormSection, QueryError } from "~/components/page.tsx";
@@ -105,7 +105,7 @@ function RequestPayment() {
         {q.isError ? (
           <QueryError error={q.error} retry={() => q.refetch()} />
         ) : q.isPending ? (
-          <Skeleton className="h-32 w-full" />
+          <Loader compact className="min-h-32" />
         ) : invoices.length === 0 ? (
           <EmptyState
             compact

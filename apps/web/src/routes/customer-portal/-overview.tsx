@@ -16,9 +16,9 @@ import { Button } from "@tanvo/ui/button";
 import { Card, Section, Stat } from "@tanvo/ui/card";
 import { Callout, EmptyState } from "@tanvo/ui/empty";
 import { useFormat, useI18n, useT } from "@tanvo/ui/i18n";
+import { Loader, LoadingValue } from "@tanvo/ui/loader";
 import { DateTime, Money } from "@tanvo/ui/money";
 import { DescriptionList } from "@tanvo/ui/page";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { Tooltip } from "@tanvo/ui/tooltip";
 import { ButtonLink } from "~/components/link.tsx";
 import { QueryError } from "~/components/page.tsx";
@@ -62,7 +62,7 @@ export function WalletsSection() {
       {q.isError ? (
         <SectionError error={q.error} retry={() => q.refetch()} />
       ) : q.isPending ? (
-        <Skeleton className="h-36 w-full" />
+        <Loader className="min-h-36" />
       ) : (
         wallets.map((w) => <WalletCard key={w.id} wallet={w} />)
       )}
@@ -149,10 +149,7 @@ export function UsageSection() {
       {q.isError ? (
         <SectionError error={q.error} retry={() => q.refetch()} />
       ) : q.isPending ? (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Skeleton className="h-32" />
-          <Skeleton className="h-32" />
-        </div>
+        <Loader compact className="min-h-32" />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {subs.map((s) => (
@@ -181,7 +178,7 @@ function UsageCard({ subscription: s, plan }: { subscription: Subscription; plan
       <div className="flex flex-col gap-0.5">
         <span className="text-caption text-fg-muted">{t("portal.usageAmount")}</span>
         {usage.isPending ? (
-          <Skeleton className="h-7 w-28" />
+          <LoadingValue className="text-title-3" />
         ) : u ? (
           <Money amount={u.amount?.amount} currency={u.amount?.currency ?? ""} className="text-title-3 text-fg" />
         ) : (
@@ -223,13 +220,8 @@ export function InvoicesSection() {
       {list.isError ? (
         <SectionError error={list.error} retry={() => list.refetch()} />
       ) : list.table.loading ? (
-        <Card padded={false} className="flex flex-col divide-y divide-divider">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="flex items-center justify-between gap-4 px-4 py-3.5">
-              <Skeleton className="h-9 w-40" />
-              <Skeleton className="h-6 w-24" />
-            </div>
-          ))}
+        <Card>
+          <Loader compact />
         </Card>
       ) : list.rows.length === 0 ? (
         <Card>

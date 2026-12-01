@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx.tsx";
 import { Icon } from "./icon.tsx";
-import { Skeleton } from "./skeleton.tsx";
+import { LoadingValue } from "./loader.tsx";
 
 /** A bordered surface. */
 export function Card({
@@ -71,7 +71,11 @@ export function Stat({
   return (
     <Card className={cx("flex flex-col gap-2", className)}>
       <span className="text-callout font-medium text-fg-muted">{label}</span>
-      {loading ? <Skeleton className="h-9 w-36" /> : <span className="text-display text-fg tabular">{value}</span>}
+      {loading ? (
+        <LoadingValue className="text-display" />
+      ) : (
+        <span className="text-display text-fg tabular">{value}</span>
+      )}
       {(change || hint) && !loading && (
         <span className="flex items-center gap-2 text-caption text-fg-muted">
           {change && (

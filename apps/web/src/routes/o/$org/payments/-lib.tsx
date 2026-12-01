@@ -14,8 +14,8 @@ import {
 import { Badge, type Tone } from "@tanvo/ui/badge";
 import { columnsOf, DataTable } from "@tanvo/ui/data-table";
 import { InTimeZone, type MessageKey, useT } from "@tanvo/ui/i18n";
+import { LoadingValue } from "@tanvo/ui/loader";
 import { DateTime } from "@tanvo/ui/money";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { type ReactNode, useMemo } from "react";
 import { QueryError } from "~/components/page.tsx";
 import { useList } from "~/lib/list.ts";
@@ -72,7 +72,7 @@ export function methodLabel(d: PaymentMethodDetails | undefined): string | undef
 export function InvoiceNumber({ id }: { id: string }) {
   const q = useQuery(InvoiceService.method.getInvoice, { invoiceId: id }, { enabled: !!id });
   if (!id) return <span className="text-fg-subtle">—</span>;
-  if (q.isPending) return <Skeleton className="h-4 w-24" />;
+  if (q.isPending) return <LoadingValue />;
   return <span className="font-mono">{q.data?.invoice?.number || id.slice(0, 8)}</span>;
 }
 

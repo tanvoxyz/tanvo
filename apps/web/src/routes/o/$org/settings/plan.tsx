@@ -10,9 +10,9 @@ import { Card, Section } from "@tanvo/ui/card";
 import { Callout } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
 import { Icon } from "@tanvo/ui/icon";
+import { Loader } from "@tanvo/ui/loader";
 import { DescriptionList, PageHeader } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { QueryError } from "~/components/page.tsx";
 import { fetchCapabilities } from "~/lib/cloud.tsx";
 import { useOrg } from "~/lib/org.tsx";
@@ -36,7 +36,7 @@ function PlanBilling() {
     <Main>
       <PageHeader title={t("cloud.planBilling")} description={t("cloud.planBillingHint")} />
       <div className="flex w-full max-w-4xl flex-col gap-8 px-6 py-6">
-        {billing.isPending && <Skeleton className="h-24 w-full" />}
+        {billing.isPending && <Loader compact className="min-h-24" />}
         {billing.error &&
           (isCode(billing.error, Code.NotFound) ? (
             <Callout tone="neutral">{t("cloud.noSubscription")}</Callout>

@@ -13,8 +13,8 @@ import {
 import { Badge, type Tone } from "@tanvo/ui/badge";
 import { columnsOf, DataTable } from "@tanvo/ui/data-table";
 import { type MessageKey, useT } from "@tanvo/ui/i18n";
+import { LoadingValue } from "@tanvo/ui/loader";
 import { DateTime } from "@tanvo/ui/money";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { type ReactNode, useMemo } from "react";
 import { QueryError } from "~/components/page.tsx";
 import { useList } from "~/lib/list.ts";
@@ -56,7 +56,7 @@ export function SubscriptionStatusBadge({ s }: { s: Pick<Subscription, "status" 
 export function PlanName({ id, code }: { id: string; code?: boolean }) {
   const q = useQuery(PlanService.method.getPlan, { planId: id }, { enabled: !!id });
   if (!id) return <span className="text-fg-subtle">—</span>;
-  if (q.isPending) return <Skeleton className="h-4 w-24" />;
+  if (q.isPending) return <LoadingValue />;
   const p = q.data?.plan;
   if (!p) return <>{id.slice(0, 8)}</>;
   return code ? (

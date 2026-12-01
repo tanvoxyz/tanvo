@@ -18,9 +18,9 @@ import { Dialog, DialogClose } from "@tanvo/ui/dialog";
 import { Field } from "@tanvo/ui/field";
 import { type MessageKey, useFormat, useT } from "@tanvo/ui/i18n";
 import { Input } from "@tanvo/ui/input";
+import { Loader } from "@tanvo/ui/loader";
 import { DateTime } from "@tanvo/ui/money";
 import { DescriptionList } from "@tanvo/ui/page";
-import { Skeleton } from "@tanvo/ui/skeleton";
 import { toast } from "@tanvo/ui/toast";
 import { useState } from "react";
 import { useOrg } from "~/lib/org.tsx";
@@ -91,7 +91,7 @@ function LifetimeUsage({ subscriptionId, canEdit }: { subscriptionId: string; ca
   const q = useQuery(SubscriptionService.method.getLifetimeUsage, { subscriptionId });
   const [editing, setEditing] = useState(false);
   const u = q.data?.lifetimeUsage;
-  if (q.isPending) return <Skeleton className="h-32 w-full" />;
+  if (q.isPending) return <Loader compact className="min-h-32" />;
   if (!u) return null;
   const currency = u.currentUsageAmount?.currency ?? u.invoicedUsageAmount?.currency ?? "";
   return (

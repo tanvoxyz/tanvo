@@ -429,6 +429,7 @@ export const messages: Messages = {
   "common.exportCreditNoteItemsHint": "One row per item of each credit note.",
   "common.exportGenerate": "Generate export",
   "common.exportStarted": "Export in progress. Check your inbox.",
+  "common.loadingText": "Loading",
   "contracts.title": "Contracts",
   "contracts.description": "Subscriptions priced by the rate cards applied to them.",
   "contracts.new": "New contract",

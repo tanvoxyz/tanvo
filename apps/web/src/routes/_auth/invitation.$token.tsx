@@ -7,7 +7,7 @@ import { AuthService } from "@tanvo/proto/tanvo/access/v1/auth_pb";
 import { Button } from "@tanvo/ui/button";
 import { Callout } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
-import { SkeletonText } from "@tanvo/ui/skeleton";
+import { Loader } from "@tanvo/ui/loader";
 import { useState } from "react";
 import { z } from "zod";
 import { useAppForm } from "~/components/form.tsx";
@@ -57,7 +57,7 @@ function Invitation() {
     queryClient.clear();
     setSignedOut(true);
   };
-  if (invite.isPending) return <SkeletonText lines={4} />;
+  if (invite.isPending) return <Loader compact />;
   if (invite.isError) return <Callout tone="danger">{t("auth.invitationInvalid")}</Callout>;
   const methods = invite.data.authenticationMethods;
   const password = methods.length === 0 || methods.includes("email_password");

@@ -21,7 +21,7 @@ import { Checkbox } from "./checkbox.tsx";
 import { cx } from "./cx.tsx";
 import { useT } from "./i18n.tsx";
 import { Icon } from "./icon.tsx";
-import { Skeleton } from "./skeleton.tsx";
+import { Loader } from "./loader.tsx";
 
 declare module "@tanstack/react-table" {
   interface ColumnMeta<
@@ -203,17 +203,13 @@ export function DataTable<T extends RowData>({
           ))}
         </thead>
         <tbody>
-          {loading &&
-            Array.from({ length: 6 }, (_, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: placeholder rows have no identity
-              <tr key={i}>
-                {visible.map((c) => (
-                  <td key={c.id} className="h-(--tanvo-row) border-b border-divider px-3 first:pl-6 last:pr-6">
-                    <Skeleton className="h-3.5 w-3/4" />
-                  </td>
-                ))}
-              </tr>
-            ))}
+          {loading && (
+            <tr>
+              <td colSpan={visible.length}>
+                <Loader className="min-h-72" />
+              </td>
+            </tr>
+          )}
           {!loading && rows.length === 0 && (
             <tr>
               <td colSpan={visible.length}>{empty}</td>

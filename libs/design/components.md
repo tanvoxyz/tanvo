@@ -19,7 +19,7 @@ The components of the console ([Web §4](../../docs/web.md#4-design-system)), im
 | Focused | Keyboard focus: a 2 px `color.focus` ring outside the control, never removed. Text controls, on any focus: a `color.accent` border and a 4 px `color.focusRing` halo |
 | Pressed | `color.fillStrong`; buttons also shrink to 98% |
 | Selected | Destinations: raised on `color.surfaceRaised` with `elevation.sm` and a `color.accent` icon; tabs: `color.fg` text over a 2 px `color.fg` indicator; table rows: `color.accentSubtle` |
-| Loading | A `color.fill` skeleton of the final size that pulses, so that nothing moves when content arrives |
+| Loading | `Loader`: the blueprint of the mark, an accent-hatched T whose bars rise among dashed construction circles that turn, over "Loading" and three dots appearing in turn, centered in the space the content will take; `LoadingValue`: the dots alone, in the place of a single value |
 | Disabled | Content in `color.fgDisabled`, no hover |
 | Invalid | `color.danger` border, the first error under the control in `color.dangerFg` |
 
@@ -42,7 +42,7 @@ The frame of every page of an organization.
 
 * **Anatomy**: a header row (`typography.caption`, `color.fgMuted`, `color.surface`), rows separated by `color.divider`; the first and last cells aligned with the page margin; numbers right-aligned.
 * **Behavior**: sorting by a column where the API sorts, row selection with a checkbox column when actions apply to several rows, a row opens its entity on click, and a Load more button at the end fetches the next page.
-* **States**: six skeleton rows while loading; an empty state with the primary action when there is nothing; a filtered-empty state saying nothing matches when a search or filter hides everything.
+* **States**: a `Loader` in place of the rows while loading; an empty state with the primary action when there is nothing; a filtered-empty state saying nothing matches when a search or filter hides everything.
 * **Toolbar** above: the search field (debounced, kept in the URL as `?q=`), filters, and actions.
 
 ## Forms

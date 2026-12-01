@@ -19,7 +19,7 @@ import {
   NeedsService,
   NoData,
   PeriodTable,
-  ReportSkeleton,
+  ReportLoading,
   usePeriodLabels,
 } from "./-charts.tsx";
 import { Filters } from "./-filters.tsx";
@@ -47,7 +47,7 @@ const DIMS: Dimension[] = ["customer", "country", "customerType", "tin"];
 function PrepaidCredits() {
   const t = useT();
   const state = useDataApi();
-  if (state === "checking") return <ReportSkeleton />;
+  if (state === "checking") return <ReportLoading />;
   if (state !== "ready")
     return <NeedsService title={t("analytics.prepaidCredits")} description={t("analytics.prepaidCreditsNeeds")} />;
   return <DataCredits />;

@@ -97,5 +97,6 @@
   "common.exportCreditNoteItems": "折讓單項目",
   "common.exportCreditNoteItemsHint": "每張折讓單的每個項目一列。",
   "common.exportGenerate": "產生匯出",
-  "common.exportStarted": "正在匯出，請查收電子郵件。"
+  "common.exportStarted": "正在匯出，請查收電子郵件。",
+  "common.loadingText": "正在載入"
 }
