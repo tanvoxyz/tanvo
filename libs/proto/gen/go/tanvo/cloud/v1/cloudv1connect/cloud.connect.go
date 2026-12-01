@@ -62,6 +62,12 @@ const (
 	// AccountServiceCreateOrganizationProcedure is the procedure name of the AccountService's
 	// CreateOrganization RPC.
 	AccountServiceCreateOrganizationProcedure = "/tanvo.cloud.v1.AccountService/CreateOrganization"
+	// AccountServiceGetCapabilitiesProcedure is the procedure name of the AccountService's
+	// GetCapabilities RPC.
+	AccountServiceGetCapabilitiesProcedure = "/tanvo.cloud.v1.AccountService/GetCapabilities"
+	// AccountServiceGetOrganizationBillingProcedure is the procedure name of the AccountService's
+	// GetOrganizationBilling RPC.
+	AccountServiceGetOrganizationBillingProcedure = "/tanvo.cloud.v1.AccountService/GetOrganizationBilling"
 )
 
 var (
@@ -384,6 +390,22 @@ var (
 			Procedure:  AccountServiceCreateOrganizationProcedure,
 		}
 	})
+	accountServiceGetCapabilitiesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_tanvo_cloud_v1_cloud_proto.Services().ByName("AccountService").Methods().ByName("GetCapabilities"),
+			Procedure:        AccountServiceGetCapabilitiesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	accountServiceGetOrganizationBillingSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_tanvo_cloud_v1_cloud_proto.Services().ByName("AccountService").Methods().ByName("GetOrganizationBilling"),
+			Procedure:        AccountServiceGetOrganizationBillingProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // AccountServiceClient is a client for the tanvo.cloud.v1.AccountService service.
@@ -396,6 +418,13 @@ type AccountServiceClient interface {
 	// creates it there. Retrying with the same request_id returns the same
 	// organization.
 	CreateOrganization(context.Context, *v1.CreateOrganizationRequest) (*v1.CreateOrganizationResponse, error)
+	// Returns what Tanvo Cloud offers the console (cloud §12): the regions
+	// an organization can be created in, and whether the organizations are
+	// billed.
+	GetCapabilities(context.Context, *v1.GetCapabilitiesRequest) (*v1.GetCapabilitiesResponse, error)
+	// Returns the plan of an organization the member belongs to, and a link
+	// to its customer portal in the billing organization (cloud §11).
+	GetOrganizationBilling(context.Context, *v1.GetOrganizationBillingRequest) (*v1.GetOrganizationBillingResponse, error)
 }
 
 // NewAccountServiceClient constructs a client for the tanvo.cloud.v1.AccountService service.
@@ -414,6 +443,13 @@ type AccountServiceHandler interface {
 	// creates it there. Retrying with the same request_id returns the same
 	// organization.
 	CreateOrganization(context.Context, *v1.CreateOrganizationRequest) (*v1.CreateOrganizationResponse, error)
+	// Returns what Tanvo Cloud offers the console (cloud §12): the regions
+	// an organization can be created in, and whether the organizations are
+	// billed.
+	GetCapabilities(context.Context, *v1.GetCapabilitiesRequest) (*v1.GetCapabilitiesResponse, error)
+	// Returns the plan of an organization the member belongs to, and a link
+	// to its customer portal in the billing organization (cloud §11).
+	GetOrganizationBilling(context.Context, *v1.GetOrganizationBillingRequest) (*v1.GetOrganizationBillingResponse, error)
 }
 
 // RegisterAccountServiceHandler registers svc as the tanvo.cloud.v1.AccountService implementation
@@ -423,6 +459,8 @@ func RegisterAccountServiceHandler(server *connect.Server, svc AccountServiceHan
 	server.Register(
 		connect.Method{Spec: accountServiceListOrganizationsSpec(), Handler: adapter.listOrganizations},
 		connect.Method{Spec: accountServiceCreateOrganizationSpec(), Handler: adapter.createOrganization},
+		connect.Method{Spec: accountServiceGetCapabilitiesSpec(), Handler: adapter.getCapabilities},
+		connect.Method{Spec: accountServiceGetOrganizationBillingSpec(), Handler: adapter.getOrganizationBilling},
 	)
 }
 
@@ -435,6 +473,14 @@ func (UnimplementedAccountServiceHandler) ListOrganizations(context.Context, *v1
 
 func (UnimplementedAccountServiceHandler) CreateOrganization(context.Context, *v1.CreateOrganizationRequest) (*v1.CreateOrganizationResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.cloud.v1.AccountService.CreateOrganization is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) GetCapabilities(context.Context, *v1.GetCapabilitiesRequest) (*v1.GetCapabilitiesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.cloud.v1.AccountService.GetCapabilities is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) GetOrganizationBilling(context.Context, *v1.GetOrganizationBillingRequest) (*v1.GetOrganizationBillingResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.cloud.v1.AccountService.GetOrganizationBilling is not implemented")
 }
 
 type accountServiceClient struct {
@@ -452,6 +498,22 @@ func (c *accountServiceClient) ListOrganizations(ctx context.Context, req *v1.Li
 func (c *accountServiceClient) CreateOrganization(ctx context.Context, req *v1.CreateOrganizationRequest) (*v1.CreateOrganizationResponse, error) {
 	var res v1.CreateOrganizationResponse
 	if err := c.client.CallUnary(ctx, accountServiceCreateOrganizationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) GetCapabilities(ctx context.Context, req *v1.GetCapabilitiesRequest) (*v1.GetCapabilitiesResponse, error) {
+	var res v1.GetCapabilitiesResponse
+	if err := c.client.CallUnary(ctx, accountServiceGetCapabilitiesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) GetOrganizationBilling(ctx context.Context, req *v1.GetOrganizationBillingRequest) (*v1.GetOrganizationBillingResponse, error) {
+	var res v1.GetOrganizationBillingResponse
+	if err := c.client.CallUnary(ctx, accountServiceGetOrganizationBillingSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -477,6 +539,30 @@ func (h accountServiceHandler) createOrganization(ctx context.Context, _ connect
 		return err
 	}
 	res, err := h.svc.CreateOrganization(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) getCapabilities(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetCapabilitiesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetCapabilities(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) getOrganizationBilling(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetOrganizationBillingRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetOrganizationBilling(ctx, &req)
 	if err != nil {
 		return err
 	}

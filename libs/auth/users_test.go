@@ -34,6 +34,7 @@ func TestUsersRegister(t *testing.T) {
 		cfg   UsersConfig
 		email string
 		pass  string
+		org   string
 		field string
 		code  string
 	}{
@@ -44,12 +45,17 @@ func TestUsersRegister(t *testing.T) {
 		{name: "signup disabled", cfg: UsersConfig{SignupDisabled: true}, email: "new@example.com", pass: "password", code: CodeSignupDisabled},
 		{name: "missing password", email: "new@example.com", field: "password", code: "value_is_mandatory"},
 		{name: "invalid email", email: "not-an-email", pass: "password", field: "email", code: "invalid_email_format"},
+		{name: "missing organization name", email: "new@example.com", pass: "password", org: " ", field: "organization_name", code: "value_is_mandatory"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			e := newEnv(t, tt.cfg)
 			e.user("taken@example.com", "old")
-			_, err := e.users.Register(e.ctx, tt.email, tt.pass, "org", SessionMeta{})
+			org := tt.org
+			if org == "" {
+				org = "org"
+			}
+			_, err := e.users.Register(e.ctx, tt.email, tt.pass, org, SessionMeta{})
 			if code(err) != tt.code || fieldOf(err) != tt.field {
 				t.Errorf("got = %s on %q, want = %s on %q", code(err), fieldOf(err), tt.code, tt.field)
 			}
@@ -151,7 +157,7 @@ func TestUsersLoginUpgradesHash(t *testing.T) {
 
 func TestUsersIdentityOnly(t *testing.T) {
 	e := newEnv(t, UsersConfig{IdentityOnly: true})
-	out, err := e.users.Register(e.ctx, "new@example.com", "password", "ignored", SessionMeta{})
+	out, err := e.users.Register(e.ctx, "new@example.com", "password", "", SessionMeta{})
 	if err != nil {
 		t.Fatal(err)
 	}

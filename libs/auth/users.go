@@ -197,6 +197,9 @@ func (u *Users) register(ctx context.Context, email string, passwordHash []byte,
 	if u.cfg.SignupDisabled {
 		return nil, rule(CodeSignupDisabled)
 	}
+	if !u.cfg.IdentityOnly && strings.TrimSpace(orgName) == "" {
+		return nil, fieldError("organization_name", core.CodeRequired)
+	}
 	out := &SignedIn{}
 	err := u.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
 		email = access.NormalizeEmail(email)

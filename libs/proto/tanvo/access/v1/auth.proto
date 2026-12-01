@@ -374,12 +374,9 @@ message SignUpRequest {
       max_len: 128
     }
   ];
-  // The name of the organization to create.
-  string organization_name = 3 [
-    (google.api.field_behavior) = REQUIRED,
-    (buf.validate.field).required = true,
-    (buf.validate.field).string.max_len = 255
-  ];
+  // The name of the organization to create; required, except by Tanvo
+  // Cloud's identity, which creates the user alone.
+  string organization_name = 3 [(buf.validate.field).string.max_len = 255];
 }
 
 // SignUpResponse is the response of AuthService.SignUp.

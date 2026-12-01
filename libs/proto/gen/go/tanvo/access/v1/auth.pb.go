@@ -1347,7 +1347,8 @@ type SignUpRequest_builder struct {
 	Email *string
 	// The new user's password, at least 8 characters.
 	Password *string
-	// The name of the organization to create.
+	// The name of the organization to create; required, except by Tanvo
+	// Cloud's identity, which creates the user alone.
 	OrganizationName *string
 }
 
@@ -4441,13 +4442,13 @@ const file_tanvo_access_v1_auth_proto_rawDesc = "" +
 	"\x18AuthorizationParamsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:]\xeaAZ\n" +
-	"\x17tanvo.xyz/SsoConnection\x12 sso_connections/{sso_connection}*\x0essoConnections2\rssoConnection\"\xa6\x01\n" +
+	"\x17tanvo.xyz/SsoConnection\x12 sso_connections/{sso_connection}*\x0essoConnections2\rssoConnection\"\x9f\x01\n" +
 	"\rSignUpRequest\x12'\n" +
 	"\x05email\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05\x18\xff\x01`\x01R\x05email\x12.\n" +
 	"\bpassword\x18\x02 \x01(\tB\x12\xe2A\x02\x02\x04\xbaH\n" +
-	"\xc8\x01\x01r\x05\x10\b\x18\x80\x01R\bpassword\x12<\n" +
-	"\x11organization_name\x18\x03 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\x18\xff\x01R\x10organizationName\"\xb8\x01\n" +
+	"\xc8\x01\x01r\x05\x10\b\x18\x80\x01R\bpassword\x125\n" +
+	"\x11organization_name\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\x10organizationName\"\xb8\x01\n" +
 	"\x0eSignUpResponse\x122\n" +
 	"\asession\x18\x01 \x01(\v2\x18.tanvo.access.v1.SessionR\asession\x12)\n" +
 	"\x04user\x18\x02 \x01(\v2\x15.tanvo.access.v1.UserR\x04user\x12G\n" +

@@ -92,6 +92,7 @@ type Region struct {
 	xxx_hidden_Code        *string                `protobuf:"bytes,1,opt,name=code"`
 	xxx_hidden_City        *string                `protobuf:"bytes,2,opt,name=city"`
 	xxx_hidden_Endpoint    *string                `protobuf:"bytes,3,opt,name=endpoint"`
+	xxx_hidden_Home        bool                   `protobuf:"varint,4,opt,name=home"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -153,19 +154,31 @@ func (x *Region) GetEndpoint() string {
 	return ""
 }
 
+func (x *Region) GetHome() bool {
+	if x != nil {
+		return x.xxx_hidden_Home
+	}
+	return false
+}
+
 func (x *Region) SetCode(v string) {
 	x.xxx_hidden_Code = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
 }
 
 func (x *Region) SetCity(v string) {
 	x.xxx_hidden_City = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
 }
 
 func (x *Region) SetEndpoint(v string) {
 	x.xxx_hidden_Endpoint = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *Region) SetHome(v bool) {
+	x.xxx_hidden_Home = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
 }
 
 func (x *Region) HasCode() bool {
@@ -189,6 +202,13 @@ func (x *Region) HasEndpoint() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
 }
 
+func (x *Region) HasHome() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
 func (x *Region) ClearCode() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Code = nil
@@ -204,6 +224,11 @@ func (x *Region) ClearEndpoint() {
 	x.xxx_hidden_Endpoint = nil
 }
 
+func (x *Region) ClearHome() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Home = false
+}
+
 type Region_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -213,6 +238,8 @@ type Region_builder struct {
 	City *string
 	// The public URL of its API.
 	Endpoint *string
+	// Whether it is the home region, the default of a new organization.
+	Home *bool
 }
 
 func (b0 Region_builder) Build() *Region {
@@ -220,16 +247,20 @@ func (b0 Region_builder) Build() *Region {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Code != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
 		x.xxx_hidden_Code = b.Code
 	}
 	if b.City != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
 		x.xxx_hidden_City = b.City
 	}
 	if b.Endpoint != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
 		x.xxx_hidden_Endpoint = b.Endpoint
+	}
+	if b.Home != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_Home = *b.Home
 	}
 	return m0
 }
@@ -1734,6 +1765,7 @@ type AccountOrganization struct {
 	xxx_hidden_Name        *string                `protobuf:"bytes,2,opt,name=name"`
 	xxx_hidden_Slug        *string                `protobuf:"bytes,3,opt,name=slug"`
 	xxx_hidden_Region      *Region                `protobuf:"bytes,4,opt,name=region"`
+	xxx_hidden_State       LifecycleState         `protobuf:"varint,5,opt,name=state,enum=tanvo.cloud.v1.LifecycleState"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -1802,23 +1834,37 @@ func (x *AccountOrganization) GetRegion() *Region {
 	return nil
 }
 
+func (x *AccountOrganization) GetState() LifecycleState {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 4) {
+			return x.xxx_hidden_State
+		}
+	}
+	return LifecycleState_LIFECYCLE_STATE_UNSPECIFIED
+}
+
 func (x *AccountOrganization) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
 }
 
 func (x *AccountOrganization) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
 }
 
 func (x *AccountOrganization) SetSlug(v string) {
 	x.xxx_hidden_Slug = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
 }
 
 func (x *AccountOrganization) SetRegion(v *Region) {
 	x.xxx_hidden_Region = v
+}
+
+func (x *AccountOrganization) SetState(v LifecycleState) {
+	x.xxx_hidden_State = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
 }
 
 func (x *AccountOrganization) HasId() bool {
@@ -1849,6 +1895,13 @@ func (x *AccountOrganization) HasRegion() bool {
 	return x.xxx_hidden_Region != nil
 }
 
+func (x *AccountOrganization) HasState() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
 func (x *AccountOrganization) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -1868,6 +1921,11 @@ func (x *AccountOrganization) ClearRegion() {
 	x.xxx_hidden_Region = nil
 }
 
+func (x *AccountOrganization) ClearState() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_State = LifecycleState_LIFECYCLE_STATE_UNSPECIFIED
+}
+
 type AccountOrganization_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -1879,6 +1937,8 @@ type AccountOrganization_builder struct {
 	Slug *string
 	// Its region.
 	Region *Region
+	// Its lifecycle state; READ_ONLY while a move pauses its writes.
+	State *LifecycleState
 }
 
 func (b0 AccountOrganization_builder) Build() *AccountOrganization {
@@ -1886,18 +1946,22 @@ func (b0 AccountOrganization_builder) Build() *AccountOrganization {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Slug != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
 		x.xxx_hidden_Slug = b.Slug
 	}
 	x.xxx_hidden_Region = b.Region
+	if b.State != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_State = *b.State
+	}
 	return m0
 }
 
@@ -2224,15 +2288,384 @@ func (b0 CreateOrganizationResponse_builder) Build() *CreateOrganizationResponse
 	return m0
 }
 
+// The request of GetCapabilities.
+type GetCapabilitiesRequest struct {
+	state         protoimpl.MessageState `protogen:"opaque.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetCapabilitiesRequest) Reset() {
+	*x = GetCapabilitiesRequest{}
+	mi := &file_tanvo_cloud_v1_cloud_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCapabilitiesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCapabilitiesRequest) ProtoMessage() {}
+
+func (x *GetCapabilitiesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_cloud_v1_cloud_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+type GetCapabilitiesRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+}
+
+func (b0 GetCapabilitiesRequest_builder) Build() *GetCapabilitiesRequest {
+	m0 := &GetCapabilitiesRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	return m0
+}
+
+// The response of GetCapabilities.
+type GetCapabilitiesResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Regions     *[]*Region             `protobuf:"bytes,1,rep,name=regions"`
+	xxx_hidden_Billing     bool                   `protobuf:"varint,2,opt,name=billing"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *GetCapabilitiesResponse) Reset() {
+	*x = GetCapabilitiesResponse{}
+	mi := &file_tanvo_cloud_v1_cloud_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCapabilitiesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCapabilitiesResponse) ProtoMessage() {}
+
+func (x *GetCapabilitiesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_cloud_v1_cloud_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetCapabilitiesResponse) GetRegions() []*Region {
+	if x != nil {
+		if x.xxx_hidden_Regions != nil {
+			return *x.xxx_hidden_Regions
+		}
+	}
+	return nil
+}
+
+func (x *GetCapabilitiesResponse) GetBilling() bool {
+	if x != nil {
+		return x.xxx_hidden_Billing
+	}
+	return false
+}
+
+func (x *GetCapabilitiesResponse) SetRegions(v []*Region) {
+	x.xxx_hidden_Regions = &v
+}
+
+func (x *GetCapabilitiesResponse) SetBilling(v bool) {
+	x.xxx_hidden_Billing = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *GetCapabilitiesResponse) HasBilling() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *GetCapabilitiesResponse) ClearBilling() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Billing = false
+}
+
+type GetCapabilitiesResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The regions, home first.
+	Regions []*Region
+	// Whether Tanvo Cloud bills its organizations, and the console shows
+	// the Plan and billing page.
+	Billing *bool
+}
+
+func (b0 GetCapabilitiesResponse_builder) Build() *GetCapabilitiesResponse {
+	m0 := &GetCapabilitiesResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Regions = &b.Regions
+	if b.Billing != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_Billing = *b.Billing
+	}
+	return m0
+}
+
+// The request of GetOrganizationBilling.
+type GetOrganizationBillingRequest struct {
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_OrganizationId *string                `protobuf:"bytes,1,opt,name=organization_id,json=organizationId"`
+	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
+	XXX_presence              [1]uint32
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *GetOrganizationBillingRequest) Reset() {
+	*x = GetOrganizationBillingRequest{}
+	mi := &file_tanvo_cloud_v1_cloud_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetOrganizationBillingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetOrganizationBillingRequest) ProtoMessage() {}
+
+func (x *GetOrganizationBillingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_cloud_v1_cloud_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetOrganizationBillingRequest) GetOrganizationId() string {
+	if x != nil {
+		if x.xxx_hidden_OrganizationId != nil {
+			return *x.xxx_hidden_OrganizationId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetOrganizationBillingRequest) SetOrganizationId(v string) {
+	x.xxx_hidden_OrganizationId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *GetOrganizationBillingRequest) HasOrganizationId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *GetOrganizationBillingRequest) ClearOrganizationId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_OrganizationId = nil
+}
+
+type GetOrganizationBillingRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The organization's ID.
+	OrganizationId *string
+}
+
+func (b0 GetOrganizationBillingRequest_builder) Build() *GetOrganizationBillingRequest {
+	m0 := &GetOrganizationBillingRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.OrganizationId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_OrganizationId = b.OrganizationId
+	}
+	return m0
+}
+
+// The response of GetOrganizationBilling.
+type GetOrganizationBillingResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Plan        *string                `protobuf:"bytes,1,opt,name=plan"`
+	xxx_hidden_PlanName    *string                `protobuf:"bytes,2,opt,name=plan_name,json=planName"`
+	xxx_hidden_PortalUrl   *string                `protobuf:"bytes,3,opt,name=portal_url,json=portalUrl"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *GetOrganizationBillingResponse) Reset() {
+	*x = GetOrganizationBillingResponse{}
+	mi := &file_tanvo_cloud_v1_cloud_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetOrganizationBillingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetOrganizationBillingResponse) ProtoMessage() {}
+
+func (x *GetOrganizationBillingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_cloud_v1_cloud_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetOrganizationBillingResponse) GetPlan() string {
+	if x != nil {
+		if x.xxx_hidden_Plan != nil {
+			return *x.xxx_hidden_Plan
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetOrganizationBillingResponse) GetPlanName() string {
+	if x != nil {
+		if x.xxx_hidden_PlanName != nil {
+			return *x.xxx_hidden_PlanName
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetOrganizationBillingResponse) GetPortalUrl() string {
+	if x != nil {
+		if x.xxx_hidden_PortalUrl != nil {
+			return *x.xxx_hidden_PortalUrl
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetOrganizationBillingResponse) SetPlan(v string) {
+	x.xxx_hidden_Plan = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+}
+
+func (x *GetOrganizationBillingResponse) SetPlanName(v string) {
+	x.xxx_hidden_PlanName = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *GetOrganizationBillingResponse) SetPortalUrl(v string) {
+	x.xxx_hidden_PortalUrl = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+}
+
+func (x *GetOrganizationBillingResponse) HasPlan() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *GetOrganizationBillingResponse) HasPlanName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *GetOrganizationBillingResponse) HasPortalUrl() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *GetOrganizationBillingResponse) ClearPlan() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Plan = nil
+}
+
+func (x *GetOrganizationBillingResponse) ClearPlanName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_PlanName = nil
+}
+
+func (x *GetOrganizationBillingResponse) ClearPortalUrl() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_PortalUrl = nil
+}
+
+type GetOrganizationBillingResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The code of the organization's plan.
+	Plan *string
+	// The name of the plan.
+	PlanName *string
+	// A link to the organization's customer portal, valid for a limited
+	// time, where its usage and invoices are shown.
+	PortalUrl *string
+}
+
+func (b0 GetOrganizationBillingResponse_builder) Build() *GetOrganizationBillingResponse {
+	m0 := &GetOrganizationBillingResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Plan != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		x.xxx_hidden_Plan = b.Plan
+	}
+	if b.PlanName != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		x.xxx_hidden_PlanName = b.PlanName
+	}
+	if b.PortalUrl != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_PortalUrl = b.PortalUrl
+	}
+	return m0
+}
+
 var File_tanvo_cloud_v1_cloud_proto protoreflect.FileDescriptor
 
 const file_tanvo_cloud_v1_cloud_proto_rawDesc = "" +
 	"\n" +
-	"\x1atanvo/cloud/v1/cloud.proto\x12\x0etanvo.cloud.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1dtanvo/common/v1/options.proto\"L\n" +
+	"\x1atanvo/cloud/v1/cloud.proto\x12\x0etanvo.cloud.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1dtanvo/common/v1/options.proto\"`\n" +
 	"\x06Region\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x12\x12\n" +
 	"\x04city\x18\x02 \x01(\tR\x04city\x12\x1a\n" +
-	"\bendpoint\x18\x03 \x01(\tR\bendpoint\"\x9b\x02\n" +
+	"\bendpoint\x18\x03 \x01(\tR\bendpoint\x12\x12\n" +
+	"\x04home\x18\x04 \x01(\bR\x04home\"\x9b\x02\n" +
 	"\x0eDirectoryEntry\x12'\n" +
 	"\x0forganization_id\x18\x01 \x01(\tR\x0eorganizationId\x12\x16\n" +
 	"\x06region\x18\x02 \x01(\tR\x06region\x12\x17\n" +
@@ -2279,12 +2712,13 @@ const file_tanvo_cloud_v1_cloud_proto_rawDesc = "" +
 	"\rClaimResponse\"V\n" +
 	"\x0eReleaseRequest\x12D\n" +
 	"\x06claims\x18\x01 \x03(\v2\x1b.tanvo.cloud.v1.GlobalClaimB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01\x92\x01\x02\x10dR\x06claims\"\x11\n" +
-	"\x0fReleaseResponse\"}\n" +
+	"\x0fReleaseResponse\"\xb3\x01\n" +
 	"\x13AccountOrganization\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
 	"\x04slug\x18\x03 \x01(\tR\x04slug\x12.\n" +
-	"\x06region\x18\x04 \x01(\v2\x16.tanvo.cloud.v1.RegionR\x06region\"\x1a\n" +
+	"\x06region\x18\x04 \x01(\v2\x16.tanvo.cloud.v1.RegionR\x06region\x124\n" +
+	"\x05state\x18\x05 \x01(\x0e2\x1e.tanvo.cloud.v1.LifecycleStateR\x05state\"\x1a\n" +
 	"\x18ListOrganizationsRequest\"f\n" +
 	"\x19ListOrganizationsResponse\x12I\n" +
 	"\rorganizations\x18\x01 \x03(\v2#.tanvo.cloud.v1.AccountOrganizationR\rorganizations\"\xa5\x01\n" +
@@ -2296,7 +2730,18 @@ const file_tanvo_cloud_v1_cloud_proto_rawDesc = "" +
 	"\n" +
 	"request_id\x18\x03 \x01(\tB\x10\xe2A\x01\x02\xbaH\t\xc8\x01\x01r\x04\x10\b\x18@R\trequestId\"e\n" +
 	"\x1aCreateOrganizationResponse\x12G\n" +
-	"\forganization\x18\x01 \x01(\v2#.tanvo.cloud.v1.AccountOrganizationR\forganization*l\n" +
+	"\forganization\x18\x01 \x01(\v2#.tanvo.cloud.v1.AccountOrganizationR\forganization\"\x18\n" +
+	"\x16GetCapabilitiesRequest\"e\n" +
+	"\x17GetCapabilitiesResponse\x120\n" +
+	"\aregions\x18\x01 \x03(\v2\x16.tanvo.cloud.v1.RegionR\aregions\x12\x18\n" +
+	"\abilling\x18\x02 \x01(\bR\abilling\"Y\n" +
+	"\x1dGetOrganizationBillingRequest\x128\n" +
+	"\x0forganization_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x0eorganizationId\"p\n" +
+	"\x1eGetOrganizationBillingResponse\x12\x12\n" +
+	"\x04plan\x18\x01 \x01(\tR\x04plan\x12\x1b\n" +
+	"\tplan_name\x18\x02 \x01(\tR\bplanName\x12\x1d\n" +
+	"\n" +
+	"portal_url\x18\x03 \x01(\tR\tportalUrl*l\n" +
 	"\x0eLifecycleState\x12\x1f\n" +
 	"\x1bLIFECYCLE_STATE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16LIFECYCLE_STATE_ACTIVE\x10\x01\x12\x1d\n" +
@@ -2308,74 +2753,86 @@ const file_tanvo_cloud_v1_cloud_proto_rawDesc = "" +
 	"\x12LookupOrganization\x12).tanvo.cloud.v1.LookupOrganizationRequest\x1a*.tanvo.cloud.v1.LookupOrganizationResponse\":\xca\xf3\x18\x028\x01\x82\xd3\xe4\x93\x02+\x12)/v1/cloud/organizations/{organization_id}\x90\x02\x012\xfb\x01\n" +
 	"\rClaimsService\x12p\n" +
 	"\x05Claim\x12\x1c.tanvo.cloud.v1.ClaimRequest\x1a\x1d.tanvo.cloud.v1.ClaimResponse\"*\xca\xf3\x18\x028\x01\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v1/cloud/claims:claim\x90\x02\x02\x12x\n" +
-	"\aRelease\x12\x1e.tanvo.cloud.v1.ReleaseRequest\x1a\x1f.tanvo.cloud.v1.ReleaseResponse\",\xca\xf3\x18\x028\x01\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v1/cloud/claims:release\x90\x02\x022\xcd\x02\n" +
+	"\aRelease\x12\x1e.tanvo.cloud.v1.ReleaseRequest\x1a\x1f.tanvo.cloud.v1.ReleaseResponse\",\xca\xf3\x18\x028\x01\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v1/cloud/claims:release\x90\x02\x022\xa9\x05\n" +
 	"\x0eAccountService\x12\x9a\x01\n" +
 	"\x11ListOrganizations\x12(.tanvo.cloud.v1.ListOrganizationsRequest\x1a).tanvo.cloud.v1.ListOrganizationsResponse\"0\xca\xf3\x18\x028\x01\x82\xd3\xe4\x93\x02!\x12\x1f/v1/cloud/account/organizations\x90\x02\x01\x12\x9d\x01\n" +
-	"\x12CreateOrganization\x12).tanvo.cloud.v1.CreateOrganizationRequest\x1a*.tanvo.cloud.v1.CreateOrganizationResponse\"0\xca\xf3\x18\x028\x01\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/cloud/account/organizationsB\xbe\x01\n" +
+	"\x12CreateOrganization\x12).tanvo.cloud.v1.CreateOrganizationRequest\x1a*.tanvo.cloud.v1.CreateOrganizationResponse\"0\xca\xf3\x18\x028\x01\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/cloud/account/organizations\x12\x93\x01\n" +
+	"\x0fGetCapabilities\x12&.tanvo.cloud.v1.GetCapabilitiesRequest\x1a'.tanvo.cloud.v1.GetCapabilitiesResponse\"/\xca\xf3\x18\x028\x01\x82\xd3\xe4\x93\x02 \x12\x1e/v1/cloud/account/capabilities\x90\x02\x01\x12\xc3\x01\n" +
+	"\x16GetOrganizationBilling\x12-.tanvo.cloud.v1.GetOrganizationBillingRequest\x1a..tanvo.cloud.v1.GetOrganizationBillingResponse\"J\xca\xf3\x18\x028\x01\x82\xd3\xe4\x93\x02;\x129/v1/cloud/account/organizations/{organization_id}/billing\x90\x02\x01B\xbe\x01\n" +
 	"\x12com.tanvo.cloud.v1B\n" +
 	"CloudProtoP\x01ZBgithub.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/cloud/v1;cloudv1\xa2\x02\x03TCX\xaa\x02\x0eTanvo.Cloud.V1\xca\x02\x0eTanvo\\Cloud\\V1\xe2\x02\x1aTanvo\\Cloud\\V1\\GPBMetadata\xea\x02\x10Tanvo::Cloud::V1b\beditionsp\xe8\a"
 
 var file_tanvo_cloud_v1_cloud_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_tanvo_cloud_v1_cloud_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_tanvo_cloud_v1_cloud_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_tanvo_cloud_v1_cloud_proto_goTypes = []any{
-	(LifecycleState)(0),                // 0: tanvo.cloud.v1.LifecycleState
-	(*Region)(nil),                     // 1: tanvo.cloud.v1.Region
-	(*DirectoryEntry)(nil),             // 2: tanvo.cloud.v1.DirectoryEntry
-	(*Limits)(nil),                     // 3: tanvo.cloud.v1.Limits
-	(*ListRegionsRequest)(nil),         // 4: tanvo.cloud.v1.ListRegionsRequest
-	(*ListRegionsResponse)(nil),        // 5: tanvo.cloud.v1.ListRegionsResponse
-	(*GetSnapshotRequest)(nil),         // 6: tanvo.cloud.v1.GetSnapshotRequest
-	(*GetSnapshotResponse)(nil),        // 7: tanvo.cloud.v1.GetSnapshotResponse
-	(*ListChangesRequest)(nil),         // 8: tanvo.cloud.v1.ListChangesRequest
-	(*ListChangesResponse)(nil),        // 9: tanvo.cloud.v1.ListChangesResponse
-	(*LookupOrganizationRequest)(nil),  // 10: tanvo.cloud.v1.LookupOrganizationRequest
-	(*LookupOrganizationResponse)(nil), // 11: tanvo.cloud.v1.LookupOrganizationResponse
-	(*GlobalClaim)(nil),                // 12: tanvo.cloud.v1.GlobalClaim
-	(*ClaimRequest)(nil),               // 13: tanvo.cloud.v1.ClaimRequest
-	(*ClaimResponse)(nil),              // 14: tanvo.cloud.v1.ClaimResponse
-	(*ReleaseRequest)(nil),             // 15: tanvo.cloud.v1.ReleaseRequest
-	(*ReleaseResponse)(nil),            // 16: tanvo.cloud.v1.ReleaseResponse
-	(*AccountOrganization)(nil),        // 17: tanvo.cloud.v1.AccountOrganization
-	(*ListOrganizationsRequest)(nil),   // 18: tanvo.cloud.v1.ListOrganizationsRequest
-	(*ListOrganizationsResponse)(nil),  // 19: tanvo.cloud.v1.ListOrganizationsResponse
-	(*CreateOrganizationRequest)(nil),  // 20: tanvo.cloud.v1.CreateOrganizationRequest
-	(*CreateOrganizationResponse)(nil), // 21: tanvo.cloud.v1.CreateOrganizationResponse
-	(*durationpb.Duration)(nil),        // 22: google.protobuf.Duration
+	(LifecycleState)(0),                    // 0: tanvo.cloud.v1.LifecycleState
+	(*Region)(nil),                         // 1: tanvo.cloud.v1.Region
+	(*DirectoryEntry)(nil),                 // 2: tanvo.cloud.v1.DirectoryEntry
+	(*Limits)(nil),                         // 3: tanvo.cloud.v1.Limits
+	(*ListRegionsRequest)(nil),             // 4: tanvo.cloud.v1.ListRegionsRequest
+	(*ListRegionsResponse)(nil),            // 5: tanvo.cloud.v1.ListRegionsResponse
+	(*GetSnapshotRequest)(nil),             // 6: tanvo.cloud.v1.GetSnapshotRequest
+	(*GetSnapshotResponse)(nil),            // 7: tanvo.cloud.v1.GetSnapshotResponse
+	(*ListChangesRequest)(nil),             // 8: tanvo.cloud.v1.ListChangesRequest
+	(*ListChangesResponse)(nil),            // 9: tanvo.cloud.v1.ListChangesResponse
+	(*LookupOrganizationRequest)(nil),      // 10: tanvo.cloud.v1.LookupOrganizationRequest
+	(*LookupOrganizationResponse)(nil),     // 11: tanvo.cloud.v1.LookupOrganizationResponse
+	(*GlobalClaim)(nil),                    // 12: tanvo.cloud.v1.GlobalClaim
+	(*ClaimRequest)(nil),                   // 13: tanvo.cloud.v1.ClaimRequest
+	(*ClaimResponse)(nil),                  // 14: tanvo.cloud.v1.ClaimResponse
+	(*ReleaseRequest)(nil),                 // 15: tanvo.cloud.v1.ReleaseRequest
+	(*ReleaseResponse)(nil),                // 16: tanvo.cloud.v1.ReleaseResponse
+	(*AccountOrganization)(nil),            // 17: tanvo.cloud.v1.AccountOrganization
+	(*ListOrganizationsRequest)(nil),       // 18: tanvo.cloud.v1.ListOrganizationsRequest
+	(*ListOrganizationsResponse)(nil),      // 19: tanvo.cloud.v1.ListOrganizationsResponse
+	(*CreateOrganizationRequest)(nil),      // 20: tanvo.cloud.v1.CreateOrganizationRequest
+	(*CreateOrganizationResponse)(nil),     // 21: tanvo.cloud.v1.CreateOrganizationResponse
+	(*GetCapabilitiesRequest)(nil),         // 22: tanvo.cloud.v1.GetCapabilitiesRequest
+	(*GetCapabilitiesResponse)(nil),        // 23: tanvo.cloud.v1.GetCapabilitiesResponse
+	(*GetOrganizationBillingRequest)(nil),  // 24: tanvo.cloud.v1.GetOrganizationBillingRequest
+	(*GetOrganizationBillingResponse)(nil), // 25: tanvo.cloud.v1.GetOrganizationBillingResponse
+	(*durationpb.Duration)(nil),            // 26: google.protobuf.Duration
 }
 var file_tanvo_cloud_v1_cloud_proto_depIdxs = []int32{
 	0,  // 0: tanvo.cloud.v1.DirectoryEntry.state:type_name -> tanvo.cloud.v1.LifecycleState
 	3,  // 1: tanvo.cloud.v1.DirectoryEntry.limits:type_name -> tanvo.cloud.v1.Limits
 	1,  // 2: tanvo.cloud.v1.ListRegionsResponse.regions:type_name -> tanvo.cloud.v1.Region
 	2,  // 3: tanvo.cloud.v1.GetSnapshotResponse.entries:type_name -> tanvo.cloud.v1.DirectoryEntry
-	22, // 4: tanvo.cloud.v1.ListChangesRequest.wait:type_name -> google.protobuf.Duration
+	26, // 4: tanvo.cloud.v1.ListChangesRequest.wait:type_name -> google.protobuf.Duration
 	2,  // 5: tanvo.cloud.v1.ListChangesResponse.changes:type_name -> tanvo.cloud.v1.DirectoryEntry
 	2,  // 6: tanvo.cloud.v1.LookupOrganizationResponse.entry:type_name -> tanvo.cloud.v1.DirectoryEntry
 	12, // 7: tanvo.cloud.v1.ClaimRequest.claims:type_name -> tanvo.cloud.v1.GlobalClaim
 	12, // 8: tanvo.cloud.v1.ReleaseRequest.claims:type_name -> tanvo.cloud.v1.GlobalClaim
 	1,  // 9: tanvo.cloud.v1.AccountOrganization.region:type_name -> tanvo.cloud.v1.Region
-	17, // 10: tanvo.cloud.v1.ListOrganizationsResponse.organizations:type_name -> tanvo.cloud.v1.AccountOrganization
-	17, // 11: tanvo.cloud.v1.CreateOrganizationResponse.organization:type_name -> tanvo.cloud.v1.AccountOrganization
-	4,  // 12: tanvo.cloud.v1.DirectoryService.ListRegions:input_type -> tanvo.cloud.v1.ListRegionsRequest
-	6,  // 13: tanvo.cloud.v1.DirectoryService.GetSnapshot:input_type -> tanvo.cloud.v1.GetSnapshotRequest
-	8,  // 14: tanvo.cloud.v1.DirectoryService.ListChanges:input_type -> tanvo.cloud.v1.ListChangesRequest
-	10, // 15: tanvo.cloud.v1.DirectoryService.LookupOrganization:input_type -> tanvo.cloud.v1.LookupOrganizationRequest
-	13, // 16: tanvo.cloud.v1.ClaimsService.Claim:input_type -> tanvo.cloud.v1.ClaimRequest
-	15, // 17: tanvo.cloud.v1.ClaimsService.Release:input_type -> tanvo.cloud.v1.ReleaseRequest
-	18, // 18: tanvo.cloud.v1.AccountService.ListOrganizations:input_type -> tanvo.cloud.v1.ListOrganizationsRequest
-	20, // 19: tanvo.cloud.v1.AccountService.CreateOrganization:input_type -> tanvo.cloud.v1.CreateOrganizationRequest
-	5,  // 20: tanvo.cloud.v1.DirectoryService.ListRegions:output_type -> tanvo.cloud.v1.ListRegionsResponse
-	7,  // 21: tanvo.cloud.v1.DirectoryService.GetSnapshot:output_type -> tanvo.cloud.v1.GetSnapshotResponse
-	9,  // 22: tanvo.cloud.v1.DirectoryService.ListChanges:output_type -> tanvo.cloud.v1.ListChangesResponse
-	11, // 23: tanvo.cloud.v1.DirectoryService.LookupOrganization:output_type -> tanvo.cloud.v1.LookupOrganizationResponse
-	14, // 24: tanvo.cloud.v1.ClaimsService.Claim:output_type -> tanvo.cloud.v1.ClaimResponse
-	16, // 25: tanvo.cloud.v1.ClaimsService.Release:output_type -> tanvo.cloud.v1.ReleaseResponse
-	19, // 26: tanvo.cloud.v1.AccountService.ListOrganizations:output_type -> tanvo.cloud.v1.ListOrganizationsResponse
-	21, // 27: tanvo.cloud.v1.AccountService.CreateOrganization:output_type -> tanvo.cloud.v1.CreateOrganizationResponse
-	20, // [20:28] is the sub-list for method output_type
-	12, // [12:20] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	0,  // 10: tanvo.cloud.v1.AccountOrganization.state:type_name -> tanvo.cloud.v1.LifecycleState
+	17, // 11: tanvo.cloud.v1.ListOrganizationsResponse.organizations:type_name -> tanvo.cloud.v1.AccountOrganization
+	17, // 12: tanvo.cloud.v1.CreateOrganizationResponse.organization:type_name -> tanvo.cloud.v1.AccountOrganization
+	1,  // 13: tanvo.cloud.v1.GetCapabilitiesResponse.regions:type_name -> tanvo.cloud.v1.Region
+	4,  // 14: tanvo.cloud.v1.DirectoryService.ListRegions:input_type -> tanvo.cloud.v1.ListRegionsRequest
+	6,  // 15: tanvo.cloud.v1.DirectoryService.GetSnapshot:input_type -> tanvo.cloud.v1.GetSnapshotRequest
+	8,  // 16: tanvo.cloud.v1.DirectoryService.ListChanges:input_type -> tanvo.cloud.v1.ListChangesRequest
+	10, // 17: tanvo.cloud.v1.DirectoryService.LookupOrganization:input_type -> tanvo.cloud.v1.LookupOrganizationRequest
+	13, // 18: tanvo.cloud.v1.ClaimsService.Claim:input_type -> tanvo.cloud.v1.ClaimRequest
+	15, // 19: tanvo.cloud.v1.ClaimsService.Release:input_type -> tanvo.cloud.v1.ReleaseRequest
+	18, // 20: tanvo.cloud.v1.AccountService.ListOrganizations:input_type -> tanvo.cloud.v1.ListOrganizationsRequest
+	20, // 21: tanvo.cloud.v1.AccountService.CreateOrganization:input_type -> tanvo.cloud.v1.CreateOrganizationRequest
+	22, // 22: tanvo.cloud.v1.AccountService.GetCapabilities:input_type -> tanvo.cloud.v1.GetCapabilitiesRequest
+	24, // 23: tanvo.cloud.v1.AccountService.GetOrganizationBilling:input_type -> tanvo.cloud.v1.GetOrganizationBillingRequest
+	5,  // 24: tanvo.cloud.v1.DirectoryService.ListRegions:output_type -> tanvo.cloud.v1.ListRegionsResponse
+	7,  // 25: tanvo.cloud.v1.DirectoryService.GetSnapshot:output_type -> tanvo.cloud.v1.GetSnapshotResponse
+	9,  // 26: tanvo.cloud.v1.DirectoryService.ListChanges:output_type -> tanvo.cloud.v1.ListChangesResponse
+	11, // 27: tanvo.cloud.v1.DirectoryService.LookupOrganization:output_type -> tanvo.cloud.v1.LookupOrganizationResponse
+	14, // 28: tanvo.cloud.v1.ClaimsService.Claim:output_type -> tanvo.cloud.v1.ClaimResponse
+	16, // 29: tanvo.cloud.v1.ClaimsService.Release:output_type -> tanvo.cloud.v1.ReleaseResponse
+	19, // 30: tanvo.cloud.v1.AccountService.ListOrganizations:output_type -> tanvo.cloud.v1.ListOrganizationsResponse
+	21, // 31: tanvo.cloud.v1.AccountService.CreateOrganization:output_type -> tanvo.cloud.v1.CreateOrganizationResponse
+	23, // 32: tanvo.cloud.v1.AccountService.GetCapabilities:output_type -> tanvo.cloud.v1.GetCapabilitiesResponse
+	25, // 33: tanvo.cloud.v1.AccountService.GetOrganizationBilling:output_type -> tanvo.cloud.v1.GetOrganizationBillingResponse
+	24, // [24:34] is the sub-list for method output_type
+	14, // [14:24] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_tanvo_cloud_v1_cloud_proto_init() }
@@ -2389,7 +2846,7 @@ func file_tanvo_cloud_v1_cloud_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tanvo_cloud_v1_cloud_proto_rawDesc), len(file_tanvo_cloud_v1_cloud_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   21,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   3,
 		},

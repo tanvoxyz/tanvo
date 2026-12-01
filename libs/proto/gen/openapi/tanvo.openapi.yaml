@@ -2383,6 +2383,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.celladmin.v1.ListUsageResponse'
+  /v1/cloud/account/capabilities:
+    get:
+      tags:
+        - AccountService
+      summary: GetCapabilities
+      description: |-
+        Returns what Tanvo Cloud offers the console (cloud §12): the regions
+         an organization can be created in, and whether the organizations are
+         billed.
+      operationId: tanvo.cloud.v1.AccountService.GetCapabilities
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.cloud.v1.GetCapabilitiesResponse'
   /v1/cloud/account/organizations:
     get:
       tags:
@@ -2422,6 +2439,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.cloud.v1.CreateOrganizationResponse'
+  /v1/cloud/account/organizations/{organization_id}/billing:
+    get:
+      tags:
+        - AccountService
+      summary: GetOrganizationBilling
+      description: |-
+        Returns the plan of an organization the member belongs to, and a link
+         to its customer portal in the billing organization (cloud §11).
+      operationId: tanvo.cloud.v1.AccountService.GetOrganizationBilling
+      parameters:
+        - name: organization_id
+          in: path
+          description: The organization's ID.
+          required: true
+          schema:
+            type: string
+            title: organization_id
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.cloud.v1.GetOrganizationBillingResponse'
   /v1/cloud/claims:claim:
     post:
       tags:
@@ -19617,12 +19659,13 @@ components:
           type: string
           title: organization_name
           maxLength: 255
-          description: The name of the organization to create.
+          description: |-
+            The name of the organization to create; required, except by Tanvo
+             Cloud's identity, which creates the user alone.
       title: SignUpRequest
       required:
         - email
         - password
-        - organization_name
       additionalProperties: false
       description: SignUpRequest is the request of AuthService.SignUp.
     tanvo.access.v1.SignUpResponse:
@@ -27718,6 +27761,11 @@ components:
             - $ref: '#/components/schemas/tanvo.cloud.v1.Region'
           title: region
           description: Its region.
+        state:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.cloud.v1.LifecycleState'
+          title: state
+          description: Its lifecycle state; READ_ONLY while a move pauses its writes.
       title: AccountOrganization
       additionalProperties: false
       description: An organization a member belongs to.
@@ -27821,6 +27869,62 @@ components:
       title: DirectoryEntry
       additionalProperties: false
       description: An organization's directory entry.
+    tanvo.cloud.v1.GetCapabilitiesRequest:
+      type: object
+      title: GetCapabilitiesRequest
+      additionalProperties: false
+      description: The request of GetCapabilities.
+    tanvo.cloud.v1.GetCapabilitiesResponse:
+      type: object
+      properties:
+        regions:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.cloud.v1.Region'
+          title: regions
+          description: The regions, home first.
+        billing:
+          type: boolean
+          title: billing
+          description: |-
+            Whether Tanvo Cloud bills its organizations, and the console shows
+             the Plan and billing page.
+      title: GetCapabilitiesResponse
+      additionalProperties: false
+      description: The response of GetCapabilities.
+    tanvo.cloud.v1.GetOrganizationBillingRequest:
+      type: object
+      properties:
+        organization_id:
+          type: string
+          title: organization_id
+          format: uuid
+          description: The organization's ID.
+      title: GetOrganizationBillingRequest
+      required:
+        - organization_id
+      additionalProperties: false
+      description: The request of GetOrganizationBilling.
+    tanvo.cloud.v1.GetOrganizationBillingResponse:
+      type: object
+      properties:
+        plan:
+          type: string
+          title: plan
+          description: The code of the organization's plan.
+        plan_name:
+          type: string
+          title: plan_name
+          description: The name of the plan.
+        portal_url:
+          type: string
+          title: portal_url
+          description: |-
+            A link to the organization's customer portal, valid for a limited
+             time, where its usage and invoices are shown.
+      title: GetOrganizationBillingResponse
+      additionalProperties: false
+      description: The response of GetOrganizationBilling.
     tanvo.cloud.v1.GetSnapshotRequest:
       type: object
       properties:
@@ -28034,6 +28138,10 @@ components:
           type: string
           title: endpoint
           description: The public URL of its API.
+        home:
+          type: boolean
+          title: home
+          description: Whether it is the home region, the default of a new organization.
       title: Region
       additionalProperties: false
       description: A region (cloud §2.1).

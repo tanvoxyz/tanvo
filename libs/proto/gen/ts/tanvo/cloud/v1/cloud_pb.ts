@@ -29,7 +29,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file tanvo/cloud/v1/cloud.proto.
  */
 export const file_tanvo_cloud_v1_cloud: GenFile = /*@__PURE__*/
-  fileDesc("Chp0YW52by9jbG91ZC92MS9jbG91ZC5wcm90bxIOdGFudm8uY2xvdWQudjEiNgoGUmVnaW9uEgwKBGNvZGUYASABKAkSDAoEY2l0eRgCIAEoCRIQCghlbmRwb2ludBgDIAEoCSLTAQoORGlyZWN0b3J5RW50cnkSFwoPb3JnYW5pemF0aW9uX2lkGAEgASgJEg4KBnJlZ2lvbhgCIAEoCRIPCgdjZWxsX2lkGAMgASgJEhAKCGNlbGxfdXJsGAQgASgJEi0KBXN0YXRlGAUgASgOMh4udGFudm8uY2xvdWQudjEuTGlmZWN5Y2xlU3RhdGUSDQoFZXBvY2gYBiABKAMSDwoHdmVyc2lvbhgHIAEoAxImCgZsaW1pdHMYCCABKAsyFi50YW52by5jbG91ZC52MS5MaW1pdHMiTAoGTGltaXRzEhsKE3JlcXVlc3RzX3Blcl9zZWNvbmQYASABKAESDQoFYnVyc3QYAiABKAUSFgoObWF4X2JvZHlfYnl0ZXMYAyABKAMiFAoSTGlzdFJlZ2lvbnNSZXF1ZXN0Ij4KE0xpc3RSZWdpb25zUmVzcG9uc2USJwoHcmVnaW9ucxgBIAMoCzIWLnRhbnZvLmNsb3VkLnYxLlJlZ2lvbiI+ChJHZXRTbmFwc2hvdFJlcXVlc3QSKAoGcmVnaW9uGAEgASgJQhjiQQECukgRyAEBcgwyCl5bYS16XXszfSQiVwoTR2V0U25hcHNob3RSZXNwb25zZRIvCgdlbnRyaWVzGAEgAygLMh4udGFudm8uY2xvdWQudjEuRGlyZWN0b3J5RW50cnkSDwoHdmVyc2lvbhgCIAEoAyKuAQoSTGlzdENoYW5nZXNSZXF1ZXN0EigKBnJlZ2lvbhgBIAEoCUIY4kEBArpIEcgBAXIMMgpeW2Etel17M30kEh4KDWFmdGVyX3ZlcnNpb24YAiABKANCB7pIBCICKAASGQoFbGltaXQYAyABKAVCCrpIBxoFGJBOKAASMwoEd2FpdBgEIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbkIKukgHqgEEIgIIHiJXChNMaXN0Q2hhbmdlc1Jlc3BvbnNlEi8KB2NoYW5nZXMYASADKAsyHi50YW52by5jbG91ZC52MS5EaXJlY3RvcnlFbnRyeRIPCgd2ZXJzaW9uGAIgASgDIkUKGUxvb2t1cE9yZ2FuaXphdGlvblJlcXVlc3QSKAoPb3JnYW5pemF0aW9uX2lkGAEgASgJQg/iQQECukgIyAEBcgOwAQEiSwoaTG9va3VwT3JnYW5pemF0aW9uUmVzcG9uc2USLQoFZW50cnkYASABKAsyHi50YW52by5jbG91ZC52MS5EaXJlY3RvcnlFbnRyeSJoCgtHbG9iYWxDbGFpbRIcCgRraW5kGAEgASgJQg7iQQECukgHyAEBcgIYQBIcCgNrZXkYAiABKAlCD+JBAQK6SAjIAQFyAxiABBIdCgVvd25lchgDIAEoCUIO4kEBArpIB8gBAXICGEAiTAoMQ2xhaW1SZXF1ZXN0EjwKBmNsYWltcxgBIAMoCzIbLnRhbnZvLmNsb3VkLnYxLkdsb2JhbENsYWltQg/iQQECukgIyAEBkgECEGQiDwoNQ2xhaW1SZXNwb25zZSJOCg5SZWxlYXNlUmVxdWVzdBI8CgZjbGFpbXMYASADKAsyGy50YW52by5jbG91ZC52MS5HbG9iYWxDbGFpbUIP4kEBArpICMgBAZIBAhBkIhEKD1JlbGVhc2VSZXNwb25zZSJlChNBY2NvdW50T3JnYW5pemF0aW9uEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDAoEc2x1ZxgDIAEoCRImCgZyZWdpb24YBCABKAsyFi50YW52by5jbG91ZC52MS5SZWdpb24iGgoYTGlzdE9yZ2FuaXphdGlvbnNSZXF1ZXN0IlcKGUxpc3RPcmdhbml6YXRpb25zUmVzcG9uc2USOgoNb3JnYW5pemF0aW9ucxgBIAMoCzIjLnRhbnZvLmNsb3VkLnYxLkFjY291bnRPcmdhbml6YXRpb24ijAEKGUNyZWF0ZU9yZ2FuaXphdGlvblJlcXVlc3QSHwoEbmFtZRgBIAEoCUIR4kEBArpICsgBAXIFEAEY/wESKAoGcmVnaW9uGAIgASgJQhjiQQECukgRyAEBcgwyCl5bYS16XXszfSQSJAoKcmVxdWVzdF9pZBgDIAEoCUIQ4kEBArpICcgBAXIEEAgYQCJXChpDcmVhdGVPcmdhbml6YXRpb25SZXNwb25zZRI5Cgxvcmdhbml6YXRpb24YASABKAsyIy50YW52by5jbG91ZC52MS5BY2NvdW50T3JnYW5pemF0aW9uKmwKDkxpZmVjeWNsZVN0YXRlEh8KG0xJRkVDWUNMRV9TVEFURV9VTlNQRUNJRklFRBAAEhoKFkxJRkVDWUNMRV9TVEFURV9BQ1RJVkUQARIdChlMSUZFQ1lDTEVfU1RBVEVfUkVBRF9PTkxZEAIy4AQKEERpcmVjdG9yeVNlcnZpY2USegoLTGlzdFJlZ2lvbnMSIi50YW52by5jbG91ZC52MS5MaXN0UmVnaW9uc1JlcXVlc3QaIy50YW52by5jbG91ZC52MS5MaXN0UmVnaW9uc1Jlc3BvbnNlIiKQAgHK8xgCOAGC0+STAhMSES92MS9jbG91ZC9yZWdpb25zEo0BCgtHZXRTbmFwc2hvdBIiLnRhbnZvLmNsb3VkLnYxLkdldFNuYXBzaG90UmVxdWVzdBojLnRhbnZvLmNsb3VkLnYxLkdldFNuYXBzaG90UmVzcG9uc2UiNZACAcrzGAI4AYLT5JMCJhIkL3YxL2Nsb3VkL3JlZ2lvbnMve3JlZ2lvbn0vZGlyZWN0b3J5EpUBCgtMaXN0Q2hhbmdlcxIiLnRhbnZvLmNsb3VkLnYxLkxpc3RDaGFuZ2VzUmVxdWVzdBojLnRhbnZvLmNsb3VkLnYxLkxpc3RDaGFuZ2VzUmVzcG9uc2UiPZACAcrzGAI4AYLT5JMCLhIsL3YxL2Nsb3VkL3JlZ2lvbnMve3JlZ2lvbn0vZGlyZWN0b3J5L2NoYW5nZXMSpwEKEkxvb2t1cE9yZ2FuaXphdGlvbhIpLnRhbnZvLmNsb3VkLnYxLkxvb2t1cE9yZ2FuaXphdGlvblJlcXVlc3QaKi50YW52by5jbG91ZC52MS5Mb29rdXBPcmdhbml6YXRpb25SZXNwb25zZSI6kAIByvMYAjgBgtPkkwIrEikvdjEvY2xvdWQvb3JnYW5pemF0aW9ucy97b3JnYW5pemF0aW9uX2lkfTL7AQoNQ2xhaW1zU2VydmljZRJwCgVDbGFpbRIcLnRhbnZvLmNsb3VkLnYxLkNsYWltUmVxdWVzdBodLnRhbnZvLmNsb3VkLnYxLkNsYWltUmVzcG9uc2UiKpACAsrzGAI4AYLT5JMCGzoBKiIWL3YxL2Nsb3VkL2NsYWltczpjbGFpbRJ4CgdSZWxlYXNlEh4udGFudm8uY2xvdWQudjEuUmVsZWFzZVJlcXVlc3QaHy50YW52by5jbG91ZC52MS5SZWxlYXNlUmVzcG9uc2UiLJACAsrzGAI4AYLT5JMCHToBKiIYL3YxL2Nsb3VkL2NsYWltczpyZWxlYXNlMs0CCg5BY2NvdW50U2VydmljZRKaAQoRTGlzdE9yZ2FuaXphdGlvbnMSKC50YW52by5jbG91ZC52MS5MaXN0T3JnYW5pemF0aW9uc1JlcXVlc3QaKS50YW52by5jbG91ZC52MS5MaXN0T3JnYW5pemF0aW9uc1Jlc3BvbnNlIjCQAgHK8xgCOAGC0+STAiESHy92MS9jbG91ZC9hY2NvdW50L29yZ2FuaXphdGlvbnMSnQEKEkNyZWF0ZU9yZ2FuaXphdGlvbhIpLnRhbnZvLmNsb3VkLnYxLkNyZWF0ZU9yZ2FuaXphdGlvblJlcXVlc3QaKi50YW52by5jbG91ZC52MS5DcmVhdGVPcmdhbml6YXRpb25SZXNwb25zZSIwyvMYAjgBgtPkkwIkOgEqIh8vdjEvY2xvdWQvYWNjb3VudC9vcmdhbml6YXRpb25zQr4BChJjb20udGFudm8uY2xvdWQudjFCCkNsb3VkUHJvdG9QAVpCZ2l0aHViLmNvbS90YW52b3h5ei90YW52by9saWJzL3Byb3RvL2dlbi9nby90YW52by9jbG91ZC92MTtjbG91ZHYxogIDVENYqgIOVGFudm8uQ2xvdWQuVjHKAg5UYW52b1xDbG91ZFxWMeICGlRhbnZvXENsb3VkXFYxXEdQQk1ldGFkYXRh6gIQVGFudm86OkNsb3VkOjpWMWIIZWRpdGlvbnNw6Ac", [file_buf_validate_validate, file_google_api_annotations, file_google_api_field_behavior, file_google_protobuf_duration, file_tanvo_common_v1_options]);
+  fileDesc("Chp0YW52by9jbG91ZC92MS9jbG91ZC5wcm90bxIOdGFudm8uY2xvdWQudjEiRAoGUmVnaW9uEgwKBGNvZGUYASABKAkSDAoEY2l0eRgCIAEoCRIQCghlbmRwb2ludBgDIAEoCRIMCgRob21lGAQgASgIItMBCg5EaXJlY3RvcnlFbnRyeRIXCg9vcmdhbml6YXRpb25faWQYASABKAkSDgoGcmVnaW9uGAIgASgJEg8KB2NlbGxfaWQYAyABKAkSEAoIY2VsbF91cmwYBCABKAkSLQoFc3RhdGUYBSABKA4yHi50YW52by5jbG91ZC52MS5MaWZlY3ljbGVTdGF0ZRINCgVlcG9jaBgGIAEoAxIPCgd2ZXJzaW9uGAcgASgDEiYKBmxpbWl0cxgIIAEoCzIWLnRhbnZvLmNsb3VkLnYxLkxpbWl0cyJMCgZMaW1pdHMSGwoTcmVxdWVzdHNfcGVyX3NlY29uZBgBIAEoARINCgVidXJzdBgCIAEoBRIWCg5tYXhfYm9keV9ieXRlcxgDIAEoAyIUChJMaXN0UmVnaW9uc1JlcXVlc3QiPgoTTGlzdFJlZ2lvbnNSZXNwb25zZRInCgdyZWdpb25zGAEgAygLMhYudGFudm8uY2xvdWQudjEuUmVnaW9uIj4KEkdldFNuYXBzaG90UmVxdWVzdBIoCgZyZWdpb24YASABKAlCGOJBAQK6SBHIAQFyDDIKXlthLXpdezN9JCJXChNHZXRTbmFwc2hvdFJlc3BvbnNlEi8KB2VudHJpZXMYASADKAsyHi50YW52by5jbG91ZC52MS5EaXJlY3RvcnlFbnRyeRIPCgd2ZXJzaW9uGAIgASgDIq4BChJMaXN0Q2hhbmdlc1JlcXVlc3QSKAoGcmVnaW9uGAEgASgJQhjiQQECukgRyAEBcgwyCl5bYS16XXszfSQSHgoNYWZ0ZXJfdmVyc2lvbhgCIAEoA0IHukgEIgIoABIZCgVsaW1pdBgDIAEoBUIKukgHGgUYkE4oABIzCgR3YWl0GAQgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uQgq6SAeqAQQiAggeIlcKE0xpc3RDaGFuZ2VzUmVzcG9uc2USLwoHY2hhbmdlcxgBIAMoCzIeLnRhbnZvLmNsb3VkLnYxLkRpcmVjdG9yeUVudHJ5Eg8KB3ZlcnNpb24YAiABKAMiRQoZTG9va3VwT3JnYW5pemF0aW9uUmVxdWVzdBIoCg9vcmdhbml6YXRpb25faWQYASABKAlCD+JBAQK6SAjIAQFyA7ABASJLChpMb29rdXBPcmdhbml6YXRpb25SZXNwb25zZRItCgVlbnRyeRgBIAEoCzIeLnRhbnZvLmNsb3VkLnYxLkRpcmVjdG9yeUVudHJ5ImgKC0dsb2JhbENsYWltEhwKBGtpbmQYASABKAlCDuJBAQK6SAfIAQFyAhhAEhwKA2tleRgCIAEoCUIP4kEBArpICMgBAXIDGIAEEh0KBW93bmVyGAMgASgJQg7iQQECukgHyAEBcgIYQCJMCgxDbGFpbVJlcXVlc3QSPAoGY2xhaW1zGAEgAygLMhsudGFudm8uY2xvdWQudjEuR2xvYmFsQ2xhaW1CD+JBAQK6SAjIAQGSAQIQZCIPCg1DbGFpbVJlc3BvbnNlIk4KDlJlbGVhc2VSZXF1ZXN0EjwKBmNsYWltcxgBIAMoCzIbLnRhbnZvLmNsb3VkLnYxLkdsb2JhbENsYWltQg/iQQECukgIyAEBkgECEGQiEQoPUmVsZWFzZVJlc3BvbnNlIpQBChNBY2NvdW50T3JnYW5pemF0aW9uEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDAoEc2x1ZxgDIAEoCRImCgZyZWdpb24YBCABKAsyFi50YW52by5jbG91ZC52MS5SZWdpb24SLQoFc3RhdGUYBSABKA4yHi50YW52by5jbG91ZC52MS5MaWZlY3ljbGVTdGF0ZSIaChhMaXN0T3JnYW5pemF0aW9uc1JlcXVlc3QiVwoZTGlzdE9yZ2FuaXphdGlvbnNSZXNwb25zZRI6Cg1vcmdhbml6YXRpb25zGAEgAygLMiMudGFudm8uY2xvdWQudjEuQWNjb3VudE9yZ2FuaXphdGlvbiKMAQoZQ3JlYXRlT3JnYW5pemF0aW9uUmVxdWVzdBIfCgRuYW1lGAEgASgJQhHiQQECukgKyAEBcgUQARj/ARIoCgZyZWdpb24YAiABKAlCGOJBAQK6SBHIAQFyDDIKXlthLXpdezN9JBIkCgpyZXF1ZXN0X2lkGAMgASgJQhDiQQECukgJyAEBcgQQCBhAIlcKGkNyZWF0ZU9yZ2FuaXphdGlvblJlc3BvbnNlEjkKDG9yZ2FuaXphdGlvbhgBIAEoCzIjLnRhbnZvLmNsb3VkLnYxLkFjY291bnRPcmdhbml6YXRpb24iGAoWR2V0Q2FwYWJpbGl0aWVzUmVxdWVzdCJTChdHZXRDYXBhYmlsaXRpZXNSZXNwb25zZRInCgdyZWdpb25zGAEgAygLMhYudGFudm8uY2xvdWQudjEuUmVnaW9uEg8KB2JpbGxpbmcYAiABKAgiSQodR2V0T3JnYW5pemF0aW9uQmlsbGluZ1JlcXVlc3QSKAoPb3JnYW5pemF0aW9uX2lkGAEgASgJQg/iQQECukgIyAEBcgOwAQEiVQoeR2V0T3JnYW5pemF0aW9uQmlsbGluZ1Jlc3BvbnNlEgwKBHBsYW4YASABKAkSEQoJcGxhbl9uYW1lGAIgASgJEhIKCnBvcnRhbF91cmwYAyABKAkqbAoOTGlmZWN5Y2xlU3RhdGUSHwobTElGRUNZQ0xFX1NUQVRFX1VOU1BFQ0lGSUVEEAASGgoWTElGRUNZQ0xFX1NUQVRFX0FDVElWRRABEh0KGUxJRkVDWUNMRV9TVEFURV9SRUFEX09OTFkQAjLgBAoQRGlyZWN0b3J5U2VydmljZRJ6CgtMaXN0UmVnaW9ucxIiLnRhbnZvLmNsb3VkLnYxLkxpc3RSZWdpb25zUmVxdWVzdBojLnRhbnZvLmNsb3VkLnYxLkxpc3RSZWdpb25zUmVzcG9uc2UiIpACAcrzGAI4AYLT5JMCExIRL3YxL2Nsb3VkL3JlZ2lvbnMSjQEKC0dldFNuYXBzaG90EiIudGFudm8uY2xvdWQudjEuR2V0U25hcHNob3RSZXF1ZXN0GiMudGFudm8uY2xvdWQudjEuR2V0U25hcHNob3RSZXNwb25zZSI1kAIByvMYAjgBgtPkkwImEiQvdjEvY2xvdWQvcmVnaW9ucy97cmVnaW9ufS9kaXJlY3RvcnkSlQEKC0xpc3RDaGFuZ2VzEiIudGFudm8uY2xvdWQudjEuTGlzdENoYW5nZXNSZXF1ZXN0GiMudGFudm8uY2xvdWQudjEuTGlzdENoYW5nZXNSZXNwb25zZSI9kAIByvMYAjgBgtPkkwIuEiwvdjEvY2xvdWQvcmVnaW9ucy97cmVnaW9ufS9kaXJlY3RvcnkvY2hhbmdlcxKnAQoSTG9va3VwT3JnYW5pemF0aW9uEikudGFudm8uY2xvdWQudjEuTG9va3VwT3JnYW5pemF0aW9uUmVxdWVzdBoqLnRhbnZvLmNsb3VkLnYxLkxvb2t1cE9yZ2FuaXphdGlvblJlc3BvbnNlIjqQAgHK8xgCOAGC0+STAisSKS92MS9jbG91ZC9vcmdhbml6YXRpb25zL3tvcmdhbml6YXRpb25faWR9MvsBCg1DbGFpbXNTZXJ2aWNlEnAKBUNsYWltEhwudGFudm8uY2xvdWQudjEuQ2xhaW1SZXF1ZXN0Gh0udGFudm8uY2xvdWQudjEuQ2xhaW1SZXNwb25zZSIqkAICyvMYAjgBgtPkkwIbOgEqIhYvdjEvY2xvdWQvY2xhaW1zOmNsYWltEngKB1JlbGVhc2USHi50YW52by5jbG91ZC52MS5SZWxlYXNlUmVxdWVzdBofLnRhbnZvLmNsb3VkLnYxLlJlbGVhc2VSZXNwb25zZSIskAICyvMYAjgBgtPkkwIdOgEqIhgvdjEvY2xvdWQvY2xhaW1zOnJlbGVhc2UyqQUKDkFjY291bnRTZXJ2aWNlEpoBChFMaXN0T3JnYW5pemF0aW9ucxIoLnRhbnZvLmNsb3VkLnYxLkxpc3RPcmdhbml6YXRpb25zUmVxdWVzdBopLnRhbnZvLmNsb3VkLnYxLkxpc3RPcmdhbml6YXRpb25zUmVzcG9uc2UiMJACAcrzGAI4AYLT5JMCIRIfL3YxL2Nsb3VkL2FjY291bnQvb3JnYW5pemF0aW9ucxKdAQoSQ3JlYXRlT3JnYW5pemF0aW9uEikudGFudm8uY2xvdWQudjEuQ3JlYXRlT3JnYW5pemF0aW9uUmVxdWVzdBoqLnRhbnZvLmNsb3VkLnYxLkNyZWF0ZU9yZ2FuaXphdGlvblJlc3BvbnNlIjDK8xgCOAGC0+STAiQ6ASoiHy92MS9jbG91ZC9hY2NvdW50L29yZ2FuaXphdGlvbnMSkwEKD0dldENhcGFiaWxpdGllcxImLnRhbnZvLmNsb3VkLnYxLkdldENhcGFiaWxpdGllc1JlcXVlc3QaJy50YW52by5jbG91ZC52MS5HZXRDYXBhYmlsaXRpZXNSZXNwb25zZSIvkAIByvMYAjgBgtPkkwIgEh4vdjEvY2xvdWQvYWNjb3VudC9jYXBhYmlsaXRpZXMSwwEKFkdldE9yZ2FuaXphdGlvbkJpbGxpbmcSLS50YW52by5jbG91ZC52MS5HZXRPcmdhbml6YXRpb25CaWxsaW5nUmVxdWVzdBouLnRhbnZvLmNsb3VkLnYxLkdldE9yZ2FuaXphdGlvbkJpbGxpbmdSZXNwb25zZSJKkAIByvMYAjgBgtPkkwI7EjkvdjEvY2xvdWQvYWNjb3VudC9vcmdhbml6YXRpb25zL3tvcmdhbml6YXRpb25faWR9L2JpbGxpbmdCvgEKEmNvbS50YW52by5jbG91ZC52MUIKQ2xvdWRQcm90b1ABWkJnaXRodWIuY29tL3RhbnZveHl6L3RhbnZvL2xpYnMvcHJvdG8vZ2VuL2dvL3RhbnZvL2Nsb3VkL3YxO2Nsb3VkdjGiAgNUQ1iqAg5UYW52by5DbG91ZC5WMcoCDlRhbnZvXENsb3VkXFYx4gIaVGFudm9cQ2xvdWRcVjFcR1BCTWV0YWRhdGHqAhBUYW52bzo6Q2xvdWQ6OlYxYghlZGl0aW9uc3DoBw", [file_buf_validate_validate, file_google_api_annotations, file_google_api_field_behavior, file_google_protobuf_duration, file_tanvo_common_v1_options]);
 
 /**
  * A region (cloud §2.1).
@@ -57,6 +57,13 @@ export type Region = Message<"tanvo.cloud.v1.Region"> & {
    * @generated from field: string endpoint = 3;
    */
   endpoint: string;
+
+  /**
+   * Whether it is the home region, the default of a new organization.
+   *
+   * @generated from field: bool home = 4;
+   */
+  home: boolean;
 };
 
 /**
@@ -510,6 +517,13 @@ export type AccountOrganization = Message<"tanvo.cloud.v1.AccountOrganization"> 
    * @generated from field: tanvo.cloud.v1.Region region = 4;
    */
   region?: Region | undefined;
+
+  /**
+   * Its lifecycle state; READ_ONLY while a move pauses its writes.
+   *
+   * @generated from field: tanvo.cloud.v1.LifecycleState state = 5;
+   */
+  state: LifecycleState;
 };
 
 /**
@@ -610,6 +624,107 @@ export type CreateOrganizationResponse = Message<"tanvo.cloud.v1.CreateOrganizat
  */
 export const CreateOrganizationResponseSchema: GenMessage<CreateOrganizationResponse> = /*@__PURE__*/
   messageDesc(file_tanvo_cloud_v1_cloud, 20);
+
+/**
+ * The request of GetCapabilities.
+ *
+ * @generated from message tanvo.cloud.v1.GetCapabilitiesRequest
+ */
+export type GetCapabilitiesRequest = Message<"tanvo.cloud.v1.GetCapabilitiesRequest"> & {
+};
+
+/**
+ * Describes the message tanvo.cloud.v1.GetCapabilitiesRequest.
+ * Use `create(GetCapabilitiesRequestSchema)` to create a new message.
+ */
+export const GetCapabilitiesRequestSchema: GenMessage<GetCapabilitiesRequest> = /*@__PURE__*/
+  messageDesc(file_tanvo_cloud_v1_cloud, 21);
+
+/**
+ * The response of GetCapabilities.
+ *
+ * @generated from message tanvo.cloud.v1.GetCapabilitiesResponse
+ */
+export type GetCapabilitiesResponse = Message<"tanvo.cloud.v1.GetCapabilitiesResponse"> & {
+  /**
+   * The regions, home first.
+   *
+   * @generated from field: repeated tanvo.cloud.v1.Region regions = 1;
+   */
+  regions: Region[];
+
+  /**
+   * Whether Tanvo Cloud bills its organizations, and the console shows
+   * the Plan and billing page.
+   *
+   * @generated from field: bool billing = 2;
+   */
+  billing: boolean;
+};
+
+/**
+ * Describes the message tanvo.cloud.v1.GetCapabilitiesResponse.
+ * Use `create(GetCapabilitiesResponseSchema)` to create a new message.
+ */
+export const GetCapabilitiesResponseSchema: GenMessage<GetCapabilitiesResponse> = /*@__PURE__*/
+  messageDesc(file_tanvo_cloud_v1_cloud, 22);
+
+/**
+ * The request of GetOrganizationBilling.
+ *
+ * @generated from message tanvo.cloud.v1.GetOrganizationBillingRequest
+ */
+export type GetOrganizationBillingRequest = Message<"tanvo.cloud.v1.GetOrganizationBillingRequest"> & {
+  /**
+   * The organization's ID.
+   *
+   * @generated from field: string organization_id = 1;
+   */
+  organizationId: string;
+};
+
+/**
+ * Describes the message tanvo.cloud.v1.GetOrganizationBillingRequest.
+ * Use `create(GetOrganizationBillingRequestSchema)` to create a new message.
+ */
+export const GetOrganizationBillingRequestSchema: GenMessage<GetOrganizationBillingRequest> = /*@__PURE__*/
+  messageDesc(file_tanvo_cloud_v1_cloud, 23);
+
+/**
+ * The response of GetOrganizationBilling.
+ *
+ * @generated from message tanvo.cloud.v1.GetOrganizationBillingResponse
+ */
+export type GetOrganizationBillingResponse = Message<"tanvo.cloud.v1.GetOrganizationBillingResponse"> & {
+  /**
+   * The code of the organization's plan.
+   *
+   * @generated from field: string plan = 1;
+   */
+  plan: string;
+
+  /**
+   * The name of the plan.
+   *
+   * @generated from field: string plan_name = 2;
+   */
+  planName: string;
+
+  /**
+   * A link to the organization's customer portal, valid for a limited
+   * time, where its usage and invoices are shown.
+   *
+   * @generated from field: string portal_url = 3;
+   */
+  portalUrl: string;
+};
+
+/**
+ * Describes the message tanvo.cloud.v1.GetOrganizationBillingResponse.
+ * Use `create(GetOrganizationBillingResponseSchema)` to create a new message.
+ */
+export const GetOrganizationBillingResponseSchema: GenMessage<GetOrganizationBillingResponse> = /*@__PURE__*/
+  messageDesc(file_tanvo_cloud_v1_cloud, 24);
 
 /**
  * An organization's lifecycle state (cloud §7.2), as the directory mirrors
@@ -766,6 +881,29 @@ export const AccountService: GenService<{
     methodKind: "unary";
     input: typeof CreateOrganizationRequestSchema;
     output: typeof CreateOrganizationResponseSchema;
+  },
+  /**
+   * Returns what Tanvo Cloud offers the console (cloud §12): the regions
+   * an organization can be created in, and whether the organizations are
+   * billed.
+   *
+   * @generated from rpc tanvo.cloud.v1.AccountService.GetCapabilities
+   */
+  getCapabilities: {
+    methodKind: "unary";
+    input: typeof GetCapabilitiesRequestSchema;
+    output: typeof GetCapabilitiesResponseSchema;
+  },
+  /**
+   * Returns the plan of an organization the member belongs to, and a link
+   * to its customer portal in the billing organization (cloud §11).
+   *
+   * @generated from rpc tanvo.cloud.v1.AccountService.GetOrganizationBilling
+   */
+  getOrganizationBilling: {
+    methodKind: "unary";
+    input: typeof GetOrganizationBillingRequestSchema;
+    output: typeof GetOrganizationBillingResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_tanvo_cloud_v1_cloud, 2);

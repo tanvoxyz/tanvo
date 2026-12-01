@@ -108,6 +108,23 @@ service AccountService {
     };
     option (tanvo.common.v1.access) = {cloud: true};
   }
+
+  // Returns what Tanvo Cloud offers the console (cloud §12): the regions
+  // an organization can be created in, and whether the organizations are
+  // billed.
+  rpc GetCapabilities(GetCapabilitiesRequest) returns (GetCapabilitiesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cloud/account/capabilities"};
+    option (tanvo.common.v1.access) = {cloud: true};
+  }
+
+  // Returns the plan of an organization the member belongs to, and a link
+  // to its customer portal in the billing organization (cloud §11).
+  rpc GetOrganizationBilling(GetOrganizationBillingRequest) returns (GetOrganizationBillingResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cloud/account/organizations/{organization_id}/billing"};
+    option (tanvo.common.v1.access) = {cloud: true};
+  }
 }
 
 // An organization's lifecycle state (cloud §7.2), as the directory mirrors
@@ -129,6 +146,8 @@ message Region {
   string city = 2;
   // The public URL of its API.
   string endpoint = 3;
+  // Whether it is the home region, the default of a new organization.
+  bool home = 4;
 }
 
 // An organization's directory entry.
@@ -291,6 +310,8 @@ message AccountOrganization {
   string slug = 3;
   // Its region.
   Region region = 4;
+  // Its lifecycle state; READ_ONLY while a move pauses its writes.
+  LifecycleState state = 5;
 }
 
 // The request of ListOrganizations.
@@ -334,4 +355,37 @@ message CreateOrganizationRequest {
 message CreateOrganizationResponse {
   // The created organization.
   AccountOrganization organization = 1;
+}
+
+// The request of GetCapabilities.
+message GetCapabilitiesRequest {}
+
+// The response of GetCapabilities.
+message GetCapabilitiesResponse {
+  // The regions, home first.
+  repeated Region regions = 1;
+  // Whether Tanvo Cloud bills its organizations, and the console shows
+  // the Plan and billing page.
+  bool billing = 2;
+}
+
+// The request of GetOrganizationBilling.
+message GetOrganizationBillingRequest {
+  // The organization's ID.
+  string organization_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+// The response of GetOrganizationBilling.
+message GetOrganizationBillingResponse {
+  // The code of the organization's plan.
+  string plan = 1;
+  // The name of the plan.
+  string plan_name = 2;
+  // A link to the organization's customer portal, valid for a limited
+  // time, where its usage and invoices are shown.
+  string portal_url = 3;
 }
