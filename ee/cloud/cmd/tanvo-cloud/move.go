@@ -8,12 +8,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net/http"
 	"os"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 
 	"github.com/tanvoxyz/tanvo/ee/cloud/controlplane"
 	"github.com/tanvoxyz/tanvo/ee/cloud/directory"
@@ -30,8 +28,9 @@ type moveConfig struct {
 	binary    string
 }
 
-// loadMoveConfig reads and checks move's configuration.
-func loadMoveConfig(getenv func(string) string) (moveConfig, error) {
+// loadMoveConfig reads and checks move's configuration; without configs,
+// only the registry and the cell admin key, as bill needs them.
+func loadMoveConfig(getenv func(string) string, configs bool) (moveConfig, error) {
 	c := moveConfig{configs: getenv("TANVO_CLOUD_MOVE_CONFIGS"), binary: getenv("TANVO_CLOUD_TANVO")}
 	if c.binary == "" {
 		c.binary = "tanvo"
@@ -42,6 +41,9 @@ func loadMoveConfig(getenv func(string) string) (moveConfig, error) {
 	}
 	if c.cellAdmin, err = tokens.ParsePrivateKey(getenv("TANVO_CLOUD_CELL_ADMIN_KEY")); err != nil {
 		return moveConfig{}, fmt.Errorf("TANVO_CLOUD_CELL_ADMIN_KEY: %w", err)
+	}
+	if !configs {
+		return c, nil
 	}
 	if c.configs == "" {
 		return moveConfig{}, errors.New("TANVO_CLOUD_MOVE_CONFIGS is required: the directory of the cells' <cell id>.toml")
@@ -55,11 +57,7 @@ func loadMoveConfig(getenv func(string) string) (moveConfig, error) {
 // move moves an organization (args: its ID and the target cell's), or
 // settles the running moves (args: resume), and prints the moves.
 func move(ctx context.Context, tel *telemetry, pool *pgxpool.Pool, cfg moveConfig, args []string, out io.Writer) error {
-	hc := &http.Client{
-		Timeout: 30 * time.Second,
-		Transport: otelhttp.NewTransport(http.DefaultTransport,
-			otelhttp.WithTracerProvider(tel.tracer), otelhttp.WithMeterProvider(tel.meter), otelhttp.WithPropagators(tel.propagator)),
-	}
+	hc := httpClient(tel)
 	o := moves.New(moves.Config{
 		Directory: directory.New(pool, time.Now),
 		Registry:  cfg.registry,

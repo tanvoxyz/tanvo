@@ -1,0 +1,5 @@
+plan: pro
+limits:
+  requests_per_second: 500
+  burst: 1000
+  max_body_bytes: 32MiB

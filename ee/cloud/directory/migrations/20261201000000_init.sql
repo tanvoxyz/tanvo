@@ -57,3 +57,11 @@ CREATE TABLE cloud.moves (
   CONSTRAINT moves_state_check CHECK (state IN ('running', 'completed', 'rolled_back'))
 );
 CREATE UNIQUE INDEX moves_running_key ON cloud.moves (organization_id) WHERE state = 'running';
+-- How far each cell's usage is metered into Tanvo Cloud's own billing
+-- (cloud §11): the windows before metered_until are sent.
+CREATE TABLE cloud.metering (
+  cell_id text NOT NULL,
+  metered_until timestamptz NOT NULL,
+  updated_at timestamptz NOT NULL,
+  PRIMARY KEY (cell_id)
+);

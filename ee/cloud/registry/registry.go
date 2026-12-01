@@ -1,11 +1,12 @@
 // Copyright 2026 The Tanvo Authors
 // SPDX-License-Identifier: Elastic-2.0
 
-// Package registry reads Tanvo Cloud's region and cell registries (cloud
-// §2.3, §10): YAML files in a GitOps repository, one per region under
-// regions/ and one per cell under cells/. The registries are data: adding
-// a region or a cell, or changing a cell's capacity, is a change to them,
-// read at the next placement decision.
+// Package registry reads Tanvo Cloud's region, cell and plan registries
+// (cloud §2.3, §10, §11): YAML files in a GitOps repository, one per
+// region under regions/, one per cell under cells/ and one per plan under
+// plans/. The registries are data: adding a region or a cell, or changing
+// a cell's capacity or a plan's limits, is a change to them, read at the
+// next placement decision or billing sync.
 package registry
 
 import (
@@ -53,6 +54,29 @@ type Registry struct {
 	Regions []Region
 	// Cells are the cells, by ID order.
 	Cells []Cell
+	// Plans are the plans' limits, by code order.
+	Plans []Plan
+}
+
+// Plan is the limits that come with a plan of Tanvo Cloud's own billing
+// (cloud §11), which the routers apply to the organizations subscribed to
+// it. Its code is the plan's code in the billing organization.
+type Plan struct {
+	// Code is the plan's code.
+	Code string `yaml:"plan"`
+	// Limits are its limits.
+	Limits Limits `yaml:"limits"`
+}
+
+// Limits are a plan's per-organization limits; zero is the region's
+// default.
+type Limits struct {
+	// RequestsPerSecond is the sustained request rate.
+	RequestsPerSecond float64 `yaml:"requests_per_second"`
+	// Burst is the burst above it.
+	Burst int32 `yaml:"burst"`
+	// MaxBodyBytes is the largest request body.
+	MaxBodyBytes Bytes `yaml:"max_body_bytes"`
 }
 
 // Region is a region's entry: a data-center location named by a city and
@@ -182,6 +206,15 @@ func (r *Registry) Cell(id string) (Cell, bool) {
 	return r.Cells[i], true
 }
 
+// Plan returns the plan of code.
+func (r *Registry) Plan(code string) (Plan, bool) {
+	i := slices.IndexFunc(r.Plans, func(x Plan) bool { return x.Code == code })
+	if i < 0 {
+		return Plan{}, false
+	}
+	return r.Plans[i], true
+}
+
 // RegionCells returns the cells of a region.
 func (r *Registry) RegionCells(code string) []Cell {
 	var out []Cell
@@ -195,6 +228,7 @@ func (r *Registry) RegionCells(code string) []Cell {
 
 var (
 	regionCode = regexp.MustCompile(`^[a-z]{3}$`)
+	planCode   = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,63}$`)
 	cellID     = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$`)
 )
 
@@ -241,6 +275,22 @@ func Load(fsys fs.FS) (*Registry, error) {
 		}
 		reg.Cells = append(reg.Cells, c)
 	}
+	planFiles, err := fs.Glob(fsys, "plans/*.yaml")
+	if err != nil {
+		return nil, fmt.Errorf("registry: %w", err)
+	}
+	for _, f := range planFiles {
+		var p Plan
+		if err := decode(fsys, f, &p); err != nil {
+			bad(f, "%v", err)
+			continue
+		}
+		if want := strings.TrimSuffix(path.Base(f), ".yaml"); p.Code != want {
+			bad(f, "plan %q does not match the file name", p.Code)
+		}
+		reg.Plans = append(reg.Plans, p)
+	}
+	slices.SortFunc(reg.Plans, func(a, b Plan) int { return strings.Compare(a.Code, b.Code) })
 	slices.SortFunc(reg.Regions, func(a, b Region) int { return strings.Compare(a.Code, b.Code) })
 	slices.SortFunc(reg.Cells, func(a, b Cell) int { return strings.Compare(a.ID, b.ID) })
 	errs = append(errs, reg.validate()...)
@@ -314,6 +364,16 @@ func (r *Registry) validate() []error {
 			}
 		}
 		errs = append(errs, checkCapacity(where, c.Capacity, c.Placement)...)
+	}
+	for _, p := range r.Plans {
+		where := "plans/" + p.Code + ".yaml"
+		if !planCode.MatchString(p.Code) {
+			bad("%s: plan %q is not a lower-case code of at most 64 letters, digits, dashes and underscores", where, p.Code)
+		}
+		l := p.Limits
+		if l.RequestsPerSecond < 0 || math.IsNaN(l.RequestsPerSecond) || math.IsInf(l.RequestsPerSecond, 0) || l.Burst < 0 || l.MaxBodyBytes < 0 {
+			bad("%s: limits must be finite and not negative", where)
+		}
 	}
 	return errs
 }

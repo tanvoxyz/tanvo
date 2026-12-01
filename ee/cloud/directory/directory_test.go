@@ -295,3 +295,24 @@ func TestMoves(t *testing.T) {
 		t.Errorf("StartMove() of a read-only organization error got = %v, want = %v", err, directory.ErrNotActive)
 	}
 }
+
+// TestMetering records how far a cell is metered, never backwards.
+func TestMetering(t *testing.T) {
+	s := newStore(t)
+	ctx := t.Context()
+	if _, ok, err := s.MeteredUntil(ctx, "fra-1"); err != nil || ok {
+		t.Fatalf("MeteredUntil() of a new cell got = %v (%v), want = not metered", ok, err)
+	}
+	at := time.Date(2026, 3, 1, 10, 0, 0, 0, time.UTC)
+	for _, set := range []time.Time{at.Add(-time.Hour), at, at.Add(-2 * time.Hour)} {
+		if err := s.SetMeteredUntil(ctx, "fra-1", set); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, ok, err := s.MeteredUntil(ctx, "fra-1"); err != nil || !ok || !got.Equal(at) {
+		t.Errorf("MeteredUntil() got = %v %v (%v), want = %v", got, ok, err, at)
+	}
+	if _, ok, err := s.MeteredUntil(ctx, "fra-2"); err != nil || ok {
+		t.Errorf("MeteredUntil() of another cell got = %v (%v), want = not metered", ok, err)
+	}
+}

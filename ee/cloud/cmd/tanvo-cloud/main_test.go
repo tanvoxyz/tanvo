@@ -6,6 +6,7 @@ package main
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestLoadServeConfig(t *testing.T) {
@@ -73,7 +74,7 @@ func TestLoadMoveConfig(t *testing.T) {
 					return "/nonexistent"
 				}
 				return valid[k]
-			})
+			}, true)
 			if tt.want == "" {
 				if err != nil || cfg.binary != "tanvo" || len(cfg.registry.Cells) == 0 {
 					t.Errorf("loadMoveConfig() got = %+v, %v, want = valid with tanvo on PATH", cfg, err)
@@ -87,6 +88,44 @@ func TestLoadMoveConfig(t *testing.T) {
 	}
 	if err := run(t.Context(), []string{"move", "org-1"}, func(string) string { return "" }); err == nil || !strings.Contains(err.Error(), "usage") {
 		t.Errorf("run(move org-1) error got = %v, want = usage", err)
+	}
+}
+
+func TestLoadBillConfig(t *testing.T) {
+	valid := map[string]string{
+		"TANVO_CLOUD_BILLING_URL": "http://billing.svc", "TANVO_CLOUD_BILLING_API_KEY": "key", "TANVO_CLOUD_BILLING_PLAN": "free",
+	}
+	for _, tt := range []struct {
+		name     string
+		set      map[string]string
+		required bool
+		want     string
+	}{
+		{name: "valid"},
+		{name: "disabled", set: map[string]string{"TANVO_CLOUD_BILLING_URL": ""}},
+		{name: "required", set: map[string]string{"TANVO_CLOUD_BILLING_URL": ""}, required: true, want: "TANVO_CLOUD_BILLING_URL is required"},
+		{name: "no key", set: map[string]string{"TANVO_CLOUD_BILLING_API_KEY": ""}, want: "TANVO_CLOUD_BILLING_API_KEY"},
+		{name: "no plan", set: map[string]string{"TANVO_CLOUD_BILLING_PLAN": ""}, want: "TANVO_CLOUD_BILLING_PLAN"},
+		{name: "bad window", set: map[string]string{"TANVO_CLOUD_METER_WINDOW": "hourly"}, want: "TANVO_CLOUD_METER_WINDOW"},
+		{name: "negative lag", set: map[string]string{"TANVO_CLOUD_METER_LAG": "-1m"}, want: "TANVO_CLOUD_METER_LAG"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg, err := loadBillConfig(func(k string) string {
+				if v, ok := tt.set[k]; ok {
+					return v
+				}
+				return valid[k]
+			}, tt.required)
+			if tt.want == "" {
+				if err != nil || cfg.enabled() != (tt.name == "valid") || cfg.window != time.Hour || cfg.interval != time.Minute {
+					t.Errorf("loadBillConfig() got = %+v, %v, want = %s with the defaults", cfg, err, tt.name)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Errorf("loadBillConfig() error got = %v, want = %q", err, tt.want)
+			}
+		})
 	}
 }
 

@@ -46,12 +46,22 @@ func TestLoad(t *testing.T) {
 		{"ams retention", time.Duration(ams.RetentionPeriod), 14 * 24 * time.Hour},
 		{"fra retention defaults", time.Duration(reg.Regions[1].RetentionPeriod), registry.DefaultRetentionPeriod},
 		{"fra cells", len(reg.RegionCells("fra")), 2},
+		{"plans", len(reg.Plans), 2},
+		{"pro rate", plan(reg, "pro").Limits.RequestsPerSecond, 500.0},
+		{"pro burst", plan(reg, "pro").Limits.Burst, int32(1000)},
+		{"pro body", plan(reg, "pro").Limits.MaxBodyBytes, registry.Bytes(32 << 20)},
+		{"free body defaults", plan(reg, "free").Limits.MaxBodyBytes, registry.Bytes(0)},
 	}
 	for _, tt := range tests {
 		if tt.got != tt.want {
 			t.Errorf("%s: got = %v, want = %v", tt.name, tt.got, tt.want)
 		}
 	}
+}
+
+func plan(reg *registry.Registry, code string) registry.Plan {
+	p, _ := reg.Plan(code)
+	return p
 }
 
 // TestLoadInvalid refuses each kind of mistake, naming the file.
@@ -76,6 +86,9 @@ func TestLoadInvalid(t *testing.T) {
 		{"cell api", map[string]string{"regions/fra.yaml": region, "cells/fra-1.yaml": strings.Replace(cell, "api: http://api\n", "", 1)}, "api"},
 		{"cell id", map[string]string{"regions/fra.yaml": region, "cells/Fra_1.yaml": strings.Replace(cell, "fra-1", "Fra_1", 1)}, "lower-case"},
 		{"write load", map[string]string{"regions/fra.yaml": region, "cells/fra-1.yaml": cell + "capacity: { write_load_ratio: 1.5 }\n"}, "write_load_ratio"},
+		{"plan file name", map[string]string{"regions/fra.yaml": region, "plans/pro.yaml": "plan: free\n"}, "does not match the file name"},
+		{"plan code", map[string]string{"regions/fra.yaml": region, "plans/Pro.yaml": "plan: Pro\n"}, "lower-case code"},
+		{"plan limits", map[string]string{"regions/fra.yaml": region, "plans/pro.yaml": "plan: pro\nlimits: { burst: -1 }\n"}, "not negative"},
 		{"cell unknown key", map[string]string{"regions/fra.yaml": region, "cells/fra-1.yaml": cell + "capcity: {}\n"}, "capcity"},
 	}
 	for _, tt := range tests {

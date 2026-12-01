@@ -13,6 +13,7 @@
 //	tanvo-cloud public-key               print the cell admin key's public key, for the cells
 //	tanvo-cloud move <org> <cell>        move an organization to another cell of its region
 //	tanvo-cloud move resume              settle the moves an earlier run left running
+//	tanvo-cloud bill                     sync the subscriptions and meter the cells' usage once
 //
 // It reads its configuration from the environment:
 //
@@ -25,6 +26,12 @@
 //	TANVO_CLOUD_LISTEN                    the listen address, :8094 by default (serve)
 //	TANVO_CLOUD_MOVE_CONFIGS              the directory of the cells' tanvo configurations, <cell id>.toml (move)
 //	TANVO_CLOUD_TANVO                     the tanvo executable that moves the data, tanvo on PATH by default (move)
+//	TANVO_CLOUD_BILLING_URL               the billing organization's API URL; unset, serve bills nothing (serve, bill)
+//	TANVO_CLOUD_BILLING_API_KEY           the billing organization's API key (serve, bill)
+//	TANVO_CLOUD_BILLING_PLAN              the plan code of new subscriptions (serve, bill)
+//	TANVO_CLOUD_BILLING_INTERVAL          how often serve syncs and meters, 1m by default (serve)
+//	TANVO_CLOUD_METER_WINDOW              the metering window, 1h by default (serve, bill)
+//	TANVO_CLOUD_METER_LAG                 how long after a window ends it is metered, 10m by default (serve, bill)
 //	TANVO_LOG_LEVEL                       debug, info (default), warn or error
 //
 // The router reads:
@@ -73,6 +80,7 @@ commands:
   public-key               print the cell admin key's public key, for the cells' TANVO_CELL_ADMIN_PUBLIC_KEYS
   move <org> <cell>        move an organization to another open cell of its region
   move resume              settle the moves an earlier run left running
+  bill                     sync the subscriptions and meter the cells' usage once
 `
 
 // loadInterval is how often the cells' loads are measured.
@@ -118,7 +126,7 @@ func run(ctx context.Context, args []string, getenv func(string) string) error {
 		}
 		fmt.Println(key.Public())
 		return nil
-	case "serve", "migrate", "router":
+	case "serve", "migrate", "router", "bill":
 		if len(args) > 1 {
 			return fmt.Errorf("%s: unexpected arguments %q", args[0], args[1:])
 		}
@@ -155,13 +163,17 @@ func run(ctx context.Context, args []string, getenv func(string) string) error {
 	var (
 		cfg  serveConfig
 		mcfg moveConfig
+		bcfg billConfig
 		err  error
 	)
 	switch args[0] {
 	case "serve":
 		cfg, err = loadServeConfig(getenv)
-	case "move":
-		mcfg, err = loadMoveConfig(getenv)
+	case "move", "bill":
+		mcfg, err = loadMoveConfig(getenv, args[0] == "move")
+	}
+	if err == nil && (args[0] == "serve" || args[0] == "bill") {
+		bcfg, err = loadBillConfig(getenv, args[0] == "bill")
 	}
 	if err != nil {
 		return err
@@ -188,8 +200,12 @@ func run(ctx context.Context, args []string, getenv func(string) string) error {
 		return nil
 	case "move":
 		return move(ctx, tel, pool, mcfg, args[1:], os.Stdout)
+	case "bill":
+		hc := httpClient(tel)
+		cells := controlplane.NewCellClients(tokens.NewSigner(mcfg.cellAdmin, "tanvo-cloud", time.Now), hc)
+		return newBiller(tel, pool, mcfg.registry, cells, hc, bcfg).RunOnce(ctx)
 	}
-	return serve(ctx, tel, pool, cfg)
+	return serve(ctx, tel, pool, cfg, bcfg)
 }
 
 // serveConfig is the configuration of serve.
@@ -263,12 +279,18 @@ func connectDB(ctx context.Context, url string) (*pgxpool.Pool, error) {
 	return pool, nil
 }
 
-func serve(ctx context.Context, tel *telemetry, pool *pgxpool.Pool, cfg serveConfig) error {
-	hc := &http.Client{
+// httpClient returns the instrumented client of the calls to the cells,
+// identity and the billing organization.
+func httpClient(tel *telemetry) *http.Client {
+	return &http.Client{
 		Timeout: 30 * time.Second,
 		Transport: otelhttp.NewTransport(http.DefaultTransport,
 			otelhttp.WithTracerProvider(tel.tracer), otelhttp.WithMeterProvider(tel.meter), otelhttp.WithPropagators(tel.propagator)),
 	}
+}
+
+func serve(ctx context.Context, tel *telemetry, pool *pgxpool.Pool, cfg serveConfig, bcfg billConfig) error {
+	hc := httpClient(tel)
 	cells := controlplane.NewCellClients(tokens.NewSigner(cfg.cellAdmin, "tanvo-cloud", time.Now), hc)
 	loads := controlplane.NewLoads(cfg.registry, cells, tel.log)
 	handler, err := controlplane.New(controlplane.Config{
@@ -288,6 +310,9 @@ func serve(ctx context.Context, tel *telemetry, pool *pgxpool.Pool, cfg serveCon
 	defer cancel()
 	loads.Refresh(ctx)
 	go loads.Run(ctx, loadInterval)
+	if bcfg.enabled() {
+		go newBiller(tel, pool, cfg.registry, cells, hc, bcfg).Run(ctx, bcfg.interval)
+	}
 	srv := &http.Server{
 		Addr: cfg.listen,
 		Handler: otelhttp.NewHandler(handler, "tanvo-cloud",

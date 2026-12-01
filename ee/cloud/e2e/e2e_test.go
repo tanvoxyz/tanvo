@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Elastic-2.0
 
 // Package e2e_test runs Tanvo Cloud end to end: the control plane in
-// process, and Tanvo Cloud's identity and two cells as `tanvo` processes,
-// each with its own database on one PostgreSQL server, and moves an
+// process, and Tanvo Cloud's identity, two cells and the billing
+// organization's cell as `tanvo` processes, each with its own database on
+// one PostgreSQL server; it bills an organization's usage and moves an
 // organization between the cells.
 package e2e_test
 
@@ -33,6 +34,7 @@ import (
 	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/tanvoxyz/tanvo/ee/cloud/billing"
 	"github.com/tanvoxyz/tanvo/ee/cloud/controlplane"
 	"github.com/tanvoxyz/tanvo/ee/cloud/directory"
 	"github.com/tanvoxyz/tanvo/ee/cloud/internal/pgtest"
@@ -120,7 +122,9 @@ func startTanvo(t *testing.T, bin, name, addr string, env map[string]string) {
 		}
 	}
 	env["TANVO_HTTP_ADDR"] = addr
-	env["TANVO_ROLE"] = "api"
+	if env["TANVO_ROLE"] == "" {
+		env["TANVO_ROLE"] = "api"
+	}
 	env["TANVO_MIGRATE_ON_START"] = "true"
 	env["TANVO_LOG_LEVEL"] = "warn"
 	env["OTEL_SDK_DISABLED"] = "true"
@@ -218,6 +222,7 @@ func TestCloud(t *testing.T) {
 		"regions/fra.yaml": {Data: []byte("region: fra\ncity: Frankfurt\nendpoint: https://fra.tanvo.test\nhome: true\ncapacity: {organizations: 100}\n")},
 		"cells/fra-1.yaml": {Data: []byte("cell: fra-1\nregion: fra\nstate: open\napi: http://" + fra1Addr + "\n")},
 		"cells/fra-2.yaml": {Data: []byte("cell: fra-2\nregion: fra\nstate: open\napi: http://" + fra2Addr + "\n")},
+		"plans/cloud.yaml": {Data: []byte("plan: cloud\nlimits: {requests_per_second: 50, burst: 100}\n")},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -363,6 +368,48 @@ func TestCloud(t *testing.T) {
 	snap, err := dir.GetSnapshot(ctx, cloudv1.GetSnapshotRequest_builder{Region: new("fra")}.Build())
 	if err != nil || len(snap.GetEntries()) != 2 {
 		t.Errorf("GetSnapshot() got = %v (%v), want = two entries", snap, err)
+	}
+
+	// Tanvo Cloud bills itself: the control plane subscribes each
+	// organization in the billing organization, applies its plan's
+	// limits, and meters the cells' usage into it.
+	billingURL, billingKey := startBilling(t, bin, dsn())
+	biller := billing.New(billing.Config{
+		Directory: directory.New(pool, time.Now), Registry: reg, Cells: cells,
+		Account: billing.NewAPIAccount(billingURL, billingKey, http.DefaultClient), DefaultPlan: "cloud",
+		Window: 2 * time.Second, Lag: -1, MaxWindows: 1000,
+	})
+	if err := biller.Sync(ctx); err != nil {
+		t.Fatal(err)
+	}
+	billed := orgs[1].GetId()
+	if e, err := directory.New(pool, time.Now).Get(ctx, billed); err != nil || e.Limits.RequestsPerSecond != 50 || e.Limits.Burst != 100 {
+		t.Errorf("limits after the sync got = %+v (%v), want = the cloud plan's", e.Limits, err)
+	}
+	// The member uses the organization through the router: a customer
+	// and three events.
+	use := headers{"Authorization": "Bearer " + token, "X-Tanvo-Organization": billed}
+	rest(t, http.MethodPost, edge.URL+"/v1/customers", use, `{"external_id":"cus-1","name":"Ann"}`, nil)
+	rest(t, http.MethodPost, edge.URL+"/v1/events:batch", use, `{"events":[
+		{"transaction_id":"tx-1","external_subscription_id":"sub-1","code":"calls"},
+		{"transaction_id":"tx-2","external_subscription_id":"sub-1","code":"calls"},
+		{"transaction_id":"tx-3","external_subscription_id":"sub-1","code":"calls"}]}`, nil)
+	used := time.Now()
+	time.Sleep(time.Until(used.Truncate(2 * time.Second).Add(2*time.Second + 100*time.Millisecond)))
+	if err := biller.Meter(ctx); err != nil {
+		t.Fatal(err)
+	}
+	// Its subscription ends: the final invoice carries the usage.
+	operator := headers{"Authorization": "Bearer " + billingKey}
+	rest(t, http.MethodPost, billingURL+"/v1/subscriptions/external_id%3A"+billed+":terminate", operator,
+		`{"on_termination_invoice":"TERMINATION_INVOICE_GENERATE"}`, nil)
+	inv := awaitInvoice(t, billingURL, operator, billed)
+	units := map[string]string{}
+	for _, f := range inv.Fees {
+		units[f.Code] = f.Units
+	}
+	if units[billing.MetricEvents] != "3" || units[billing.MetricCustomers] != "1" {
+		t.Errorf("invoice fees got = %v, want = 3 events and 1 customer", units)
 	}
 
 	// The first organization moves to the other cell: the control plane

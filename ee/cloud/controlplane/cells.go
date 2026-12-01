@@ -14,7 +14,9 @@ import (
 
 	"connectrpc.com/connect/v2"
 	"connectrpc.com/connect/v2/connecthttp"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/tanvoxyz/tanvo/ee/cloud/billing"
 	"github.com/tanvoxyz/tanvo/ee/cloud/directory"
 	"github.com/tanvoxyz/tanvo/ee/cloud/moves"
 	"github.com/tanvoxyz/tanvo/ee/cloud/placement"
@@ -59,8 +61,9 @@ type CellClients struct {
 }
 
 var (
-	_ Cells       = (*CellClients)(nil)
-	_ moves.Cells = (*CellClients)(nil)
+	_ Cells         = (*CellClients)(nil)
+	_ moves.Cells   = (*CellClients)(nil)
+	_ billing.Cells = (*CellClients)(nil)
 )
 
 // NewCellClients returns the clients signing with signer and sending
@@ -140,6 +143,27 @@ func (c *CellClients) Placement(ctx context.Context, cell registry.Cell, org str
 		return moves.Placement{}, fmt.Errorf("controlplane: cell %s: placement of %s: unknown state %v", cell.ID, org, p.GetState())
 	}
 	return moves.Placement{State: state, Epoch: p.GetEpoch()}, nil
+}
+
+// Usage returns the usage of cell's organizations over [from, to); it
+// implements [billing.Cells].
+func (c *CellClients) Usage(ctx context.Context, cell registry.Cell, from, to time.Time) ([]billing.Usage, error) {
+	cl, err := c.client(cell)
+	if err != nil {
+		return nil, err
+	}
+	res, err := cl.ListUsage(ctx, celladminv1.ListUsageRequest_builder{StartTime: timestamppb.New(from), EndTime: timestamppb.New(to)}.Build())
+	if err != nil {
+		return nil, fmt.Errorf("controlplane: cell %s: list usage: %w", cell.ID, err)
+	}
+	out := make([]billing.Usage, len(res.GetUsage()))
+	for i, u := range res.GetUsage() {
+		out[i] = billing.Usage{
+			Organization: u.GetOrganizationId(), EventsIngested: u.GetEventsIngested(),
+			InvoicesFinalized: u.GetInvoicesFinalized(), Customers: u.GetCustomers(),
+		}
+	}
+	return out, nil
 }
 
 // IdentityProfiles reads profiles from identity's AuthService.

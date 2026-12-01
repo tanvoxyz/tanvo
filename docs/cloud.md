@@ -4,7 +4,7 @@
 
 This document designs Tanvo Cloud as one system: the control plane, regions, cells, routing, identity, placement, organization moves, releases and the console. It also keeps self-hosted Tanvo first-class. It extends [Architecture §13](architecture.md#13-deployment). Where this document and the architecture blueprint disagree about the Cloud, this document wins and the blueprint must be corrected.
 
-Status: **in progress**, revised 2026-12-01. Phases 0 to 2 and items 3.1 to 3.4 of the [implementation plan](#13-implementation-plan) are built; Cloud billing and the console are not.
+Status: **in progress**, revised 2026-12-01. Phases 0 to 2 and items 3.1 to 3.5 of the [implementation plan](#13-implementation-plan) are built; the console is not.
 
 Tanvo has not been released, so this design carries no backward compatibility. Formats, URLs, schemas and contracts change in place, and [§13.1](#131-phase-0-pre-release-cleanup) removes what the code kept for its own earlier versions.
 
@@ -312,7 +312,7 @@ Access tokens are signed for 10 minutes. While the control plane is unreachable,
 Tanvo Cloud is billed by Tanvo ([Architecture §13.3](architecture.md#133-tanvo-cloud)) through an ordinary organization, **Tanvo Cloud Billing**, in the internal cell:
 
 * Each Cloud organization is a customer there, subscribed to its plan.
-* Each cell meters its organizations and sends the usage through the public ingestion API: events ingested, invoices issued, active customers and so on.
+* The control plane meters the cells: it pulls each cell's usage through `CellAdminService.ListUsage` (events ingested, invoices finalized, customers) window by window, and sends it to the billing organization through the public ingestion API. A cell stays a plain Tanvo installation that knows nothing of the billing organization.
 * The plan's entitlements (`ee/*` services, ingestion limits, dedicated cells) are pushed by the control plane into the directory. The router enforces the limits, and the service tokens carry the services.
 * The console's **Plan and billing** page shows the account's subscription, usage and invoices, read through a customer portal token issued by the control plane.
 
@@ -407,6 +407,8 @@ Each error is written in the request's protocol: Connect, gRPC or gRPC-Web. Rate
 * A move the cells still disagree on, or whose recovery the lock refuses, stays running for the next resume.
 
 The directory changes only once, after the cells switched. Until then a router that meets the old cell's refusal at an epoch past the directory's answers `Unavailable` / `organization_moving` with `Retry-After`. The clock does no work for a `read_only` organization, nor for a copy still being imported, so only the side that owns the organization bills it, whenever the move runs. A chaos test injects each fault at each step: the orchestrator crashing, the mover killed or failing, and a cell not answering. It injects a second fault at each step of the first resume. After a last resume, exactly one cell owns the organization, the directory names that cell at its epoch, and no two cells were ever in a state to bill it. An end-to-end test moves an organization between two `tanvo` cells through the control plane and follows it through the router. Not done: the moves' rate limit and automatic rebalancing (4.3).
+
+**Cloud billing (3.5).** `ee/cloud/billing` runs in `tanvo-cloud serve` when `TANVO_CLOUD_BILLING_URL` is set, every `TANVO_CLOUD_BILLING_INTERVAL` (one minute), and once with `tanvo-cloud bill`. It reaches the billing organization through its public API with the API key `TANVO_CLOUD_BILLING_API_KEY`. Each run first syncs: every organization of the directory gets a customer and a subscription whose external IDs are the organization's ID, on `TANVO_CLOUD_BILLING_PLAN` when it has none, and the directory's limits of each organization become those its plan has in `plans/<code>.yaml` of the registry. Then it meters: for each serving cell it reads the windows of `TANVO_CLOUD_METER_WINDOW` (one hour, aligned on the Unix epoch) that ended `TANVO_CLOUD_METER_LAG` (ten minutes) ago, from a watermark per cell in `cloud.metering`, and sends each organization's usage as the events `tanvo_cloud_events`, `tanvo_cloud_invoices` and `tanvo_cloud_customers`, timestamped just before the window's end. Their transaction IDs name the organization, the metric and the window, so a window sent again after a crash, or reported by both sides of a move, is counted once; the watermark moves only after the window is sent. An end-to-end test runs a billing cell, meters an organization's events through the router, and finds them on its invoice.
 
 ### 13.5 Phase 4: Console and Launch
 

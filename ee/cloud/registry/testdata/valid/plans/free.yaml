@@ -1,0 +1,4 @@
+plan: free
+limits:
+  requests_per_second: 10
+  burst: 20
