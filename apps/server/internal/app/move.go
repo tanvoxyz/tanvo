@@ -8,6 +8,7 @@ import (
 	"io"
 	"log/slog"
 	"maps"
+	"slices"
 	"strings"
 	"time"
 
@@ -125,6 +126,9 @@ func MoveOrganization(ctx context.Context, in MoveInput, tp trace.TracerProvider
 	if err := mv.open(ctx); err != nil {
 		return MoveReport{}, err
 	}
+	if err := mv.lock(ctx); err != nil {
+		return MoveReport{}, err
+	}
 	p, err := mv.placement(ctx, mv.srcStore)
 	if err != nil {
 		return MoveReport{}, err
@@ -153,12 +157,109 @@ func MoveOrganization(ctx context.Context, in MoveInput, tp trace.TracerProvider
 	return rep, nil
 }
 
+// close runs the closers in reverse order of opening.
 func (mv *mover) close() error {
 	var errs []error
-	for _, c := range mv.closers {
+	for _, c := range slices.Backward(mv.closers) {
 		errs = append(errs, c())
 	}
 	return errors.Join(errs...)
+}
+
+// ErrMoveInProgress reports a move of the organization another process
+// runs from the same source.
+var ErrMoveInProgress = errors.New("move: another move of the organization is in progress")
+
+// lock takes the organization's move lock in the source: a session
+// advisory lock on a connection held until the move ends. The server
+// releases it when the process holding it dies, so that a recovery waits
+// for no dead move and never runs beside a live one.
+func (mv *mover) lock(ctx context.Context) error {
+	pc, err := mv.src.Acquire(ctx)
+	if err != nil {
+		return fmt.Errorf("move: lock: %w", err)
+	}
+	// The connection leaves the pool: closing it ends the session and
+	// releases the lock.
+	conn := pc.Hijack()
+	release := func() error { return conn.Close(context.WithoutCancel(ctx)) }
+	var ok bool
+	if err := conn.QueryRow(ctx, "SELECT pg_try_advisory_lock(hashtextextended($1, 0))", "tanvo_move:"+mv.in.Org.String()).Scan(&ok); err != nil {
+		return errors.Join(fmt.Errorf("move: lock: %w", err), release())
+	}
+	if !ok {
+		return errors.Join(fmt.Errorf("%w: %s", ErrMoveInProgress, mv.in.Org), release())
+	}
+	mv.closers = append(mv.closers, release)
+	return nil
+}
+
+// MoveOutcome is how [RecoverMove] left a stopped move.
+type MoveOutcome string
+
+// The outcomes of [RecoverMove].
+const (
+	// MoveCompleted: the target had taken the organization over, and the
+	// source is marked moved.
+	MoveCompleted MoveOutcome = "completed"
+	// MoveRolledBack: the copy is deleted from the target, and the
+	// organization is active in the source at its epoch.
+	MoveRolledBack MoveOutcome = "rolled_back"
+)
+
+// RecoverMove finishes a move whose process stopped (it was killed, or it
+// failed while rolling back): when the target holds the organization
+// active at a later epoch than the source, the source is marked moved at
+// it; otherwise the copy is rolled back. It is idempotent, so it also
+// reports how a finished move ended, and it fails with
+// [ErrMoveInProgress] while a move of the organization runs. It returns
+// the outcome and the organization's epoch.
+func RecoverMove(ctx context.Context, in MoveInput, tp trace.TracerProvider, mp metric.MeterProvider) (out MoveOutcome, epoch int64, err error) {
+	if in.Log == nil {
+		in.Log = slog.Default()
+	}
+	mv := &mover{in: in, log: in.Log.With(slog.String("organization_id", in.Org.String())), tp: tp, mp: mp}
+	defer func() { err = errors.Join(err, mv.close()) }()
+	if err := mv.open(ctx); err != nil {
+		return "", 0, err
+	}
+	if err := mv.lock(ctx); err != nil {
+		return "", 0, err
+	}
+	src, err := mv.placement(ctx, mv.srcStore)
+	if err != nil {
+		return "", 0, fmt.Errorf("move: recover: source: %w", err)
+	}
+	dst, err := mv.placement(ctx, mv.dstStore)
+	if err != nil && !errors.Is(err, core.ErrNotFound) {
+		return "", 0, fmt.Errorf("move: recover: target: %w", err)
+	}
+	// The target's copy of the organization's row is a replica of the
+	// source's until the switch raises its epoch; a recovered move has
+	// both at the same epoch.
+	switched := err == nil && dst.Lifecycle != organization.LifecycleMoved &&
+		(dst.Epoch > src.Epoch || src.Lifecycle == organization.LifecycleMoved && dst.Epoch == src.Epoch)
+	if switched {
+		if src.Lifecycle != organization.LifecycleMoved || src.Epoch != dst.Epoch {
+			if _, err := setOrganizationState(ctx, mv.srcStore, in.Org, organization.LifecycleMoved, dst.Epoch); err != nil {
+				return "", 0, err
+			}
+		}
+		errs := []error{mv.m.FinishImport(ctx, mv.dst), mv.m.DropExport(ctx, mv.src)}
+		if err := errors.Join(errs...); err != nil {
+			return "", 0, fmt.Errorf("move: recover: %w", err)
+		}
+		mv.log.InfoContext(ctx, "move: recovered, completed", slog.Int64("epoch", dst.Epoch))
+		return MoveCompleted, dst.Epoch, nil
+	}
+	if src.Lifecycle == organization.LifecycleMoved {
+		return "", 0, fmt.Errorf("move: recover: organization %s is moved out of the source, and the target does not hold it", in.Org)
+	}
+	if err := mv.rollback(ctx, src.Epoch); err != nil {
+		return "", 0, fmt.Errorf("move: recover: roll back: %w", err)
+	}
+	mv.log.InfoContext(ctx, "move: recovered, rolled back", slog.Int64("epoch", src.Epoch))
+	return MoveRolledBack, src.Epoch, nil
 }
 
 // open connects to both sides and checks they are distinct and alike.

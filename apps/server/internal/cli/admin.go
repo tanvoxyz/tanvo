@@ -219,8 +219,9 @@ func newOrg(env *Env, file *string) *cobra.Command {
 
 func newOrgMove(env *Env, file *string) *cobra.Command {
 	var (
-		in     app.MoveInput
-		target string
+		in          app.MoveInput
+		target      string
+		recoverMove bool
 	)
 	cmd := &cobra.Command{
 		Use:   "move <organization id>",
@@ -233,7 +234,11 @@ func newOrgMove(env *Env, file *string) *cobra.Command {
 			"read-only, for under a minute usually, until its ingestion, running jobs and replication settle and\n" +
 			"its pending jobs are moved; it ends active at the next epoch in the target and moved here. A failure\n" +
 			"before the switch deletes the copy and leaves it active here. Its data here stays until\n" +
-			"`tanvo admin org purge`.",
+			"`tanvo admin org purge`.\n\n" +
+			"With --recover it finishes a move whose process stopped instead: when the target holds the\n" +
+			"organization at a later epoch, it is marked moved here; otherwise the copy is deleted and it is active\n" +
+			"here again. It prints the outcome, completed or rolled_back, and refuses while a move of the\n" +
+			"organization runs.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) (err error) {
 			ctx := cmd.Context()
@@ -253,6 +258,14 @@ func newOrgMove(env *Env, file *string) *cobra.Command {
 				return fmt.Errorf("target: %w", err)
 			}
 			in.Log = tel.Logger
+			if recoverMove {
+				out, epoch, err := app.RecoverMove(ctx, in, tel.TracerProvider, tel.MeterProvider)
+				if err != nil {
+					return err
+				}
+				_, err = fmt.Fprintf(cmd.OutOrStdout(), "organization_id: %s\noutcome: %s\nepoch: %d\n", in.Org, out, epoch)
+				return err
+			}
 			rep, err := app.MoveOrganization(ctx, in, tel.TracerProvider, tel.MeterProvider)
 			if err != nil {
 				return err
@@ -272,6 +285,7 @@ func newOrgMove(env *Env, file *string) *cobra.Command {
 	cmd.Flags().BoolVar(&in.ClickHouseSecure, "clickhouse-secure", false, "reach --clickhouse-source with TLS")
 	cmd.Flags().DurationVar(&in.Timeout, "timeout", 5*time.Minute, "longest the organization stays read-only before the move is rolled back")
 	cmd.Flags().DurationVar(&in.CopyTimeout, "copy-timeout", time.Hour, "longest the initial copy takes before the move is rolled back")
+	cmd.Flags().BoolVar(&recoverMove, "recover", false, "finish a move whose process stopped: complete it if the target took over, else roll it back")
 	return cmd
 }
 

@@ -3,6 +3,7 @@ package cli_test
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -12,8 +13,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
+
+	"github.com/tanvoxyz/tanvo/apps/server/internal/app"
 	"github.com/tanvoxyz/tanvo/apps/server/internal/cli"
+	"github.com/tanvoxyz/tanvo/libs/core"
 	"github.com/tanvoxyz/tanvo/libs/jobs"
+	"github.com/tanvoxyz/tanvo/libs/store"
 )
 
 // TestMoveOrganization moves an organization between two installations,
@@ -212,4 +218,116 @@ func postCtx(ctx context.Context, url, key, body string) (int, []byte) {
 	var b bytes.Buffer
 	_, _ = b.ReadFrom(resp.Body)
 	return resp.StatusCode, b.Bytes()
+}
+
+// TestRecoverMove recovers the moves a killed process leaves: a copy
+// started and the source read-only is rolled back, and a target that took
+// the organization over has the source marked moved. A recovery refuses
+// while another process holds the organization's move lock.
+func TestRecoverMove(t *testing.T) {
+	t.Parallel()
+	args := []string{"-c", "wal_level=logical"}
+	start := time.Date(2023, 1, 1, 0, 0, 0, 0, time.UTC)
+	src := newScenario(t, start, scenarioOptions{postgresArgs: args})
+	dst := newScenario(t, start, scenarioOptions{postgresArgs: args, email: "admin@target.test", organization: "Target"})
+	if src.pg.IP == "" {
+		t.Skip("the Docker engine reports no container address")
+	}
+	ctx := t.Context()
+	src.api(http.MethodPost, "/v1/customers", map[string]any{"external_id": "customer-1", "name": "Customer 1"})
+	target := filepath.Join(t.TempDir(), "target.toml")
+	if err := os.WriteFile(target, fmt.Appendf(nil, "database_url = %q\n", envValue(dst.environ, "TANVO_DATABASE_URL")), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	conninfo := fmt.Sprintf("host=%s port=5432 user=tanvo password=tanvo dbname=tanvo", src.pg.IP)
+	run := func(extra ...string) (string, error) {
+		var out bytes.Buffer
+		err := cli.Run(ctx, append([]string{"admin", "org", "move", src.org, "--target-config", target, "--source-conninfo", conninfo}, extra...),
+			cli.Env{Environ: src.environ, Stdout: &out})
+		return out.String(), err
+	}
+	placement := func(s *scenario) string {
+		var state string
+		var epoch int64
+		err := s.pool.QueryRow(ctx, "SELECT lifecycle_state, epoch FROM organizations WHERE id = $1::uuid", src.org).Scan(&state, &epoch)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return "none"
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		return fmt.Sprintf("%s@%d", state, epoch)
+	}
+	org, err := core.ParseID[core.OrganizationID](src.org)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := store.Move{Org: org, Schemas: []string{"eventstore"}}
+
+	// A process killed during the copy left the replication running and
+	// the organization read-only.
+	if err := m.PrepareExport(ctx, src.pool); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.StartImport(ctx, dst.pool, conninfo); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.WaitSynced(ctx, src.pool, dst.pool, 100*time.Millisecond); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := src.pool.Exec(ctx, "UPDATE organizations SET lifecycle_state = 'read_only' WHERE id = $1::uuid", src.org); err != nil {
+		t.Fatal(err)
+	}
+
+	// Another process holds the move lock.
+	conn, err := src.pool.Acquire(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := conn.Exec(ctx, "SELECT pg_advisory_lock(hashtextextended($1, 0))", "tanvo_move:"+src.org); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := run("--recover"); !errors.Is(err, app.ErrMoveInProgress) {
+		t.Errorf("recover beside a running move error got = %v, want = %v", err, app.ErrMoveInProgress)
+	}
+	if _, err := conn.Exec(ctx, "SELECT pg_advisory_unlock_all()"); err != nil {
+		t.Fatal(err)
+	}
+	conn.Release()
+
+	out, err := run("--recover")
+	if err != nil || !strings.Contains(out, "outcome: rolled_back") {
+		t.Fatalf("recover got = %q, %v, want = outcome: rolled_back", out, err)
+	}
+	if got := placement(src) + " " + placement(dst); got != "active@1 none" {
+		t.Errorf("placements after the rollback got = %s, want = active@1 none", got)
+	}
+	var subs, slots int
+	if err := dst.pool.QueryRow(ctx, "SELECT count(*) FROM pg_subscription").Scan(&subs); err != nil {
+		t.Fatal(err)
+	}
+	if err := src.pool.QueryRow(ctx, "SELECT count(*) FROM pg_replication_slots").Scan(&slots); err != nil {
+		t.Fatal(err)
+	}
+	if subs != 0 || slots != 0 {
+		t.Errorf("subscriptions and slots after the rollback got = %d, %d, want = 0, 0", subs, slots)
+	}
+
+	// The move runs again, and a process killed after the switch left the
+	// source read-only at the old epoch.
+	if out, err := run(); err != nil {
+		t.Fatalf("org move error = %v; output %s", err, out)
+	}
+	if _, err := src.pool.Exec(ctx, "UPDATE organizations SET lifecycle_state = 'read_only', epoch = 1 WHERE id = $1::uuid", src.org); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		out, err = run("--recover")
+		if err != nil || !strings.Contains(out, "outcome: completed") || !strings.Contains(out, "epoch: 2") {
+			t.Fatalf("recover got = %q, %v, want = outcome: completed at epoch 2", out, err)
+		}
+	}
+	if got := placement(src) + " " + placement(dst); got != "moved@2 active@2" {
+		t.Errorf("placements after the recovery got = %s, want = moved@2 active@2", got)
+	}
 }
