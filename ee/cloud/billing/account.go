@@ -27,6 +27,14 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/subscription/v1/subscriptionv1connect"
 )
 
+// PlanInfo names a plan.
+type PlanInfo struct {
+	// Code is the plan's code.
+	Code string
+	// Name is its name.
+	Name string
+}
+
 // APIAccount is the billing organization reached through the public API
 // of its cell with one of its API keys.
 type APIAccount struct {
@@ -35,8 +43,8 @@ type APIAccount struct {
 	plans         catalogv1connect.PlanServiceClient
 	events        eventv1connect.EventServiceClient
 
-	mu    sync.Mutex
-	codes map[string]string // plan ID → code
+	mu   sync.Mutex
+	byID map[string]PlanInfo // by plan ID
 }
 
 var _ Account = (*APIAccount)(nil)
@@ -54,39 +62,58 @@ func NewAPIAccount(url, apiKey string, hc *http.Client) *APIAccount {
 		subscriptions: subscriptionv1connect.NewSubscriptionServiceClient(c),
 		plans:         catalogv1connect.NewPlanServiceClient(c),
 		events:        eventv1connect.NewEventServiceClient(c),
-		codes:         map[string]string{},
+		byID:          map[string]PlanInfo{},
 	}
 }
 
 // Plan implements [Account]: the code of the subscription's plan, or of
 // the plan it overrides.
 func (a *APIAccount) Plan(ctx context.Context, org string) (string, error) {
+	p, err := a.PlanOf(ctx, org)
+	return p.Code, err
+}
+
+// PlanOf returns the plan of org's subscription, or of the plan it
+// overrides, or [ErrNoSubscription].
+func (a *APIAccount) PlanOf(ctx context.Context, org string) (PlanInfo, error) {
 	res, err := a.subscriptions.GetSubscription(ctx, subscriptionv1.GetSubscriptionRequest_builder{SubscriptionId: new("external_id:" + org)}.Build())
 	if connect.CodeOf(err) == connect.CodeNotFound {
-		return "", ErrNoSubscription
+		return PlanInfo{}, ErrNoSubscription
 	}
 	if err != nil {
-		return "", fmt.Errorf("billing: get subscription: %w", err)
+		return PlanInfo{}, fmt.Errorf("billing: get subscription: %w", err)
 	}
 	id := res.GetSubscription().GetParentPlanId()
 	if id == "" {
 		id = res.GetSubscription().GetPlanId()
 	}
 	a.mu.Lock()
-	code, ok := a.codes[id]
+	p, ok := a.byID[id]
 	a.mu.Unlock()
 	if ok {
-		return code, nil
+		return p, nil
 	}
-	p, err := a.plans.GetPlan(ctx, catalogv1.GetPlanRequest_builder{PlanId: &id}.Build())
+	got, err := a.plans.GetPlan(ctx, catalogv1.GetPlanRequest_builder{PlanId: &id}.Build())
 	if err != nil {
-		return "", fmt.Errorf("billing: get plan: %w", err)
+		return PlanInfo{}, fmt.Errorf("billing: get plan: %w", err)
 	}
-	code = p.GetPlan().GetCode()
+	p = PlanInfo{Code: got.GetPlan().GetCode(), Name: got.GetPlan().GetName()}
 	a.mu.Lock()
-	a.codes[id] = code
+	a.byID[id] = p
 	a.mu.Unlock()
-	return code, nil
+	return p, nil
+}
+
+// PortalURL returns a link to the customer portal of org's customer.
+func (a *APIAccount) PortalURL(ctx context.Context, org string) (string, error) {
+	res, err := a.customers.GeneratePortalUrl(ctx, customerv1.GeneratePortalUrlRequest_builder{CustomerId: new("external_id:" + org)}.Build())
+	if connect.CodeOf(err) == connect.CodeNotFound {
+		return "", ErrNoSubscription
+	}
+	if err != nil {
+		return "", fmt.Errorf("billing: generate portal url: %w", err)
+	}
+	return res.GetPortalUrl(), nil
 }
 
 // Subscribe implements [Account].

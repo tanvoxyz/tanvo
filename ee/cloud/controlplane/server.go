@@ -68,6 +68,9 @@ type Config struct {
 	Loads *Loads
 	// Profiles reads a member's profile from identity.
 	Profiles Profiles
+	// Billing is the billing organization; nil when Tanvo Cloud bills
+	// nothing, and the console shows no Plan and billing page.
+	Billing Billing
 	// Log logs the server's faults; nil discards.
 	Log *slog.Logger
 	// PollInterval is how often a waiting ListChanges looks again; 250ms

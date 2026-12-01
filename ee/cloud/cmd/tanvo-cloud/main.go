@@ -64,6 +64,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 
+	"github.com/tanvoxyz/tanvo/ee/cloud/billing"
 	"github.com/tanvoxyz/tanvo/ee/cloud/controlplane"
 	"github.com/tanvoxyz/tanvo/ee/cloud/directory"
 	"github.com/tanvoxyz/tanvo/ee/cloud/registry"
@@ -203,7 +204,7 @@ func run(ctx context.Context, args []string, getenv func(string) string) error {
 	case "bill":
 		hc := httpClient(tel)
 		cells := controlplane.NewCellClients(tokens.NewSigner(mcfg.cellAdmin, "tanvo-cloud", time.Now), hc)
-		return newBiller(tel, pool, mcfg.registry, cells, hc, bcfg).RunOnce(ctx)
+		return newBiller(tel, pool, mcfg.registry, cells, billing.NewAPIAccount(bcfg.url, bcfg.apiKey, hc), bcfg).RunOnce(ctx)
 	}
 	return serve(ctx, tel, pool, cfg, bcfg)
 }
@@ -293,6 +294,12 @@ func serve(ctx context.Context, tel *telemetry, pool *pgxpool.Pool, cfg serveCon
 	hc := httpClient(tel)
 	cells := controlplane.NewCellClients(tokens.NewSigner(cfg.cellAdmin, "tanvo-cloud", time.Now), hc)
 	loads := controlplane.NewLoads(cfg.registry, cells, tel.log)
+	var account *billing.APIAccount
+	var bill controlplane.Billing
+	if bcfg.enabled() {
+		account = billing.NewAPIAccount(bcfg.url, bcfg.apiKey, hc)
+		bill = account
+	}
 	handler, err := controlplane.New(controlplane.Config{
 		Registry: cfg.registry,
 		Store:    directory.New(pool, time.Now),
@@ -301,6 +308,7 @@ func serve(ctx context.Context, tel *telemetry, pool *pgxpool.Pool, cfg serveCon
 		Cells:    cells,
 		Loads:    loads,
 		Profiles: controlplane.NewIdentityProfiles(cfg.identityURL, hc),
+		Billing:  bill,
 		Log:      tel.log,
 	}).Handler()
 	if err != nil {
@@ -311,7 +319,7 @@ func serve(ctx context.Context, tel *telemetry, pool *pgxpool.Pool, cfg serveCon
 	loads.Refresh(ctx)
 	go loads.Run(ctx, loadInterval)
 	if bcfg.enabled() {
-		go newBiller(tel, pool, cfg.registry, cells, hc, bcfg).Run(ctx, bcfg.interval)
+		go newBiller(tel, pool, cfg.registry, cells, account, bcfg).Run(ctx, bcfg.interval)
 	}
 	srv := &http.Server{
 		Addr: cfg.listen,

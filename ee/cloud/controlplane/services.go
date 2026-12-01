@@ -6,13 +6,16 @@ package controlplane
 import (
 	"context"
 	"errors"
+	"slices"
 	"time"
 
 	"connectrpc.com/connect/v2"
 	"github.com/google/uuid"
 
+	"github.com/tanvoxyz/tanvo/ee/cloud/billing"
 	"github.com/tanvoxyz/tanvo/ee/cloud/directory"
 	"github.com/tanvoxyz/tanvo/ee/cloud/placement"
+	"github.com/tanvoxyz/tanvo/ee/cloud/registry"
 	cloudv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/cloud/v1"
 	"github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/cloud/v1/cloudv1connect"
 )
@@ -41,7 +44,7 @@ func (s *Server) entryProto(e directory.Entry) *cloudv1.DirectoryEntry {
 
 func (s *Server) regionProto(code string) *cloudv1.Region {
 	r, _ := s.cfg.Registry.Region(code)
-	return cloudv1.Region_builder{Code: new(r.Code), City: new(r.City), Endpoint: new(r.Endpoint)}.Build()
+	return cloudv1.Region_builder{Code: new(r.Code), City: new(r.City), Endpoint: new(r.Endpoint), Home: new(r.Home)}.Build()
 }
 
 // directoryService serves tanvo.cloud.v1.DirectoryService.
@@ -170,7 +173,9 @@ type accountService struct {
 }
 
 func (a *accountService) organizationProto(e directory.Entry) *cloudv1.AccountOrganization {
-	return cloudv1.AccountOrganization_builder{Id: new(e.ID), Name: new(e.Name), Slug: new(e.Slug), Region: a.s.regionProto(e.Region)}.Build()
+	return cloudv1.AccountOrganization_builder{
+		Id: new(e.ID), Name: new(e.Name), Slug: new(e.Slug), Region: a.s.regionProto(e.Region), State: new(states[e.State]),
+	}.Build()
 }
 
 // ListOrganizations implements [cloudv1connect.AccountServiceHandler].
@@ -248,4 +253,65 @@ func (a *accountService) begin(ctx context.Context, m member, req *cloudv1.Creat
 		return directory.Entry{}, a.s.internal(ctx, err)
 	}
 	return e, nil
+}
+
+// Billing is the billing organization, as the console's Plan and billing
+// page reads it (cloud §11).
+type Billing interface {
+	// PlanOf returns the plan of org's subscription, or
+	// [billing.ErrNoSubscription].
+	PlanOf(ctx context.Context, org string) (billing.PlanInfo, error)
+	// PortalURL returns a link to the customer portal of org's customer.
+	PortalURL(ctx context.Context, org string) (string, error)
+}
+
+// GetCapabilities implements [cloudv1connect.AccountServiceHandler].
+func (a *accountService) GetCapabilities(context.Context, *cloudv1.GetCapabilitiesRequest) (*cloudv1.GetCapabilitiesResponse, error) {
+	regions := slices.Clone(a.s.cfg.Registry.Regions)
+	slices.SortStableFunc(regions, func(x, y registry.Region) int {
+		switch {
+		case x.Home == y.Home:
+			return 0
+		case x.Home:
+			return -1
+		default:
+			return 1
+		}
+	})
+	out := make([]*cloudv1.Region, len(regions))
+	for i, r := range regions {
+		out[i] = a.s.regionProto(r.Code)
+	}
+	return cloudv1.GetCapabilitiesResponse_builder{Regions: out, Billing: new(a.s.cfg.Billing != nil)}.Build(), nil
+}
+
+// GetOrganizationBilling implements [cloudv1connect.AccountServiceHandler]:
+// for a member of the organization, its plan and a link to its customer
+// portal.
+func (a *accountService) GetOrganizationBilling(ctx context.Context, req *cloudv1.GetOrganizationBillingRequest) (*cloudv1.GetOrganizationBillingResponse, error) {
+	if a.s.cfg.Billing == nil {
+		return nil, connect.NewError(connect.CodeUnimplemented, "Tanvo Cloud bills no organization here")
+	}
+	entries, err := a.s.cfg.Store.MemberOrganizations(ctx, memberOf(ctx).UserID)
+	if err != nil {
+		return nil, a.s.internal(ctx, err)
+	}
+	org := req.GetOrganizationId()
+	if !slices.ContainsFunc(entries, func(e directory.Entry) bool { return e.ID == org }) {
+		return nil, connect.NewError(connect.CodePermissionDenied, "not a member of the organization")
+	}
+	plan, err := a.s.cfg.Billing.PlanOf(ctx, org)
+	if errors.Is(err, billing.ErrNoSubscription) {
+		return nil, connect.NewError(connect.CodeNotFound, "the organization has no subscription yet")
+	}
+	if err != nil {
+		a.s.cfg.Log.WarnContext(ctx, "controlplane: billing plan", "organization", org, "error", err)
+		return nil, connect.NewError(connect.CodeUnavailable, "billing is unavailable; retry later")
+	}
+	portal, err := a.s.cfg.Billing.PortalURL(ctx, org)
+	if err != nil && !errors.Is(err, billing.ErrNoSubscription) {
+		a.s.cfg.Log.WarnContext(ctx, "controlplane: billing portal", "organization", org, "error", err)
+		return nil, connect.NewError(connect.CodeUnavailable, "billing is unavailable; retry later")
+	}
+	return cloudv1.GetOrganizationBillingResponse_builder{Plan: new(plan.Code), PlanName: new(plan.Name), PortalUrl: new(portal)}.Build(), nil
 }

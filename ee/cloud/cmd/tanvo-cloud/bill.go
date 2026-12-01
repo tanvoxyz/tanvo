@@ -6,7 +6,6 @@ package main
 import (
 	"errors"
 	"fmt"
-	"net/http"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -71,7 +70,7 @@ func loadBillConfig(getenv func(string) string, required bool) (billConfig, erro
 }
 
 // newBiller returns the biller of cfg over the directory of pool.
-func newBiller(tel *telemetry, pool *pgxpool.Pool, reg *registry.Registry, cells *controlplane.CellClients, hc *http.Client, cfg billConfig) *billing.Biller {
+func newBiller(tel *telemetry, pool *pgxpool.Pool, reg *registry.Registry, cells *controlplane.CellClients, account billing.Account, cfg billConfig) *billing.Biller {
 	lag := cfg.lag
 	if lag == 0 {
 		lag = -1 // none
@@ -80,7 +79,7 @@ func newBiller(tel *telemetry, pool *pgxpool.Pool, reg *registry.Registry, cells
 		Directory:   directory.New(pool, time.Now),
 		Registry:    reg,
 		Cells:       cells,
-		Account:     billing.NewAPIAccount(cfg.url, cfg.apiKey, hc),
+		Account:     account,
 		DefaultPlan: cfg.plan,
 		Window:      cfg.window,
 		Lag:         lag,

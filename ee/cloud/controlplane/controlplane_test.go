@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -26,6 +27,7 @@ import (
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/tanvoxyz/tanvo/ee/cloud/billing"
 	"github.com/tanvoxyz/tanvo/ee/cloud/controlplane"
 	"github.com/tanvoxyz/tanvo/ee/cloud/directory"
 	"github.com/tanvoxyz/tanvo/ee/cloud/internal/pgtest"
@@ -106,7 +108,9 @@ type fixture struct {
 	key   ed25519.PrivateKey
 }
 
-func newFixture(t *testing.T) *fixture {
+// newFixture serves a control plane, with the options applied to its
+// configuration.
+func newFixture(t *testing.T, opts ...func(*controlplane.Config)) *fixture {
 	t.Helper()
 	reg := testRegistry(t)
 	store := directory.New(env.Pool(t), time.Now)
@@ -121,10 +125,14 @@ func newFixture(t *testing.T) *fixture {
 		t.Fatal(err)
 	}
 	cells := &fakeCells{created: map[string][]string{}, owners: map[string]controlplane.Profile{}}
-	h, err := controlplane.New(controlplane.Config{
+	cfg := controlplane.Config{
 		Registry: reg, Store: store, Callers: callers, Members: tokens.NewAccessVerifier(members, time.Now),
 		Cells: cells, Loads: controlplane.NewLoads(reg, cells, nil), Profiles: fakeProfiles{}, PollInterval: 20 * time.Millisecond,
-	}).Handler()
+	}
+	for _, o := range opts {
+		o(&cfg)
+	}
+	h, err := controlplane.New(cfg).Handler()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -326,5 +334,99 @@ func TestFeed(t *testing.T) {
 	look, err := dir.LookupOrganization(ctx, cloudv1.LookupOrganizationRequest_builder{OrganizationId: new(e.GetOrganizationId())}.Build())
 	if err != nil || look.GetEntry().GetCellId() != e.GetCellId() {
 		t.Errorf("LookupOrganization() got = %v (%v), want = %s", look, err, e.GetCellId())
+	}
+}
+
+// fakeBilling is a billing organization with one plan for every
+// organization in plans.
+type fakeBilling struct {
+	plans map[string]billing.PlanInfo
+}
+
+func (f fakeBilling) PlanOf(_ context.Context, org string) (billing.PlanInfo, error) {
+	p, ok := f.plans[org]
+	if !ok {
+		return billing.PlanInfo{}, billing.ErrNoSubscription
+	}
+	return p, nil
+}
+
+func (f fakeBilling) PortalURL(_ context.Context, org string) (string, error) {
+	return "https://billing.tanvo.cloud/customer-portal/" + org, nil
+}
+
+// TestCapabilities lists the regions, home first, and tells whether the
+// organizations are billed.
+func TestCapabilities(t *testing.T) {
+	for _, tt := range []struct {
+		name    string
+		billing controlplane.Billing
+		want    bool
+	}{
+		{name: "billed", billing: fakeBilling{}, want: true},
+		{name: "not billed"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newFixture(t, func(c *controlplane.Config) { c.Billing = tt.billing })
+			account := cloudv1connect.NewAccountServiceClient(f.client(f.memberToken(uuid.NewString())))
+			got, err := account.GetCapabilities(t.Context(), &cloudv1.GetCapabilitiesRequest{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			var codes []string
+			for _, r := range got.GetRegions() {
+				codes = append(codes, r.GetCode())
+			}
+			if !slices.Equal(codes, []string{"fra", "ams"}) || !got.GetRegions()[0].GetHome() || got.GetBilling() != tt.want {
+				t.Errorf("GetCapabilities() got = %v, want = fra (home), ams, billing %v", got, tt.want)
+			}
+		})
+	}
+}
+
+// TestOrganizationBilling returns a member's organization's plan and
+// portal, and refuses the others.
+func TestOrganizationBilling(t *testing.T) {
+	ctx := t.Context()
+	bill := fakeBilling{plans: map[string]billing.PlanInfo{}}
+	f := newFixture(t, func(c *controlplane.Config) { c.Billing = bill })
+	user := uuid.NewString()
+	account := cloudv1connect.NewAccountServiceClient(f.client(f.memberToken(user)))
+	org, err := account.CreateOrganization(ctx, cloudv1.CreateOrganizationRequest_builder{
+		Name: new("Acme"), Region: new("fra"), RequestId: new(uuid.NewString()),
+	}.Build())
+	if err != nil {
+		t.Fatal(err)
+	}
+	id := org.GetOrganization().GetId()
+	if _, err := cloudv1connect.NewClaimsServiceClient(f.client(cellToken)).Claim(ctx, cloudv1.ClaimRequest_builder{Claims: []*cloudv1.GlobalClaim{
+		cloudv1.GlobalClaim_builder{Kind: new("membership"), Key: new(user + ":" + id), Owner: new(id)}.Build(),
+	}}.Build()); err != nil {
+		t.Fatal(err)
+	}
+	get := func(c cloudv1connect.AccountServiceClient) (*cloudv1.GetOrganizationBillingResponse, error) {
+		return c.GetOrganizationBilling(ctx, cloudv1.GetOrganizationBillingRequest_builder{OrganizationId: new(id)}.Build())
+	}
+	if _, err := get(account); connect.CodeOf(err) != connect.CodeNotFound {
+		t.Errorf("GetOrganizationBilling() before the subscription got = %v, want = NotFound", err)
+	}
+	bill.plans[id] = billing.PlanInfo{Code: "pro", Name: "Pro"}
+	got, err := get(account)
+	if err != nil || got.GetPlan() != "pro" || got.GetPlanName() != "Pro" || !strings.HasSuffix(got.GetPortalUrl(), "/"+id) {
+		t.Errorf("GetOrganizationBilling() got = %v (%v), want = pro with its portal", got, err)
+	}
+	stranger := cloudv1connect.NewAccountServiceClient(f.client(f.memberToken(uuid.NewString())))
+	if _, err := get(stranger); connect.CodeOf(err) != connect.CodePermissionDenied {
+		t.Errorf("GetOrganizationBilling() of a stranger got = %v, want = PermissionDenied", err)
+	}
+	if list, err := account.ListOrganizations(ctx, &cloudv1.ListOrganizationsRequest{}); err != nil ||
+		list.GetOrganizations()[0].GetState() != cloudv1.LifecycleState_LIFECYCLE_STATE_ACTIVE {
+		t.Errorf("ListOrganizations() state got = %v (%v), want = active", list, err)
+	}
+
+	unbilled := newFixture(t)
+	_, err = get(cloudv1connect.NewAccountServiceClient(unbilled.client(unbilled.memberToken(user))))
+	if connect.CodeOf(err) != connect.CodeUnimplemented {
+		t.Errorf("GetOrganizationBilling() without billing got = %v, want = Unimplemented", err)
 	}
 }
