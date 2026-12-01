@@ -26,6 +26,11 @@ const (
 	// ClaimX402Transaction is the "<network>:<transaction hash>" of an x402
 	// settlement, owned by the organization it settles for.
 	ClaimX402Transaction ClaimKind = "x402_transaction"
+	// ClaimMembership is "<user id>:<organization id>" of an active
+	// membership, owned by the organization. It is unique by construction:
+	// the control plane keeps it as its index of memberships, from which a
+	// member's organization switcher lists their organizations.
+	ClaimMembership ClaimKind = "membership"
 )
 
 // GlobalClaim is a key of a kind, held by an owner (an organization or a

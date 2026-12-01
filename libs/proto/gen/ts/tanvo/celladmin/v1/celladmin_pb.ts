@@ -24,7 +24,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file tanvo/celladmin/v1/celladmin.proto.
  */
 export const file_tanvo_celladmin_v1_celladmin: GenFile = /*@__PURE__*/
-  fileDesc("CiJ0YW52by9jZWxsYWRtaW4vdjEvY2VsbGFkbWluLnByb3RvEhJ0YW52by5jZWxsYWRtaW4udjEiuAEKFENlbGxBZG1pblRva2VuQ2xhaW1zEg8KB3ZlcnNpb24YASABKAUSDgoGa2V5X2lkGAIgASgJEg8KB2NlbGxfaWQYAyABKAkSDwoHc3ViamVjdBgEIAEoCRItCglpc3N1ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIk0KCVBsYWNlbWVudBIxCgVzdGF0ZRgBIAEoDjIiLnRhbnZvLmNlbGxhZG1pbi52MS5MaWZlY3ljbGVTdGF0ZRINCgVlcG9jaBgCIAEoAyIQCg5HZXRDZWxsUmVxdWVzdCJvCg9HZXRDZWxsUmVzcG9uc2USDwoHY2VsbF9pZBgBIAEoCRIOCgZyZWdpb24YAiABKAkSDwoHdmVyc2lvbhgDIAEoCRIqCgRsb2FkGAQgASgLMhwudGFudm8uY2VsbGFkbWluLnYxLkNlbGxMb2FkIogBCghDZWxsTG9hZBIVCg1vcmdhbml6YXRpb25zGAEgASgDEhsKE3Bvc3RncmVzX2RhdGFfYnl0ZXMYAiABKAMSFwoPZXZlbnRzX2xhc3RfZGF5GAMgASgDEi8KC21lYXN1cmVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKeAQoZQ3JlYXRlT3JnYW5pemF0aW9uUmVxdWVzdBIoCg9vcmdhbml6YXRpb25faWQYASABKAlCD+JBAQK6SAjIAQFyA7ABARIfCgRuYW1lGAIgASgJQhHiQQECukgKyAEBcgUQARj/ARIeCgRzbHVnGAMgASgJQhDiQQECukgJyAEBcgQQAxg/EhYKBWVwb2NoGAQgASgDQge6SAQiAigAInUKGkNyZWF0ZU9yZ2FuaXphdGlvblJlc3BvbnNlEhcKD29yZ2FuaXphdGlvbl9pZBgBIAEoCRIMCgRzbHVnGAIgASgJEjAKCXBsYWNlbWVudBgDIAEoCzIdLnRhbnZvLmNlbGxhZG1pbi52MS5QbGFjZW1lbnQiPwoTR2V0UGxhY2VtZW50UmVxdWVzdBIoCg9vcmdhbml6YXRpb25faWQYASABKAlCD+JBAQK6SAjIAQFyA7ABASJIChRHZXRQbGFjZW1lbnRSZXNwb25zZRIwCglwbGFjZW1lbnQYASABKAsyHS50YW52by5jZWxsYWRtaW4udjEuUGxhY2VtZW50IpoBChNTZXRQbGFjZW1lbnRSZXF1ZXN0EigKD29yZ2FuaXphdGlvbl9pZBgBIAEoCUIP4kEBArpICMgBAXIDsAEBEkEKBXN0YXRlGAIgASgOMiIudGFudm8uY2VsbGFkbWluLnYxLkxpZmVjeWNsZVN0YXRlQg7iQQECukgHggEEEAEgABIWCgVlcG9jaBgDIAEoA0IHukgEIgIoACJIChRTZXRQbGFjZW1lbnRSZXNwb25zZRIwCglwbGFjZW1lbnQYASABKAsyHS50YW52by5jZWxsYWRtaW4udjEuUGxhY2VtZW50KocBCg5MaWZlY3ljbGVTdGF0ZRIfChtMSUZFQ1lDTEVfU1RBVEVfVU5TUEVDSUZJRUQQABIaChZMSUZFQ1lDTEVfU1RBVEVfQUNUSVZFEAESHQoZTElGRUNZQ0xFX1NUQVRFX1JFQURfT05MWRACEhkKFUxJRkVDWUNMRV9TVEFURV9NT1ZFRBADMvIEChBDZWxsQWRtaW5TZXJ2aWNlEm0KB0dldENlbGwSIi50YW52by5jZWxsYWRtaW4udjEuR2V0Q2VsbFJlcXVlc3QaIy50YW52by5jZWxsYWRtaW4udjEuR2V0Q2VsbFJlc3BvbnNlIhmQAgHK8xgCMAGC0+STAgoSCC92MS9jZWxsEpwBChJDcmVhdGVPcmdhbml6YXRpb24SLS50YW52by5jZWxsYWRtaW4udjEuQ3JlYXRlT3JnYW5pemF0aW9uUmVxdWVzdBouLnRhbnZvLmNlbGxhZG1pbi52MS5DcmVhdGVPcmdhbml6YXRpb25SZXNwb25zZSInyvMYAjABgtPkkwIbOgEqIhYvdjEvY2VsbC9vcmdhbml6YXRpb25zEqYBCgxHZXRQbGFjZW1lbnQSJy50YW52by5jZWxsYWRtaW4udjEuR2V0UGxhY2VtZW50UmVxdWVzdBooLnRhbnZvLmNlbGxhZG1pbi52MS5HZXRQbGFjZW1lbnRSZXNwb25zZSJDkAIByvMYAjABgtPkkwI0EjIvdjEvY2VsbC9vcmdhbml6YXRpb25zL3tvcmdhbml6YXRpb25faWR9L3BsYWNlbWVudBKmAQoMU2V0UGxhY2VtZW50EicudGFudm8uY2VsbGFkbWluLnYxLlNldFBsYWNlbWVudFJlcXVlc3QaKC50YW52by5jZWxsYWRtaW4udjEuU2V0UGxhY2VtZW50UmVzcG9uc2UiQ8rzGAIwAYLT5JMCNzoBKiIyL3YxL2NlbGwvb3JnYW5pemF0aW9ucy97b3JnYW5pemF0aW9uX2lkfS9wbGFjZW1lbnRC3gEKFmNvbS50YW52by5jZWxsYWRtaW4udjFCDkNlbGxhZG1pblByb3RvUAFaSmdpdGh1Yi5jb20vdGFudm94eXovdGFudm8vbGlicy9wcm90by9nZW4vZ28vdGFudm8vY2VsbGFkbWluL3YxO2NlbGxhZG1pbnYxogIDVENYqgISVGFudm8uQ2VsbGFkbWluLlYxygISVGFudm9cQ2VsbGFkbWluXFYx4gIeVGFudm9cQ2VsbGFkbWluXFYxXEdQQk1ldGFkYXRh6gIUVGFudm86OkNlbGxhZG1pbjo6VjFiCGVkaXRpb25zcOgH", [file_buf_validate_validate, file_google_api_annotations, file_google_api_field_behavior, file_google_protobuf_timestamp, file_tanvo_common_v1_options]);
+  fileDesc("CiJ0YW52by9jZWxsYWRtaW4vdjEvY2VsbGFkbWluLnByb3RvEhJ0YW52by5jZWxsYWRtaW4udjEiuAEKFENlbGxBZG1pblRva2VuQ2xhaW1zEg8KB3ZlcnNpb24YASABKAUSDgoGa2V5X2lkGAIgASgJEg8KB2NlbGxfaWQYAyABKAkSDwoHc3ViamVjdBgEIAEoCRItCglpc3N1ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIk0KCVBsYWNlbWVudBIxCgVzdGF0ZRgBIAEoDjIiLnRhbnZvLmNlbGxhZG1pbi52MS5MaWZlY3ljbGVTdGF0ZRINCgVlcG9jaBgCIAEoAyIQCg5HZXRDZWxsUmVxdWVzdCJvCg9HZXRDZWxsUmVzcG9uc2USDwoHY2VsbF9pZBgBIAEoCRIOCgZyZWdpb24YAiABKAkSDwoHdmVyc2lvbhgDIAEoCRIqCgRsb2FkGAQgASgLMhwudGFudm8uY2VsbGFkbWluLnYxLkNlbGxMb2FkIogBCghDZWxsTG9hZBIVCg1vcmdhbml6YXRpb25zGAEgASgDEhsKE3Bvc3RncmVzX2RhdGFfYnl0ZXMYAiABKAMSFwoPZXZlbnRzX2xhc3RfZGF5GAMgASgDEi8KC21lYXN1cmVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLIAQoZQ3JlYXRlT3JnYW5pemF0aW9uUmVxdWVzdBIoCg9vcmdhbml6YXRpb25faWQYASABKAlCD+JBAQK6SAjIAQFyA7ABARIfCgRuYW1lGAIgASgJQhHiQQECukgKyAEBcgUQARj/ARIeCgRzbHVnGAMgASgJQhDiQQECukgJyAEBcgQQAxg/EhYKBWVwb2NoGAQgASgDQge6SAQiAigAEigKBW93bmVyGAUgASgLMhkudGFudm8uY2VsbGFkbWluLnYxLk93bmVyImAKBU93bmVyEiAKB3VzZXJfaWQYASABKAlCD+JBAQK6SAjIAQFyA7ABARIdCgVlbWFpbBgCIAEoCUIO4kEBArpIB8gBAXICYAESFgoEbmFtZRgDIAEoCUIIukgFcgMY/wEidQoaQ3JlYXRlT3JnYW5pemF0aW9uUmVzcG9uc2USFwoPb3JnYW5pemF0aW9uX2lkGAEgASgJEgwKBHNsdWcYAiABKAkSMAoJcGxhY2VtZW50GAMgASgLMh0udGFudm8uY2VsbGFkbWluLnYxLlBsYWNlbWVudCI/ChNHZXRQbGFjZW1lbnRSZXF1ZXN0EigKD29yZ2FuaXphdGlvbl9pZBgBIAEoCUIP4kEBArpICMgBAXIDsAEBIkgKFEdldFBsYWNlbWVudFJlc3BvbnNlEjAKCXBsYWNlbWVudBgBIAEoCzIdLnRhbnZvLmNlbGxhZG1pbi52MS5QbGFjZW1lbnQimgEKE1NldFBsYWNlbWVudFJlcXVlc3QSKAoPb3JnYW5pemF0aW9uX2lkGAEgASgJQg/iQQECukgIyAEBcgOwAQESQQoFc3RhdGUYAiABKA4yIi50YW52by5jZWxsYWRtaW4udjEuTGlmZWN5Y2xlU3RhdGVCDuJBAQK6SAeCAQQQASAAEhYKBWVwb2NoGAMgASgDQge6SAQiAigAIkgKFFNldFBsYWNlbWVudFJlc3BvbnNlEjAKCXBsYWNlbWVudBgBIAEoCzIdLnRhbnZvLmNlbGxhZG1pbi52MS5QbGFjZW1lbnQqhwEKDkxpZmVjeWNsZVN0YXRlEh8KG0xJRkVDWUNMRV9TVEFURV9VTlNQRUNJRklFRBAAEhoKFkxJRkVDWUNMRV9TVEFURV9BQ1RJVkUQARIdChlMSUZFQ1lDTEVfU1RBVEVfUkVBRF9PTkxZEAISGQoVTElGRUNZQ0xFX1NUQVRFX01PVkVEEAMy8gQKEENlbGxBZG1pblNlcnZpY2USbQoHR2V0Q2VsbBIiLnRhbnZvLmNlbGxhZG1pbi52MS5HZXRDZWxsUmVxdWVzdBojLnRhbnZvLmNlbGxhZG1pbi52MS5HZXRDZWxsUmVzcG9uc2UiGZACAcrzGAIwAYLT5JMCChIIL3YxL2NlbGwSnAEKEkNyZWF0ZU9yZ2FuaXphdGlvbhItLnRhbnZvLmNlbGxhZG1pbi52MS5DcmVhdGVPcmdhbml6YXRpb25SZXF1ZXN0Gi4udGFudm8uY2VsbGFkbWluLnYxLkNyZWF0ZU9yZ2FuaXphdGlvblJlc3BvbnNlIifK8xgCMAGC0+STAhs6ASoiFi92MS9jZWxsL29yZ2FuaXphdGlvbnMSpgEKDEdldFBsYWNlbWVudBInLnRhbnZvLmNlbGxhZG1pbi52MS5HZXRQbGFjZW1lbnRSZXF1ZXN0GigudGFudm8uY2VsbGFkbWluLnYxLkdldFBsYWNlbWVudFJlc3BvbnNlIkOQAgHK8xgCMAGC0+STAjQSMi92MS9jZWxsL29yZ2FuaXphdGlvbnMve29yZ2FuaXphdGlvbl9pZH0vcGxhY2VtZW50EqYBCgxTZXRQbGFjZW1lbnQSJy50YW52by5jZWxsYWRtaW4udjEuU2V0UGxhY2VtZW50UmVxdWVzdBooLnRhbnZvLmNlbGxhZG1pbi52MS5TZXRQbGFjZW1lbnRSZXNwb25zZSJDyvMYAjABgtPkkwI3OgEqIjIvdjEvY2VsbC9vcmdhbml6YXRpb25zL3tvcmdhbml6YXRpb25faWR9L3BsYWNlbWVudELeAQoWY29tLnRhbnZvLmNlbGxhZG1pbi52MUIOQ2VsbGFkbWluUHJvdG9QAVpKZ2l0aHViLmNvbS90YW52b3h5ei90YW52by9saWJzL3Byb3RvL2dlbi9nby90YW52by9jZWxsYWRtaW4vdjE7Y2VsbGFkbWludjGiAgNUQ1iqAhJUYW52by5DZWxsYWRtaW4uVjHKAhJUYW52b1xDZWxsYWRtaW5cVjHiAh5UYW52b1xDZWxsYWRtaW5cVjFcR1BCTWV0YWRhdGHqAhRUYW52bzo6Q2VsbGFkbWluOjpWMWIIZWRpdGlvbnNw6Ac", [file_buf_validate_validate, file_google_api_annotations, file_google_api_field_behavior, file_google_protobuf_timestamp, file_tanvo_common_v1_options]);
 
 /**
  * CellAdminTokenClaims are what a cell admin token grants: the
@@ -257,6 +257,15 @@ export type CreateOrganizationRequest = Message<"tanvo.celladmin.v1.CreateOrgani
    * @generated from field: int64 epoch = 4;
    */
   epoch: bigint;
+
+  /**
+   * The member who becomes its admin: the cell keeps a copy of their
+   * profile, whose source is Tanvo Cloud's identity (cloud §4.2). Not set,
+   * the organization has no member yet.
+   *
+   * @generated from field: tanvo.celladmin.v1.Owner owner = 5;
+   */
+  owner?: Owner | undefined;
 };
 
 /**
@@ -265,6 +274,41 @@ export type CreateOrganizationRequest = Message<"tanvo.celladmin.v1.CreateOrgani
  */
 export const CreateOrganizationRequestSchema: GenMessage<CreateOrganizationRequest> = /*@__PURE__*/
   messageDesc(file_tanvo_celladmin_v1_celladmin, 5);
+
+/**
+ * A member of Tanvo Cloud's identity, as a cell copies them.
+ *
+ * @generated from message tanvo.celladmin.v1.Owner
+ */
+export type Owner = Message<"tanvo.celladmin.v1.Owner"> & {
+  /**
+   * The user's ID in identity.
+   *
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+
+  /**
+   * Their email.
+   *
+   * @generated from field: string email = 2;
+   */
+  email: string;
+
+  /**
+   * Their name, if any.
+   *
+   * @generated from field: string name = 3;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message tanvo.celladmin.v1.Owner.
+ * Use `create(OwnerSchema)` to create a new message.
+ */
+export const OwnerSchema: GenMessage<Owner> = /*@__PURE__*/
+  messageDesc(file_tanvo_celladmin_v1_celladmin, 6);
 
 /**
  * The response of CreateOrganization.
@@ -299,7 +343,7 @@ export type CreateOrganizationResponse = Message<"tanvo.celladmin.v1.CreateOrgan
  * Use `create(CreateOrganizationResponseSchema)` to create a new message.
  */
 export const CreateOrganizationResponseSchema: GenMessage<CreateOrganizationResponse> = /*@__PURE__*/
-  messageDesc(file_tanvo_celladmin_v1_celladmin, 6);
+  messageDesc(file_tanvo_celladmin_v1_celladmin, 7);
 
 /**
  * The request of GetPlacement.
@@ -320,7 +364,7 @@ export type GetPlacementRequest = Message<"tanvo.celladmin.v1.GetPlacementReques
  * Use `create(GetPlacementRequestSchema)` to create a new message.
  */
 export const GetPlacementRequestSchema: GenMessage<GetPlacementRequest> = /*@__PURE__*/
-  messageDesc(file_tanvo_celladmin_v1_celladmin, 7);
+  messageDesc(file_tanvo_celladmin_v1_celladmin, 8);
 
 /**
  * The response of GetPlacement.
@@ -341,7 +385,7 @@ export type GetPlacementResponse = Message<"tanvo.celladmin.v1.GetPlacementRespo
  * Use `create(GetPlacementResponseSchema)` to create a new message.
  */
 export const GetPlacementResponseSchema: GenMessage<GetPlacementResponse> = /*@__PURE__*/
-  messageDesc(file_tanvo_celladmin_v1_celladmin, 8);
+  messageDesc(file_tanvo_celladmin_v1_celladmin, 9);
 
 /**
  * The request of SetPlacement.
@@ -376,7 +420,7 @@ export type SetPlacementRequest = Message<"tanvo.celladmin.v1.SetPlacementReques
  * Use `create(SetPlacementRequestSchema)` to create a new message.
  */
 export const SetPlacementRequestSchema: GenMessage<SetPlacementRequest> = /*@__PURE__*/
-  messageDesc(file_tanvo_celladmin_v1_celladmin, 9);
+  messageDesc(file_tanvo_celladmin_v1_celladmin, 10);
 
 /**
  * The response of SetPlacement.
@@ -397,7 +441,7 @@ export type SetPlacementResponse = Message<"tanvo.celladmin.v1.SetPlacementRespo
  * Use `create(SetPlacementResponseSchema)` to create a new message.
  */
 export const SetPlacementResponseSchema: GenMessage<SetPlacementResponse> = /*@__PURE__*/
-  messageDesc(file_tanvo_celladmin_v1_celladmin, 10);
+  messageDesc(file_tanvo_celladmin_v1_celladmin, 11);
 
 /**
  * An organization's lifecycle state (cloud §7.2).

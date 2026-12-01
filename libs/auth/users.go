@@ -56,6 +56,11 @@ type UsersConfig struct {
 	SignupDisabled bool
 	// Organizations creates the organization of a sign-up.
 	Organizations OrganizationCreator
+	// IdentityOnly runs the installation as Tanvo Cloud's identity (cloud
+	// §4): a sign-up creates only the user, whose organizations the
+	// control plane creates in their cells, and a sign-in does not ask for
+	// a membership, which the cells check on every request.
+	IdentityOnly bool
 }
 
 // SignedIn is the outcome of a sign-in or sign-up: the user, the session
@@ -129,15 +134,17 @@ func (u *Users) Login(ctx context.Context, email, password string, meta SessionM
 		if !ok {
 			return rule(CodeIncorrectLoginOrPassword)
 		}
-		ms, err = r.Memberships.ListActiveByUser(ctx, user.ID)
-		if err != nil {
-			return fmt.Errorf("list memberships: %w", err)
-		}
-		if len(ms) == 0 {
-			return rule(CodeIncorrectLoginOrPassword)
-		}
-		if err := checkLoginMethod(ctx, r, user.ID, organization.AuthenticationMethodEmailPassword); err != nil {
-			return err
+		if !u.cfg.IdentityOnly {
+			ms, err = r.Memberships.ListActiveByUser(ctx, user.ID)
+			if err != nil {
+				return fmt.Errorf("list memberships: %w", err)
+			}
+			if len(ms) == 0 {
+				return rule(CodeIncorrectLoginOrPassword)
+			}
+			if err := checkLoginMethod(ctx, r, user.ID, organization.AuthenticationMethodEmailPassword); err != nil {
+				return err
+			}
 		}
 		if rehash {
 			if user.PasswordHash, err = u.hasher.Hash(password); err != nil {
@@ -166,7 +173,9 @@ func (u *Users) open(ctx context.Context, s *SignedIn, method organization.Authe
 }
 
 // Register creates a user with password, an organization named orgName
-// and an admin membership, and signs the user in.
+// and an admin membership, and signs the user in. With
+// [UsersConfig.IdentityOnly] it creates only the user, and orgName is
+// ignored.
 func (u *Users) Register(ctx context.Context, email, password, orgName string, meta SessionMeta) (*SignedIn, error) {
 	if password == "" {
 		return nil, fieldError("password", core.CodeRequired)
@@ -208,6 +217,10 @@ func (u *Users) register(ctx context.Context, email string, passwordHash []byte,
 			}
 			return err
 		}
+		out.User, out.newUser = user, true
+		if u.cfg.IdentityOnly {
+			return nil
+		}
 		org, err := u.cfg.Organizations.CreateOrganization(ctx, r, orgName)
 		if err != nil {
 			return err
@@ -221,6 +234,9 @@ func (u *Users) register(ctx context.Context, email string, passwordHash []byte,
 	})
 	if err != nil {
 		return nil, err
+	}
+	if out.Organization == nil {
+		return out, nil
 	}
 	u.d.record(ctx, SecurityEvent{OrganizationID: out.Organization.ID, UserID: out.User.ID, Type: SecurityLogUser, Event: EventUserSignedUp, Resources: map[string]any{
 		"email": out.User.Email, "roles": []string{string(permission.BuiltInRoleAdmin)},

@@ -151,6 +151,9 @@ func New(ctx context.Context, o Options) (_ *App, err error) {
 	if a.replica != nil {
 		sopts = append(sopts, store.WithReplica(a.replica, cfg.DatabaseReplicaMaxLag))
 	}
+	if cfg.CloudURL != "" {
+		sopts = append(sopts, store.WithGlobalClaims(newCloudClaims(cfg.CloudURL, cfg.CloudToken, otelhttp.NewTransport(http.DefaultTransport, otelhttp.WithTracerProvider(tp)))))
+	}
 	a.logs = logArchive(a.ch)
 	sopts = append(sopts, logArchiveOptions(a.logs)...)
 	a.store = store.New(a.pool, sopts...)
@@ -307,7 +310,7 @@ func New(ctx context.Context, o Options) (_ *App, err error) {
 		if a.api, err = newAPI(mux, APIOptions{
 			Tx: a.store, Ingest: svc, EventReader: reader, AttributedUsage: a.stores, Billing: a.billing, MaxBytes: cfg.HTTPMaxBodyBytes, TrustedProxies: cfg.TrustedProxies,
 			Log: a.log, TracerProvider: tp, MeterProvider: mp, Clock: clock, AppURL: cfg.AppURL, APIURL: cfg.APIURL,
-			DisableSignup: cfg.DisableSignup, AnalyticsCacheTTL: cfg.AnalyticsCacheTTL,
+			DisableSignup: cfg.DisableSignup, IdentityOnly: cfg.IdentityOnly, AnalyticsCacheTTL: cfg.AnalyticsCacheTTL,
 			AnalyticsCache: a.caches.named(cacheAnalytics, memoryCacheEntries), X402Reservations: a.caches.x402Reservations(), APIKeyCache: a.caches.sharedOnly(cacheAPIKeys), APIKeyCacheTTL: cfg.APIKeyCacheTTL, AuthAttempts: a.caches.attempts(), GoogleClientID: cfg.GoogleAuthClientID, GoogleClientSecret: cfg.GoogleAuthClientSecret,
 			WebhooksAllowPrivate: cfg.WebhooksAllowPrivate, OIDCAllowPrivate: cfg.OIDCAllowPrivate, SSOCrossOrganizationSessions: cfg.SSOCrossOrganizationSessions, SecretKey: secretKey,
 			ServiceTokenKeys: serviceTokenKeys, AccessTokenKeys: accessTokenKeys, AccessTokenPublicKeys: accessTokenPublicKeys,

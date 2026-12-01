@@ -163,6 +163,28 @@ message CreateOrganizationRequest {
   ];
   // The placement epoch; 1 when not set.
   int64 epoch = 4 [(buf.validate.field).int64.gte = 0];
+  // The member who becomes its admin: the cell keeps a copy of their
+  // profile, whose source is Tanvo Cloud's identity (cloud §4.2). Not set,
+  // the organization has no member yet.
+  Owner owner = 5;
+}
+
+// A member of Tanvo Cloud's identity, as a cell copies them.
+message Owner {
+  // The user's ID in identity.
+  string user_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  // Their email.
+  string email = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.email = true
+  ];
+  // Their name, if any.
+  string name = 3 [(buf.validate.field).string.max_len = 255];
 }
 
 // The response of CreateOrganization.

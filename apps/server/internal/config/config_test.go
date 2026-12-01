@@ -489,3 +489,23 @@ func TestCellAdminPublicKeys(t *testing.T) {
 		})
 	}
 }
+
+func TestCloud(t *testing.T) {
+	for _, tt := range []struct {
+		name   string
+		env    []string
+		errKey string
+	}{
+		{name: "unset"},
+		{name: "url and token", env: []string{"TANVO_CLOUD_URL=http://control-plane:8080", "TANVO_CLOUD_TOKEN=t", "TANVO_IDENTITY_ONLY=true"}},
+		{name: "url without token", env: []string{"TANVO_CLOUD_URL=http://control-plane:8080"}, errKey: "TANVO_CLOUD_TOKEN"},
+		{name: "not a url", env: []string{"TANVO_CLOUD_URL=control-plane", "TANVO_CLOUD_TOKEN=t"}, errKey: "TANVO_CLOUD_URL"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			_, _, err := config.Load(config.Source{Environ: append([]string{dsn}, tt.env...)})
+			if (err != nil) != (tt.errKey != "") || err != nil && !strings.Contains(err.Error(), tt.errKey) {
+				t.Errorf("Load() error got = %v, want = one naming %q", err, tt.errKey)
+			}
+		})
+	}
+}

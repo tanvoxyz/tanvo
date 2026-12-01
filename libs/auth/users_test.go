@@ -148,3 +148,20 @@ func TestUsersLoginUpgradesHash(t *testing.T) {
 		t.Error("hash not upgraded to the current parameters")
 	}
 }
+
+func TestUsersIdentityOnly(t *testing.T) {
+	e := newEnv(t, UsersConfig{IdentityOnly: true})
+	out, err := e.users.Register(e.ctx, "new@example.com", "password", "ignored", SessionMeta{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out.User == nil || out.Organization != nil || out.Membership != nil || out.RefreshToken == "" {
+		t.Errorf("register got = %+v, want = a signed-in user without organization", out)
+	}
+	if _, err := e.users.Login(e.ctx, "new@example.com", "password", SessionMeta{}); err != nil {
+		t.Errorf("login without membership got = %v, want = nil", err)
+	}
+	if _, err := e.users.Login(e.ctx, "new@example.com", "wrong", SessionMeta{}); code(err) != CodeIncorrectLoginOrPassword {
+		t.Errorf("wrong password got = %v, want = %s", err, CodeIncorrectLoginOrPassword)
+	}
+}

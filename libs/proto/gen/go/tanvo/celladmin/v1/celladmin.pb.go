@@ -830,6 +830,7 @@ type CreateOrganizationRequest struct {
 	xxx_hidden_Name           *string                `protobuf:"bytes,2,opt,name=name"`
 	xxx_hidden_Slug           *string                `protobuf:"bytes,3,opt,name=slug"`
 	xxx_hidden_Epoch          int64                  `protobuf:"varint,4,opt,name=epoch"`
+	xxx_hidden_Owner          *Owner                 `protobuf:"bytes,5,opt,name=owner"`
 	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
 	XXX_presence              [1]uint32
 	unknownFields             protoimpl.UnknownFields
@@ -898,24 +899,35 @@ func (x *CreateOrganizationRequest) GetEpoch() int64 {
 	return 0
 }
 
+func (x *CreateOrganizationRequest) GetOwner() *Owner {
+	if x != nil {
+		return x.xxx_hidden_Owner
+	}
+	return nil
+}
+
 func (x *CreateOrganizationRequest) SetOrganizationId(v string) {
 	x.xxx_hidden_OrganizationId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
 }
 
 func (x *CreateOrganizationRequest) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
 }
 
 func (x *CreateOrganizationRequest) SetSlug(v string) {
 	x.xxx_hidden_Slug = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
 }
 
 func (x *CreateOrganizationRequest) SetEpoch(v int64) {
 	x.xxx_hidden_Epoch = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *CreateOrganizationRequest) SetOwner(v *Owner) {
+	x.xxx_hidden_Owner = v
 }
 
 func (x *CreateOrganizationRequest) HasOrganizationId() bool {
@@ -946,6 +958,13 @@ func (x *CreateOrganizationRequest) HasEpoch() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
 }
 
+func (x *CreateOrganizationRequest) HasOwner() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Owner != nil
+}
+
 func (x *CreateOrganizationRequest) ClearOrganizationId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_OrganizationId = nil
@@ -966,6 +985,10 @@ func (x *CreateOrganizationRequest) ClearEpoch() {
 	x.xxx_hidden_Epoch = 0
 }
 
+func (x *CreateOrganizationRequest) ClearOwner() {
+	x.xxx_hidden_Owner = nil
+}
+
 type CreateOrganizationRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -977,6 +1000,10 @@ type CreateOrganizationRequest_builder struct {
 	Slug *string
 	// The placement epoch; 1 when not set.
 	Epoch *int64
+	// The member who becomes its admin: the cell keeps a copy of their
+	// profile, whose source is Tanvo Cloud's identity (cloud §4.2). Not set,
+	// the organization has no member yet.
+	Owner *Owner
 }
 
 func (b0 CreateOrganizationRequest_builder) Build() *CreateOrganizationRequest {
@@ -984,20 +1011,169 @@ func (b0 CreateOrganizationRequest_builder) Build() *CreateOrganizationRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.OrganizationId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
 		x.xxx_hidden_OrganizationId = b.OrganizationId
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Slug != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
 		x.xxx_hidden_Slug = b.Slug
 	}
 	if b.Epoch != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
 		x.xxx_hidden_Epoch = *b.Epoch
+	}
+	x.xxx_hidden_Owner = b.Owner
+	return m0
+}
+
+// A member of Tanvo Cloud's identity, as a cell copies them.
+type Owner struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_UserId      *string                `protobuf:"bytes,1,opt,name=user_id,json=userId"`
+	xxx_hidden_Email       *string                `protobuf:"bytes,2,opt,name=email"`
+	xxx_hidden_Name        *string                `protobuf:"bytes,3,opt,name=name"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *Owner) Reset() {
+	*x = Owner{}
+	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Owner) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Owner) ProtoMessage() {}
+
+func (x *Owner) ProtoReflect() protoreflect.Message {
+	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *Owner) GetUserId() string {
+	if x != nil {
+		if x.xxx_hidden_UserId != nil {
+			return *x.xxx_hidden_UserId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *Owner) GetEmail() string {
+	if x != nil {
+		if x.xxx_hidden_Email != nil {
+			return *x.xxx_hidden_Email
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *Owner) GetName() string {
+	if x != nil {
+		if x.xxx_hidden_Name != nil {
+			return *x.xxx_hidden_Name
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *Owner) SetUserId(v string) {
+	x.xxx_hidden_UserId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+}
+
+func (x *Owner) SetEmail(v string) {
+	x.xxx_hidden_Email = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *Owner) SetName(v string) {
+	x.xxx_hidden_Name = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+}
+
+func (x *Owner) HasUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *Owner) HasEmail() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *Owner) HasName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *Owner) ClearUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_UserId = nil
+}
+
+func (x *Owner) ClearEmail() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Email = nil
+}
+
+func (x *Owner) ClearName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Name = nil
+}
+
+type Owner_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The user's ID in identity.
+	UserId *string
+	// Their email.
+	Email *string
+	// Their name, if any.
+	Name *string
+}
+
+func (b0 Owner_builder) Build() *Owner {
+	m0 := &Owner{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.UserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		x.xxx_hidden_UserId = b.UserId
+	}
+	if b.Email != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		x.xxx_hidden_Email = b.Email
+	}
+	if b.Name != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_Name = b.Name
 	}
 	return m0
 }
@@ -1016,7 +1192,7 @@ type CreateOrganizationResponse struct {
 
 func (x *CreateOrganizationResponse) Reset() {
 	*x = CreateOrganizationResponse{}
-	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[6]
+	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1028,7 +1204,7 @@ func (x *CreateOrganizationResponse) String() string {
 func (*CreateOrganizationResponse) ProtoMessage() {}
 
 func (x *CreateOrganizationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[6]
+	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1154,7 +1330,7 @@ type GetPlacementRequest struct {
 
 func (x *GetPlacementRequest) Reset() {
 	*x = GetPlacementRequest{}
-	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[7]
+	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1166,7 +1342,7 @@ func (x *GetPlacementRequest) String() string {
 func (*GetPlacementRequest) ProtoMessage() {}
 
 func (x *GetPlacementRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[7]
+	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1232,7 +1408,7 @@ type GetPlacementResponse struct {
 
 func (x *GetPlacementResponse) Reset() {
 	*x = GetPlacementResponse{}
-	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[8]
+	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1244,7 +1420,7 @@ func (x *GetPlacementResponse) String() string {
 func (*GetPlacementResponse) ProtoMessage() {}
 
 func (x *GetPlacementResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[8]
+	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1306,7 +1482,7 @@ type SetPlacementRequest struct {
 
 func (x *SetPlacementRequest) Reset() {
 	*x = SetPlacementRequest{}
-	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[9]
+	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1318,7 +1494,7 @@ func (x *SetPlacementRequest) String() string {
 func (*SetPlacementRequest) ProtoMessage() {}
 
 func (x *SetPlacementRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[9]
+	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1446,7 +1622,7 @@ type SetPlacementResponse struct {
 
 func (x *SetPlacementResponse) Reset() {
 	*x = SetPlacementResponse{}
-	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[10]
+	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1458,7 +1634,7 @@ func (x *SetPlacementResponse) String() string {
 func (*SetPlacementResponse) ProtoMessage() {}
 
 func (x *SetPlacementResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[10]
+	mi := &file_tanvo_celladmin_v1_celladmin_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1533,13 +1709,18 @@ const file_tanvo_celladmin_v1_celladmin_proto_rawDesc = "" +
 	"\x13postgres_data_bytes\x18\x02 \x01(\x03R\x11postgresDataBytes\x12&\n" +
 	"\x0fevents_last_day\x18\x03 \x01(\x03R\reventsLastDay\x12;\n" +
 	"\vmeasured_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"measuredAt\"\xc1\x01\n" +
+	"measuredAt\"\xf2\x01\n" +
 	"\x19CreateOrganizationRequest\x128\n" +
 	"\x0forganization_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x0eorganizationId\x12%\n" +
 	"\x04name\x18\x02 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05\x10\x01\x18\xff\x01R\x04name\x12$\n" +
 	"\x04slug\x18\x03 \x01(\tB\x10\xe2A\x01\x02\xbaH\t\xc8\x01\x01r\x04\x10\x03\x18?R\x04slug\x12\x1d\n" +
-	"\x05epoch\x18\x04 \x01(\x03B\a\xbaH\x04\"\x02(\x00R\x05epoch\"\x96\x01\n" +
+	"\x05epoch\x18\x04 \x01(\x03B\a\xbaH\x04\"\x02(\x00R\x05epoch\x12/\n" +
+	"\x05owner\x18\x05 \x01(\v2\x19.tanvo.celladmin.v1.OwnerR\x05owner\"u\n" +
+	"\x05Owner\x12(\n" +
+	"\auser_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x06userId\x12$\n" +
+	"\x05email\x18\x02 \x01(\tB\x0e\xe2A\x01\x02\xbaH\a\xc8\x01\x01r\x02`\x01R\x05email\x12\x1c\n" +
+	"\x04name\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\x04name\"\x96\x01\n" +
 	"\x1aCreateOrganizationResponse\x12'\n" +
 	"\x0forganization_id\x18\x01 \x01(\tR\x0eorganizationId\x12\x12\n" +
 	"\x04slug\x18\x02 \x01(\tR\x04slug\x12;\n" +
@@ -1568,7 +1749,7 @@ const file_tanvo_celladmin_v1_celladmin_proto_rawDesc = "" +
 	"\x16com.tanvo.celladmin.v1B\x0eCelladminProtoP\x01ZJgithub.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/celladmin/v1;celladminv1\xa2\x02\x03TCX\xaa\x02\x12Tanvo.Celladmin.V1\xca\x02\x12Tanvo\\Celladmin\\V1\xe2\x02\x1eTanvo\\Celladmin\\V1\\GPBMetadata\xea\x02\x14Tanvo::Celladmin::V1b\beditionsp\xe8\a"
 
 var file_tanvo_celladmin_v1_celladmin_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_tanvo_celladmin_v1_celladmin_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_tanvo_celladmin_v1_celladmin_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_tanvo_celladmin_v1_celladmin_proto_goTypes = []any{
 	(LifecycleState)(0),                // 0: tanvo.celladmin.v1.LifecycleState
 	(*CellAdminTokenClaims)(nil),       // 1: tanvo.celladmin.v1.CellAdminTokenClaims
@@ -1577,36 +1758,38 @@ var file_tanvo_celladmin_v1_celladmin_proto_goTypes = []any{
 	(*GetCellResponse)(nil),            // 4: tanvo.celladmin.v1.GetCellResponse
 	(*CellLoad)(nil),                   // 5: tanvo.celladmin.v1.CellLoad
 	(*CreateOrganizationRequest)(nil),  // 6: tanvo.celladmin.v1.CreateOrganizationRequest
-	(*CreateOrganizationResponse)(nil), // 7: tanvo.celladmin.v1.CreateOrganizationResponse
-	(*GetPlacementRequest)(nil),        // 8: tanvo.celladmin.v1.GetPlacementRequest
-	(*GetPlacementResponse)(nil),       // 9: tanvo.celladmin.v1.GetPlacementResponse
-	(*SetPlacementRequest)(nil),        // 10: tanvo.celladmin.v1.SetPlacementRequest
-	(*SetPlacementResponse)(nil),       // 11: tanvo.celladmin.v1.SetPlacementResponse
-	(*timestamppb.Timestamp)(nil),      // 12: google.protobuf.Timestamp
+	(*Owner)(nil),                      // 7: tanvo.celladmin.v1.Owner
+	(*CreateOrganizationResponse)(nil), // 8: tanvo.celladmin.v1.CreateOrganizationResponse
+	(*GetPlacementRequest)(nil),        // 9: tanvo.celladmin.v1.GetPlacementRequest
+	(*GetPlacementResponse)(nil),       // 10: tanvo.celladmin.v1.GetPlacementResponse
+	(*SetPlacementRequest)(nil),        // 11: tanvo.celladmin.v1.SetPlacementRequest
+	(*SetPlacementResponse)(nil),       // 12: tanvo.celladmin.v1.SetPlacementResponse
+	(*timestamppb.Timestamp)(nil),      // 13: google.protobuf.Timestamp
 }
 var file_tanvo_celladmin_v1_celladmin_proto_depIdxs = []int32{
-	12, // 0: tanvo.celladmin.v1.CellAdminTokenClaims.issued_at:type_name -> google.protobuf.Timestamp
-	12, // 1: tanvo.celladmin.v1.CellAdminTokenClaims.expires_at:type_name -> google.protobuf.Timestamp
+	13, // 0: tanvo.celladmin.v1.CellAdminTokenClaims.issued_at:type_name -> google.protobuf.Timestamp
+	13, // 1: tanvo.celladmin.v1.CellAdminTokenClaims.expires_at:type_name -> google.protobuf.Timestamp
 	0,  // 2: tanvo.celladmin.v1.Placement.state:type_name -> tanvo.celladmin.v1.LifecycleState
 	5,  // 3: tanvo.celladmin.v1.GetCellResponse.load:type_name -> tanvo.celladmin.v1.CellLoad
-	12, // 4: tanvo.celladmin.v1.CellLoad.measured_at:type_name -> google.protobuf.Timestamp
-	2,  // 5: tanvo.celladmin.v1.CreateOrganizationResponse.placement:type_name -> tanvo.celladmin.v1.Placement
-	2,  // 6: tanvo.celladmin.v1.GetPlacementResponse.placement:type_name -> tanvo.celladmin.v1.Placement
-	0,  // 7: tanvo.celladmin.v1.SetPlacementRequest.state:type_name -> tanvo.celladmin.v1.LifecycleState
-	2,  // 8: tanvo.celladmin.v1.SetPlacementResponse.placement:type_name -> tanvo.celladmin.v1.Placement
-	3,  // 9: tanvo.celladmin.v1.CellAdminService.GetCell:input_type -> tanvo.celladmin.v1.GetCellRequest
-	6,  // 10: tanvo.celladmin.v1.CellAdminService.CreateOrganization:input_type -> tanvo.celladmin.v1.CreateOrganizationRequest
-	8,  // 11: tanvo.celladmin.v1.CellAdminService.GetPlacement:input_type -> tanvo.celladmin.v1.GetPlacementRequest
-	10, // 12: tanvo.celladmin.v1.CellAdminService.SetPlacement:input_type -> tanvo.celladmin.v1.SetPlacementRequest
-	4,  // 13: tanvo.celladmin.v1.CellAdminService.GetCell:output_type -> tanvo.celladmin.v1.GetCellResponse
-	7,  // 14: tanvo.celladmin.v1.CellAdminService.CreateOrganization:output_type -> tanvo.celladmin.v1.CreateOrganizationResponse
-	9,  // 15: tanvo.celladmin.v1.CellAdminService.GetPlacement:output_type -> tanvo.celladmin.v1.GetPlacementResponse
-	11, // 16: tanvo.celladmin.v1.CellAdminService.SetPlacement:output_type -> tanvo.celladmin.v1.SetPlacementResponse
-	13, // [13:17] is the sub-list for method output_type
-	9,  // [9:13] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	13, // 4: tanvo.celladmin.v1.CellLoad.measured_at:type_name -> google.protobuf.Timestamp
+	7,  // 5: tanvo.celladmin.v1.CreateOrganizationRequest.owner:type_name -> tanvo.celladmin.v1.Owner
+	2,  // 6: tanvo.celladmin.v1.CreateOrganizationResponse.placement:type_name -> tanvo.celladmin.v1.Placement
+	2,  // 7: tanvo.celladmin.v1.GetPlacementResponse.placement:type_name -> tanvo.celladmin.v1.Placement
+	0,  // 8: tanvo.celladmin.v1.SetPlacementRequest.state:type_name -> tanvo.celladmin.v1.LifecycleState
+	2,  // 9: tanvo.celladmin.v1.SetPlacementResponse.placement:type_name -> tanvo.celladmin.v1.Placement
+	3,  // 10: tanvo.celladmin.v1.CellAdminService.GetCell:input_type -> tanvo.celladmin.v1.GetCellRequest
+	6,  // 11: tanvo.celladmin.v1.CellAdminService.CreateOrganization:input_type -> tanvo.celladmin.v1.CreateOrganizationRequest
+	9,  // 12: tanvo.celladmin.v1.CellAdminService.GetPlacement:input_type -> tanvo.celladmin.v1.GetPlacementRequest
+	11, // 13: tanvo.celladmin.v1.CellAdminService.SetPlacement:input_type -> tanvo.celladmin.v1.SetPlacementRequest
+	4,  // 14: tanvo.celladmin.v1.CellAdminService.GetCell:output_type -> tanvo.celladmin.v1.GetCellResponse
+	8,  // 15: tanvo.celladmin.v1.CellAdminService.CreateOrganization:output_type -> tanvo.celladmin.v1.CreateOrganizationResponse
+	10, // 16: tanvo.celladmin.v1.CellAdminService.GetPlacement:output_type -> tanvo.celladmin.v1.GetPlacementResponse
+	12, // 17: tanvo.celladmin.v1.CellAdminService.SetPlacement:output_type -> tanvo.celladmin.v1.SetPlacementResponse
+	14, // [14:18] is the sub-list for method output_type
+	10, // [10:14] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_tanvo_celladmin_v1_celladmin_proto_init() }
@@ -1620,7 +1803,7 @@ func file_tanvo_celladmin_v1_celladmin_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tanvo_celladmin_v1_celladmin_proto_rawDesc), len(file_tanvo_celladmin_v1_celladmin_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   11,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

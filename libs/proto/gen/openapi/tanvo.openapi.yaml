@@ -27425,6 +27425,14 @@ components:
           minimum: 0
           format: int64
           description: The placement epoch; 1 when not set.
+        owner:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.celladmin.v1.Owner'
+          title: owner
+          description: |-
+            The member who becomes its admin: the cell keeps a copy of their
+             profile, whose source is Tanvo Cloud's identity (cloud §4.2). Not set,
+             the organization has no member yet.
       title: CreateOrganizationRequest
       required:
         - organization_id
@@ -27512,6 +27520,30 @@ components:
         - LIFECYCLE_STATE_READ_ONLY
         - LIFECYCLE_STATE_MOVED
       description: An organization's lifecycle state (cloud §7.2).
+    tanvo.celladmin.v1.Owner:
+      type: object
+      properties:
+        user_id:
+          type: string
+          title: user_id
+          format: uuid
+          description: The user's ID in identity.
+        email:
+          type: string
+          title: email
+          format: email
+          description: Their email.
+        name:
+          type: string
+          title: name
+          maxLength: 255
+          description: Their name, if any.
+      title: Owner
+      required:
+        - user_id
+        - email
+      additionalProperties: false
+      description: A member of Tanvo Cloud's identity, as a cell copies them.
     tanvo.celladmin.v1.Placement:
       type: object
       properties:

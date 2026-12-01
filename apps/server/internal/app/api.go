@@ -142,6 +142,9 @@ type APIOptions struct {
 	AppURL string
 	// DisableSignup turns off self sign-up.
 	DisableSignup bool
+	// IdentityOnly runs the installation as Tanvo Cloud's identity
+	// (auth.UsersConfig.IdentityOnly).
+	IdentityOnly bool
 	// AnalyticsCacheTTL is how long a computed analytics report is reused;
 	// 0 computes every report.
 	AnalyticsCacheTTL time.Duration
@@ -284,7 +287,7 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 	// A sign-up's organization gets its default billing entity once the
 	// billing entity service is built below.
 	signupOrgs := &organizationCreator{base: auth.BasicOrganizationCreator{Clock: o.Clock, IDs: core.UUIDv7Generator{}}}
-	users := auth.NewUsers(ad, sessions, auth.NewPasswordHasher(o.PasswordParams, rand.Reader), auth.UsersConfig{SignupDisabled: o.DisableSignup, Organizations: signupOrgs})
+	users := auth.NewUsers(ad, sessions, auth.NewPasswordHasher(o.PasswordParams, rand.Reader), auth.UsersConfig{SignupDisabled: o.DisableSignup, Organizations: signupOrgs, IdentityOnly: o.IdentityOnly})
 	invites := auth.NewInvites(ad, users, auth.InvitesConfig{FrontURL: o.AppURL})
 	redirects := map[organization.AuthenticationMethod]string{}
 	if o.AppURL != "" {
@@ -546,7 +549,7 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 	logv1connect.RegisterLogServiceHandler(server, rpc.NewLogs(auth.NewAuditLogs(ad)))
 	if cellAdmin != nil {
 		celladminv1connect.RegisterCellAdminServiceHandler(server, rpc.NewCellAdmin(o.Cell,
-			&cellOrganizations{tx: o.Tx, load: o.CellLoad, orgs: signupOrgs, clock: o.Clock}))
+			&cellOrganizations{tx: o.Tx, load: o.CellLoad, orgs: signupOrgs, ids: core.UUIDv7Generator{}, clock: o.Clock}))
 	}
 	if o.X402Facilitators == nil {
 		o.X402Facilitators = x402prov.NewFacilitators(x402prov.WithTracerProvider(o.TracerProvider),

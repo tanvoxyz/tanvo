@@ -8,6 +8,8 @@ import (
 	"github.com/tanvoxyz/tanvo/apps/server/internal/rpc"
 	"github.com/tanvoxyz/tanvo/apps/server/internal/rpctest"
 	"github.com/tanvoxyz/tanvo/libs/core"
+	accessv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/access/v1"
+	"github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/access/v1/accessv1connect"
 	celladminv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/celladmin/v1"
 	"github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/celladmin/v1/celladminv1connect"
 )
@@ -79,8 +81,26 @@ func TestCellAdmin(t *testing.T) {
 	if got := rpc.ErrorViolations(err); len(got) != 1 || got[0].Field != "slug" || got[0].Reason != core.CodeAlreadyExists {
 		t.Errorf("CreateOrganization() with a held slug got = %v, want = slug already_exists", err)
 	}
-	if cell, err = c.GetCell(ctx, &celladminv1.GetCellRequest{}); err != nil || cell.GetLoad().GetOrganizations() != 2 {
-		t.Errorf("GetCell() organizations got = %d (%v), want = 2", cell.GetLoad().GetOrganizations(), err)
+	// An owner from identity gets a profile copy and an admin membership,
+	// once however often the creation is retried.
+	owned := core.NewID[core.OrganizationID](core.UUIDv7Generator{}).String()
+	ownerID := core.NewID[core.UserID](core.UUIDv7Generator{})
+	owner := celladminv1.Owner_builder{UserId: new(ownerID.String()), Email: new("Owner@Example.com"), Name: new("Ada")}.Build()
+	for range 2 {
+		if _, err := c.CreateOrganization(ctx, celladminv1.CreateOrganizationRequest_builder{
+			OrganizationId: &owned, Name: new("Owned"), Slug: new("owned"), Owner: owner,
+		}.Build()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cred := s.SessionOf(t, ownerID)
+	cred.Organization = owned
+	ms, err := accessv1connect.NewMemberServiceClient(s.Connect(cred)).ListMemberships(ctx, &accessv1.ListMembershipsRequest{})
+	if err != nil || len(ms.GetMemberships()) != 1 || ms.GetMemberships()[0].GetUser().GetEmail() != "owner@example.com" {
+		t.Errorf("ListMemberships() as the owner got = %v (%v), want = one membership of owner@example.com", ms, err)
+	}
+	if cell, err = c.GetCell(ctx, &celladminv1.GetCellRequest{}); err != nil || cell.GetLoad().GetOrganizations() != 3 {
+		t.Errorf("GetCell() organizations got = %d (%v), want = 3", cell.GetLoad().GetOrganizations(), err)
 	}
 
 	set := func(state celladminv1.LifecycleState, epoch int64) (*celladminv1.SetPlacementResponse, error) {
@@ -112,8 +132,8 @@ func TestCellAdmin(t *testing.T) {
 	if err != nil || p.GetPlacement().GetState() != celladminv1.LifecycleState_LIFECYCLE_STATE_MOVED || p.GetPlacement().GetEpoch() != 4 {
 		t.Errorf("GetPlacement() got = %v (%v), want = moved at 4", p, err)
 	}
-	if cell, err = c.GetCell(ctx, &celladminv1.GetCellRequest{}); err != nil || cell.GetLoad().GetOrganizations() != 1 {
-		t.Errorf("GetCell() organizations after the move got = %d (%v), want = 1", cell.GetLoad().GetOrganizations(), err)
+	if cell, err = c.GetCell(ctx, &celladminv1.GetCellRequest{}); err != nil || cell.GetLoad().GetOrganizations() != 2 {
+		t.Errorf("GetCell() organizations after the move got = %d (%v), want = 2", cell.GetLoad().GetOrganizations(), err)
 	}
 	missing := core.NewID[core.OrganizationID](core.UUIDv7Generator{}).String()
 	if _, err := c.GetPlacement(ctx, celladminv1.GetPlacementRequest_builder{OrganizationId: &missing}.Build()); connect.CodeOf(err) != connect.CodeNotFound {

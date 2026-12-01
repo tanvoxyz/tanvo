@@ -11,16 +11,22 @@ import (
 
 // WithClaims returns r with the repositories whose unique keys span every
 // organization claiming them through r.Claims (cloud §3): the x402
-// settlements' payment digests and transaction hashes. Transactors call it
+// settlements' payment digests and transaction hashes, and the active
+// memberships, which the control plane indexes. Transactors call it
 // when binding a transaction; with [NoGlobalClaims] it returns r as it is.
 func WithClaims(r Repos) Repos {
 	if r.Claims == nil {
 		r.Claims = NoGlobalClaims{}
 	}
-	if _, none := r.Claims.(NoGlobalClaims); none || r.X402Settlements == nil {
+	if _, none := r.Claims.(NoGlobalClaims); none {
 		return r
 	}
-	r.X402Settlements = claimedSettlements{SettlementRepository: r.X402Settlements, claims: r.Claims}
+	if r.X402Settlements != nil {
+		r.X402Settlements = claimedSettlements{SettlementRepository: r.X402Settlements, claims: r.Claims}
+	}
+	if r.Memberships != nil {
+		r.Memberships = claimedMemberships{MembershipRepository: r.Memberships, claims: r.Claims}
+	}
 	return r
 }
 

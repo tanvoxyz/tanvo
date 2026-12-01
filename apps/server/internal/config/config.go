@@ -503,6 +503,17 @@ type Config struct {
 	// (cloud §7.4), in the form of AccessTokenPublicKeys; setting them
 	// mounts tanvo.celladmin.v1.CellAdminService.
 	CellAdminPublicKeys []string `koanf:"cell_admin_public_keys"`
+	// CloudURL is the internal URL of Tanvo Cloud's control plane. Set, the
+	// installation is a cell, or the identity, of Tanvo Cloud, and makes
+	// its global claims there (cloud §3); CloudToken is then required.
+	CloudURL string `koanf:"cloud_url"`
+	// CloudToken is the bearer token the installation presents to the
+	// control plane.
+	CloudToken string `koanf:"cloud_token"`
+	// IdentityOnly runs the installation as Tanvo Cloud's identity (cloud
+	// §4): a sign-up creates only the user, and a sign-in asks for no
+	// membership.
+	IdentityOnly bool `koanf:"identity_only"`
 }
 
 // The blob backends of [Config.BlobBackend].
@@ -954,6 +965,14 @@ func (c Config) Validate() error {
 	}
 	if _, err := c.CellAdminPublicKeyList(); err != nil {
 		bad("cell_admin_public_keys", "%v", err)
+	}
+	if c.CloudURL != "" {
+		if u, err := url.Parse(c.CloudURL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+			bad("cloud_url", "%q: want an http or https URL", c.CloudURL)
+		}
+		if c.CloudToken == "" {
+			bad("cloud_token", "required with %sCLOUD_URL", EnvPrefix)
+		}
 	}
 	if c.BlobBackend != "" {
 		// The permanent file links are signed and served under the API.

@@ -27,13 +27,25 @@ type CellLoad struct {
 	MeasuredAt time.Time
 }
 
+// CellOwner is the member of Tanvo Cloud's identity who becomes a new
+// organization's admin (cloud §4.2).
+type CellOwner struct {
+	// UserID is the user's ID in identity.
+	UserID core.UserID
+	// Email is their email.
+	Email string
+	// Name is their name, if any.
+	Name string
+}
+
 // CellOrganizations creates the organizations of a cell and sets their
 // placement (apps/server app).
 type CellOrganizations interface {
 	// Create creates the organization id named name with slug at epoch
 	// (0 is the first epoch) and its default billing entity; an existing
-	// organization id is returned as it is.
-	Create(ctx context.Context, id core.OrganizationID, name, slug string, epoch int64) (*organization.Organization, error)
+	// organization id is returned as it is. A non-nil owner gets a copy
+	// of their profile and an active admin membership, if they lack one.
+	Create(ctx context.Context, id core.OrganizationID, name, slug string, epoch int64, owner *CellOwner) (*organization.Organization, error)
 	// Placement returns the placement of the organization id.
 	Placement(ctx context.Context, id core.OrganizationID) (organization.Placement, error)
 	// SetPlacement sets the lifecycle of the organization id and, unless
@@ -101,7 +113,15 @@ func (s *CellAdmin) CreateOrganization(ctx context.Context, req *celladminv1.Cre
 	if err != nil {
 		return nil, Error(ctx, err)
 	}
-	o, err := s.orgs.Create(ctx, id, req.GetName(), req.GetSlug(), req.GetEpoch())
+	var owner *CellOwner
+	if req.HasOwner() {
+		uid, err := ParseID[core.UserID]("owner.user_id", req.GetOwner().GetUserId())
+		if err != nil {
+			return nil, Error(ctx, err)
+		}
+		owner = &CellOwner{UserID: uid, Email: req.GetOwner().GetEmail(), Name: req.GetOwner().GetName()}
+	}
+	o, err := s.orgs.Create(ctx, id, req.GetName(), req.GetSlug(), req.GetEpoch(), owner)
 	if err != nil {
 		return nil, Error(ctx, err)
 	}

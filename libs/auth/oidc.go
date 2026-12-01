@@ -579,15 +579,17 @@ func (s *OIDC) login(ctx context.Context, c *Connection, method organization.Aut
 				return err
 			}
 		}
-		if ms, err = r.Memberships.ListActiveByUser(ctx, user.ID); err != nil {
-			return fmt.Errorf("list memberships: %w", err)
-		}
-		if len(ms) == 0 {
-			return rule(CodeUserDoesNotExist)
-		}
-		if sso.OrganizationID.IsZero() {
-			if err := checkLoginMethod(ctx, r, user.ID, method); err != nil {
-				return err
+		if !s.users.cfg.IdentityOnly {
+			if ms, err = r.Memberships.ListActiveByUser(ctx, user.ID); err != nil {
+				return fmt.Errorf("list memberships: %w", err)
+			}
+			if len(ms) == 0 {
+				return rule(CodeUserDoesNotExist)
+			}
+			if sso.OrganizationID.IsZero() {
+				if err := checkLoginMethod(ctx, r, user.ID, method); err != nil {
+					return err
+				}
 			}
 		}
 		user.SignedIn(now)
