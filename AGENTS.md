@@ -80,11 +80,12 @@ Every Go module also works without Nx: `cd libs/money && mise exec -- go test ./
 - Sources in `libs/proto/tanvo/<domain>/v1/`, `edition = "2023"`, package `tanvo.<domain>.v1`.
 - Go code with the Opaque API; Connect handlers with simple signatures.
 - Public RPCs carry `google.api.http` annotations (AIP resource style) for Vanguard; JSON uses proto names (snake_case).
-- After changing a `.proto`, run `pnpm nx run proto:generate` and commit `gen/` and `descriptor/tanvo.binpb`; never edit `gen/` by hand. `buf lint` and `buf breaking` must pass.
+- After changing a `.proto`, run `pnpm nx run proto:generate` and commit `gen/` and `descriptor/tanvo.binpb`; never edit `gen/` by hand. `buf lint` must pass; `buf breaking` runs from the first release on (see the pre-release rule).
 - Validate requests with protovalidate; mark mandatory fields `(buf.validate.field).required = true`.
 
 ## Storage Conventions (libs/store)
 - The SQL schema in `libs/store/schema/` is the single source of truth; Atlas generates versioned migrations; **merged migrations are never modified**.
+- **Pre-release rule**: until the first public release, nothing is kept for compatibility. Formats, contracts and schemas change in place (no `reserved` fields, no `ADD COLUMN IF NOT EXISTS` for older installs), and the migrations may be squashed into one baseline again. From the first release on, merged migrations are never modified and `buf breaking` runs against the release.
 - Every business table has `organization_id`, and every query filters by it.
 - Use `Store.InTx` for multi-step writes; enqueue jobs inside the same transaction.
 - Only repository interfaces from `libs/core` are exposed upward; sqlc and pgx types stay inside `libs/store`.

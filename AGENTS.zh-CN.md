@@ -80,11 +80,12 @@ pnpm nx show projects                              # 列出项目（名称 = 目
 - 源文件在 `libs/proto/tanvo/<domain>/v1/`，使用 `edition = "2023"`，包名为 `tanvo.<domain>.v1`。
 - Go 代码使用 Opaque API；Connect handler 使用 simple 签名。
 - 公开 RPC 带有供 Vanguard 使用的 `google.api.http` 注解（AIP 资源风格）；JSON 使用 proto 字段名（snake_case）。
-- 修改 `.proto` 后运行 `pnpm nx run proto:generate` 并提交 `gen/` 与 `descriptor/tanvo.binpb`；不要手动编辑 `gen/`。`buf lint` 与 `buf breaking` 必须通过。
+- 修改 `.proto` 后运行 `pnpm nx run proto:generate` 并提交 `gen/` 与 `descriptor/tanvo.binpb`；不要手动编辑 `gen/`。`buf lint` 必须通过；`buf breaking` 从首次发布起运行（见发布前规则）。
 - 用 protovalidate 校验请求；必填字段标注 `(buf.validate.field).required = true`。
 
 ## 存储约定（libs/store）
 - `libs/store/schema/` 中的 SQL schema 是唯一事实来源；Atlas 生成版本化迁移；**已合并的迁移不得修改**。
+- **发布前规则**：首次公开发布之前，不为兼容保留任何东西。格式、契约和 schema 直接修改（不留 `reserved` 字段，不为旧安装写 `ADD COLUMN IF NOT EXISTS`），迁移可以再次合并为一个基线。从首次发布起，已合并的迁移不再修改，并对照发布版本运行 `buf breaking`。
 - 每张业务表都有 `organization_id`，每个查询都按它过滤。
 - 多步写入使用 `Store.InTx`；任务在同一事务中入队。
 - 对上层只暴露 `libs/core` 中的仓储接口；sqlc 与 pgx 类型留在 `libs/store` 内部。

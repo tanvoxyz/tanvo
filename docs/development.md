@@ -109,7 +109,7 @@ Generated files are committed and never edited by hand; CI fails when they are s
   * Infrastructure libraries do not import `billing`.
   * `ee/*` imports only `libs/proto` and other `ee/*` modules (such as `ee/license`).
 * Rust: `cargo fmt`, `cargo clippy -D warnings`, `unsafe` only in the WASM ABI module.
-* Protobuf: `buf lint`, `buf format`, and `buf breaking` against `main` once the API is published.
+* Protobuf: `buf lint` and `buf format`; `buf breaking` against the release from the first public release on. Until then, nothing is kept for compatibility: protos drop fields without `reserved`, schemas change in place, and the migrations may be squashed into one baseline again ([Architecture §5.2](architecture.md#52-schema-and-migrations)).
 
 ---
 

@@ -109,7 +109,7 @@ pnpm nx graph                                       # 依赖图
   * 基础设施库不导入 `billing`。
   * `ee/*` 只导入 `libs/proto` 与其他 `ee/*` 模块（如 `ee/license`）。
 * Rust：`cargo fmt`、`cargo clippy -D warnings`，`unsafe` 只出现在 WASM ABI 模块中。
-* Protobuf：`buf lint`、`buf format`，API 发布后再对照 `main` 运行 `buf breaking`。
+* Protobuf：`buf lint` 与 `buf format`；从首次公开发布起，对照发布版本运行 `buf breaking`。在此之前不为兼容保留任何东西：proto 删除字段时不留 `reserved`，schema 直接修改，迁移可以再次合并为一个基线（[架构 §5.2](architecture.zh-CN.md#52-schema-与迁移)）。
 
 ---
 

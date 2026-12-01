@@ -222,6 +222,7 @@ ee/* ──▶ proto / ee/*  (never any other in-repo module)
 ### 5.2 Schema 与迁移
 * Schema 以 SQL 声明在 `libs/store/schema/` 下（每个领域一个文件），是唯一事实来源。
 * Atlas 据此计算版本化迁移，写入 `libs/store/migrations/`；已合并的迁移不得修改。
+* 首次公开发布之前，不为兼容保留任何东西：schema、事件存储的 DDL 与 proto 直接修改，迁移可以再次合并为一个基线。从首次发布起，已合并的迁移不再修改，并对照发布版本运行 `buf breaking`。
 * Schema 也声明只读的导出视图（`exports_*`，[功能对齐 §1.43](parity.zh-CN.md#143-数据导出)），即数据仓库同步的契约。它们是 `security_invoker` 视图，因此读取者的行级安全生效。开源的 Atlas 规划器会忽略视图、行级安全与部分约束变更，因此由 `migrate-diff`（`libs/store/internal/cmd/migrate-diff`）自行比较：变更过的视图，或读取了某表而会阻止该表计划变更的视图，在表变更前删除、之后重建。
 * 迁移通过 `tanvo migrate` 运行（在 Tanvo Cloud 中是一个 Kubernetes Job）；对于自托管安装，除非禁用，在启动时自动运行。
 * 同一个数据库中有两套迁移历史，以便任务能在业务事务中插入：Atlas 管理 `public` schema，River 自己的迁移（rivermigrate）管理 `river` schema。River 的表不纳入 Atlas，使 Atlas 的 diff、lint 与漂移检查只看到 Tanvo 的 schema，River 升级时也无需手工复制它的迁移。`tanvo migrate` 是唯一入口：先应用 Atlas 的迁移，再应用 River 的，各自在自己的 advisory lock 下执行，并且都是幂等的。
