@@ -27,6 +27,18 @@ type CellLoad struct {
 	MeasuredAt time.Time
 }
 
+// CellUsage is what an organization used of a cell over a window.
+type CellUsage struct {
+	// Organization is the organization's ID.
+	Organization string
+	// EventsIngested counts the events ingested in the window.
+	EventsIngested int64
+	// InvoicesFinalized counts the invoices finalized in the window.
+	InvoicesFinalized int64
+	// Customers counts the customers not deleted.
+	Customers int64
+}
+
 // CellOwner is the member of Tanvo Cloud's identity who becomes a new
 // organization's admin (cloud §4.2).
 type CellOwner struct {
@@ -53,6 +65,9 @@ type CellOrganizations interface {
 	SetPlacement(ctx context.Context, id core.OrganizationID, state organization.Lifecycle, epoch int64) (organization.Placement, error)
 	// Load measures the cell's load.
 	Load(ctx context.Context) (CellLoad, error)
+	// Usage measures the usage of the organizations not moved out over
+	// [from, to), in the order of their IDs.
+	Usage(ctx context.Context, from, to time.Time) ([]CellUsage, error)
 }
 
 // CellInfo identifies a cell.
@@ -158,4 +173,26 @@ func (s *CellAdmin) SetPlacement(ctx context.Context, req *celladminv1.SetPlacem
 		return nil, Error(ctx, err)
 	}
 	return celladminv1.SetPlacementResponse_builder{Placement: placementProto(p)}.Build(), nil
+}
+
+// ListUsage implements [celladminv1connect.CellAdminServiceHandler].
+func (s *CellAdmin) ListUsage(ctx context.Context, req *celladminv1.ListUsageRequest) (*celladminv1.ListUsageResponse, error) {
+	from, to := req.GetStartTime().AsTime(), req.GetEndTime().AsTime()
+	if !to.After(from) {
+		var v core.Validator
+		v.Add("end_time", core.CodeInvalid)
+		return nil, Error(ctx, v.Err())
+	}
+	us, err := s.orgs.Usage(ctx, from, to)
+	if err != nil {
+		return nil, Error(ctx, err)
+	}
+	out := make([]*celladminv1.OrganizationUsage, len(us))
+	for i, u := range us {
+		out[i] = celladminv1.OrganizationUsage_builder{
+			OrganizationId: new(u.Organization), EventsIngested: new(u.EventsIngested),
+			InvoicesFinalized: new(u.InvoicesFinalized), Customers: new(u.Customers),
+		}.Build()
+	}
+	return celladminv1.ListUsageResponse_builder{Usage: out}.Build(), nil
 }

@@ -115,3 +115,23 @@ func newEventStores(pool *pgxpool.Pool, schema string, conn driver.Conn, limits 
 	}
 	return s
 }
+
+var _ eventstore.IngestionCounter = (*EventStores)(nil)
+
+// IngestedEvents implements [eventstore.IngestionCounter]: the counts of
+// the PostgreSQL store and, when configured, of ClickHouse, added up, as
+// an organization's events are in the store of its ingestion mode.
+func (s *EventStores) IngestedEvents(ctx context.Context, from, to time.Time) (map[string]int64, error) {
+	out, err := s.pg.IngestedEvents(ctx, from, to)
+	if err != nil || s.ch == nil {
+		return out, err
+	}
+	more, err := s.ch.IngestedEvents(ctx, from, to)
+	if err != nil {
+		return nil, err
+	}
+	for org, n := range more {
+		out[org] += n
+	}
+	return out, nil
+}

@@ -2344,6 +2344,45 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.celladmin.v1.SetPlacementResponse'
+  /v1/cell/usage:
+    get:
+      tags:
+        - CellAdminService
+      summary: ListUsage
+      description: |-
+        Returns what each organization held in the cell used over a window,
+         which Tanvo Cloud meters into its own billing (cloud §11). The
+         organizations moved out are left out: their usage is counted where
+         they are, from the copies of their rows.
+      operationId: tanvo.celladmin.v1.CellAdminService.ListUsage
+      parameters:
+        - name: start_time
+          in: query
+          description: The start of the window, inclusive.
+          required: true
+          schema:
+            type: string
+            examples:
+              - "2023-01-15T01:30:15.01Z"
+              - "2024-12-25T12:00:00Z"
+            format: date-time
+        - name: end_time
+          in: query
+          description: The end of the window, exclusive; after start_time.
+          required: true
+          schema:
+            type: string
+            examples:
+              - "2023-01-15T01:30:15.01Z"
+              - "2024-12-25T12:00:00Z"
+            format: date-time
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.celladmin.v1.ListUsageResponse'
   /v1/cloud/account/organizations:
     get:
       tags:
@@ -27520,6 +27559,64 @@ components:
         - LIFECYCLE_STATE_READ_ONLY
         - LIFECYCLE_STATE_MOVED
       description: An organization's lifecycle state (cloud §7.2).
+    tanvo.celladmin.v1.ListUsageRequest:
+      type: object
+      properties:
+        start_time:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: start_time
+          description: The start of the window, inclusive.
+        end_time:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: end_time
+          description: The end of the window, exclusive; after start_time.
+      title: ListUsageRequest
+      required:
+        - start_time
+        - end_time
+      additionalProperties: false
+      description: The request of ListUsage.
+    tanvo.celladmin.v1.ListUsageResponse:
+      type: object
+      properties:
+        usage:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.celladmin.v1.OrganizationUsage'
+          title: usage
+          description: |-
+            The usage of each organization not moved out, in the order of their
+             IDs.
+      title: ListUsageResponse
+      additionalProperties: false
+      description: The response of ListUsage.
+    tanvo.celladmin.v1.OrganizationUsage:
+      type: object
+      properties:
+        organization_id:
+          type: string
+          title: organization_id
+          description: The organization.
+        events_ingested:
+          type: string
+          title: events_ingested
+          format: int64
+          description: The events ingested in the window, each deduplication key once.
+        invoices_finalized:
+          type: string
+          title: invoices_finalized
+          format: int64
+          description: The invoices finalized in the window.
+        customers:
+          type: string
+          title: customers
+          format: int64
+          description: The customers not deleted at the time of the call.
+      title: OrganizationUsage
+      additionalProperties: false
+      description: What an organization used over a window.
     tanvo.celladmin.v1.Owner:
       type: object
       properties:

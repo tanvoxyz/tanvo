@@ -189,8 +189,8 @@ func New(t testing.TB, opts ...Option) *Server {
 	for _, opt := range opts {
 		opt(&o)
 	}
-	if len(o.CellAdminPublicKeys) > 0 && o.CellLoad == nil {
-		o.CellLoad = st
+	if len(o.CellAdminPublicKeys) > 0 && o.CellMeter == nil {
+		o.CellMeter = st
 	}
 	handler, err := app.NewAPIHandler(o)
 	if err != nil {

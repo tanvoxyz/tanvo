@@ -54,6 +54,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/port"
 	"github.com/tanvoxyz/tanvo/libs/core/x402"
 	"github.com/tanvoxyz/tanvo/libs/documents"
+	"github.com/tanvoxyz/tanvo/libs/eventstore"
 	"github.com/tanvoxyz/tanvo/libs/ingest"
 	"github.com/tanvoxyz/tanvo/libs/metering"
 	"github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/access/v1/accessv1connect"
@@ -206,9 +207,12 @@ type APIOptions struct {
 	CellAdminPublicKeys []auth.ServiceTokenPublicKey
 	// Cell identifies the cell to CellAdminService.
 	Cell rpc.CellInfo
-	// CellLoad measures the cell's database for CellAdminService; it is
+	// CellMeter measures the cell's database for CellAdminService; it is
 	// required with CellAdminPublicKeys.
-	CellLoad CellLoader
+	CellMeter CellMeter
+	// CellEvents counts the events the cell's organizations ingested,
+	// for CellAdminService's usage; nil counts none.
+	CellEvents eventstore.IngestionCounter
 	// AccessTokenTTL is the validity of the access tokens; 0 is
 	// [auth.DefaultAccessTokenTTL].
 	AccessTokenTTL time.Duration
@@ -432,8 +436,8 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 	authn := authenticators(keys, sessions, authz, portal, serviceTokens, o.Tx)
 	var cellAdmin *auth.CellAdminTokens
 	if len(o.CellAdminPublicKeys) > 0 {
-		if o.CellLoad == nil {
-			return nil, errors.New("api: cell admin keys need the cell load")
+		if o.CellMeter == nil {
+			return nil, errors.New("api: cell admin keys need the cell meter")
 		}
 		if cellAdmin, err = auth.NewCellAdminTokens(o.Cell.ID, o.CellAdminPublicKeys, o.Clock); err != nil {
 			return nil, fmt.Errorf("api: %w", err)
@@ -549,7 +553,7 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 	logv1connect.RegisterLogServiceHandler(server, rpc.NewLogs(auth.NewAuditLogs(ad)))
 	if cellAdmin != nil {
 		celladminv1connect.RegisterCellAdminServiceHandler(server, rpc.NewCellAdmin(o.Cell,
-			&cellOrganizations{tx: o.Tx, load: o.CellLoad, orgs: signupOrgs, ids: core.UUIDv7Generator{}, clock: o.Clock}))
+			&cellOrganizations{tx: o.Tx, load: o.CellMeter, events: o.CellEvents, orgs: signupOrgs, ids: core.UUIDv7Generator{}, clock: o.Clock}))
 	}
 	if o.X402Facilitators == nil {
 		o.X402Facilitators = x402prov.NewFacilitators(x402prov.WithTracerProvider(o.TracerProvider),

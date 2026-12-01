@@ -96,6 +96,8 @@ CREATE INDEX "invoices_billing_entity_idx" ON "invoices" ("organization_id", "bi
 CREATE INDEX "invoices_customer_idx" ON "invoices" ("organization_id", "customer_id", "billing_entity_id");
 -- Create index "invoices_drafts_idx" to table: "invoices"
 CREATE INDEX "invoices_drafts_idx" ON "invoices" ("organization_id", "expected_finalization_date") WHERE (status = 'draft'::text);
+-- Create index "invoices_finalized_at_idx" to table: "invoices"
+CREATE INDEX "invoices_finalized_at_idx" ON "invoices" ("organization_id", "finalized_at") WHERE (finalized_at IS NOT NULL);
 -- Create index "invoices_generating_idx" to table: "invoices"
 CREATE INDEX "invoices_generating_idx" ON "invoices" ("organization_id", "created_at") WHERE (status = 'generating'::text);
 -- Create index "invoices_number_key" to table: "invoices"

@@ -68,6 +68,10 @@ CREATE TABLE IF NOT EXISTS __schema__.event_transactions (
     PRIMARY KEY (organization_id, subscription_id, transaction_id)
 ) PARTITION BY HASH (organization_id);
 
+-- Counts the events ingested in a window (Store.IngestedEvents): rows are
+-- appended in ingestion order, which a BRIN index follows cheaply.
+CREATE INDEX IF NOT EXISTS event_transactions_ingested_at_idx ON __schema__.event_transactions USING brin (ingested_at);
+
 -- Creates the hash partitions of event_transactions.
 CREATE OR REPLACE FUNCTION __schema__.event_transactions_create_partitions() RETURNS integer
 LANGUAGE plpgsql AS $$

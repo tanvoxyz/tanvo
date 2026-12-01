@@ -1,10 +1,15 @@
 package rpc_test
 
 import (
+	"context"
+	"maps"
 	"testing"
+	"time"
 
 	"connectrpc.com/connect/v2"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/tanvoxyz/tanvo/apps/server/internal/app"
 	"github.com/tanvoxyz/tanvo/apps/server/internal/rpc"
 	"github.com/tanvoxyz/tanvo/apps/server/internal/rpctest"
 	"github.com/tanvoxyz/tanvo/libs/core"
@@ -138,5 +143,41 @@ func TestCellAdmin(t *testing.T) {
 	missing := core.NewID[core.OrganizationID](core.UUIDv7Generator{}).String()
 	if _, err := c.GetPlacement(ctx, celladminv1.GetPlacementRequest_builder{OrganizationId: &missing}.Build()); connect.CodeOf(err) != connect.CodeNotFound {
 		t.Errorf("GetPlacement() of a missing organization got = %v, want = NotFound", err)
+	}
+}
+
+// ingested is an event store's count of fixed events.
+type ingested map[string]int64
+
+func (i ingested) IngestedEvents(context.Context, time.Time, time.Time) (map[string]int64, error) {
+	return maps.Clone(i), nil
+}
+
+// TestCellAdminListUsage lists the usage of the cell's organizations, with
+// the events the event stores count, and refuses an empty window.
+func TestCellAdminListUsage(t *testing.T) {
+	t.Parallel()
+	events := ingested{}
+	s := rpctest.New(t, rpctest.WithCellAdmin(t), func(o *app.APIOptions) { o.CellEvents = events })
+	org := s.Org.ID.String()
+	events[org] = 42
+	c := celladminv1connect.NewCellAdminServiceClient(s.Connect(s.CellAdmin(t, rpctest.CellID)))
+	ctx := t.Context()
+	now := time.Now()
+	got, err := c.ListUsage(ctx, celladminv1.ListUsageRequest_builder{
+		StartTime: timestamppb.New(now.Add(-time.Hour)), EndTime: timestamppb.New(now.Add(time.Hour)),
+	}.Build())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.GetUsage()) != 1 || got.GetUsage()[0].GetOrganizationId() != org || got.GetUsage()[0].GetEventsIngested() != 42 {
+		t.Errorf("ListUsage() got = %v, want = %s with 42 events", got, org)
+	}
+
+	_, err = c.ListUsage(ctx, celladminv1.ListUsageRequest_builder{
+		StartTime: timestamppb.New(now), EndTime: timestamppb.New(now),
+	}.Build())
+	if connect.CodeOf(err) != connect.CodeInvalidArgument {
+		t.Errorf("ListUsage() of an empty window got = %v, want = InvalidArgument", err)
 	}
 }

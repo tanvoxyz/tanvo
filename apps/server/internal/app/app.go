@@ -314,7 +314,7 @@ func New(ctx context.Context, o Options) (_ *App, err error) {
 			AnalyticsCache: a.caches.named(cacheAnalytics, memoryCacheEntries), X402Reservations: a.caches.x402Reservations(), APIKeyCache: a.caches.sharedOnly(cacheAPIKeys), APIKeyCacheTTL: cfg.APIKeyCacheTTL, AuthAttempts: a.caches.attempts(), GoogleClientID: cfg.GoogleAuthClientID, GoogleClientSecret: cfg.GoogleAuthClientSecret,
 			WebhooksAllowPrivate: cfg.WebhooksAllowPrivate, OIDCAllowPrivate: cfg.OIDCAllowPrivate, SSOCrossOrganizationSessions: cfg.SSOCrossOrganizationSessions, SecretKey: secretKey,
 			ServiceTokenKeys: serviceTokenKeys, AccessTokenKeys: accessTokenKeys, AccessTokenPublicKeys: accessTokenPublicKeys,
-			CellAdminPublicKeys: cellAdminKeys, CellLoad: a.store,
+			CellAdminPublicKeys: cellAdminKeys, CellMeter: a.store, CellEvents: a.stores,
 			Cell:            rpc.CellInfo{ID: cfg.CellID, Region: cfg.Region, Version: buildinfo.Read().Version},
 			RevokedSessions: a.caches.sharedOnly(cacheRevokedSessions),
 			Payments:        pay.svc, InboundWebhooks: pay.inbound, Integrations: integ.svc,

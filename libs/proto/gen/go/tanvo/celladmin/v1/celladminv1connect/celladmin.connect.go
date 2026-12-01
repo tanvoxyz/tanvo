@@ -42,6 +42,8 @@ const (
 	// CellAdminServiceSetPlacementProcedure is the procedure name of the CellAdminService's
 	// SetPlacement RPC.
 	CellAdminServiceSetPlacementProcedure = "/tanvo.celladmin.v1.CellAdminService/SetPlacement"
+	// CellAdminServiceListUsageProcedure is the procedure name of the CellAdminService's ListUsage RPC.
+	CellAdminServiceListUsageProcedure = "/tanvo.celladmin.v1.CellAdminService/ListUsage"
 )
 
 var (
@@ -75,6 +77,14 @@ var (
 			Procedure:  CellAdminServiceSetPlacementProcedure,
 		}
 	})
+	cellAdminServiceListUsageSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_tanvo_celladmin_v1_celladmin_proto.Services().ByName("CellAdminService").Methods().ByName("ListUsage"),
+			Procedure:        CellAdminServiceListUsageProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // CellAdminServiceClient is a client for the tanvo.celladmin.v1.CellAdminService service.
@@ -91,6 +101,11 @@ type CellAdminServiceClient interface {
 	// epoch, which never decreases (cloud §7.2, §7.3). The servers see the
 	// change within two seconds.
 	SetPlacement(context.Context, *v1.SetPlacementRequest) (*v1.SetPlacementResponse, error)
+	// Returns what each organization held in the cell used over a window,
+	// which Tanvo Cloud meters into its own billing (cloud §11). The
+	// organizations moved out are left out: their usage is counted where
+	// they are, from the copies of their rows.
+	ListUsage(context.Context, *v1.ListUsageRequest) (*v1.ListUsageResponse, error)
 }
 
 // NewCellAdminServiceClient constructs a client for the tanvo.celladmin.v1.CellAdminService
@@ -113,6 +128,11 @@ type CellAdminServiceHandler interface {
 	// epoch, which never decreases (cloud §7.2, §7.3). The servers see the
 	// change within two seconds.
 	SetPlacement(context.Context, *v1.SetPlacementRequest) (*v1.SetPlacementResponse, error)
+	// Returns what each organization held in the cell used over a window,
+	// which Tanvo Cloud meters into its own billing (cloud §11). The
+	// organizations moved out are left out: their usage is counted where
+	// they are, from the copies of their rows.
+	ListUsage(context.Context, *v1.ListUsageRequest) (*v1.ListUsageResponse, error)
 }
 
 // RegisterCellAdminServiceHandler registers svc as the tanvo.celladmin.v1.CellAdminService
@@ -124,6 +144,7 @@ func RegisterCellAdminServiceHandler(server *connect.Server, svc CellAdminServic
 		connect.Method{Spec: cellAdminServiceCreateOrganizationSpec(), Handler: adapter.createOrganization},
 		connect.Method{Spec: cellAdminServiceGetPlacementSpec(), Handler: adapter.getPlacement},
 		connect.Method{Spec: cellAdminServiceSetPlacementSpec(), Handler: adapter.setPlacement},
+		connect.Method{Spec: cellAdminServiceListUsageSpec(), Handler: adapter.listUsage},
 	)
 }
 
@@ -144,6 +165,10 @@ func (UnimplementedCellAdminServiceHandler) GetPlacement(context.Context, *v1.Ge
 
 func (UnimplementedCellAdminServiceHandler) SetPlacement(context.Context, *v1.SetPlacementRequest) (*v1.SetPlacementResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.celladmin.v1.CellAdminService.SetPlacement is not implemented")
+}
+
+func (UnimplementedCellAdminServiceHandler) ListUsage(context.Context, *v1.ListUsageRequest) (*v1.ListUsageResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tanvo.celladmin.v1.CellAdminService.ListUsage is not implemented")
 }
 
 type cellAdminServiceClient struct {
@@ -177,6 +202,14 @@ func (c *cellAdminServiceClient) GetPlacement(ctx context.Context, req *v1.GetPl
 func (c *cellAdminServiceClient) SetPlacement(ctx context.Context, req *v1.SetPlacementRequest) (*v1.SetPlacementResponse, error) {
 	var res v1.SetPlacementResponse
 	if err := c.client.CallUnary(ctx, cellAdminServiceSetPlacementSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *cellAdminServiceClient) ListUsage(ctx context.Context, req *v1.ListUsageRequest) (*v1.ListUsageResponse, error) {
+	var res v1.ListUsageResponse
+	if err := c.client.CallUnary(ctx, cellAdminServiceListUsageSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -226,6 +259,18 @@ func (h cellAdminServiceHandler) setPlacement(ctx context.Context, _ connect.Spe
 		return err
 	}
 	res, err := h.svc.SetPlacement(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h cellAdminServiceHandler) listUsage(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListUsageRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListUsage(ctx, &req)
 	if err != nil {
 		return err
 	}

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/tanvoxyz/tanvo/apps/server/internal/rpc"
 	"github.com/tanvoxyz/tanvo/libs/auth"
@@ -13,22 +14,27 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core/organization"
 	"github.com/tanvoxyz/tanvo/libs/core/permission"
 	"github.com/tanvoxyz/tanvo/libs/core/port"
+	"github.com/tanvoxyz/tanvo/libs/eventstore"
 	"github.com/tanvoxyz/tanvo/libs/store"
 )
 
-// CellLoader measures a cell's database (libs/store Store.CellLoad).
-type CellLoader interface {
+// CellMeter measures a cell's database (libs/store Store.CellLoad and
+// Store.CellUsage).
+type CellMeter interface {
 	// CellLoad measures the database's load.
 	CellLoad(ctx context.Context) (store.CellLoad, error)
+	// CellUsage measures the organizations' usage over [from, to).
+	CellUsage(ctx context.Context, from, to time.Time) ([]store.OrganizationUsage, error)
 }
 
 // cellOrganizations implements [rpc.CellOrganizations] over the store.
 type cellOrganizations struct {
-	tx    port.Transactor
-	load  CellLoader
-	orgs  *organizationCreator
-	ids   core.IDGenerator
-	clock core.Clock
+	tx     port.Transactor
+	load   CellMeter
+	events eventstore.IngestionCounter
+	orgs   *organizationCreator
+	ids    core.IDGenerator
+	clock  core.Clock
 }
 
 var _ rpc.CellOrganizations = (*cellOrganizations)(nil)
@@ -144,4 +150,24 @@ func (c *cellOrganizations) Load(ctx context.Context) (rpc.CellLoad, error) {
 		return rpc.CellLoad{}, err
 	}
 	return rpc.CellLoad{Organizations: l.Organizations, DataBytes: l.DataBytes, MeasuredAt: c.clock.Now().UTC()}, nil
+}
+
+// Usage implements [rpc.CellOrganizations]: the database's usage, with
+// the events the event stores counted, when they count them.
+func (c *cellOrganizations) Usage(ctx context.Context, from, to time.Time) ([]rpc.CellUsage, error) {
+	us, err := c.load.CellUsage(ctx, from, to)
+	if err != nil {
+		return nil, err
+	}
+	var events map[string]int64
+	if c.events != nil {
+		if events, err = c.events.IngestedEvents(ctx, from, to); err != nil {
+			return nil, err
+		}
+	}
+	out := make([]rpc.CellUsage, len(us))
+	for i, u := range us {
+		out[i] = rpc.CellUsage{Organization: u.Organization, EventsIngested: events[u.Organization], InvoicesFinalized: u.InvoicesFinalized, Customers: u.Customers}
+	}
+	return out, nil
 }

@@ -84,6 +84,16 @@ service CellAdminService {
     };
     option (tanvo.common.v1.access) = {cell_admin: true};
   }
+
+  // Returns what each organization held in the cell used over a window,
+  // which Tanvo Cloud meters into its own billing (cloud §11). The
+  // organizations moved out are left out: their usage is counted where
+  // they are, from the copies of their rows.
+  rpc ListUsage(ListUsageRequest) returns (ListUsageResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cell/usage"};
+    option (tanvo.common.v1.access) = {cell_admin: true};
+  }
 }
 
 // An organization's lifecycle state (cloud §7.2).
@@ -237,4 +247,37 @@ message SetPlacementRequest {
 message SetPlacementResponse {
   // The stored placement.
   Placement placement = 1;
+}
+
+// The request of ListUsage.
+message ListUsageRequest {
+  // The start of the window, inclusive.
+  google.protobuf.Timestamp start_time = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+  // The end of the window, exclusive; after start_time.
+  google.protobuf.Timestamp end_time = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+}
+
+// The response of ListUsage.
+message ListUsageResponse {
+  // The usage of each organization not moved out, in the order of their
+  // IDs.
+  repeated OrganizationUsage usage = 1;
+}
+
+// What an organization used over a window.
+message OrganizationUsage {
+  // The organization.
+  string organization_id = 1;
+  // The events ingested in the window, each deduplication key once.
+  int64 events_ingested = 2;
+  // The invoices finalized in the window.
+  int64 invoices_finalized = 3;
+  // The customers not deleted at the time of the call.
+  int64 customers = 4;
 }

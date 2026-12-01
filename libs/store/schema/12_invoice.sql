@@ -95,6 +95,8 @@ CREATE UNIQUE INDEX invoices_x402_payment_token_key ON invoices (x402_payment_to
 CREATE INDEX invoices_drafts_idx ON invoices (organization_id, expected_finalization_date) WHERE status = 'draft';
 CREATE INDEX invoices_overdue_idx ON invoices (organization_id, payment_due_date) WHERE status = 'finalized' AND NOT payment_overdue;
 CREATE INDEX invoices_generating_idx ON invoices (organization_id, created_at) WHERE status = 'generating';
+-- Tanvo Cloud's usage: the invoices finalized in a window (cloud §11).
+CREATE INDEX invoices_finalized_at_idx ON invoices (organization_id, finalized_at) WHERE finalized_at IS NOT NULL;
 
 ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON invoices
