@@ -3,6 +3,7 @@ package store_test
 import (
 	"context"
 	"maps"
+	"slices"
 	"testing"
 	"time"
 
@@ -80,6 +81,18 @@ func TestMoveOrganization(t *testing.T) {
 		exec(t, src, `INSERT INTO evs.events (organization_id, ts) VALUES ($1, '2026-03-01'), ($1, '2026-03-02')`, o.ID.String())
 	}
 	m := store.Move{Org: org.ID, Schemas: []string{"evs"}}
+
+	// A key unique across organizations that the target holds already
+	// is reported before the move.
+	if got, err := m.Conflicts(ctx, src, dst); err != nil || len(got) != 0 {
+		t.Fatalf("Conflicts() got = %v, %v, want = none", got, err)
+	}
+	exec(t, src, "UPDATE organizations SET slug = 'shared-slug' WHERE id = $1", org.ID.UUID())
+	exec(t, dst, "UPDATE organizations SET slug = 'shared-slug' WHERE name = 'Resident'")
+	if got, err := m.Conflicts(ctx, src, dst); err != nil || !slices.Equal(got, []string{"organizations (slug)"}) {
+		t.Fatalf("Conflicts() got = %v, %v, want = [organizations (slug)]", got, err)
+	}
+	exec(t, dst, "UPDATE organizations SET slug = 'resident' WHERE name = 'Resident'")
 
 	if err := m.PrepareExport(ctx, src); err != nil {
 		t.Fatal(err)

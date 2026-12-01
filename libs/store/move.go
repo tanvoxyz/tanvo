@@ -221,10 +221,91 @@ func (m Move) CopyUsers(ctx context.Context, source, target *pgxpool.Pool) (int,
 	tag, err := target.Exec(ctx, fmt.Sprintf(`
 		INSERT INTO users (%s) SELECT %s FROM json_populate_recordset(NULL::users, $1)
 		ON CONFLICT (id) DO UPDATE SET %s`, list, list, strings.Join(set, ", ")), users)
-	if err != nil {
-		return 0, fmt.Errorf("copy move users: %w", mapErr(err))
+	if err := mapErr(err); errors.Is(err, core.ErrConflict) {
+		return 0, fmt.Errorf("copy move users: a user's email belongs to another user of the target: %w", err)
+	} else if err != nil {
+		return 0, fmt.Errorf("copy move users: %w", err)
 	}
 	return int(tag.RowsAffected()), nil
+}
+
+// Conflicts lists the unique keys of the organization's rows in source
+// that rows of target already hold, as "table (columns)": the keys
+// unique across organizations, such as slugs, which the replication
+// could not apply. The control plane claims them globally, so that moves
+// between cells find none; between self-hosted installations they must
+// be resolved before the move. Unique indexes over expressions are not
+// checked.
+func (m Move) Conflicts(ctx context.Context, source, target *pgxpool.Pool) ([]string, error) {
+	tables, err := m.tables(ctx, source)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, t := range tables {
+		rows, err := source.Query(ctx, `
+			SELECT array_agg(a.attname ORDER BY k.ord), COALESCE(pg_get_expr(i.indpred, i.indrelid), '')
+			FROM pg_index i
+			CROSS JOIN LATERAL unnest(i.indkey) WITH ORDINALITY AS k(attnum, ord)
+			JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum
+			WHERE i.indrelid = $1::regclass AND i.indisunique AND i.indexprs IS NULL
+			GROUP BY i.indexrelid, i.indpred, i.indrelid
+			HAVING NOT ($2 = ANY (array_agg(a.attname)))`, t.ident(), t.column)
+		if err != nil {
+			return nil, fmt.Errorf("move conflicts: %s: %w", t.key(), err)
+		}
+		type index struct {
+			cols []string
+			pred string
+		}
+		idx, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (index, error) {
+			var x index
+			return x, r.Scan(&x.cols, &x.pred)
+		})
+		if err != nil {
+			return nil, fmt.Errorf("move conflicts: %s: %w", t.key(), err)
+		}
+		for _, x := range idx {
+			quoted := make([]string, len(x.cols))
+			for i, c := range x.cols {
+				quoted[i] = pgx.Identifier{c}.Sanitize()
+			}
+			pred := "true"
+			if x.pred != "" {
+				pred = x.pred
+			}
+			var keys []byte
+			q := fmt.Sprintf("SELECT COALESCE(json_agg(json_build_object(%s)), '[]') FROM %s WHERE %s AND (%s)",
+				jsonPairs(x.cols), t.ident(), t.filter(m.Org), pred)
+			if err := source.QueryRow(ctx, q).Scan(&keys); err != nil {
+				return nil, fmt.Errorf("move conflicts: %s: %w", t.key(), err)
+			}
+			inner := make([]string, len(quoted))
+			for i, c := range quoted {
+				inner[i] = "t." + c
+			}
+			var n int64
+			q = fmt.Sprintf(`SELECT count(*) FROM json_populate_recordset(NULL::%[1]s, $1) s
+				WHERE EXISTS (SELECT 1 FROM %[1]s t WHERE (%[2]s) = (%[3]s) AND (%[4]s))`,
+				t.ident(), strings.Join(inner, ", "), "s."+strings.Join(quoted, ", s."), pred)
+			if err := target.QueryRow(ctx, q, keys).Scan(&n); err != nil {
+				return nil, fmt.Errorf("move conflicts: %s: %w", t.key(), err)
+			}
+			if n > 0 {
+				out = append(out, fmt.Sprintf("%s (%s)", t.key(), strings.Join(x.cols, ", ")))
+			}
+		}
+	}
+	return out, nil
+}
+
+// jsonPairs lists the arguments of json_build_object for cols.
+func jsonPairs(cols []string) string {
+	parts := make([]string, len(cols))
+	for i, c := range cols {
+		parts[i] = quoteLiteral(c) + ", " + pgx.Identifier{c}.Sanitize()
+	}
+	return strings.Join(parts, ", ")
 }
 
 // StartImport subscribes target to the move's publication on the source
@@ -265,6 +346,9 @@ type MoveProgress struct {
 	// LagBytes is the WAL the target has not confirmed yet; -1 when the
 	// slot is not streaming.
 	LagBytes int64
+	// Errors counts the failures of the subscription's workers so far,
+	// each retried; the target server's log tells why.
+	Errors int64
 }
 
 // Synced tells whether every table is ready.
@@ -278,6 +362,11 @@ func (m Move) Progress(ctx context.Context, source, target *pgxpool.Pool) (MoveP
 		SELECT count(*), count(*) FILTER (WHERE r.srsubstate = 'r')
 		FROM pg_subscription_rel r JOIN pg_subscription s ON s.oid = r.srsubid
 		WHERE s.subname = $1`, name).Scan(&p.Tables, &p.Ready)
+	if err != nil {
+		return MoveProgress{}, fmt.Errorf("move progress: %w", err)
+	}
+	err = target.QueryRow(ctx, `SELECT COALESCE(sum(apply_error_count + sync_error_count), 0)::bigint
+		FROM pg_stat_subscription_stats WHERE subname = $1`, name).Scan(&p.Errors)
 	if err != nil {
 		return MoveProgress{}, fmt.Errorf("move progress: %w", err)
 	}
@@ -306,7 +395,7 @@ func (m Move) WaitSynced(ctx context.Context, source, target *pgxpool.Pool, poll
 			return nil
 		}
 		if err := sleep(ctx, poll); err != nil {
-			return fmt.Errorf("move: waiting for the initial copy (%d of %d tables): %w", p.Ready, p.Tables, err)
+			return fmt.Errorf("move: waiting for the initial copy (%d of %d tables, %d worker errors): %w", p.Ready, p.Tables, p.Errors, err)
 		}
 	}
 }
