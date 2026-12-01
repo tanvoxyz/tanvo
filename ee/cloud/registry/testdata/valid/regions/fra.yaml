@@ -1,0 +1,10 @@
+region: fra
+city: Frankfurt
+endpoint: https://fra.tanvo.cloud
+home: true
+backup_region: ams
+capacity:
+  postgres_data_bytes: 3TiB
+  organizations: 3000
+placement:
+  headroom: 0.25

@@ -1,0 +1,4 @@
+cell: ams-1
+region: ams
+state: provisioning
+api: http://tanvo-api.ams-1.svc

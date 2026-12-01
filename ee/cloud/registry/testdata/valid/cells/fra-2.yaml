@@ -1,0 +1,11 @@
+cell: fra-2
+region: fra
+state: open
+api: http://tanvo-api.fra-2.svc
+admin: http://tanvo-admin.fra-2.svc
+capacity:
+  organizations: 5000
+  events_per_day: 2e9
+  restore_time_objective: 1h
+placement:
+  weight: 2

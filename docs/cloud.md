@@ -377,6 +377,10 @@ These steps are independent of each other and can land in any order.
 | 3.4 | **Move orchestration** (§7.4) on `CellAdminService`, with rollback | A chaos test that kills each participant at each step and checks that the organization is billed once |
 | 3.5 | **Cloud billing** (§11): metering from cells to the Tanvo Cloud Billing organization, and entitlements pushed to the directory | An end-to-end test that a cell's usage appears on the account's invoice |
 
+The Cloud layer is the module `ee/cloud`. Like every `ee/*` module it imports only `libs/proto` and other `ee/*` modules, and reaches cells only through their proto contracts.
+
+**Registries and placement (3.2).** `ee/cloud/registry` reads `regions/<code>.yaml` and `cells/<id>.yaml` from the GitOps repository and refuses unknown keys, reporting every problem at once. A region holds its city, endpoint, whether it is the home region, its connected backup region, its retention period for moved organizations (7 days by default), and the default capacity and placement of its cells. A cell holds its region, state, whether it is dedicated, the internal URLs of its `api` Service and of its `CellAdminService`, its capacity and placement over the region's defaults, and the clusters it uses, which only GitOps reads. Sizes take binary or decimal units (`3TiB`) and durations take a day unit (`7d`). `ee/cloud/placement` computes a cell's utilization as its highest ratio of measured load to a declared limit, skipping undeclared limits. It places a new organization in the open, non-dedicated cell of its region with the highest `weight × (1 − headroom − utilization)`, or in the dedicated cell its plan names. It reports the open cells past `1 − headroom` of a limit, which the control plane closes, and alerts when the region's open cells have less than one cell of room left.
+
 ### 13.5 Phase 4: Console and Launch
 
 | # | Work | Done when |

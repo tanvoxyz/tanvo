@@ -1,0 +1,4 @@
+region: ams
+city: Amsterdam
+endpoint: https://ams.tanvo.cloud
+retention_period: 14d

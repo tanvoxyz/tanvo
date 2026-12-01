@@ -4,6 +4,7 @@ use (
 	./apps/server
 	./ee/analytics
 	./ee/assistant
+	./ee/cloud
 	./ee/license
 	./ee/mcp
 	./ee/pipeline

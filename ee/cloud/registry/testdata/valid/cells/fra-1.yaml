@@ -1,0 +1,7 @@
+cell: fra-1
+region: fra
+state: open
+api: http://tanvo-api.fra-1.svc
+postgres: { cluster: fra-1-pg, instance: db.r7g.4xlarge, storage: 4TiB }
+kafka: regional
+clickhouse: regional
