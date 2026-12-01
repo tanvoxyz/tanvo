@@ -565,8 +565,11 @@ func (s *OIDC) login(ctx context.Context, c *Connection, method organization.Aut
 			if err := user.Validate(); err != nil {
 				return err
 			}
-			if err := r.Users.Create(ctx, user); err != nil {
-				return fmt.Errorf("create user: %w", err)
+			if err := CreateUser(ctx, r, user); err != nil {
+				if errors.Is(err, core.ErrConflict) {
+					return fieldError("email", CodeUserAlreadyExists)
+				}
+				return err
 			}
 		case err != nil:
 			return fmt.Errorf("get user: %w", err)

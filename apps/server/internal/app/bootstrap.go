@@ -168,8 +168,8 @@ func bootstrap(ctx context.Context, tx port.Transactor, clock core.Clock, hasher
 			if err := user.Validate(); err != nil {
 				return err
 			}
-			if err := r.Users.Create(ctx, user); err != nil {
-				return fmt.Errorf("create user: %w", err)
+			if err := auth.CreateUser(ctx, r, user); err != nil {
+				return err
 			}
 			out.Created = append(out.Created, "user")
 		} else if err != nil {

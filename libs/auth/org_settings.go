@@ -132,6 +132,7 @@ func (s *OrganizationSettings) Update(ctx context.Context, org core.Organization
 		additions, deletions []organization.AuthenticationMethod
 	)
 	err := s.d.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
+		var releaseSlug port.GlobalClaim
 		o, err := r.Organizations.Get(ctx, org)
 		if errors.Is(err, core.ErrNotFound) {
 			return notFound("organization")
@@ -148,6 +149,13 @@ func (s *OrganizationSettings) Update(ctx context.Context, org core.Organization
 				if err := checkSlug(slug); err != nil {
 					return err
 				}
+				if err := r.Claims.Claim(ctx, slugClaim(o, slug)); err != nil {
+					if errors.Is(err, core.ErrConflict) {
+						return fieldError("slug", core.CodeAlreadyExists)
+					}
+					return fmt.Errorf("claim organization slug: %w", err)
+				}
+				releaseSlug = slugClaim(o, o.Slug)
 			}
 			o.Slug = slug
 		}
@@ -203,6 +211,11 @@ func (s *OrganizationSettings) Update(ctx context.Context, org core.Organization
 				return fieldError("slug", core.CodeAlreadyExists)
 			}
 			return fmt.Errorf("update organization: %w", err)
+		}
+		if releaseSlug.Key != "" {
+			if err := r.Claims.Release(ctx, releaseSlug); err != nil {
+				return fmt.Errorf("release organization slug: %w", err)
+			}
 		}
 		if !actor.IsZero() && (len(additions) > 0 || len(deletions) > 0) {
 			user, err := r.Users.Get(ctx, actor)

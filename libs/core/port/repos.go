@@ -271,4 +271,8 @@ type Repos struct {
 	Sequences Sequences
 	// Jobs enqueues background jobs committed with the transaction.
 	Jobs JobEnqueuer
+	// Claims reserves the keys unique across every organization (cloud
+	// §3); never nil, [NoGlobalClaims] unless the transactor was given
+	// another.
+	Claims GlobalClaims
 }

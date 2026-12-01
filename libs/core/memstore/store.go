@@ -20,9 +20,10 @@ const JobDeliverWebhookEvent = "webhook.deliver_event"
 // Store is an in-memory [port.Transactor]. The zero value is not usable;
 // call [New].
 type Store struct {
-	mu   sync.Mutex
-	st   *state
-	jobs []port.Job
+	mu     sync.Mutex
+	st     *state
+	jobs   []port.Job
+	claims port.GlobalClaims
 }
 
 // state is the whole database.
@@ -123,7 +124,15 @@ func (s *state) snapshot() *state {
 }
 
 // New returns an empty store.
-func New() *Store { return &Store{st: newState()} }
+func New() *Store { return &Store{st: newState(), claims: port.NoGlobalClaims{}} }
+
+// WithGlobalClaims makes [port.Repos.Claims] c and returns s.
+func (s *Store) WithGlobalClaims(c port.GlobalClaims) *Store {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.claims = c
+	return s
+}
 
 var _ port.Transactor = (*Store)(nil)
 
@@ -147,6 +156,8 @@ func (s *Store) InTx(ctx context.Context, fn func(ctx context.Context, r port.Re
 	defer s.mu.Unlock()
 	tx := &storeTx{st: s.st.snapshot(), committed: s.jobs}
 	tx.repos = tx.bind()
+	tx.repos.Claims = s.claims
+	tx.repos = port.WithClaims(tx.repos)
 	if err := fn(context.WithValue(ctx, storeTxKey{}, tx), tx.repos); err != nil {
 		return err
 	}

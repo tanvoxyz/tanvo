@@ -38,12 +38,12 @@ func (c BasicOrganizationCreator) CreateOrganization(ctx context.Context, r port
 	}
 	base := o.Slug
 	for i := 2; ; i++ {
-		err := r.Organizations.Create(ctx, o)
+		err := createOrganization(ctx, r, o)
 		if err == nil {
 			return o, nil
 		}
 		if !errors.Is(err, core.ErrConflict) || i > 100 {
-			return nil, fmt.Errorf("create organization: %w", err)
+			return nil, err
 		}
 		suffix := fmt.Sprintf("-%d", i)
 		o.Slug = strings.TrimRight(base[:min(len(base), 63-len(suffix))], "-") + suffix
@@ -202,11 +202,11 @@ func (u *Users) register(ctx context.Context, email string, passwordHash []byte,
 			return err
 		}
 		user.SignedIn(now)
-		if err := r.Users.Create(ctx, user); err != nil {
+		if err := CreateUser(ctx, r, user); err != nil {
 			if errors.Is(err, core.ErrConflict) {
 				return fieldError("email", CodeUserAlreadyExists)
 			}
-			return fmt.Errorf("create user: %w", err)
+			return err
 		}
 		org, err := u.cfg.Organizations.CreateOrganization(ctx, r, orgName)
 		if err != nil {

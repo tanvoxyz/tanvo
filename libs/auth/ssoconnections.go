@@ -393,8 +393,15 @@ func (s *SSOConnections) Delete(ctx context.Context, org core.OrganizationID, id
 		if !slices.ContainsFunc(o.AuthenticationMethods, func(m organization.AuthenticationMethod) bool { return m != method }) {
 			return rule(CodeEnabledAuthenticationMethodsRequired)
 		}
+		st, err := i.AuthSettings()
+		if err != nil {
+			return err
+		}
 		if err := r.Integrations.Delete(ctx, org, id); err != nil {
 			return fmt.Errorf("delete integration: %w", err)
+		}
+		if err := claimDomains(ctx, r, i, st.Domains(), nil); err != nil {
+			return err
 		}
 		return setMethod(ctx, r, org, method, false)
 	})
@@ -519,6 +526,9 @@ func (s *SSOConnections) write(ctx context.Context, r port.Repos, i *integration
 		}
 	}
 	if err := v.Err(); err != nil {
+		return err
+	}
+	if err := claimDomains(ctx, r, i, before, settings.Domains()); err != nil {
 		return err
 	}
 	if err := i.SetAuthSettings(settings); err != nil {

@@ -33,5 +33,5 @@ func (t *txState) bind() port.Repos {
 	t.bindProductCatalog(&r)
 	t.bindX402(&r)
 	t.bindStreaming(&r)
-	return r
+	return port.WithClaims(r)
 }

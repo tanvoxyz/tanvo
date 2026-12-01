@@ -406,8 +406,11 @@ func (s *Invites) accept(ctx context.Context, r port.Repos, inv *access.Invite, 
 				return nil, err
 			}
 		}
-		if err := r.Users.Create(ctx, user); err != nil {
-			return nil, fmt.Errorf("create user: %w", err)
+		if err := CreateUser(ctx, r, user); err != nil {
+			if errors.Is(err, core.ErrConflict) {
+				return nil, fieldError("email", CodeUserAlreadyExists)
+			}
+			return nil, err
 		}
 	case err != nil:
 		return nil, fmt.Errorf("get user: %w", err)

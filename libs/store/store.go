@@ -30,6 +30,8 @@ type Store struct {
 	// replica, when set, serves the transactions of read-only contexts
 	// ([WithReplica]).
 	replica *replica
+	// claims are the global claims of [port.Repos.Claims].
+	claims port.GlobalClaims
 }
 
 var _ port.Transactor = (*Store)(nil)
@@ -65,6 +67,16 @@ func WithSlotTTL(d time.Duration) Option {
 	}
 }
 
+// WithGlobalClaims makes [port.Repos.Claims] c, [port.NoGlobalClaims] by
+// default (cloud §3).
+func WithGlobalClaims(c port.GlobalClaims) Option {
+	return func(s *Store) {
+		if c != nil {
+			s.claims = c
+		}
+	}
+}
+
 // WithLogger sets the logger of the store's warnings, slog.Default() by
 // default.
 func WithLogger(l *slog.Logger) Option {
@@ -78,7 +90,7 @@ func WithLogger(l *slog.Logger) Option {
 // New returns a store on pool. The pool's connections should decode
 // timestamptz in UTC ([ConfigurePool]); the store converts to UTC anyway.
 func New(pool *pgxpool.Pool, opts ...Option) *Store {
-	s := &Store{pool: pool, slotTTL: port.DefaultSlotTTL, log: slog.Default()}
+	s := &Store{pool: pool, slotTTL: port.DefaultSlotTTL, log: slog.Default(), claims: port.NoGlobalClaims{}}
 	for _, o := range opts {
 		o(s)
 	}

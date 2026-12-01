@@ -17,6 +17,7 @@ func (t *txState) bindInfra(r *port.Repos) {
 	r.Locks = locker{t}
 	r.Sequences = sequences{t}
 	r.Jobs = jobEnqueuer{t}
+	r.Claims = t.store.claims
 }
 
 // locker implements port.Locker with transaction-scoped advisory locks. The

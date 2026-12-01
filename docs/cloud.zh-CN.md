@@ -134,6 +134,8 @@ placement:
 
 自托管 Tanvo 保留现在的唯一索引。全局声明是一个端口（`port.GlobalClaims`），自托管实现什么也不做，因为单元自己的唯一索引已能判定。
 
+实现：每个事务的仓储都以 `port.Repos.Claims` 携带该端口，默认是 `port.NoGlobalClaims`，由 `store.WithGlobalClaims` 设置。声明在事务内、行提交前做出；修改或删除所释放的键，在同一事务中于写入行之后释放；回滚的事务留下的声明仍归其所有者，所有者可以再次声明。`auth.CreateUser` 声明邮箱（注册、邀请、单点登录和 `tanvo admin bootstrap`）；创建组织时声明其 slug，slug 已被占用时注册会尝试下一个后缀；修改 slug 时声明新 slug 并释放旧 slug；SSO 连接为它的每个域名声明 `<provider>:<domain>`，归该连接所有。x402 结算由 `X402Settlements` 的装饰器（`port.WithClaims`）覆盖：待结算或已结算的结算声明其支付摘要，带交易哈希的结算声明 `<network>:<hash>`；冲突就是唯一索引给出的同一个 `x402.ConflictError`。冲突的失败方式与已存储的行相同：`user_already_exists`、slug 上的 `already_exists` 或 `domain_not_unique`。
+
 ### 3.1 哪些数据会离开地域
 
 只有身份和目录数据会离开地域：成员的邮箱、姓名、密码哈希、设备、会话和 SSO 配置，以及组织的名称、slug、地域和状态。客户、事件、发票、文档、备份、日志和追踪都不会离开。Tanvo 对 Cloud 账户的计费（[§11](#11-tanvo-cloud-用自己计费)）位于主地域，只包含 Tanvo 向该账户收费的内容。
