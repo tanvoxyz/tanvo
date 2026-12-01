@@ -23,7 +23,7 @@
 | 4. 服务端（L4） | `apps/server`：Connect + REST（Vanguard）、OpenAPI、角色 api/worker/consumer/all、配置、健康检查、指标、迁移 | 覆盖每个 API 资源及完整计费周期的端到端测试 | 已完成 |
 | 5. 提供者 | 支付提供者（Stripe、Adyen、GoCardless、Cashfree、Flutterwave、Moneyhash），会计/CRM/税务集成，流式目的地 | 每个提供者基于录制 fixture 的测试；端到端的 webhook | 已完成 |
 | 6. 控制台 | `apps/web`：基于 Connect API 的管理控制台、客户门户 | 功能覆盖与 API 一致 | 已完成（§3） |
-| 7. 企业版与云服务 | `ee/*` 服务（分析、助手、MCP、收入确认等）、cell、RLS 加固、Helm chart | 云部署运行端到端测试套件 | 进行中：`ee/license`、Data API 契约与令牌、`ee/analytics`、`ee/mcp`、`ee/assistant` 与 `ee/pipeline` 已完成（§5） |
+| 7. 企业版与云服务 | `ee/*` 服务（分析、助手、MCP、收入确认等）、cell、RLS 加固、Helm chart | 云部署运行端到端测试套件 | 进行中：`ee/license`、Data API 契约与令牌、`ee/analytics`、`ee/mcp`、`ee/assistant`、`ee/pipeline`、单元、Helm chart 与 `ee/cloud` 已完成（§5、[Cloud](cloud.zh-CN.md#13-实施计划)）；Cloud 尚未部署 |
 | 8. 超越功能对齐 | §4 中借鉴自 OpenMeter 与 Flexprice 的改进 | 每项都有自己的设计决定、测试与功能对齐行（标为 Tanvo 新增） | 进行中：判定为必要的各项已完成（§4） |
 
 ## 3. 当前进度
@@ -33,7 +33,7 @@
 * `apps/server` 经 Connect 与 REST 提供每个 API 资源，运行任务与周期调度、PostgreSQL 与 Kafka 两种模式的摄取、文档、邮件、webhook、支付提供者、集成与流式目的地。基于 PostgreSQL、ClickHouse 与 Redpanda 容器的端到端场景覆盖计费周期、计费模型、渐进式计费、按比例计费、贷项通知单、催收、文档、摄取、表达式、用量桶与各提供者。
 * `pnpm nx run-many -t buf-lint lint tidy-check build test` 在 CI 中对全部 38 个项目通过，生成代码与 WASM 模块均与源码一致。
 * 阶段 8：§4 中判定为必要的各项已完成（Kafka 运维、迁移安全、周期计费前的摄取屏障）；其余各项推迟或不采用，理由见 §4。
-* 阶段 6（控制台）已完成：`apps/web` 覆盖 Lago 前端除员工管理与旧版分析页之外的全部页面，另有客户门户与文档站点，支持三种语言（[功能对齐 §1.51](parity.zh-CN.md#151-控制台)、[Web](web.zh-CN.md)）。页面所绕过的 API 缺口列于其中。阶段 7 已开始：`ee/license`、Data API 契约与服务令牌、`ee/analytics`、`ee/mcp`、`ee/assistant` 与 `ee/pipeline` 已完成（§5）；单元（cell）与 Helm chart 尚未实现；其设计和工作顺序见 [Cloud](cloud.zh-CN.md#13-实施计划)。
+* 阶段 6（控制台）已完成：`apps/web` 覆盖 Lago 前端除员工管理与旧版分析页之外的全部页面，另有客户门户与文档站点，支持三种语言（[功能对齐 §1.51](parity.zh-CN.md#151-控制台)、[Web](web.zh-CN.md)）。页面所绕过的 API 缺口列于其中。阶段 7 已开始：`ee/license`、Data API 契约与服务令牌、`ee/analytics`、`ee/mcp`、`ee/assistant` 与 `ee/pipeline` 已完成（§5）；Tanvo Cloud 的阶段 0 至 3 与 4.1 已实现（[Cloud](cloud.zh-CN.md#13-实施计划)）：单元、组织迁移、单元的 Helm chart、`ee/cloud`（控制面、目录、注册表与放置、地域路由器、迁移编排、自我计费）及其 chart，以及控制台的 Cloud 页面。第一批地域（4.2 与 4.3）尚未部署。
 
 ## 4. 功能对齐之后：借鉴 OpenMeter 与 Flexprice
 
