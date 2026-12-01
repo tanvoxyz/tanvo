@@ -1,7 +1,7 @@
 # The Enterprise Edition services (Elastic License 2.0), one image each.
 # Build from the repository root, naming the service:
 #   docker build -f ee/Dockerfile --build-arg SERVICE=analytics -t tanvo-analytics .
-# SERVICE is analytics, assistant, mcp or pipeline.
+# SERVICE is analytics, assistant, cloud, mcp or pipeline.
 ARG GO=docker.io/library/golang:1.27.2
 ARG BASE=gcr.io/distroless/static-debian12:nonroot
 
