@@ -33,7 +33,7 @@
 * `apps/server` 经 Connect 与 REST 提供每个 API 资源，运行任务与周期调度、PostgreSQL 与 Kafka 两种模式的摄取、文档、邮件、webhook、支付提供者、集成与流式目的地。基于 PostgreSQL、ClickHouse 与 Redpanda 容器的端到端场景覆盖计费周期、计费模型、渐进式计费、按比例计费、贷项通知单、催收、文档、摄取、表达式、用量桶与各提供者。
 * `pnpm nx run-many -t buf-lint lint tidy-check build test` 在 CI 中对全部 38 个项目通过，生成代码与 WASM 模块均与源码一致。
 * 阶段 8：§4 中判定为必要的各项已完成（Kafka 运维、迁移安全、周期计费前的摄取屏障）；其余各项推迟或不采用，理由见 §4。
-* 阶段 6（控制台）已完成：`apps/web` 覆盖 Lago 前端除员工管理与旧版分析页之外的全部页面，另有客户门户与文档站点，支持三种语言（[功能对齐 §1.51](parity.zh-CN.md#151-控制台)、[Web](web.zh-CN.md)）。页面所绕过的 API 缺口列于其中。阶段 7 已开始：`ee/license`、Data API 契约与服务令牌、`ee/analytics`、`ee/mcp`、`ee/assistant` 与 `ee/pipeline` 已完成（§5）；cell 与 Helm chart 尚未开始。
+* 阶段 6（控制台）已完成：`apps/web` 覆盖 Lago 前端除员工管理与旧版分析页之外的全部页面，另有客户门户与文档站点，支持三种语言（[功能对齐 §1.51](parity.zh-CN.md#151-控制台)、[Web](web.zh-CN.md)）。页面所绕过的 API 缺口列于其中。阶段 7 已开始：`ee/license`、Data API 契约与服务令牌、`ee/analytics`、`ee/mcp`、`ee/assistant` 与 `ee/pipeline` 已完成（§5）；单元（cell）与 Helm chart 尚未实现；其设计和工作顺序见 [Cloud](cloud.zh-CN.md#13-交付计划)。
 
 ## 4. 功能对齐之后：借鉴 OpenMeter 与 Flexprice
 

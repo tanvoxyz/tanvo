@@ -422,7 +422,7 @@ POST /v1/events, /v1/events:batch
 
 ### 13.3 Tanvo Cloud
 * Kubernetes：每个角色（以及每个繁重的队列）一个 Deployment，迁移作为 Job，`api` 与 `consumer` 水平自动扩缩。
-* **Cell**：一个 cell 是一个 PostgreSQL 集群及其 River worker、Kafka topic 与 ClickHouse 数据库，服务一组组织。一个精简的控制平面把组织映射到 cell；增长时增加 cell。大客户可以拥有专属的 cell。
+* **单元（cell）**：一个单元就是一套 Tanvo 安装（一个 PostgreSQL 集群及其 River worker、Kafka topic 与 ClickHouse 数据库），服务一组组织。一个精简的控制面保存身份，并把组织映射到地域和单元；增长时增加单元。大客户可以拥有专属单元。控制面、单元、地域、路由、组织迁移和发布的设计见 [Cloud](cloud.zh-CN.md)；该设计让自托管 Tanvo 保持为一个不依赖任何 Cloud 组件的单元。
 * Tanvo Cloud 由 Tanvo 自己计费。
 
 ### 13.4 进程装配

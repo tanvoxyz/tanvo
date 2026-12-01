@@ -12,6 +12,7 @@
 | [docs/web.zh-CN.md](docs/web.zh-CN.md) | Web 控制台：控制台、客户门户与文档站点、设计系统、部署 |
 | [docs/development.zh-CN.md](docs/development.zh-CN.md) | 工具链、Nx、Go 模块约定、代码生成、代码质量、CI |
 | [docs/testing.zh-CN.md](docs/testing.zh-CN.md) | 测试分层、移植 lago-api 测试、测试基础设施 |
+| [docs/cloud.zh-CN.md](docs/cloud.zh-CN.md) | Tanvo Cloud 设计：控制面、单元、地域、路由、身份、组织迁移、发布；自托管即一个单元 |
 | [docs/roadmap.zh-CN.md](docs/roadmap.zh-CN.md) | 阶段划分、完成标准、当前进度 |
 | [docs/benchmarks.zh-CN.md](docs/benchmarks.zh-CN.md) | 支撑设计决策的测量（River 与 Redis 队列），以及如何重新运行 |
 

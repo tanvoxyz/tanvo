@@ -422,7 +422,7 @@ The single binary `tanvo serve` runs any combination of roles:
 
 ### 13.3 Tanvo Cloud
 * Kubernetes: one Deployment per role (and per heavy queue), migrations as a Job, horizontal autoscaling of `api` and `consumer`.
-* **Cells**: a cell is a PostgreSQL cluster with its River workers, Kafka topics and ClickHouse database, serving a set of organizations. A thin control plane maps organizations to cells; growth adds cells. A large customer can get a dedicated cell.
+* **Cells**: a cell is one Tanvo installation (a PostgreSQL cluster with its River workers, its Kafka topics and its ClickHouse database) serving a set of organizations. A thin control plane holds identity and maps organizations to regions and cells; growth adds cells. A large customer can get a dedicated cell. The design of the control plane, cells, regions, routing, organization moves and releases, which keeps self-hosted Tanvo a single cell with no Cloud component, is in [Cloud](cloud.md).
 * Tanvo Cloud is billed by Tanvo itself.
 
 ### 13.4 Process Wiring
