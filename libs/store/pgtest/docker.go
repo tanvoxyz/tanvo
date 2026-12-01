@@ -8,8 +8,8 @@ import (
 )
 
 // startContainer starts a throw-away postgres:18 container with durability
-// turned off and its data on a tmpfs, and returns it with its superuser
-// DSN.
+// turned off, logical replication on and its data on a tmpfs, and returns
+// it with its superuser DSN.
 func startContainer(ctx context.Context) (*dockertest.Container, string, error) {
 	engine, err := dockertest.Connect(ctx)
 	if err != nil {
@@ -27,6 +27,10 @@ func startContainer(ctx context.Context) (*dockertest.Container, string, error) 
 			"-c", "full_page_writes=off",
 			"-c", "max_connections=500",
 			"-c", "shared_buffers=256MB",
+			// Organization moves replicate between test databases.
+			"-c", "wal_level=logical",
+			"-c", "max_replication_slots=40",
+			"-c", "max_wal_senders=40",
 		},
 		Ports: []string{"5432/tcp"},
 		Tmpfs: map[string]string{"/var/lib/postgresql": "rw"},

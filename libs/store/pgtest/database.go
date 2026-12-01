@@ -29,6 +29,11 @@ type Database struct {
 	AdminDSN string
 	// AppDSN connects as [AppRole], subject to row-level security.
 	AppDSN string
+	// LocalConninfo is the libpq connection string by which the server
+	// reaches this database itself, as the superuser (a subscription to
+	// another database of the server): the Unix socket of the container,
+	// or AdminDSN when the server is [DSNEnv]'s.
+	LocalConninfo string
 }
 
 // New creates a database for t cloned from tmpl and drops it when t ends.
@@ -72,7 +77,11 @@ func New(t testing.TB, tmpl Template) *Database {
 	if err != nil {
 		t.Fatalf("pgtest: %v", err)
 	}
-	return &Database{Name: name, AdminDSN: admin, AppDSN: app}
+	local := admin
+	if s.container != nil {
+		local = fmt.Sprintf("host=/var/run/postgresql user=postgres dbname=%s", name)
+	}
+	return &Database{Name: name, AdminDSN: admin, AppDSN: app, LocalConninfo: local}
 }
 
 // Pool opens a pool on dsn (AdminDSN or AppDSN) closed when t ends.
