@@ -64,7 +64,7 @@ func setupTelemetry(ctx context.Context, level slog.Level) (*telemetry, error) {
 }
 
 func (t *telemetry) setupSDK(ctx context.Context) error {
-	res, err := resource.Merge(resource.Default(), resource.NewSchemaless(attribute.String("service.name", serviceName)))
+	res, err := resource.Merge(resource.Default(), resource.NewSchemaless(resourceAttributes(os.Getenv)...))
 	if err != nil {
 		return fmt.Errorf("telemetry: resource: %w", err)
 	}
@@ -117,4 +117,18 @@ func (t *telemetry) shutdown(ctx context.Context) error {
 		errs = append(errs, f(ctx))
 	}
 	return errors.Join(errs...)
+}
+
+// resourceAttributes are service.name and, when set, the cell and region
+// of TANVO_CELL_ID and TANVO_REGION as tanvo.cell.id and cloud.region
+// (cloud §13.2).
+func resourceAttributes(getenv func(string) string) []attribute.KeyValue {
+	attrs := []attribute.KeyValue{attribute.String("service.name", serviceName)}
+	if v := getenv("TANVO_CELL_ID"); v != "" {
+		attrs = append(attrs, attribute.String("tanvo.cell.id", v))
+	}
+	if v := getenv("TANVO_REGION"); v != "" {
+		attrs = append(attrs, attribute.String("cloud.region", v))
+	}
+	return attrs
 }

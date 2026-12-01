@@ -94,6 +94,8 @@ func setup(ctx context.Context, env *Env, file, role string) (config.Config, *te
 	tel, err := telemetry.Setup(ctx, telemetry.Options{
 		Version:     buildinfo.Read().Version,
 		Environment: cfg.Environment,
+		CellID:      cfg.CellID,
+		Region:      cfg.Region,
 		Role:        role,
 		LogLevel:    level,
 		LogText:     cfg.LogFormat == "text",

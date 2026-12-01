@@ -447,6 +447,8 @@ Settings are `TANVO_*` environment variables over an optional TOML file (`--conf
 | :--- | :--- | :--- |
 | `TANVO_ROLE` | `all` | Roles of `tanvo serve` (`api`, `worker`, `consumer`, `all`); `--role` overrides it. `all` includes `consumer` only when Kafka brokers are set |
 | `TANVO_ENVIRONMENT` | | `deployment.environment.name` |
+| `TANVO_CELL_ID` | | The `tanvo.cell.id` resource attribute: the cell this installation is in Tanvo Cloud ([Cloud §2](cloud.md#2-topology)) |
+| `TANVO_REGION` | | The `cloud.region` resource attribute: the region code of the cell (`fra`) |
 | `TANVO_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 | `TANVO_LOG_FORMAT` | `json` | `json` or `text` |
 | `TANVO_HTTP_ADDR` | `:8080` | Listen address (API, health, metrics) |

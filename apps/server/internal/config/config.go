@@ -131,6 +131,12 @@ type Config struct {
 	Role []string `koanf:"role"`
 	// Environment is deployment.environment.name ("production").
 	Environment string `koanf:"environment"`
+	// CellID is the tanvo.cell.id resource attribute: the cell this
+	// installation is in Tanvo Cloud (cloud §2); empty leaves it out.
+	CellID string `koanf:"cell_id"`
+	// Region is the cloud.region resource attribute, the region code of
+	// the cell ("fra"); empty leaves it out.
+	Region string `koanf:"region"`
 	// LogLevel is debug, info, warn or error.
 	LogLevel string `koanf:"log_level"`
 	// LogFormat is json or text.

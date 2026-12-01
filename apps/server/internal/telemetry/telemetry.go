@@ -55,6 +55,10 @@ type Options struct {
 	Version string
 	// Environment is deployment.environment.name; empty leaves it out.
 	Environment string
+	// CellID is tanvo.cell.id; empty leaves it out.
+	CellID string
+	// Region is cloud.region; empty leaves it out.
+	Region string
 	// Role is tanvo.role ("api,worker").
 	Role string
 	// LogLevel is the minimum level of the logs.
@@ -201,6 +205,12 @@ func newResource(ctx context.Context, o Options) (*resource.Resource, error) {
 	}
 	if o.Environment != "" {
 		attrs = append(attrs, attribute.String("deployment.environment.name", o.Environment))
+	}
+	if o.CellID != "" {
+		attrs = append(attrs, attribute.String("tanvo.cell.id", o.CellID))
+	}
+	if o.Region != "" {
+		attrs = append(attrs, attribute.String("cloud.region", o.Region))
 	}
 	res, err := resource.New(ctx,
 		resource.WithTelemetrySDK(),
