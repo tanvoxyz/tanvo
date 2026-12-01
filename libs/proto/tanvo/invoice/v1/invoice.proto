@@ -956,8 +956,6 @@ message Invoice {
   // Key-value metadata: at most 5 items, keys of at most 20 and values of
   // at most 140 characters.
   repeated tanvo.common.v1.MetadataItem metadata = 37 [(buf.validate.field).repeated.max_items = 5];
-  reserved 38;
-  reserved item_metadata;
   // The subscriptions billed.
   repeated InvoiceSubscription subscriptions = 39 [(google.api.field_behavior) = OUTPUT_ONLY];
   // The fees.
@@ -1092,8 +1090,6 @@ message RegeneratedFee {
   string unit_amount = 3 [(buf.validate.field).string.(tanvo.common.v1.nonnegative_decimal) = true];
   // The new invoice line name.
   string invoice_display_name = 4 [(buf.validate.field).string.max_len = 255];
-  reserved 5;
-  reserved remove;
   // The subscription of a fee without fee_id.
   string subscription_id = 6 [(buf.validate.field).string.uuid = true];
   // The charge of a fee without fee_id.
@@ -1158,8 +1154,6 @@ message CreateInvoiceRequest {
       string: {[tanvo.common.v1.ref]: true}
     }
   }];
-  reserved 10;
-  reserved metadata;
   // The customer's purchase order number.
   string purchase_order_number = 11 [(buf.validate.field).string.max_len = 255];
 }
@@ -1314,8 +1308,6 @@ message VoidInvoiceRequest {
 message VoidInvoiceResponse {
   // The voided invoice.
   Invoice invoice = 1;
-  reserved 2;
-  reserved credit_note_id;
 }
 
 // RegenerateInvoiceRequest is the request of InvoiceService.RegenerateInvoice.
@@ -1679,9 +1671,6 @@ message GetFeeResponse {
 
 // ListFeesRequest is the request of FeeService.ListFees.
 message ListFeesRequest {
-  reserved 1;
-  reserved invoice_id;
-
   // The maximum number of results; 20 by default, at most 1000.
   int32 page_size = 2 [(buf.validate.field).int32 = {
     gte: 0

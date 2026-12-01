@@ -374,8 +374,6 @@ message RateCard {
     (google.api.field_behavior) = INPUT_ONLY,
     (buf.validate.field).repeated.max_items = 100
   ];
-  reserved 14;
-  reserved locked;
   // When the rate card was created.
   google.protobuf.Timestamp created_at = 15 [(google.api.field_behavior) = OUTPUT_ONLY];
   // When the rate card last changed.

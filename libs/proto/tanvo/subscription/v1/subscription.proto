@@ -378,9 +378,6 @@ message Subscription {
   repeated ActivationRule activation_rules = 30 [(buf.validate.field).repeated.max_items = 5];
   // The plan overrides; write only, read the child plan for the result.
   PlanOverrides plan_overrides = 31 [(google.api.field_behavior) = INPUT_ONLY];
-  // Contracts, priced by rate cards, are served by ContractService.
-  reserved 32, 33;
-  reserved rate_cards, billing_anchor_date;
   // The start of the current billing period.
   google.protobuf.Timestamp current_period_started_at = 34 [(google.api.field_behavior) = OUTPUT_ONLY];
   // The end of the current billing period.

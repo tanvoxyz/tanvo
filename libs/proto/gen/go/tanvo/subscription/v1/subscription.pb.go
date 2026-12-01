@@ -4567,7 +4567,7 @@ const file_tanvo_subscription_v1_subscription_proto_rawDesc = "" +
 	"\rfixed_charges\x18\b \x03(\v2\x1d.tanvo.catalog.v1.FixedChargeB\t\xbaH\x06\x92\x01\x03\x10\xf4\x03R\ffixedCharges\x12K\n" +
 	"\x12minimum_commitment\x18\t \x01(\v2\x1c.tanvo.catalog.v1.CommitmentR\x11minimumCommitment\x12U\n" +
 	"\x10usage_thresholds\x18\n" +
-	" \x03(\v2 .tanvo.catalog.v1.UsageThresholdB\b\xbaH\x05\x92\x01\x02\x102R\x0fusageThresholds\"\xa8\x16\n" +
+	" \x03(\v2 .tanvo.catalog.v1.UsageThresholdB\b\xbaH\x05\x92\x01\x02\x102R\x0fusageThresholds\"\xfb\x15\n" +
 	"\fSubscription\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x120\n" +
 	"\vexternal_id\x18\x02 \x01(\tB\x0f\xe2A\x02\x02\x05\xbaH\ar\x05\xe8\xa4\xca\x06\x01R\n" +
@@ -4618,8 +4618,7 @@ const file_tanvo_subscription_v1_subscription_proto_rawDesc = "" +
 	"\x10ConnectionsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x127\n" +
 	"\x05value\x18\x02 \x01(\v2!.tanvo.common.v1.ConnectionChoiceR\x05value:\x028\x01:V\xeaAS\n" +
-	"\x16tanvo.xyz/Subscription\x12\x1csubscriptions/{subscription}*\rsubscriptions2\fsubscriptionJ\x04\b \x10!J\x04\b!\x10\"R\n" +
-	"rate_cardsR\x13billing_anchor_date\"\xb4\x01\n" +
+	"\x16tanvo.xyz/Subscription\x12\x1csubscriptions/{subscription}*\rsubscriptions2\fsubscription\"\xb4\x01\n" +
 	"\x16UsageThresholdProgress\x12\x16\n" +
 	"\x06amount\x18\x01 \x01(\tR\x06amount\x12\x1c\n" +
 	"\trecurring\x18\x02 \x01(\bR\trecurring\x12)\n" +

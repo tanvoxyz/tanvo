@@ -3682,7 +3682,7 @@ const file_tanvo_usage_v1_usage_proto_rawDesc = "" +
 	"usage_date\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\tusageDate\x12+\n" +
 	"\x05usage\x18\x02 \x01(\v2\x15.tanvo.usage.v1.UsageR\x05usage\x124\n" +
 	"\n" +
-	"usage_diff\x18\x03 \x01(\v2\x15.tanvo.usage.v1.UsageR\tusageDiff\"\xe9\x04\n" +
+	"usage_diff\x18\x03 \x01(\v2\x15.tanvo.usage.v1.UsageR\tusageDiff\"\xbb\x04\n" +
 	"\x16GetCurrentUsageRequest\x122\n" +
 	"\vcustomer_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\n" +
@@ -3703,7 +3703,7 @@ const file_tanvo_usage_v1_usage_proto_rawDesc = "" +
 	"\x16filter_by_presentation\x18\v \x03(\tB\x13\xbaH\x10\x92\x01\r\x10\x14\x18\x01\"\ar\x05\x10\x01\x18\xff\x01R\x14filterByPresentation\x12#\n" +
 	"\rskip_grouping\x18\f \x01(\bR\fskipGrouping\x12\x1d\n" +
 	"\n" +
-	"full_usage\x18\r \x01(\bR\tfullUsageJ\x04\b\x06\x10\aJ\x04\b\a\x10\bR\tfilter_byR\x15group_by_attributions\"F\n" +
+	"full_usage\x18\r \x01(\bR\tfullUsage\"F\n" +
 	"\x17GetCurrentUsageResponse\x12+\n" +
 	"\x05usage\x18\x01 \x01(\v2\x15.tanvo.usage.v1.UsageR\x05usage\"\xc6\x02\n" +
 	"\x14ListPastUsageRequest\x122\n" +
@@ -3721,7 +3721,7 @@ const file_tanvo_usage_v1_usage_proto_rawDesc = "" +
 	"page_token\x18\x06 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\tpageToken\"n\n" +
 	"\x15ListPastUsageResponse\x12-\n" +
 	"\x06usages\x18\x01 \x03(\v2\x15.tanvo.usage.v1.UsageR\x06usages\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x92\x03\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xf6\x02\n" +
 	"\x15GetHourlyUsageRequest\x122\n" +
 	"\vcustomer_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\n" +
@@ -3731,7 +3731,7 @@ const file_tanvo_usage_v1_usage_proto_rawDesc = "" +
 	"\x04from\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x04from\x12*\n" +
 	"\x02to\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x02to\x12,\n" +
 	"\tcharge_id\x18\x06 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\bchargeId:c\xbaH`\x1a^\n" +
-	"\vrange.order\x12\x16from must be before to\x1a7!has(this.from) || !has(this.to) || this.from < this.toJ\x04\b\x05\x10\x06R\x14billable_metric_code\"\xad\x03\n" +
+	"\vrange.order\x12\x16from must be before to\x1a7!has(this.from) || !has(this.to) || this.from < this.to\"\x99\x03\n" +
 	"\x16GetHourlyUsageResponse\x12.\n" +
 	"\x04from\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x04from\x12*\n" +
 	"\x02to\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x02to\x12\x1a\n" +
@@ -3739,7 +3739,7 @@ const file_tanvo_usage_v1_usage_proto_rawDesc = "" +
 	"\x10aggregation_type\x18\x05 \x01(\x0e2!.tanvo.catalog.v1.AggregationTypeR\x0faggregationType\x12D\n" +
 	"\x10last_ingested_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x0elastIngestedAt\x12;\n" +
 	"\afilters\x18\a \x03(\v2!.tanvo.usage.v1.HourlyUsageFilterR\afilters\x126\n" +
-	"\x05hours\x18\b \x03(\v2 .tanvo.usage.v1.HourlyUsagePointR\x05hoursJ\x04\b\x01\x10\x02R\fhourly_usage\"\x8f\x02\n" +
+	"\x05hours\x18\b \x03(\v2 .tanvo.usage.v1.HourlyUsagePointR\x05hours\"\x8f\x02\n" +
 	"\x15ListDailyUsageRequest\x122\n" +
 	"\vcustomer_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\n" +

@@ -269,8 +269,6 @@ message Product {
     (google.api.field_behavior) = IMMUTABLE,
     (buf.validate.field).string.(tanvo.common.v1.ref) = true
   ];
-  reserved 9;
-  reserved add_on_id;
   // When the product was created.
   google.protobuf.Timestamp created_at = 10 [(google.api.field_behavior) = OUTPUT_ONLY];
   // When the product last changed.
@@ -308,7 +306,6 @@ message ProductFilter {
   string description = 4 [(buf.validate.field).string.max_len = 1024];
   // The name printed on invoices.
   string invoice_display_name = 5 [(buf.validate.field).string.max_len = 255];
-  reserved 6;
   // The matched values of the metric's filters: a key with a value
   // matches that value, a key alone every value of the key. The set is
   // unique within the product.

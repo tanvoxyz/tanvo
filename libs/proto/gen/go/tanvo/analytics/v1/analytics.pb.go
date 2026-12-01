@@ -4529,13 +4529,13 @@ var File_tanvo_analytics_v1_analytics_proto protoreflect.FileDescriptor
 
 const file_tanvo_analytics_v1_analytics_proto_rawDesc = "" +
 	"\n" +
-	"\"tanvo/analytics/v1/analytics.proto\x12\x12tanvo.analytics.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16google/type/date.proto\x1a\x1dtanvo/catalog/v1/metric.proto\x1a\x1btanvo/common/v1/enums.proto\x1a\x1dtanvo/common/v1/options.proto\x1a\x1btanvo/common/v1/types.proto\"\xa6\x01\n" +
+	"\"tanvo/analytics/v1/analytics.proto\x12\x12tanvo.analytics.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16google/type/date.proto\x1a\x1dtanvo/catalog/v1/metric.proto\x1a\x1btanvo/common/v1/enums.proto\x1a\x1dtanvo/common/v1/options.proto\x1a\x1btanvo/common/v1/types.proto\"\x93\x01\n" +
 	"\x0eAnalyticsScope\x12&\n" +
 	"\bcurrency\x18\x01 \x01(\tB\n" +
 	"\xbaH\ar\x05ؤ\xca\x06\x01R\bcurrency\x126\n" +
 	"\x11billing_entity_id\x18\x02 \x01(\tB\n" +
 	"\xbaH\ar\x05\xe0\xa4\xca\x06\x01R\x0fbillingEntityId\x12!\n" +
-	"\x06months\x18\x04 \x01(\x05B\t\xbaH\x06\x1a\x04\x18x(\x00R\x06monthsJ\x04\b\x03\x10\x04R\vcustomer_id\"\xba\x01\n" +
+	"\x06months\x18\x04 \x01(\x05B\t\xbaH\x06\x1a\x04\x18x(\x00R\x06months\"\xba\x01\n" +
 	"\fRevenuePoint\x12'\n" +
 	"\x05month\x18\x01 \x01(\v2\x11.google.type.DateR\x05month\x12.\n" +
 	"\x06amount\x18\x02 \x01(\v2\x16.tanvo.common.v1.MoneyR\x06amount\x12%\n" +

@@ -3392,7 +3392,7 @@ const file_tanvo_x402_v1_x402_proto_rawDesc = "" +
 	"\x12x402_connection_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\x10x402ConnectionId\"f\n" +
 	"\x1cDeleteX402ConnectionResponse\x12F\n" +
-	"\x0fx402_connection\x18\x01 \x01(\v2\x1d.tanvo.x402.v1.X402ConnectionR\x0ex402Connection\"\xb0\x03\n" +
+	"\x0fx402_connection\x18\x01 \x01(\v2\x1d.tanvo.x402.v1.X402ConnectionR\x0ex402Connection\"\x9b\x03\n" +
 	"\x14CheckX402GateRequest\x12'\n" +
 	"\x0fconnection_code\x18\x01 \x01(\tR\x0econnectionCode\x12$\n" +
 	"\bresource\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x10R\bresource\x12'\n" +
@@ -3407,7 +3407,7 @@ const file_tanvo_x402_v1_x402_proto_rawDesc = "" +
 	"\xe2A\x01\x02\xbaH\x03\xc8\x01\x01R\vamountCents\x12E\n" +
 	"\x19estimated_call_cost_cents\x18\b \x01(\x03B\n" +
 	"\xe2A\x01\x02\xbaH\x03\xc8\x01\x01R\x16estimatedCallCostCents\x12*\n" +
-	"\x04siwx\x18\t \x01(\v2\x16.google.protobuf.ValueR\x04siwxJ\x04\b\x02\x10\x03R\ragent_address\"\xbf\x02\n" +
+	"\x04siwx\x18\t \x01(\v2\x16.google.protobuf.ValueR\x04siwx\"\xbf\x02\n" +
 	"\x15CheckX402GateResponse\x12'\n" +
 	"\x0fbalance_credits\x18\x01 \x01(\tR\x0ebalanceCredits\x12I\n" +
 	"\frequirements\x18\x02 \x03(\v2%.tanvo.x402.v1.X402PaymentRequirementR\frequirements\x128\n" +

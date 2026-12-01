@@ -177,8 +177,6 @@ message Event {
   string user_agent = 10 [(google.api.field_behavior) = OUTPUT_ONLY];
   // The client IP of the ingestion request.
   string ip_address = 11 [(google.api.field_behavior) = OUTPUT_ONLY];
-  reserved 12;
-  reserved errors;
   // An alias of external_subscription_id on ingestion; when both are
   // set, external_subscription_id wins. It is not returned.
   string external_contract_id = 14 [
@@ -192,9 +190,6 @@ message Event {
 
 // EnrichedEvent is a stored event with the value enrichment gave it.
 message EnrichedEvent {
-  reserved 4 to 9, 12, 14;
-  reserved subscription_id, plan_id, charge_id, charge_filter_id, billable_metric_id, grouped_by, operation, target_wallet_code;
-
   // The event's transaction ID.
   string transaction_id = 1;
   // The external ID of the event's subscription.

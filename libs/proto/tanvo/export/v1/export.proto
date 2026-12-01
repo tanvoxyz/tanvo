@@ -89,9 +89,6 @@ message DataExport {
   string id = 1 [(google.api.field_behavior) = IDENTIFIER];
   // The state.
   DataExportStatus status = 6;
-
-  reserved 2 to 5, 7 to 11;
-  reserved format, resource_type, filter, search, file, started_at, completed_at, expires_at, created_at;
 }
 
 // ExportInvoicesRequest is the request of DataExportService.ExportInvoices.

@@ -186,9 +186,6 @@ message SecurityLog {
   google.protobuf.Timestamp logged_at = 8;
   // When the log was stored.
   google.protobuf.Timestamp created_at = 9;
-
-  reserved 5;
-  reserved api_key_id;
 }
 
 // GetActivityLogRequest is the request of LogService.GetActivityLog.

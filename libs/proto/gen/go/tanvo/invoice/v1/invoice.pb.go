@@ -14488,7 +14488,7 @@ const file_tanvo_invoice_v1_invoice_proto_rawDesc = "" +
 	"\x04code\x18\x01 \x01(\x0e2\".tanvo.invoice.v1.InvoiceErrorCodeR\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x129\n" +
 	"\n" +
-	"created_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\xd1\x1c\n" +
+	"created_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\xbc\x1c\n" +
 	"\aInvoice\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x12\x1c\n" +
 	"\x06number\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x06number\x12%\n" +
@@ -14552,7 +14552,7 @@ const file_tanvo_invoice_v1_invoice_proto_rawDesc = "" +
 	"\x15purchase_order_number\x185 \x01(\tB\x04\xe2A\x01\x03R\x13purchaseOrderNumber\x12.\n" +
 	"\x10x402_payment_url\x186 \x01(\tB\x04\xe2A\x01\x03R\x0ex402PaymentUrl\x12'\n" +
 	"\fcontract_ids\x187 \x03(\tB\x04\xe2A\x01\x03R\vcontractIds:=\xeaA:\n" +
-	"\x11tanvo.xyz/Invoice\x12\x12invoices/{invoice}*\binvoices2\ainvoiceJ\x04\b&\x10'R\ritem_metadata\"\xcd\x01\n" +
+	"\x11tanvo.xyz/Invoice\x12\x12invoices/{invoice}*\binvoices2\ainvoice\"\xcd\x01\n" +
 	"\x1bAppliedInvoiceCustomSection\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\tR\x04code\x12\x12\n" +
@@ -14585,7 +14585,7 @@ const file_tanvo_invoice_v1_invoice_proto_rawDesc = "" +
 	"\x14invoice_display_name\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\x12invoiceDisplayName\x12*\n" +
 	"\vdescription\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12,\n" +
 	"\atax_ids\x18\x06 \x03(\tB\x13\xbaH\x10\x92\x01\r\x102\x18\x01\"\ar\x05\xe0\xa4\xca\x06\x01R\x06taxIds\x126\n" +
-	"\x06period\x18\a \x01(\v2\x1e.tanvo.common.v1.DateTimeRangeR\x06period\"\xdc\x03\n" +
+	"\x06period\x18\a \x01(\v2\x1e.tanvo.common.v1.DateTimeRangeR\x06period\"\xce\x03\n" +
 	"\x0eRegeneratedFee\x12\x1f\n" +
 	"\x06fee_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x05feeId\x12 \n" +
 	"\x05units\x18\x02 \x01(\tB\n" +
@@ -14600,12 +14600,12 @@ const file_tanvo_invoice_v1_invoice_proto_rawDesc = "" +
 	"\x0ffixed_charge_id\x18\t \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\rfixedChargeId\x12$\n" +
 	"\tadd_on_id\x18\n" +
 	" \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\aaddOnId\x12*\n" +
-	"\vdescription\x18\v \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescriptionJ\x04\b\x05\x10\x06R\x06remove\"\xb1\x01\n" +
+	"\vdescription\x18\v \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\"\xb1\x01\n" +
 	"\x13PreviewSubscription\x12*\n" +
 	"\aplan_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\x06planId\x12C\n" +
 	"\x0fsubscription_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x0esubscriptionAt\x12)\n" +
-	"\x10calendar_billing\x18\x03 \x01(\bR\x0fcalendarBilling\"\x96\x05\n" +
+	"\x10calendar_billing\x18\x03 \x01(\bR\x0fcalendarBilling\"\x86\x05\n" +
 	"\x14CreateInvoiceRequest\x122\n" +
 	"\vcustomer_id\x18\x01 \x01(\tB\x11\xe2A\x01\x02\xbaH\n" +
 	"\xc8\x01\x01r\x05\xe0\xa4\xca\x06\x01R\n" +
@@ -14620,8 +14620,7 @@ const file_tanvo_invoice_v1_invoice_proto_rawDesc = "" +
 	"\x16skip_automatic_payment\x18\a \x01(\bR\x14skipAutomaticPayment\x12?\n" +
 	"\x1cskip_invoice_custom_sections\x18\b \x01(\bR\x19skipInvoiceCustomSections\x12P\n" +
 	"\x1ainvoice_custom_section_ids\x18\t \x03(\tB\x13\xbaH\x10\x92\x01\r\x102\x18\x01\"\ar\x05\xe0\xa4\xca\x06\x01R\x17invoiceCustomSectionIds\x12<\n" +
-	"\x15purchase_order_number\x18\v \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\x13purchaseOrderNumberJ\x04\b\n" +
-	"\x10\vR\bmetadata\"L\n" +
+	"\x15purchase_order_number\x18\v \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\x13purchaseOrderNumber\"L\n" +
 	"\x15CreateInvoiceResponse\x123\n" +
 	"\ainvoice\x18\x01 \x01(\v2\x19.tanvo.invoice.v1.InvoiceR\ainvoice\"C\n" +
 	"\x11GetInvoiceRequest\x12.\n" +
@@ -14675,9 +14674,9 @@ const file_tanvo_invoice_v1_invoice_proto_rawDesc = "" +
 	"\rcredit_amount\x18\x03 \x01(\tB\n" +
 	"\xbaH\ar\x05Ф\xca\x06\x01R\fcreditAmount\x12/\n" +
 	"\rrefund_amount\x18\x04 \x01(\tB\n" +
-	"\xbaH\ar\x05Ф\xca\x06\x01R\frefundAmount\"`\n" +
+	"\xbaH\ar\x05Ф\xca\x06\x01R\frefundAmount\"J\n" +
 	"\x13VoidInvoiceResponse\x123\n" +
-	"\ainvoice\x18\x01 \x01(\v2\x19.tanvo.invoice.v1.InvoiceR\ainvoiceJ\x04\b\x02\x10\x03R\x0ecredit_note_id\"\xee\x01\n" +
+	"\ainvoice\x18\x01 \x01(\v2\x19.tanvo.invoice.v1.InvoiceR\ainvoice\"\xee\x01\n" +
 	"\x18RegenerateInvoiceRequest\x12.\n" +
 	"\n" +
 	"invoice_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\tinvoiceId\x12?\n" +
@@ -14794,14 +14793,13 @@ const file_tanvo_invoice_v1_invoice_proto_rawDesc = "" +
 	"\rGetFeeRequest\x12&\n" +
 	"\x06fee_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x05feeId\"9\n" +
 	"\x0eGetFeeResponse\x12'\n" +
-	"\x03fee\x18\x01 \x01(\v2\x15.tanvo.invoice.v1.FeeR\x03fee\"\x97\x01\n" +
+	"\x03fee\x18\x01 \x01(\v2\x15.tanvo.invoice.v1.FeeR\x03fee\"\x85\x01\n" +
 	"\x0fListFeesRequest\x12'\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xe8\a(\x00R\bpageSize\x12'\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\tpageToken\x12 \n" +
-	"\x06filter\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x10R\x06filterJ\x04\b\x01\x10\x02R\n" +
-	"invoice_id\"e\n" +
+	"\x06filter\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x10R\x06filter\"e\n" +
 	"\x10ListFeesResponse\x12)\n" +
 	"\x04fees\x18\x01 \x03(\v2\x15.tanvo.invoice.v1.FeeR\x04fees\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb9\x01\n" +

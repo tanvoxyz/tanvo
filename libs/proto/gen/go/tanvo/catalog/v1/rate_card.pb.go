@@ -5835,7 +5835,7 @@ const file_tanvo_catalog_v1_rate_card_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tupdatedAt\x12:\n" +
-	"\x06status\x18\v \x01(\x0e2\x1c.tanvo.catalog.v1.RateStatusB\x04\xe2A\x01\x03R\x06status\"\xc0\b\n" +
+	"\x06status\x18\v \x01(\x0e2\x1c.tanvo.catalog.v1.RateStatusB\x04\xe2A\x01\x03R\x06status\"\xb2\b\n" +
 	"\bRateCard\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x12\"\n" +
 	"\x04code\x18\x02 \x01(\tB\x0e\xe2A\x01\x02\xbaH\ar\x05\xe8\xa4\xca\x06\x01R\x04code\x12\"\n" +
@@ -5864,7 +5864,7 @@ const file_tanvo_catalog_v1_rate_card_proto_rawDesc = "" +
 	"\vactive_rate\x18\x13 \x01(\v2\x16.tanvo.catalog.v1.RateB\x04\xe2A\x01\x03R\n" +
 	"activeRate\x12H\n" +
 	"\x11next_pending_rate\x18\x14 \x01(\v2\x16.tanvo.catalog.v1.RateB\x04\xe2A\x01\x03R\x0fnextPendingRate:D\xeaAA\n" +
-	"\x12tanvo.xyz/RateCard\x12\x16rate_cards/{rate_card}*\trateCards2\brateCardJ\x04\b\x0e\x10\x0fR\x06locked\"\xea\x02\n" +
+	"\x12tanvo.xyz/RateCard\x12\x16rate_cards/{rate_card}*\trateCards2\brateCard\"\xea\x02\n" +
 	"\fRateOverride\x12J\n" +
 	"\n" +
 	"rate_model\x18\x01 \x01(\x0e2\x1d.tanvo.catalog.v1.ChargeModelB\f\xe2A\x01\x02\xbaH\x05\x82\x01\x02\x10\x01R\trateModel\x12H\n" +

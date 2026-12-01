@@ -2421,7 +2421,7 @@ const file_tanvo_log_v1_log_proto_rawDesc = "" +
 	" \x01(\tR\n" +
 	"apiVersion\x127\n" +
 	"\tlogged_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\bloggedAt::\xeaA7\n" +
-	"\x10tanvo.xyz/ApiLog\x12\x12api_logs/{api_log}*\aapiLogs2\x06apiLog\"\xcd\x03\n" +
+	"\x10tanvo.xyz/ApiLog\x12\x12api_logs/{api_log}*\aapiLogs2\x06apiLog\"\xbb\x03\n" +
 	"\vSecurityLog\x12\x1b\n" +
 	"\x06log_id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x05logId\x12\x19\n" +
 	"\blog_type\x18\x02 \x01(\tR\alogType\x12\x1b\n" +
@@ -2434,8 +2434,7 @@ const file_tanvo_log_v1_log_proto_rawDesc = "" +
 	"\tlogged_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\bloggedAt\x129\n" +
 	"\n" +
 	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt:S\xeaAP\n" +
-	"\x15tanvo.xyz/SecurityLog\x12\x1csecurity_logs/{security_log}*\fsecurityLogs2\vsecurityLogJ\x04\b\x05\x10\x06R\n" +
-	"api_key_id\"I\n" +
+	"\x15tanvo.xyz/SecurityLog\x12\x1csecurity_logs/{security_log}*\fsecurityLogs2\vsecurityLog\"I\n" +
 	"\x15GetActivityLogRequest\x120\n" +
 	"\vactivity_id\x18\x01 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\n" +
 	"activityId\"V\n" +

@@ -8410,13 +8410,13 @@ var File_tanvo_integration_v1_integration_proto protoreflect.FileDescriptor
 
 const file_tanvo_integration_v1_integration_proto_rawDesc = "" +
 	"\n" +
-	"&tanvo/integration/v1/integration.proto\x12\x14tanvo.integration.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dtanvo/common/v1/options.proto\x1a\x1btanvo/common/v1/types.proto\x1a tanvo/customer/v1/customer.proto\x1a\x1etanvo/invoice/v1/invoice.proto\"\x82\x02\n" +
+	"&tanvo/integration/v1/integration.proto\x12\x14tanvo.integration.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dtanvo/common/v1/options.proto\x1a\x1btanvo/common/v1/types.proto\x1a tanvo/customer/v1/customer.proto\x1a\x1etanvo/invoice/v1/invoice.proto\"\xe7\x01\n" +
 	"\x0eStripeSettings\x12+\n" +
 	"\n" +
 	"secret_key\x18\x01 \x01(\tB\f\xe2A\x01\x04\xbaH\x05r\x03\x18\xff\x01R\tsecretKey\x12=\n" +
 	"\x14success_redirect_url\x18\x02 \x01(\tB\v\xbaH\br\x06\x18\x80\b\x88\x01\x01R\x12successRedirectUrl\x12!\n" +
 	"\fsupports_3ds\x18\x04 \x01(\bR\vsupports3ds\x12F\n" +
-	" require_terms_of_service_consent\x18\x05 \x01(\bR\x1crequireTermsOfServiceConsentJ\x04\b\x03\x10\x04R\x13webhook_endpoint_id\"\xfe\x01\n" +
+	" require_terms_of_service_consent\x18\x05 \x01(\bR\x1crequireTermsOfServiceConsent\"\xfe\x01\n" +
 	"\rAdyenSettings\x12%\n" +
 	"\aapi_key\x18\x01 \x01(\tB\f\xe2A\x01\x04\xbaH\x05r\x03\x18\x80\bR\x06apiKey\x123\n" +
 	"\x10merchant_account\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\x0fmerchantAccount\x12)\n" +
@@ -8446,8 +8446,8 @@ const file_tanvo_integration_v1_integration_proto_rawDesc = "" +
 	"\rclient_secret\x18\x03 \x01(\tB\f\xe2A\x01\x04\xbaH\x05r\x03\x18\x80\bR\fclientSecret\x12#\n" +
 	"\btoken_id\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\atokenId\x12/\n" +
 	"\ftoken_secret\x18\x05 \x01(\tB\f\xe2A\x01\x04\xbaH\x05r\x03\x18\x80\bR\vtokenSecret\x12;\n" +
-	"\x13script_endpoint_url\x18\x06 \x01(\tB\v\xbaH\br\x06\x18\x80\b\x88\x01\x01R\x11scriptEndpointUrl\"\x1f\n" +
-	"\fXeroSettingsJ\x04\b\x01\x10\x02R\ttenant_id\"l\n" +
+	"\x13script_endpoint_url\x18\x06 \x01(\tB\v\xbaH\br\x06\x18\x80\b\x88\x01\x01R\x11scriptEndpointUrl\"\x0e\n" +
+	"\fXeroSettings\"l\n" +
 	"\rAnrokSettings\x12%\n" +
 	"\aapi_key\x18\x01 \x01(\tB\f\xe2A\x01\x04\xbaH\x05r\x03\x18\x80\bR\x06apiKey\x124\n" +
 	"\x13external_account_id\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x11externalAccountId\"\xbb\x01\n" +
@@ -8466,7 +8466,7 @@ const file_tanvo_integration_v1_integration_proto_rawDesc = "" +
 	"\x1csubscriptions_object_type_id\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x19subscriptionsObjectTypeId\"?\n" +
 	"\x12SalesforceSettings\x12)\n" +
 	"\vinstance_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\n" +
-	"instanceId\"\xe9\f\n" +
+	"instanceId\"\xa4\f\n" +
 	"\vIntegration\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x12\"\n" +
 	"\x04code\x18\x02 \x01(\tB\x0e\xe2A\x01\x02\xbaH\ar\x05\xe8\xa4\xca\x06\x01R\x04code\x12\"\n" +
@@ -8501,9 +8501,7 @@ const file_tanvo_integration_v1_integration_proto_rawDesc = "" +
 	"\x11connection_status\x18\x10 \x01(\x0e21.tanvo.integration.v1.IntegrationConnectionStatusB\x04\xe2A\x01\x03R\x10connectionStatus:Q\xeaAN\n" +
 	"\x15tanvo.xyz/Integration\x12\x1aintegrations/{integration}*\fintegrations2\vintegrationB\n" +
 	"\n" +
-	"\bsettingsJ\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\f\x10\rJ\x04\b\r\x10\x0eR\x06statusR\n" +
-	"is_defaultR\vwebhook_urlR\n" +
-	"last_error\"\xe3\x01\n" +
+	"\bsettings\"\xe3\x01\n" +
 	"\x0fIntegrationItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12F\n" +
 	"\titem_type\x18\x02 \x01(\x0e2).tanvo.integration.v1.IntegrationItemTypeR\bitemType\x12\x1f\n" +

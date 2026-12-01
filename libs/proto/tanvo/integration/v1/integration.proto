@@ -321,9 +321,6 @@ message StripeSettings {
   bool supports_3ds = 4;
   // Asks customers to accept the terms of service at checkout.
   bool require_terms_of_service_consent = 5;
-
-  reserved 3;
-  reserved webhook_endpoint_id;
 }
 
 // AdyenSettings connects Adyen.
@@ -431,10 +428,7 @@ message NetsuiteSettings {
 }
 
 // XeroSettings connects Xero by OAuth.
-message XeroSettings {
-  reserved 1;
-  reserved tenant_id;
-}
+message XeroSettings {}
 
 // AnrokSettings connects Anrok.
 message AnrokSettings {
@@ -550,9 +544,6 @@ message Integration {
   // Whether the integration can reach its provider, as its stored settings
   // and credentials tell (no call to the provider).
   IntegrationConnectionStatus connection_status = 16 [(google.api.field_behavior) = OUTPUT_ONLY];
-
-  reserved 6, 7, 12, 13;
-  reserved status, is_default, webhook_url, last_error;
 }
 
 // IntegrationItem is an item, tax item or account of a provider.

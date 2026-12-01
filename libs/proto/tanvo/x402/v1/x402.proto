@@ -333,9 +333,6 @@ message DeleteX402ConnectionResponse {
 
 // CheckX402GateRequest is the request of X402Service.CheckX402Gate.
 message CheckX402GateRequest {
-  reserved 2;
-  reserved agent_address;
-
   // The connection's code.
   string connection_code = 1;
   // The resource called; informative.

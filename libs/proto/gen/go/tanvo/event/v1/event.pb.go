@@ -3351,7 +3351,7 @@ var File_tanvo_event_v1_event_proto protoreflect.FileDescriptor
 
 const file_tanvo_event_v1_event_proto_rawDesc = "" +
 	"\n" +
-	"\x1atanvo/event/v1/event.proto\x12\x0etanvo.event.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dtanvo/common/v1/options.proto\x1a\x1btanvo/common/v1/types.proto\"\xc0\x05\n" +
+	"\x1atanvo/event/v1/event.proto\x12\x0etanvo.event.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dtanvo/common/v1/options.proto\x1a\x1btanvo/common/v1/types.proto\"\xb2\x05\n" +
 	"\x05Event\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x02id\x125\n" +
 	"\x0etransaction_id\x18\x02 \x01(\tB\x0e\xe2A\x01\b\xbaH\ar\x05\xe8\xa4\xca\x06\x01R\rtransactionId\x12H\n" +
@@ -3372,7 +3372,7 @@ const file_tanvo_event_v1_event_proto_rawDesc = "" +
 	"\x14external_contract_id\x18\x0e \x01(\tB\x0e\xe2A\x01\x04\xbaH\ar\x05\xe8\xa4\xca\x06\x01R\x12externalContractId\x12?\n" +
 	"\n" +
 	"created_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tcreatedAt:<\xeaA9\n" +
-	"\x0ftanvo.xyz/Event\x12\x17events/{transaction_id}*\x06events2\x05eventJ\x04\b\f\x10\rR\x06errors\"\xfe\x04\n" +
+	"\x0ftanvo.xyz/Event\x12\x17events/{transaction_id}*\x06events2\x05event\"\xf6\x03\n" +
 	"\rEnrichedEvent\x12%\n" +
 	"\x0etransaction_id\x18\x01 \x01(\tR\rtransactionId\x128\n" +
 	"\x18external_subscription_id\x18\x0f \x01(\tR\x16externalSubscriptionId\x12\x12\n" +
@@ -3389,9 +3389,7 @@ const file_tanvo_event_v1_event_proto_rawDesc = "" +
 	"properties\x1a=\n" +
 	"\x0fPropertiesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01J\x04\b\x04\x10\n" +
-	"J\x04\b\f\x10\rJ\x04\b\x0e\x10\x0fR\x0fsubscription_idR\aplan_idR\tcharge_idR\x10charge_filter_idR\x12billable_metric_idR\n" +
-	"grouped_byR\toperationR\x12target_wallet_code\"\xfb\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xfb\x01\n" +
 	"\vEventResult\x12%\n" +
 	"\x0etransaction_id\x18\x01 \x01(\tR\rtransactionId\x12+\n" +
 	"\x05event\x18\x02 \x01(\v2\x15.tanvo.event.v1.EventR\x05event\x12\x1c\n" +

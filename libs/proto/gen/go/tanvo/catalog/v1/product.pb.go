@@ -4023,7 +4023,7 @@ const file_tanvo_catalog_v1_product_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tupdatedAt\x12+\n" +
 	"\x0eproducts_count\x18\b \x01(\x05B\x04\xe2A\x01\x03R\rproductsCount:i\xeaAf\n" +
-	"\x19tanvo.xyz/ProductCategory\x12%product_categories/{product_category}*\x11productCategories2\x0fproductCategory\"\x97\x05\n" +
+	"\x19tanvo.xyz/ProductCategory\x12%product_categories/{product_category}*\x11productCategories2\x0fproductCategory\"\x86\x05\n" +
 	"\aProduct\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x12\"\n" +
 	"\x04code\x18\x02 \x01(\tB\x0e\xe2A\x01\x02\xbaH\ar\x05\xe8\xa4\xca\x06\x01R\x04code\x12\"\n" +
@@ -4040,8 +4040,7 @@ const file_tanvo_catalog_v1_product_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tupdatedAt\x12)\n" +
 	"\rfilters_count\x18\f \x01(\x05B\x04\xe2A\x01\x03R\ffiltersCount:=\xeaA:\n" +
-	"\x11tanvo.xyz/Product\x12\x12products/{product}*\bproducts2\aproductJ\x04\b\t\x10\n" +
-	"R\tadd_on_id\"\x8b\x04\n" +
+	"\x11tanvo.xyz/Product\x12\x12products/{product}*\bproducts2\aproduct\"\x85\x04\n" +
 	"\rProductFilter\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x02id\x12\"\n" +
 	"\x04code\x18\x02 \x01(\tB\x0e\xe2A\x01\x02\xbaH\ar\x05\xe8\xa4\xca\x06\x01R\x04code\x12\"\n" +
@@ -4053,7 +4052,7 @@ const file_tanvo_catalog_v1_product_proto_rawDesc = "" +
 	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tcreatedAt\x12?\n" +
 	"\n" +
 	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tupdatedAt:`\xeaA]\n" +
-	"\x17tanvo.xyz/ProductFilter\x12#products/{product}/filters/{filter}*\x0eproductFilters2\rproductFilterJ\x04\b\x06\x10\a\"V\n" +
+	"\x17tanvo.xyz/ProductFilter\x12#products/{product}/filters/{filter}*\x0eproductFilters2\rproductFilter\"V\n" +
 	"\x12ProductFilterValue\x12 \n" +
 	"\x03key\x18\x01 \x01(\tB\x0e\xe2A\x01\x02\xbaH\ar\x05\x10\x01\x18\xff\x01R\x03key\x12\x1e\n" +
 	"\x05value\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\x05value\"\xf1\x01\n" +

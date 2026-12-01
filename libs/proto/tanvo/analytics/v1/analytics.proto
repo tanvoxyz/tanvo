@@ -153,8 +153,6 @@ message AnalyticsScope {
   string currency = 1 [(buf.validate.field).string.(tanvo.common.v1.currency) = true];
   // The billing entity (ID or `code:<code>`).
   string billing_entity_id = 2 [(buf.validate.field).string.(tanvo.common.v1.ref) = true];
-  reserved 3;
-  reserved customer_id;
   // The number of months; 12 by default.
   int32 months = 4 [(buf.validate.field).int32 = {
     gte: 0

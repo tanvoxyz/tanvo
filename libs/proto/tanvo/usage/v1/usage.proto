@@ -277,11 +277,6 @@ message GetCurrentUsageRequest {
   // the period start. It needs a charge restriction or filter_by_group,
   // and charges that are not prorated; include_projection ignores it.
   bool full_usage = 13;
-
-  reserved 6;
-  reserved filter_by;
-  reserved 7;
-  reserved group_by_attributions;
 }
 
 // GetCurrentUsageResponse is the response of UsageService.GetCurrentUsage.
@@ -362,9 +357,6 @@ message GetHourlyUsageRequest {
     (buf.validate.field).required = true,
     (buf.validate.field).string.uuid = true
   ];
-
-  reserved 5;
-  reserved billable_metric_code;
 }
 
 // GetHourlyUsageResponse is the response of UsageService.GetHourlyUsage.
@@ -383,9 +375,6 @@ message GetHourlyUsageResponse {
   repeated HourlyUsageFilter filters = 7;
   // The hours of the window, gaps included.
   repeated HourlyUsagePoint hours = 8;
-
-  reserved 1;
-  reserved hourly_usage;
 }
 
 // ListDailyUsageRequest is the request of UsageService.ListDailyUsage.
