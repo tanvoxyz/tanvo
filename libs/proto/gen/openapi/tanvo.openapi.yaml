@@ -113,6 +113,24 @@ info:
      TANVO_CELL_ADMIN_PUBLIC_KEYS is set, and every RPC takes a cell admin
      token.
 
+    ## tanvo.cloud.v1.DirectoryService
+
+    DirectoryService serves the organization directory: each organization's
+     region, cell, lifecycle state and placement epoch, as a snapshot and a
+     feed of changes with increasing versions (cloud §5.2).
+
+    ## tanvo.cloud.v1.ClaimsService
+
+    ClaimsService holds the keys unique across all organizations (cloud
+     §3): a cell claims a key before committing its row, and releases the
+     key a change or deletion frees.
+
+    ## tanvo.cloud.v1.AccountService
+
+    AccountService serves a signed-in member, with an access token of Tanvo
+     Cloud's identity: the organizations they belong to, and the creation of
+     an organization in the region they choose.
+
     ## tanvo.coupon.v1.CouponService
 
     CouponService manages coupons and their application to customers.
@@ -2326,6 +2344,203 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.celladmin.v1.SetPlacementResponse'
+  /v1/cloud/account/organizations:
+    get:
+      tags:
+        - AccountService
+      summary: ListOrganizations
+      description: |-
+        Lists the organizations the member belongs to, with their regions'
+         endpoints, for the organization switcher.
+      operationId: tanvo.cloud.v1.AccountService.ListOrganizations
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.cloud.v1.ListOrganizationsResponse'
+    post:
+      tags:
+        - AccountService
+      summary: CreateOrganization
+      description: |-
+        Creates an organization in a region with the member as its admin: the
+         control plane claims its slug, places it in a cell (cloud §6) and
+         creates it there. Retrying with the same request_id returns the same
+         organization.
+      operationId: tanvo.cloud.v1.AccountService.CreateOrganization
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/tanvo.cloud.v1.CreateOrganizationRequest'
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.cloud.v1.CreateOrganizationResponse'
+  /v1/cloud/claims:claim:
+    post:
+      tags:
+        - ClaimsService
+      summary: Claim
+      description: |-
+        Claims every key for its owner, all or none. A key its owner holds is
+         claimed again; a key another owner holds fails with ALREADY_EXISTS,
+         reason claim_conflict, naming the key in the metadata claim.
+      operationId: tanvo.cloud.v1.ClaimsService.Claim
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/tanvo.cloud.v1.ClaimRequest'
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.cloud.v1.ClaimResponse'
+  /v1/cloud/claims:release:
+    post:
+      tags:
+        - ClaimsService
+      summary: Release
+      description: |-
+        Releases the keys their owners hold; a key the owner does not hold is
+         ignored.
+      operationId: tanvo.cloud.v1.ClaimsService.Release
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/tanvo.cloud.v1.ReleaseRequest'
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.cloud.v1.ReleaseResponse'
+  /v1/cloud/organizations/{organization_id}:
+    get:
+      tags:
+        - DirectoryService
+      summary: LookupOrganization
+      description: |-
+        Returns one organization's entry, whatever its region: a router asks
+         it for an organization its feed has not brought yet.
+      operationId: tanvo.cloud.v1.DirectoryService.LookupOrganization
+      parameters:
+        - name: organization_id
+          in: path
+          description: The organization's ID.
+          required: true
+          schema:
+            type: string
+            title: organization_id
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.cloud.v1.LookupOrganizationResponse'
+  /v1/cloud/regions:
+    get:
+      tags:
+        - DirectoryService
+      summary: ListRegions
+      description: 'Lists the regions: their codes, cities and API endpoints.'
+      operationId: tanvo.cloud.v1.DirectoryService.ListRegions
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.cloud.v1.ListRegionsResponse'
+  /v1/cloud/regions/{region}/directory:
+    get:
+      tags:
+        - DirectoryService
+      summary: GetSnapshot
+      description: |-
+        Returns every directory entry of a region and the feed version they
+         reflect; following ListChanges after that version keeps them current.
+      operationId: tanvo.cloud.v1.DirectoryService.GetSnapshot
+      parameters:
+        - name: region
+          in: path
+          description: The region's code.
+          required: true
+          schema:
+            type: string
+            title: region
+            pattern: ^[a-z]{3}$
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.cloud.v1.GetSnapshotResponse'
+  /v1/cloud/regions/{region}/directory/changes:
+    get:
+      tags:
+        - DirectoryService
+      summary: ListChanges
+      description: |-
+        Returns the changes of a region's entries after a version, in version
+         order. With wait set, it waits up to that long for a change when there
+         is none yet.
+      operationId: tanvo.cloud.v1.DirectoryService.ListChanges
+      parameters:
+        - name: region
+          in: path
+          description: The region's code.
+          required: true
+          schema:
+            type: string
+            title: region
+            pattern: ^[a-z]{3}$
+        - name: after_version
+          in: query
+          description: The version after which changes are returned.
+          schema:
+            type: string
+            title: after_version
+            minimum: 0
+            format: int64
+        - name: limit
+          in: query
+          description: At most this many changes; 1,000 when not set.
+          schema:
+            type: integer
+            title: limit
+            maximum: 10000
+            minimum: 0
+            format: int32
+        - name: wait
+          in: query
+          description: How long to wait for a change when there is none; at most 30 seconds.
+          schema:
+            type: string
+            format: duration
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.cloud.v1.ListChangesResponse'
   /v1/contracts:
     get:
       tags:
@@ -27354,6 +27569,365 @@ components:
       title: SetPlacementResponse
       additionalProperties: false
       description: The response of SetPlacement.
+    tanvo.cloud.v1.AccountOrganization:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          description: The organization's ID.
+        name:
+          type: string
+          title: name
+          description: Its name.
+        slug:
+          type: string
+          title: slug
+          description: Its slug.
+        region:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.cloud.v1.Region'
+          title: region
+          description: Its region.
+      title: AccountOrganization
+      additionalProperties: false
+      description: An organization a member belongs to.
+    tanvo.cloud.v1.ClaimRequest:
+      type: object
+      properties:
+        claims:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.cloud.v1.GlobalClaim'
+          title: claims
+          maxItems: 100
+          description: The keys to claim.
+      title: ClaimRequest
+      required:
+        - claims
+      additionalProperties: false
+      description: The request of Claim.
+    tanvo.cloud.v1.ClaimResponse:
+      type: object
+      title: ClaimResponse
+      additionalProperties: false
+      description: The response of Claim.
+    tanvo.cloud.v1.CreateOrganizationRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          title: name
+          maxLength: 255
+          minLength: 1
+          description: The organization's name.
+        region:
+          type: string
+          title: region
+          pattern: ^[a-z]{3}$
+          description: The code of the region it lives in.
+        request_id:
+          type: string
+          title: request_id
+          maxLength: 64
+          minLength: 8
+          description: A client-chosen ID making retries return the same organization.
+      title: CreateOrganizationRequest
+      required:
+        - name
+        - region
+        - request_id
+      additionalProperties: false
+      description: The request of CreateOrganization.
+    tanvo.cloud.v1.CreateOrganizationResponse:
+      type: object
+      properties:
+        organization:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.cloud.v1.AccountOrganization'
+          title: organization
+          description: The created organization.
+      title: CreateOrganizationResponse
+      additionalProperties: false
+      description: The response of CreateOrganization.
+    tanvo.cloud.v1.DirectoryEntry:
+      type: object
+      properties:
+        organization_id:
+          type: string
+          title: organization_id
+          description: The organization's ID.
+        region:
+          type: string
+          title: region
+          description: The code of its region.
+        cell_id:
+          type: string
+          title: cell_id
+          description: The ID of the cell that serves it.
+        cell_url:
+          type: string
+          title: cell_url
+          description: The internal URL of that cell's API, which the router forwards to.
+        state:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.cloud.v1.LifecycleState'
+          title: state
+          description: Its lifecycle state.
+        epoch:
+          type: string
+          title: epoch
+          format: int64
+          description: Its placement epoch, sent to the cell in X-Tanvo-Cell-Epoch.
+        version:
+          type: string
+          title: version
+          format: int64
+          description: The feed version of this entry.
+        limits:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.cloud.v1.Limits'
+          title: limits
+          description: The plan's limits the router applies (cloud §5.4, §11).
+      title: DirectoryEntry
+      additionalProperties: false
+      description: An organization's directory entry.
+    tanvo.cloud.v1.GetSnapshotRequest:
+      type: object
+      properties:
+        region:
+          type: string
+          title: region
+          pattern: ^[a-z]{3}$
+          description: The region's code.
+      title: GetSnapshotRequest
+      required:
+        - region
+      additionalProperties: false
+      description: The request of GetSnapshot.
+    tanvo.cloud.v1.GetSnapshotResponse:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.cloud.v1.DirectoryEntry'
+          title: entries
+          description: The region's entries.
+        version:
+          type: string
+          title: version
+          format: int64
+          description: The feed version the entries reflect.
+      title: GetSnapshotResponse
+      additionalProperties: false
+      description: The response of GetSnapshot.
+    tanvo.cloud.v1.GlobalClaim:
+      type: object
+      properties:
+        kind:
+          type: string
+          title: kind
+          maxLength: 64
+          description: |-
+            The key's kind: organization_slug, user_email, sso_domain,
+             x402_payment or x402_transaction.
+        key:
+          type: string
+          title: key
+          maxLength: 512
+          description: The unique value.
+        owner:
+          type: string
+          title: owner
+          maxLength: 64
+          description: The ID of the organization or user holding it.
+      title: GlobalClaim
+      required:
+        - kind
+        - key
+        - owner
+      additionalProperties: false
+      description: A key unique across all organizations.
+    tanvo.cloud.v1.LifecycleState:
+      type: string
+      title: LifecycleState
+      enum:
+        - LIFECYCLE_STATE_UNSPECIFIED
+        - LIFECYCLE_STATE_ACTIVE
+        - LIFECYCLE_STATE_READ_ONLY
+      description: |-
+        An organization's lifecycle state (cloud §7.2), as the directory mirrors
+         it.
+    tanvo.cloud.v1.Limits:
+      type: object
+      properties:
+        requests_per_second:
+          type: number
+          title: requests_per_second
+          format: double
+          description: The sustained requests a second.
+        burst:
+          type: integer
+          title: burst
+          format: int32
+          description: The burst of requests above the sustained rate.
+        max_body_bytes:
+          type: string
+          title: max_body_bytes
+          format: int64
+          description: The largest request body, in bytes.
+      title: Limits
+      additionalProperties: false
+      description: The per-organization limits of its plan; zero is the region's default.
+    tanvo.cloud.v1.ListChangesRequest:
+      type: object
+      properties:
+        region:
+          type: string
+          title: region
+          pattern: ^[a-z]{3}$
+          description: The region's code.
+        after_version:
+          type: string
+          title: after_version
+          minimum: 0
+          format: int64
+          description: The version after which changes are returned.
+        limit:
+          type: integer
+          title: limit
+          maximum: 10000
+          minimum: 0
+          format: int32
+          description: At most this many changes; 1,000 when not set.
+        wait:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Duration'
+          title: wait
+          description: |
+            How long to wait for a change when there is none; at most 30 seconds.
+            duration.lte = 30s
+      title: ListChangesRequest
+      required:
+        - region
+      additionalProperties: false
+      description: The request of ListChanges.
+    tanvo.cloud.v1.ListChangesResponse:
+      type: object
+      properties:
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.cloud.v1.DirectoryEntry'
+          title: changes
+          description: |-
+            The entries changed after the version, each at its latest version;
+             an organization that left the region comes with state unspecified.
+        version:
+          type: string
+          title: version
+          format: int64
+          description: The version to ask after next.
+      title: ListChangesResponse
+      additionalProperties: false
+      description: The response of ListChanges.
+    tanvo.cloud.v1.ListOrganizationsRequest:
+      type: object
+      title: ListOrganizationsRequest
+      additionalProperties: false
+      description: The request of ListOrganizations.
+    tanvo.cloud.v1.ListOrganizationsResponse:
+      type: object
+      properties:
+        organizations:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.cloud.v1.AccountOrganization'
+          title: organizations
+          description: The member's organizations, by name.
+      title: ListOrganizationsResponse
+      additionalProperties: false
+      description: The response of ListOrganizations.
+    tanvo.cloud.v1.ListRegionsRequest:
+      type: object
+      title: ListRegionsRequest
+      additionalProperties: false
+      description: The request of ListRegions.
+    tanvo.cloud.v1.ListRegionsResponse:
+      type: object
+      properties:
+        regions:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.cloud.v1.Region'
+          title: regions
+          description: The regions, by code.
+      title: ListRegionsResponse
+      additionalProperties: false
+      description: The response of ListRegions.
+    tanvo.cloud.v1.LookupOrganizationRequest:
+      type: object
+      properties:
+        organization_id:
+          type: string
+          title: organization_id
+          format: uuid
+          description: The organization's ID.
+      title: LookupOrganizationRequest
+      required:
+        - organization_id
+      additionalProperties: false
+      description: The request of LookupOrganization.
+    tanvo.cloud.v1.LookupOrganizationResponse:
+      type: object
+      properties:
+        entry:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.cloud.v1.DirectoryEntry'
+          title: entry
+          description: The organization's entry.
+      title: LookupOrganizationResponse
+      additionalProperties: false
+      description: The response of LookupOrganization.
+    tanvo.cloud.v1.Region:
+      type: object
+      properties:
+        code:
+          type: string
+          title: code
+          description: The region's code, such as fra.
+        city:
+          type: string
+          title: city
+          description: The city it is named by.
+        endpoint:
+          type: string
+          title: endpoint
+          description: The public URL of its API.
+      title: Region
+      additionalProperties: false
+      description: A region (cloud §2.1).
+    tanvo.cloud.v1.ReleaseRequest:
+      type: object
+      properties:
+        claims:
+          type: array
+          items:
+            $ref: '#/components/schemas/tanvo.cloud.v1.GlobalClaim'
+          title: claims
+          maxItems: 100
+          description: The keys to release.
+      title: ReleaseRequest
+      required:
+        - claims
+      additionalProperties: false
+      description: The request of Release.
+    tanvo.cloud.v1.ReleaseResponse:
+      type: object
+      title: ReleaseResponse
+      additionalProperties: false
+      description: The response of Release.
     tanvo.common.v1.Access:
       type: object
       properties:
@@ -27395,11 +27969,17 @@ components:
           description: |-
             Marks an internal RPC of the cell administration
              (tanvo.celladmin.v1), called with a cell admin token.
+        cloud:
+          type: boolean
+          title: cloud
+          description: |-
+            Marks an RPC of Tanvo Cloud's control plane (tanvo.cloud.v1), which
+             authenticates its callers itself.
       title: Access
       additionalProperties: false
       description: |-
         Access declares who may call an RPC. Exactly one of permission,
-         authenticated, anonymous, portal and cell_admin is set; the server's authorization
+         authenticated, anonymous, portal, cell_admin and cloud is set; the server's authorization
          interceptor enforces it.
     tanvo.common.v1.Address:
       type: object
@@ -44723,6 +45303,21 @@ tags:
        lifecycle and placement epoch, and its load. It is mounted only when
        TANVO_CELL_ADMIN_PUBLIC_KEYS is set, and every RPC takes a cell admin
        token.
+  - name: DirectoryService
+    description: |-
+      DirectoryService serves the organization directory: each organization's
+       region, cell, lifecycle state and placement epoch, as a snapshot and a
+       feed of changes with increasing versions (cloud §5.2).
+  - name: ClaimsService
+    description: |-
+      ClaimsService holds the keys unique across all organizations (cloud
+       §3): a cell claims a key before committing its row, and releases the
+       key a change or deletion frees.
+  - name: AccountService
+    description: |-
+      AccountService serves a signed-in member, with an access token of Tanvo
+       Cloud's identity: the organizations they belong to, and the creation of
+       an organization in the region they choose.
   - name: CouponService
     description: CouponService manages coupons and their application to customers.
   - name: CreditNoteService

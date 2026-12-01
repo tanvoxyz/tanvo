@@ -26,6 +26,7 @@ import (
 	_ "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/attribution/v1"
 	_ "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/catalog/v1"
 	_ "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/celladmin/v1"
+	_ "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/cloud/v1"
 	commonv1 "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/common/v1"
 	_ "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/coupon/v1"
 	_ "github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/creditnote/v1"
@@ -124,8 +125,8 @@ func TestEveryRPCDeclaresItsAccess(t *testing.T) {
 			t.Errorf("%s: tanvo.common.v1.access = none, want = set", md.FullName())
 			continue
 		}
-		if access.GetPermission() == "" && !access.GetAnonymous() && !access.GetPortal() && !access.GetAuthenticated() && !access.GetCellAdmin() {
-			t.Errorf("%s: access = %v, want = a permission or anonymous, portal, authenticated or cell_admin", md.FullName(), access)
+		if access.GetPermission() == "" && !access.GetAnonymous() && !access.GetPortal() && !access.GetAuthenticated() && !access.GetCellAdmin() && !access.GetCloud() {
+			t.Errorf("%s: access = %v, want = a permission or anonymous, portal, authenticated, cell_admin or cloud", md.FullName(), access)
 		}
 	}
 }
@@ -240,7 +241,7 @@ var paritySections = map[string][]string{
 	"1.46": {"tanvo.portal.v1.CustomerPortalService"},
 	"1.47": nil,
 	"1.48": nil,
-	"1.49": {"tanvo.access.v1.ServiceTokenService", "tanvo.assistant.v1.AssistantService", "tanvo.celladmin.v1.CellAdminService"},
+	"1.49": {"tanvo.access.v1.ServiceTokenService", "tanvo.assistant.v1.AssistantService", "tanvo.celladmin.v1.CellAdminService", "tanvo.cloud.v1.DirectoryService", "tanvo.cloud.v1.ClaimsService", "tanvo.cloud.v1.AccountService"},
 	"1.50": nil,
 	"1.51": nil,
 }

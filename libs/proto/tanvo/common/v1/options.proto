@@ -12,7 +12,7 @@ import "buf/validate/validate.proto";
 import "google/protobuf/descriptor.proto";
 
 // Access declares who may call an RPC. Exactly one of permission,
-// authenticated, anonymous, portal and cell_admin is set; the server's authorization
+// authenticated, anonymous, portal, cell_admin and cloud is set; the server's authorization
 // interceptor enforces it.
 message Access {
   // The permission string (`<resource>:<action>`, for example
@@ -35,6 +35,9 @@ message Access {
   // Marks an internal RPC of the cell administration
   // (tanvo.celladmin.v1), called with a cell admin token.
   bool cell_admin = 6;
+  // Marks an RPC of Tanvo Cloud's control plane (tanvo.cloud.v1), which
+  // authenticates its callers itself.
+  bool cloud = 7;
 }
 
 extend google.protobuf.MethodOptions {

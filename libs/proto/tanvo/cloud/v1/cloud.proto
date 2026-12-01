@@ -1,0 +1,337 @@
+// Copyright 2026 The Tanvo Authors
+// SPDX-License-Identifier: Apache-2.0
+
+edition = "2023";
+
+// Package tanvo.cloud.v1 is the internal contract of Tanvo Cloud's control
+// plane (cloud §3, §5, §6): the organization directory and its change
+// feed, which the regional routers follow; the global claims, which cells
+// make before committing a key unique across all organizations; and the
+// organizations a signed-in member creates and belongs to.
+//
+// The control plane authenticates its internal callers (routers, cells,
+// operators) with service tokens, and members with the access tokens of
+// Tanvo Cloud's identity, verified offline.
+package tanvo.cloud.v1;
+
+import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/duration.proto";
+import "tanvo/common/v1/options.proto";
+
+// DirectoryService serves the organization directory: each organization's
+// region, cell, lifecycle state and placement epoch, as a snapshot and a
+// feed of changes with increasing versions (cloud §5.2).
+service DirectoryService {
+  // Lists the regions: their codes, cities and API endpoints.
+  rpc ListRegions(ListRegionsRequest) returns (ListRegionsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cloud/regions"};
+    option (tanvo.common.v1.access) = {cloud: true};
+  }
+
+  // Returns every directory entry of a region and the feed version they
+  // reflect; following ListChanges after that version keeps them current.
+  rpc GetSnapshot(GetSnapshotRequest) returns (GetSnapshotResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cloud/regions/{region}/directory"};
+    option (tanvo.common.v1.access) = {cloud: true};
+  }
+
+  // Returns the changes of a region's entries after a version, in version
+  // order. With wait set, it waits up to that long for a change when there
+  // is none yet.
+  rpc ListChanges(ListChangesRequest) returns (ListChangesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cloud/regions/{region}/directory/changes"};
+    option (tanvo.common.v1.access) = {cloud: true};
+  }
+
+  // Returns one organization's entry, whatever its region: a router asks
+  // it for an organization its feed has not brought yet.
+  rpc LookupOrganization(LookupOrganizationRequest) returns (LookupOrganizationResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cloud/organizations/{organization_id}"};
+    option (tanvo.common.v1.access) = {cloud: true};
+  }
+}
+
+// ClaimsService holds the keys unique across all organizations (cloud
+// §3): a cell claims a key before committing its row, and releases the
+// key a change or deletion frees.
+service ClaimsService {
+  // Claims every key for its owner, all or none. A key its owner holds is
+  // claimed again; a key another owner holds fails with ALREADY_EXISTS,
+  // reason claim_conflict, naming the key in the metadata claim.
+  rpc Claim(ClaimRequest) returns (ClaimResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      post: "/v1/cloud/claims:claim"
+      body: "*"
+    };
+    option (tanvo.common.v1.access) = {cloud: true};
+  }
+
+  // Releases the keys their owners hold; a key the owner does not hold is
+  // ignored.
+  rpc Release(ReleaseRequest) returns (ReleaseResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      post: "/v1/cloud/claims:release"
+      body: "*"
+    };
+    option (tanvo.common.v1.access) = {cloud: true};
+  }
+}
+
+// AccountService serves a signed-in member, with an access token of Tanvo
+// Cloud's identity: the organizations they belong to, and the creation of
+// an organization in the region they choose.
+service AccountService {
+  // Lists the organizations the member belongs to, with their regions'
+  // endpoints, for the organization switcher.
+  rpc ListOrganizations(ListOrganizationsRequest) returns (ListOrganizationsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cloud/account/organizations"};
+    option (tanvo.common.v1.access) = {cloud: true};
+  }
+
+  // Creates an organization in a region with the member as its admin: the
+  // control plane claims its slug, places it in a cell (cloud §6) and
+  // creates it there. Retrying with the same request_id returns the same
+  // organization.
+  rpc CreateOrganization(CreateOrganizationRequest) returns (CreateOrganizationResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/account/organizations"
+      body: "*"
+    };
+    option (tanvo.common.v1.access) = {cloud: true};
+  }
+}
+
+// An organization's lifecycle state (cloud §7.2), as the directory mirrors
+// it.
+enum LifecycleState {
+  // Not set.
+  LIFECYCLE_STATE_UNSPECIFIED = 0;
+  // Serves reads and writes.
+  LIFECYCLE_STATE_ACTIVE = 1;
+  // Serves reads only, as during a move's cut-over.
+  LIFECYCLE_STATE_READ_ONLY = 2;
+}
+
+// A region (cloud §2.1).
+message Region {
+  // The region's code, such as fra.
+  string code = 1;
+  // The city it is named by.
+  string city = 2;
+  // The public URL of its API.
+  string endpoint = 3;
+}
+
+// An organization's directory entry.
+message DirectoryEntry {
+  // The organization's ID.
+  string organization_id = 1;
+  // The code of its region.
+  string region = 2;
+  // The ID of the cell that serves it.
+  string cell_id = 3;
+  // The internal URL of that cell's API, which the router forwards to.
+  string cell_url = 4;
+  // Its lifecycle state.
+  LifecycleState state = 5;
+  // Its placement epoch, sent to the cell in X-Tanvo-Cell-Epoch.
+  int64 epoch = 6;
+  // The feed version of this entry.
+  int64 version = 7;
+  // The plan's limits the router applies (cloud §5.4, §11).
+  Limits limits = 8;
+}
+
+// The per-organization limits of its plan; zero is the region's default.
+message Limits {
+  // The sustained requests a second.
+  double requests_per_second = 1;
+  // The burst of requests above the sustained rate.
+  int32 burst = 2;
+  // The largest request body, in bytes.
+  int64 max_body_bytes = 3;
+}
+
+// The request of ListRegions.
+message ListRegionsRequest {}
+
+// The response of ListRegions.
+message ListRegionsResponse {
+  // The regions, by code.
+  repeated Region regions = 1;
+}
+
+// The request of GetSnapshot.
+message GetSnapshotRequest {
+  // The region's code.
+  string region = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.pattern = "^[a-z]{3}$"
+  ];
+}
+
+// The response of GetSnapshot.
+message GetSnapshotResponse {
+  // The region's entries.
+  repeated DirectoryEntry entries = 1;
+  // The feed version the entries reflect.
+  int64 version = 2;
+}
+
+// The request of ListChanges.
+message ListChangesRequest {
+  // The region's code.
+  string region = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.pattern = "^[a-z]{3}$"
+  ];
+  // The version after which changes are returned.
+  int64 after_version = 2 [(buf.validate.field).int64.gte = 0];
+  // At most this many changes; 1,000 when not set.
+  int32 limit = 3 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 10000
+  }];
+  // How long to wait for a change when there is none; at most 30 seconds.
+  google.protobuf.Duration wait = 4 [(buf.validate.field).duration.lte = {seconds: 30}];
+}
+
+// The response of ListChanges.
+message ListChangesResponse {
+  // The entries changed after the version, each at its latest version;
+  // an organization that left the region comes with state unspecified.
+  repeated DirectoryEntry changes = 1;
+  // The version to ask after next.
+  int64 version = 2;
+}
+
+// The request of LookupOrganization.
+message LookupOrganizationRequest {
+  // The organization's ID.
+  string organization_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+// The response of LookupOrganization.
+message LookupOrganizationResponse {
+  // The organization's entry.
+  DirectoryEntry entry = 1;
+}
+
+// A key unique across all organizations.
+message GlobalClaim {
+  // The key's kind: organization_slug, user_email, sso_domain,
+  // x402_payment or x402_transaction.
+  string kind = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.max_len = 64
+  ];
+  // The unique value.
+  string key = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.max_len = 512
+  ];
+  // The ID of the organization or user holding it.
+  string owner = 3 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.max_len = 64
+  ];
+}
+
+// The request of Claim.
+message ClaimRequest {
+  // The keys to claim.
+  repeated GlobalClaim claims = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).repeated.max_items = 100
+  ];
+}
+
+// The response of Claim.
+message ClaimResponse {}
+
+// The request of Release.
+message ReleaseRequest {
+  // The keys to release.
+  repeated GlobalClaim claims = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).repeated.max_items = 100
+  ];
+}
+
+// The response of Release.
+message ReleaseResponse {}
+
+// An organization a member belongs to.
+message AccountOrganization {
+  // The organization's ID.
+  string id = 1;
+  // Its name.
+  string name = 2;
+  // Its slug.
+  string slug = 3;
+  // Its region.
+  Region region = 4;
+}
+
+// The request of ListOrganizations.
+message ListOrganizationsRequest {}
+
+// The response of ListOrganizations.
+message ListOrganizationsResponse {
+  // The member's organizations, by name.
+  repeated AccountOrganization organizations = 1;
+}
+
+// The request of CreateOrganization.
+message CreateOrganizationRequest {
+  // The organization's name.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 255
+    }
+  ];
+  // The code of the region it lives in.
+  string region = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.pattern = "^[a-z]{3}$"
+  ];
+  // A client-chosen ID making retries return the same organization.
+  string request_id = 3 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 8
+      max_len: 64
+    }
+  ];
+}
+
+// The response of CreateOrganization.
+message CreateOrganizationResponse {
+  // The created organization.
+  AccountOrganization organization = 1;
+}

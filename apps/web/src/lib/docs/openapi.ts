@@ -14,7 +14,7 @@ type Doc = Record<string, unknown> & {
 };
 
 /** Services of the internal contracts, which the reference leaves out. */
-const internalServices = new Set(["CellAdminService"]);
+const internalServices = new Set(["CellAdminService", "DirectoryService", "ClaimsService", "AccountService"]);
 
 /**
  * The OpenAPI document, with the title, servers and security the generator
