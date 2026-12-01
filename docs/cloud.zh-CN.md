@@ -4,7 +4,7 @@
 
 本文把 Tanvo Cloud 作为一个整体来设计：控制面、地域、单元（cell）、路由、身份、放置、组织迁移、发布和控制台；同时保证自托管 Tanvo 仍是一等公民。本文是 [架构 §13](architecture.zh-CN.md#13-部署) 的扩展。在 Cloud 相关内容上，本文与架构蓝图冲突时以本文为准，并须修正蓝图。
 
-状态：**设计**，修订于 2026-11-30。目前尚未实现任何部分。[§13](#13-实施计划) 是实施计划。
+状态：**实施中**，修订于 2026-12-01。[实施计划](#13-实施计划)的阶段 0 至 2 以及 3.1、3.2 两项已经实现；路由器、迁移、Cloud 计费和控制台尚未实现。
 
 Tanvo 尚未对外发布，因此本设计不考虑任何向后兼容：格式、URL、schema 和契约都直接修改；[§13.1](#131-阶段-0发布前清理) 会删除代码中为 Tanvo 自身早期版本保留的内容。
 
@@ -378,6 +378,8 @@ Tanvo 尚未发布，所以在 Cloud 工作开始之前，代码先删掉为 Tan
 | 3.5 | **Cloud 计费**（§11）：单元向 Tanvo Cloud Billing 组织发送计量，权益推送到目录 | 端到端测试：单元的用量出现在账户的发票上 |
 
 Cloud 层是模块 `ee/cloud`。与所有 `ee/*` 模块一样，它只导入 `libs/proto` 与其他 `ee/*` 模块，只通过单元的 proto 契约与单元交互。
+
+**控制面（3.1）。** Tanvo Cloud 的身份服务是一个设置了 `TANVO_IDENTITY_ONLY` 的 `tanvo` 安装：注册只创建用户，登录不要求成员关系。它用 `TANVO_ACCESS_TOKEN_KEYS` 签发访问令牌，单元（`TANVO_ACCESS_TOKEN_PUBLIC_KEYS`）与控制面负责验证。控制面是 `tanvo-cloud serve`，由 `TANVO_CLOUD_*` 变量配置。它把目录保存在自己 PostgreSQL 的 `cloud` schema 中：每个组织的名称、slug、地域、单元、状态、纪元与限额。每次变更都在事务锁下取同一序列的下一个值，因此变更流的版本按序提交，读者不会跳过任何一个版本。`tanvo.cloud.v1` 向路由器提供 `DirectoryService`（地域快照、带长轮询等待的 `ListChanges`、`LookupOrganization`），向单元与身份服务提供 `ClaimsService`，向成员提供 `AccountService`。设置了 `TANVO_CLOUD_URL` 与 `TANVO_CLOUD_TOKEN` 的安装在那里提交全局声明（[§3](#3-限界上下文哪些是全局的)）。成员关系也是声明：种类 `membership`，键为 `<用户 ID>:<组织 ID>`，归属于该组织。`ListOrganizations` 读取的成员关系索引就是这些声明。`CreateOrganization` 分两个阶段执行。控制面先声明 slug，并把组织以 `creating` 状态记录在放置所选的单元中。随后它通过 `CellAdminService` 在该单元创建组织，以该成员为管理员，并从身份服务复制其资料，最后把组织标为 `active`。使用同一请求 ID 重试会从上次停下的地方继续；变更流和查询都不会显示仍处于 `creating` 的组织。内部调用方出示 `<角色>:<名称>:<令牌>` 形式的静态令牌，角色为 router、cell 或 operator。单元管理令牌在每次调用时用 `TANVO_CLOUD_CELL_ADMIN_KEY` 签发。尚未实现：在变更流上发布资料变更与已撤销的会话（§4.1、§4.2）。单元的资料副本只在创建组织时写入，已撤销的会话在其 10 分钟的访问令牌过期前仍可在单元中使用。端到端测试以 `tanvo` 进程运行身份服务和两个单元，并连到控制面。
 
 **注册表与放置（3.2）。** `ee/cloud/registry` 从 GitOps 仓库读取 `regions/<code>.yaml` 与 `cells/<id>.yaml`，拒绝未知的键，并一次报告所有问题。地域记录其城市、端点、是否为主地域、所连接的备份地域、已迁出组织的保留期（默认 7 天），以及其单元的默认容量与放置设置。单元记录其地域、状态、是否为专属单元、其 `api` Service 与 `CellAdminService` 的内部 URL、覆盖地域默认值的容量与放置设置，以及它使用的集群（只有 GitOps 读取）。大小可用二进制或十进制单位（`3TiB`），时长可用天为单位（`7d`）。`ee/cloud/placement` 把单元的利用率计为实测负载与已声明上限之比的最大值，未声明的上限不检查。新组织被放入其地域中 `weight × (1 − headroom − utilization)` 最高的开放、非专属单元，或其套餐指定的专属单元。它报告超过某个上限 `1 − headroom` 的开放单元（由控制面关闭），并在地域的开放单元剩余空间不足一个单元时告警。
 
