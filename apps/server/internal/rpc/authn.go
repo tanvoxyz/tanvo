@@ -82,9 +82,19 @@ type ServiceTokenVerifier interface {
 	Verify(token, audience string) (auth.ServiceClaims, error)
 }
 
+// CellAdminVerifier verifies cell admin tokens (libs/auth
+// CellAdminTokens).
+type CellAdminVerifier interface {
+	// Verify returns the claims of a valid token, or
+	// auth.ErrUnauthenticated.
+	Verify(token string) (auth.CellAdminClaims, error)
+}
+
 // Authenticators are the credentials [Auth] accepts. A nil field refuses
 // that credential.
 type Authenticators struct {
+	// CellAdmin verifies the cell admin tokens of the cell_admin RPCs.
+	CellAdmin CellAdminVerifier
 	// ServiceTokens verifies MCP tokens.
 	ServiceTokens ServiceTokenVerifier
 	// Keys authenticates API keys.
@@ -116,6 +126,7 @@ func WithPrincipal(ctx context.Context, p auth.Principal) context.Context {
 //
 //   - anonymous RPCs pass without one;
 //   - portal RPCs take a customer portal token;
+//   - cell_admin RPCs take a cell admin token, and act in no organization;
 //   - the other RPCs take an MCP token, an API key or the access token of
 //     a user session (cloud §4.1), verified offline. MCP and access tokens
 //     hold a dot and API keys do not. An MCP token acts as its member in
@@ -172,6 +183,15 @@ func Auth(a Authenticators) connect.ServerInterceptor {
 // authenticate resolves the principal of token for an RPC with rule.
 // An API key is read through the cache when cached.
 func (a Authenticators) authenticate(ctx context.Context, rule *commonv1.Access, info *connect.CallInfo, token string, cached bool) (auth.Principal, error) {
+	if rule.GetCellAdmin() {
+		if a.CellAdmin == nil {
+			return auth.Principal{}, auth.ErrUnauthenticated
+		}
+		if _, err := a.CellAdmin.Verify(token); err != nil {
+			return auth.Principal{}, err
+		}
+		return auth.Principal{Kind: auth.PrincipalCellAdmin}, nil
+	}
 	if rule.GetPortal() {
 		if a.Portal == nil {
 			return auth.Principal{}, auth.ErrUnauthenticated
@@ -230,7 +250,7 @@ func (a Authenticators) authenticate(ctx context.Context, rule *commonv1.Access,
 // authorize checks that p may call the RPC md with rule.
 func (a Authenticators) authorize(p auth.Principal, rule *commonv1.Access, md protoreflect.MethodDescriptor) error {
 	switch p.Kind {
-	case auth.PrincipalPortal:
+	case auth.PrincipalPortal, auth.PrincipalCellAdmin:
 		return nil
 	case auth.PrincipalAPIKey:
 		if rule.GetApiResource() == "" {

@@ -14,7 +14,9 @@ import (
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"golang.org/x/sync/errgroup"
 
+	"github.com/tanvoxyz/tanvo/apps/server/internal/buildinfo"
 	"github.com/tanvoxyz/tanvo/apps/server/internal/config"
+	"github.com/tanvoxyz/tanvo/apps/server/internal/rpc"
 	"github.com/tanvoxyz/tanvo/apps/server/internal/telemetry"
 	"github.com/tanvoxyz/tanvo/libs/auth"
 	"github.com/tanvoxyz/tanvo/libs/billing"
@@ -298,6 +300,10 @@ func New(ctx context.Context, o Options) (_ *App, err error) {
 		if err != nil {
 			return nil, err
 		}
+		cellAdminKeys, err := cfg.CellAdminPublicKeyList()
+		if err != nil {
+			return nil, err
+		}
 		if a.api, err = newAPI(mux, APIOptions{
 			Tx: a.store, Ingest: svc, EventReader: reader, AttributedUsage: a.stores, Billing: a.billing, MaxBytes: cfg.HTTPMaxBodyBytes, TrustedProxies: cfg.TrustedProxies,
 			Log: a.log, TracerProvider: tp, MeterProvider: mp, Clock: clock, AppURL: cfg.AppURL, APIURL: cfg.APIURL,
@@ -305,6 +311,8 @@ func New(ctx context.Context, o Options) (_ *App, err error) {
 			AnalyticsCache: a.caches.named(cacheAnalytics, memoryCacheEntries), X402Reservations: a.caches.x402Reservations(), APIKeyCache: a.caches.sharedOnly(cacheAPIKeys), APIKeyCacheTTL: cfg.APIKeyCacheTTL, AuthAttempts: a.caches.attempts(), GoogleClientID: cfg.GoogleAuthClientID, GoogleClientSecret: cfg.GoogleAuthClientSecret,
 			WebhooksAllowPrivate: cfg.WebhooksAllowPrivate, OIDCAllowPrivate: cfg.OIDCAllowPrivate, SSOCrossOrganizationSessions: cfg.SSOCrossOrganizationSessions, SecretKey: secretKey,
 			ServiceTokenKeys: serviceTokenKeys, AccessTokenKeys: accessTokenKeys, AccessTokenPublicKeys: accessTokenPublicKeys,
+			CellAdminPublicKeys: cellAdminKeys, CellLoad: a.store,
+			Cell:            rpc.CellInfo{ID: cfg.CellID, Region: cfg.Region, Version: buildinfo.Read().Version},
 			RevokedSessions: a.caches.sharedOnly(cacheRevokedSessions),
 			Payments:        pay.svc, InboundWebhooks: pay.inbound, Integrations: integ.svc,
 			Files: a.docs, Blobs: a.blobs.blobOrNil(),

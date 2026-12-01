@@ -13,9 +13,24 @@ type Doc = Record<string, unknown> & {
   paths: Record<string, Record<string, Operation>>;
 };
 
-/** The OpenAPI document, with the title, servers and security the generator leaves out. */
+/** Services of the internal contracts, which the reference leaves out. */
+const internalServices = new Set(["CellAdminService"]);
+
+/**
+ * The OpenAPI document, with the title, servers and security the generator
+ * leaves out, and without the internal services' operations.
+ */
 function document() {
   const doc = parse(spec) as Doc;
+  for (const [path, item] of Object.entries(doc.paths)) {
+    for (const [method, op] of Object.entries(item)) {
+      if (op.tags?.some((t) => internalServices.has(t))) delete item[method];
+    }
+    if (Object.keys(item).length === 0) delete doc.paths[path];
+  }
+  if (Array.isArray(doc.tags)) {
+    doc.tags = doc.tags.filter((t: { name?: string }) => !internalServices.has(t.name ?? ""));
+  }
   doc.info = {
     ...doc.info,
     title: "Tanvo API",

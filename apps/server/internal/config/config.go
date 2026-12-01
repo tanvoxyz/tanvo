@@ -499,6 +499,10 @@ type Config struct {
 	// comma-separated "<key id>:<public key>" entries
 	// (`tanvo admin service-token-key public`).
 	AccessTokenPublicKeys []string `koanf:"access_token_public_keys"`
+	// CellAdminPublicKeys are the public keys of the cell admin tokens
+	// (cloud §7.4), in the form of AccessTokenPublicKeys; setting them
+	// mounts tanvo.celladmin.v1.CellAdminService.
+	CellAdminPublicKeys []string `koanf:"cell_admin_public_keys"`
 }
 
 // The blob backends of [Config.BlobBackend].
@@ -545,6 +549,15 @@ func (c Config) AccessTokenKeyList() ([]auth.ServiceTokenKey, error) {
 	keys, err := auth.ParseServiceTokenKeys(c.AccessTokenKeys)
 	if err != nil {
 		return nil, fmt.Errorf("access_token_keys: %w", err)
+	}
+	return keys, nil
+}
+
+// CellAdminPublicKeyList returns the parsed CellAdminPublicKeys.
+func (c Config) CellAdminPublicKeyList() ([]auth.ServiceTokenPublicKey, error) {
+	keys, err := auth.ParseServiceTokenPublicKeys(c.CellAdminPublicKeys)
+	if err != nil {
+		return nil, fmt.Errorf("cell_admin_public_keys: %w", err)
 	}
 	return keys, nil
 }
@@ -694,6 +707,7 @@ func (c *Config) normalize() {
 	c.ServiceTokenKeys = trimAll(c.ServiceTokenKeys)
 	c.AccessTokenKeys = trimAll(c.AccessTokenKeys)
 	c.AccessTokenPublicKeys = trimAll(c.AccessTokenPublicKeys)
+	c.CellAdminPublicKeys = trimAll(c.CellAdminPublicKeys)
 	c.IngestKafkaOrganizations = trimAll(c.IngestKafkaOrganizations)
 	c.IngestPostgresOrganizations = trimAll(c.IngestPostgresOrganizations)
 	c.LogLevel = strings.ToLower(strings.TrimSpace(c.LogLevel))
@@ -937,6 +951,9 @@ func (c Config) Validate() error {
 	}
 	if _, err := c.AccessTokenPublicKeyList(); err != nil {
 		bad("access_token_public_keys", "%v", err)
+	}
+	if _, err := c.CellAdminPublicKeyList(); err != nil {
+		bad("cell_admin_public_keys", "%v", err)
 	}
 	if c.BlobBackend != "" {
 		// The permanent file links are signed and served under the API.

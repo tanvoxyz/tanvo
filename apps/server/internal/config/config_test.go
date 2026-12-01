@@ -461,3 +461,31 @@ func TestAccessTokenKeys(t *testing.T) {
 		})
 	}
 }
+
+func TestCellAdminPublicKeys(t *testing.T) {
+	seed := strings.Repeat("A", 43)
+	for _, tt := range []struct {
+		name   string
+		env    []string
+		keys   int
+		errKey string
+	}{
+		{name: "unset"},
+		{name: "two keys", env: []string{"TANVO_CELL_ADMIN_PUBLIC_KEYS= cp2:" + seed + " ,cp1:" + seed}, keys: 2},
+		{name: "bad key", env: []string{"TANVO_CELL_ADMIN_PUBLIC_KEYS=cp1:AAAA"}, errKey: "cell_admin_public_keys"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			c, _, err := config.Load(config.Source{Environ: append([]string{dsn}, tt.env...)})
+			if (err != nil) != (tt.errKey != "") || err != nil && !strings.Contains(err.Error(), tt.errKey) {
+				t.Fatalf("Load() error got = %v, want = one naming %q", err, tt.errKey)
+			}
+			if err != nil {
+				return
+			}
+			keys, err := c.CellAdminPublicKeyList()
+			if err != nil || len(keys) != tt.keys {
+				t.Errorf("CellAdminPublicKeyList() got = %d (%v), want = %d", len(keys), err, tt.keys)
+			}
+		})
+	}
+}

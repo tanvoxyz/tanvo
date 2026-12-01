@@ -449,6 +449,7 @@ POST /v1/events, /v1/events:batch
 | `TANVO_ENVIRONMENT` | | `deployment.environment.name` |
 | `TANVO_CELL_ID` | | `tanvo.cell.id` 资源属性：Tanvo Cloud 中该安装所在的单元（[Cloud §2](cloud.zh-CN.md#2-拓扑)） |
 | `TANVO_REGION` | | `cloud.region` 资源属性：单元所在地域的代码（如 `fra`） |
+| `TANVO_CELL_ADMIN_PUBLIC_KEYS` | | 以逗号分隔的 `<key id>:<public key>` Ed25519 公钥，本单元接受其签发的单元管理令牌；设置后挂载 `CellAdminService`（[Cloud §7.4](cloud.zh-CN.md#74-在单元间迁移)） |
 | `TANVO_LOG_LEVEL` | `info` | `debug`、`info`、`warn` 或 `error` |
 | `TANVO_LOG_FORMAT` | `json` | `json` 或 `text` |
 | `TANVO_HTTP_ADDR` | `:8080` | 监听地址（API、健康检查、指标） |

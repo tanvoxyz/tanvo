@@ -106,6 +106,13 @@ info:
     PlanRateCardService applies rate cards to plans, with optional phases
      (ramps).
 
+    ## tanvo.celladmin.v1.CellAdminService
+
+    CellAdminService administers a cell: the organizations it holds, their
+     lifecycle and placement epoch, and its load. It is mounted only when
+     TANVO_CELL_ADMIN_PUBLIC_KEYS is set, and every RPC takes a cell admin
+     token.
+
     ## tanvo.coupon.v1.CouponService
 
     CouponService manages coupons and their application to customers.
@@ -2206,6 +2213,119 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/tanvo.organization.v1.ArchiveBillingEntityResponse'
+  /v1/cell:
+    get:
+      tags:
+        - CellAdminService
+      summary: GetCell
+      description: Returns the cell's identity and measured load (cloud §6).
+      operationId: tanvo.celladmin.v1.CellAdminService.GetCell
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.celladmin.v1.GetCellResponse'
+  /v1/cell/organizations:
+    post:
+      tags:
+        - CellAdminService
+      summary: CreateOrganization
+      description: |-
+        Creates an organization with the given ID, slug and epoch, as the
+         control plane placed it, with its default billing entity. Creating
+         an organization that exists with the same ID succeeds and returns it.
+      operationId: tanvo.celladmin.v1.CellAdminService.CreateOrganization
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/tanvo.celladmin.v1.CreateOrganizationRequest'
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.celladmin.v1.CreateOrganizationResponse'
+  /v1/cell/organizations/{organization_id}/placement:
+    get:
+      tags:
+        - CellAdminService
+      summary: GetPlacement
+      description: Returns an organization's lifecycle state and epoch.
+      operationId: tanvo.celladmin.v1.CellAdminService.GetPlacement
+      parameters:
+        - name: organization_id
+          in: path
+          description: The organization.
+          required: true
+          schema:
+            type: string
+            title: organization_id
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.celladmin.v1.GetPlacementResponse'
+    post:
+      tags:
+        - CellAdminService
+      summary: SetPlacement
+      description: |-
+        Sets an organization's lifecycle state and, when epoch is set, its
+         epoch, which never decreases (cloud §7.2, §7.3). The servers see the
+         change within two seconds.
+      operationId: tanvo.celladmin.v1.CellAdminService.SetPlacement
+      parameters:
+        - name: organization_id
+          in: path
+          description: The organization.
+          required: true
+          schema:
+            type: string
+            title: organization_id
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                state:
+                  allOf:
+                    - $ref: '#/components/schemas/tanvo.celladmin.v1.LifecycleState'
+                  not:
+                    enum:
+                      - LIFECYCLE_STATE_UNSPECIFIED
+                  title: state
+                  description: |
+                    The new lifecycle state.
+                    enum.defined_only = true
+                epoch:
+                  type: string
+                  title: epoch
+                  minimum: 0
+                  format: int64
+                  description: The new epoch; 0 keeps the current one.
+              title: SetPlacementRequest
+              required:
+                - state
+              additionalProperties: false
+              description: The request of SetPlacement.
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tanvo.celladmin.v1.SetPlacementResponse'
   /v1/contracts:
     get:
       tags:
@@ -26987,6 +27107,253 @@ components:
         - WEIGHTED_INTERVAL_UNSPECIFIED
         - WEIGHTED_INTERVAL_SECONDS
       description: WeightedInterval is the time unit of a weighted sum.
+    tanvo.celladmin.v1.CellAdminTokenClaims:
+      type: object
+      properties:
+        version:
+          type: integer
+          title: version
+          format: int32
+          description: The format version; 1.
+        key_id:
+          type: string
+          title: key_id
+          description: The ID of the signing key.
+        cell_id:
+          type: string
+          title: cell_id
+          description: The cell the token administers (TANVO_CELL_ID); empty for any cell.
+        subject:
+          type: string
+          title: subject
+          description: The caller, for the logs (`control-plane`, `operator:<name>`).
+        issued_at:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: issued_at
+          description: The issue instant.
+        expires_at:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: expires_at
+          description: The end of validity.
+      title: CellAdminTokenClaims
+      additionalProperties: false
+      description: |-
+        CellAdminTokenClaims are what a cell admin token grants: the
+         administration of one cell (or of any cell, when cell_id is empty)
+         until expires_at.
+
+         The control plane signs the tokens with its own Ed25519 keys; a cell
+         verifies them offline with the public keys of
+         TANVO_CELL_ADMIN_PUBLIC_KEYS. A token is
+
+        	base64url(claims) "." base64url(signature)
+
+         without padding, where claims is the binary encoding of this message
+         and signature is the Ed25519 signature of the bytes
+         "tanvo.cell_admin_token.v1." followed by claims, made with the key that
+         key_id names.
+    tanvo.celladmin.v1.CellLoad:
+      type: object
+      properties:
+        organizations:
+          type: string
+          title: organizations
+          format: int64
+          description: The organizations whose state is not `moved`.
+        postgres_data_bytes:
+          type: string
+          title: postgres_data_bytes
+          format: int64
+          description: The size of the cell's PostgreSQL database.
+        events_last_day:
+          type: string
+          title: events_last_day
+          format: int64
+          description: |-
+            The events stored over the last 24 hours, when the event store
+             counts them.
+        measured_at:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: measured_at
+          description: When the load was measured.
+      title: CellLoad
+      additionalProperties: false
+      description: |-
+        A cell's measured load, which the control plane compares with the
+         cell's declared capacity (cloud §2.3, §6).
+    tanvo.celladmin.v1.CreateOrganizationRequest:
+      type: object
+      properties:
+        organization_id:
+          type: string
+          title: organization_id
+          format: uuid
+          description: The organization's ID, chosen by the control plane.
+        name:
+          type: string
+          title: name
+          maxLength: 255
+          minLength: 1
+          description: The organization's name.
+        slug:
+          type: string
+          title: slug
+          maxLength: 63
+          minLength: 3
+          description: The organization's slug, claimed by the control plane.
+        epoch:
+          type: string
+          title: epoch
+          minimum: 0
+          format: int64
+          description: The placement epoch; 1 when not set.
+      title: CreateOrganizationRequest
+      required:
+        - organization_id
+        - name
+        - slug
+      additionalProperties: false
+      description: The request of CreateOrganization.
+    tanvo.celladmin.v1.CreateOrganizationResponse:
+      type: object
+      properties:
+        organization_id:
+          type: string
+          title: organization_id
+          description: The organization's ID.
+        slug:
+          type: string
+          title: slug
+          description: The organization's slug.
+        placement:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.celladmin.v1.Placement'
+          title: placement
+          description: The placement.
+      title: CreateOrganizationResponse
+      additionalProperties: false
+      description: The response of CreateOrganization.
+    tanvo.celladmin.v1.GetCellRequest:
+      type: object
+      title: GetCellRequest
+      additionalProperties: false
+      description: The request of GetCell.
+    tanvo.celladmin.v1.GetCellResponse:
+      type: object
+      properties:
+        cell_id:
+          type: string
+          title: cell_id
+          description: The cell's ID (TANVO_CELL_ID); empty when not set.
+        region:
+          type: string
+          title: region
+          description: The cell's region code (TANVO_REGION); empty when not set.
+        version:
+          type: string
+          title: version
+          description: The server's version.
+        load:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.celladmin.v1.CellLoad'
+          title: load
+          description: The measured load.
+      title: GetCellResponse
+      additionalProperties: false
+      description: The response of GetCell.
+    tanvo.celladmin.v1.GetPlacementRequest:
+      type: object
+      properties:
+        organization_id:
+          type: string
+          title: organization_id
+          format: uuid
+          description: The organization.
+      title: GetPlacementRequest
+      required:
+        - organization_id
+      additionalProperties: false
+      description: The request of GetPlacement.
+    tanvo.celladmin.v1.GetPlacementResponse:
+      type: object
+      properties:
+        placement:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.celladmin.v1.Placement'
+          title: placement
+          description: The placement.
+      title: GetPlacementResponse
+      additionalProperties: false
+      description: The response of GetPlacement.
+    tanvo.celladmin.v1.LifecycleState:
+      type: string
+      title: LifecycleState
+      enum:
+        - LIFECYCLE_STATE_UNSPECIFIED
+        - LIFECYCLE_STATE_ACTIVE
+        - LIFECYCLE_STATE_READ_ONLY
+        - LIFECYCLE_STATE_MOVED
+      description: An organization's lifecycle state (cloud §7.2).
+    tanvo.celladmin.v1.Placement:
+      type: object
+      properties:
+        state:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.celladmin.v1.LifecycleState'
+          title: state
+          description: The lifecycle state.
+        epoch:
+          type: string
+          title: epoch
+          format: int64
+          description: The placement epoch, 1 at creation, raised by each move.
+      title: Placement
+      additionalProperties: false
+      description: An organization's placement in the cell.
+    tanvo.celladmin.v1.SetPlacementRequest:
+      type: object
+      properties:
+        organization_id:
+          type: string
+          title: organization_id
+          format: uuid
+          description: The organization.
+        state:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.celladmin.v1.LifecycleState'
+          not:
+            enum:
+              - LIFECYCLE_STATE_UNSPECIFIED
+          title: state
+          description: |
+            The new lifecycle state.
+            enum.defined_only = true
+        epoch:
+          type: string
+          title: epoch
+          minimum: 0
+          format: int64
+          description: The new epoch; 0 keeps the current one.
+      title: SetPlacementRequest
+      required:
+        - organization_id
+        - state
+      additionalProperties: false
+      description: The request of SetPlacement.
+    tanvo.celladmin.v1.SetPlacementResponse:
+      type: object
+      properties:
+        placement:
+          allOf:
+            - $ref: '#/components/schemas/tanvo.celladmin.v1.Placement'
+          title: placement
+          description: The stored placement.
+      title: SetPlacementResponse
+      additionalProperties: false
+      description: The response of SetPlacement.
     tanvo.common.v1.Access:
       type: object
       properties:
@@ -27022,11 +27389,17 @@ components:
              granted to call the RPC; a key needs the read level for RPCs marked
              NO_SIDE_EFFECTS and the write level for the others. Empty means API
              keys cannot call the RPC.
+        cell_admin:
+          type: boolean
+          title: cell_admin
+          description: |-
+            Marks an internal RPC of the cell administration
+             (tanvo.celladmin.v1), called with a cell admin token.
       title: Access
       additionalProperties: false
       description: |-
         Access declares who may call an RPC. Exactly one of permission,
-         authenticated, anonymous and portal is set; the server's authorization
+         authenticated, anonymous, portal and cell_admin is set; the server's authorization
          interceptor enforces it.
     tanvo.common.v1.Address:
       type: object
@@ -44344,6 +44717,12 @@ tags:
     description: |-
       PlanRateCardService applies rate cards to plans, with optional phases
        (ramps).
+  - name: CellAdminService
+    description: |-
+      CellAdminService administers a cell: the organizations it holds, their
+       lifecycle and placement epoch, and its load. It is mounted only when
+       TANVO_CELL_ADMIN_PUBLIC_KEYS is set, and every RPC takes a cell admin
+       token.
   - name: CouponService
     description: CouponService manages coupons and their application to customers.
   - name: CreditNoteService

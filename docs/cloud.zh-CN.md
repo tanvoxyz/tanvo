@@ -264,6 +264,8 @@ placement:
    6. 在旧单元中标为 `moved`，然后在新单元中设为 `active`。
 4. **清理。** 保留一段时间后（注册表中的设置，默认 7 天），从旧单元删除它的行。
 
+`CellAdminService`（`tanvo.celladmin.v1`）仅在 `TANVO_CELL_ADMIN_PUBLIC_KEYS` 列出控制面的 Ed25519 公钥时由 `apps/server` 提供。每个 RPC 都需要一个短期的单元管理令牌（默认五分钟）：`CellAdminTokenClaims` 的确定性编码，在上下文 `tanvo.cell_admin_token.v1.` 下签名，指明本单元的 `TANVO_CELL_ID` 或不指明单元。单元离线验证令牌，不接受 API 密钥或会话。该服务按控制面给定的 ID、slug 和纪元创建组织（幂等，并创建其默认计费主体），读取和设置组织的状态与纪元（低于已存纪元时以 `stale_epoch` 失败），并报告单元负载：未处于 `moved` 状态的组织数和数据库大小。`tanvo admin cell-admin-token` 用 `TANVO_CELL_ADMIN_KEY` 签发令牌，供运维人员在自托管安装之间搬迁组织。该服务属于内部接口：文档站点和 MCP 服务器都不包含它。
+
 目标是写入暂停不超过一分钟，期间读取始终可用。在第 3.5 步之前失败的迁移，通过删除副本回滚，组织在旧单元中恢复为 `active`。迁移有速率限制，并且从不在组织的计费窗口内进行。
 
 ### 7.5 跨地域迁移

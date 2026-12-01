@@ -26,6 +26,9 @@ const (
 	PrincipalUser
 	// PrincipalPortal is a customer portal token.
 	PrincipalPortal
+	// PrincipalCellAdmin is a cell admin token (cloud §7.4): the
+	// administration of the cell, in no organization.
+	PrincipalCellAdmin
 )
 
 // Principal is who performs a request, scoped to one organization.

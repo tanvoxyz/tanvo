@@ -38,7 +38,7 @@ func (c BasicOrganizationCreator) CreateOrganization(ctx context.Context, r port
 	}
 	base := o.Slug
 	for i := 2; ; i++ {
-		err := createOrganization(ctx, r, o)
+		err := CreateOrganization(ctx, r, o)
 		if err == nil {
 			return o, nil
 		}

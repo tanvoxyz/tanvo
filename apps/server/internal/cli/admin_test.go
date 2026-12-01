@@ -13,6 +13,7 @@ import (
 
 	"github.com/tanvoxyz/tanvo/apps/server/internal/cli"
 	"github.com/tanvoxyz/tanvo/libs/auth"
+	"github.com/tanvoxyz/tanvo/libs/core"
 )
 
 // outputLine returns the value of the "key: value" line of out.
@@ -220,5 +221,42 @@ func TestAdminGrantAnalytics(t *testing.T) {
 		if _, err := conn.Exec(ctx, q); err == nil || !strings.Contains(err.Error(), "permission denied") {
 			t.Errorf("%s error got = %v, want = permission denied", q, err)
 		}
+	}
+}
+
+// TestAdminCellAdminToken signs a cell admin token with the key of the
+// environment and verifies it as the cell would.
+func TestAdminCellAdminToken(t *testing.T) {
+	t.Parallel()
+	key, err := auth.GenerateServiceTokenKey(bytes.NewReader(bytes.Repeat([]byte{7}, 64)), "cp1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tt := range []struct {
+		name    string
+		environ []string
+		args    []string
+		cell    string
+		wantErr string
+	}{
+		{"cell token", []string{cli.CellAdminKeyEnv + "=" + key.Encode()}, []string{"--cell", "c1", "--subject", "operator:ana"}, "c1", ""},
+		{"any cell", []string{cli.CellAdminKeyEnv + "=" + key.Encode()}, nil, "c9", ""},
+		{"wrong cell", []string{cli.CellAdminKeyEnv + "=" + key.Encode()}, []string{"--cell", "c1"}, "c2", "unauthenticated"},
+		{"no key", []string{}, nil, "", cli.CellAdminKeyEnv},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var out bytes.Buffer
+			err := cli.Run(t.Context(), append([]string{"admin", "cell-admin-token"}, tt.args...), cli.Env{Environ: tt.environ, Stdout: &out, Stderr: &out})
+			if err == nil {
+				verifier, verr := auth.NewCellAdminTokens(tt.cell, []auth.ServiceTokenPublicKey{key.Public()}, core.SystemClock{})
+				if verr != nil {
+					t.Fatal(verr)
+				}
+				_, err = verifier.Verify(strings.TrimSpace(out.String()))
+			}
+			if tt.wantErr == "" && err != nil || tt.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tt.wantErr)) {
+				t.Errorf("cell-admin-token got = %v, want = %q", err, tt.wantErr)
+			}
+		})
 	}
 }

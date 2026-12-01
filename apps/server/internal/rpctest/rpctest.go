@@ -189,6 +189,9 @@ func New(t testing.TB, opts ...Option) *Server {
 	for _, opt := range opts {
 		opt(&o)
 	}
+	if len(o.CellAdminPublicKeys) > 0 && o.CellLoad == nil {
+		o.CellLoad = st
+	}
 	handler, err := app.NewAPIHandler(o)
 	if err != nil {
 		t.Fatalf("rpctest: api: %v", err)
@@ -251,6 +254,44 @@ func (s *Server) SessionOf(t testing.TB, user core.UserID) Credential {
 		t.Fatalf("rpctest: issue session: %v", err)
 	}
 	return Credential{Token: at.Token, Organization: s.Org.ID.String()}
+}
+
+// CellID is the cell of [WithCellAdmin].
+const CellID = "cell-test-1"
+
+// cellAdminKey is the control plane key of [WithCellAdmin].
+func cellAdminKey(t testing.TB) auth.ServiceTokenKey {
+	t.Helper()
+	k, err := auth.GenerateServiceTokenKey(bytes.NewReader(bytes.Repeat([]byte{0xc3}, 64)), "cp1")
+	if err != nil {
+		t.Fatalf("rpctest: cell admin key: %v", err)
+	}
+	return k
+}
+
+// WithCellAdmin mounts the cell admin service of cell [CellID] in region
+// fra, which accepts the tokens of [Server.CellAdmin].
+func WithCellAdmin(t testing.TB) Option {
+	k := cellAdminKey(t)
+	return func(o *app.APIOptions) {
+		o.CellAdminPublicKeys = []auth.ServiceTokenPublicKey{k.Public()}
+		o.Cell = rpc.CellInfo{ID: CellID, Region: "fra", Version: "test"}
+	}
+}
+
+// CellAdmin returns a cell admin token for cell (empty for any cell),
+// signed with the key [WithCellAdmin] trusts.
+func (s *Server) CellAdmin(t testing.TB, cell string) Credential {
+	t.Helper()
+	signer, err := auth.NewCellAdminSigner(CellID, cellAdminKey(t), s.Clock)
+	if err != nil {
+		t.Fatalf("rpctest: cell admin signer: %v", err)
+	}
+	tok, _, err := signer.Issue(cell, "control-plane", 0)
+	if err != nil {
+		t.Fatalf("rpctest: cell admin token: %v", err)
+	}
+	return Credential{Token: tok}
 }
 
 // HTTPClient returns a client sending c with every request.

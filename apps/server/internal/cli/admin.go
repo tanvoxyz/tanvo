@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 
@@ -26,6 +27,9 @@ const (
 	BootstrapPasswordEnv = "TANVO_BOOTSTRAP_PASSWORD"
 	// BootstrapAPIKeyEnv is an API key the organization must have.
 	BootstrapAPIKeyEnv = "TANVO_BOOTSTRAP_API_KEY"
+	// CellAdminKeyEnv is the private key `tanvo admin cell-admin-token`
+	// signs with, as <key id>:<seed>.
+	CellAdminKeyEnv = "TANVO_CELL_ADMIN_KEY"
 )
 
 func newAdmin(env *Env, file *string) *cobra.Command {
@@ -34,7 +38,8 @@ func newAdmin(env *Env, file *string) *cobra.Command {
 		Short: "Administer the installation",
 		Args:  cobra.NoArgs,
 	}
-	admin.AddCommand(newBootstrap(env, file), newServiceTokenKey(env, file), newGrantAnalytics(env, file), newOrg(env, file))
+	admin.AddCommand(newBootstrap(env, file), newServiceTokenKey(env, file), newGrantAnalytics(env, file), newOrg(env, file),
+		newCellAdminToken(env))
 	return admin
 }
 
@@ -92,6 +97,44 @@ func newServiceTokenKey(env *Env, file *string) *cobra.Command {
 		},
 	}
 	cmd.AddCommand(generate, public)
+	return cmd
+}
+
+func newCellAdminToken(env *Env) *cobra.Command {
+	var cell, subject string
+	var ttl time.Duration
+	cmd := &cobra.Command{
+		Use:   "cell-admin-token",
+		Short: "Print a token of the cell admin service",
+		Long: "Print a cell admin token signed with $" + CellAdminKeyEnv + " (<key id>:<seed>, from\n" +
+			"`tanvo admin service-token-key generate`), for the installations whose $TANVO_CELL_ADMIN_PUBLIC_KEYS\n" +
+			"holds its public key. It administers the cell --cell, or any cell when --cell is empty, until it\n" +
+			"expires. The output is a secret.",
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			entry := strings.TrimSpace(lookupEnv(env, CellAdminKeyEnv))
+			if entry == "" {
+				return fmt.Errorf("no cell admin key: set $%s", CellAdminKeyEnv)
+			}
+			key, err := auth.ParseServiceTokenKey(entry)
+			if err != nil {
+				return fmt.Errorf("$%s: %w", CellAdminKeyEnv, err)
+			}
+			signer, err := auth.NewCellAdminSigner(cell, key, core.SystemClock{})
+			if err != nil {
+				return err
+			}
+			tok, _, err := signer.Issue(cell, subject, ttl)
+			if err != nil {
+				return err
+			}
+			_, err = fmt.Fprintln(cmd.OutOrStdout(), tok)
+			return err
+		},
+	}
+	cmd.Flags().StringVar(&cell, "cell", "", "TANVO_CELL_ID of the installation (default: any cell)")
+	cmd.Flags().StringVar(&subject, "subject", "operator", "caller named in the logs")
+	cmd.Flags().DurationVar(&ttl, "ttl", auth.DefaultCellAdminTokenTTL, "validity of the token")
 	return cmd
 }
 

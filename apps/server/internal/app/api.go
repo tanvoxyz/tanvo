@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"crypto/rand"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -60,6 +61,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/analytics/v1/analyticsv1connect"
 	"github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/attribution/v1/attributionv1connect"
 	"github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/catalog/v1/catalogv1connect"
+	"github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/celladmin/v1/celladminv1connect"
 	"github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/coupon/v1/couponv1connect"
 	"github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/creditnote/v1/creditnotev1connect"
 	"github.com/tanvoxyz/tanvo/libs/proto/gen/go/tanvo/customer/v1/customerv1connect"
@@ -195,6 +197,15 @@ type APIOptions struct {
 	// (TANVO_ACCESS_TOKEN_PUBLIC_KEYS), such as by Tanvo Cloud's identity
 	// service.
 	AccessTokenPublicKeys []auth.ServiceTokenPublicKey
+	// CellAdminPublicKeys verify the cell admin tokens
+	// (TANVO_CELL_ADMIN_PUBLIC_KEYS); none leaves CellAdminService
+	// unmounted.
+	CellAdminPublicKeys []auth.ServiceTokenPublicKey
+	// Cell identifies the cell to CellAdminService.
+	Cell rpc.CellInfo
+	// CellLoad measures the cell's database for CellAdminService; it is
+	// required with CellAdminPublicKeys.
+	CellLoad CellLoader
 	// AccessTokenTTL is the validity of the access tokens; 0 is
 	// [auth.DefaultAccessTokenTTL].
 	AccessTokenTTL time.Duration
@@ -414,8 +425,19 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 		}
 	}
 	placements := auth.NewPlacements(o.Tx, o.Clock, 0)
+	authn := authenticators(keys, sessions, authz, portal, serviceTokens, o.Tx)
+	var cellAdmin *auth.CellAdminTokens
+	if len(o.CellAdminPublicKeys) > 0 {
+		if o.CellLoad == nil {
+			return nil, errors.New("api: cell admin keys need the cell load")
+		}
+		if cellAdmin, err = auth.NewCellAdminTokens(o.Cell.ID, o.CellAdminPublicKeys, o.Clock); err != nil {
+			return nil, fmt.Errorf("api: %w", err)
+		}
+		authn.CellAdmin = cellAdmin
+	}
 	server := connect.NewServer(telemetry, rpc.Recover(),
-		rpc.Auth(authenticators(keys, sessions, authz, portal, serviceTokens, o.Tx)),
+		rpc.Auth(authn),
 		rpc.Lifecycle(placements),
 		rpc.APILogs(a.apiLogs, o.Clock, core.UUIDv7Generator{}),
 		rpc.Validate(validator),
@@ -521,6 +543,10 @@ func newAPI(mux *http.ServeMux, o APIOptions) (*api, error) {
 	organizationv1connect.RegisterOrganizationServiceHandler(server, rpc.NewOrganizations(auth.NewOrganizationSettings(ad, o.Blobs)))
 	organizationv1connect.RegisterServerServiceHandler(server, rpc.NewServer(serverInfo()))
 	logv1connect.RegisterLogServiceHandler(server, rpc.NewLogs(auth.NewAuditLogs(ad)))
+	if cellAdmin != nil {
+		celladminv1connect.RegisterCellAdminServiceHandler(server, rpc.NewCellAdmin(o.Cell,
+			&cellOrganizations{tx: o.Tx, load: o.CellLoad, orgs: signupOrgs, clock: o.Clock}))
+	}
 	if o.X402Facilitators == nil {
 		o.X402Facilitators = x402prov.NewFacilitators(x402prov.WithTracerProvider(o.TracerProvider),
 			x402prov.WithMeterProvider(o.MeterProvider), x402prov.WithLogger(o.Log))

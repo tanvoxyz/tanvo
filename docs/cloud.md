@@ -264,6 +264,8 @@ Every placement has an **epoch**, which increases with each move and never decre
    6. mark it `moved` in the old cell, then `active` in the new one.
 4. **Clean up.** Delete its rows from the old cell after a retention period (a registry setting, 7 days by default).
 
+`CellAdminService` (`tanvo.celladmin.v1`) is served by `apps/server` only when `TANVO_CELL_ADMIN_PUBLIC_KEYS` lists the control plane's Ed25519 public keys. Each RPC takes a short-lived cell admin token (five minutes by default): the deterministic encoding of `CellAdminTokenClaims`, signed over the context `tanvo.cell_admin_token.v1.`, naming this cell's `TANVO_CELL_ID` or no cell. The cell verifies it offline, and no API key or session is accepted. The service creates an organization with the control plane's ID, slug and epoch (idempotently, with its default billing entity), reads and sets an organization's state and epoch (an epoch below the stored one fails with `stale_epoch`), and reports the cell's load: organizations not `moved` and the database size. `tanvo admin cell-admin-token` signs a token with `TANVO_CELL_ADMIN_KEY`, for an operator moving an organization between self-hosted installations. The service is internal: the documentation site and the MCP server leave it out.
+
 The target is a write pause under one minute, with reads available throughout. A move that fails before step 3.5 is rolled back by deleting the copy, and the organization is `active` again in the old cell. Moves are rate-limited and never run during an organization's billing window.
 
 ### 7.5 Moving Between Regions

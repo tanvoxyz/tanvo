@@ -1,0 +1,218 @@
+// Copyright 2026 The Tanvo Authors
+// SPDX-License-Identifier: Apache-2.0
+
+edition = "2023";
+
+// Package tanvo.celladmin.v1 is the internal contract between a cell (one
+// Tanvo installation) and what administers it: Tanvo Cloud's control
+// plane, or an operator moving an organization between two self-hosted
+// installations (cloud §7.4).
+package tanvo.celladmin.v1;
+
+import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/timestamp.proto";
+import "tanvo/common/v1/options.proto";
+
+// CellAdminTokenClaims are what a cell admin token grants: the
+// administration of one cell (or of any cell, when cell_id is empty)
+// until expires_at.
+//
+// The control plane signs the tokens with its own Ed25519 keys; a cell
+// verifies them offline with the public keys of
+// TANVO_CELL_ADMIN_PUBLIC_KEYS. A token is
+//
+//	base64url(claims) "." base64url(signature)
+//
+// without padding, where claims is the binary encoding of this message
+// and signature is the Ed25519 signature of the bytes
+// "tanvo.cell_admin_token.v1." followed by claims, made with the key that
+// key_id names.
+message CellAdminTokenClaims {
+  // The format version; 1.
+  int32 version = 1;
+  // The ID of the signing key.
+  string key_id = 2;
+  // The cell the token administers (TANVO_CELL_ID); empty for any cell.
+  string cell_id = 3;
+  // The caller, for the logs (`control-plane`, `operator:<name>`).
+  string subject = 4;
+  // The issue instant.
+  google.protobuf.Timestamp issued_at = 5;
+  // The end of validity.
+  google.protobuf.Timestamp expires_at = 6;
+}
+
+// CellAdminService administers a cell: the organizations it holds, their
+// lifecycle and placement epoch, and its load. It is mounted only when
+// TANVO_CELL_ADMIN_PUBLIC_KEYS is set, and every RPC takes a cell admin
+// token.
+service CellAdminService {
+  // Returns the cell's identity and measured load (cloud §6).
+  rpc GetCell(GetCellRequest) returns (GetCellResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cell"};
+    option (tanvo.common.v1.access) = {cell_admin: true};
+  }
+
+  // Creates an organization with the given ID, slug and epoch, as the
+  // control plane placed it, with its default billing entity. Creating
+  // an organization that exists with the same ID succeeds and returns it.
+  rpc CreateOrganization(CreateOrganizationRequest) returns (CreateOrganizationResponse) {
+    option (google.api.http) = {
+      post: "/v1/cell/organizations"
+      body: "*"
+    };
+    option (tanvo.common.v1.access) = {cell_admin: true};
+  }
+
+  // Returns an organization's lifecycle state and epoch.
+  rpc GetPlacement(GetPlacementRequest) returns (GetPlacementResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cell/organizations/{organization_id}/placement"};
+    option (tanvo.common.v1.access) = {cell_admin: true};
+  }
+
+  // Sets an organization's lifecycle state and, when epoch is set, its
+  // epoch, which never decreases (cloud §7.2, §7.3). The servers see the
+  // change within two seconds.
+  rpc SetPlacement(SetPlacementRequest) returns (SetPlacementResponse) {
+    option (google.api.http) = {
+      post: "/v1/cell/organizations/{organization_id}/placement"
+      body: "*"
+    };
+    option (tanvo.common.v1.access) = {cell_admin: true};
+  }
+}
+
+// An organization's lifecycle state (cloud §7.2).
+enum LifecycleState {
+  // Not set.
+  LIFECYCLE_STATE_UNSPECIFIED = 0;
+  // Serves everything.
+  LIFECYCLE_STATE_ACTIVE = 1;
+  // Serves reads; writes, ingestion and jobs wait.
+  LIFECYCLE_STATE_READ_ONLY = 2;
+  // Moved to another cell: refused here, its jobs dropped.
+  LIFECYCLE_STATE_MOVED = 3;
+}
+
+// An organization's placement in the cell.
+message Placement {
+  // The lifecycle state.
+  LifecycleState state = 1;
+  // The placement epoch, 1 at creation, raised by each move.
+  int64 epoch = 2;
+}
+
+// The request of GetCell.
+message GetCellRequest {}
+
+// The response of GetCell.
+message GetCellResponse {
+  // The cell's ID (TANVO_CELL_ID); empty when not set.
+  string cell_id = 1;
+  // The cell's region code (TANVO_REGION); empty when not set.
+  string region = 2;
+  // The server's version.
+  string version = 3;
+  // The measured load.
+  CellLoad load = 4;
+}
+
+// A cell's measured load, which the control plane compares with the
+// cell's declared capacity (cloud §2.3, §6).
+message CellLoad {
+  // The organizations whose state is not `moved`.
+  int64 organizations = 1;
+  // The size of the cell's PostgreSQL database.
+  int64 postgres_data_bytes = 2;
+  // The events stored over the last 24 hours, when the event store
+  // counts them.
+  int64 events_last_day = 3;
+  // When the load was measured.
+  google.protobuf.Timestamp measured_at = 4;
+}
+
+// The request of CreateOrganization.
+message CreateOrganizationRequest {
+  // The organization's ID, chosen by the control plane.
+  string organization_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  // The organization's name.
+  string name = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 255
+    }
+  ];
+  // The organization's slug, claimed by the control plane.
+  string slug = 3 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 3
+      max_len: 63
+    }
+  ];
+  // The placement epoch; 1 when not set.
+  int64 epoch = 4 [(buf.validate.field).int64.gte = 0];
+}
+
+// The response of CreateOrganization.
+message CreateOrganizationResponse {
+  // The organization's ID.
+  string organization_id = 1;
+  // The organization's slug.
+  string slug = 2;
+  // The placement.
+  Placement placement = 3;
+}
+
+// The request of GetPlacement.
+message GetPlacementRequest {
+  // The organization.
+  string organization_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+// The response of GetPlacement.
+message GetPlacementResponse {
+  // The placement.
+  Placement placement = 1;
+}
+
+// The request of SetPlacement.
+message SetPlacementRequest {
+  // The organization.
+  string organization_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  // The new lifecycle state.
+  LifecycleState state = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).enum = {
+      defined_only: true
+      not_in: [0]
+    }
+  ];
+  // The new epoch; 0 keeps the current one.
+  int64 epoch = 3 [(buf.validate.field).int64.gte = 0];
+}
+
+// The response of SetPlacement.
+message SetPlacementResponse {
+  // The stored placement.
+  Placement placement = 1;
+}

@@ -36,9 +36,10 @@ func CreateUser(ctx context.Context, r port.Repos, u *access.User) error {
 	return nil
 }
 
-// createOrganization claims o's slug and creates o; a claimed or stored
-// slug fails with an error wrapping core.ErrConflict.
-func createOrganization(ctx context.Context, r port.Repos, o *organization.Organization) error {
+// CreateOrganization claims o's slug across every organization (cloud
+// §3) and creates o; a claimed or stored slug fails with an error
+// wrapping core.ErrConflict.
+func CreateOrganization(ctx context.Context, r port.Repos, o *organization.Organization) error {
 	if err := r.Claims.Claim(ctx, slugClaim(o, o.Slug)); err != nil {
 		return fmt.Errorf("claim organization slug: %w", err)
 	}

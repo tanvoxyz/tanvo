@@ -30,7 +30,7 @@ const (
 )
 
 // Access declares who may call an RPC. Exactly one of permission,
-// authenticated, anonymous and portal is set; the server's authorization
+// authenticated, anonymous, portal and cell_admin is set; the server's authorization
 // interceptor enforces it.
 type Access struct {
 	state                    protoimpl.MessageState `protogen:"opaque.v1"`
@@ -39,6 +39,7 @@ type Access struct {
 	xxx_hidden_Portal        bool                   `protobuf:"varint,3,opt,name=portal"`
 	xxx_hidden_Authenticated bool                   `protobuf:"varint,4,opt,name=authenticated"`
 	xxx_hidden_ApiResource   *string                `protobuf:"bytes,5,opt,name=api_resource,json=apiResource"`
+	xxx_hidden_CellAdmin     bool                   `protobuf:"varint,6,opt,name=cell_admin,json=cellAdmin"`
 	XXX_raceDetectHookData   protoimpl.RaceDetectHookData
 	XXX_presence             [1]uint32
 	unknownFields            protoimpl.UnknownFields
@@ -111,29 +112,41 @@ func (x *Access) GetApiResource() string {
 	return ""
 }
 
+func (x *Access) GetCellAdmin() bool {
+	if x != nil {
+		return x.xxx_hidden_CellAdmin
+	}
+	return false
+}
+
 func (x *Access) SetPermission(v string) {
 	x.xxx_hidden_Permission = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
 }
 
 func (x *Access) SetAnonymous(v bool) {
 	x.xxx_hidden_Anonymous = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
 }
 
 func (x *Access) SetPortal(v bool) {
 	x.xxx_hidden_Portal = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
 }
 
 func (x *Access) SetAuthenticated(v bool) {
 	x.xxx_hidden_Authenticated = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
 }
 
 func (x *Access) SetApiResource(v string) {
 	x.xxx_hidden_ApiResource = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+}
+
+func (x *Access) SetCellAdmin(v bool) {
+	x.xxx_hidden_CellAdmin = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
 }
 
 func (x *Access) HasPermission() bool {
@@ -171,6 +184,13 @@ func (x *Access) HasApiResource() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
 }
 
+func (x *Access) HasCellAdmin() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
 func (x *Access) ClearPermission() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Permission = nil
@@ -196,6 +216,11 @@ func (x *Access) ClearApiResource() {
 	x.xxx_hidden_ApiResource = nil
 }
 
+func (x *Access) ClearCellAdmin() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_CellAdmin = false
+}
+
 type Access_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -216,6 +241,9 @@ type Access_builder struct {
 	// NO_SIDE_EFFECTS and the write level for the others. Empty means API
 	// keys cannot call the RPC.
 	ApiResource *string
+	// Marks an internal RPC of the cell administration
+	// (tanvo.celladmin.v1), called with a cell admin token.
+	CellAdmin *bool
 }
 
 func (b0 Access_builder) Build() *Access {
@@ -223,24 +251,28 @@ func (b0 Access_builder) Build() *Access {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Permission != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
 		x.xxx_hidden_Permission = b.Permission
 	}
 	if b.Anonymous != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
 		x.xxx_hidden_Anonymous = *b.Anonymous
 	}
 	if b.Portal != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
 		x.xxx_hidden_Portal = *b.Portal
 	}
 	if b.Authenticated != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
 		x.xxx_hidden_Authenticated = *b.Authenticated
 	}
 	if b.ApiResource != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
 		x.xxx_hidden_ApiResource = b.ApiResource
+	}
+	if b.CellAdmin != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		x.xxx_hidden_CellAdmin = *b.CellAdmin
 	}
 	return m0
 }
@@ -336,7 +368,7 @@ var File_tanvo_common_v1_options_proto protoreflect.FileDescriptor
 
 const file_tanvo_common_v1_options_proto_rawDesc = "" +
 	"\n" +
-	"\x1dtanvo/common/v1/options.proto\x12\x0ftanvo.common.v1\x1a\x1bbuf/validate/validate.proto\x1a google/protobuf/descriptor.proto\"\xa7\x01\n" +
+	"\x1dtanvo/common/v1/options.proto\x12\x0ftanvo.common.v1\x1a\x1bbuf/validate/validate.proto\x1a google/protobuf/descriptor.proto\"\xc6\x01\n" +
 	"\x06Access\x12\x1e\n" +
 	"\n" +
 	"permission\x18\x01 \x01(\tR\n" +
@@ -344,7 +376,9 @@ const file_tanvo_common_v1_options_proto_rawDesc = "" +
 	"\tanonymous\x18\x02 \x01(\bR\tanonymous\x12\x16\n" +
 	"\x06portal\x18\x03 \x01(\bR\x06portal\x12$\n" +
 	"\rauthenticated\x18\x04 \x01(\bR\rauthenticated\x12!\n" +
-	"\fapi_resource\x18\x05 \x01(\tR\vapiResource:Q\n" +
+	"\fapi_resource\x18\x05 \x01(\tR\vapiResource\x12\x1d\n" +
+	"\n" +
+	"cell_admin\x18\x06 \x01(\bR\tcellAdmin:Q\n" +
 	"\x06access\x12\x1e.google.protobuf.MethodOptions\x18\xb9\x8e\x03 \x01(\v2\x17.tanvo.common.v1.AccessR\x06access:\xb8\x01\n" +
 	"\adecimal\x12\x19.buf.validate.StringRules\x18ɤi \x01(\bB\x80\x01\xc2H}\n" +
 	"{\n" +

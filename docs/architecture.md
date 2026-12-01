@@ -449,6 +449,7 @@ Settings are `TANVO_*` environment variables over an optional TOML file (`--conf
 | `TANVO_ENVIRONMENT` | | `deployment.environment.name` |
 | `TANVO_CELL_ID` | | The `tanvo.cell.id` resource attribute: the cell this installation is in Tanvo Cloud ([Cloud §2](cloud.md#2-topology)) |
 | `TANVO_REGION` | | The `cloud.region` resource attribute: the region code of the cell (`fra`) |
+| `TANVO_CELL_ADMIN_PUBLIC_KEYS` | | Comma-separated `<key id>:<public key>` Ed25519 keys whose cell admin tokens this cell accepts; set, it mounts `CellAdminService` ([Cloud §7.4](cloud.md#74-moving-between-cells)) |
 | `TANVO_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 | `TANVO_LOG_FORMAT` | `json` | `json` or `text` |
 | `TANVO_HTTP_ADDR` | `:8080` | Listen address (API, health, metrics) |
