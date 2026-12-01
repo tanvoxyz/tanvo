@@ -1,5 +1,33 @@
+import { BinaryWriter } from "@bufbuild/protobuf/wire";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { capabilities, organizationBase, resetCloudCache, selfHosted, upstreamFor } from "./cloud.ts";
+import {
+  capabilities,
+  noteEndpoint,
+  organizationBase,
+  resetCloudCache,
+  selfHosted,
+  upstreamFor,
+  wrongRegionEndpoint,
+} from "./cloud.ts";
+
+/** A google.rpc.ErrorInfo, base64 as in a Connect error body. */
+function errorInfo(reason: string, metadata: Record<string, string>): string {
+  const w = new BinaryWriter()
+    .uint32((1 << 3) | 2)
+    .string(reason)
+    .uint32((2 << 3) | 2)
+    .string("tanvo.xyz");
+  for (const [k, v] of Object.entries(metadata)) {
+    const entry = new BinaryWriter()
+      .uint32((1 << 3) | 2)
+      .string(k)
+      .uint32((2 << 3) | 2)
+      .string(v)
+      .finish();
+    w.uint32((3 << 3) | 2).bytes(entry);
+  }
+  return Buffer.from(w.finish()).toString("base64").replace(/=+$/, "");
+}
 
 const orgs = {
   organizations: [
@@ -11,7 +39,7 @@ const orgs = {
 /** Stubs fetch with the control plane, recording the calls. */
 function controlPlane(calls: string[]) {
   vi.stubGlobal("fetch", async (input: string, init?: RequestInit) => {
-    calls.push(`${input} ${(init?.headers as Record<string, string>).authorization}`);
+    calls.push(`${input} ${(init?.headers as Record<string, string> | undefined)?.authorization}`);
     if (input.endsWith("/ListOrganizations")) return Response.json(orgs);
     if (input.endsWith("/GetCapabilities")) {
       return Response.json({
@@ -103,5 +131,46 @@ describe("Tanvo Cloud", () => {
     });
     expect(await capabilities(undefined, 1_000)).toBe(got);
     expect(calls.length).toBe(1);
+  });
+
+  it("sends a portal token to the region a router named", async () => {
+    controlPlane([]);
+    expect(
+      await upstreamFor("tanvo.portal.v1.CustomerPortalService/GetCustomer", undefined, null, "o-sin.abc.def"),
+    ).toBe("https://fra.tanvo.cloud");
+    noteEndpoint("o-sin", "https://sin.tanvo.cloud/");
+    expect(
+      await upstreamFor("tanvo.portal.v1.CustomerPortalService/GetCustomer", undefined, null, "o-sin.abc.def"),
+    ).toBe("https://sin.tanvo.cloud");
+  });
+});
+
+describe("wrongRegionEndpoint", () => {
+  it.each([
+    [
+      "a wrong_region refusal",
+      {
+        code: "failed_precondition",
+        details: [
+          {
+            type: "google.rpc.ErrorInfo",
+            value: errorInfo("wrong_region", { region: "sin", endpoint: "https://sin.tanvo.cloud" }),
+          },
+        ],
+      },
+      "https://sin.tanvo.cloud",
+    ],
+    [
+      "another reason",
+      {
+        code: "failed_precondition",
+        details: [{ type: "google.rpc.ErrorInfo", value: errorInfo("invalid_transition", { endpoint: "x" }) }],
+      },
+      undefined,
+    ],
+    ["no details", { code: "failed_precondition" }, undefined],
+    ["no body", undefined, undefined],
+  ])("reads %s", (_, body, want) => {
+    expect(wrongRegionEndpoint(body)).toBe(want);
   });
 });

@@ -5,6 +5,7 @@
 // and each organization's requests go to its region's endpoint, read from
 // the directory. Without it, everything goes to TANVO_API_URL, as in a
 // self-hosted installation.
+import { BinaryReader } from "@bufbuild/protobuf/wire";
 import { apiUrl } from "./config.ts";
 import { fetchUpstream } from "./upstream.ts";
 
@@ -118,12 +119,83 @@ export async function organizationBase(token: string | undefined, org: string, n
  * the member's account, the organization's region for a call naming one,
  * else the API server.
  */
-export async function upstreamFor(procedure: string, token: string | undefined, org: string | null): Promise<string> {
+export async function upstreamFor(
+  procedure: string,
+  token: string | undefined,
+  org: string | null,
+  credential?: string,
+): Promise<string> {
   const cloud = cloudUrl();
   if (!cloud) return apiUrl();
   if (procedure.startsWith(accountService)) return cloud;
   if (org) return organizationBase(token, org);
+  // A routable credential, such as a customer portal token, names its
+  // organization; its endpoint is known once a router has told it.
+  const named = credential && tokenOrganization(credential);
+  if (named) return organizationBase(undefined, named);
   return apiUrl();
+}
+
+/**
+ * The organization a routable token names (an API key or a customer portal
+ * token): the ID before its first dot.
+ */
+export function tokenOrganization(token: string): string | undefined {
+  const i = token.indexOf(".");
+  return i > 0 ? token.slice(0, i) : undefined;
+}
+
+/** Notes that organization org is served at endpoint. */
+export function noteEndpoint(org: string, endpoint: string, now = Date.now()): void {
+  endpoints.set(org, { endpoint: endpoint.replace(/\/+$/, ""), expires: now + ttl });
+}
+
+/** The entries of the map field no of a message, keyed by their field 1. */
+function mapField(bytes: Uint8Array, no: number): Record<string, string> {
+  const out: Record<string, string> = {};
+  const r = new BinaryReader(bytes);
+  while (r.pos < r.len) {
+    const [n, wire] = r.tag();
+    if (n !== no || wire !== 2) {
+      r.skip(wire);
+      continue;
+    }
+    const e = new BinaryReader(r.bytes());
+    let k = "";
+    let v = "";
+    while (e.pos < e.len) {
+      const [f, w] = e.tag();
+      if (f === 1 && w === 2) k = e.string();
+      else if (f === 2 && w === 2) v = e.string();
+      else e.skip(w);
+    }
+    out[k] = v;
+  }
+  return out;
+}
+
+/**
+ * The endpoint named by a router's wrong_region refusal (cloud §5), read
+ * from the ErrorInfo of its Connect error body; undefined for any other
+ * error.
+ */
+export function wrongRegionEndpoint(body: unknown): string | undefined {
+  const details = (body as { details?: { type?: string; value?: string }[] } | null)?.details ?? [];
+  for (const d of details) {
+    if (d.type !== "google.rpc.ErrorInfo" || !d.value) continue;
+    const bytes = Uint8Array.from(Buffer.from(d.value, "base64"));
+    const r = new BinaryReader(bytes);
+    let reason = "";
+    while (r.pos < r.len) {
+      const [n, wire] = r.tag();
+      if (n === 1 && wire === 2) reason = r.string();
+      else r.skip(wire);
+    }
+    if (reason !== "wrong_region") continue;
+    const endpoint = mapField(bytes, 3).endpoint;
+    if (endpoint) return endpoint;
+  }
+  return undefined;
 }
 
 /** Forgets the cached answers; for tests. */

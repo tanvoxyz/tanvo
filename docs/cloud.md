@@ -327,7 +327,7 @@ The console stays one build (`apps/web`) for both deployments and discovers the 
 * **Settings → General:** shows the region. **Developers** shows the region's API and ingestion endpoint in every example and SDK snippet.
 * **Plan and billing** ([§11](#11-tanvo-cloud-bills-itself)): Cloud only.
 * **Maintenance banner:** while the organization is `read_only`, a banner explains that writes are paused and when they resume.
-* **Not yet:** the customer portal (`/portal`) still calls `TANVO_API_URL`; in the Cloud it must reach the region of the portal token's organization.
+* **Following a refusal.** A call the console cannot place, such as the customer portal's (its token names the organization, but the visitor is no member), goes to `TANVO_API_URL`. A router of another region refuses it with `wrong_region`, naming the endpoint; the console's server sends the call there once and keeps the endpoint for a minute. The same covers an organization moved between regions while its endpoint is cached.
 * **Not in the console:** cells, placement, capacity and moves are operations work, handled by the control plane's tooling and `tanvo admin`. Members never see cells.
 
 ## 13. Implementation Plan

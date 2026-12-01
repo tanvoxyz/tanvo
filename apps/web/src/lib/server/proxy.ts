@@ -14,7 +14,7 @@ import {
   SignUpResponseSchema,
 } from "@tanvo/proto/tanvo/access/v1/auth_pb";
 import { type Access, clearSessionCookies, resolveAccess, sessionCookies } from "./access.ts";
-import { upstreamFor } from "./cloud.ts";
+import { cloudUrl, noteEndpoint, tokenOrganization, upstreamFor, wrongRegionEndpoint } from "./cloud.ts";
 import { fetchUpstream } from "./upstream.ts";
 
 /** The path the browser calls the API on. */
@@ -94,16 +94,44 @@ export async function proxyConnect(
   if (access.token) headers.set("authorization", `Bearer ${access.token}`);
 
   const url = new URL(request.url);
-  const base = opts.base ?? (await upstreamFor(procedure, access.token, headers.get("x-tanvo-organization")));
-  const target = `${base}/${procedure}${url.search}`;
-  const upstream = await fetchUpstream(target, {
-    method: request.method,
-    headers,
-    body: request.method === "POST" ? request.body : undefined,
-    // @ts-expect-error: duplex is required by Node's fetch for a streamed body.
-    duplex: "half",
-    redirect: "manual",
-  });
+  const org = headers.get("x-tanvo-organization");
+  const base = opts.base ?? (await upstreamFor(procedure, access.token, org, opts.credential));
+  // In Tanvo Cloud a router refuses an organization of another region,
+  // naming its endpoint; the call is sent there once, so the body is kept.
+  const follow = !opts.base && cloudUrl() !== undefined;
+  const body =
+    request.method !== "POST" ? undefined : follow ? new Uint8Array(await request.arrayBuffer()) : request.body;
+  const send = (origin: string) =>
+    fetchUpstream(`${origin}/${procedure}${url.search}`, {
+      method: request.method,
+      headers,
+      body,
+      // @ts-expect-error: duplex is required by Node's fetch for a streamed body.
+      duplex: "half",
+      redirect: "manual",
+    });
+  let upstream = await send(base);
+  if (follow && upstream.status === 400 && (upstream.headers.get("content-type") ?? "").includes("json")) {
+    const text = await upstream.text();
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = undefined;
+    }
+    const endpoint = wrongRegionEndpoint(parsed);
+    const named = org ?? (opts.credential && tokenOrganization(opts.credential));
+    if (endpoint && named) {
+      noteEndpoint(named, endpoint);
+      upstream = await send(endpoint.replace(/\/+$/, ""));
+    } else {
+      upstream = new Response(text, {
+        status: upstream.status,
+        statusText: upstream.statusText,
+        headers: upstream.headers,
+      });
+    }
+  }
 
   const out = new Headers();
   upstream.headers.forEach((v, k) => {
