@@ -111,6 +111,11 @@ func TestMoveOrganization(t *testing.T) {
 	if err := m.WaitSynced(wait, src, dst, 100*time.Millisecond); err != nil {
 		t.Fatal(err)
 	}
+	// The copy being imported is no work for the target's clock: it would
+	// bill the organization beside the source.
+	if got, err := store.MovedOrganizations(ctx, dst); err != nil || !slices.Contains(got, org.ID.UUID()) {
+		t.Errorf("MovedOrganizations() in the target during the import got = %v (%v), want = %s", got, err, org.ID)
+	}
 
 	// Writes after the initial copy: an insert, an update and a delete.
 	now := time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC)
@@ -128,6 +133,9 @@ func TestMoveOrganization(t *testing.T) {
 	}
 	if err := m.FinishImport(ctx, dst); err != nil {
 		t.Fatal(err)
+	}
+	if got, err := store.MovedOrganizations(ctx, dst); err != nil || slices.Contains(got, org.ID.UUID()) {
+		t.Errorf("MovedOrganizations() in the target after the import got = %v (%v), want = without %s", got, err, org.ID)
 	}
 	if err := m.AdvanceSequences(ctx, src, dst); err != nil {
 		t.Fatal(err)
