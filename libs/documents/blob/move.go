@@ -15,10 +15,10 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/core"
 )
 
-// Mover is a blob store whose objects of an organization can be listed
-// and stored under their references, so that an organization's move
-// (cloud §7.4) copies them to another store keeping the references its
-// rows hold. [Local] and [S3] implement it.
+// Mover is a blob store whose objects of an organization can be listed,
+// stored under their references and deleted, so that an organization's
+// move (cloud §7.4) copies them to another store keeping the references
+// its rows hold. [Local] and [S3] implement it.
 type Mover interface {
 	// List returns the references of org's objects.
 	List(ctx context.Context, org core.OrganizationID) ([]core.BlobRef, error)
@@ -26,6 +26,8 @@ type Mover interface {
 	Open(ctx context.Context, org core.OrganizationID, ref core.BlobRef) (io.ReadCloser, string, error)
 	// PutAt stores body as the object ref of org, replacing it.
 	PutAt(ctx context.Context, org core.OrganizationID, ref core.BlobRef, contentType string, body io.Reader) error
+	// Delete deletes the object ref of org.
+	Delete(ctx context.Context, org core.OrganizationID, ref core.BlobRef) error
 }
 
 var (
@@ -57,11 +59,7 @@ func CopyOrganization(ctx context.Context, src, dst Mover, org core.Organization
 
 // DeleteOrganization deletes every object of org from m, after the
 // organization moved out and its retention elapsed.
-func DeleteOrganization(ctx context.Context, m interface {
-	Mover
-	Delete(ctx context.Context, org core.OrganizationID, ref core.BlobRef) error
-}, org core.OrganizationID,
-) (int, error) {
+func DeleteOrganization(ctx context.Context, m Mover, org core.OrganizationID) (int, error) {
 	refs, err := m.List(ctx, org)
 	if err != nil {
 		return 0, err

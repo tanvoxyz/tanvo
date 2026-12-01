@@ -130,15 +130,15 @@ func startPostgres(t *testing.T) string {
 	return dsn
 }
 
-// startPostgresContainer starts a postgres:18 container and returns it
-// with its URL.
-func startPostgresContainer(t *testing.T) (*dockertest.Container, string) {
+// startPostgresContainer starts a postgres:18 container, with the extra
+// server arguments args, and returns it with its URL.
+func startPostgresContainer(t *testing.T, args ...string) (*dockertest.Container, string) {
 	t.Helper()
 	ctx := t.Context()
 	c := start(t, dockertest.Spec{
 		Image: "postgres:18",
 		Env:   []string{"POSTGRES_USER=tanvo", "POSTGRES_PASSWORD=tanvo", "POSTGRES_DB=tanvo"},
-		Cmd:   []string{"postgres", "-c", "fsync=off", "-c", "synchronous_commit=off"},
+		Cmd:   append([]string{"postgres", "-c", "fsync=off", "-c", "synchronous_commit=off"}, args...),
 		Ports: []string{"5432/tcp"},
 	})
 	dsn := fmt.Sprintf("postgres://tanvo:tanvo@%s/tanvo?sslmode=disable", c.Addr("5432/tcp"))

@@ -2,6 +2,7 @@ package cli_test
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -41,6 +42,8 @@ type scenario struct {
 	// bouncer is PgBouncer's address on the container network, the client
 	// address of its server connections ([scenarioOptions].pgbouncer).
 	bouncer string
+	// pg is the PostgreSQL container.
+	pg *dockertest.Container
 
 	// key is the organization's API key.
 	key string
@@ -62,6 +65,11 @@ type scenarioOptions struct {
 	// the database: TANVO_DATABASE_URL goes through it and
 	// TANVO_DATABASE_DIRECT_URL is the direct URL.
 	pgbouncer bool
+	// postgresArgs are extra PostgreSQL server arguments.
+	postgresArgs []string
+	// email and organization are the admin's email and organization
+	// name; empty are admin@acme.test and Acme.
+	email, organization string
 }
 
 // scenarioSecret is the installation secret of the scenario servers.
@@ -72,7 +80,7 @@ var scenarioSecret = base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{0x42}
 // with [scenario.trigger].
 func newScenario(t *testing.T, at time.Time, opts scenarioOptions) *scenario {
 	t.Helper()
-	pg, dsn := startPostgresContainer(t)
+	pg, dsn := startPostgresContainer(t, opts.postgresArgs...)
 	serverDSN, bouncer := dsn, ""
 	var extra []string
 	if opts.pgbouncer {
@@ -83,7 +91,7 @@ func newScenario(t *testing.T, at time.Time, opts scenarioOptions) *scenario {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := &scenario{t: t, clock: billingtest.NewClock(at), logs: &lockedBuffer{}, bouncer: bouncer}
+	s := &scenario{t: t, clock: billingtest.NewClock(at), logs: &lockedBuffer{}, bouncer: bouncer, pg: pg}
 	t.Cleanup(func() {
 		if t.Failed() {
 			t.Logf("server logs:\n%s", s.logs.String())
@@ -113,7 +121,7 @@ func newScenario(t *testing.T, at time.Time, opts scenarioOptions) *scenario {
 
 	// The organization, through the API: a sign-up, then an API key.
 	up := s.do(http.MethodPost, "/v1/auth:sign_up", "", "", map[string]any{
-		"email": "admin@acme.test", "password": "correct-horse-battery-staple", "organization_name": "Acme",
+		"email": cmp.Or(opts.email, "admin@acme.test"), "password": "correct-horse-battery-staple", "organization_name": cmp.Or(opts.organization, "Acme"),
 	})
 	s.session, s.org = up.str("session.access_token"), up.str("organization.organization_id")
 	key := s.do(http.MethodPost, "/v1/api_keys", s.session, s.org, map[string]any{"name": "scenario"})

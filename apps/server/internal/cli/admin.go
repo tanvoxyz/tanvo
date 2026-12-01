@@ -213,8 +213,94 @@ func newOrg(env *Env, file *string) *cobra.Command {
 		},
 	}
 	setState.Flags().Int64Var(&epoch, "epoch", 0, "placement epoch to set, at least the current one (default: keep it)")
-	cmd.AddCommand(setState)
+	cmd.AddCommand(setState, newOrgMove(env, file), newOrgPurge(env, file))
 	return cmd
+}
+
+func newOrgMove(env *Env, file *string) *cobra.Command {
+	var (
+		in     app.MoveInput
+		target string
+	)
+	cmd := &cobra.Command{
+		Use:   "move <organization id>",
+		Short: "Move an organization to another installation",
+		Long: "Move an organization from this installation to the one configured by --target-config, a TOML file\n" +
+			"read without the environment (cloud §7.4). Both databases are reached through\n" +
+			"TANVO_DATABASE_DIRECT_URL, else TANVO_DATABASE_URL, as a role that owns the tables and may replicate;\n" +
+			"the source runs PostgreSQL 15 or later with wal_level=logical. The organization's rows are copied by\n" +
+			"logical replication, and its files and ClickHouse rows by copy, while it stays active. It is then\n" +
+			"read-only, for under a minute usually, until its ingestion, running jobs and replication settle and\n" +
+			"its pending jobs are moved; it ends active at the next epoch in the target and moved here. A failure\n" +
+			"before the switch deletes the copy and leaves it active here. Its data here stays until\n" +
+			"`tanvo admin org purge`.",
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) (err error) {
+			ctx := cmd.Context()
+			if in.Org, err = core.ParseID[core.OrganizationID](args[0]); err != nil {
+				return fmt.Errorf("organization id %q: %w", args[0], err)
+			}
+			cfg, tel, err := setup(ctx, env, *file, "admin")
+			if err != nil {
+				return err
+			}
+			defer shutdownTelemetry(ctx, tel, &err)
+			if target == "" {
+				return errors.New("--target-config is required")
+			}
+			in.Source = cfg
+			if in.Target, _, err = config.Load(config.Source{Environ: []string{}, File: target}); err != nil {
+				return fmt.Errorf("target: %w", err)
+			}
+			in.Log = tel.Logger
+			rep, err := app.MoveOrganization(ctx, in, tel.TracerProvider, tel.MeterProvider)
+			if err != nil {
+				return err
+			}
+			var rows int64
+			for _, n := range rep.Rows {
+				rows += n
+			}
+			_, err = fmt.Fprintf(cmd.OutOrStdout(), "organization_id: %s\nepoch: %d\nrows: %d\nusers: %d\nfiles: %d\njobs: %d\npause: %s\n",
+				in.Org, rep.Epoch, rows, rep.Users, max(rep.Blobs, 0), rep.Jobs, rep.Pause.Round(time.Millisecond))
+			return err
+		},
+	}
+	cmd.Flags().StringVar(&target, "target-config", "", "TOML configuration of the target installation (required)")
+	cmd.Flags().StringVar(&in.SourceConninfo, "source-conninfo", "", "this database as the target's PostgreSQL server reaches it (default: this installation's URL)")
+	cmd.Flags().StringVar(&in.ClickHouseSource, "clickhouse-source", "", "host:port of this ClickHouse server's native protocol as the target's reaches it (default: the same server)")
+	cmd.Flags().BoolVar(&in.ClickHouseSecure, "clickhouse-secure", false, "reach --clickhouse-source with TLS")
+	cmd.Flags().DurationVar(&in.Timeout, "timeout", 5*time.Minute, "longest the organization stays read-only before the move is rolled back")
+	cmd.Flags().DurationVar(&in.CopyTimeout, "copy-timeout", time.Hour, "longest the initial copy takes before the move is rolled back")
+	return cmd
+}
+
+func newOrgPurge(env *Env, file *string) *cobra.Command {
+	return &cobra.Command{
+		Use:   "purge <organization id>",
+		Short: "Delete the data of an organization moved out of the installation",
+		Long: "Delete the rows, ClickHouse rows and files of an organization moved out of this installation, once\n" +
+			"its retention period has elapsed (cloud §7.4). The users stay. It refuses an organization not moved.",
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) (err error) {
+			ctx := cmd.Context()
+			org, err := core.ParseID[core.OrganizationID](args[0])
+			if err != nil {
+				return fmt.Errorf("organization id %q: %w", args[0], err)
+			}
+			cfg, tel, err := setup(ctx, env, *file, "admin")
+			if err != nil {
+				return err
+			}
+			defer shutdownTelemetry(ctx, tel, &err)
+			rep, err := app.PurgeOrganization(ctx, cfg, org, tel.Logger, tel.TracerProvider, tel.MeterProvider)
+			if err != nil {
+				return err
+			}
+			_, err = fmt.Fprintf(cmd.OutOrStdout(), "organization_id: %s\nrows: %d\nfiles: %d\n", org, rep.Rows, rep.Blobs)
+			return err
+		},
+	}
 }
 
 func newBootstrap(env *Env, file *string) *cobra.Command {

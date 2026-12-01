@@ -49,27 +49,48 @@ func newBlobs(cfg config.Config, log *slog.Logger, tp trace.TracerProvider) (*bl
 	if cfg.BlobBackend == "" {
 		return &blobs{}, nil
 	}
+	backend, local, closer, err := newBlobBackend(cfg, log, tp)
+	if err != nil {
+		return nil, err
+	}
 	secret, err := cfg.SecretKeyBytes()
 	if err != nil {
 		return nil, err
 	}
+	key, err := deriveKey(secret, purposeBlobLinks)
+	if err != nil {
+		return nil, err
+	}
+	links, err := blob.NewLinks(backend, blob.LinksOptions{BaseURL: strings.TrimSuffix(cfg.APIURL, "/") + fileLinksPath, Key: key, Logger: log})
+	if err != nil {
+		return nil, fmt.Errorf("blob store: %w", err)
+	}
+	return &blobs{store: links, links: links, local: local, closer: closer}, nil
+}
+
+// newBlobBackend builds the backend of TANVO_BLOB_BACKEND, which must be
+// set: the store, the handler of its local downloads (nil but for the
+// local backend) and what releases it (nil when nothing does).
+func newBlobBackend(cfg config.Config, log *slog.Logger, tp trace.TracerProvider) (port.BlobStore, http.Handler, io.Closer, error) {
+	secret, err := cfg.SecretKeyBytes()
+	if err != nil {
+		return nil, nil, nil, err
+	}
 	if secret == nil || cfg.APIURL == "" {
-		return nil, errors.New("blob store: TANVO_SECRET_KEY and TANVO_API_URL are required")
+		return nil, nil, nil, errors.New("blob store: TANVO_SECRET_KEY and TANVO_API_URL are required")
 	}
 	api := strings.TrimSuffix(cfg.APIURL, "/")
-	b := &blobs{}
-	var backend port.BlobStore
 	switch cfg.BlobBackend {
 	case config.BlobLocal:
 		key, err := deriveKey(secret, purposeBlobLocal)
 		if err != nil {
-			return nil, err
+			return nil, nil, nil, err
 		}
 		l, err := blob.NewLocal(blob.LocalOptions{Root: cfg.BlobLocalRoot, BaseURL: api + localBlobPath, Key: key, TTL: cfg.BlobURLTTL, Logger: log})
 		if err != nil {
-			return nil, fmt.Errorf("blob store: %w", err)
+			return nil, nil, nil, fmt.Errorf("blob store: %w", err)
 		}
-		backend, b.local, b.closer = l, l, l
+		return l, l, l, nil
 	case config.BlobS3, config.BlobGCS:
 		endpoint, region := cfg.BlobEndpoint, cfg.BlobRegion
 		if cfg.BlobBackend == config.BlobGCS {
@@ -87,22 +108,12 @@ func newBlobs(cfg config.Config, log *slog.Logger, tp trace.TracerProvider) (*bl
 			HTTPClient: &http.Client{Transport: otelhttp.NewTransport(http.DefaultTransport, otelhttp.WithTracerProvider(tp))},
 		})
 		if err != nil {
-			return nil, fmt.Errorf("blob store: %w", err)
+			return nil, nil, nil, fmt.Errorf("blob store: %w", err)
 		}
-		backend = s
+		return s, nil, nil, nil
 	default:
-		return nil, fmt.Errorf("blob store: unknown backend %q", cfg.BlobBackend)
+		return nil, nil, nil, fmt.Errorf("blob store: unknown backend %q", cfg.BlobBackend)
 	}
-	key, err := deriveKey(secret, purposeBlobLinks)
-	if err != nil {
-		return nil, err
-	}
-	links, err := blob.NewLinks(backend, blob.LinksOptions{BaseURL: api + fileLinksPath, Key: key, Logger: log})
-	if err != nil {
-		return nil, fmt.Errorf("blob store: %w", err)
-	}
-	b.store, b.links = links, links
-	return b, nil
 }
 
 // mount serves the file links and the local downloads on mux.

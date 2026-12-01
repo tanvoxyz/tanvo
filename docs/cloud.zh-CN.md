@@ -251,7 +251,7 @@ placement:
 
 ### 7.4 在单元间迁移
 
-迁移由 `tanvo admin org export|import` 和 `libs/proto` 中的 `CellAdminService` 完成。两者都是 AGPL，也能在两套自托管安装之间搬迁组织。控制面按以下步骤编排：
+迁移由 `tanvo admin org move|purge` 和 `libs/proto` 中的 `CellAdminService` 完成。两者都是 AGPL，也能在两套自托管安装之间搬迁组织。控制面按以下步骤编排：
 
 1. **复制。** 在租户表上创建带行过滤器的 PostgreSQL 发布（`WHERE organization_id = …`，需要 PostgreSQL 15 及以上），把初始快照导入目标单元，并复制该组织的 blob 前缀和 ClickHouse 行（逐表 `INSERT … SELECT`）。
 2. **追赶。** 逻辑复制持续同步 PostgreSQL 的变更；ClickHouse 从快照的摄取水位之后存储的事件开始追赶。
@@ -265,6 +265,8 @@ placement:
 4. **清理。** 保留一段时间后（注册表中的设置，默认 7 天），从旧单元删除它的行。
 
 `CellAdminService`（`tanvo.celladmin.v1`）仅在 `TANVO_CELL_ADMIN_PUBLIC_KEYS` 列出控制面的 Ed25519 公钥时由 `apps/server` 提供。每个 RPC 都需要一个短期的单元管理令牌（默认五分钟）：`CellAdminTokenClaims` 的确定性编码，在上下文 `tanvo.cell_admin_token.v1.` 下签名，指明本单元的 `TANVO_CELL_ID` 或不指明单元。单元离线验证令牌，不接受 API 密钥或会话。该服务按控制面给定的 ID、slug 和纪元创建组织（幂等，并创建其默认计费主体），读取和设置组织的状态与纪元（低于已存纪元时以 `stale_epoch` 失败），并报告单元负载：未处于 `moved` 状态的组织数和数据库大小。`tanvo admin cell-admin-token` 用 `TANVO_CELL_ADMIN_KEY` 签发令牌，供运维人员在自托管安装之间搬迁组织。该服务属于内部接口：文档站点和 MCP 服务器都不包含它。
+
+`tanvo admin org move <id> --target-config <file>` 在它能同时连到的两套安装之间执行上述步骤，经由各自的 `TANVO_DATABASE_DIRECT_URL`（否则 `TANVO_DATABASE_URL`），以拥有这些表并可复制的角色连接；源端以 `wal_level=logical` 运行。在做任何改动之前，若目标端已持有该组织跨组织唯一的键（例如 slug），它会拒绝迁移——控制面的全局声明在单元之间排除了这种情况；初始复制的时长受 `--copy-timeout` 限制。发布涵盖 `public` 和 PostgreSQL 事件存储 schema 中所有带 `organization_id` 列的表（发件箱除外），分区表经由其根表发布；主键不含该列的表设为 `REPLICA IDENTITY FULL`。该组织的用户随之复制，目标端的序列推进到源端之后。切换在设为 `read_only` 后先等待放置缓存 TTL 的两倍，再等待 Kafka 屏障（仅 Kafka 摄取）、其运行中的任务，以及写入源端 WAL 的屏障消息被目标端确认；然后再次复制期间写入的文件与 ClickHouse 行（替换型表会合并重复的行），逐表核对两侧的行数一致，并迁移其待执行的任务。组织最终在目标端以下一个纪元处于 `active`，在源端以同一纪元处于 `moved`；没有控制面时无需更新目录。`tanvo admin org purge <id>` 删除处于 `moved` 状态的组织的行、ClickHouse 行和文件；用户保留。
 
 目标是写入暂停不超过一分钟，期间读取始终可用。在第 3.5 步之前失败的迁移，通过删除副本回滚，组织在旧单元中恢复为 `active`。迁移有速率限制，并且从不在组织的计费窗口内进行。
 
