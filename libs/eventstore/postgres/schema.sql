@@ -1,5 +1,5 @@
 -- Event store schema (PostgreSQL). Idempotent: every statement can run again
--- on an existing schema. libs/store will own it as versioned migrations.
+-- on an existing schema.
 -- Every identifier of the event store is prefixed with the schema marker
 -- (schemaMarker in schema.go), which Schema and Migrate replace with the
 -- quoted PostgreSQL schema and a dot, or with nothing (see WithSchema). Partition names and advisory-lock keys
@@ -36,9 +36,6 @@ CREATE TABLE IF NOT EXISTS __schema__.events (
     written_at timestamptz NOT NULL DEFAULT clock_timestamp(),
     PRIMARY KEY (organization_id, subscription_id, code, "timestamp", transaction_id)
 ) PARTITION BY RANGE ("timestamp");
-
--- written_at postdates the first event stores.
-ALTER TABLE __schema__.events ADD COLUMN IF NOT EXISTS written_at timestamptz NOT NULL DEFAULT clock_timestamp();
 
 -- Charge filters and pricing group values select on properties by
 -- containment (properties @> '{"region":"europe"}').
@@ -125,6 +122,11 @@ BEGIN
 END
 $$;
 
+-- Every insert of a definition takes a new generation, so that a definer
+-- backfilling it tells its definition from one dropped and defined again
+-- meanwhile, which another definer backfills.
+CREATE SEQUENCE IF NOT EXISTS __schema__.usage_bucket_generations;
+
 -- Usage bucket definitions: the buckets the store maintains for an
 -- organization's billable metric code (see metering.BucketDefinition). A
 -- definition is inserted not ready, which makes every writer maintain its
@@ -143,18 +145,12 @@ CREATE TABLE IF NOT EXISTS __schema__.usage_bucket_definitions (
     -- Whether the buckets hold every stored event, so reads may use them.
     ready boolean NOT NULL DEFAULT false,
     created_at timestamptz NOT NULL DEFAULT now(),
+    generation bigint NOT NULL DEFAULT nextval('__schema__.usage_bucket_generations'),
+    -- The last read served from the buckets, recorded at most once an hour
+    -- per process (metering.BucketReadResolution); NULL before the first one.
+    read_at timestamptz,
     PRIMARY KEY (organization_id, code, definition_id)
 );
-
--- Every insert of a definition takes a new generation, so that a definer
--- backfilling it tells its definition from one dropped and defined again
--- meanwhile, which another definer backfills.
-CREATE SEQUENCE IF NOT EXISTS __schema__.usage_bucket_generations;
-ALTER TABLE __schema__.usage_bucket_definitions ADD COLUMN IF NOT EXISTS generation bigint NOT NULL
-    DEFAULT nextval('__schema__.usage_bucket_generations');
--- The last read served from the buckets, recorded at most once an hour per
--- process (metering.BucketReadResolution); NULL before the first one.
-ALTER TABLE __schema__.usage_bucket_definitions ADD COLUMN IF NOT EXISTS read_at timestamptz;
 
 -- The blocked definitions (metering.BucketLifecycle.BlockBuckets): dropped
 -- for their size, and not defined again while blocked.

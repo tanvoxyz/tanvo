@@ -253,8 +253,8 @@ func (s *Store) drop(ctx context.Context, d metering.BucketDefinition, generatio
 		return err
 	}
 	return s.conn.Exec(consistent(ctx), `DELETE FROM usage_buckets_15m
-		WHERE organization_id = $1 AND code = $2 AND (definition_id = $3
-			OR (startsWith(definition_id, concat($3, '.')) AND toUInt64OrZero(substringIndex(definition_id, '.', -1)) <= $4))`,
+		WHERE organization_id = $1 AND code = $2
+			AND startsWith(definition_id, concat($3, '.')) AND toUInt64OrZero(substringIndex(definition_id, '.', -1)) <= $4`,
 		d.OrganizationID, d.Code, d.ID(), generation)
 }
 

@@ -25,19 +25,13 @@ CREATE TABLE IF NOT EXISTS events_raw (
     -- The API request the event arrived with (metering.EventMetadata).
     user_agent String DEFAULT '',
     ip_address String DEFAULT '',
+    -- Store.Delete's tombstone of a key (a Tanvo addition): a replaced copy
+    -- marked deleted, which the raw readers skip; the key stays known.
+    deleted UInt8 DEFAULT 0,
     version UInt64 MATERIALIZED if(replaced = 1, toUInt64(4611686018427387904) + sequence, toUInt64(toInt64(4611686018427387904) - toInt64(sequence)))
 )
 ENGINE = ReplacingMergeTree(version)
 ORDER BY (organization_id, subscription_id, transaction_id)
-;
--- The request metadata columns, for ledgers created before them.
-ALTER TABLE events_raw ADD COLUMN IF NOT EXISTS user_agent String DEFAULT '' AFTER replaced
-;
-ALTER TABLE events_raw ADD COLUMN IF NOT EXISTS ip_address String DEFAULT '' AFTER user_agent
-;
--- Store.Delete's tombstone of a key (a Tanvo addition): a replaced copy
--- marked deleted, which the raw readers skip; the key stays known.
-ALTER TABLE events_raw ADD COLUMN IF NOT EXISTS deleted UInt8 DEFAULT 0 AFTER ip_address
 ;
 -- The events the queries read: one row per (organization, code,
 -- subscription, timestamp, transaction ID), the sorting key. The version is
@@ -74,15 +68,6 @@ ENGINE = ReplacingMergeTree(sequence, is_deleted)
 PARTITION BY toYYYYMM(timestamp)
 ORDER BY (organization_id, code, subscription_id, timestamp, transaction_id)
 ;
--- The value and enrichment columns, for tables created before them.
-ALTER TABLE events_enriched ADD COLUMN IF NOT EXISTS value Nullable(String) AFTER is_deleted
-;
-ALTER TABLE events_enriched ADD COLUMN IF NOT EXISTS decimal_value Nullable(Decimal(38, 26)) DEFAULT toDecimal128OrZero(value, 26) AFTER value
-;
-ALTER TABLE events_enriched ADD COLUMN IF NOT EXISTS enriched_at DateTime64(6, 'UTC') DEFAULT now64(6) AFTER decimal_value
-;
-ALTER TABLE events_enriched ADD COLUMN IF NOT EXISTS attribution_labels Map(String, String) AFTER enriched_at
-;
 -- Usage bucket definitions: the buckets the store maintains for an
 -- organization's billable metric code (see metering.BucketDefinition). A
 -- definition is written not ready, its buckets are backfilled, then it is
@@ -98,19 +83,17 @@ CREATE TABLE IF NOT EXISTS usage_bucket_definitions (
     -- as one value (metering.BucketOtherValue).
     fold Map(String, Array(String)),
     ready UInt8,
+    -- The generation of a definition: the version of the write defining
+    -- it, written again with its ready version (generation + 1), so that a
+    -- drop, written above both, wins over a definer that has not finished.
+    -- The rows of a generation are keyed by definition_id.generation, so
+    -- that each definition of an ID has rows of its own.
+    generation UInt64,
     is_deleted UInt8,
     version UInt64
 )
 ENGINE = ReplacingMergeTree(version, is_deleted)
 ORDER BY (organization_id, code, definition_id)
-;
--- The generation of a definition: the version of the write defining it,
--- written again with its ready version (generation + 1), so that a drop,
--- written above both, wins over a definer that has not finished. The rows
--- of a generation are keyed by definition_id.generation (definition_id
--- alone for generation 0, the definitions written before generations), so
--- that each definition of an ID has rows of its own.
-ALTER TABLE usage_bucket_definitions ADD COLUMN IF NOT EXISTS generation UInt64 AFTER ready
 ;
 -- The blocked definitions (metering.BucketLifecycle.BlockBuckets): dropped
 -- for their size, and not defined again while blocked.

@@ -255,18 +255,14 @@ func (s *Store) conflicting(ctx context.Context, a *args, b buckets, c counters,
 // rowKey is the expression, over usage_bucket_definitions, of the
 // definition_id of the bucket rows of a definition's generation (see
 // [instanceKey]).
-const rowKey = "if(generation = 0, definition_id, concat(definition_id, '.', toString(generation)))"
+const rowKey = "concat(definition_id, '.', toString(generation))"
 
 // instanceKey returns the definition_id of the bucket rows of generation
 // of the definition id: each generation of a definition (each time it is
 // defined again after a drop) has rows of its own, so that the rows a
 // writer or a backfill of a dropped generation leaves behind are never
-// read. Definitions written before generations existed have generation
-// 0 and rows keyed by their ID.
+// read.
 func instanceKey(id string, generation uint64) string {
-	if generation == 0 {
-		return id
-	}
 	return id + "." + strconv.FormatUint(generation, 10)
 }
 
