@@ -18,6 +18,22 @@
   }
 }
 
+/* Geist has no Han glyphs: the Chinese locales name the system's Han
+   faces right after it, so that Latin and Han text match in weight
+   instead of falling back to whatever face the browser picks. Unlayered,
+   as tokens.css is, so that it overrides the token. */
+:root:lang(zh-Hans) {
+  --tanvo-font-sans:
+    "Geist Variable", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei",
+    ui-sans-serif, system-ui, sans-serif;
+}
+
+:root:lang(zh-Hant) {
+  --tanvo-font-sans:
+    "Geist Variable", "PingFang TC", "Noto Sans CJK TC", "Noto Sans TC", "Microsoft JhengHei", ui-sans-serif,
+    system-ui, sans-serif;
+}
+
 @layer base {
   html {
     font-family: var(--tanvo-font-sans);

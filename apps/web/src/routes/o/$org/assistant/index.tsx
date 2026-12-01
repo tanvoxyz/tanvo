@@ -295,7 +295,7 @@ function Thread({
       <div ref={end} />
       <form
         onSubmit={send}
-        className="sticky bottom-0 flex flex-col gap-2 border-t border-divider bg-surface/90 py-3 backdrop-blur"
+        className="sticky bottom-0 flex flex-col gap-2 border-t border-divider bg-background/90 py-3 backdrop-blur"
       >
         <Textarea
           aria-label={t("assistant.message")}

@@ -6,8 +6,8 @@ The components of the console ([Web §4](../../docs/web.md#4-design-system)), im
 
 ## Principles
 
-* **Quiet chrome, loud data.** Surfaces are near-white (`color.background`, `color.surface`) or near-black in the dark theme, separated by hairlines (`color.divider`, `color.border`) rather than shadows; color is spent on status and on charts.
-* **Ink and one accent.** The primary action is ink (`color.button`); jade (`color.accent`) is kept for the current destination's icon, progress, links and emphasis; everything else is gray.
+* **Layered surfaces, loud data.** The page is white (`color.background`) beside a gray sidebar (`color.sidebar`); cards, inputs and secondary buttons are raised on it (`color.surfaceRaised`, a `color.border` edge and `elevation.sm`), popovers and dialogs float higher (`elevation.md`, `elevation.lg`). Shadows are layered, a contact shadow under a wider ambient one, and each theme has its own. `color.surface` is kept for quiet insets: table headers, code. Color is spent on status and on charts.
+* **Ink and one accent.** The primary action is ink (`color.button`); jade (`color.accent`) marks focus (the accent border and `color.focusRing` halo of inputs), the current destination's icon, progress, links and emphasis; everything else is slate gray.
 * **Dense, aligned, tabular.** Amounts and counts use tabular figures in tables and axes; rows are `layout.row` high (`layout.rowCompact` in the compact density).
 * **Every state designed.** Loading, empty, filtered-empty, error and forbidden are part of each screen, not afterthoughts.
 
@@ -16,9 +16,9 @@ The components of the console ([Web §4](../../docs/web.md#4-design-system)), im
 | State | Appearance |
 | :--- | :--- |
 | Hovered | Rows, menu items and quiet buttons lay `color.fill` over their background |
-| Focused (keyboard) | A 2 px `color.focus` ring outside the control; never removed |
-| Pressed | `color.fillStrong` |
-| Selected | Destinations: raised on `color.surface` with `elevation.sm` and a `color.accent` icon; tabs: `color.fg` text over a 2 px `color.fg` indicator; table rows: `color.accentSubtle` |
+| Focused | Keyboard focus: a 2 px `color.focus` ring outside the control, never removed. Text controls, on any focus: a `color.accent` border and a 4 px `color.focusRing` halo |
+| Pressed | `color.fillStrong`; buttons also shrink to 98% |
+| Selected | Destinations: raised on `color.surfaceRaised` with `elevation.sm` and a `color.accent` icon; tabs: `color.fg` text over a 2 px `color.fg` indicator; table rows: `color.accentSubtle` |
 | Loading | A `color.fill` skeleton of the final size that pulses, so that nothing moves when content arrives |
 | Disabled | Content in `color.fgDisabled`, no hover |
 | Invalid | `color.danger` border, the first error under the control in `color.dangerFg` |
@@ -34,7 +34,7 @@ The frame of every page of an organization.
 
 ## Page Header
 
-* **Anatomy**: breadcrumbs (`typography.callout`, `color.fgMuted`), then a row of the avatar (customers), the title (`typography.title2`), status badges, and the actions at the end: one primary or secondary button and a "more" menu for the rest. Below the title a description line of key facts (an ID to copy, dates).
+* **Anatomy**: breadcrumbs (`typography.callout`, `color.fgMuted`), then a row of the avatar (customers), the title (`typography.title1`), status badges, and the actions at the end: one primary or secondary button and a "more" menu for the rest. Below the title a description line of key facts (an ID to copy, dates).
 * **Tabs** under the header for the sections of an entity, as links, so that each tab has its own URL.
 
 ## Data Table
@@ -53,7 +53,7 @@ The frame of every page of an organization.
 
 ## Figures
 
-* **Stat**: a label (`typography.callout`, `color.fgMuted`), the value (`typography.title1`, proportional figures), a hint or a change — signed, with an arrow, `color.successFg` when it is good and `color.dangerFg` when it is bad (inverted for figures where down is good) — and an optional sparkline.
+* **Stat**: a label (`typography.callout`, medium, `color.fgMuted`), the value (`typography.display`, tabular figures), a hint or a change — signed, with an arrow, `color.successFg` when it is good and `color.dangerFg` when it is bad (inverted for figures where down is good) — and an optional sparkline.
 * **Description list**: label over value in one to three columns; a missing value is an em dash in `color.fgSubtle`.
 * **Money** shows a decimal amount in its currency with the locale's format; **DateTime** shows a date with the full time in a tooltip, or the time from now.
 
@@ -67,14 +67,15 @@ The frame of every page of an organization.
 
 ## Status Badges
 
-A badge is a short label on `color.*Subtle` with `color.*Fg` text, `radius.full`; with a dot it is a status. Tones: neutral (draft, inactive), accent, success (active, paid, succeeded), warning (pending, past due), danger (failed, terminated, voided), info (processing), violet (partner, special kinds). The same state always has the same tone across pages.
+A badge is a short label on `color.*Subtle` with `color.*Fg` text and a 1 px inset ring of that text color at 15%, `radius.sm`; with a dot it is a status. Tones: neutral (draft, inactive), accent, success (active, paid, succeeded), warning (pending, past due), danger (failed, terminated, voided), info (processing), violet (partner, special kinds). The same state always has the same tone across pages.
 
 ## Feedback
 
 * **Callout**: a tinted block with an icon for page-level information, warnings and errors.
 * **Toast**: bottom-right, for the outcome of an action, dismissed after a few seconds.
-* **Dialog**: a centered `color.overlay` panel (`radius.lg`, `elevation.lg`) over `color.scrim` for short tasks; **Sheet** slides from the end (`layout.drawer`) for details and longer forms; **Confirm** states the consequence and names the destructive action on a danger button.
-* **Empty state**: an icon in a small bordered tile, a title, one sentence, and the primary action.
+* **Dialog**: a centered `color.overlay` panel (`radius.xl`, `elevation.lg`) over `color.scrim` for short tasks; **Sheet** slides from the end (`layout.drawer`) for details and longer forms; **Confirm** states the consequence and names the destructive action on a danger button.
+* **Empty state**: an icon in the accent color on a raised tile over a faint `color.accentSubtle` disc, a title (`typography.title3`), one sentence, and the primary action, centered; inside a card it is compact, without the disc. A chart without data keeps its frame: dashed gridlines and faint ghost columns, the message on a raised tile over them.
+* **Avatar**: initials on one of six pastel colors (`color.avatar1`…`color.avatar6`, with their `Fg`) picked from the name; the current organization in the sidebar is in the accent color.
 
 ## Motion
 

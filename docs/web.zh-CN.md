@@ -39,7 +39,7 @@ apps/web/src/
 
 ## 4. 设计系统
 
-* **令牌**（`libs/design/tokens`）是 DTCG JSON：冷灰、玉色（强调色）以及状态色与图表色的调色板；亮色与暗色主题的语义颜色；字体、间距、圆角、阴影、布局与动效。构建产出 CSS 变量（`--tanvo-*`）以及把它们映射为工具类（`bg-surface`、`text-fg-muted`、`text-title-2`）的 Tailwind 主题。
+* **令牌**（`libs/design/tokens`）是 DTCG JSON：蓝灰、玉色（强调色）以及状态色与图表色的调色板；亮色与暗色主题的语义颜色与分层阴影；字体、间距、圆角、布局与动效。中文语言环境在 Geist 之后使用系统的汉字字体。构建产出 CSS 变量（`--tanvo-*`）以及把它们映射为工具类（`bg-surface`、`text-fg-muted`、`text-title-2`）的 Tailwind 主题。
 * **主题**跟随系统，除非成员选择亮色或暗色（`<html>` 上的 `data-theme`）；暗色是调色板中各自独立的色阶，而非反色。两种密度改变行与控件的高度。
 * **组件**的规范在 [libs/design/components.zh-CN.md](../libs/design/components.zh-CN.md) 中，实现在 `libs/ui` 中；组件库页面展示每个组件在各状态、语言与主题下的样子。
 * **图标**是按名称在 `libs/design/icons/icons.json` 中选取的 Phosphor 图标，产出为一个类型化的集合。

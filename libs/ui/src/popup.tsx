@@ -3,7 +3,7 @@ import { cx } from "./cx.tsx";
 
 /** The surface of a floating popup, with its open and close transitions. */
 export const popupClass = cx(
-  "origin-(--transform-origin) rounded-lg border border-border bg-overlay text-fg shadow-lg outline-none",
+  "origin-(--transform-origin) rounded-lg border border-border bg-overlay text-fg shadow-md outline-none",
   "transition-[transform,opacity] duration-150 ease-enter data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-starting-style:scale-[0.97] data-starting-style:opacity-0",
 );
 

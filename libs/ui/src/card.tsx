@@ -15,7 +15,7 @@ export function Card({
   padded?: boolean;
 }) {
   return (
-    <div className={cx("rounded-lg border border-border bg-surface shadow-sm", padded && "p-5", className)}>
+    <div className={cx("rounded-lg border border-border bg-surface-raised shadow-sm", padded && "p-6", className)}>
       {children}
     </div>
   );
@@ -70,8 +70,8 @@ export function Stat({
   const good = change && (change.invert ? !up : up);
   return (
     <Card className={cx("flex flex-col gap-2", className)}>
-      <span className="text-callout text-fg-muted">{label}</span>
-      {loading ? <Skeleton className="h-8 w-32" /> : <span className="text-title-1 text-fg tabular">{value}</span>}
+      <span className="text-callout font-medium text-fg-muted">{label}</span>
+      {loading ? <Skeleton className="h-9 w-36" /> : <span className="text-display text-fg tabular">{value}</span>}
       {(change || hint) && !loading && (
         <span className="flex items-center gap-2 text-caption text-fg-muted">
           {change && (

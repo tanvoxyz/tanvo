@@ -29,7 +29,7 @@ function Toasts() {
       key={item.id}
       toast={item}
       className={cx(
-        "absolute right-0 bottom-0 left-auto z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-lg border border-border bg-surface-raised p-3.5 pr-10 shadow-lg select-none",
+        "absolute right-0 bottom-0 left-auto z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-lg border border-border bg-surface-raised p-3.5 pr-10 shadow-md select-none",
         "[transform:translateY(calc(var(--toast-swipe-movement-y)-var(--toast-index)*-0.6rem))_scale(calc(1-var(--toast-index)*0.05))]",
         "transition-[transform,opacity] duration-300 ease-standard data-ending-style:opacity-0 data-limited:opacity-0 data-starting-style:[transform:translateY(150%)]",
         "data-expanded:[transform:translateY(calc(var(--toast-offset-y)*-1-var(--toast-index)*0.75rem))]",

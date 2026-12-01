@@ -95,7 +95,7 @@ export function Segmented<V extends string>({
           aria-label={o["aria-label"]}
           className={cx(
             "flex h-full items-center justify-center gap-1.5 rounded-sm px-2.5 font-medium text-fg-muted transition-colors hover:text-fg",
-            "data-pressed:bg-surface data-pressed:text-fg data-pressed:shadow-sm",
+            "data-pressed:bg-surface-raised data-pressed:text-fg data-pressed:shadow-sm",
             size === "sm" ? "text-caption" : "text-callout",
           )}
         >

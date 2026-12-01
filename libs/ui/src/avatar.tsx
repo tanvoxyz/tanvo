@@ -3,12 +3,12 @@ import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
 import { cx } from "./cx.tsx";
 
 const colors = [
-  "bg-accent-subtle text-accent-fg",
-  "bg-info-subtle text-info-fg",
-  "bg-violet-subtle text-violet-fg",
-  "bg-warning-subtle text-warning-fg",
-  "bg-success-subtle text-success-fg",
-  "bg-danger-subtle text-danger-fg",
+  "bg-avatar-1 text-avatar-1-fg",
+  "bg-avatar-2 text-avatar-2-fg",
+  "bg-avatar-3 text-avatar-3-fg",
+  "bg-avatar-4 text-avatar-4-fg",
+  "bg-avatar-5 text-avatar-5-fg",
+  "bg-avatar-6 text-avatar-6-fg",
 ];
 
 function initials(name: string): string {
@@ -31,6 +31,7 @@ export function Avatar({
   src,
   size = 32,
   square,
+  brand,
   className,
 }: {
   name: string;
@@ -38,6 +39,8 @@ export function Avatar({
   size?: number;
   /** Organizations and companies are square. */
   square?: boolean;
+  /** In the accent color, with a sheen: the current organization in the sidebar. */
+  brand?: boolean;
   className?: string;
 }) {
   return (
@@ -46,7 +49,9 @@ export function Avatar({
       className={cx(
         "inline-flex shrink-0 select-none items-center justify-center overflow-hidden font-semibold",
         square ? "rounded-md" : "rounded-full",
-        colors[hash(name) % colors.length],
+        brand
+          ? "bg-accent bg-linear-to-b from-white/20 to-transparent text-on-accent shadow-sm ring-1 ring-black/10 ring-inset"
+          : colors[hash(name) % colors.length],
         className,
       )}
     >

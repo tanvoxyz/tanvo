@@ -22,19 +22,27 @@ export function EmptyState({
   return (
     <div
       className={cx(
-        "flex flex-col items-center justify-center gap-3 text-center",
-        compact ? "px-6 py-10" : "px-6 py-20",
+        "flex flex-col items-center justify-center text-center",
+        compact ? "gap-3 px-6 py-10" : "gap-4 px-6 py-24",
         className,
       )}
     >
-      <span className="flex size-11 items-center justify-center rounded-lg border border-border bg-surface text-fg-muted shadow-sm">
-        <Icon name={icon} size={20} />
+      <span className="relative flex items-center justify-center">
+        {!compact && <span aria-hidden className="absolute size-24 rounded-full bg-accent-subtle opacity-60" />}
+        <span
+          className={cx(
+            "relative flex items-center justify-center rounded-lg border border-border bg-surface-raised text-accent-fg shadow-sm",
+            compact ? "size-10" : "size-14",
+          )}
+        >
+          <Icon name={icon} size={compact ? 18 : 24} />
+        </span>
       </span>
-      <div className="flex max-w-sm flex-col gap-1">
-        <h3 className="text-headline text-fg">{title}</h3>
-        {description && <p className="text-callout text-fg-muted">{description}</p>}
+      <div className="flex max-w-md flex-col gap-1.5">
+        <h3 className={cx("text-fg", compact ? "text-headline" : "text-title-3")}>{title}</h3>
+        {description && <p className={cx("text-fg-muted", compact ? "text-callout" : "text-body")}>{description}</p>}
       </div>
-      {actions && <div className="mt-1 flex items-center gap-2">{actions}</div>}
+      {actions && <div className="mt-2 flex items-center gap-2">{actions}</div>}
     </div>
   );
 }

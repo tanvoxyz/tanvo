@@ -42,7 +42,7 @@ export function Dialog({
         <BaseDialog.Backdrop className={backdropClass} />
         <BaseDialog.Popup
           className={cx(
-            "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-4rem)] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-lg border border-border bg-surface-raised shadow-lg outline-none",
+            "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-4rem)] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-xl border border-border bg-surface-raised shadow-lg outline-none",
             "transition-[transform,opacity] duration-150 ease-enter data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-starting-style:scale-[0.97] data-starting-style:opacity-0",
             widths[size],
           )}
@@ -108,7 +108,7 @@ export function Confirm({
         <AlertDialog.Backdrop className={backdropClass} />
         <AlertDialog.Popup
           className={cx(
-            "fixed top-1/2 left-1/2 z-50 flex w-[26rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg border border-border bg-surface-raised p-6 shadow-lg outline-none",
+            "fixed top-1/2 left-1/2 z-50 flex w-[26rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-xl border border-border bg-surface-raised p-6 shadow-lg outline-none",
             "transition-[transform,opacity] duration-150 data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-starting-style:scale-[0.97] data-starting-style:opacity-0",
           )}
         >

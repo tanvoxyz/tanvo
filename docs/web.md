@@ -39,7 +39,7 @@ apps/web/src/
 
 ## 4. Design System
 
-* **Tokens** (`libs/design/tokens`) are DTCG JSON: a palette of cool grays, jade (the accent) and the status and chart hues; semantic colors for the light and dark themes; typography, spacing, radius, elevation, layout and motion. The build emits CSS variables (`--tanvo-*`) and a Tailwind theme that maps them to utilities (`bg-surface`, `text-fg-muted`, `text-title-2`).
+* **Tokens** (`libs/design/tokens`) are DTCG JSON: a palette of slate grays, jade (the accent) and the status and chart hues; semantic colors and layered shadows for the light and dark themes; typography, spacing, radius, layout and motion. The Chinese locales put the system's Han faces after Geist. The build emits CSS variables (`--tanvo-*`) and a Tailwind theme that maps them to utilities (`bg-surface`, `text-fg-muted`, `text-title-2`).
 * **Themes** follow the system unless the member picks light or dark (`data-theme` on `<html>`); dark colors are their own steps of the palette, not inversions. Two densities change row and control heights.
 * **Components** are specified in [libs/design/components.md](../libs/design/components.md) and implemented in `libs/ui`; the gallery shows each in every state, locale and theme.
 * **Icons** are Phosphor icons chosen by name in `libs/design/icons/icons.json`, emitted as one typed set.

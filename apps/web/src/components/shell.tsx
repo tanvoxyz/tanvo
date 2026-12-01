@@ -136,7 +136,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
     <PaletteContext.Provider value={{ open: () => setPaletteOpen(true), setExtra }}>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-surface-raised focus:px-3 focus:py-2"
       >
         Skip to content
       </a>
@@ -146,7 +146,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="flex h-8 w-full max-w-sm items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-callout text-fg-subtle shadow-sm transition-colors hover:border-border-strong"
+            className="flex h-8 w-full max-w-sm items-center gap-2 rounded-md border border-border bg-surface-raised px-2.5 text-callout text-fg-subtle shadow-sm transition-colors hover:border-border-strong"
           >
             <Icon name="search" size={14} />
             <span className="flex-1 text-left">{t("nav.command")}</span>
@@ -189,7 +189,7 @@ function OrgSwitcher({ collapsed }: { collapsed: boolean }) {
             collapsed && "justify-center",
           )}
         >
-          <Avatar name={name} size={24} square />
+          <Avatar name={name} size={24} square brand />
           {!collapsed && (
             <>
               <span className="min-w-0 flex-1 truncate text-body font-semibold text-fg">{name}</span>

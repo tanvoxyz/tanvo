@@ -117,7 +117,7 @@ export function CommandPalette({
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-scrim transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Dialog.Popup
           aria-label={t("common.commandPalette")}
-          className="fixed top-[12vh] left-1/2 z-50 flex max-h-[min(36rem,76vh)] w-[38rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col overflow-hidden rounded-lg border border-border bg-surface-raised shadow-lg outline-none transition-[transform,opacity] duration-150 data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0"
+          className="fixed top-[12vh] left-1/2 z-50 flex max-h-[min(36rem,76vh)] w-[38rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-border bg-surface-raised shadow-lg outline-none transition-[transform,opacity] duration-150 data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0"
         >
           <div className="flex items-center gap-2.5 border-b border-divider px-4">
             <Icon name="search" size={18} className="text-fg-subtle" />

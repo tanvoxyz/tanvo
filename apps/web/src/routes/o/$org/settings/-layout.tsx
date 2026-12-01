@@ -84,7 +84,7 @@ export function RowList({ children, className }: { children: ReactNode; classNam
   return (
     <ul
       className={cx(
-        "divide-y divide-divider overflow-hidden rounded-lg border border-border bg-surface shadow-sm",
+        "divide-y divide-divider overflow-hidden rounded-lg border border-border bg-surface-raised shadow-sm",
         className,
       )}
     >
@@ -161,7 +161,7 @@ export function TabForm({
         {children}
       </fieldset>
       {actions && (
-        <div className="sticky bottom-0 z-10 flex justify-end gap-2 border-t border-divider bg-surface/90 px-6 py-3 backdrop-blur">
+        <div className="sticky bottom-0 z-10 flex justify-end gap-2 border-t border-divider bg-background/90 px-6 py-3 backdrop-blur">
           {actions}
         </div>
       )}

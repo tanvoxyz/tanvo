@@ -7,9 +7,9 @@ import { Icon, type IconName } from "./icon.tsx";
 
 /** The classes of a text control's box. */
 export const controlClass = cx(
-  "w-full min-w-0 rounded-md border border-border bg-surface text-body text-fg shadow-sm transition-[border-color,box-shadow] duration-150",
+  "w-full min-w-0 rounded-md border border-border bg-surface-raised text-body text-fg shadow-sm transition-[border-color,box-shadow] duration-150",
   "placeholder:text-fg-subtle hover:border-border-strong",
-  "focus-within:border-accent focus-within:outline-none focus-within:ring-3 focus-within:ring-accent-subtle",
+  "focus-within:border-accent focus-within:outline-none focus-within:ring-4 focus-within:ring-focus-ring",
   "has-[[data-invalid]]:border-danger data-invalid:border-danger aria-invalid:border-danger",
   "has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-fill has-[:disabled]:text-fg-disabled disabled:cursor-not-allowed disabled:bg-fill disabled:text-fg-disabled",
 );

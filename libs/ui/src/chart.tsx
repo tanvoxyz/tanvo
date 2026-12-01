@@ -362,3 +362,43 @@ export function Sparkline({
     </div>
   );
 }
+
+// The ghost columns of an empty chart, as percents of its height.
+const ghost = [35, 50, 42, 62, 55, 72, 64, 80, 70, 86, 78, 92];
+
+/**
+ * What a chart shows without data: faint gridlines and columns where the
+ * chart would be, and the message over them.
+ */
+export function ChartEmpty({
+  height = 220,
+  icon,
+  children,
+  className,
+}: {
+  height?: number;
+  icon?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cx("relative overflow-hidden", className)} style={{ height }}>
+      <div aria-hidden className="absolute inset-0 flex flex-col justify-between pb-px">
+        {["g0", "g1", "g2", "g3", "g4"].map((k) => (
+          <div key={k} className="border-t border-divider border-dashed" />
+        ))}
+      </div>
+      <div aria-hidden className="absolute inset-x-2 bottom-0 flex h-[85%] items-end justify-between gap-2 opacity-70">
+        {ghost.map((h) => (
+          <div key={h} className="w-full max-w-6 rounded-t-xs bg-fill" style={{ height: `${h}%` }} />
+        ))}
+      </div>
+      <div className="absolute inset-0 flex items-center justify-center bg-linear-to-t from-transparent via-background/40 to-transparent">
+        <div className="flex flex-col items-center gap-2 rounded-lg border border-border bg-surface-raised px-4 py-3 text-callout text-fg-muted shadow-sm">
+          {icon}
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}

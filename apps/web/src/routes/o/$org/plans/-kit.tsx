@@ -144,7 +144,7 @@ export function MultiPicker({
           {value.map((v) => (
             <li
               key={v}
-              className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-surface pr-0.5 pl-2.5 text-callout text-fg"
+              className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-surface-raised pr-0.5 pl-2.5 text-callout text-fg"
             >
               <span className="max-w-64 truncate">{byValue.get(v)?.label ?? v}</span>
               {!disabled && (
@@ -215,7 +215,7 @@ export function ValuesInput({
           {value.map((v) => (
             <li
               key={v}
-              className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-surface pr-0.5 pl-2.5 font-mono text-callout text-fg"
+              className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-surface-raised pr-0.5 pl-2.5 font-mono text-callout text-fg"
             >
               <span className="max-w-64 truncate">{v}</span>
               {locked.includes(v) ? (

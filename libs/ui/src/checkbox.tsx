@@ -81,7 +81,7 @@ export function Checkbox(props: Toggle & { indeterminate?: boolean }) {
         aria-label={props["aria-label"]}
         {...aria}
         className={cx(
-          "flex size-4 shrink-0 items-center justify-center rounded-xs border border-border-strong bg-surface transition-colors",
+          "flex size-4 shrink-0 items-center justify-center rounded-xs border border-border-strong bg-surface-raised transition-colors",
           "data-checked:border-accent data-checked:bg-accent data-indeterminate:border-accent data-indeterminate:bg-accent",
           !props.label && props.className,
         )}
@@ -162,7 +162,7 @@ export function RadioGroup<V extends string>({
           className={cx(
             "flex cursor-pointer items-start gap-2.5",
             cards &&
-              "rounded-lg border border-border bg-surface p-3 transition-colors hover:border-border-strong has-data-checked:border-accent has-data-checked:ring-3 has-data-checked:ring-accent-subtle",
+              "rounded-lg border border-border bg-surface-raised p-3 transition-colors hover:border-border-strong has-data-checked:border-accent has-data-checked:ring-3 has-data-checked:ring-accent-subtle",
             o.disabled && "cursor-not-allowed opacity-60",
           )}
         >
@@ -172,7 +172,7 @@ export function RadioGroup<V extends string>({
               disabled={o.disabled}
               aria-labelledby={`${id}-${o.value}-label`}
               aria-describedby={o.description ? `${id}-${o.value}-description` : undefined}
-              className="flex size-4 items-center justify-center rounded-full border border-border-strong bg-surface data-checked:border-accent data-checked:bg-accent"
+              className="flex size-4 items-center justify-center rounded-full border border-border-strong bg-surface-raised data-checked:border-accent data-checked:bg-accent"
             >
               <Radio.Indicator className="size-1.5 rounded-full bg-white data-unchecked:hidden" />
             </Radio.Root>

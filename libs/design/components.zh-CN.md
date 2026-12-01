@@ -6,8 +6,8 @@
 
 ## 原则
 
-* **框架安静，数据醒目。** 表面接近白色（`color.background`、`color.surface`），暗色主题中接近黑色，以细线（`color.divider`、`color.border`）而非阴影分隔；颜色留给状态与图表。
-* **墨色与唯一强调色。** 主要操作是墨色（`color.button`）；玉色（`color.accent`）只用于当前目的地的图标、进度、链接与强调；其余都是灰色。
+* **表面分层，数据醒目。** 页面为白色（`color.background`），旁边是灰色侧栏（`color.sidebar`）；卡片、输入框与次要按钮浮起在页面上（`color.surfaceRaised`、`color.border` 边缘与 `elevation.sm`），弹出层与对话框浮得更高（`elevation.md`、`elevation.lg`）。阴影分层：一层贴近的接触阴影叠在一层更宽的环境阴影之上，两个主题各有一套。`color.surface` 留给安静的内嵌区域：表头、代码。颜色留给状态与图表。
+* **墨色与唯一强调色。** 主要操作是墨色（`color.button`）；玉色（`color.accent`）标示焦点（输入框的强调色边框与 `color.focusRing` 光晕）、当前目的地的图标、进度、链接与强调；其余都是蓝灰色。
 * **紧凑、对齐、等宽数字。** 表格与坐标轴中的金额和数量使用等宽数字；行高为 `layout.row`（紧凑密度下为 `layout.rowCompact`）。
 * **每种状态都经过设计。** 加载、空、筛选后为空、错误与无权限都是每个页面的一部分，而非事后补充。
 
@@ -16,9 +16,9 @@
 | 状态 | 外观 |
 | :--- | :--- |
 | 悬停 | 行、菜单项与安静按钮在背景上叠加 `color.fill` |
-| 聚焦（键盘） | 控件外 2 px 的 `color.focus` 环；从不移除 |
-| 按下 | `color.fillStrong` |
-| 选中 | 导航目的地：以 `elevation.sm` 浮起在 `color.surface` 上，图标为 `color.accent`；标签页：`color.fg` 文字与 2 px 的 `color.fg` 指示条；表格行：`color.accentSubtle` |
+| 聚焦 | 键盘聚焦：控件外 2 px 的 `color.focus` 环，从不移除。文本控件在任何聚焦下：`color.accent` 边框与 4 px 的 `color.focusRing` 光晕 |
+| 按下 | `color.fillStrong`；按钮同时缩小到 98% |
+| 选中 | 导航目的地：以 `elevation.sm` 浮起在 `color.surfaceRaised` 上，图标为 `color.accent`；标签页：`color.fg` 文字与 2 px 的 `color.fg` 指示条；表格行：`color.accentSubtle` |
 | 加载 | 与最终尺寸相同、脉动的 `color.fill` 骨架，内容到达时不发生位移 |
 | 禁用 | 内容为 `color.fgDisabled`，无悬停 |
 | 无效 | `color.danger` 边框，控件下方以 `color.dangerFg` 显示第一条错误 |
@@ -34,7 +34,7 @@
 
 ## 页头
 
-* **结构**：面包屑（`typography.callout`、`color.fgMuted`），然后一行：头像（客户）、标题（`typography.title2`）、状态徽章，末尾是操作：一个主要或次要按钮，其余放进"更多"菜单。标题下是一行关键信息（可复制的 ID、日期）。
+* **结构**：面包屑（`typography.callout`、`color.fgMuted`），然后一行：头像（客户）、标题（`typography.title1`）、状态徽章，末尾是操作：一个主要或次要按钮，其余放进"更多"菜单。标题下是一行关键信息（可复制的 ID、日期）。
 * **标签页**位于页头之下，对应实体的各部分，以链接实现，每个标签页都有自己的 URL。
 
 ## 数据表格
@@ -53,7 +53,7 @@
 
 ## 数值
 
-* **统计卡**：标签（`typography.callout`、`color.fgMuted`）、数值（`typography.title1`，比例数字）、提示或变化——带符号与箭头，向好时为 `color.successFg`，变差时为 `color.dangerFg`（对下降为好的数值反转）——以及可选的迷你走势图。
+* **统计卡**：标签（`typography.callout`、中等字重、`color.fgMuted`）、数值（`typography.display`，等宽数字）、提示或变化——带符号与箭头，向好时为 `color.successFg`，变差时为 `color.dangerFg`（对下降为好的数值反转）——以及可选的迷你走势图。
 * **描述列表**：标签在上、值在下，一到三栏；缺失的值显示为 `color.fgSubtle` 的破折号。
 * **Money** 按语言区域的格式显示某币种的十进制金额；**DateTime** 显示日期，完整时间在提示中，或显示距今的时间。
 
@@ -67,14 +67,15 @@
 
 ## 状态徽章
 
-徽章是 `color.*Subtle` 底色、`color.*Fg` 文字、`radius.full` 的短标签；带圆点时表示状态。色调：中性（草稿、未启用）、强调、成功（生效、已付款、成功）、警告（待处理、逾期）、危险（失败、已终止、已作废）、信息（处理中）、紫色（合作伙伴、特殊类型）。同一状态在所有页面使用同一色调。
+徽章是 `color.*Subtle` 底色、`color.*Fg` 文字、内侧 1 px 该文字色 15% 描边、`radius.sm` 的短标签；带圆点时表示状态。色调：中性（草稿、未启用）、强调、成功（生效、已付款、成功）、警告（待处理、逾期）、危险（失败、已终止、已作废）、信息（处理中）、紫色（合作伙伴、特殊类型）。同一状态在所有页面使用同一色调。
 
 ## 反馈
 
 * **提示块**：带图标的着色区块，用于页面级的信息、警告与错误。
 * **提示消息**：右下角，用于操作结果，几秒后消失。
-* **对话框**：位于 `color.scrim` 之上、居中的 `color.overlay` 面板（`radius.lg`、`elevation.lg`），用于简短任务；**抽屉**从末端滑出（`layout.drawer`），用于详情与较长的表单；**确认框**说明后果，并在危险按钮上写明破坏性操作。
-* **空状态**：小的带边框图块中的图标、标题、一句话，以及主要操作。
+* **对话框**：位于 `color.scrim` 之上、居中的 `color.overlay` 面板（`radius.xl`、`elevation.lg`），用于简短任务；**抽屉**从末端滑出（`layout.drawer`），用于详情与较长的表单；**确认框**说明后果，并在危险按钮上写明破坏性操作。
+* **空状态**：浮起图块上的强调色图标（下衬一个淡淡的 `color.accentSubtle` 圆）、标题（`typography.title3`）、一句话，以及主要操作，整体居中；在卡片内为紧凑形式，不带圆。没有数据的图表保留其框架：虚线网格与淡淡的占位柱，提示放在其上的浮起图块中。
+* **头像**：名称决定的六种柔和颜色之一（`color.avatar1`…`color.avatar6` 及其 `Fg`）上的首字母；侧栏中的当前组织使用强调色。
 
 ## 动效
 

@@ -71,7 +71,7 @@ export function FormPage({
       >
         <PageHeader title={title} description={description} breadcrumbs={breadcrumbs} />
         <div className="flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 pb-10">{children}</div>
-        <div className="sticky bottom-0 z-10 flex justify-end gap-2 border-t border-divider bg-surface/90 px-6 py-3 backdrop-blur">
+        <div className="sticky bottom-0 z-10 flex justify-end gap-2 border-t border-divider bg-background/90 px-6 py-3 backdrop-blur">
           {actions}
         </div>
       </form>

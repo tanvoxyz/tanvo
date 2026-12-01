@@ -30,7 +30,7 @@ export function PageHeader({
           {avatar}
           <div className="flex min-w-0 flex-col gap-1">
             <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-              <h1 className="truncate text-title-2 text-fg">{title}</h1>
+              <h1 className="truncate text-title-1 text-fg">{title}</h1>
               {badges}
             </div>
             {description && <p className="text-callout text-fg-muted">{description}</p>}
@@ -114,7 +114,7 @@ export function Kbd({ children, className }: { children: ReactNode; className?: 
   return (
     <kbd
       className={cx(
-        "inline-flex h-5 min-w-5 items-center justify-center rounded-xs border border-border bg-surface px-1 font-sans text-caption text-fg-muted shadow-sm",
+        "inline-flex h-5 min-w-5 items-center justify-center rounded-xs border border-border bg-surface-raised px-1 font-sans text-caption text-fg-muted shadow-sm",
         className,
       )}
     >

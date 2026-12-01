@@ -31,7 +31,7 @@ function BrandPanel({ tagline }: { tagline: string }) {
   return (
     <div className="flex h-full flex-col justify-between p-12">
       <div className="mt-auto flex flex-col gap-8">
-        <div className="rounded-lg border border-border bg-surface p-5 shadow-md">
+        <div className="rounded-xl border border-border bg-surface-raised p-6 shadow-md">
           <div className="flex items-center justify-between text-caption text-fg-muted">
             <span>api_calls</span>
             <span className="tabular">1,284,302</span>

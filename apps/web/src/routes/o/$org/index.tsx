@@ -21,7 +21,7 @@ import { BillingEntityService } from "@tanvo/proto/tanvo/organization/v1/billing
 import { SubscriptionService } from "@tanvo/proto/tanvo/subscription/v1/subscription_pb";
 import { Avatar } from "@tanvo/ui/avatar";
 import { Card } from "@tanvo/ui/card";
-import { Chart, type ChartDatum, type ChartSeries, chartColor, Sparkline } from "@tanvo/ui/chart";
+import { Chart, type ChartDatum, ChartEmpty, type ChartSeries, chartColor, Sparkline } from "@tanvo/ui/chart";
 import { cx } from "@tanvo/ui/cx";
 import { useFormat, useI18n, useT } from "@tanvo/ui/i18n";
 import { Icon } from "@tanvo/ui/icon";
@@ -406,10 +406,7 @@ function ChartCard({
 function NoData() {
   const t = useT();
   return (
-    <div className="flex h-[220px] flex-col items-center justify-center gap-2 rounded-md bg-surface text-callout text-fg-muted">
-      <Icon name="analytics" size={20} className="text-fg-subtle" />
-      {t("home.noData")}
-    </div>
+    <ChartEmpty icon={<Icon name="analytics" size={18} className="text-fg-subtle" />}>{t("home.noData")}</ChartEmpty>
   );
 }
 

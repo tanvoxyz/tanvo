@@ -208,7 +208,7 @@ function Chip({ dim, search, onRemove }: { dim: Dimension; search: AnalyticsSear
           ? t(search.tin === "with" ? "analytics.withTaxId" : "analytics.withoutTaxId")
           : search[dim];
   return (
-    <span className="inline-flex h-control-small items-center gap-1 rounded-full border border-border bg-surface pr-1 pl-2.5 text-caption shadow-sm">
+    <span className="inline-flex h-control-small items-center gap-1 rounded-full border border-border bg-surface-raised pr-1 pl-2.5 text-caption shadow-sm">
       <span className="text-fg-muted">{t(dimKey[dim])}</span>
       <span className="max-w-40 truncate font-medium text-fg">{value}</span>
       <button

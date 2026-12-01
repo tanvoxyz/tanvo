@@ -78,7 +78,7 @@ function PlanLayout() {
           />
         }
         avatar={
-          <span className="flex size-11 items-center justify-center rounded-lg border border-border bg-surface text-fg-muted shadow-sm">
+          <span className="flex size-11 items-center justify-center rounded-lg border border-border bg-surface-raised text-fg-muted shadow-sm">
             <Icon name="plans" size={22} />
           </span>
         }

@@ -1,7 +1,7 @@
 // The building blocks of the analytics pages: figures with their change,
 // chart cards, tables of values by period, and the states of a report.
 import { Card } from "@tanvo/ui/card";
-import { type ChartDatum, Sparkline } from "@tanvo/ui/chart";
+import { type ChartDatum, ChartEmpty, Sparkline } from "@tanvo/ui/chart";
 import { cx } from "@tanvo/ui/cx";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useFormat, useI18n, useT } from "@tanvo/ui/i18n";
@@ -216,7 +216,7 @@ export function PeriodTable({
           <tr>
             <th
               scope="col"
-              className="sticky left-0 z-10 h-9 min-w-44 border-b border-divider bg-surface pr-3 pl-5 text-left text-caption font-medium text-fg-muted"
+              className="sticky left-0 z-10 h-9 min-w-44 border-b border-divider bg-surface-raised pr-3 pl-5 text-left text-caption font-medium text-fg-muted"
             >
               {t("analytics.period")}
             </th>
@@ -245,7 +245,7 @@ export function PeriodTable({
                 <th
                   scope="row"
                   className={cx(
-                    "sticky left-0 z-10 h-9 border-b border-divider bg-surface pr-3 text-left whitespace-nowrap",
+                    "sticky left-0 z-10 h-9 border-b border-divider bg-surface-raised pr-3 text-left whitespace-nowrap",
                     r.indent ? "pl-8 font-normal text-fg-muted" : "pl-5",
                     r.strong ? "font-medium text-fg" : "font-normal",
                   )}
@@ -302,13 +302,9 @@ export function Share({ value }: { value: string | number | undefined }) {
 export function NoData({ height = 220, children }: { height?: number; children?: ReactNode }) {
   const t = useT();
   return (
-    <div
-      className="flex flex-col items-center justify-center gap-2 rounded-md bg-fill/50 text-callout text-fg-muted"
-      style={{ height }}
-    >
-      <Icon name="analytics" size={20} className="text-fg-subtle" />
+    <ChartEmpty height={height} icon={<Icon name="analytics" size={18} className="text-fg-subtle" />}>
       {children ?? t("analytics.noData")}
-    </div>
+    </ChartEmpty>
   );
 }
 

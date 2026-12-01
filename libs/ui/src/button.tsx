@@ -11,7 +11,7 @@ export type ButtonSize = "sm" | "md" | "lg";
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-button text-on-button hover:bg-button-hover shadow-sm",
   accent: "bg-accent text-on-accent hover:bg-accent-hover shadow-sm",
-  secondary: "bg-surface text-fg border border-border hover:bg-fill shadow-sm",
+  secondary: "bg-surface-raised text-fg border border-border hover:bg-fill shadow-sm",
   ghost: "text-fg-muted hover:bg-fill hover:text-fg",
   danger: "bg-danger text-white hover:opacity-90 shadow-sm",
 };
@@ -19,19 +19,19 @@ const variants: Record<ButtonVariant, string> = {
 const sizes: Record<ButtonSize, string> = {
   sm: "h-control-small px-2.5 gap-1.5 text-callout rounded-sm",
   md: "h-control px-3.5 gap-2 text-body rounded-md",
-  lg: "h-11 px-5 gap-2 text-body rounded-md",
+  lg: "h-12 px-5 gap-2 text-body rounded-md",
 };
 
 const iconOnly: Record<ButtonSize, string> = {
   sm: "size-control-small rounded-sm",
   md: "size-control rounded-md",
-  lg: "size-11 rounded-md",
+  lg: "size-12 rounded-md",
 };
 
 /** The classes of a button, for links styled as one. */
 export function buttonClass(variant: ButtonVariant = "secondary", size: ButtonSize = "md", icon = false): string {
   return cx(
-    "inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-medium transition-[background-color,color,opacity] duration-150",
+    "inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-medium transition-[background-color,color,opacity,scale] duration-150 active:not-disabled:scale-[0.98] disabled:pointer-events-none",
     "disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50",
     variants[variant],
     icon ? iconOnly[size] : sizes[size],

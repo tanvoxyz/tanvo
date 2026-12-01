@@ -26,7 +26,7 @@ export function Shell({
       >
         {sidebar}
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col bg-background">{children}</div>
     </div>
   );
 }
@@ -47,9 +47,9 @@ export function NavGroup({ label, children }: { label?: ReactNode; children: Rea
 
 /** The classes of a navigation item; data-status="active" marks the current page (TanStack Router's Link sets it). */
 export const navItemClass = cx(
-  "flex h-8 items-center gap-2.5 rounded-md px-2.5 text-body font-medium text-fg-muted transition-colors outline-none",
+  "flex h-8.5 items-center gap-2.5 rounded-md px-2.5 text-body font-medium text-fg-muted transition-colors outline-none",
   "hover:bg-fill hover:text-fg focus-visible:ring-2 focus-visible:ring-focus",
-  "data-[status=active]:bg-surface data-[status=active]:text-fg data-[status=active]:shadow-sm data-[status=active]:[&>svg]:text-accent",
+  "data-[status=active]:bg-surface-raised data-[status=active]:text-fg data-[status=active]:shadow-sm data-[status=active]:[&>svg]:text-accent",
   "group-data-collapsed/sidebar:justify-center group-data-collapsed/sidebar:px-0",
 );
 
