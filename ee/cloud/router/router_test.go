@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -115,7 +116,7 @@ type cell struct {
 	id    string
 	srv   *httptest.Server
 	mu    sync.Mutex
-	moved map[string]bool
+	moved map[string]int64
 }
 
 type answer struct {
@@ -124,15 +125,15 @@ type answer struct {
 }
 
 func newCell(t *testing.T, id string) *cell {
-	c := &cell{id: id, moved: map[string]bool{}}
+	c := &cell{id: id, moved: map[string]int64{}}
 	c.srv = httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		org := r.Header.Get(router.OrganizationHeader)
 		c.mu.Lock()
-		moved := c.moved[org]
+		epoch, moved := c.moved[org]
 		c.mu.Unlock()
 		body, _ := io.ReadAll(r.Body)
 		if moved {
-			w.Header().Set(router.CellEpochHeader, "1")
+			w.Header().Set(router.CellEpochHeader, strconv.FormatInt(epoch, 10))
 			w.WriteHeader(http.StatusBadRequest)
 			_, _ = w.Write([]byte(`{"code":"failed_precondition"}`))
 			return
@@ -302,7 +303,7 @@ func TestFencing(t *testing.T) {
 	// fra-1 refuses, the router looks the organization up and resends.
 	f.dir.put(org, "fra", "fra-2", f.cells["fra-2"].srv.URL, 2, false)
 	f.cells["fra-1"].mu.Lock()
-	f.cells["fra-1"].moved[org] = true
+	f.cells["fra-1"].moved[org] = 2
 	f.cells["fra-1"].mu.Unlock()
 	res, got := f.do(t, org, `{"page":1}`, nil)
 	if res.StatusCode != http.StatusOK || got.Cell != "fra-2" || got.Epoch != "2" || got.Body != `{"page":1}` {
@@ -315,10 +316,19 @@ func TestFencing(t *testing.T) {
 	// A refusal without a later placement, as a read-only organization's,
 	// reaches the client.
 	f.cells["fra-2"].mu.Lock()
-	f.cells["fra-2"].moved[org] = true
+	f.cells["fra-2"].moved[org] = 2
 	f.cells["fra-2"].mu.Unlock()
 	if res, _ := f.do(t, org, "", nil); res.StatusCode != http.StatusBadRequest || res.Header.Get(router.CellEpochHeader) == "" {
 		t.Errorf("refusal got = %d %v, want = 400 with the epoch", res.StatusCode, res.Header)
+	}
+	// A cell past the directory's epoch has switched a move the control
+	// plane has not recorded yet: the client is asked to retry.
+	f.cells["fra-2"].mu.Lock()
+	f.cells["fra-2"].moved[org] = 3
+	f.cells["fra-2"].mu.Unlock()
+	if res, _ := f.do(t, org, "", nil); res.StatusCode != http.StatusServiceUnavailable || res.Header.Get("Retry-After") == "" ||
+		reasonOf(t, res) != router.ReasonOrganizationMoving {
+		t.Errorf("cell ahead got = %d %v, want = 503 organization_moving with Retry-After", res.StatusCode, res.Header)
 	}
 }
 

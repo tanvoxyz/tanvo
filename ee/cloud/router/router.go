@@ -41,7 +41,15 @@ const (
 	// ReasonBodyTooLarge: the request body is over the organization's
 	// limit.
 	ReasonBodyTooLarge = "body_too_large"
+	// ReasonOrganizationMoving: the organization's cell has handed it over
+	// at a later epoch than the directory knows yet, during a move's
+	// switch; retry after Retry-After.
+	ReasonOrganizationMoving = "organization_moving"
 )
+
+// errMoving reports a cell ahead of the directory; the proxy's error
+// handler answers it.
+var errMoving = errors.New("router: the cell is ahead of the directory")
 
 const errorDomain = "tanvo.xyz"
 
@@ -109,6 +117,11 @@ func New(cfg Config) *Router {
 		FlushInterval: -1,
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
 			if errors.Is(err, context.Canceled) {
+				return
+			}
+			if errors.Is(err, errMoving) {
+				w.Header().Set("Retry-After", "1")
+				rt.fail(w, r, withReason(connect.CodeUnavailable, ReasonOrganizationMoving, "the organization is moving between cells; retry shortly"))
 				return
 			}
 			rt.cfg.Log.WarnContext(r.Context(), "router: forwarding failed", "error", err)
@@ -222,6 +235,8 @@ func (rt *Router) fail(w http.ResponseWriter, r *http.Request, err error) {
 // refuses it with an epoch (the organization moved, or the router's entry
 // is stale) and the control plane has a later placement, it updates the
 // directory and resends the request there, once, when the body allows.
+// When the cell's epoch is past the control plane's, the request is
+// answered Unavailable, organization_moving, to be retried.
 type following struct {
 	rt *Router
 }
@@ -234,6 +249,15 @@ func (f *following) RoundTrip(req *http.Request) (*http.Response, error) {
 		return res, err
 	}
 	fresh, found, lerr := f.rt.cfg.Directory.Refresh(req.Context(), t.entry.Organization)
+	if lerr == nil && found && fresh.Epoch <= t.entry.Epoch {
+		// The cell is past the directory's epoch: a move has switched and
+		// the control plane has not recorded it yet, which takes moments.
+		if cell, err := strconv.ParseInt(res.Header.Get(CellEpochHeader), 10, 64); err == nil && cell > fresh.Epoch {
+			_, _ = io.Copy(io.Discard, io.LimitReader(res.Body, 64<<10))
+			_ = res.Body.Close()
+			return nil, errMoving
+		}
+	}
 	if lerr != nil || !found || fresh.Region != f.rt.cfg.Region || fresh.Epoch <= t.entry.Epoch || req.GetBody == nil {
 		return res, nil
 	}
