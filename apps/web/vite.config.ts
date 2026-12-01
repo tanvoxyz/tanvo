@@ -1,5 +1,6 @@
 // The console's build: TanStack Start, for a Node server (srvx, server.mjs)
-// or, with TANVO_WEB_TARGET=cloudflare, for Cloudflare Workers.
+// or, with TANVO_WEB_TARGET=cloudflare, for Cloudflare Workers, the Worker
+// described by cloudflare.config.ts (`pnpm build:cloudflare`, `pnpm deploy`).
 import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";

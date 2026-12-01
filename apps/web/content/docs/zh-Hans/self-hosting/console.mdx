@@ -46,7 +46,8 @@ API 服务器有自己的镜像 `apps/server/Dockerfile`：见[容器与 Kuberne
 
 ```bash
 cd apps/web
-pnpm run deploy
+npx cf auth login
+TANVO_API_URL=https://api.example.com pnpm run deploy
 ```
 
-`deploy` 为 Workers 构建并运行 `wrangler deploy`。在 `wrangler.jsonc` 中，或作为 Worker 的变量，把 `TANVO_API_URL` 设为 API 的公开 URL。
+`deploy` 为 Workers 构建，并用 Cloudflare 的 `cf` CLI 部署。Worker 由 `cloudflare.config.ts` 描述，它从部署时的环境变量读取 `TANVO_API_URL`（API 的公开 URL）及其他源。在 CI 中设置 `CLOUDFLARE_API_TOKEN`，无需登录。

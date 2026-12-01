@@ -1,5 +1,5 @@
 dist/
-.wrangler/
+.cloudflare/
 .source/
 .tanstack/
 test-results/

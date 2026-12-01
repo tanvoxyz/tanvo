@@ -46,7 +46,8 @@ The API server has its own image, `apps/server/Dockerfile`: see [Container and K
 
 ```bash
 cd apps/web
-pnpm run deploy
+npx cf auth login
+TANVO_API_URL=https://api.example.com pnpm run deploy
 ```
 
-`deploy` builds for Workers and runs `wrangler deploy`. Set `TANVO_API_URL` in `wrangler.jsonc`, or as a variable of the Worker, to the public URL of the API.
+`deploy` builds for Workers and deploys with Cloudflare's `cf` CLI. The Worker is described by `cloudflare.config.ts`, which takes `TANVO_API_URL` (the public URL of the API) and the other origins from the environment of the deploy. In CI, set `CLOUDFLARE_API_TOKEN` instead of signing in.
