@@ -14,7 +14,7 @@ import {
   SignUpResponseSchema,
 } from "@tanvo/proto/tanvo/access/v1/auth_pb";
 import { type Access, clearSessionCookies, resolveAccess, sessionCookies } from "./access.ts";
-import { apiUrl } from "./config.ts";
+import { upstreamFor } from "./cloud.ts";
 import { fetchUpstream } from "./upstream.ts";
 
 /** The path the browser calls the API on. */
@@ -94,7 +94,8 @@ export async function proxyConnect(
   if (access.token) headers.set("authorization", `Bearer ${access.token}`);
 
   const url = new URL(request.url);
-  const target = `${opts.base ?? apiUrl()}/${procedure}${url.search}`;
+  const base = opts.base ?? (await upstreamFor(procedure, access.token, headers.get("x-tanvo-organization")));
+  const target = `${base}/${procedure}${url.search}`;
   const upstream = await fetchUpstream(target, {
     method: request.method,
     headers,

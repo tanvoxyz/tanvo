@@ -1,0 +1,17 @@
+{
+  "cloud.newOrganization": "新增組織",
+  "cloud.newOrganizationHint": "選擇名稱以及儲存和提供其資料的地區。",
+  "cloud.region": "地區",
+  "cloud.regionHint": "組織的資料保存在此地區。已預先選擇最近的地區。",
+  "cloud.createOrganization": "建立組織",
+  "cloud.apiEndpoint": "API 端點",
+  "cloud.apiEndpointHint": "請將此組織的 API 請求和事件傳送到其地區的端點 {endpoint}。",
+  "cloud.planBilling": "方案與帳單",
+  "cloud.planBillingHint": "你的組織的 Tanvo Cloud 訂閱。",
+  "cloud.plan": "方案",
+  "cloud.usageInvoices": "用量與發票",
+  "cloud.usageInvoicesHint": "你在 Tanvo Cloud 的用量、發票和帳單資訊都在帳單入口網站中。",
+  "cloud.openPortal": "開啟帳單入口網站",
+  "cloud.noSubscription": "此組織尚未有方案。組織建立後幾分鐘內會設定好方案。",
+  "cloud.maintenance": "維護正在搬移此組織的資料，期間組織為唯讀。維護結束後即可再次修改，通常只需幾分鐘。"
+}

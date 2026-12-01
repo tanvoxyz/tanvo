@@ -5,7 +5,7 @@ import { type ApiKey, ApiKeyService, type ListApiKeysResponse } from "@tanvo/pro
 import { Badge } from "@tanvo/ui/badge";
 import { Button } from "@tanvo/ui/button";
 import { RadioGroup } from "@tanvo/ui/checkbox";
-import { SecretValue } from "@tanvo/ui/copy";
+import { CopyValue, SecretValue } from "@tanvo/ui/copy";
 import { columnsOf, DataTable } from "@tanvo/ui/data-table";
 import { Confirm, Dialog, DialogClose, Sheet } from "@tanvo/ui/dialog";
 import { Callout, EmptyState } from "@tanvo/ui/empty";
@@ -22,6 +22,7 @@ import { useMemo, useState } from "react";
 import { ServerErrors, useServerErrors } from "~/components/form.tsx";
 import { QueryError } from "~/components/page.tsx";
 import { useList } from "~/lib/list.ts";
+import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
 import { RowMenu } from "../settings/-layout.tsx";
 import { durationOf, grantsOf, type Level, levelsOf, overlaps, resourceLabel, resources } from "./-keys.ts";
@@ -37,6 +38,8 @@ type Revealed = { name: string; secret: string; rotated: boolean };
 
 function ApiKeys() {
   const t = useT();
+  // In Tanvo Cloud the API is the organization's region's endpoint.
+  const endpoint = useOrg().cloud?.region?.endpoint;
   const queryClient = useQueryClient();
   const list = useList(ApiKeyService.method.listApiKeys, {}, rows);
   const [editing, setEditing] = useState<ApiKey | "new" | null>(null);
@@ -122,6 +125,14 @@ function ApiKeys() {
   return (
     <Main>
       <PageHeader title={t("developers.apiKeys")} description={t("developers.apiKeysHint")} actions={create} />
+      {endpoint && (
+        <Callout tone="neutral" title={t("cloud.apiEndpoint")} className="mx-6 mb-4">
+          <span className="flex flex-col gap-2">
+            {t("cloud.apiEndpointHint", { endpoint })}
+            <CopyValue value={endpoint} />
+          </span>
+        </Callout>
+      )}
       {list.isError ? (
         <QueryError error={list.error} retry={() => list.refetch()} />
       ) : (

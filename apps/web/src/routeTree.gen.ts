@@ -19,6 +19,7 @@ import { Route as CustomerPortalTokenRouteRouteImport } from './routes/customer-
 import { Route as DocsIndexRouteImport } from './routes/docs/index'
 import { Route as OOrgRouteRouteImport } from './routes/o/$org/route'
 import { Route as AuthInvitationTokenRouteImport } from './routes/_auth/invitation.$token'
+import { Route as AuthOrganizationsNewRouteImport } from './routes/_auth/organizations.new'
 import { Route as AuthResetPasswordTokenRouteImport } from './routes/_auth/reset-password.$token'
 import { Route as ApiConnectSplatRouteImport } from './routes/api/connect.$'
 import { Route as AuthProviderCallbackRouteImport } from './routes/auth/$provider.callback'
@@ -83,6 +84,7 @@ import { Route as OOrgSettingsIndexRouteImport } from './routes/o/$org/settings/
 import { Route as OOrgSettingsAttributionRouteImport } from './routes/o/$org/settings/attribution'
 import { Route as OOrgSettingsInvoicesRouteRouteImport } from './routes/o/$org/settings/invoices/route'
 import { Route as OOrgSettingsOrganizationRouteImport } from './routes/o/$org/settings/organization'
+import { Route as OOrgSettingsPlanRouteImport } from './routes/o/$org/settings/plan'
 import { Route as OOrgSettingsSecurityLogsRouteImport } from './routes/o/$org/settings/security-logs'
 import { Route as OOrgSettingsTaxesRouteImport } from './routes/o/$org/settings/taxes'
 import { Route as OOrgSettingsTeamRouteRouteImport } from './routes/o/$org/settings/team/route'
@@ -243,6 +245,11 @@ const OOrgRouteRoute = OOrgRouteRouteImport.update({
 const AuthInvitationTokenRoute = AuthInvitationTokenRouteImport.update({
   id: '/invitation/$token',
   path: '/invitation/$token',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthOrganizationsNewRoute = AuthOrganizationsNewRouteImport.update({
+  id: '/organizations/new',
+  path: '/organizations/new',
   getParentRoute: () => AuthRouteRoute,
 } as any)
 const AuthResetPasswordTokenRoute = AuthResetPasswordTokenRouteImport.update({
@@ -583,6 +590,11 @@ const OOrgSettingsOrganizationRoute =
     path: '/organization',
     getParentRoute: () => OOrgSettingsRouteRoute,
   } as any)
+const OOrgSettingsPlanRoute = OOrgSettingsPlanRouteImport.update({
+  id: '/plan',
+  path: '/plan',
+  getParentRoute: () => OOrgSettingsRouteRoute,
+} as any)
 const OOrgSettingsSecurityLogsRoute =
   OOrgSettingsSecurityLogsRouteImport.update({
     id: '/security-logs',
@@ -1246,6 +1258,7 @@ export interface FileRoutesByFullPath {
   '/o/$org/developers': typeof OOrgDevelopersRouteRouteWithChildren
   '/o/$org/settings': typeof OOrgSettingsRouteRouteWithChildren
   '/invitation/$token': typeof AuthInvitationTokenRoute
+  '/organizations/new': typeof AuthOrganizationsNewRoute
   '/reset-password/$token': typeof AuthResetPasswordTokenRoute
   '/api/connect/$': typeof ApiConnectSplatRoute
   '/auth/$provider/callback': typeof AuthProviderCallbackRoute
@@ -1293,6 +1306,7 @@ export interface FileRoutesByFullPath {
   '/o/$org/quotes/new': typeof OOrgQuotesNewRoute
   '/o/$org/settings/attribution': typeof OOrgSettingsAttributionRoute
   '/o/$org/settings/organization': typeof OOrgSettingsOrganizationRoute
+  '/o/$org/settings/plan': typeof OOrgSettingsPlanRoute
   '/o/$org/settings/security-logs': typeof OOrgSettingsSecurityLogsRoute
   '/o/$org/settings/taxes': typeof OOrgSettingsTaxesRoute
   '/o/$org/subscriptions/new': typeof OOrgSubscriptionsNewRoute
@@ -1427,6 +1441,7 @@ export interface FileRoutesByTo {
   '/api/search': typeof ApiSearchRoute
   '/docs': typeof DocsIndexRoute
   '/invitation/$token': typeof AuthInvitationTokenRoute
+  '/organizations/new': typeof AuthOrganizationsNewRoute
   '/reset-password/$token': typeof AuthResetPasswordTokenRoute
   '/api/connect/$': typeof ApiConnectSplatRoute
   '/auth/$provider/callback': typeof AuthProviderCallbackRoute
@@ -1462,6 +1477,7 @@ export interface FileRoutesByTo {
   '/o/$org/quotes/new': typeof OOrgQuotesNewRoute
   '/o/$org/settings/attribution': typeof OOrgSettingsAttributionRoute
   '/o/$org/settings/organization': typeof OOrgSettingsOrganizationRoute
+  '/o/$org/settings/plan': typeof OOrgSettingsPlanRoute
   '/o/$org/settings/security-logs': typeof OOrgSettingsSecurityLogsRoute
   '/o/$org/settings/taxes': typeof OOrgSettingsTaxesRoute
   '/o/$org/subscriptions/new': typeof OOrgSubscriptionsNewRoute
@@ -1600,6 +1616,7 @@ export interface FileRoutesById {
   '/o/$org/developers': typeof OOrgDevelopersRouteRouteWithChildren
   '/o/$org/settings': typeof OOrgSettingsRouteRouteWithChildren
   '/_auth/invitation/$token': typeof AuthInvitationTokenRoute
+  '/_auth/organizations/new': typeof AuthOrganizationsNewRoute
   '/_auth/reset-password/$token': typeof AuthResetPasswordTokenRoute
   '/api/connect/$': typeof ApiConnectSplatRoute
   '/auth/$provider/callback': typeof AuthProviderCallbackRoute
@@ -1647,6 +1664,7 @@ export interface FileRoutesById {
   '/o/$org/quotes/new': typeof OOrgQuotesNewRoute
   '/o/$org/settings/attribution': typeof OOrgSettingsAttributionRoute
   '/o/$org/settings/organization': typeof OOrgSettingsOrganizationRoute
+  '/o/$org/settings/plan': typeof OOrgSettingsPlanRoute
   '/o/$org/settings/security-logs': typeof OOrgSettingsSecurityLogsRoute
   '/o/$org/settings/taxes': typeof OOrgSettingsTaxesRoute
   '/o/$org/subscriptions/new': typeof OOrgSubscriptionsNewRoute
@@ -1788,6 +1806,7 @@ export interface FileRouteTypes {
     | '/o/$org/developers'
     | '/o/$org/settings'
     | '/invitation/$token'
+    | '/organizations/new'
     | '/reset-password/$token'
     | '/api/connect/$'
     | '/auth/$provider/callback'
@@ -1835,6 +1854,7 @@ export interface FileRouteTypes {
     | '/o/$org/quotes/new'
     | '/o/$org/settings/attribution'
     | '/o/$org/settings/organization'
+    | '/o/$org/settings/plan'
     | '/o/$org/settings/security-logs'
     | '/o/$org/settings/taxes'
     | '/o/$org/subscriptions/new'
@@ -1969,6 +1989,7 @@ export interface FileRouteTypes {
     | '/api/search'
     | '/docs'
     | '/invitation/$token'
+    | '/organizations/new'
     | '/reset-password/$token'
     | '/api/connect/$'
     | '/auth/$provider/callback'
@@ -2004,6 +2025,7 @@ export interface FileRouteTypes {
     | '/o/$org/quotes/new'
     | '/o/$org/settings/attribution'
     | '/o/$org/settings/organization'
+    | '/o/$org/settings/plan'
     | '/o/$org/settings/security-logs'
     | '/o/$org/settings/taxes'
     | '/o/$org/subscriptions/new'
@@ -2141,6 +2163,7 @@ export interface FileRouteTypes {
     | '/o/$org/developers'
     | '/o/$org/settings'
     | '/_auth/invitation/$token'
+    | '/_auth/organizations/new'
     | '/_auth/reset-password/$token'
     | '/api/connect/$'
     | '/auth/$provider/callback'
@@ -2188,6 +2211,7 @@ export interface FileRouteTypes {
     | '/o/$org/quotes/new'
     | '/o/$org/settings/attribution'
     | '/o/$org/settings/organization'
+    | '/o/$org/settings/plan'
     | '/o/$org/settings/security-logs'
     | '/o/$org/settings/taxes'
     | '/o/$org/subscriptions/new'
@@ -2397,6 +2421,13 @@ declare module '@tanstack/react-router' {
       path: '/invitation/$token'
       fullPath: '/invitation/$token'
       preLoaderRoute: typeof AuthInvitationTokenRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/_auth/organizations/new': {
+      id: '/_auth/organizations/new'
+      path: '/organizations/new'
+      fullPath: '/organizations/new'
+      preLoaderRoute: typeof AuthOrganizationsNewRouteImport
       parentRoute: typeof AuthRouteRoute
     }
     '/_auth/reset-password/$token': {
@@ -2845,6 +2876,13 @@ declare module '@tanstack/react-router' {
       path: '/organization'
       fullPath: '/o/$org/settings/organization'
       preLoaderRoute: typeof OOrgSettingsOrganizationRouteImport
+      parentRoute: typeof OOrgSettingsRouteRoute
+    }
+    '/o/$org/settings/plan': {
+      id: '/o/$org/settings/plan'
+      path: '/plan'
+      fullPath: '/o/$org/settings/plan'
+      preLoaderRoute: typeof OOrgSettingsPlanRouteImport
       parentRoute: typeof OOrgSettingsRouteRoute
     }
     '/o/$org/settings/security-logs': {
@@ -3632,6 +3670,7 @@ interface AuthRouteRouteChildren {
   AuthSignInRoute: typeof AuthSignInRoute
   AuthSignUpRoute: typeof AuthSignUpRoute
   AuthInvitationTokenRoute: typeof AuthInvitationTokenRoute
+  AuthOrganizationsNewRoute: typeof AuthOrganizationsNewRoute
   AuthResetPasswordTokenRoute: typeof AuthResetPasswordTokenRoute
 }
 
@@ -3640,6 +3679,7 @@ const AuthRouteRouteChildren: AuthRouteRouteChildren = {
   AuthSignInRoute: AuthSignInRoute,
   AuthSignUpRoute: AuthSignUpRoute,
   AuthInvitationTokenRoute: AuthInvitationTokenRoute,
+  AuthOrganizationsNewRoute: AuthOrganizationsNewRoute,
   AuthResetPasswordTokenRoute: AuthResetPasswordTokenRoute,
 }
 
@@ -3811,6 +3851,7 @@ interface OOrgSettingsRouteRouteChildren {
   OOrgSettingsTeamRouteRoute: typeof OOrgSettingsTeamRouteRouteWithChildren
   OOrgSettingsAttributionRoute: typeof OOrgSettingsAttributionRoute
   OOrgSettingsOrganizationRoute: typeof OOrgSettingsOrganizationRoute
+  OOrgSettingsPlanRoute: typeof OOrgSettingsPlanRoute
   OOrgSettingsSecurityLogsRoute: typeof OOrgSettingsSecurityLogsRoute
   OOrgSettingsTaxesRoute: typeof OOrgSettingsTaxesRoute
   OOrgSettingsIndexRoute: typeof OOrgSettingsIndexRoute
@@ -3835,6 +3876,7 @@ const OOrgSettingsRouteRouteChildren: OOrgSettingsRouteRouteChildren = {
   OOrgSettingsTeamRouteRoute: OOrgSettingsTeamRouteRouteWithChildren,
   OOrgSettingsAttributionRoute: OOrgSettingsAttributionRoute,
   OOrgSettingsOrganizationRoute: OOrgSettingsOrganizationRoute,
+  OOrgSettingsPlanRoute: OOrgSettingsPlanRoute,
   OOrgSettingsSecurityLogsRoute: OOrgSettingsSecurityLogsRoute,
   OOrgSettingsTaxesRoute: OOrgSettingsTaxesRoute,
   OOrgSettingsIndexRoute: OOrgSettingsIndexRoute,

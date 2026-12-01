@@ -1,4 +1,5 @@
-// Sign-up: a user and their first organization.
+// Sign-up: a user and their first organization; in Tanvo Cloud, the user
+// alone, who then creates an organization in the region they choose.
 import { useMutation } from "@connectrpc/connect-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { AuthService } from "@tanvo/proto/tanvo/access/v1/auth_pb";
@@ -6,15 +7,18 @@ import { useT } from "@tanvo/ui/i18n";
 import { z } from "zod";
 import { ServerErrors, useAppForm, useServerErrors } from "~/components/form.tsx";
 import { GoogleButton, OidcIntent } from "~/components/oidc.tsx";
+import { fetchCapabilities } from "~/lib/cloud.tsx";
 
 export const Route = createFileRoute("/_auth/sign-up")({
   head: () => ({ meta: [{ title: "Sign up · Tanvo" }] }),
+  loader: ({ context }) => fetchCapabilities(context.queryClient),
   component: SignUp,
 });
 
 function SignUp() {
   const t = useT();
   const navigate = useNavigate();
+  const { cloud } = Route.useLoaderData();
   const signUp = useMutation(AuthService.method.signUp, { meta: { silent: true } });
   const server = useServerErrors((path) => path);
   const form = useAppForm({
@@ -22,7 +26,8 @@ function SignUp() {
     onSubmit: async ({ value }) => {
       try {
         const res = await signUp.mutateAsync(value);
-        await navigate({ to: "/o/$org", params: { org: res.organization?.organizationId ?? "" } });
+        const org = res.organization?.organizationId;
+        await navigate(org ? { to: "/o/$org", params: { org } } : { to: "/" });
       } catch (err) {
         server.capture(err);
       }
@@ -53,12 +58,14 @@ function SignUp() {
             form.handleSubmit();
           }}
         >
-          <form.AppField
-            name="organizationName"
-            validators={{ onBlur: z.string().trim().min(1, t("common.required")) }}
-          >
-            {(f) => <f.TextField label={t("auth.organizationName")} autoComplete="organization" required />}
-          </form.AppField>
+          {!cloud && (
+            <form.AppField
+              name="organizationName"
+              validators={{ onBlur: z.string().trim().min(1, t("common.required")) }}
+            >
+              {(f) => <f.TextField label={t("auth.organizationName")} autoComplete="organization" required />}
+            </form.AppField>
+          )}
           <form.AppField name="email" validators={{ onBlur: z.email() }}>
             {(f) => <f.TextField label={t("auth.email")} type="email" autoComplete="email" required />}
           </form.AppField>

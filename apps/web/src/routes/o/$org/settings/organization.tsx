@@ -19,6 +19,7 @@ import { useMemo, useState } from "react";
 import { z } from "zod";
 import { ServerErrors, useAppForm, useServerErrors } from "~/components/form.tsx";
 import { FieldRow, FormSection } from "~/components/page.tsx";
+import { regionLabel } from "~/lib/cloud.tsx";
 import { ensure } from "~/lib/loader.ts";
 import { countryItems } from "~/lib/options.ts";
 import { useOrg } from "~/lib/org.tsx";
@@ -289,6 +290,10 @@ function OrganizationSettings() {
                 columns={2}
                 items={[
                   { label: t("common.id"), value: <CopyValue value={o.id} /> },
+                  org.cloud?.region && {
+                    label: t("cloud.region"),
+                    value: regionLabel(org.cloud.region),
+                  },
                   { label: t("common.createdAt"), value: <DateTime value={dateOf(o.createdAt)} /> },
                   { label: t("settings.logRetention"), value: t("common.days", { count: o.auditLogsRetentionDays }) },
                   { label: t("settings.maxWallets"), value: o.maxWalletsPerCustomer },

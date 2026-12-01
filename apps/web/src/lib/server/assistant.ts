@@ -5,7 +5,7 @@
 // when the member may read the Data API. The browser holds neither.
 import { ServiceTokenService } from "@tanvo/proto/tanvo/access/v1/service_token_pb";
 import { AssistantService } from "@tanvo/proto/tanvo/assistant/v1/assistant_pb";
-import { assistantUrl } from "./config.ts";
+import { serviceBase } from "./cloud.ts";
 import { caller, dataApiToken, mint, TokenCache } from "./dataapi.ts";
 import { proxyConnect } from "./proxy.ts";
 
@@ -56,5 +56,6 @@ export async function proxyAssistant(
   // assistant answers from the core alone.
   const data = await dataApiToken(request, c, caches.dataApi);
   if (typeof data === "string") headers[dataApiHeader] = data;
-  return proxyConnect(request, procedure, { credential: token, base: assistantUrl(), headers, cookies: c.cookies });
+  const base = await serviceBase(process.env.TANVO_ASSISTANT_URL, c.session, c.org);
+  return proxyConnect(request, procedure, { credential: token, base, headers, cookies: c.cookies });
 }

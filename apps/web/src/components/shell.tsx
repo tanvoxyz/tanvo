@@ -4,6 +4,7 @@ import { useMutation } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { AuthService } from "@tanvo/proto/tanvo/access/v1/auth_pb";
+import { LifecycleState } from "@tanvo/proto/tanvo/cloud/v1/cloud_pb";
 import { Avatar } from "@tanvo/ui/avatar";
 import { type Command, CommandPalette, useHotkey } from "@tanvo/ui/command";
 import { cx } from "@tanvo/ui/cx";
@@ -154,6 +155,15 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
           <div className="flex-1" />
           <UserMenu />
         </div>
+        {org.cloud?.state === LifecycleState.READ_ONLY && (
+          <div
+            role="status"
+            className="flex shrink-0 items-center gap-2 border-b border-border bg-warning-subtle px-4 py-2 text-callout text-warning-fg"
+          >
+            <Icon name="warning" size={16} className="shrink-0" />
+            <span>{t("cloud.maintenance")}</span>
+          </div>
+        )}
         {children}
       </Shell>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} />
@@ -190,16 +200,34 @@ function OrgSwitcher({ collapsed }: { collapsed: boolean }) {
       }
       items={[
         { group: t("nav.organizations") },
-        ...org.organizations.map((o) => ({
-          label: (
-            <span className="flex items-center gap-2">
-              <Avatar name={o.organizationName} size={20} square />
-              <span className="truncate">{o.organizationName}</span>
-              {o.organizationId === org.id && <Icon name="check" size={14} className="ml-auto text-accent-fg" />}
-            </span>
-          ),
-          onClick: () => navigate({ to: "/o/$org", params: { org: o.organizationId } }),
-        })),
+        ...org.organizations.map((o) => {
+          const region = org.regionOf(o.organizationId);
+          return {
+            label: (
+              <span className="flex min-w-0 flex-1 items-center gap-2">
+                <Avatar name={o.organizationName} size={20} square />
+                <span className="truncate">{o.organizationName}</span>
+                {region && (
+                  <span className="ml-auto shrink-0 font-mono text-caption text-fg-subtle uppercase">{region}</span>
+                )}
+                {o.organizationId === org.id && (
+                  <Icon name="check" size={14} className={cx("shrink-0 text-accent-fg", !region && "ml-auto")} />
+                )}
+              </span>
+            ),
+            onClick: () => navigate({ to: "/o/$org", params: { org: o.organizationId } }),
+          };
+        }),
+        ...(org.cloud
+          ? [
+              "separator" as const,
+              {
+                label: t("cloud.newOrganization"),
+                icon: "add" as const,
+                onClick: () => navigate({ to: "/organizations/new" }),
+              },
+            ]
+          : []),
       ]}
     />
   );

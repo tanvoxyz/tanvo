@@ -4,7 +4,7 @@
 
 This document designs Tanvo Cloud as one system: the control plane, regions, cells, routing, identity, placement, organization moves, releases and the console. It also keeps self-hosted Tanvo first-class. It extends [Architecture §13](architecture.md#13-deployment). Where this document and the architecture blueprint disagree about the Cloud, this document wins and the blueprint must be corrected.
 
-Status: **in progress**, revised 2026-12-01. Phases 0 to 2 and items 3.1 to 3.5 of the [implementation plan](#13-implementation-plan) are built; the console is not.
+Status: **in progress**, revised 2026-12-01. Phases 0 to 2, items 3.1 to 3.5 and item 4.1 of the [implementation plan](#13-implementation-plan) are built; the deployment of the first regions is not.
 
 Tanvo has not been released, so this design carries no backward compatibility. Formats, URLs, schemas and contracts change in place, and [§13.1](#131-phase-0-pre-release-cleanup) removes what the code kept for its own earlier versions.
 
@@ -314,19 +314,20 @@ Tanvo Cloud is billed by Tanvo ([Architecture §13.3](architecture.md#133-tanvo-
 * Each Cloud organization is a customer there, subscribed to its plan.
 * The control plane meters the cells: it pulls each cell's usage through `CellAdminService.ListUsage` (events ingested, invoices finalized, customers) window by window, and sends it to the billing organization through the public ingestion API. A cell stays a plain Tanvo installation that knows nothing of the billing organization.
 * The plan's entitlements (`ee/*` services, ingestion limits, dedicated cells) are pushed by the control plane into the directory. The router enforces the limits, and the service tokens carry the services.
-* The console's **Plan and billing** page shows the account's subscription, usage and invoices, read through a customer portal token issued by the control plane.
+* The console's **Plan and billing** page shows the organization's plan (`AccountService.GetOrganizationBilling`) and links to its customer portal in the billing organization, where its usage and invoices are; the control plane issues the portal URL.
 
 ## 12. The Console
 
 The console stays one build (`apps/web`) for both deployments and discovers the Cloud at run time.
 
-* **Capability discovery.** The server information RPC returns the deployment's capabilities: `regions` (code, city, endpoint) and `cloud_billing`. Self-hosted returns none, and those pages and fields do not appear.
-* **Upstream per organization.** The console's server sends identity requests to the control plane and each organization's requests to its region's endpoint, both read from the directory. In self-hosted Tanvo, both are `TANVO_API_URL`.
-* **Organization switcher:** built from the directory's membership index, across regions; each organization shows its region.
-* **Create organization:** a region picker (city and code, the nearest preselected), in the Cloud only.
+* **Capability discovery.** The console is in the Cloud when `TANVO_CLOUD_URL` (the control plane) is set. Its server then reads `AccountService.GetCapabilities` for a signed-in member: `regions` (code, city, endpoint, the home region first) and `billing`. Self-hosted has none, and those pages and fields do not appear.
+* **Upstream per organization.** The console's server sends `AccountService` calls to the control plane, and a call naming an organization to that organization's regional endpoint, read from `AccountService.ListOrganizations` and kept for a minute. Every other call, identity included, goes to `TANVO_API_URL`, the home region's router, which forwards it to identity. The Data API and the assistant default to the organization's endpoint too. In self-hosted Tanvo, all of them are `TANVO_API_URL`.
+* **Organization switcher:** built from the directory's membership index (`ListOrganizations`), across regions; each organization shows its region code. The member's own record in an organization comes from its cell, since identity holds no memberships. Sign-up creates the user alone, and a member with no organization is taken to Create organization.
+* **Create organization:** a region picker (city and code, the nearest preselected by timing each region's `/healthz` from the browser), in the Cloud only. The page's request ID makes a retry return the same organization.
 * **Settings → General:** shows the region. **Developers** shows the region's API and ingestion endpoint in every example and SDK snippet.
 * **Plan and billing** ([§11](#11-tanvo-cloud-bills-itself)): Cloud only.
 * **Maintenance banner:** while the organization is `read_only`, a banner explains that writes are paused and when they resume.
+* **Not yet:** the customer portal (`/portal`) still calls `TANVO_API_URL`; in the Cloud it must reach the region of the portal token's organization.
 * **Not in the console:** cells, placement, capacity and moves are operations work, handled by the control plane's tooling and `tanvo admin`. Members never see cells.
 
 ## 13. Implementation Plan

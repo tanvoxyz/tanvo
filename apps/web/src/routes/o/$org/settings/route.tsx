@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useT } from "@tanvo/ui/i18n";
+import { useCapabilities } from "~/lib/cloud.tsx";
 import { type SectionGroup, SectionLayout } from "./-layout.tsx";
 
 export const Route = createFileRoute("/o/$org/settings")({
@@ -8,6 +9,7 @@ export const Route = createFileRoute("/o/$org/settings")({
 
 function SettingsLayout() {
   const t = useT();
+  const { billing } = useCapabilities();
   const groups: SectionGroup[] = [
     {
       label: t("settings.groupOrganization"),
@@ -47,6 +49,16 @@ function SettingsLayout() {
     {
       label: t("settings.groupBilling"),
       items: [
+        ...(billing
+          ? [
+              {
+                to: "/o/$org/settings/plan",
+                label: t("cloud.planBilling"),
+                icon: "plans" as const,
+                permission: "organization:update",
+              },
+            ]
+          : []),
         {
           to: "/o/$org/settings/taxes",
           label: t("settings.taxes"),

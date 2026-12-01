@@ -2,13 +2,15 @@
 // console server's proxy (/api/connect), which adds the session; during
 // server rendering it calls the API server directly with the session's
 // access token, refreshed for the render when its cookie expired (the
-// browser's next call through the proxy stores the new one).
+// browser's next call through the proxy stores the new one). In Tanvo
+// Cloud both go where cloud.ts routes them.
 import type { Interceptor, Transport } from "@connectrpc/connect";
 import { addStaticKeyToTransport } from "@connectrpc/connect-query";
 import { createConnectTransport } from "@connectrpc/connect-web";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { type Access, resolveAccess } from "./server/access.ts";
+import { upstreamFor } from "./server/cloud.ts";
 import { apiUrl } from "./server/config.ts";
 import { fetchUpstream } from "./server/upstream.ts";
 
@@ -30,19 +32,30 @@ const serverFetch: typeof fetch = (input, init) => fetchUpstream(input, { ...ini
 const serverTransport = (organizationId?: string): Transport => {
   const request = getRequest();
   let access: Promise<Access> | undefined;
-  const forward: Interceptor = (next) => async (req) => {
+  const accessOf = () => {
     access ??= resolveAccess(request);
-    const { token } = await access;
+    return access;
+  };
+  const forward: Interceptor = (next) => async (req) => {
+    const { token } = await accessOf();
     if (token) req.header.set("authorization", `Bearer ${token}`);
     const lang = request.headers.get("accept-language");
     if (lang) req.header.set("accept-language", lang);
     return next(req);
   };
+  // In Tanvo Cloud a call goes to the control plane or to the
+  // organization's region (cloud.ts); self-hosted, to the API server.
+  const route: typeof fetch = async (input, init) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    const procedure = url.slice(apiUrl().length + 1);
+    const base = await upstreamFor(procedure, (await accessOf()).token, organizationId ?? null);
+    return serverFetch(`${base}/${procedure}`, init);
+  };
   return createConnectTransport({
     baseUrl: apiUrl(),
     useBinaryFormat: true,
     interceptors: [forward, withOrganization(organizationId)],
-    fetch: serverFetch,
+    fetch: route,
   });
 };
 

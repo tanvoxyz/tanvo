@@ -5,7 +5,7 @@
 import { AnalyticsService } from "@tanvo/proto/tanvo/analytics/v1/analytics_pb";
 import { DataApiService } from "@tanvo/proto/tanvo/dataapi/v1/data_api_pb";
 import { resolveAccess } from "./access.ts";
-import { analyticsUrl, apiUrl } from "./config.ts";
+import { organizationBase, serviceBase } from "./cloud.ts";
 import { proxyConnect } from "./proxy.ts";
 import { fetchUpstream } from "./upstream.ts";
 
@@ -58,7 +58,7 @@ export async function mint(
   procedure: string,
   body = "{}",
 ): Promise<{ token: string; expires: number } | Response> {
-  const res = await fetchUpstream(`${apiUrl()}/${procedure}`, {
+  const res = await fetchUpstream(`${await organizationBase(session, org)}/${procedure}`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -122,7 +122,8 @@ export async function proxyDataApi(request: Request, procedure: string, cache: T
   if (c instanceof Response) return c;
   const token = await dataApiToken(request, c, cache);
   if (token instanceof Response) return token;
-  return proxyConnect(request, procedure, { credential: token, base: analyticsUrl(), cookies: c.cookies });
+  const base = await serviceBase(process.env.TANVO_ANALYTICS_URL, c.session, c.org);
+  return proxyConnect(request, procedure, { credential: token, base, cookies: c.cookies });
 }
 
 /** The hex SHA-256 of s: caches key sessions by their hash, never by the token itself. */

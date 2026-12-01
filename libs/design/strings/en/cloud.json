@@ -1,0 +1,17 @@
+{
+  "cloud.newOrganization": {"message": "New organization", "description": "Title of the page creating an organization in Tanvo Cloud, and the organization switcher's item opening it."},
+  "cloud.newOrganizationHint": {"message": "Choose a name and the region where its data is stored and served.", "description": "Description under the title of the new organization page."},
+  "cloud.region": {"message": "Region", "description": "Label of an organization's region in Tanvo Cloud: the city its data lives in."},
+  "cloud.regionHint": {"message": "The organization's data stays in this region. The nearest one is preselected.", "description": "Help under the region picker of the new organization page."},
+  "cloud.createOrganization": {"message": "Create organization", "description": "Button creating an organization in Tanvo Cloud."},
+  "cloud.apiEndpoint": {"message": "API endpoint", "description": "Label of the URL of the organization's region, where its API requests and events are sent."},
+  "cloud.apiEndpointHint": {"message": "Send this organization's API requests and events to {endpoint}, the endpoint of its region.", "description": "Note on the API keys page in Tanvo Cloud; endpoint is a URL."},
+  "cloud.planBilling": {"message": "Plan and billing", "description": "Title of the settings page showing the organization's Tanvo Cloud plan, usage and invoices."},
+  "cloud.planBillingHint": {"message": "Your organization's Tanvo Cloud subscription.", "description": "Description under the Plan and billing page's title."},
+  "cloud.plan": {"message": "Plan", "description": "Label of the organization's Tanvo Cloud plan."},
+  "cloud.usageInvoices": {"message": "Usage and invoices", "description": "Title of the section linking to the billing portal."},
+  "cloud.usageInvoicesHint": {"message": "Your usage of Tanvo Cloud, your invoices and your billing details are in the billing portal.", "description": "Text of the section linking to the billing portal."},
+  "cloud.openPortal": {"message": "Open the billing portal", "description": "Button opening the organization's billing portal in a new tab."},
+  "cloud.noSubscription": {"message": "This organization has no plan yet. A plan is set up within a few minutes of its creation.", "description": "Shown on the Plan and billing page before the organization is subscribed."},
+  "cloud.maintenance": {"message": "This organization is read-only while maintenance moves its data. Changes are accepted again when it ends, usually within a few minutes.", "description": "Banner shown at the top of every page while the organization is read-only in Tanvo Cloud."}
+}
