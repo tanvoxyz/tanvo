@@ -10,8 +10,8 @@ function rgba({ r, g, b, a }) {
   return a === 1 ? hex({ r, g, b, a }) : `rgb(${r} ${g} ${b} / ${a})`;
 }
 
-function shadow(s) {
-  return `${s.x}px ${s.y}px ${s.blur}px ${s.spread}px ${rgba(s.color)}`;
+function shadow(layers) {
+  return layers.map((s) => `${s.x}px ${s.y}px ${s.blur}px ${s.spread}px ${rgba(s.color)}`).join(", ");
 }
 
 function tokensTs(t) {
@@ -34,8 +34,8 @@ export const spacing = ${json(t.spacing)} as const;
 /** Corner radii, in CSS px. */
 export const radius = ${json(t.radius)} as const;
 
-/** Shadows, as CSS box-shadow values. */
-export const elevation = ${json(mapValues(t.elevation, shadow))} as const;
+/** The shadows of each theme, as CSS box-shadow values. */
+export const elevation = ${json(mapValues(t.elevation, (e) => mapValues(e, shadow)))} as const;
 
 /** Durations, in milliseconds. */
 export const duration = ${json(t.duration)} as const;
@@ -52,8 +52,10 @@ function vars(prefix, o, unit = "") {
   return Object.entries(o).map(([k, v]) => `  --tanvo-${prefix}-${kebab(k)}: ${v}${unit};`);
 }
 
-function themeVars(colors) {
-  return vars("color", mapValues(colors, rgba)).join("\n");
+function themeVars(t, theme) {
+  return [...vars("color", mapValues(t.themes[theme], rgba)), ...vars("elevation", mapValues(t.elevation[theme], shadow))].join(
+    "\n",
+  );
 }
 
 function typeVars(scale) {
@@ -76,11 +78,10 @@ function tokensCss(t) {
   color-scheme: light dark;
   --tanvo-font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --tanvo-font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, monospace;
-${themeVars(t.themes.light)}
+${themeVars(t, "light")}
 ${typeVars(t.typography)}
 ${vars("spacing", t.spacing, "px").join("\n")}
 ${vars("radius", t.radius, "px").join("\n")}
-${vars("elevation", mapValues(t.elevation, shadow)).join("\n")}
 ${vars("duration", t.duration, "ms").join("\n")}
 ${vars(
   "easing",
@@ -92,7 +93,7 @@ ${vars("layout", t.layout, "px").join("\n")}
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-${indent(indent(themeVars(t.themes.dark).replace(/^ {2}/gm, "")))}
+${indent(indent(themeVars(t, "dark").replace(/^ {2}/gm, "")))}
   }
 }
 
@@ -102,7 +103,7 @@ ${indent(indent(themeVars(t.themes.dark).replace(/^ {2}/gm, "")))}
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-${themeVars(t.themes.dark)}
+${themeVars(t, "dark")}
 }
 `;
 }
@@ -118,7 +119,7 @@ function themeCss(t) {
     `  --text-${kebab(k)}--letter-spacing: var(--tanvo-type-${kebab(k)}-tracking);`,
   ]);
   const radii = Object.keys(t.radius).map((k) => `  --radius-${kebab(k)}: var(--tanvo-radius-${kebab(k)});`);
-  const shadows = Object.keys(t.elevation).map((k) => `  --shadow-${kebab(k)}: var(--tanvo-elevation-${kebab(k)});`);
+  const shadows = Object.keys(t.elevation.light).map((k) => `  --shadow-${kebab(k)}: var(--tanvo-elevation-${kebab(k)});`);
   const eases = Object.keys(t.easing).map((k) => `  --ease-${kebab(k)}: var(--tanvo-easing-${kebab(k)});`);
   const sizes = Object.keys(t.layout).map((k) => `  --spacing-${kebab(k)}: var(--tanvo-layout-${kebab(k)});`);
   return `${HEADER("/*", " */")}

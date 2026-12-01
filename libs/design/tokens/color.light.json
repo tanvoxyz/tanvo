@@ -30,12 +30,12 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.0431,
+          0.0392,
           0.0549,
-          0.0667
+          0.0745
         ],
         "alpha": 0.4,
-        "hex": "#0B0E11"
+        "hex": "#0A0E13"
       },
       "$description": "Translucent layer behind a modal dialog or drawer."
     },
@@ -103,16 +103,29 @@
       "$value": "{palette.jade.500}",
       "$description": "Keyboard focus ring."
     },
+    "focusRing": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0706,
+          0.6588,
+          0.5098
+        ],
+        "alpha": 0.24,
+        "hex": "#12A882"
+      },
+      "$description": "Translucent halo around a focused input, outside its accent border."
+    },
     "fill": {
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.0784,
+          0.0745,
           0.0941,
-          0.1137
+          0.1255
         ],
         "alpha": 0.05,
-        "hex": "#14181D"
+        "hex": "#131820"
       },
       "$description": "Translucent fill of hovered rows, ghost buttons and secondary controls."
     },
@@ -120,12 +133,12 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.0784,
+          0.0745,
           0.0941,
-          0.1137
+          0.1255
         ],
         "alpha": 0.09,
-        "hex": "#14181D"
+        "hex": "#131820"
       },
       "$description": "Translucent fill of pressed and selected secondary controls."
     },
@@ -212,6 +225,54 @@
     "chart6": {
       "$value": "{palette.neutral.450}",
       "$description": "Color of the chart series 6."
+    },
+    "avatar1": {
+      "$value": "{palette.jade.100}",
+      "$description": "Background of the avatars of color 1, one of six picked from the name."
+    },
+    "avatar1Fg": {
+      "$value": "{palette.jade.700}",
+      "$description": "Initials on avatar1."
+    },
+    "avatar2": {
+      "$value": "{palette.blue.100}",
+      "$description": "Background of the avatars of color 2, one of six picked from the name."
+    },
+    "avatar2Fg": {
+      "$value": "{palette.blue.700}",
+      "$description": "Initials on avatar2."
+    },
+    "avatar3": {
+      "$value": "{palette.violet.100}",
+      "$description": "Background of the avatars of color 3, one of six picked from the name."
+    },
+    "avatar3Fg": {
+      "$value": "{palette.violet.700}",
+      "$description": "Initials on avatar3."
+    },
+    "avatar4": {
+      "$value": "{palette.amber.100}",
+      "$description": "Background of the avatars of color 4, one of six picked from the name."
+    },
+    "avatar4Fg": {
+      "$value": "{palette.amber.700}",
+      "$description": "Initials on avatar4."
+    },
+    "avatar5": {
+      "$value": "{palette.red.100}",
+      "$description": "Background of the avatars of color 5, one of six picked from the name."
+    },
+    "avatar5Fg": {
+      "$value": "{palette.red.700}",
+      "$description": "Initials on avatar5."
+    },
+    "avatar6": {
+      "$value": "{palette.green.100}",
+      "$description": "Background of the avatars of color 6, one of six picked from the name."
+    },
+    "avatar6Fg": {
+      "$value": "{palette.green.700}",
+      "$description": "Initials on avatar6."
     }
   }
 }

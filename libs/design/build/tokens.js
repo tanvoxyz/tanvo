@@ -2,7 +2,7 @@
 // their references, into plain values the emitters write for each language.
 import StyleDictionary from "style-dictionary";
 
-const BASE = ["palette", "spacing", "radius", "elevation", "motion", "typography", "layout"];
+const BASE = ["palette", "spacing", "radius", "motion", "typography", "layout"];
 export const THEMES = ["light", "dark"];
 
 // Text and background pairs that must meet WCAG AA (4.5:1) in every theme.
@@ -26,6 +26,7 @@ const CONTRAST_PAIRS = [
   ["infoFg", "infoSubtle"],
   ["violetFg", "violetSubtle"],
   ["dangerFg", "background"],
+  ...[1, 2, 3, 4, 5, 6].map((i) => [`avatar${i}Fg`, `avatar${i}`]),
 ];
 
 async function resolve(names) {
@@ -55,6 +56,10 @@ function color(v) {
 function px(v) {
   if (v.unit !== "px") throw new Error(`unit ${v.unit}, want px`);
   return v.value;
+}
+
+function layer(v) {
+  return { color: color(v.color), x: px(v.offsetX), y: px(v.offsetY), blur: px(v.blur), spread: px(v.spread) };
 }
 
 function ms(v) {
@@ -91,13 +96,6 @@ export async function readTokens() {
     ),
     spacing: leaves(base.spacing, px),
     radius: leaves(base.radius, px),
-    elevation: leaves(base.elevation, (v) => ({
-      color: color(v.color),
-      x: px(v.offsetX),
-      y: px(v.offsetY),
-      blur: px(v.blur),
-      spread: px(v.spread),
-    })),
     duration: leaves(base.motion.duration, ms),
     easing: leaves(base.motion.easing, (v) => v),
     typography: leaves(base.typography, (v) => ({
@@ -108,10 +106,13 @@ export async function readTokens() {
     })),
     layout: leaves(base.layout, px),
     themes: {},
+    elevation: {},
   };
   for (const theme of THEMES) {
-    const t = await resolve(["palette", `color.${theme}`]);
+    const t = await resolve(["palette", `color.${theme}`, `elevation.${theme}`]);
     tokens.themes[theme] = leaves(t.color, color);
+    // A shadow is one layer or a list of them, drawn first on top.
+    tokens.elevation[theme] = leaves(t.elevation, (v) => (Array.isArray(v) ? v : [v]).map(layer));
   }
   checkContrast(tokens.themes);
   return tokens;

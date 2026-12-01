@@ -3,9 +3,10 @@
     "$description": "Corner radii.",
     "$type": "dimension",
     "xs": { "$value": { "value": 4, "unit": "px" }, "$description": "Badges, checkboxes, keyboard keys." },
-    "sm": { "$value": { "value": 6, "unit": "px" }, "$description": "Buttons, inputs, menu items." },
-    "md": { "$value": { "value": 8, "unit": "px" }, "$description": "Cards, popovers, tables." },
-    "lg": { "$value": { "value": 12, "unit": "px" }, "$description": "Dialogs, drawers, large panels." },
+    "sm": { "$value": { "value": 6, "unit": "px" }, "$description": "Menu items, small buttons and segmented controls." },
+    "md": { "$value": { "value": 8, "unit": "px" }, "$description": "Buttons, inputs, popovers and tables." },
+    "lg": { "$value": { "value": 12, "unit": "px" }, "$description": "Cards, panels and callouts." },
+    "xl": { "$value": { "value": 16, "unit": "px" }, "$description": "Dialogs, drawers and the command palette." },
     "full": { "$value": { "value": 9999, "unit": "px" }, "$description": "Pills, avatars, switches." }
   }
 }

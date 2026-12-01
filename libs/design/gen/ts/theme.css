@@ -29,6 +29,7 @@
   --color-accent-fg: var(--tanvo-color-accent-fg);
   --color-accent-subtle: var(--tanvo-color-accent-subtle);
   --color-focus: var(--tanvo-color-focus);
+  --color-focus-ring: var(--tanvo-color-focus-ring);
   --color-fill: var(--tanvo-color-fill);
   --color-fill-strong: var(--tanvo-color-fill-strong);
   --color-success: var(--tanvo-color-success);
@@ -52,6 +53,18 @@
   --color-chart-4: var(--tanvo-color-chart-4);
   --color-chart-5: var(--tanvo-color-chart-5);
   --color-chart-6: var(--tanvo-color-chart-6);
+  --color-avatar-1: var(--tanvo-color-avatar-1);
+  --color-avatar-1-fg: var(--tanvo-color-avatar-1-fg);
+  --color-avatar-2: var(--tanvo-color-avatar-2);
+  --color-avatar-2-fg: var(--tanvo-color-avatar-2-fg);
+  --color-avatar-3: var(--tanvo-color-avatar-3);
+  --color-avatar-3-fg: var(--tanvo-color-avatar-3-fg);
+  --color-avatar-4: var(--tanvo-color-avatar-4);
+  --color-avatar-4-fg: var(--tanvo-color-avatar-4-fg);
+  --color-avatar-5: var(--tanvo-color-avatar-5);
+  --color-avatar-5-fg: var(--tanvo-color-avatar-5-fg);
+  --color-avatar-6: var(--tanvo-color-avatar-6);
+  --color-avatar-6-fg: var(--tanvo-color-avatar-6-fg);
   --font-sans: var(--tanvo-font-sans);
   --font-mono: var(--tanvo-font-mono);
   --text-display: var(--tanvo-type-display-size);
@@ -94,6 +107,7 @@
   --radius-sm: var(--tanvo-radius-sm);
   --radius-md: var(--tanvo-radius-md);
   --radius-lg: var(--tanvo-radius-lg);
+  --radius-xl: var(--tanvo-radius-xl);
   --radius-full: var(--tanvo-radius-full);
   --shadow-sm: var(--tanvo-elevation-sm);
   --shadow-md: var(--tanvo-elevation-md);

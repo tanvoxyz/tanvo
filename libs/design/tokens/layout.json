@@ -8,9 +8,9 @@
     "content": { "$value": { "value": 1280, "unit": "px" }, "$description": "Largest width of a page's content." },
     "form": { "$value": { "value": 720, "unit": "px" }, "$description": "Largest width of a form page." },
     "drawer": { "$value": { "value": 520, "unit": "px" }, "$description": "Width of a drawer and of the preview pane beside a list." },
-    "control": { "$value": { "value": 36, "unit": "px" }, "$description": "Height of buttons and inputs." },
-    "controlSmall": { "$value": { "value": 28, "unit": "px" }, "$description": "Height of small buttons and inputs, in toolbars and tables." },
-    "row": { "$value": { "value": 44, "unit": "px" }, "$description": "Height of a table row." },
-    "rowCompact": { "$value": { "value": 36, "unit": "px" }, "$description": "Height of a table row in the compact density." }
+    "control": { "$value": { "value": 40, "unit": "px" }, "$description": "Height of buttons and inputs." },
+    "controlSmall": { "$value": { "value": 32, "unit": "px" }, "$description": "Height of small buttons and inputs, in toolbars and tables." },
+    "row": { "$value": { "value": 48, "unit": "px" }, "$description": "Height of a table row." },
+    "rowCompact": { "$value": { "value": 40, "unit": "px" }, "$description": "Height of a table row in the compact density." }
   }
 }
