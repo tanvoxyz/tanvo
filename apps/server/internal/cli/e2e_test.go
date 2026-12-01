@@ -153,6 +153,35 @@ func startPostgresContainer(t *testing.T) (*dockertest.Container, string) {
 	return c, dsn
 }
 
+// appRole creates, on the migrated database of the owner's dsn, a login
+// role without BYPASSRLS allowed to read and write every table, as Tanvo
+// Cloud serves traffic (store doc), and returns the environment serving
+// as that role with row-level security on.
+func appRole(t *testing.T, dsn string, environ []string) []string {
+	t.Helper()
+	ctx := t.Context()
+	conn, err := pgx.Connect(ctx, dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close(ctx)
+	if _, err := conn.Exec(ctx, `CREATE ROLE tanvo_app LOGIN PASSWORD 'tanvo_app' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := conn.Exec(ctx, `DO $$ DECLARE s text; BEGIN
+		FOR s IN SELECT nspname FROM pg_namespace WHERE nspname NOT LIKE 'pg\_%' AND nspname <> 'information_schema' LOOP
+			EXECUTE format('GRANT USAGE ON SCHEMA %I TO tanvo_app', s);
+			EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA %I TO tanvo_app', s);
+			EXECUTE format('GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA %I TO tanvo_app', s);
+			EXECUTE format('GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA %I TO tanvo_app', s);
+		END LOOP; END $$`); err != nil {
+		t.Fatal(err)
+	}
+	app := strings.Replace(dsn, "tanvo:tanvo@", "tanvo_app:tanvo_app@", 1)
+	out := slices.DeleteFunc(slices.Clone(environ), func(e string) bool { return strings.HasPrefix(e, "TANVO_DATABASE_URL=") })
+	return append(out, "TANVO_DATABASE_URL="+app, "TANVO_DATABASE_ROW_LEVEL_SECURITY=true")
+}
+
 // TestServeSmoke migrates a fresh database, serves every role, ingests an
 // event over the REST API, reads it back from the event store and shuts
 // down cleanly.
@@ -186,7 +215,8 @@ func TestServeSmoke(t *testing.T) {
 
 	org, secret := seed(t, dsn)
 
-	srv, base, stop := serve(t, environ, logs)
+	// The server runs as a role subject to row-level security.
+	srv, base, stop := serve(t, appRole(t, dsn, environ), logs)
 	if err := expect(ctx, base+"/healthz", http.StatusOK); err != nil {
 		t.Fatalf("liveness: %v", err)
 	}

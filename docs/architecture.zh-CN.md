@@ -240,7 +240,7 @@ ee/* ──▶ proto / ee/*  (never any other in-repo module)
 ### 5.4 租户隔离
 * 每张业务表都把 `organization_id` 作为主键或某个唯一索引的第一列，每个查询都按它过滤。
 * 例外是 x402 结算的支付摘要和交易哈希，它们在所有组织间唯一，使共用收款地址的两个组织绝不会为同一笔转账都入账（[领域模型 §24](domain.zh-CN.md#24-设计决定)，第 14 条）；以及发票的 x402 支付令牌，它是一个带唯一索引的列，由发票支付链接设置（[领域模型 §11.1](domain.zh-CN.md#111-字段)）。读取仍按组织过滤。
-* Tanvo Cloud 另外启用绑定到 `SET LOCAL tanvo.organization_id` 的行级安全策略，作为纵深防御。
+* 除 `job_outbox`（由中继跨组织读取）外，每张带 `organization_id` 的表都启用了行级安全，策略为 `tenant_isolation`，绑定到事务设置 `tanvo.organization_id`（`set_config(…, true)`，同 `SET LOCAL`）；`*` 允许所有组织，用于明确跨组织的查找。策略未强制，因此所有者角色会绕过它：自托管安装以所有者身份连接，`TANVO_DATABASE_ROW_LEVEL_SECURITY` 关闭；Tanvo Cloud 以没有 `BYPASSRLS` 的角色提供服务并打开该选项，作为纵深防御。存储的一致性测试套件、RPC 测试套件和 CLI 冒烟测试都以这样的角色运行，并有一个测试检查：未设置该值或设为另一个组织的事务看不到任何行。
 * 每个组织都有生命周期状态（`active`、`read_only`、`moved`）和放置纪元，在 RPC、支付服务商 webhook、任务和时钟上执行；自托管运维者用 `tanvo admin org set-state` 做维护，Tanvo Cloud 用它们做迁移（[Cloud §7.2](cloud.zh-CN.md#72-组织生命周期)）。
 
 ### 5.5 约定
