@@ -87,7 +87,9 @@ type OAuthStart struct {
 
 // StartOAuth returns the provider's consent page of the integration id,
 // redirecting to redirectURI (replacing lago's Nango connect flow). The
-// state and redirect URI are kept until [Service.CompleteOAuth].
+// state and redirect URI are kept until [Service.CompleteOAuth]; the
+// state is routable ([core.ScopedToken]), so that the callback reaches the
+// organization's cell.
 func (s *Service) StartOAuth(ctx context.Context, org core.OrganizationID, id core.IntegrationID, redirectURI string) (OAuthStart, error) {
 	i, conn, g, err := s.oauth(ctx, org, id)
 	if err != nil {
@@ -97,7 +99,7 @@ func (s *Service) StartOAuth(ctx context.Context, org core.OrganizationID, id co
 	if _, err := s.rand.Read(b); err != nil {
 		return OAuthStart{}, fmt.Errorf("integration %s: oauth state: %w", i.Code, err)
 	}
-	state := hex.EncodeToString(b)
+	state := core.ScopedToken(org, hex.EncodeToString(b))
 	u, err := g.AuthorizationURL(conn, redirectURI, state)
 	if err != nil {
 		return OAuthStart{}, fmt.Errorf("integration %s: authorization url: %w", i.Code, err)

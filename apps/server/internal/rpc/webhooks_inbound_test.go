@@ -69,17 +69,19 @@ func TestInboundWebhooks(t *testing.T) {
 		wantBody string
 		stored   bool
 	}{
-		{name: "stored", path: fmt.Sprintf("/webhooks/stripe/%s", stripeConn), want: http.StatusOK, stored: true},
-		{name: "adyen acknowledgement", path: fmt.Sprintf("/webhooks/adyen/%s", adyenConn), want: http.StatusOK, wantBody: "[accepted]", stored: true},
-		{name: "not a payment provider", path: fmt.Sprintf("/webhooks/hubspot/%s", stripeConn), want: http.StatusNotFound},
-		{name: "bad connection id", path: "/webhooks/stripe/nope", want: http.StatusNotFound},
-		{name: "unknown connection", path: fmt.Sprintf("/webhooks/stripe/%s", core.NewID[core.IntegrationID](ids)), want: http.StatusNotFound},
+		{name: "stored", path: fmt.Sprintf("/webhooks/stripe/%s/%s", org, stripeConn), want: http.StatusOK, stored: true},
+		{name: "adyen acknowledgement", path: fmt.Sprintf("/webhooks/adyen/%s/%s", org, adyenConn), want: http.StatusOK, wantBody: "[accepted]", stored: true},
+		{name: "not a payment provider", path: fmt.Sprintf("/webhooks/hubspot/%s/%s", org, stripeConn), want: http.StatusNotFound},
+		{name: "bad connection id", path: fmt.Sprintf("/webhooks/stripe/%s/nope", org), want: http.StatusNotFound},
+		{name: "unknown connection", path: fmt.Sprintf("/webhooks/stripe/%s/%s", org, core.NewID[core.IntegrationID](ids)), want: http.StatusNotFound},
+		{name: "connection of another organization", path: fmt.Sprintf("/webhooks/stripe/%s/%s", core.NewID[core.OrganizationID](ids), stripeConn), want: http.StatusNotFound},
+		{name: "bad organization id", path: fmt.Sprintf("/webhooks/stripe/nope/%s", stripeConn), want: http.StatusNotFound},
 		{
-			name: "invalid signature", path: fmt.Sprintf("/webhooks/stripe/%s", stripeConn),
+			name: "invalid signature", path: fmt.Sprintf("/webhooks/stripe/%s/%s", org, stripeConn),
 			err: fmt.Errorf("verify: %w", payments.ErrInvalidWebhook), want: http.StatusBadRequest, stored: true,
 		},
 		{
-			name: "storage failure", path: fmt.Sprintf("/webhooks/stripe/%s", stripeConn),
+			name: "storage failure", path: fmt.Sprintf("/webhooks/stripe/%s/%s", org, stripeConn),
 			err: errors.New("database down"), want: http.StatusInternalServerError, stored: true,
 		},
 	}

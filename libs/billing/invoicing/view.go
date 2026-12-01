@@ -405,7 +405,7 @@ func (v *viewer) fee(ctx context.Context, f *invoice.Fee) (FeeView, error) {
 func (v *viewer) invoice(ctx context.Context, inv *invoice.Invoice, full bool) (*InvoiceView, error) {
 	out := &InvoiceView{Invoice: inv}
 	if inv.X402PaymentToken != nil && v.x402PaymentURLs != "" {
-		out.X402PaymentURL = v.x402PaymentURLs + *inv.X402PaymentToken
+		out.X402PaymentURL = v.x402PaymentURLs + core.ScopedToken(inv.OrganizationID, *inv.X402PaymentToken)
 	}
 	v.invCust[inv.ID] = inv.CustomerID
 	if inv.Status == invoice.StatusVoided {

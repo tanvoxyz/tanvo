@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"strings"
 	"time"
 
 	"github.com/tanvoxyz/tanvo/libs/core"
@@ -23,8 +24,8 @@ const (
 	CodeForbiddenValues = "forbidden_values"
 )
 
-// APIKeyPrefixLength is the number of leading secret characters kept for
-// display.
+// APIKeyPrefixLength is the number of leading characters of a key's
+// secret part kept for display.
 const APIKeyPrefixLength = 8
 
 // APIKey is an organization-scoped API credential (domain §5.5). The
@@ -59,19 +60,33 @@ func HashToken(secret string) []byte {
 	return h[:]
 }
 
-// GenerateAPIKey returns a new key with full access and its secret, read
-// from rand (crypto/rand.Reader in production): 32 random bytes encoded in
-// unpadded URL-safe base64.
+// GenerateAPIKey returns a new key with full access and its value, a
+// routable key ([core.APIKey]) whose secret part is 32 bytes read from
+// rand (crypto/rand.Reader in production), encoded in unpadded URL-safe
+// base64.
 func GenerateAPIKey(id core.APIKeyID, org core.OrganizationID, rand io.Reader, now time.Time) (*APIKey, string, error) {
 	b := make([]byte, 32)
 	if _, err := io.ReadFull(rand, b); err != nil {
 		return nil, "", fmt.Errorf("generate api key: %w", err)
 	}
 	secret := base64.RawURLEncoding.EncodeToString(b)
+	value := core.APIKey(org, secret)
 	return &APIKey{
-		ID: id, OrganizationID: org, TokenHash: HashToken(secret), Prefix: secret[:APIKeyPrefixLength],
+		ID: id, OrganizationID: org, TokenHash: HashToken(value), Prefix: APIKeyPrefix(value),
 		CreatedAt: now, UpdatedAt: now,
-	}, secret, nil
+	}, value, nil
+}
+
+// APIKeyPrefix returns the characters of a key value kept for display:
+// the first [APIKeyPrefixLength] of its secret part, after the
+// organization of a routable key. value has at least that many.
+func APIKeyPrefix(value string) string {
+	if rest, ok := strings.CutPrefix(value, core.APIKeyScheme); ok {
+		if _, part, ok := strings.Cut(rest, "_"); ok && part != "" {
+			value = part
+		}
+	}
+	return value[:min(APIKeyPrefixLength, len(value))]
 }
 
 // Validate checks the invariants of domain §5.5.

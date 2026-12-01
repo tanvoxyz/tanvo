@@ -17,7 +17,7 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/money"
 )
 
-var x402LinkPattern = regexp.MustCompile(`\A` + regexp.QuoteMeta(rpctest.APIURL) + `/x402/invoice_payments/[0-9a-f]{64}\z`)
+var x402LinkPattern = regexp.MustCompile(`\A` + regexp.QuoteMeta(rpctest.APIURL) + `/x402/invoice_payments/[0-9a-f-]{36}\.[0-9a-f]{64}\z`)
 
 // source: spec/requests/api/v1/invoices_controller_spec.rb:1397-1497
 func TestGenerateInvoiceX402PaymentURL(t *testing.T) {

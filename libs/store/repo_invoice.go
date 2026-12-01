@@ -286,18 +286,16 @@ func (r invoiceRepo) GetByNumber(ctx context.Context, org core.OrganizationID, n
 	return invoiceOf(row)
 }
 
-// FindByX402PaymentToken is not organization-scoped: it routes the public
-// x402 payment links.
-func (r invoiceRepo) FindByX402PaymentToken(ctx context.Context, token string) (core.OrganizationID, core.InvoiceID, error) {
-	q, err := r.t.queriesAll(ctx)
+func (r invoiceRepo) FindByX402PaymentToken(ctx context.Context, org core.OrganizationID, token string) (core.InvoiceID, error) {
+	q, err := r.t.queries(ctx, org)
 	if err != nil {
-		return core.OrganizationID{}, core.InvoiceID{}, err
+		return core.InvoiceID{}, err
 	}
-	row, err := q.FindInvoiceByX402PaymentToken(ctx, &token)
+	id, err := q.FindInvoiceByX402PaymentToken(ctx, db.FindInvoiceByX402PaymentTokenParams{OrganizationID: org.UUID(), X402PaymentToken: &token})
 	if err != nil {
-		return core.OrganizationID{}, core.InvoiceID{}, getErr("invoice", "x402 payment token", err)
+		return core.InvoiceID{}, getErr("invoice", "x402 payment token", err)
 	}
-	return idOf[core.OrganizationID](row.OrganizationID), idOf[core.InvoiceID](row.ID), nil
+	return idOf[core.InvoiceID](id), nil
 }
 
 func (r invoiceRepo) GetRegenerated(ctx context.Context, org core.OrganizationID, voided core.InvoiceID) (*invoice.Invoice, error) {

@@ -17,7 +17,8 @@ import (
 )
 
 // X402InvoicePaymentPath is the path of an invoice's x402 payment link,
-// before its token; [X402InvoicePaymentPatterns] are its routes.
+// before its routable token ([core.ScopedToken]: the organization, ".",
+// the invoice's token); [X402InvoicePaymentPatterns] are its routes.
 const X402InvoicePaymentPath = "/x402/invoice_payments/"
 
 // X402InvoicePaymentPatterns are the routes of the invoice payment links:
@@ -49,11 +50,12 @@ var x402InvoiceRefusals = []string{x402pay.CodeInvoiceCurrencyNotSupported, x402
 //
 // Errors are rendered as lago's: {status, error, code, error_details}.
 type X402InvoicePayments struct {
-	// Tx finds the invoice of a token in every organization.
+	// Tx finds the invoice of a token in the organization it names.
 	Tx port.Transactor
 	// X402 challenges and settles the payments.
 	X402 *x402pay.Service
-	// PaymentURLs is the base of the payment links, the token appended.
+	// PaymentURLs is the base of the payment links, the routable token
+	// appended.
 	PaymentURLs string
 	// Log reports the failures.
 	Log *slog.Logger
@@ -95,14 +97,15 @@ func (h *X402InvoicePayments) ServeHTTP(w http.ResponseWriter, r *http.Request) 
 	writeJSON(w, http.StatusOK, receipt)
 }
 
-// invoice returns the invoice whose payment token is token.
-func (h *X402InvoicePayments) invoice(ctx context.Context, token string) (*invoice.Invoice, error) {
-	if !validPaymentToken(token) {
+// invoice returns the invoice of the routable payment token scoped.
+func (h *X402InvoicePayments) invoice(ctx context.Context, scoped string) (*invoice.Invoice, error) {
+	org, token, ok := core.SplitScopedToken(scoped)
+	if !ok || !validPaymentToken(token) {
 		return nil, core.NotFound("invoice")
 	}
 	var inv *invoice.Invoice
 	err := h.Tx.InTx(ctx, func(ctx context.Context, r port.Repos) error {
-		org, id, err := r.Invoices.FindByX402PaymentToken(ctx, token)
+		id, err := r.Invoices.FindByX402PaymentToken(ctx, org, token)
 		if err != nil {
 			return err
 		}
@@ -131,7 +134,7 @@ func (h *X402InvoicePayments) renderChallenge(ctx context.Context, w http.Respon
 	}
 	token := ""
 	if inv.X402PaymentToken != nil {
-		token = *inv.X402PaymentToken
+		token = core.ScopedToken(inv.OrganizationID, *inv.X402PaymentToken)
 	}
 	challenge := x402pay.PaymentRequired(requirements, x402pay.InvoiceResource(h.PaymentURLs+token, inv.Number), refusal)
 	if !setHeader(w, x402pay.HeaderPaymentRequired, challenge) {

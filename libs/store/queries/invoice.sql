@@ -433,11 +433,9 @@ ORDER BY created_at, id;
 -- name: DeleteInvoiceCreditsByInvoice :exec
 DELETE FROM invoice_credits WHERE organization_id = @organization_id AND invoice_id = @invoice_id;
 
--- FindInvoiceByX402PaymentToken is cross-organization (the public x402
--- payment links): the invoice holding the token, unique across all
--- organizations.
 -- name: FindInvoiceByX402PaymentToken :one
-SELECT organization_id, id FROM invoices WHERE x402_payment_token = @x402_payment_token;
+SELECT id FROM invoices
+WHERE organization_id = @organization_id AND x402_payment_token = @x402_payment_token;
 
 -- name: SaveInvoiceStep :execrows
 INSERT INTO invoice_steps (organization_id, invoice_id, kind, status, attempt, error, updated_at)

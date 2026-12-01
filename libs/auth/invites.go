@@ -63,7 +63,7 @@ type InviteRequest struct {
 type CreatedInvite struct {
 	// Invite is the stored invite.
 	Invite *access.Invite
-	// Token is the invite secret.
+	// Token is the invite secret, routable ([core.ScopedToken]).
 	Token string
 	// URL is the invitation link.
 	URL string
@@ -183,10 +183,12 @@ func (s *Invites) Create(ctx context.Context, req InviteRequest) (*CreatedInvite
 		if err := v.Err(); err != nil {
 			return err
 		}
-		token, err := NewSecret(s.d.Rand, secretBytes)
+		secret, err := NewSecret(s.d.Rand, secretBytes)
 		if err != nil {
 			return err
 		}
+		// The token is routable: the organization, then the secret.
+		token := core.ScopedToken(req.OrganizationID, secret)
 		now := s.d.now()
 		inv := access.NewInvite(core.NewID[core.InviteID](s.d.IDs), req.OrganizationID, email, req.RoleIDs, HashSecret(token), now.Add(s.cfg.Validity), now)
 		if err := inv.Validate(); err != nil {
@@ -297,7 +299,7 @@ func (s *Invites) Revoke(ctx context.Context, org core.OrganizationID, id core.I
 
 // pendingInvite returns the pending invite of token, or "invite_not_found".
 func pendingInvite(ctx context.Context, r port.Repos, token string) (*access.Invite, error) {
-	if token == "" {
+	if _, ok := core.OrganizationOf(token); !ok {
 		return nil, notFound("invite")
 	}
 	return pendingInviteByHash(ctx, r, HashSecret(token))

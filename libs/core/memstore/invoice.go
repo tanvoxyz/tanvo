@@ -192,12 +192,14 @@ func (r invoiceRepo) GetByNumber(_ context.Context, org core.OrganizationID, num
 	return inv, nil
 }
 
-func (r invoiceRepo) FindByX402PaymentToken(_ context.Context, token string) (core.OrganizationID, core.InvoiceID, error) {
-	inv, ok := r.d.invoices.first(func(x *invoice.Invoice) bool { return x.X402PaymentToken != nil && *x.X402PaymentToken == token })
+func (r invoiceRepo) FindByX402PaymentToken(_ context.Context, org core.OrganizationID, token string) (core.InvoiceID, error) {
+	inv, ok := r.d.invoices.first(func(x *invoice.Invoice) bool {
+		return x.OrganizationID == org && x.X402PaymentToken != nil && *x.X402PaymentToken == token
+	})
 	if !ok {
-		return core.OrganizationID{}, core.InvoiceID{}, notFound("invoice", stringer(token))
+		return core.InvoiceID{}, notFound("invoice", stringer(token))
 	}
-	return inv.OrganizationID, inv.ID, nil
+	return inv.ID, nil
 }
 
 func (r invoiceRepo) GetRegenerated(_ context.Context, org core.OrganizationID, voided core.InvoiceID) (*invoice.Invoice, error) {

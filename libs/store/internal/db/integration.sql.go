@@ -1196,20 +1196,6 @@ func (q *Queries) ListIntegrationsByProvider(ctx context.Context, arg ListIntegr
 	return items, nil
 }
 
-const organizationOfPaymentIntegration = `-- name: OrganizationOfPaymentIntegration :one
-SELECT organization_id FROM integrations
-WHERE id = $1 AND category = 'payment' AND deleted_at IS NULL
-`
-
-// OrganizationOfPaymentIntegration is cross-organization (provider
-// webhook routing): the organization of a live payment integration.
-func (q *Queries) OrganizationOfPaymentIntegration(ctx context.Context, id uuid.UUID) (uuid.UUID, error) {
-	row := q.db.QueryRow(ctx, organizationOfPaymentIntegration, id)
-	var organization_id uuid.UUID
-	err := row.Scan(&organization_id)
-	return organization_id, err
-}
-
 const updateBillingObjectConnection = `-- name: UpdateBillingObjectConnection :execrows
 UPDATE billing_object_connections SET
   organization_id = $1, id = $2, subscription_id = $3, wallet_id = $4,

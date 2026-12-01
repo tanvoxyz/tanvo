@@ -107,9 +107,11 @@ type payAnswer struct {
 	body   map[string]any
 }
 
+// call calls the payment link of token, routed to the invoice's
+// organization.
 func (p *payLinkSetup) call(t *testing.T, method, token, signature string) payAnswer {
 	t.Helper()
-	req, err := http.NewRequestWithContext(t.Context(), method, p.s.URL+"/x402/invoice_payments/"+token, nil)
+	req, err := http.NewRequestWithContext(t.Context(), method, p.s.URL+"/x402/invoice_payments/"+core.ScopedToken(p.inv.OrganizationID, token), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -169,7 +171,7 @@ func TestX402InvoicePaymentChallenge(t *testing.T) {
 	}
 	ch := got.challenge()
 	resource := map[string]any{
-		"url": rpctest.APIURL + "/x402/invoice_payments/" + payToken, "description": "Invoice " + p.inv.Number, "mimeType": "application/json",
+		"url": rpctest.APIURL + "/x402/invoice_payments/" + core.ScopedToken(p.inv.OrganizationID, payToken), "description": "Invoice " + p.inv.Number, "mimeType": "application/json",
 	}
 	if !sameAsJSON(t, ch["resource"], resource) || ch["x402Version"] != json.Number("2") {
 		t.Errorf("challenge: got = %v, want = version 2 on %v", ch, resource)

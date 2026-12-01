@@ -129,7 +129,7 @@ func providerWebhookURL(apiURL string) func(payment.Connection) string {
 	}
 	base := strings.TrimRight(apiURL, "/")
 	return func(c payment.Connection) string {
-		return base + "/webhooks/" + string(c.Provider) + "/" + c.ID.String()
+		return base + "/webhooks/" + string(c.Provider) + "/" + c.OrganizationID.String() + "/" + c.ID.String()
 	}
 }
 

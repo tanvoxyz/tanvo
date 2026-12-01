@@ -731,22 +731,20 @@ func (q *Queries) DiscardUninvoicedFee(ctx context.Context, arg DiscardUninvoice
 }
 
 const findInvoiceByX402PaymentToken = `-- name: FindInvoiceByX402PaymentToken :one
-SELECT organization_id, id FROM invoices WHERE x402_payment_token = $1
+SELECT id FROM invoices
+WHERE organization_id = $1 AND x402_payment_token = $2
 `
 
-type FindInvoiceByX402PaymentTokenRow struct {
-	OrganizationID uuid.UUID
-	ID             uuid.UUID
+type FindInvoiceByX402PaymentTokenParams struct {
+	OrganizationID   uuid.UUID
+	X402PaymentToken *string
 }
 
-// FindInvoiceByX402PaymentToken is cross-organization (the public x402
-// payment links): the invoice holding the token, unique across all
-// organizations.
-func (q *Queries) FindInvoiceByX402PaymentToken(ctx context.Context, x402PaymentToken *string) (FindInvoiceByX402PaymentTokenRow, error) {
-	row := q.db.QueryRow(ctx, findInvoiceByX402PaymentToken, x402PaymentToken)
-	var i FindInvoiceByX402PaymentTokenRow
-	err := row.Scan(&i.OrganizationID, &i.ID)
-	return i, err
+func (q *Queries) FindInvoiceByX402PaymentToken(ctx context.Context, arg FindInvoiceByX402PaymentTokenParams) (uuid.UUID, error) {
+	row := q.db.QueryRow(ctx, findInvoiceByX402PaymentToken, arg.OrganizationID, arg.X402PaymentToken)
+	var id uuid.UUID
+	err := row.Scan(&id)
+	return id, err
 }
 
 const findInvoiceSubscriptionByCharges = `-- name: FindInvoiceSubscriptionByCharges :one

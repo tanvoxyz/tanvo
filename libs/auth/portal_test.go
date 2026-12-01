@@ -45,10 +45,18 @@ func TestPortalTokens(t *testing.T) {
 			return tok, nil
 		}},
 		{name: "tampered payload", mutate: func(tok string, _ *testClock) (string, *PortalTokens) {
-			p, s, _ := strings.Cut(tok, ".")
-			raw, _ := base64.RawURLEncoding.DecodeString(p)
+			parts := strings.Split(tok, ".")
+			raw, _ := base64.RawURLEncoding.DecodeString(parts[1])
 			raw = []byte(strings.Replace(string(raw), cus.String(), core.NewID[core.CustomerID](ids).String(), 1))
-			return base64.RawURLEncoding.EncodeToString(raw) + "." + s, nil
+			return parts[0] + "." + base64.RawURLEncoding.EncodeToString(raw) + "." + parts[2], nil
+		}},
+		{name: "routed to another organization", mutate: func(tok string, _ *testClock) (string, *PortalTokens) {
+			_, signed, _ := core.SplitScopedToken(tok)
+			return core.ScopedToken(core.NewID[core.OrganizationID](ids), signed), nil
+		}},
+		{name: "without its organization", mutate: func(tok string, _ *testClock) (string, *PortalTokens) {
+			_, signed, _ := core.SplitScopedToken(tok)
+			return signed, nil
 		}},
 		{name: "tampered signature", mutate: func(tok string, _ *testClock) (string, *PortalTokens) { return tok[:len(tok)-2] + "AA", nil }},
 		{name: "garbage", mutate: func(string, *testClock) (string, *PortalTokens) { return "not-a-token", nil }},
@@ -86,6 +94,9 @@ func TestPortalTokens(t *testing.T) {
 			}
 			if err != nil && !errors.Is(err, ErrUnauthenticated) {
 				t.Errorf("got = %v, want = ErrUnauthenticated", err)
+			}
+			if routed, ok := core.OrganizationOf(tok); tt.ok && (!ok || routed != org) {
+				t.Errorf("OrganizationOf(token) got = %v, %v, want = %v, true", routed, ok, org)
 			}
 			if err == nil && (got.OrganizationID != org || got.CustomerID != cus) {
 				t.Errorf("claims = %+v", got)

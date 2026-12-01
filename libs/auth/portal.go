@@ -46,8 +46,10 @@ type portalPayload struct {
 	PortalClaims
 }
 
-// PortalTokens issues and verifies stateless customer portal tokens:
-// base64url(payload) "." base64url(HMAC-SHA256(payload)). Several keys may
+// PortalTokens issues and verifies stateless customer portal tokens,
+// routable ([core.ScopedToken]): the organization ID "." base64url(payload)
+// "." base64url(HMAC-SHA256(payload)), the payload naming the organization
+// again. Several keys may
 // be configured for rotation; tokens are signed with the current one and
 // verified with the key their kid names.
 type PortalTokens struct {
@@ -109,14 +111,18 @@ func (t *PortalTokens) Issue(org core.OrganizationID, customer core.CustomerID) 
 		return "", PortalClaims{}, fmt.Errorf("portal token: %w", err)
 	}
 	enc := base64.RawURLEncoding
-	return enc.EncodeToString(payload) + "." + enc.EncodeToString(t.sign(t.current, payload)), c, nil
+	return core.ScopedToken(org, enc.EncodeToString(payload)+"."+enc.EncodeToString(t.sign(t.current, payload))), c, nil
 }
 
 // Verify checks the signature in constant time and the expiry of token and
 // returns its claims; any failure is [ErrUnauthenticated].
 func (t *PortalTokens) Verify(token string) (PortalClaims, error) {
 	enc := base64.RawURLEncoding
-	p, s, ok := strings.Cut(token, ".")
+	org, signed, ok := core.SplitScopedToken(token)
+	if !ok {
+		return PortalClaims{}, ErrUnauthenticated
+	}
+	p, s, ok := strings.Cut(signed, ".")
 	if !ok {
 		return PortalClaims{}, ErrUnauthenticated
 	}
@@ -132,7 +138,7 @@ func (t *PortalTokens) Verify(token string) (PortalClaims, error) {
 	if _, ok := t.keys[pl.KeyID]; !ok || !hmac.Equal(sig, t.sign(pl.KeyID, payload)) {
 		return PortalClaims{}, ErrUnauthenticated
 	}
-	if !t.clock.Now().Before(pl.ExpiresAt) || pl.OrganizationID.IsZero() || pl.CustomerID.IsZero() {
+	if !t.clock.Now().Before(pl.ExpiresAt) || pl.OrganizationID != org || pl.CustomerID.IsZero() {
 		return PortalClaims{}, ErrUnauthenticated
 	}
 	return pl.PortalClaims, nil

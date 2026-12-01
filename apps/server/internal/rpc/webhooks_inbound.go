@@ -16,8 +16,9 @@ import (
 )
 
 // InboundWebhookPattern is the route of the payment provider webhooks
-// (architecture §4): the provider and the receiving connection.
-const InboundWebhookPattern = "POST /webhooks/{provider}/{connection_id}"
+// (architecture §4): the provider, then the organization (which routes the
+// delivery to its cell, cloud §5.3) and its receiving connection.
+const InboundWebhookPattern = "POST /webhooks/{provider}/{org_id}/{connection_id}"
 
 // InboundWebhookReceiver verifies and stores a provider webhook;
 // [webhooks.Inbound] implements it.
@@ -37,8 +38,8 @@ type WebhookAcknowledger interface {
 
 // InboundWebhooks is the HTTP handler of [InboundWebhookPattern] (lago
 // WebhooksController, app/controllers/webhooks_controller.rb): the
-// connection is looked up in every organization, the delivery verified by
-// its provider and stored for processing.
+// connection is looked up in the organization the path names, the
+// delivery verified by its provider and stored for processing.
 //
 //   - an unknown provider or connection answers 404;
 //   - a delivery whose signature or payload does not verify answers 400;
@@ -46,7 +47,7 @@ type WebhookAcknowledger interface {
 //     with the provider's expected body (Adyen's "[accepted]");
 //   - any other failure answers 500, for the provider to deliver again.
 type InboundWebhooks struct {
-	// Tx looks up the connection's organization.
+	// Tx looks up the connection.
 	Tx port.Transactor
 	// Receiver verifies and stores the deliveries.
 	Receiver InboundWebhookReceiver
@@ -64,15 +65,17 @@ func (h *InboundWebhooks) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	connID, err := core.ParseID[core.IntegrationID](r.PathValue("connection_id"))
-	if err != nil {
+	org, err1 := core.ParseID[core.OrganizationID](r.PathValue("org_id"))
+	connID, err2 := core.ParseID[core.IntegrationID](r.PathValue("connection_id"))
+	if err1 != nil || err2 != nil {
 		http.NotFound(w, r)
 		return
 	}
-	var org core.OrganizationID
-	err = h.Tx.InTx(ctx, func(ctx context.Context, repos port.Repos) error {
-		var err error
-		org, err = repos.Integrations.OrganizationOf(ctx, connID)
+	err := h.Tx.InTx(ctx, func(ctx context.Context, repos port.Repos) error {
+		c, err := repos.Integrations.Get(ctx, org, connID)
+		if err == nil && (c.Category != integration.CategoryPayment || c.DeletedAt != nil) {
+			return core.NotFound("integration")
+		}
 		return err
 	})
 	if errors.Is(err, core.ErrNotFound) {

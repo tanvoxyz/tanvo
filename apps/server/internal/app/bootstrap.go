@@ -255,6 +255,11 @@ func ensureAPIKey(ctx context.Context, r port.Repos, org core.OrganizationID, se
 		}
 		return true, s, nil
 	}
+	// A routable key must name org; any other value is kept as is, and is
+	// not routable, which only the Cloud's router needs.
+	if named, ok := core.OrganizationOf(secret); ok && named != org {
+		return false, "", fmt.Errorf("api key: names organization %s: %w", named, core.ErrConflict)
+	}
 	switch k, err := r.APIKeys.GetByTokenHash(ctx, access.HashToken(secret)); {
 	case err == nil && k.OrganizationID == org:
 		return false, "", nil
@@ -265,7 +270,7 @@ func ensureAPIKey(ctx context.Context, r port.Repos, org core.OrganizationID, se
 	}
 	k := &access.APIKey{
 		ID: core.NewID[core.APIKeyID](ids), OrganizationID: org, TokenHash: access.HashToken(secret),
-		Prefix: secret[:access.APIKeyPrefixLength], CreatedAt: now, UpdatedAt: now,
+		Prefix: access.APIKeyPrefix(secret), CreatedAt: now, UpdatedAt: now,
 	}
 	if err := k.Validate(); err != nil {
 		return false, "", err

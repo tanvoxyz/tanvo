@@ -373,7 +373,7 @@ type Config struct {
 	AppURL string `koanf:"app_url"`
 	// APIURL is the public URL of the API (lago LAGO_API_URL); payment
 	// providers deliver their webhooks to APIURL +
-	// "/webhooks/{provider}/{connection_id}". Unset registers no provider
+	// "/webhooks/{provider}/{org_id}/{connection_id}". Unset registers no provider
 	// webhook endpoint.
 	APIURL string `koanf:"api_url"`
 	// GoCardlessClientID and GoCardlessClientSecret identify the

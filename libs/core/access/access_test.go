@@ -435,10 +435,14 @@ func TestGenerateAPIKey(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := len(secret), 43; got != want {
+	if got, want := len(secret), len("tnv_")+26+1+43; got != want {
 		t.Errorf("len(secret) got = %d, want = %d", got, want)
 	}
-	if !bytes.Equal(k.TokenHash, HashToken(secret)) || k.Prefix != secret[:APIKeyPrefixLength] {
+	if org, ok := core.OrganizationOf(secret); !ok || org != testOrg {
+		t.Errorf("OrganizationOf(key) got = %v, %v, want = %v, true", org, ok, testOrg)
+	}
+	part := secret[len(secret)-43:]
+	if !bytes.Equal(k.TokenHash, HashToken(secret)) || k.Prefix != part[:APIKeyPrefixLength] {
 		t.Errorf("TokenHash/Prefix got = %x/%s, want = hash and prefix of the secret", k.TokenHash, k.Prefix)
 	}
 	if _, _, err := GenerateAPIKey(core.MustParseID[core.APIKeyID]("0190a0a0-0000-7000-8000-0000000000ff"), testOrg, bytes.NewReader(nil), testNow); err == nil {

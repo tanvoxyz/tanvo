@@ -498,16 +498,18 @@ func testX402(t *testing.T, h Harness) {
 			return nil
 		})
 		e.tx(func(ctx context.Context, r port.Repos) error {
-			org, id, err := r.Invoices.FindByX402PaymentToken(ctx, token)
+			id, err := r.Invoices.FindByX402PaymentToken(ctx, inv.OrganizationID, token)
 			noErr(t, "FindByX402PaymentToken()", err)
-			if org != inv.OrganizationID || id != inv.ID {
-				t.Errorf("FindByX402PaymentToken() got = %v %v, want = %v %v", org, id, inv.OrganizationID, inv.ID)
+			if id != inv.ID {
+				t.Errorf("FindByX402PaymentToken() got = %v, want = %v", id, inv.ID)
 			}
 			return nil
 		})
 		e.tx(func(ctx context.Context, r port.Repos) error {
-			_, _, err := r.Invoices.FindByX402PaymentToken(ctx, strings.Repeat("0", 64))
+			_, err := r.Invoices.FindByX402PaymentToken(ctx, inv.OrganizationID, strings.Repeat("0", 64))
 			wantErr(t, "FindByX402PaymentToken() unknown", err, core.ErrNotFound)
+			_, err = r.Invoices.FindByX402PaymentToken(ctx, core.NewID[core.OrganizationID](core.UUIDv7Generator{}), token)
+			wantErr(t, "FindByX402PaymentToken() other organization", err, core.ErrNotFound)
 			return nil
 		})
 	})

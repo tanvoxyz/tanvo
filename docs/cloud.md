@@ -180,18 +180,18 @@ The same feed carries revoked sessions and profile changes to the cells.
 
 ### 5.3 Routable Credentials
 
-Every credential or URL that reaches the API names its organization in clear, so that the router can route it without reading a database or knowing a secret. The organization ID is not a secret. These formats replace the current ones in every deployment; self-hosted Tanvo simply has no router reading the prefix.
+Every credential or URL that reaches the API names its organization in clear, so that the router can route it without reading a database or knowing a secret. The organization ID is not a secret. These formats replace the earlier ones in every deployment; self-hosted Tanvo simply has no router reading the prefix. `core.OrganizationOf` parses the organization of an API key or a scoped token (`<org id>.<rest>`), and the router uses the same function.
 
-| Credential or URL | Today | New format |
+| Credential or URL | Before | Format |
 | :--- | :--- | :--- |
-| API key | Random base64url | `tnv_<org id, base32>_<secret>`; the cell verifies the secret's hash |
+| API key | Random base64url | `tnv_<org id, base32>_<secret>`; the cell verifies the hash of the whole key. A key given to `tanvo admin bootstrap` is kept as is, and routes only when it has this form |
 | Session request | `X-Tanvo-Organization` header | Unchanged; requests without the header go to identity |
 | Customer portal token | HMAC, customer-scoped | `<org id>.<payload>.<mac>`, with the organization also inside the signed payload |
 | Invitation token | Random | `<org id>.<secret>` |
 | Password-reset token | Random | Unchanged; an identity credential |
 | Provider webhooks | `/webhooks/{provider}/{connection_id}` | `/webhooks/{provider}/{org_id}/{connection_id}` |
 | x402 payment link | `/x402/invoice_payments/{token}` | `/x402/invoice_payments/{org_id}.{token}` |
-| Document links | `/documents/{id}` | `/o/{org_id}/documents/{id}` |
+| Document links | `/documents/{org_id}/{ref}` | Unchanged; already routable |
 | OAuth callbacks (GoCardless, Xero, HubSpot) | Callback with `state` | `state` carries the organization ID |
 
 ### 5.4 The Router

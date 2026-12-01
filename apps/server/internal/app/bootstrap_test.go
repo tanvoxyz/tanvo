@@ -83,6 +83,12 @@ func TestBootstrap(t *testing.T) {
 		if k, err := keyBySecret(ctx, s.Store, in.APIKey); err != nil || k.OrganizationID != first.Organization.ID || k.Prefix != "given-ke" {
 			t.Errorf("given key got = %+v (%v), want = a key of %s prefixed given-ke", k, err, first.Organization.ID)
 		}
+		// A routable key naming another organization is refused.
+		routed := in
+		routed.APIKey = core.APIKey(core.NewID[core.OrganizationID](core.UUIDv7Generator{}), "routed-secret-0123")
+		if _, err := app.BootstrapTx(ctx, s.Store, s.Clock, hasher, routed); !errors.Is(err, core.ErrConflict) {
+			t.Errorf("key routed to another organization error got = %v, want = %v", err, core.ErrConflict)
+		}
 		// The key of another organization is refused.
 		in.OrganizationName = "Other Org"
 		if _, err := app.BootstrapTx(ctx, s.Store, s.Clock, hasher, in); !errors.Is(err, core.ErrConflict) {

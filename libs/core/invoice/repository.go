@@ -163,10 +163,10 @@ type Repository interface {
 	Get(ctx context.Context, org core.OrganizationID, id core.InvoiceID) (*Invoice, error)
 	// GetByNumber returns the invoice with that number, or core.ErrNotFound.
 	GetByNumber(ctx context.Context, org core.OrganizationID, number string) (*Invoice, error)
-	// FindByX402PaymentToken returns the organization and the ID of the
-	// invoice holding the x402 payment token, in any organization, or
-	// core.ErrNotFound; it routes the public x402 payment links.
-	FindByX402PaymentToken(ctx context.Context, token string) (core.OrganizationID, core.InvoiceID, error)
+	// FindByX402PaymentToken returns the ID of the invoice of org holding
+	// the x402 payment token, or core.ErrNotFound; it serves the public
+	// x402 payment links.
+	FindByX402PaymentToken(ctx context.Context, org core.OrganizationID, token string) (core.InvoiceID, error)
 	// List returns the invoices matching f in the order f.Order; an
 	// invalid filter fails with core.ErrInvalidValue.
 	List(ctx context.Context, org core.OrganizationID, f Filter, page core.PageRequest) (core.Page[*Invoice], error)

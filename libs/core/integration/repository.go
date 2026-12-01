@@ -44,11 +44,6 @@ type Repository interface {
 	// case-insensitively (AuthSettings.Domains), in creation order. It
 	// routes single sign-on by email domain.
 	ListByDomain(ctx context.Context, p Provider, domain string) ([]*Integration, error)
-	// OrganizationOf returns the organization of the live payment
-	// integration id, looked up in every organization, or
-	// core.ErrNotFound. It routes provider webhooks, whose endpoint names
-	// the connection alone.
-	OrganizationOf(ctx context.Context, id core.IntegrationID) (core.OrganizationID, error)
 	// List returns the organization's integrations in creation order.
 	List(ctx context.Context, org core.OrganizationID, f Filter, page core.PageRequest) (core.Page[*Integration], error)
 	// Discard marks the payment integration id deleted at at, with its

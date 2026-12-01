@@ -180,18 +180,18 @@ placement:
 
 ### 5.3 可路由凭证
 
-每个到达 API 的凭证或 URL 都以明文写出它的组织，这样路由器无需读数据库、无需知道任何密钥就能路由。组织 ID 不是机密。以下格式在所有部署中替换现有格式；自托管 Tanvo 只是没有路由器去读这个前缀。
+每个到达 API 的凭证或 URL 都以明文写出它的组织，这样路由器无需读数据库、无需知道任何密钥就能路由。组织 ID 不是机密。以下格式在所有部署中取代此前的格式；自托管 Tanvo 只是没有路由器去读这个前缀。`core.OrganizationOf` 解析 API key 或限定令牌（`<组织 ID>.<其余部分>`）的组织，路由器使用同一个函数。
 
-| 凭证或 URL | 现在 | 新格式 |
+| 凭证或 URL | 此前 | 格式 |
 | :--- | :--- | :--- |
-| API key | 随机 base64url | `tnv_<组织 ID 的 base32>_<密钥>`；单元校验密钥的哈希 |
+| API key | 随机 base64url | `tnv_<组织 ID 的 base32>_<密钥>`；单元校验整个 key 的哈希。交给 `tanvo admin bootstrap` 的 key 原样保存，只有符合此格式时才可路由 |
 | 会话请求 | `X-Tanvo-Organization` 请求头 | 不变；不带请求头的请求发往身份服务 |
 | 客户门户令牌 | HMAC，限定到客户 | `<组织 ID>.<内容>.<mac>`，组织也在签名内容中 |
 | 邀请令牌 | 随机 | `<组织 ID>.<密钥>` |
 | 密码重置令牌 | 随机 | 不变；属于身份凭证 |
 | 支付渠道 webhook | `/webhooks/{provider}/{connection_id}` | `/webhooks/{provider}/{org_id}/{connection_id}` |
 | x402 支付链接 | `/x402/invoice_payments/{token}` | `/x402/invoice_payments/{org_id}.{token}` |
-| 文档链接 | `/documents/{id}` | `/o/{org_id}/documents/{id}` |
+| 文档链接 | `/documents/{org_id}/{ref}` | 不变；已经可路由 |
 | OAuth 回调（GoCardless、Xero、HubSpot） | 带 `state` 的回调 | `state` 携带组织 ID |
 
 ### 5.4 路由器

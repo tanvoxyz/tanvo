@@ -232,7 +232,7 @@ func stripeScenario(t *testing.T, at time.Time, customer map[string]any, environ
 // webhook posts a provider webhook to the connection.
 func (s *scenario) webhook(conn string, payload []byte, signature string) {
 	s.t.Helper()
-	req, err := http.NewRequestWithContext(s.t.Context(), http.MethodPost, s.base+"/webhooks/stripe/"+conn, bytes.NewReader(payload))
+	req, err := http.NewRequestWithContext(s.t.Context(), http.MethodPost, s.base+"/webhooks/stripe/"+s.org+"/"+conn, bytes.NewReader(payload))
 	if err != nil {
 		s.t.Fatal(err)
 	}
