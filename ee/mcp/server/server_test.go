@@ -22,7 +22,10 @@ import (
 	"github.com/tanvoxyz/tanvo/libs/proto/descriptor"
 )
 
-var now = time.Date(2026, 11, 30, 12, 0, 0, 0, time.UTC)
+// now is the wall clock at the start of the tests: the SDK's bearer token
+// middleware checks the token's expiry against time.Now, not the verifier's
+// clock, so a fixed date would expire the tokens once it passed.
+var now = time.Now().UTC().Truncate(time.Second)
 
 type fixture struct {
 	priv     ed25519.PrivateKey
