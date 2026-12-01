@@ -1,6 +1,5 @@
 import { useMutation } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
 import { type ApiKey, ApiKeyService, type ListApiKeysResponse } from "@tanvo/proto/tanvo/access/v1/api_key_pb";
 import { Badge } from "@tanvo/ui/badge";
 import { Button } from "@tanvo/ui/button";
@@ -13,9 +12,7 @@ import { Field } from "@tanvo/ui/field";
 import { useT } from "@tanvo/ui/i18n";
 import { Input } from "@tanvo/ui/input";
 import { DateTime } from "@tanvo/ui/money";
-import { PageHeader } from "@tanvo/ui/page";
 import { Select } from "@tanvo/ui/select";
-import { Main } from "@tanvo/ui/shell";
 import { Segmented } from "@tanvo/ui/tabs";
 import { toast } from "@tanvo/ui/toast";
 import { useMemo, useState } from "react";
@@ -24,19 +21,17 @@ import { QueryError } from "~/components/page.tsx";
 import { useList } from "~/lib/list.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
-import { RowMenu } from "../settings/-layout.tsx";
-import { durationOf, grantsOf, type Level, levelsOf, overlaps, resourceLabel, resources } from "./-keys.ts";
-
-export const Route = createFileRoute("/o/$org/developers/api-keys")({
-  component: ApiKeys,
-});
+import { RowMenu } from "~/routes/o/$org/settings/-layout.tsx";
+import { durationOf, grantsOf, type Level, levelsOf, overlaps, resourceLabel, resources } from "./keys.ts";
+import { DevHeader, DevMain } from "./page.tsx";
 
 const rows = (r: ListApiKeysResponse) => r.apiKeys;
 
 /** The secret shown once: a new key or a rotated one. */
 type Revealed = { name: string; secret: string; rotated: boolean };
 
-function ApiKeys() {
+/** The ApiKeys page of the developers panel. */
+export function ApiKeys() {
   const t = useT();
   // In Tanvo Cloud the API is the organization's region's endpoint.
   const endpoint = useOrg().cloud?.region?.endpoint;
@@ -123,8 +118,8 @@ function ApiKeys() {
     </Button>
   );
   return (
-    <Main>
-      <PageHeader title={t("developers.apiKeys")} description={t("developers.apiKeysHint")} actions={create} />
+    <DevMain>
+      <DevHeader title={t("developers.apiKeys")} description={t("developers.apiKeysHint")} actions={create} />
       {endpoint && (
         <Callout tone="neutral" title={t("cloud.apiEndpoint")} className="mx-6 mb-4">
           <span className="flex flex-col gap-2">
@@ -196,7 +191,7 @@ function ApiKeys() {
           setDeleting(null);
         }}
       />
-    </Main>
+    </DevMain>
   );
 }
 

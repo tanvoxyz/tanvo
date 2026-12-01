@@ -61,7 +61,7 @@ apps/web/src/
 | :--- | :--- |
 | `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password/$token`, `/invitation/$token`, `/auth/$provider/callback` | Authentication |
 | `/` | Redirects to the member's first organization |
-| `/o/$org/…` | The console of an organization: dashboard, customers, subscriptions, invoices, payments, credit notes, quotes, contracts, catalog, analytics, developers, settings |
+| `/o/$org/…` | The console of an organization: dashboard, customers, subscriptions, invoices, payments, credit notes, quotes, contracts, catalog, analytics, settings; the developers area opens in a panel under any page (`?devtools=<section>` reopens it, and `/o/$org/developers/…` redirects there) |
 | `/customer-portal/$token/…` | The customer portal, opened by a link from `CustomerService.GeneratePortalUrl` (valid 12 hours) |
 | `/api/connect/*` | The Connect proxy |
 | `/docs/$locale/…` | The documentation |

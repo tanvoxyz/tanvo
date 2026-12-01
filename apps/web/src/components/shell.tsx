@@ -2,7 +2,7 @@
 // navigation, the top bar with search, and the user menu.
 import { useMutation } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import { AuthService } from "@tanvo/proto/tanvo/access/v1/auth_pb";
 import { LifecycleState } from "@tanvo/proto/tanvo/cloud/v1/cloud_pb";
 import { Avatar } from "@tanvo/ui/avatar";
@@ -14,7 +14,10 @@ import { Menu } from "@tanvo/ui/menu";
 import { Kbd } from "@tanvo/ui/page";
 import { NavGroup, NavItem, Shell, SidebarToggle } from "@tanvo/ui/shell";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import { DevtoolsPanel } from "~/components/devtools.tsx";
 import { type Destination, footerNavigation, navigation } from "~/components/nav.ts";
+import { useDeveloperSections } from "~/devtools/sections.ts";
+import { DevtoolsProvider, useDevtools } from "~/lib/devtools.tsx";
 import { useOrg } from "~/lib/org.tsx";
 import {
   type Density,
@@ -48,12 +51,44 @@ function visible(items: Destination[], can: (p: string) => boolean) {
   return items.filter((d) => !d.permission || can(d.permission));
 }
 
+/** The path of the developers area: a nav item opening the developers panel. */
+const developersPath = "/o/$org/developers";
+
+/** Whether the window is at least the md breakpoint (the sidebar a column, not a drawer). */
+function useWide(): boolean {
+  const [wide, setWide] = useState(true);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 48rem)");
+    setWide(mq.matches);
+    const on = () => setWide(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
+
 /** The console frame around the page. */
 export function ConsoleShell({ children }: { children: ReactNode }) {
+  const org = useOrg();
+  return (
+    <DevtoolsProvider org={org.id}>
+      <Frame>{children}</Frame>
+    </DevtoolsProvider>
+  );
+}
+
+function Frame({ children }: { children: ReactNode }) {
   const t = useT();
   const org = useOrg();
+  const dev = useDevtools();
+  const devSections = useDeveloperSections();
   const navigate = useNavigate();
-  const [collapsed, setCollapsed] = useState(false);
+  const { pathname } = useLocation();
+  const wide = useWide();
+  const [collapsedPref, setCollapsed] = useState(false);
+  // The rail of icons is the wide sidebar's; the phones' drawer is always full.
+  const collapsed = collapsedPref && wide;
+  const [drawer, setDrawer] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [extra, setExtra] = useState<Command[]>([]);
 
@@ -62,7 +97,17 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
       setCollapsed(localStorage.getItem("tanvo.sidebar") === "collapsed");
     } catch {}
   }, []);
+  // The drawer closes on navigation, on Escape and when the window widens.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: pathname is the trigger
+  useEffect(() => setDrawer(false), [pathname, wide]);
+  useEffect(() => {
+    if (!drawer) return;
+    const on = (e: KeyboardEvent) => e.key === "Escape" && setDrawer(false);
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, [drawer]);
   const toggle = () => {
+    if (!wide) return setDrawer((d) => !d);
     setCollapsed((c) => {
       try {
         localStorage.setItem("tanvo.sidebar", c ? "expanded" : "collapsed");
@@ -82,11 +127,22 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
         icon: d.icon,
         // The path segment matches English input in every locale.
         keywords: [d.to.split("/").pop()?.replaceAll("-", " ") ?? "", ...(d.keywords ?? [])],
-        run: () => navigate({ to: d.to, params: { org: org.id } }),
+        run: () => (d.to === developersPath ? dev.show() : navigate({ to: d.to, params: { org: org.id } })),
       })),
+      // Each section of the developers panel, opened in the panel.
+      ...devSections
+        .filter((s) => !s.permission || org.can(s.permission))
+        .map((s) => ({
+          id: `devtools:${s.path}`,
+          label: s.label,
+          group: t("nav.developers"),
+          icon: s.icon,
+          keywords: [s.path.slice(1).replaceAll("-", " ")],
+          run: () => dev.show(s.path),
+        })),
       ...extra,
     ];
-  }, [org.can, org.id, navigate, t, extra]);
+  }, [org.can, org.id, navigate, t, extra, dev.show, devSections]);
 
   const sidebar = (
     <>
@@ -112,15 +168,35 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
           );
         })}
         <div className="mt-auto flex flex-col gap-px pt-4">
-          {footerNavigation.map((d) => (
-            <NavItem
-              key={d.to}
-              icon={d.icon}
-              label={t(d.label)}
-              collapsed={collapsed}
-              link={<Link to={d.to} params={{ org: org.id }} />}
-            />
-          ))}
+          {footerNavigation.map((d) =>
+            d.to === developersPath ? (
+              <NavItem
+                key={d.to}
+                icon={d.icon}
+                label={t(d.label)}
+                collapsed={collapsed}
+                link={
+                  <button
+                    type="button"
+                    aria-pressed={dev.open}
+                    data-status={dev.open ? "active" : undefined}
+                    onClick={() => {
+                      dev.toggle();
+                      setDrawer(false);
+                    }}
+                  />
+                }
+              />
+            ) : (
+              <NavItem
+                key={d.to}
+                icon={d.icon}
+                label={t(d.label)}
+                collapsed={collapsed}
+                link={<Link to={d.to} params={{ org: org.id }} />}
+              />
+            ),
+          )}
           <NavItem
             icon="docs"
             label={t("nav.docs")}
@@ -140,9 +216,26 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      <Shell sidebar={sidebar} collapsed={collapsed}>
+      <Shell
+        sidebar={sidebar}
+        collapsed={collapsed}
+        panel={<DevtoolsPanel />}
+        drawerOpen={drawer}
+        onDrawerClose={() => setDrawer(false)}
+        drawerLabel={t("nav.closeNavigation")}
+      >
         <div className="flex h-header shrink-0 items-center gap-2 border-b border-border bg-background px-4">
-          <SidebarToggle onClick={toggle} label={collapsed ? t("nav.expandSidebar") : t("nav.collapseSidebar")} />
+          <SidebarToggle
+            onClick={toggle}
+            expanded={wide ? undefined : drawer}
+            label={
+              !wide
+                ? t(drawer ? "nav.closeNavigation" : "nav.openNavigation")
+                : collapsed
+                  ? t("nav.expandSidebar")
+                  : t("nav.collapseSidebar")
+            }
+          />
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}

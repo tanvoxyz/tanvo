@@ -42,5 +42,7 @@
   "nav.commandResults": "結果",
   "nav.insights": "洞察",
   "nav.wallets": "錢包",
-  "nav.orders": "訂單"
+  "nav.orders": "訂單",
+  "nav.openNavigation": "開啟導覽",
+  "nav.closeNavigation": "關閉導覽"
 }

@@ -1,5 +1,4 @@
 import { useMutation } from "@connectrpc/connect-query";
-import { createFileRoute } from "@tanstack/react-router";
 import { ServiceTokenService } from "@tanvo/proto/tanvo/access/v1/service_token_pb";
 import { Button } from "@tanvo/ui/button";
 import { Card } from "@tanvo/ui/card";
@@ -10,17 +9,12 @@ import { Callout } from "@tanvo/ui/empty";
 import { Field } from "@tanvo/ui/field";
 import { useT } from "@tanvo/ui/i18n";
 import { DateTime } from "@tanvo/ui/money";
-import { PageHeader } from "@tanvo/ui/page";
 import { Select } from "@tanvo/ui/select";
-import { Main } from "@tanvo/ui/shell";
 import { useState } from "react";
 import { ServerErrors, useServerErrors } from "~/components/form.tsx";
 import { dateOf } from "~/lib/proto.ts";
-import { durationOf } from "./-keys.ts";
-
-export const Route = createFileRoute("/o/$org/developers/mcp-tokens")({
-  component: McpTokens,
-});
+import { durationOf } from "./keys.ts";
+import { DevHeader, DevMain } from "./page.tsx";
 
 /** The validities offered, in seconds. */
 const validities = [
@@ -37,7 +31,8 @@ type Created = { token: string; expiresAt?: Date; allowWrites: boolean };
  * the API through the MCP server, as the member who created them. Tokens
  * are not stored, so there is nothing to list.
  */
-function McpTokens() {
+/** The McpTokens page of the developers panel. */
+export function McpTokens() {
   const t = useT();
   const errors = useServerErrors();
   const create = useMutation(ServiceTokenService.method.createMcpToken, { meta: { silent: true } });
@@ -53,8 +48,8 @@ function McpTokens() {
     }
   };
   return (
-    <Main>
-      <PageHeader title={t("developers.mcpTokens")} description={t("developers.mcpTokensHint")} />
+    <DevMain>
+      <DevHeader title={t("developers.mcpTokens")} description={t("developers.mcpTokensHint")} />
       <Card className="max-w-2xl">
         <ServerErrors value={errors.value}>
           <form
@@ -117,6 +112,6 @@ function McpTokens() {
           </div>
         </Dialog>
       )}
-    </Main>
+    </DevMain>
   );
 }

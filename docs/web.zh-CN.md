@@ -61,7 +61,7 @@ apps/web/src/
 | :--- | :--- |
 | `/sign-in`、`/sign-up`、`/forgot-password`、`/reset-password/$token`、`/invitation/$token`、`/auth/$provider/callback` | 身份验证 |
 | `/` | 重定向到成员的第一个组织 |
-| `/o/$org/…` | 某个组织的控制台：仪表盘、客户、订阅、发票、付款、贷记单、报价、合同、产品目录、分析、开发者、设置 |
+| `/o/$org/…` | 某个组织的控制台：仪表盘、客户、订阅、发票、付款、贷记单、报价、合同、产品目录、分析、设置；开发者区域在任意页面下方的面板中打开（`?devtools=<部分>` 可重新打开，`/o/$org/developers/…` 会重定向到那里） |
 | `/customer-portal/$token/…` | 客户门户，由 `CustomerService.GeneratePortalUrl` 生成的链接打开（12 小时内有效） |
 | `/api/connect/*` | Connect 代理 |
 | `/docs/$locale/…` | 文档 |

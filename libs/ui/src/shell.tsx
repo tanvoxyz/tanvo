@@ -5,28 +5,59 @@ import { cx } from "./cx.tsx";
 import { Icon, type IconName } from "./icon.tsx";
 import { Tooltip } from "./tooltip.tsx";
 
-/** The console frame: the sidebar at the start, the page beside it. */
+/**
+ * The console frame: the sidebar at the start, the page beside it and a
+ * panel under both. On phones the sidebar is a drawer over the page,
+ * shown while drawerOpen; onDrawerClose closes it.
+ */
 export function Shell({
   sidebar,
   children,
   collapsed,
+  panel,
+  drawerOpen = false,
+  onDrawerClose,
+  drawerLabel,
 }: {
   sidebar: ReactNode;
   children: ReactNode;
   collapsed?: boolean;
+  panel?: ReactNode;
+  drawerOpen?: boolean;
+  onDrawerClose?: () => void;
+  /** The accessible name of the backdrop closing the drawer. */
+  drawerLabel?: string;
 }) {
   return (
-    <div className="flex h-dvh overflow-hidden bg-canvas">
-      <aside
-        data-collapsed={collapsed || undefined}
-        className={cx(
-          "group/sidebar hidden shrink-0 flex-col border-r border-border bg-sidebar transition-[width] duration-200 ease-standard md:flex",
-          collapsed ? "w-sidebar-collapsed" : "w-sidebar",
-        )}
-      >
-        {sidebar}
-      </aside>
-      <div className="flex min-w-0 flex-1 flex-col bg-background">{children}</div>
+    <div className="flex h-dvh flex-col overflow-hidden bg-canvas">
+      <div className="relative flex min-h-0 flex-1">
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label={drawerLabel}
+          onClick={onDrawerClose}
+          className={cx(
+            "fixed inset-0 z-40 bg-scrim transition-opacity duration-200 md:hidden",
+            drawerOpen ? "opacity-100" : "pointer-events-none opacity-0",
+          )}
+        />
+        <aside
+          data-collapsed={collapsed || undefined}
+          className={cx(
+            "group/sidebar flex shrink-0 flex-col border-r border-border bg-sidebar",
+            // Phones: a drawer sliding in over the page.
+            "max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:w-sidebar max-md:shadow-lg max-md:transition-[translate,visibility] max-md:duration-200 max-md:ease-standard",
+            drawerOpen ? "max-md:translate-x-0" : "max-md:invisible max-md:-translate-x-full",
+            // Wider: a column, collapsible to a rail of icons.
+            "md:transition-[width] md:duration-200 md:ease-standard",
+            collapsed ? "md:w-sidebar-collapsed" : "md:w-sidebar",
+          )}
+        >
+          {sidebar}
+        </aside>
+        <div className="flex min-w-0 flex-1 flex-col bg-background">{children}</div>
+      </div>
+      {panel}
     </div>
   );
 }
@@ -47,7 +78,7 @@ export function NavGroup({ label, children }: { label?: ReactNode; children: Rea
 
 /** The classes of a navigation item; data-status="active" marks the current page (TanStack Router's Link sets it). */
 export const navItemClass = cx(
-  "flex h-8.5 items-center gap-2.5 rounded-md px-2.5 text-body font-medium text-fg-muted transition-colors outline-none",
+  "flex h-8.5 items-center gap-2.5 rounded-md px-2.5 text-left text-body font-medium text-fg-muted transition-colors outline-none",
   "hover:bg-fill hover:text-fg focus-visible:ring-2 focus-visible:ring-focus",
   "data-[status=active]:bg-surface-raised data-[status=active]:text-fg data-[status=active]:shadow-sm data-[status=active]:[&>svg]:text-accent",
   "group-data-collapsed/sidebar:justify-center group-data-collapsed/sidebar:px-0",
@@ -109,13 +140,22 @@ export function Main({ children, wide, className }: { children: ReactNode; wide?
   );
 }
 
-/** A collapse toggle of the sidebar. */
-export function SidebarToggle({ onClick, label }: { onClick: () => void; label: string }) {
+/** The toggle of the sidebar: it collapses it, or on phones opens its drawer (expanded). */
+export function SidebarToggle({
+  onClick,
+  label,
+  expanded,
+}: {
+  onClick: () => void;
+  label: string;
+  expanded?: boolean;
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
+      aria-expanded={expanded}
       className="flex size-8 items-center justify-center rounded-md text-fg-muted hover:bg-fill hover:text-fg"
     >
       <Icon name="sidebar" size={18} />

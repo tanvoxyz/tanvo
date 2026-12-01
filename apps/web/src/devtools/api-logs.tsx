@@ -1,4 +1,3 @@
-import { createFileRoute } from "@tanstack/react-router";
 import { type ApiLog, type ListApiLogsResponse, LogService } from "@tanvo/proto/tanvo/log/v1/log_pb";
 import { Badge, type Tone } from "@tanvo/ui/badge";
 import { CopyValue } from "@tanvo/ui/copy";
@@ -7,15 +6,16 @@ import { Sheet } from "@tanvo/ui/dialog";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
 import { DateTime } from "@tanvo/ui/money";
-import { DescriptionList, PageHeader, Toolbar } from "@tanvo/ui/page";
-import { Main } from "@tanvo/ui/shell";
+import { DescriptionList, Toolbar } from "@tanvo/ui/page";
 import { useMemo, useState } from "react";
 import { QueryError } from "~/components/page.tsx";
+import { useDevtoolsSearch } from "~/lib/devtools.tsx";
 import { useList } from "~/lib/list.ts";
 import { dateOf } from "~/lib/proto.ts";
-import { filterOf, quote } from "../settings/-lib.ts";
-import { FilterSelect, type Period, PeriodFilter, periodFilter, periodOf, TextFilter, useNow } from "./-filters.tsx";
-import { JsonView } from "./-json.tsx";
+import { filterOf, quote } from "~/routes/o/$org/settings/-lib.ts";
+import { FilterSelect, type Period, PeriodFilter, periodFilter, periodOf, TextFilter, useNow } from "./filters.tsx";
+import { JsonView } from "./json.tsx";
+import { DevHeader, DevMain } from "./page.tsx";
 
 const methods = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
 type Method = (typeof methods)[number];
@@ -24,14 +24,11 @@ type Outcome = (typeof outcomes)[number];
 
 type Search = { method?: Method; outcome?: Outcome; path?: string; period?: Period };
 
-export const Route = createFileRoute("/o/$org/developers/api-logs")({
-  validateSearch: (s: Record<string, unknown>): Search => ({
-    method: methods.find((x) => x === s.method),
-    outcome: outcomes.find((x) => x === s.outcome),
-    path: typeof s.path === "string" && s.path ? s.path : undefined,
-    period: periodOf(s.period),
-  }),
-  component: ApiLogs,
+const validate = (s: Record<string, unknown>): Search => ({
+  method: methods.find((x) => x === s.method),
+  outcome: outcomes.find((x) => x === s.outcome),
+  path: typeof s.path === "string" && s.path ? s.path : undefined,
+  period: periodOf(s.period),
 });
 
 const statusTone = (code: number): Tone => (code >= 500 ? "danger" : code >= 400 ? "warning" : "success");
@@ -46,10 +43,10 @@ function StatusBadge({ code }: { code: number }) {
 
 const rows = (r: ListApiLogsResponse) => r.apiLogs;
 
-function ApiLogs() {
+/** The ApiLogs page of the developers panel. */
+export function ApiLogs() {
   const t = useT();
-  const navigate = Route.useNavigate();
-  const search = Route.useSearch();
+  const [search, set] = useDevtoolsSearch(validate);
   const [now, refresh] = useNow();
   const list = useList(
     LogService.method.listApiLogs,
@@ -64,7 +61,6 @@ function ApiLogs() {
     rows,
   );
   const [shown, setShown] = useState<ApiLog | null>(null);
-  const set = (patch: Partial<Search>) => void navigate({ search: (s) => ({ ...s, ...patch }) });
   const col = columnsOf<ApiLog>();
   const columns = useMemo(
     () => [
@@ -102,8 +98,8 @@ function ApiLogs() {
   );
   const filtered = !!(search.method || search.outcome || search.path);
   return (
-    <Main>
-      <PageHeader title={t("developers.apiLogs")} description={t("developers.apiLogsHint")} />
+    <DevMain>
+      <DevHeader title={t("developers.apiLogs")} description={t("developers.apiLogsHint")} />
       <Toolbar
         actions={<PeriodFilter value={search.period} onChange={(period) => set({ period })} onRefresh={refresh} />}
       >
@@ -181,6 +177,6 @@ function ApiLogs() {
           </div>
         </Sheet>
       )}
-    </Main>
+    </DevMain>
   );
 }

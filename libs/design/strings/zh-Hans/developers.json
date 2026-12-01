@@ -8,8 +8,6 @@
   "developers.period30d": "最近 30 天",
   "developers.period90d": "最近 90 天",
   "developers.refresh": "刷新",
-  "developers.groupAccess": "访问",
-  "developers.groupActivity": "活动",
   "developers.apiKeys": "API 密钥",
   "developers.apiKeysHint": "密钥用于服务器间调用 API 的身份验证，请妥善保管。",
   "developers.webhooks": "Webhook",
@@ -220,5 +218,13 @@
   "developers.deleteEvent": "删除事件",
   "developers.deleteEventTitle": "删除此事件？",
   "developers.deleteEventHint": "用量将不再计入此事件，其交易 ID 仍被占用：再次发送将作为重复事件被忽略。",
-  "developers.eventDeleted": "事件已删除"
+  "developers.eventDeleted": "事件已删除",
+  "developers.panel": "开发者面板",
+  "developers.panelResize": "调整开发者面板高度",
+  "developers.panelMaximize": "最大化",
+  "developers.panelRestore": "还原",
+  "developers.panelClose": "关闭开发者面板",
+  "developers.panelCopyLink": "复制链接",
+  "developers.panelLinkCopied": "已复制链接：打开后会定位到当前页面和面板位置。",
+  "developers.panelError": "无法显示此视图。"
 }

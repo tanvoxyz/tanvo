@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useSuspenseQuery } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   DeliveryStatus,
   type ListWebhookDeliveriesResponse,
@@ -17,20 +16,19 @@ import { EmptyState } from "@tanvo/ui/empty";
 import { type MessageKey, useT } from "@tanvo/ui/i18n";
 import { Menu } from "@tanvo/ui/menu";
 import { DateTime } from "@tanvo/ui/money";
-import { Breadcrumbs, DescriptionList, PageHeader, Toolbar } from "@tanvo/ui/page";
-import { Main } from "@tanvo/ui/shell";
+import { Breadcrumbs, DescriptionList, Toolbar } from "@tanvo/ui/page";
 import { toast } from "@tanvo/ui/toast";
 import { useMemo, useState } from "react";
 import { QueryError } from "~/components/page.tsx";
 import { SearchField, useListSearch } from "~/components/search.tsx";
+import { useDevtools, useDevtoolsSearch } from "~/lib/devtools.tsx";
 import { useList } from "~/lib/list.ts";
-import { ensure } from "~/lib/loader.ts";
-import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
-import { filterOf, quote } from "../../settings/-lib.ts";
-import { FilterSelect, type Period, PeriodFilter, periodFilter, periodOf, useNow } from "../-filters.tsx";
-import { JsonView } from "../-json.tsx";
-import { EndpointSheet, RotateSecretDialog, SecretDialog } from "./-endpoint.tsx";
+import { filterOf, quote } from "~/routes/o/$org/settings/-lib.ts";
+import { EndpointSheet, RotateSecretDialog, SecretDialog } from "./endpoint.tsx";
+import { FilterSelect, type Period, PeriodFilter, periodFilter, periodOf, useNow } from "./filters.tsx";
+import { JsonView } from "./json.tsx";
+import { DevHeader, DevMain } from "./page.tsx";
 
 const statuses = ["pending", "retrying", "succeeded", "failed"] as const;
 type Status = (typeof statuses)[number];
@@ -41,19 +39,12 @@ type Search = { q?: string; status?: Status; type?: string; http?: HttpClass; pe
 
 const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 
-export const Route = createFileRoute("/o/$org/developers/webhooks/$endpointId")({
-  validateSearch: (s: Record<string, unknown>): Search => ({
-    q: str(s.q),
-    status: statuses.find((x) => x === s.status),
-    type: str(s.type),
-    http: httpClasses.find((x) => x === s.http),
-    period: periodOf(s.period),
-  }),
-  loader: ({ context, params }) =>
-    ensure(context.queryClient, params.org, WebhookService.method.getWebhookEndpoint, {
-      webhookEndpointId: params.endpointId,
-    }),
-  component: Endpoint,
+const validate = (s: Record<string, unknown>): Search => ({
+  q: str(s.q),
+  status: statuses.find((x) => x === s.status),
+  type: str(s.type),
+  http: httpClasses.find((x) => x === s.http),
+  period: periodOf(s.period),
 });
 
 const statusOf: Record<number, { label: MessageKey; tone: Tone }> = {
@@ -82,14 +73,12 @@ function StatusBadge({ status }: { status: DeliveryStatus }) {
 
 const rows = (r: ListWebhookDeliveriesResponse) => r.deliveries;
 
-function Endpoint() {
+/** A webhook endpoint and its deliveries, in the developers panel. */
+export function Endpoint({ endpointId }: { endpointId: string }) {
   const t = useT();
-  const org = useOrg();
-  const navigate = useNavigate();
-  const nav = Route.useNavigate();
+  const dev = useDevtools();
   const queryClient = useQueryClient();
-  const { endpointId } = Route.useParams();
-  const search = Route.useSearch();
+  const [search, set] = useDevtoolsSearch(validate);
   const q = useListSearch();
   const [now, refresh] = useNow();
   const { data } = useSuspenseQuery(WebhookService.method.getWebhookEndpoint, { webhookEndpointId: endpointId });
@@ -116,7 +105,6 @@ function Endpoint() {
   const [rotating, setRotating] = useState(false);
   const [rotated, setRotated] = useState<WebhookEndpoint | null>(null);
   const remove = useMutation(WebhookService.method.deleteWebhookEndpoint);
-  const set = (patch: Partial<Search>) => void nav({ search: (s) => ({ ...s, ...patch }) });
   const col = columnsOf<WebhookDelivery>();
   const columns = useMemo(
     () => [
@@ -150,14 +138,14 @@ function Endpoint() {
   );
   const filtered = !!(q || search.status || search.type || search.http);
   return (
-    <Main>
-      <PageHeader
+    <DevMain>
+      <DevHeader
         breadcrumbs={
           <Breadcrumbs
             items={[
-              <Link key="list" to="/o/$org/developers/webhooks" params={{ org: org.id }}>
+              <button key="list" type="button" className="hover:text-fg" onClick={() => dev.go("/webhooks")}>
                 {t("developers.webhooks")}
-              </Link>,
+              </button>,
               endpoint.name || endpoint.url,
             ]}
           />
@@ -270,11 +258,11 @@ function Endpoint() {
         onConfirm={async () => {
           await remove.mutateAsync({ webhookEndpointId: endpointId });
           toast(t("common.deleted"), { type: "success" });
-          await navigate({ to: "/o/$org/developers/webhooks", params: { org: org.id } });
+          dev.go("/webhooks");
           await queryClient.invalidateQueries();
         }}
       />
-    </Main>
+    </DevMain>
   );
 }
 

@@ -10,10 +10,10 @@ import { DescriptionList, PageHeader, Toolbar } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
 import { useMemo, useState } from "react";
 import { QueryError } from "~/components/page.tsx";
+import { type Period, PeriodFilter, periodFilter, periodOf, useNow } from "~/devtools/filters.tsx";
+import { JsonView } from "~/devtools/json.tsx";
 import { useList } from "~/lib/list.ts";
 import { dateOf } from "~/lib/proto.ts";
-import { type Period, PeriodFilter, periodFilter, periodOf, useNow } from "../developers/-filters.tsx";
-import { JsonView } from "../developers/-json.tsx";
 
 type Search = { period?: Period };
 

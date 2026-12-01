@@ -103,5 +103,7 @@
   "void": "prohibit",
   "user": "user-circle",
   "minus": "minus",
-  "dot": "circle"
+  "dot": "circle",
+  "maximize": "arrows-out-simple",
+  "restore": "arrows-in-simple"
 }

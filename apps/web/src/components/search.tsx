@@ -1,8 +1,12 @@
-// The search field of a list, kept in the page's URL as ?q=.
+// The search field of a list, kept in the page's URL as ?q=, or in the
+// place of the panel the list is in (ListSearchContext).
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useT } from "@tanvo/ui/i18n";
 import { Input } from "@tanvo/ui/input";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+
+/** Where the lists inside it keep their search instead of the page's URL. */
+export const ListSearchContext = createContext<{ q: string; setQ: (q: string) => void } | null>(null);
 
 /** Validates the search params of a list page: q, the search. */
 export function listSearch(search: Record<string, unknown>): { q?: string } {
@@ -11,13 +15,15 @@ export function listSearch(search: Record<string, unknown>): { q?: string } {
 
 /** The search of the page's URL. */
 export function useListSearch(): string {
+  const ctx = useContext(ListSearchContext);
   const { q } = useSearch({ strict: false }) as { q?: string };
-  return q ?? "";
+  return ctx ? ctx.q : (q ?? "");
 }
 
 /** A search field writing ?q= after typing pauses. */
 export function SearchField({ placeholder, className }: { placeholder?: string; className?: string }) {
   const t = useT();
+  const ctx = useContext(ListSearchContext);
   const q = useListSearch();
   const navigate = useNavigate();
   const [value, setValue] = useState(q);
@@ -25,6 +31,7 @@ export function SearchField({ placeholder, className }: { placeholder?: string; 
   useEffect(() => {
     if (value === q) return;
     const timer = setTimeout(() => {
+      if (ctx) return ctx.setQ(value);
       void navigate({
         to: ".",
         search: ((s: Record<string, unknown>) => ({ ...s, q: value || undefined })) as never,
@@ -32,7 +39,7 @@ export function SearchField({ placeholder, className }: { placeholder?: string; 
       });
     }, 250);
     return () => clearTimeout(timer);
-  }, [value, q, navigate]);
+  }, [value, q, navigate, ctx]);
   return (
     <div className={className ?? "w-full sm:w-80"}>
       <Input

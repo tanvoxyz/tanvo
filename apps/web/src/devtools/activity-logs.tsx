@@ -1,4 +1,3 @@
-import { createFileRoute } from "@tanstack/react-router";
 import {
   type ActivityLog,
   ActivitySource,
@@ -12,15 +11,16 @@ import { Sheet } from "@tanvo/ui/dialog";
 import { EmptyState } from "@tanvo/ui/empty";
 import { type MessageKey, useT } from "@tanvo/ui/i18n";
 import { DateTime } from "@tanvo/ui/money";
-import { DescriptionList, PageHeader, Toolbar } from "@tanvo/ui/page";
-import { Main } from "@tanvo/ui/shell";
+import { DescriptionList, Toolbar } from "@tanvo/ui/page";
 import { useMemo, useState } from "react";
 import { QueryError } from "~/components/page.tsx";
+import { useDevtoolsSearch } from "~/lib/devtools.tsx";
 import { useList } from "~/lib/list.ts";
 import { dateOf } from "~/lib/proto.ts";
-import { filterOf, quote } from "../settings/-lib.ts";
-import { FilterSelect, type Period, PeriodFilter, periodFilter, periodOf, TextFilter, useNow } from "./-filters.tsx";
-import { JsonView } from "./-json.tsx";
+import { filterOf, quote } from "~/routes/o/$org/settings/-lib.ts";
+import { FilterSelect, type Period, PeriodFilter, periodFilter, periodOf, TextFilter, useNow } from "./filters.tsx";
+import { JsonView } from "./json.tsx";
+import { DevHeader, DevMain } from "./page.tsx";
 
 const sources = ["api", "dashboard", "system"] as const;
 type Source = (typeof sources)[number];
@@ -36,16 +36,13 @@ type Search = {
 
 const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 
-export const Route = createFileRoute("/o/$org/developers/activity-logs")({
-  validateSearch: (s: Record<string, unknown>): Search => ({
-    source: sources.find((x) => x === s.source),
-    type: str(s.type),
-    resource: str(s.resource),
-    user: str(s.user),
-    customer: str(s.customer),
-    period: periodOf(s.period),
-  }),
-  component: ActivityLogs,
+const validate = (s: Record<string, unknown>): Search => ({
+  source: sources.find((x) => x === s.source),
+  type: str(s.type),
+  resource: str(s.resource),
+  user: str(s.user),
+  customer: str(s.customer),
+  period: periodOf(s.period),
 });
 
 const sourceOf: Record<number, { label: MessageKey; tone: Tone }> = {
@@ -68,10 +65,10 @@ function SourceBadge({ source }: { source: ActivitySource }) {
 
 const rows = (r: ListActivityLogsResponse) => r.activityLogs;
 
-function ActivityLogs() {
+/** The ActivityLogs page of the developers panel. */
+export function ActivityLogs() {
   const t = useT();
-  const navigate = Route.useNavigate();
-  const search = Route.useSearch();
+  const [search, set] = useDevtoolsSearch(validate);
   const [now, refresh] = useNow();
   const list = useList(
     LogService.method.listActivityLogs,
@@ -88,7 +85,6 @@ function ActivityLogs() {
     rows,
   );
   const [shown, setShown] = useState<ActivityLog | null>(null);
-  const set = (patch: Partial<Search>) => void navigate({ search: (s) => ({ ...s, ...patch }) });
   const col = columnsOf<ActivityLog>();
   const columns = useMemo(
     () => [
@@ -139,8 +135,8 @@ function ActivityLogs() {
   );
   const filtered = !!(search.source || search.type || search.resource || search.user || search.customer);
   return (
-    <Main>
-      <PageHeader title={t("developers.activityLogs")} description={t("developers.activityLogsHint")} />
+    <DevMain>
+      <DevHeader title={t("developers.activityLogs")} description={t("developers.activityLogsHint")} />
       <Toolbar
         actions={<PeriodFilter value={search.period} onChange={(period) => set({ period })} onRefresh={refresh} />}
       >
@@ -223,6 +219,6 @@ function ActivityLogs() {
           </div>
         </Sheet>
       )}
-    </Main>
+    </DevMain>
   );
 }

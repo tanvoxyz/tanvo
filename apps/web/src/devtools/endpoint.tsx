@@ -18,7 +18,7 @@ import { toast } from "@tanvo/ui/toast";
 import { useMemo, useState } from "react";
 import { z } from "zod";
 import { ServerErrors, useAppForm, useServerErrors } from "~/components/form.tsx";
-import { durationOf, overlaps } from "../-keys.ts";
+import { durationOf, overlaps } from "./keys.ts";
 
 /** The sheet of an endpoint; onCreated receives the new endpoint with its secret. */
 export function EndpointSheet({

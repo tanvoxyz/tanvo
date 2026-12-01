@@ -1,5 +1,4 @@
 import { toJson } from "@bufbuild/protobuf";
-import { createFileRoute } from "@tanstack/react-router";
 import { type Event, EventSchema, EventService, type ListEventsResponse } from "@tanvo/proto/tanvo/event/v1/event_pb";
 import { CopyValue } from "@tanvo/ui/copy";
 import { columnsOf, DataTable } from "@tanvo/ui/data-table";
@@ -7,36 +6,34 @@ import { Sheet } from "@tanvo/ui/dialog";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
 import { DateTime } from "@tanvo/ui/money";
-import { DescriptionList, PageHeader, Toolbar } from "@tanvo/ui/page";
-import { Main } from "@tanvo/ui/shell";
+import { DescriptionList, Toolbar } from "@tanvo/ui/page";
 import { useMemo, useState } from "react";
 import { QueryError } from "~/components/page.tsx";
+import { useDevtoolsSearch } from "~/lib/devtools.tsx";
 import { useList } from "~/lib/list.ts";
 import { dateOf } from "~/lib/proto.ts";
-import { filterOf, quote } from "../settings/-lib.ts";
-import { type Period, PeriodFilter, periodFilter, periodOf, TextFilter, useNow } from "./-filters.tsx";
-import { JsonView } from "./-json.tsx";
-import { EventTrace } from "./-trace.tsx";
+import { filterOf, quote } from "~/routes/o/$org/settings/-lib.ts";
+import { type Period, PeriodFilter, periodFilter, periodOf, TextFilter, useNow } from "./filters.tsx";
+import { JsonView } from "./json.tsx";
+import { DevHeader, DevMain } from "./page.tsx";
+import { EventTrace } from "./trace.tsx";
 
 type Search = { code?: string; subscription?: string; period?: Period };
 
 const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 
-export const Route = createFileRoute("/o/$org/developers/events")({
-  validateSearch: (s: Record<string, unknown>): Search => ({
-    code: str(s.code),
-    subscription: str(s.subscription),
-    period: periodOf(s.period),
-  }),
-  component: Events,
+const validate = (s: Record<string, unknown>): Search => ({
+  code: str(s.code),
+  subscription: str(s.subscription),
+  period: periodOf(s.period),
 });
 
 const rows = (r: ListEventsResponse) => r.events;
 
-function Events() {
+/** The Events page of the developers panel. */
+export function Events() {
   const t = useT();
-  const navigate = Route.useNavigate();
-  const search = Route.useSearch();
+  const [search, set] = useDevtoolsSearch(validate);
   const [now, refresh] = useNow();
   const list = useList(
     EventService.method.listEvents,
@@ -50,7 +47,6 @@ function Events() {
     rows,
   );
   const [shown, setShown] = useState<Event | null>(null);
-  const set = (patch: Partial<Search>) => void navigate({ search: (s) => ({ ...s, ...patch }) });
   const col = columnsOf<Event>();
   const columns = useMemo(
     () => [
@@ -78,8 +74,8 @@ function Events() {
     [col, t],
   );
   return (
-    <Main>
-      <PageHeader title={t("developers.events")} description={t("developers.eventsHint")} />
+    <DevMain>
+      <DevHeader title={t("developers.events")} description={t("developers.eventsHint")} />
       <Toolbar
         actions={<PeriodFilter value={search.period} onChange={(period) => set({ period })} onRefresh={refresh} />}
       >
@@ -163,6 +159,6 @@ function Events() {
           </div>
         </Sheet>
       )}
-    </Main>
+    </DevMain>
   );
 }

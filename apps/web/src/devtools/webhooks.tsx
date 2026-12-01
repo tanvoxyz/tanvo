@@ -1,6 +1,5 @@
 import { useMutation } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   type ListWebhookEndpointsResponse,
   type WebhookEndpoint,
@@ -13,27 +12,22 @@ import { Confirm } from "@tanvo/ui/dialog";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
 import { DateTime } from "@tanvo/ui/money";
-import { PageHeader } from "@tanvo/ui/page";
-import { Main } from "@tanvo/ui/shell";
 import { toast } from "@tanvo/ui/toast";
 import { useMemo, useState } from "react";
 import { QueryError } from "~/components/page.tsx";
+import { useDevtools } from "~/lib/devtools.tsx";
 import { useList } from "~/lib/list.ts";
-import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
-import { RowMenu } from "../../settings/-layout.tsx";
-import { EndpointSheet, SecretDialog } from "./-endpoint.tsx";
-
-export const Route = createFileRoute("/o/$org/developers/webhooks/")({
-  component: Webhooks,
-});
+import { RowMenu } from "~/routes/o/$org/settings/-layout.tsx";
+import { EndpointSheet, SecretDialog } from "./endpoint.tsx";
+import { DevHeader, DevMain } from "./page.tsx";
 
 const rows = (r: ListWebhookEndpointsResponse) => r.webhookEndpoints;
 
-function Webhooks() {
+/** The Webhooks page of the developers panel. */
+export function Webhooks() {
   const t = useT();
-  const org = useOrg();
-  const navigate = useNavigate();
+  const dev = useDevtools();
   const queryClient = useQueryClient();
   const list = useList(WebhookService.method.listWebhookEndpoints, {}, rows);
   const [editing, setEditing] = useState<WebhookEndpoint | "new" | null>(null);
@@ -91,8 +85,8 @@ function Webhooks() {
     </Button>
   );
   return (
-    <Main>
-      <PageHeader title={t("developers.webhooks")} description={t("developers.webhooksHint")} actions={create} />
+    <DevMain>
+      <DevHeader title={t("developers.webhooks")} description={t("developers.webhooksHint")} actions={create} />
       {list.isError ? (
         <QueryError error={list.error} retry={() => list.refetch()} />
       ) : (
@@ -100,12 +94,7 @@ function Webhooks() {
           aria-label={t("developers.webhooks")}
           columns={columns}
           getRowId={(e) => e.id}
-          onRowClick={(e) =>
-            void navigate({
-              to: "/o/$org/developers/webhooks/$endpointId",
-              params: { org: org.id, endpointId: e.id },
-            })
-          }
+          onRowClick={(e) => dev.go(`/webhooks/${e.id}`)}
           empty={
             <EmptyState
               icon="webhooks"
@@ -141,6 +130,6 @@ function Webhooks() {
           setDeleting(null);
         }}
       />
-    </Main>
+    </DevMain>
   );
 }

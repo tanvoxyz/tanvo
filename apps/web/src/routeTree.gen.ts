@@ -28,7 +28,6 @@ import { Route as CustomerPortalTokenInformationRouteImport } from './routes/cus
 import { Route as DocsLangSplatRouteImport } from './routes/docs/$lang/$'
 import { Route as OOrgIndexRouteImport } from './routes/o/$org/index'
 import { Route as OOrgAnalyticsRouteRouteImport } from './routes/o/$org/analytics/route'
-import { Route as OOrgDevelopersRouteRouteImport } from './routes/o/$org/developers/route'
 import { Route as OOrgSettingsRouteRouteImport } from './routes/o/$org/settings/route'
 import { Route as CustomerPortalTokenUsageSubscriptionIdRouteImport } from './routes/customer-portal/$token/usage.$subscriptionId'
 import { Route as CustomerPortalTokenWalletsWalletIdRouteImport } from './routes/customer-portal/$token/wallets.$walletId'
@@ -56,12 +55,7 @@ import { Route as OOrgCreditNotesNewRouteImport } from './routes/o/$org/credit-n
 import { Route as OOrgCustomersIndexRouteImport } from './routes/o/$org/customers/index'
 import { Route as OOrgCustomersCustomerIdRouteRouteImport } from './routes/o/$org/customers/$customerId/route'
 import { Route as OOrgCustomersNewRouteImport } from './routes/o/$org/customers/new'
-import { Route as OOrgDevelopersIndexRouteImport } from './routes/o/$org/developers/index'
-import { Route as OOrgDevelopersActivityLogsRouteImport } from './routes/o/$org/developers/activity-logs'
-import { Route as OOrgDevelopersApiKeysRouteImport } from './routes/o/$org/developers/api-keys'
-import { Route as OOrgDevelopersApiLogsRouteImport } from './routes/o/$org/developers/api-logs'
-import { Route as OOrgDevelopersEventsRouteImport } from './routes/o/$org/developers/events'
-import { Route as OOrgDevelopersMcpTokensRouteImport } from './routes/o/$org/developers/mcp-tokens'
+import { Route as OOrgDevelopersSplatRouteImport } from './routes/o/$org/developers/$'
 import { Route as OOrgFeaturesIndexRouteImport } from './routes/o/$org/features/index'
 import { Route as OOrgFeaturesFeatureIdRouteRouteImport } from './routes/o/$org/features/$featureId/route'
 import { Route as OOrgFeaturesNewRouteImport } from './routes/o/$org/features/new'
@@ -117,8 +111,6 @@ import { Route as OOrgCustomersCustomerIdSubscriptionsRouteImport } from './rout
 import { Route as OOrgCustomersCustomerIdUsageRouteImport } from './routes/o/$org/customers/$customerId/usage'
 import { Route as OOrgCustomersCustomerIdEditRouteImport } from './routes/o/$org/customers/$customerId_.edit'
 import { Route as OOrgCustomersCustomerIdRequestPaymentRouteImport } from './routes/o/$org/customers/$customerId_.request-payment'
-import { Route as OOrgDevelopersWebhooksIndexRouteImport } from './routes/o/$org/developers/webhooks/index'
-import { Route as OOrgDevelopersWebhooksEndpointIdRouteImport } from './routes/o/$org/developers/webhooks/$endpointId'
 import { Route as OOrgFeaturesFeatureIdIndexRouteImport } from './routes/o/$org/features/$featureId/index'
 import { Route as OOrgFeaturesFeatureIdActivityRouteImport } from './routes/o/$org/features/$featureId/activity'
 import { Route as OOrgFeaturesFeatureIdEditRouteImport } from './routes/o/$org/features/$featureId_.edit'
@@ -294,11 +286,6 @@ const OOrgAnalyticsRouteRoute = OOrgAnalyticsRouteRouteImport.update({
   path: '/analytics',
   getParentRoute: () => OOrgRouteRoute,
 } as any)
-const OOrgDevelopersRouteRoute = OOrgDevelopersRouteRouteImport.update({
-  id: '/developers',
-  path: '/developers',
-  getParentRoute: () => OOrgRouteRoute,
-} as any)
 const OOrgSettingsRouteRoute = OOrgSettingsRouteRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -444,36 +431,10 @@ const OOrgCustomersNewRoute = OOrgCustomersNewRouteImport.update({
   path: '/customers/new',
   getParentRoute: () => OOrgRouteRoute,
 } as any)
-const OOrgDevelopersIndexRoute = OOrgDevelopersIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => OOrgDevelopersRouteRoute,
-} as any)
-const OOrgDevelopersActivityLogsRoute =
-  OOrgDevelopersActivityLogsRouteImport.update({
-    id: '/activity-logs',
-    path: '/activity-logs',
-    getParentRoute: () => OOrgDevelopersRouteRoute,
-  } as any)
-const OOrgDevelopersApiKeysRoute = OOrgDevelopersApiKeysRouteImport.update({
-  id: '/api-keys',
-  path: '/api-keys',
-  getParentRoute: () => OOrgDevelopersRouteRoute,
-} as any)
-const OOrgDevelopersApiLogsRoute = OOrgDevelopersApiLogsRouteImport.update({
-  id: '/api-logs',
-  path: '/api-logs',
-  getParentRoute: () => OOrgDevelopersRouteRoute,
-} as any)
-const OOrgDevelopersEventsRoute = OOrgDevelopersEventsRouteImport.update({
-  id: '/events',
-  path: '/events',
-  getParentRoute: () => OOrgDevelopersRouteRoute,
-} as any)
-const OOrgDevelopersMcpTokensRoute = OOrgDevelopersMcpTokensRouteImport.update({
-  id: '/mcp-tokens',
-  path: '/mcp-tokens',
-  getParentRoute: () => OOrgDevelopersRouteRoute,
+const OOrgDevelopersSplatRoute = OOrgDevelopersSplatRouteImport.update({
+  id: '/developers/$',
+  path: '/developers/$',
+  getParentRoute: () => OOrgRouteRoute,
 } as any)
 const OOrgFeaturesIndexRoute = OOrgFeaturesIndexRouteImport.update({
   id: '/features/',
@@ -779,18 +740,6 @@ const OOrgCustomersCustomerIdRequestPaymentRoute =
     id: '/customers/$customerId_/request-payment',
     path: '/customers/$customerId/request-payment',
     getParentRoute: () => OOrgRouteRoute,
-  } as any)
-const OOrgDevelopersWebhooksIndexRoute =
-  OOrgDevelopersWebhooksIndexRouteImport.update({
-    id: '/webhooks/',
-    path: '/webhooks/',
-    getParentRoute: () => OOrgDevelopersRouteRoute,
-  } as any)
-const OOrgDevelopersWebhooksEndpointIdRoute =
-  OOrgDevelopersWebhooksEndpointIdRouteImport.update({
-    id: '/webhooks/$endpointId',
-    path: '/webhooks/$endpointId',
-    getParentRoute: () => OOrgDevelopersRouteRoute,
   } as any)
 const OOrgFeaturesFeatureIdIndexRoute =
   OOrgFeaturesFeatureIdIndexRouteImport.update({
@@ -1255,7 +1204,6 @@ export interface FileRoutesByFullPath {
   '/api/search': typeof ApiSearchRoute
   '/docs/': typeof DocsIndexRoute
   '/o/$org/analytics': typeof OOrgAnalyticsRouteRouteWithChildren
-  '/o/$org/developers': typeof OOrgDevelopersRouteRouteWithChildren
   '/o/$org/settings': typeof OOrgSettingsRouteRouteWithChildren
   '/invitation/$token': typeof AuthInvitationTokenRoute
   '/organizations/new': typeof AuthOrganizationsNewRoute
@@ -1292,11 +1240,7 @@ export interface FileRoutesByFullPath {
   '/o/$org/credit-notes/$creditNoteId': typeof OOrgCreditNotesCreditNoteIdRoute
   '/o/$org/credit-notes/new': typeof OOrgCreditNotesNewRoute
   '/o/$org/customers/new': typeof OOrgCustomersNewRoute
-  '/o/$org/developers/activity-logs': typeof OOrgDevelopersActivityLogsRoute
-  '/o/$org/developers/api-keys': typeof OOrgDevelopersApiKeysRoute
-  '/o/$org/developers/api-logs': typeof OOrgDevelopersApiLogsRoute
-  '/o/$org/developers/events': typeof OOrgDevelopersEventsRoute
-  '/o/$org/developers/mcp-tokens': typeof OOrgDevelopersMcpTokensRoute
+  '/o/$org/developers/$': typeof OOrgDevelopersSplatRoute
   '/o/$org/features/new': typeof OOrgFeaturesNewRoute
   '/o/$org/invoices/new': typeof OOrgInvoicesNewRoute
   '/o/$org/payments/$paymentId': typeof OOrgPaymentsPaymentIdRoute
@@ -1318,7 +1262,6 @@ export interface FileRoutesByFullPath {
   '/o/$org/coupons/': typeof OOrgCouponsIndexRoute
   '/o/$org/credit-notes/': typeof OOrgCreditNotesIndexRoute
   '/o/$org/customers/': typeof OOrgCustomersIndexRoute
-  '/o/$org/developers/': typeof OOrgDevelopersIndexRoute
   '/o/$org/features/': typeof OOrgFeaturesIndexRoute
   '/o/$org/invoices/': typeof OOrgInvoicesIndexRoute
   '/o/$org/payments/': typeof OOrgPaymentsIndexRoute
@@ -1350,7 +1293,6 @@ export interface FileRoutesByFullPath {
   '/o/$org/customers/$customerId/usage': typeof OOrgCustomersCustomerIdUsageRoute
   '/o/$org/customers/$customerId/edit': typeof OOrgCustomersCustomerIdEditRoute
   '/o/$org/customers/$customerId/request-payment': typeof OOrgCustomersCustomerIdRequestPaymentRoute
-  '/o/$org/developers/webhooks/$endpointId': typeof OOrgDevelopersWebhooksEndpointIdRoute
   '/o/$org/features/$featureId/activity': typeof OOrgFeaturesFeatureIdActivityRoute
   '/o/$org/features/$featureId/edit': typeof OOrgFeaturesFeatureIdEditRoute
   '/o/$org/invoices/$invoiceId/credit-notes': typeof OOrgInvoicesInvoiceIdCreditNotesRoute
@@ -1394,7 +1336,6 @@ export interface FileRoutesByFullPath {
   '/o/$org/contracts/$externalId/': typeof OOrgContractsExternalIdIndexRoute
   '/o/$org/coupons/$couponId/': typeof OOrgCouponsCouponIdIndexRoute
   '/o/$org/customers/$customerId/': typeof OOrgCustomersCustomerIdIndexRoute
-  '/o/$org/developers/webhooks/': typeof OOrgDevelopersWebhooksIndexRoute
   '/o/$org/features/$featureId/': typeof OOrgFeaturesFeatureIdIndexRoute
   '/o/$org/invoices/$invoiceId/': typeof OOrgInvoicesInvoiceIdIndexRoute
   '/o/$org/plans/$planId/': typeof OOrgPlansPlanIdIndexRoute
@@ -1463,11 +1404,7 @@ export interface FileRoutesByTo {
   '/o/$org/credit-notes/$creditNoteId': typeof OOrgCreditNotesCreditNoteIdRoute
   '/o/$org/credit-notes/new': typeof OOrgCreditNotesNewRoute
   '/o/$org/customers/new': typeof OOrgCustomersNewRoute
-  '/o/$org/developers/activity-logs': typeof OOrgDevelopersActivityLogsRoute
-  '/o/$org/developers/api-keys': typeof OOrgDevelopersApiKeysRoute
-  '/o/$org/developers/api-logs': typeof OOrgDevelopersApiLogsRoute
-  '/o/$org/developers/events': typeof OOrgDevelopersEventsRoute
-  '/o/$org/developers/mcp-tokens': typeof OOrgDevelopersMcpTokensRoute
+  '/o/$org/developers/$': typeof OOrgDevelopersSplatRoute
   '/o/$org/features/new': typeof OOrgFeaturesNewRoute
   '/o/$org/invoices/new': typeof OOrgInvoicesNewRoute
   '/o/$org/payments/$paymentId': typeof OOrgPaymentsPaymentIdRoute
@@ -1489,7 +1426,6 @@ export interface FileRoutesByTo {
   '/o/$org/coupons': typeof OOrgCouponsIndexRoute
   '/o/$org/credit-notes': typeof OOrgCreditNotesIndexRoute
   '/o/$org/customers': typeof OOrgCustomersIndexRoute
-  '/o/$org/developers': typeof OOrgDevelopersIndexRoute
   '/o/$org/features': typeof OOrgFeaturesIndexRoute
   '/o/$org/invoices': typeof OOrgInvoicesIndexRoute
   '/o/$org/payments': typeof OOrgPaymentsIndexRoute
@@ -1518,7 +1454,6 @@ export interface FileRoutesByTo {
   '/o/$org/customers/$customerId/usage': typeof OOrgCustomersCustomerIdUsageRoute
   '/o/$org/customers/$customerId/edit': typeof OOrgCustomersCustomerIdEditRoute
   '/o/$org/customers/$customerId/request-payment': typeof OOrgCustomersCustomerIdRequestPaymentRoute
-  '/o/$org/developers/webhooks/$endpointId': typeof OOrgDevelopersWebhooksEndpointIdRoute
   '/o/$org/features/$featureId/activity': typeof OOrgFeaturesFeatureIdActivityRoute
   '/o/$org/features/$featureId/edit': typeof OOrgFeaturesFeatureIdEditRoute
   '/o/$org/invoices/$invoiceId/credit-notes': typeof OOrgInvoicesInvoiceIdCreditNotesRoute
@@ -1562,7 +1497,6 @@ export interface FileRoutesByTo {
   '/o/$org/contracts/$externalId': typeof OOrgContractsExternalIdIndexRoute
   '/o/$org/coupons/$couponId': typeof OOrgCouponsCouponIdIndexRoute
   '/o/$org/customers/$customerId': typeof OOrgCustomersCustomerIdIndexRoute
-  '/o/$org/developers/webhooks': typeof OOrgDevelopersWebhooksIndexRoute
   '/o/$org/features/$featureId': typeof OOrgFeaturesFeatureIdIndexRoute
   '/o/$org/invoices/$invoiceId': typeof OOrgInvoicesInvoiceIdIndexRoute
   '/o/$org/plans/$planId': typeof OOrgPlansPlanIdIndexRoute
@@ -1613,7 +1547,6 @@ export interface FileRoutesById {
   '/api/search': typeof ApiSearchRoute
   '/docs/': typeof DocsIndexRoute
   '/o/$org/analytics': typeof OOrgAnalyticsRouteRouteWithChildren
-  '/o/$org/developers': typeof OOrgDevelopersRouteRouteWithChildren
   '/o/$org/settings': typeof OOrgSettingsRouteRouteWithChildren
   '/_auth/invitation/$token': typeof AuthInvitationTokenRoute
   '/_auth/organizations/new': typeof AuthOrganizationsNewRoute
@@ -1650,11 +1583,7 @@ export interface FileRoutesById {
   '/o/$org/credit-notes/$creditNoteId': typeof OOrgCreditNotesCreditNoteIdRoute
   '/o/$org/credit-notes/new': typeof OOrgCreditNotesNewRoute
   '/o/$org/customers/new': typeof OOrgCustomersNewRoute
-  '/o/$org/developers/activity-logs': typeof OOrgDevelopersActivityLogsRoute
-  '/o/$org/developers/api-keys': typeof OOrgDevelopersApiKeysRoute
-  '/o/$org/developers/api-logs': typeof OOrgDevelopersApiLogsRoute
-  '/o/$org/developers/events': typeof OOrgDevelopersEventsRoute
-  '/o/$org/developers/mcp-tokens': typeof OOrgDevelopersMcpTokensRoute
+  '/o/$org/developers/$': typeof OOrgDevelopersSplatRoute
   '/o/$org/features/new': typeof OOrgFeaturesNewRoute
   '/o/$org/invoices/new': typeof OOrgInvoicesNewRoute
   '/o/$org/payments/$paymentId': typeof OOrgPaymentsPaymentIdRoute
@@ -1676,7 +1605,6 @@ export interface FileRoutesById {
   '/o/$org/coupons/': typeof OOrgCouponsIndexRoute
   '/o/$org/credit-notes/': typeof OOrgCreditNotesIndexRoute
   '/o/$org/customers/': typeof OOrgCustomersIndexRoute
-  '/o/$org/developers/': typeof OOrgDevelopersIndexRoute
   '/o/$org/features/': typeof OOrgFeaturesIndexRoute
   '/o/$org/invoices/': typeof OOrgInvoicesIndexRoute
   '/o/$org/payments/': typeof OOrgPaymentsIndexRoute
@@ -1708,7 +1636,6 @@ export interface FileRoutesById {
   '/o/$org/customers/$customerId/usage': typeof OOrgCustomersCustomerIdUsageRoute
   '/o/$org/customers/$customerId_/edit': typeof OOrgCustomersCustomerIdEditRoute
   '/o/$org/customers/$customerId_/request-payment': typeof OOrgCustomersCustomerIdRequestPaymentRoute
-  '/o/$org/developers/webhooks/$endpointId': typeof OOrgDevelopersWebhooksEndpointIdRoute
   '/o/$org/features/$featureId/activity': typeof OOrgFeaturesFeatureIdActivityRoute
   '/o/$org/features/$featureId_/edit': typeof OOrgFeaturesFeatureIdEditRoute
   '/o/$org/invoices/$invoiceId/credit-notes': typeof OOrgInvoicesInvoiceIdCreditNotesRoute
@@ -1752,7 +1679,6 @@ export interface FileRoutesById {
   '/o/$org/contracts/$externalId/': typeof OOrgContractsExternalIdIndexRoute
   '/o/$org/coupons/$couponId/': typeof OOrgCouponsCouponIdIndexRoute
   '/o/$org/customers/$customerId/': typeof OOrgCustomersCustomerIdIndexRoute
-  '/o/$org/developers/webhooks/': typeof OOrgDevelopersWebhooksIndexRoute
   '/o/$org/features/$featureId/': typeof OOrgFeaturesFeatureIdIndexRoute
   '/o/$org/invoices/$invoiceId/': typeof OOrgInvoicesInvoiceIdIndexRoute
   '/o/$org/plans/$planId/': typeof OOrgPlansPlanIdIndexRoute
@@ -1803,7 +1729,6 @@ export interface FileRouteTypes {
     | '/api/search'
     | '/docs/'
     | '/o/$org/analytics'
-    | '/o/$org/developers'
     | '/o/$org/settings'
     | '/invitation/$token'
     | '/organizations/new'
@@ -1840,11 +1765,7 @@ export interface FileRouteTypes {
     | '/o/$org/credit-notes/$creditNoteId'
     | '/o/$org/credit-notes/new'
     | '/o/$org/customers/new'
-    | '/o/$org/developers/activity-logs'
-    | '/o/$org/developers/api-keys'
-    | '/o/$org/developers/api-logs'
-    | '/o/$org/developers/events'
-    | '/o/$org/developers/mcp-tokens'
+    | '/o/$org/developers/$'
     | '/o/$org/features/new'
     | '/o/$org/invoices/new'
     | '/o/$org/payments/$paymentId'
@@ -1866,7 +1787,6 @@ export interface FileRouteTypes {
     | '/o/$org/coupons/'
     | '/o/$org/credit-notes/'
     | '/o/$org/customers/'
-    | '/o/$org/developers/'
     | '/o/$org/features/'
     | '/o/$org/invoices/'
     | '/o/$org/payments/'
@@ -1898,7 +1818,6 @@ export interface FileRouteTypes {
     | '/o/$org/customers/$customerId/usage'
     | '/o/$org/customers/$customerId/edit'
     | '/o/$org/customers/$customerId/request-payment'
-    | '/o/$org/developers/webhooks/$endpointId'
     | '/o/$org/features/$featureId/activity'
     | '/o/$org/features/$featureId/edit'
     | '/o/$org/invoices/$invoiceId/credit-notes'
@@ -1942,7 +1861,6 @@ export interface FileRouteTypes {
     | '/o/$org/contracts/$externalId/'
     | '/o/$org/coupons/$couponId/'
     | '/o/$org/customers/$customerId/'
-    | '/o/$org/developers/webhooks/'
     | '/o/$org/features/$featureId/'
     | '/o/$org/invoices/$invoiceId/'
     | '/o/$org/plans/$planId/'
@@ -2011,11 +1929,7 @@ export interface FileRouteTypes {
     | '/o/$org/credit-notes/$creditNoteId'
     | '/o/$org/credit-notes/new'
     | '/o/$org/customers/new'
-    | '/o/$org/developers/activity-logs'
-    | '/o/$org/developers/api-keys'
-    | '/o/$org/developers/api-logs'
-    | '/o/$org/developers/events'
-    | '/o/$org/developers/mcp-tokens'
+    | '/o/$org/developers/$'
     | '/o/$org/features/new'
     | '/o/$org/invoices/new'
     | '/o/$org/payments/$paymentId'
@@ -2037,7 +1951,6 @@ export interface FileRouteTypes {
     | '/o/$org/coupons'
     | '/o/$org/credit-notes'
     | '/o/$org/customers'
-    | '/o/$org/developers'
     | '/o/$org/features'
     | '/o/$org/invoices'
     | '/o/$org/payments'
@@ -2066,7 +1979,6 @@ export interface FileRouteTypes {
     | '/o/$org/customers/$customerId/usage'
     | '/o/$org/customers/$customerId/edit'
     | '/o/$org/customers/$customerId/request-payment'
-    | '/o/$org/developers/webhooks/$endpointId'
     | '/o/$org/features/$featureId/activity'
     | '/o/$org/features/$featureId/edit'
     | '/o/$org/invoices/$invoiceId/credit-notes'
@@ -2110,7 +2022,6 @@ export interface FileRouteTypes {
     | '/o/$org/contracts/$externalId'
     | '/o/$org/coupons/$couponId'
     | '/o/$org/customers/$customerId'
-    | '/o/$org/developers/webhooks'
     | '/o/$org/features/$featureId'
     | '/o/$org/invoices/$invoiceId'
     | '/o/$org/plans/$planId'
@@ -2160,7 +2071,6 @@ export interface FileRouteTypes {
     | '/api/search'
     | '/docs/'
     | '/o/$org/analytics'
-    | '/o/$org/developers'
     | '/o/$org/settings'
     | '/_auth/invitation/$token'
     | '/_auth/organizations/new'
@@ -2197,11 +2107,7 @@ export interface FileRouteTypes {
     | '/o/$org/credit-notes/$creditNoteId'
     | '/o/$org/credit-notes/new'
     | '/o/$org/customers/new'
-    | '/o/$org/developers/activity-logs'
-    | '/o/$org/developers/api-keys'
-    | '/o/$org/developers/api-logs'
-    | '/o/$org/developers/events'
-    | '/o/$org/developers/mcp-tokens'
+    | '/o/$org/developers/$'
     | '/o/$org/features/new'
     | '/o/$org/invoices/new'
     | '/o/$org/payments/$paymentId'
@@ -2223,7 +2129,6 @@ export interface FileRouteTypes {
     | '/o/$org/coupons/'
     | '/o/$org/credit-notes/'
     | '/o/$org/customers/'
-    | '/o/$org/developers/'
     | '/o/$org/features/'
     | '/o/$org/invoices/'
     | '/o/$org/payments/'
@@ -2255,7 +2160,6 @@ export interface FileRouteTypes {
     | '/o/$org/customers/$customerId/usage'
     | '/o/$org/customers/$customerId_/edit'
     | '/o/$org/customers/$customerId_/request-payment'
-    | '/o/$org/developers/webhooks/$endpointId'
     | '/o/$org/features/$featureId/activity'
     | '/o/$org/features/$featureId_/edit'
     | '/o/$org/invoices/$invoiceId/credit-notes'
@@ -2299,7 +2203,6 @@ export interface FileRouteTypes {
     | '/o/$org/contracts/$externalId/'
     | '/o/$org/coupons/$couponId/'
     | '/o/$org/customers/$customerId/'
-    | '/o/$org/developers/webhooks/'
     | '/o/$org/features/$featureId/'
     | '/o/$org/invoices/$invoiceId/'
     | '/o/$org/plans/$planId/'
@@ -2484,13 +2387,6 @@ declare module '@tanstack/react-router' {
       path: '/analytics'
       fullPath: '/o/$org/analytics'
       preLoaderRoute: typeof OOrgAnalyticsRouteRouteImport
-      parentRoute: typeof OOrgRouteRoute
-    }
-    '/o/$org/developers': {
-      id: '/o/$org/developers'
-      path: '/developers'
-      fullPath: '/o/$org/developers'
-      preLoaderRoute: typeof OOrgDevelopersRouteRouteImport
       parentRoute: typeof OOrgRouteRoute
     }
     '/o/$org/settings': {
@@ -2682,47 +2578,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OOrgCustomersNewRouteImport
       parentRoute: typeof OOrgRouteRoute
     }
-    '/o/$org/developers/': {
-      id: '/o/$org/developers/'
-      path: '/'
-      fullPath: '/o/$org/developers/'
-      preLoaderRoute: typeof OOrgDevelopersIndexRouteImport
-      parentRoute: typeof OOrgDevelopersRouteRoute
-    }
-    '/o/$org/developers/activity-logs': {
-      id: '/o/$org/developers/activity-logs'
-      path: '/activity-logs'
-      fullPath: '/o/$org/developers/activity-logs'
-      preLoaderRoute: typeof OOrgDevelopersActivityLogsRouteImport
-      parentRoute: typeof OOrgDevelopersRouteRoute
-    }
-    '/o/$org/developers/api-keys': {
-      id: '/o/$org/developers/api-keys'
-      path: '/api-keys'
-      fullPath: '/o/$org/developers/api-keys'
-      preLoaderRoute: typeof OOrgDevelopersApiKeysRouteImport
-      parentRoute: typeof OOrgDevelopersRouteRoute
-    }
-    '/o/$org/developers/api-logs': {
-      id: '/o/$org/developers/api-logs'
-      path: '/api-logs'
-      fullPath: '/o/$org/developers/api-logs'
-      preLoaderRoute: typeof OOrgDevelopersApiLogsRouteImport
-      parentRoute: typeof OOrgDevelopersRouteRoute
-    }
-    '/o/$org/developers/events': {
-      id: '/o/$org/developers/events'
-      path: '/events'
-      fullPath: '/o/$org/developers/events'
-      preLoaderRoute: typeof OOrgDevelopersEventsRouteImport
-      parentRoute: typeof OOrgDevelopersRouteRoute
-    }
-    '/o/$org/developers/mcp-tokens': {
-      id: '/o/$org/developers/mcp-tokens'
-      path: '/mcp-tokens'
-      fullPath: '/o/$org/developers/mcp-tokens'
-      preLoaderRoute: typeof OOrgDevelopersMcpTokensRouteImport
-      parentRoute: typeof OOrgDevelopersRouteRoute
+    '/o/$org/developers/$': {
+      id: '/o/$org/developers/$'
+      path: '/developers/$'
+      fullPath: '/o/$org/developers/$'
+      preLoaderRoute: typeof OOrgDevelopersSplatRouteImport
+      parentRoute: typeof OOrgRouteRoute
     }
     '/o/$org/features/': {
       id: '/o/$org/features/'
@@ -3108,20 +2969,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/o/$org/customers/$customerId/request-payment'
       preLoaderRoute: typeof OOrgCustomersCustomerIdRequestPaymentRouteImport
       parentRoute: typeof OOrgRouteRoute
-    }
-    '/o/$org/developers/webhooks/': {
-      id: '/o/$org/developers/webhooks/'
-      path: '/webhooks'
-      fullPath: '/o/$org/developers/webhooks/'
-      preLoaderRoute: typeof OOrgDevelopersWebhooksIndexRouteImport
-      parentRoute: typeof OOrgDevelopersRouteRoute
-    }
-    '/o/$org/developers/webhooks/$endpointId': {
-      id: '/o/$org/developers/webhooks/$endpointId'
-      path: '/webhooks/$endpointId'
-      fullPath: '/o/$org/developers/webhooks/$endpointId'
-      preLoaderRoute: typeof OOrgDevelopersWebhooksEndpointIdRouteImport
-      parentRoute: typeof OOrgDevelopersRouteRoute
     }
     '/o/$org/features/$featureId/': {
       id: '/o/$org/features/$featureId/'
@@ -3736,31 +3583,6 @@ const OOrgAnalyticsRouteRouteChildren: OOrgAnalyticsRouteRouteChildren = {
 const OOrgAnalyticsRouteRouteWithChildren =
   OOrgAnalyticsRouteRoute._addFileChildren(OOrgAnalyticsRouteRouteChildren)
 
-interface OOrgDevelopersRouteRouteChildren {
-  OOrgDevelopersActivityLogsRoute: typeof OOrgDevelopersActivityLogsRoute
-  OOrgDevelopersApiKeysRoute: typeof OOrgDevelopersApiKeysRoute
-  OOrgDevelopersApiLogsRoute: typeof OOrgDevelopersApiLogsRoute
-  OOrgDevelopersEventsRoute: typeof OOrgDevelopersEventsRoute
-  OOrgDevelopersMcpTokensRoute: typeof OOrgDevelopersMcpTokensRoute
-  OOrgDevelopersIndexRoute: typeof OOrgDevelopersIndexRoute
-  OOrgDevelopersWebhooksEndpointIdRoute: typeof OOrgDevelopersWebhooksEndpointIdRoute
-  OOrgDevelopersWebhooksIndexRoute: typeof OOrgDevelopersWebhooksIndexRoute
-}
-
-const OOrgDevelopersRouteRouteChildren: OOrgDevelopersRouteRouteChildren = {
-  OOrgDevelopersActivityLogsRoute: OOrgDevelopersActivityLogsRoute,
-  OOrgDevelopersApiKeysRoute: OOrgDevelopersApiKeysRoute,
-  OOrgDevelopersApiLogsRoute: OOrgDevelopersApiLogsRoute,
-  OOrgDevelopersEventsRoute: OOrgDevelopersEventsRoute,
-  OOrgDevelopersMcpTokensRoute: OOrgDevelopersMcpTokensRoute,
-  OOrgDevelopersIndexRoute: OOrgDevelopersIndexRoute,
-  OOrgDevelopersWebhooksEndpointIdRoute: OOrgDevelopersWebhooksEndpointIdRoute,
-  OOrgDevelopersWebhooksIndexRoute: OOrgDevelopersWebhooksIndexRoute,
-}
-
-const OOrgDevelopersRouteRouteWithChildren =
-  OOrgDevelopersRouteRoute._addFileChildren(OOrgDevelopersRouteRouteChildren)
-
 interface OOrgSettingsInvoicesRouteRouteChildren {
   OOrgSettingsInvoicesPricingUnitsRoute: typeof OOrgSettingsInvoicesPricingUnitsRoute
   OOrgSettingsInvoicesIndexRoute: typeof OOrgSettingsInvoicesIndexRoute
@@ -4142,7 +3964,6 @@ const OOrgProductsRateCardsRateCardIdRouteRouteWithChildren =
 
 interface OOrgRouteRouteChildren {
   OOrgAnalyticsRouteRoute: typeof OOrgAnalyticsRouteRouteWithChildren
-  OOrgDevelopersRouteRoute: typeof OOrgDevelopersRouteRouteWithChildren
   OOrgSettingsRouteRoute: typeof OOrgSettingsRouteRouteWithChildren
   OOrgIndexRoute: typeof OOrgIndexRoute
   OOrgBillableMetricsMetricIdRouteRoute: typeof OOrgBillableMetricsMetricIdRouteRouteWithChildren
@@ -4163,6 +3984,7 @@ interface OOrgRouteRouteChildren {
   OOrgCreditNotesCreditNoteIdRoute: typeof OOrgCreditNotesCreditNoteIdRoute
   OOrgCreditNotesNewRoute: typeof OOrgCreditNotesNewRoute
   OOrgCustomersNewRoute: typeof OOrgCustomersNewRoute
+  OOrgDevelopersSplatRoute: typeof OOrgDevelopersSplatRoute
   OOrgFeaturesNewRoute: typeof OOrgFeaturesNewRoute
   OOrgInvoicesNewRoute: typeof OOrgInvoicesNewRoute
   OOrgPaymentsPaymentIdRoute: typeof OOrgPaymentsPaymentIdRoute
@@ -4215,7 +4037,6 @@ interface OOrgRouteRouteChildren {
 
 const OOrgRouteRouteChildren: OOrgRouteRouteChildren = {
   OOrgAnalyticsRouteRoute: OOrgAnalyticsRouteRouteWithChildren,
-  OOrgDevelopersRouteRoute: OOrgDevelopersRouteRouteWithChildren,
   OOrgSettingsRouteRoute: OOrgSettingsRouteRouteWithChildren,
   OOrgIndexRoute: OOrgIndexRoute,
   OOrgBillableMetricsMetricIdRouteRoute:
@@ -4240,6 +4061,7 @@ const OOrgRouteRouteChildren: OOrgRouteRouteChildren = {
   OOrgCreditNotesCreditNoteIdRoute: OOrgCreditNotesCreditNoteIdRoute,
   OOrgCreditNotesNewRoute: OOrgCreditNotesNewRoute,
   OOrgCustomersNewRoute: OOrgCustomersNewRoute,
+  OOrgDevelopersSplatRoute: OOrgDevelopersSplatRoute,
   OOrgFeaturesNewRoute: OOrgFeaturesNewRoute,
   OOrgInvoicesNewRoute: OOrgInvoicesNewRoute,
   OOrgPaymentsPaymentIdRoute: OOrgPaymentsPaymentIdRoute,

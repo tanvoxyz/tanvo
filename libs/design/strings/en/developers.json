@@ -8,8 +8,6 @@
   "developers.period30d": {"message": "Last 30 days", "description": "Period option."},
   "developers.period90d": {"message": "Last 90 days", "description": "Period option."},
   "developers.refresh": {"message": "Refresh", "description": "Button."},
-  "developers.groupAccess": {"message": "Access", "description": "Section group of the developers area."},
-  "developers.groupActivity": {"message": "Activity", "description": "Section group of the developers area."},
   "developers.apiKeys": {"message": "API keys", "description": "Section and page title."},
   "developers.apiKeysHint": {"message": "Keys authenticate server-to-server calls to the API. Keep them secret.", "description": "Page description."},
   "developers.webhooks": {"message": "Webhooks", "description": "Section and page title."},
@@ -220,5 +218,13 @@
   "developers.deleteEvent": {"message": "Delete event", "description": "Button."},
   "developers.deleteEventTitle": {"message": "Delete this event?", "description": "Confirmation title."},
   "developers.deleteEventHint": {"message": "Usage will no longer count it, and its transaction ID stays taken: sending it again is ignored as a duplicate.", "description": "Confirmation description of an event deletion."},
-  "developers.eventDeleted": {"message": "Event deleted", "description": "Toast."}
+  "developers.eventDeleted": {"message": "Event deleted", "description": "Toast."},
+  "developers.panel": {"message": "Developers panel", "description": "Accessible label of the developers panel at the bottom of the console."},
+  "developers.panelResize": {"message": "Resize the developers panel", "description": "Accessible label of the handle dragging the panel's top edge."},
+  "developers.panelMaximize": {"message": "Maximize", "description": "Button making the developers panel fill the window."},
+  "developers.panelRestore": {"message": "Restore", "description": "Button giving the maximized developers panel its height back."},
+  "developers.panelClose": {"message": "Close the developers panel", "description": "Button closing the developers panel."},
+  "developers.panelCopyLink": {"message": "Copy link", "description": "Button copying a link to the current page with the developers panel open where it is."},
+  "developers.panelLinkCopied": {"message": "Link copied: it opens this page with the panel where it is.", "description": "Toast after copying the developers panel link."},
+  "developers.panelError": {"message": "This view could not be shown.", "description": "Error state of a view of the developers panel that failed."}
 }

@@ -8,8 +8,6 @@
   "developers.period30d": "最近 30 天",
   "developers.period90d": "最近 90 天",
   "developers.refresh": "重新整理",
-  "developers.groupAccess": "存取",
-  "developers.groupActivity": "活動",
   "developers.apiKeys": "API 金鑰",
   "developers.apiKeysHint": "金鑰用於伺服器間呼叫 API 的身分驗證，請妥善保管。",
   "developers.webhooks": "Webhook",
@@ -220,5 +218,13 @@
   "developers.deleteEvent": "刪除事件",
   "developers.deleteEventTitle": "要刪除此事件嗎？",
   "developers.deleteEventHint": "用量將不再計入此事件，其交易 ID 仍被佔用：再次傳送將視為重複事件而忽略。",
-  "developers.eventDeleted": "事件已刪除"
+  "developers.eventDeleted": "事件已刪除",
+  "developers.panel": "開發者面板",
+  "developers.panelResize": "調整開發者面板高度",
+  "developers.panelMaximize": "最大化",
+  "developers.panelRestore": "還原",
+  "developers.panelClose": "關閉開發者面板",
+  "developers.panelCopyLink": "複製連結",
+  "developers.panelLinkCopied": "已複製連結：開啟後會定位到目前頁面與面板位置。",
+  "developers.panelError": "無法顯示此檢視。"
 }

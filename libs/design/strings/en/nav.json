@@ -42,5 +42,7 @@
   "nav.commandResults": {"message": "Results", "description": "Group of the search results in the command palette."},
   "nav.insights": {"message": "Insights", "description": "Group of the analytics destinations in the sidebar."},
   "nav.wallets": {"message": "Wallets", "description": "Destination: the prepaid credit wallets."},
-  "nav.orders": {"message": "Orders", "description": "Destination: the orders created from signed order forms."}
+  "nav.orders": {"message": "Orders", "description": "Destination: the orders created from signed order forms."},
+  "nav.openNavigation": {"message": "Open navigation", "description": "Button opening the navigation drawer on phones."},
+  "nav.closeNavigation": {"message": "Close navigation", "description": "Button or backdrop closing the navigation drawer on phones."}
 }

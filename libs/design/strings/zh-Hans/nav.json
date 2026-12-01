@@ -42,5 +42,7 @@
   "nav.commandResults": "结果",
   "nav.insights": "洞察",
   "nav.wallets": "钱包",
-  "nav.orders": "订单"
+  "nav.orders": "订单",
+  "nav.openNavigation": "打开导航",
+  "nav.closeNavigation": "关闭导航"
 }
