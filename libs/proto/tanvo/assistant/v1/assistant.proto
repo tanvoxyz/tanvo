@@ -147,6 +147,10 @@ message SendMessageRequest {
     (buf.validate.field).required = true,
     (buf.validate.field).string.max_len = 16000
   ];
+  // The console page the member is on, as context of the message: its
+  // path and what it shows, such as `/customers/<id>: customer Acme
+  // (external ID acme)`. It is not saved with the message.
+  string page = 3 [(buf.validate.field).string.max_len = 1000];
 }
 
 // An event of the answer to AssistantService.SendMessage.

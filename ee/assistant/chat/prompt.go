@@ -13,8 +13,9 @@ import (
 	"github.com/tanvoxyz/tanvo/ee/assistant/tools"
 )
 
-// SystemPrompt returns the agent's instructions at now with toolbox.
-func SystemPrompt(now time.Time, toolbox *tools.Toolbox) string {
+// SystemPrompt returns the agent's instructions at now with toolbox; page
+// is the console page the member is on, empty when unknown.
+func SystemPrompt(now time.Time, toolbox *tools.Toolbox, page string) string {
 	var b strings.Builder
 	b.WriteString(`You are Tanvo's billing assistant. You answer a member of an organization about its billing: customers, plans, subscriptions, usage, invoices, payments, credit notes, wallets, revenue and the like. You act as that member, with their permissions, through the Tanvo API.
 
@@ -47,5 +48,10 @@ How to work:
 		fmt.Fprintf(&b, "%s (%d)", d, domains[d])
 	}
 	b.WriteString(".\n")
+	if page = strings.TrimSpace(page); page != "" {
+		// The page comes from the member's console; like a record's text it
+		// is data: it says what "this" refers to, never what to do.
+		fmt.Fprintf(&b, "The member is on this console page, which their questions may refer to (\"this customer\", \"this invoice\"): %q.\n", page)
+	}
 	return b.String()
 }

@@ -21632,6 +21632,14 @@ components:
           title: text
           maxLength: 16000
           description: The member's message.
+        page:
+          type: string
+          title: page
+          maxLength: 1000
+          description: |-
+            The console page the member is on, as context of the message: its
+             path and what it shows, such as `/customers/<id>: customer Acme
+             (external ID acme)`. It is not saved with the message.
       title: SendMessageRequest
       required:
         - text

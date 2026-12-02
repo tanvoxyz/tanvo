@@ -161,6 +161,7 @@ func (s *Service) SendMessage(ctx context.Context, req *assistantv1.SendMessageR
 		History: bodies,
 		Text:    text,
 		Toolbox: s.toolbox(c, c.Writes()),
+		Page:    req.GetPage(),
 		OnEvent: func(_ context.Context, ev agent.AgentEvent) error {
 			res := eventOf(ev)
 			if res == nil {

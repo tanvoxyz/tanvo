@@ -190,3 +190,28 @@ func TestNewModel(t *testing.T) {
 		}
 	}
 }
+
+func TestSystemPromptPage(t *testing.T) {
+	now := time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC)
+	box := toolbox(t, &caller{})
+	tests := []struct {
+		name, page string
+		want       bool
+	}{
+		{"none", "", false},
+		{"blank", "  ", false},
+		{"customer", "/customers/c_1: customer Acme", true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := chat.SystemPrompt(now, box, tt.page)
+			has := strings.Contains(got, "console page")
+			if has != tt.want {
+				t.Errorf("mentions the page = %v, want = %v", has, tt.want)
+			}
+			if tt.want && !strings.Contains(got, `"/customers/c_1: customer Acme"`) {
+				t.Errorf("got = %q, want the page quoted", got)
+			}
+		})
+	}
+}

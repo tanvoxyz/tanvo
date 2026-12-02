@@ -177,6 +177,8 @@ type Turn struct {
 	Text string
 	// Toolbox is the RPCs the agent may call.
 	Toolbox *tools.Toolbox
+	// Page is the console page the member is on, empty when unknown.
+	Page string
 	// OnEvent receives the agent's events as they happen.
 	OnEvent func(context.Context, agent.AgentEvent) error
 	// OnMessage receives each new message, in order, to be saved: the
@@ -204,7 +206,7 @@ func (r *Runner) Run(ctx context.Context, t Turn) error {
 		Model:        r.opts.Model,
 		Tools:        t.Toolbox.AgentTools(),
 		MaxTurns:     r.opts.MaxTurns,
-		SystemPrompt: SystemPrompt(r.opts.Now(), t.Toolbox),
+		SystemPrompt: SystemPrompt(r.opts.Now(), t.Toolbox, t.Page),
 		StreamFn:     r.stream,
 		GetAPIKey:    func(string) (string, error) { return r.opts.APIKey, nil },
 		Identity:     &ai.ClientIdentity{AttributionNull: true},

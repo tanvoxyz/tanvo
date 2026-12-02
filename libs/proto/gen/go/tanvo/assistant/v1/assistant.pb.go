@@ -868,6 +868,7 @@ type SendMessageRequest struct {
 	state                     protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_ConversationId *string                `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId"`
 	xxx_hidden_Text           *string                `protobuf:"bytes,2,opt,name=text"`
+	xxx_hidden_Page           *string                `protobuf:"bytes,3,opt,name=page"`
 	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
 	XXX_presence              [1]uint32
 	unknownFields             protoimpl.UnknownFields
@@ -919,14 +920,29 @@ func (x *SendMessageRequest) GetText() string {
 	return ""
 }
 
+func (x *SendMessageRequest) GetPage() string {
+	if x != nil {
+		if x.xxx_hidden_Page != nil {
+			return *x.xxx_hidden_Page
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *SendMessageRequest) SetConversationId(v string) {
 	x.xxx_hidden_ConversationId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
 }
 
 func (x *SendMessageRequest) SetText(v string) {
 	x.xxx_hidden_Text = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *SendMessageRequest) SetPage(v string) {
+	x.xxx_hidden_Page = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
 }
 
 func (x *SendMessageRequest) HasConversationId() bool {
@@ -943,6 +959,13 @@ func (x *SendMessageRequest) HasText() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
 }
 
+func (x *SendMessageRequest) HasPage() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
 func (x *SendMessageRequest) ClearConversationId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_ConversationId = nil
@@ -953,6 +976,11 @@ func (x *SendMessageRequest) ClearText() {
 	x.xxx_hidden_Text = nil
 }
 
+func (x *SendMessageRequest) ClearPage() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Page = nil
+}
+
 type SendMessageRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -960,6 +988,10 @@ type SendMessageRequest_builder struct {
 	ConversationId *string
 	// The member's message.
 	Text *string
+	// The console page the member is on, as context of the message: its
+	// path and what it shows, such as `/customers/<id>: customer Acme
+	// (external ID acme)`. It is not saved with the message.
+	Page *string
 }
 
 func (b0 SendMessageRequest_builder) Build() *SendMessageRequest {
@@ -967,12 +999,16 @@ func (b0 SendMessageRequest_builder) Build() *SendMessageRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.ConversationId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
 		x.xxx_hidden_ConversationId = b.ConversationId
 	}
 	if b.Text != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
 		x.xxx_hidden_Text = b.Text
+	}
+	if b.Page != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_Page = b.Page
 	}
 	return m0
 }
@@ -2142,10 +2178,11 @@ const file_tanvo_assistant_v1_assistant_proto_rawDesc = "" +
 	"\bis_error\x18\x04 \x01(\bR\aisError\x12\x1e\n" +
 	"\n" +
 	"exportable\x18\x05 \x01(\bR\n" +
-	"exportable\"l\n" +
+	"exportable\"\x8a\x01\n" +
 	"\x12SendMessageRequest\x121\n" +
 	"\x0fconversation_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x0econversationId\x12#\n" +
-	"\x04text\x18\x02 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\x18\x80}R\x04text\"\xc0\x02\n" +
+	"\x04text\x18\x02 \x01(\tB\x0f\xe2A\x01\x02\xbaH\b\xc8\x01\x01r\x03\x18\x80}R\x04text\x12\x1c\n" +
+	"\x04page\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\xe8\aR\x04page\"\xc0\x02\n" +
 	"\x13SendMessageResponse\x12F\n" +
 	"\fconversation\x18\x01 \x01(\v2 .tanvo.assistant.v1.ConversationH\x00R\fconversation\x12\x1f\n" +
 	"\n" +
