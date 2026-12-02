@@ -417,7 +417,15 @@ POST /v1/events, /v1/events:batch
 
 ### 13.2 自托管
 * 最小：`tanvo serve` + PostgreSQL。Typst 与 `fonts-noto-cjk` 软件包（zh-CN 与 zh-TW 文档，§10）包含在容器镜像中；在镜像之外安装时两者都需要。
-* 可选：用于大量事件的 Redpanda/Kafka + ClickHouse，用于各副本共享缓存的 Redis/Valkey（§13.6），S3 兼容存储。
+* 可选：用于大量事件的 Redpanda/Kafka + ClickHouse，用于各副本共享缓存的 Redis/Valkey（§13.6），S3 兼容存储。Kafka 与 ClickHouse 须一同使用：`kafka` 摄取模式和 `consumer` 角色两者都需要；单独配置 ClickHouse 只用于存放审计日志（§7.4）。支持的版本即 CI 所测试的版本，更旧的版本不受支持：
+
+  | 服务 | 版本 | 要求 |
+  | :--- | :--- | :--- |
+  | PostgreSQL | 17 或更高 | 必需。位于连接池之后的情形见下文 |
+  | ClickHouse | 25.8 或更高 | 以原生协议（`clickhouse://`，端口 9000）连接一个数据库。其用户在该库中创建和修改表（`tanvo migrate`），执行轻量级 `DELETE` 与 `ALTER TABLE … DELETE` mutation，并在每条语句上设置 `max_query_size`、`max_ast_elements`、`log_comment`、`insert_quorum`、`select_sequential_consistency`、`mutations_sync`，以及配置时的 `max_execution_time` 与 `max_memory_usage`，因此其 settings profile 不得把这些设置设为只读。单节点无需更多配置；自管集群需要 `Replicated` 引擎的数据库，ClickHouse Cloud 未经测试（§7.4）。Tanvo 不给事件设置 TTL |
+  | Kafka API | Apache Kafka 或 Redpanda（已测试：Redpanda 25.2） | topic `events.raw`、`events.enriched`、`events.dead_letter` 与 `usage.refresh`（加上 `TANVO_KAFKA_TOPIC_PREFIX` 前缀），预先创建或由 `TANVO_KAFKA_CREATE_TOPICS` 创建；其分区数限定消费者的并行度，同一订阅的事件始终在同一分区。该身份向这些 topic 生产并消费，加入消费者组 `<TANVO_KAFKA_CONSUMER_GROUP_PREFIX>-*` 并提交其 offset，为摄取屏障（§7.1）列出 topic 的 offset（也按时间）并读取各组已提交的 offset，在创建 topic 时还需创建权限。新的消费者组从保留的最早记录开始。保留期须长于消费者可能积压的最长时间，以及失败记录进入死信前被重试的 12 小时；Kafka 默认的 7 天足够 |
+  | Redis 或 Valkey | Valkey 8.1、Redis 7.4 或更高 | 单个服务器、集群或由 Sentinel 管理的服务器。每个键都有 TTL。除缓存外，它还保存并发槽位与 x402 预留的唯一副本（§13.6），因此应按缓存所需配置内存，而不要依赖驱逐；不需要持久化 |
+
 * **位于 PgBouncer 之后。** 当 `TANVO_DATABASE_DIRECT_URL` 直连 PostgreSQL 时，`TANVO_DATABASE_URL` 可以指向事务模式的 PgBouncer（或其他连接池）。主连接池上运行的都是事务范围的操作：行级安全设置使用 `set_config(…, true)`，计费锁是 `pg_advisory_xact_lock`，`pg_notify` 在写入事务内发送。会话状态都在直连池（"direct"）上：目录变更的 `LISTEN` 连接（§7.2）、River 的通知监听器（River 经主连接池查询，在直连连接上监听，因此新任务仍会立即被取走），以及以会话级咨询锁串行化的迁移；每个服务进程最多保持四个直连连接。集成同步的并发槽位（§9）是以单条语句写入的租约，因此经由连接池。pgx 按连接缓存具名预处理语句，因此 PgBouncer 必须为 1.21 或更高版本且 `max_prepared_statements` 大于零；更旧的连接池需在 `TANVO_DATABASE_URL` 中加 `default_query_exec_mode=exec`，每次查询多一次往返。PgBouncer 的 `default_pool_size` 覆盖各主连接池（每个进程 `TANVO_DATABASE_MAX_CONNS`）；直连连接另计入 PostgreSQL 的 `max_connections`。
 * **只读副本。** 当 `TANVO_DATABASE_REPLICA_URL` 指向主库的流复制副本时，无副作用的 RPC（`idempotency_level = NO_SIDE_EFFECTS`，即 Get 与 List 方法）在副本上以只读事务运行其存储事务；其余一切（写入、任务、摄取、计费、事件存储）留在主库。存储至多每秒测量一次副本的回放延迟，延迟超过 `TANVO_DATABASE_REPLICA_MAX_LAG` 或副本无响应时，这些读取改走主库。写后固定：若某个读 RPC 仍然写入，写入在副本上失败；若尚未发送任何内容，该 RPC 在主库上再运行一次，其所有读取随之走主库，并以警告记下其名称。读取可能落后于客户端在之前请求中的写入，最多为允许的延迟；副本的连接池计入副本自己的 `max_connections`
 * 以容器镜像（`apps/server/Dockerfile`；每个 `ee/*` 服务由 `ee/Dockerfile` 构建）和单机 Docker Compose 文件（`deploy/compose`：PostgreSQL、服务器、控制台，可选 Redpanda、ClickHouse 与 Valkey，以及提供 HTTPS 的 Caddy）分发；控制台有自己的镜像（`apps/web/Dockerfile`），也可运行在 Cloudflare Workers 上；Helm chart `deploy/helm/tanvo`（含控制台）同时服务于自托管 Kubernetes 与 Tanvo Cloud，各 cell 只在 values 上不同。

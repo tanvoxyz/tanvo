@@ -116,6 +116,17 @@ TANVO_BOOTSTRAP_PASSWORD='…' ./tanvo admin bootstrap \
 | `TANVO_KAFKA_BROKERS` | Kafka 種子 broker，以逗號分隔 |
 | `TANVO_CLICKHOUSE_URL` | `kafka` 模式的 ClickHouse DSN（`clickhouse://`） |
 
+### 外部服務
+
+Kafka 與 ClickHouse 須一同使用：`kafka` 模式兩者都需要；單獨設定 ClickHouse 只用於存放稽核記錄。Tanvo 支援其測試過的版本及更新版本：
+
+| 服務 | 版本 | Tanvo 的要求 |
+| :--- | :--- | :--- |
+| PostgreSQL | 17 或更高 | 必需 |
+| ClickHouse | 25.8 或更高 | 透過原生協定連線一個資料庫。其使用者能建立和修改其中的資料表（由 `tanvo migrate` 套用）、刪除資料列，並在每個陳述式上設定查詢設定（`max_query_size`、`max_ast_elements`、`insert_quorum`、`select_sequential_consistency`、`mutations_sync`、`log_comment`，以及設定了的讀取上限），因此其 settings profile 不得將它們設為唯讀。自管叢集上，請以 `Replicated` 引擎建立資料庫。ClickHouse Cloud 未經測試 |
+| Kafka 或 Redpanda | Kafka API（已用 Redpanda 25.2 測試） | topic `events.raw`、`events.enriched`、`events.dead_letter` 與 `usage.refresh`，帶 `TANVO_KAFKA_TOPIC_PREFIX` 前綴：請預先建立，或設定 `TANVO_KAFKA_CREATE_TOPICS=true`。分割區數（`TANVO_KAFKA_TOPIC_PARTITIONS`，預設 6）限定消費者的平行度。該使用者能向這些 topic 生產和消費，使用消費者群組 `tanvo-*`（`TANVO_KAFKA_CONSUMER_GROUP_PREFIX`）並提交其 offset，列出 topic 的 offset、讀取消費者群組的 offset，並在 Tanvo 建立 topic 時具有建立權限。記錄的保留期須長於消費者可能積壓的時間，且超過 12 小時；Kafka 預設的 7 天足夠。TLS 與 SASL 用 `TANVO_KAFKA_TLS` 和 `TANVO_KAFKA_SASL_*` 設定 |
+| Redis 或 Valkey | Valkey 8.1、Redis 7.4 或更高 | 單一伺服器、叢集或由 Sentinel 管理的伺服器。每個鍵都會自行過期；除快取外，它還保存並行槽位與 x402 預留，因此請為它配置快取所需的記憶體，而不要依賴驅逐。它不需要持久化 |
+
 ### 整合
 
 | 變數 | 意義 |

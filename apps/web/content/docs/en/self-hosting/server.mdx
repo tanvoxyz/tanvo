@@ -116,6 +116,17 @@ Invoice, credit note and receipt PDFs, e-invoices, logos and exports are stored 
 | `TANVO_KAFKA_BROKERS` | The Kafka seed brokers, comma-separated |
 | `TANVO_CLICKHOUSE_URL` | The ClickHouse DSN (`clickhouse://`) of the `kafka` mode |
 
+### External services
+
+Kafka and ClickHouse go together: the `kafka` mode needs both, while ClickHouse alone only holds the audit logs. Tanvo supports the versions it is tested with, and later ones:
+
+| Service | Versions | What Tanvo needs |
+| :--- | :--- | :--- |
+| PostgreSQL | 17 or later | Required |
+| ClickHouse | 25.8 or later | One database over the native protocol. The user creates and alters its tables (`tanvo migrate` applies them), deletes rows, and sets query settings per statement (`max_query_size`, `max_ast_elements`, `insert_quorum`, `select_sequential_consistency`, `mutations_sync`, `log_comment`, and the read limits when set), so its settings profile must not make them read-only. On a self-managed cluster, create the database with the `Replicated` engine. ClickHouse Cloud is not tested |
+| Kafka or Redpanda | Kafka API (tested with Redpanda 25.2) | The topics `events.raw`, `events.enriched`, `events.dead_letter` and `usage.refresh`, behind `TANVO_KAFKA_TOPIC_PREFIX`: create them beforehand, or set `TANVO_KAFKA_CREATE_TOPICS=true`. Partitions (`TANVO_KAFKA_TOPIC_PARTITIONS`, 6) bound the consumers' parallelism. The user produces to and consumes the topics, uses the consumer groups `tanvo-*` (`TANVO_KAFKA_CONSUMER_GROUP_PREFIX`) and commits their offsets, lists topic offsets and reads group offsets, and creates topics when Tanvo creates them. Keep records longer than the consumers may fall behind, and more than 12 hours; Kafka's default 7 days is ample. TLS and SASL with `TANVO_KAFKA_TLS` and `TANVO_KAFKA_SASL_*` |
+| Redis or Valkey | Valkey 8.1, Redis 7.4 or later | A server, a cluster or a Sentinel-managed server. Every key expires on its own; besides the caches it holds the concurrency slots and the x402 reservations, so give it the memory the caches need instead of relying on eviction. It needs no persistence |
+
 ### Integrations
 
 | Variable | Meaning |
