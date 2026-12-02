@@ -381,6 +381,7 @@ export const messages: Messages = {
   "common.unsavedTitle": "捨棄變更？",
   "common.unsavedHint": "你所做的變更將會遺失。",
   "common.discard": "捨棄",
+  "common.keepEditing": "繼續編輯",
   "common.saved": "已儲存",
   "common.deleted": "已刪除",
   "common.deleteTitle": "刪除 {name}？",

@@ -18,6 +18,7 @@ import { useOrg } from "~/lib/org.tsx";
 import { invoiceNumber, isZero, MoneyOf } from "./-lib.tsx";
 
 export const Route = createFileRoute("/o/$org/invoices/$invoiceId_/void")({
+  staticData: { focus: true },
   loader: ({ context, params }) =>
     ensure(context.queryClient, params.org, InvoiceService.method.getInvoice, { invoiceId: params.invoiceId }),
   component: VoidInvoice,
@@ -67,6 +68,8 @@ function VoidInvoice() {
   const number = invoiceNumber(inv);
   return (
     <FormPage
+      onCancel={back}
+      values={[credit, creditAmount, refundAmount]}
       title={t("invoices.voidTitle", { number })}
       description={t("invoices.voidHint")}
       breadcrumbs={
@@ -84,14 +87,9 @@ function VoidInvoice() {
       }
       onSubmit={submit}
       actions={
-        <>
-          <Button variant="ghost" onClick={back}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="submit" variant="danger" loading={voidInvoice.isPending} disabled={errors.length > 0}>
-            {t("invoices.void")}
-          </Button>
-        </>
+        <Button type="submit" variant="danger" loading={voidInvoice.isPending} disabled={errors.length > 0}>
+          {t("invoices.void")}
+        </Button>
       }
     >
       <FormSection title={t("invoices.summary")}>

@@ -2,7 +2,6 @@ import { useMutation, useSuspenseQuery } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { BillingEntityService } from "@tanvo/proto/tanvo/organization/v1/billing_entity_pb";
-import { Button } from "@tanvo/ui/button";
 import { useT } from "@tanvo/ui/i18n";
 import { Breadcrumbs } from "@tanvo/ui/page";
 import { toast } from "@tanvo/ui/toast";
@@ -16,6 +15,7 @@ import { fileBytes } from "../-lib.ts";
 import { EntityFields, entityChanges, entityOf, entityValues, useEntityForm } from "./-form.tsx";
 
 export const Route = createFileRoute("/o/$org/settings/billing-entities/$entityId_/edit")({
+  staticData: { focus: true },
   loader: ({ context, params }) =>
     ensure(context.queryClient, params.org, BillingEntityService.method.getBillingEntity, {
       billingEntityId: params.entityId,
@@ -55,6 +55,9 @@ function EditBillingEntity() {
   return (
     <ServerErrors value={server.value}>
       <FormPage
+        onCancel={back}
+        form={form}
+        edit
         title={t("settings.editEntity")}
         breadcrumbs={
           <Breadcrumbs
@@ -71,14 +74,9 @@ function EditBillingEntity() {
         }
         onSubmit={() => form.handleSubmit()}
         actions={
-          <>
-            <Button variant="ghost" onClick={back}>
-              {t("common.cancel")}
-            </Button>
-            <form.AppForm>
-              <form.SubmitButton>{t("common.save")}</form.SubmitButton>
-            </form.AppForm>
-          </>
+          <form.AppForm>
+            <form.SubmitButton>{t("common.save")}</form.SubmitButton>
+          </form.AppForm>
         }
       >
         <EntityFields

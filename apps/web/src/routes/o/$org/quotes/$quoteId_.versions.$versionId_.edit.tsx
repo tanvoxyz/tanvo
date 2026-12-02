@@ -26,6 +26,7 @@ import { type Items, itemsOf, jsonOf } from "./-items.ts";
 import { orderTypeKey } from "./-lib.tsx";
 
 export const Route = createFileRoute("/o/$org/quotes/$quoteId_/versions/$versionId_/edit")({
+  staticData: { focus: true },
   loader: ({ context, params }) =>
     Promise.all([
       ensure(context.queryClient, params.org, QuoteService.method.getQuote, { quoteId: params.quoteId }),
@@ -104,6 +105,9 @@ function EditVersion() {
 
   return (
     <FormPage
+      onCancel={back}
+      // Saved before approving: the approval leaves the page.
+      values={approving ? undefined : [content, currency, entity, items]}
       title={t("quotes.editTitle", { number: quote.number, version: version.version })}
       description={<CustomerName id={quote.customerId} />}
       breadcrumbs={
@@ -130,9 +134,6 @@ function EditVersion() {
       }}
       actions={
         <>
-          <Button variant="ghost" onClick={back}>
-            {t("common.cancel")}
-          </Button>
           {draft && org.can("quotes:approve") && (
             <Button
               variant="secondary"

@@ -2,7 +2,6 @@ import { useMutation, useQuery, useSuspenseQuery } from "@connectrpc/connect-que
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { CouponService } from "@tanvo/proto/tanvo/coupon/v1/coupon_pb";
-import { Button } from "@tanvo/ui/button";
 import { useT } from "@tanvo/ui/i18n";
 import { Breadcrumbs } from "@tanvo/ui/page";
 import { Spinner } from "@tanvo/ui/spinner";
@@ -15,6 +14,7 @@ import { useOrg } from "~/lib/org.tsx";
 import { CouponFields, couponChanges, couponFieldName, couponOf, couponValues, useCouponForm } from "./-form.tsx";
 
 export const Route = createFileRoute("/o/$org/coupons/$couponId_/edit")({
+  staticData: { focus: true },
   loader: ({ context, params }) =>
     ensure(context.queryClient, params.org, CouponService.method.getCoupon, { couponId: params.couponId }),
   component: EditCoupon,
@@ -63,6 +63,9 @@ function EditForm({ couponId, applied }: { couponId: string; applied: boolean })
   return (
     <ServerErrors value={server.value}>
       <FormPage
+        onCancel={back}
+        form={form}
+        edit
         title={t("coupons.edit")}
         breadcrumbs={
           <Breadcrumbs
@@ -79,14 +82,9 @@ function EditForm({ couponId, applied }: { couponId: string; applied: boolean })
         }
         onSubmit={() => form.handleSubmit()}
         actions={
-          <>
-            <Button variant="ghost" onClick={back}>
-              {t("common.cancel")}
-            </Button>
-            <form.AppForm>
-              <form.SubmitButton>{t("common.save")}</form.SubmitButton>
-            </form.AppForm>
-          </>
+          <form.AppForm>
+            <form.SubmitButton>{t("common.save")}</form.SubmitButton>
+          </form.AppForm>
         }
       >
         <CouponFields form={form} editing applied={applied} />

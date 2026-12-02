@@ -48,6 +48,8 @@ The frame of every page of an organization.
 ## Forms
 
 * **Layout**: a form page is sections of two columns, the section's title and hint on the left (14 rem) and its fields on the right, at most `layout.form` wide; a sticky bar at the bottom holds Cancel and the submit button.
+* **Focus mode**: creating or editing an object takes the whole window: the console's sidebar and top bar give way to the form's own bar, with a close button and the breadcrumbs. On an edit page the submit button stays disabled until something changed.
+* **Leaving with changes**: closing, cancelling or navigating away from a form with changes not saved asks first ("Discard changes?", with Keep editing and a red Discard); closing the browser tab asks the browser's own question. Inline settings forms do the same.
 * **Field**: label (`typography.callout`, medium), an "Optional" mark when optional, the control (`layout.control` high, `radius.md`), then either the description or the first error.
 * **Controls**: input, textarea, select, combobox (searchable; server-side search for long lists), radio group, checkbox, switch, and segmented control for two to four exclusive options.
 * **Validation**: client errors appear after the field is left or on submit; server field violations are mapped onto their fields and translated by reason; anything that maps nowhere becomes a toast.

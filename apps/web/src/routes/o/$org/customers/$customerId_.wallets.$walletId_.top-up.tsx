@@ -21,6 +21,7 @@ import { MoneyOf } from "../invoices/-lib.tsx";
 import { PaymentMethodSelect } from "./$customerId/-wallet.tsx";
 
 export const Route = createFileRoute("/o/$org/customers/$customerId_/wallets/$walletId_/top-up")({
+  staticData: { focus: true },
   loader: ({ context, params }) =>
     ensure(context.queryClient, params.org, WalletService.method.getWallet, { walletId: params.walletId }),
   component: TopUp,
@@ -60,6 +61,8 @@ function TopUp() {
 
   return (
     <FormPage
+      onCancel={back}
+      values={[mode, paid, granted, voided, name, po, requiresPayment, ignoreLimits, method]}
       title={t("wallets.topUp")}
       description={title}
       breadcrumbs={
@@ -97,19 +100,14 @@ function TopUp() {
         await back();
       }}
       actions={
-        <>
-          <Button variant="ghost" onClick={back}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            type="submit"
-            variant={mode === "void" ? "danger" : "primary"}
-            loading={create.isPending}
-            disabled={tried && !valid}
-          >
-            {t(mode === "add" ? "wallets.topUp" : "wallets.voidCredits")}
-          </Button>
-        </>
+        <Button
+          type="submit"
+          variant={mode === "void" ? "danger" : "primary"}
+          loading={create.isPending}
+          disabled={tried && !valid}
+        >
+          {t(mode === "add" ? "wallets.topUp" : "wallets.voidCredits")}
+        </Button>
       }
     >
       <Card>

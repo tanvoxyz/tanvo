@@ -26,6 +26,7 @@ import {
 import { subscriptionName } from "./-lib.tsx";
 
 export const Route = createFileRoute("/o/$org/subscriptions/$subscriptionId_/change-plan")({
+  staticData: { focus: true },
   loader: ({ context, params }) =>
     ensure(context.queryClient, params.org, SubscriptionService.method.getSubscription, {
       subscriptionId: params.subscriptionId,
@@ -76,6 +77,8 @@ function ChangePlan() {
 
   return (
     <FormPage
+      onCancel={back}
+      values={[picked?.id, name, overrides]}
       title={t("subscriptions.changePlan")}
       description={subscriptionName(s)}
       breadcrumbs={
@@ -93,14 +96,9 @@ function ChangePlan() {
       }
       onSubmit={submit}
       actions={
-        <>
-          <Button variant="ghost" onClick={back}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="submit" variant="primary" loading={change.isPending} disabled={tried && !valid}>
-            {t("subscriptions.changePlan")}
-          </Button>
-        </>
+        <Button type="submit" variant="primary" loading={change.isPending} disabled={tried && !valid}>
+          {t("subscriptions.changePlan")}
+        </Button>
       }
     >
       <FormSection title={t("subscriptions.planSection")} description={t("subscriptions.changePlanHint")}>

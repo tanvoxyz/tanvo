@@ -391,6 +391,7 @@ export type MessageKey =
   | 'common.unsavedTitle'
   | 'common.unsavedHint'
   | 'common.discard'
+  | 'common.keepEditing'
   | 'common.saved'
   | 'common.deleted'
   | 'common.deleteTitle'

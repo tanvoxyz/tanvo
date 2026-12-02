@@ -73,6 +73,8 @@ export type ConfirmProps = {
   title: ReactNode;
   description?: ReactNode;
   confirmLabel?: ReactNode;
+  /** The label of the button closing the dialog; Cancel by default. */
+  cancelLabel?: ReactNode;
   /** A destructive action: the button is red. */
   danger?: boolean;
   /** Runs the action; the dialog stays open, its button loading, until the promise settles. */
@@ -87,6 +89,7 @@ export function Confirm({
   title,
   description,
   confirmLabel,
+  cancelLabel,
   danger,
   onConfirm,
   children,
@@ -121,7 +124,7 @@ export function Confirm({
           {children}
           <div className="flex justify-end gap-2">
             <AlertDialog.Close render={<Button variant="secondary" disabled={busy} />}>
-              {t("common.cancel")}
+              {cancelLabel ?? t("common.cancel")}
             </AlertDialog.Close>
             <Button variant={danger ? "danger" : "primary"} loading={busy} onClick={run}>
               {confirmLabel ?? t("common.confirm")}

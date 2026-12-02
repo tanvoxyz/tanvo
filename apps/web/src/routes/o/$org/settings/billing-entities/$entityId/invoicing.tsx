@@ -7,7 +7,7 @@ import { toast } from "@tanvo/ui/toast";
 import { useMemo } from "react";
 import { z } from "zod";
 import { ServerErrors, useAppForm, useServerErrors } from "~/components/form.tsx";
-import { FieldRow, FormSection } from "~/components/page.tsx";
+import { FieldRow, FormSection, LeaveGuard } from "~/components/page.tsx";
 import { useOrg } from "~/lib/org.tsx";
 import { TabForm } from "../../-layout.tsx";
 import { changedPaths } from "../../-lib.ts";
@@ -226,6 +226,7 @@ function EntityInvoicing() {
             {(f) => <f.TextareaField label={t("settings.footer")} rows={4} optional />}
           </form.AppField>
         </FormSection>
+        <LeaveGuard dirty={dirty} />
       </TabForm>
     </ServerErrors>
   );

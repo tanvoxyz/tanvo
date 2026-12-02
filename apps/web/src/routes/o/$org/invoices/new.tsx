@@ -21,6 +21,7 @@ import { AddOnPicker, CustomerPicker } from "./-pickers.tsx";
 type NewInvoiceSearch = { customerId?: string };
 
 export const Route = createFileRoute("/o/$org/invoices/new")({
+  staticData: { focus: true },
   validateSearch: (s: Record<string, unknown>): NewInvoiceSearch => ({
     customerId: typeof s.customerId === "string" && s.customerId ? s.customerId : undefined,
   }),
@@ -93,6 +94,8 @@ function NewInvoice() {
 
   return (
     <FormPage
+      onCancel={back}
+      values={[customer?.id, currency, lines, po, skipPayment]}
       title={t("invoices.new")}
       description={t("invoices.newHint")}
       breadcrumbs={
@@ -113,14 +116,9 @@ function NewInvoice() {
       }
       onSubmit={submit}
       actions={
-        <>
-          <Button variant="ghost" onClick={back}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="submit" variant="primary" loading={create.isPending} disabled={tried && !valid}>
-            {t("invoices.createInvoice")}
-          </Button>
-        </>
+        <Button type="submit" variant="primary" loading={create.isPending} disabled={tried && !valid}>
+          {t("invoices.createInvoice")}
+        </Button>
       }
     >
       <FormSection title={t("invoices.customer")}>

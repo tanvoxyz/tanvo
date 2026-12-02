@@ -381,6 +381,7 @@ export const messages: Messages = {
   "common.unsavedTitle": "Discard changes?",
   "common.unsavedHint": "The changes you made will be lost.",
   "common.discard": "Discard",
+  "common.keepEditing": "Keep editing",
   "common.saved": "Saved",
   "common.deleted": "Deleted",
   "common.deleteTitle": "Delete {name}?",

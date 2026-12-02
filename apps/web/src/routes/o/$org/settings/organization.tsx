@@ -18,7 +18,7 @@ import { toast } from "@tanvo/ui/toast";
 import { useMemo, useState } from "react";
 import { z } from "zod";
 import { ServerErrors, useAppForm, useServerErrors } from "~/components/form.tsx";
-import { FieldRow, FormSection } from "~/components/page.tsx";
+import { FieldRow, FormSection, LeaveGuard } from "~/components/page.tsx";
 import { regionLabel } from "~/lib/cloud.tsx";
 import { ensure } from "~/lib/loader.ts";
 import { countryItems } from "~/lib/options.ts";
@@ -129,6 +129,7 @@ function OrganizationSettings() {
           updateMask: { paths },
         });
         setLogo(null);
+        form.reset(v);
         await queryClient.invalidateQueries();
         toast(t("common.saved"), { type: "success" });
       } catch (err) {
@@ -309,6 +310,7 @@ function OrganizationSettings() {
               />
             </Card>
           </Section>
+          <LeaveGuard dirty={dirty} />
         </TabForm>
       </ServerErrors>
     </Main>

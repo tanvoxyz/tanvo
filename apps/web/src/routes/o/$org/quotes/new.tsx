@@ -23,6 +23,7 @@ import { subscriptionName } from "../subscriptions/-lib.tsx";
 import { orderTypeHintKey, orderTypeKey, useMembers } from "./-lib.tsx";
 
 export const Route = createFileRoute("/o/$org/quotes/new")({
+  staticData: { focus: true },
   validateSearch: (s: Record<string, unknown>): { customerId?: string } => ({
     customerId: typeof s.customerId === "string" && s.customerId ? s.customerId : undefined,
   }),
@@ -97,6 +98,8 @@ function NewQuote() {
 
   return (
     <FormPage
+      onCancel={back}
+      values={[customer?.id, orderType, subscriptionId, owners]}
       title={t("quotes.new")}
       description={t("quotes.newHint")}
       breadcrumbs={
@@ -117,14 +120,9 @@ function NewQuote() {
       }
       onSubmit={submit}
       actions={
-        <>
-          <Button variant="ghost" onClick={back}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="submit" variant="primary" loading={create.isPending} disabled={tried && !valid}>
-            {t("quotes.create")}
-          </Button>
-        </>
+        <Button type="submit" variant="primary" loading={create.isPending} disabled={tried && !valid}>
+          {t("quotes.create")}
+        </Button>
       }
     >
       <FormSection title={t("quotes.customerSection")} description={t("quotes.customerSectionHint")}>

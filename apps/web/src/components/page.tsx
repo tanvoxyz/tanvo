@@ -1,13 +1,14 @@
 // Layouts of console pages: tabs of a detail page, form pages and the
 // error state of a failed query.
-import { Link, type LinkProps } from "@tanstack/react-router";
+import { useSelector } from "@tanstack/react-form";
+import { Link, type LinkProps, useBlocker } from "@tanstack/react-router";
 import { Button } from "@tanvo/ui/button";
 import { cx } from "@tanvo/ui/cx";
+import { Confirm } from "@tanvo/ui/dialog";
 import { Callout } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
 import { PageHeader } from "@tanvo/ui/page";
-import { Main } from "@tanvo/ui/shell";
-import type { ReactNode } from "react";
+import { type ReactNode, type RefObject, useRef, useState } from "react";
 import { errorMessage } from "~/lib/query.ts";
 
 /** A tab of LinkTabs: a link to a child route. */
@@ -41,41 +42,145 @@ export function LinkTabs({ tabs, className }: { tabs: readonly LinkTab[]; classN
   );
 }
 
-/** A page holding one form: the header, the sections, and a bar with its buttons at the bottom. */
+/** The snapshot of a form's values compared for changes: JSON with the values JSON leaves out. */
+function snapshot(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) => {
+    if (typeof v === "bigint") return `${v}n`;
+    if (v instanceof Set) return { $set: [...v] };
+    if (v instanceof Map) return { $map: [...v] };
+    if (v instanceof Uint8Array) return { $bytes: v.length };
+    if (typeof File !== "undefined" && v instanceof File) return { $file: [v.name, v.size, v.lastModified] };
+    return v;
+  });
+}
+
+/**
+ * Whether values changed since the user first touched the form. Before
+ * that the values may still settle (defaults filled in once data loads),
+ * so the snapshot follows them.
+ */
+function useChanged(values: unknown, touched: boolean): boolean {
+  const current = values === undefined ? "" : snapshot(values);
+  const base = useRef(current);
+  if (!touched) base.current = current;
+  return values !== undefined && current !== base.current;
+}
+
+type Source<T> = { get: () => T; subscribe: (listener: (value: T) => void) => { unsubscribe: () => void } };
+
+/** A form whose store tells whether its fields changed: TanStack Form's. */
+type DirtyForm = { store: Source<{ isDirty: boolean }> };
+
+const clean = { isDirty: false };
+const idle: DirtyForm["store"] = { get: () => clean, subscribe: () => ({ unsubscribe: () => {} }) };
+
+/**
+ * A page holding one form, in focus mode: a bar with a close button and
+ * the breadcrumbs, the header, the sections, and a bar with its buttons at
+ * the bottom. Leaving the page with changes asks first; the changes are
+ * those of form (TanStack Form) or of values (any other state).
+ */
 export function FormPage({
   title,
   description,
   breadcrumbs,
   onSubmit,
+  onCancel,
+  form,
+  values,
+  edit,
   actions,
   children,
 }: {
   title: ReactNode;
   description?: ReactNode;
   breadcrumbs?: ReactNode;
-  onSubmit: () => void;
-  /** The buttons of the bar: cancel and submit. */
+  onSubmit: () => unknown;
+  /** Leaves the form: its close and cancel buttons. */
+  onCancel: () => unknown;
+  form?: DirtyForm;
+  values?: unknown;
+  /** Editing an object: the buttons of the bar stay disabled until something changed. */
+  edit?: boolean;
+  /** The buttons of the bar after cancel: the submit button. */
   actions: ReactNode;
   children: ReactNode;
 }) {
+  const t = useT();
+  const [touched, setTouched] = useState(false);
+  const formDirty = useSelector((form ?? { store: idle }).store, (s) => s.isDirty);
+  const changed = useChanged(values, touched);
+  const dirty = formDirty || changed;
+  const submitting = useRef(false);
+  const touch = () => !touched && setTouched(true);
   return (
-    <Main>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex h-header shrink-0 items-center gap-3 border-b border-border bg-background px-4">
+        <Button variant="ghost" icon="close" aria-label={t("common.close")} onClick={() => void onCancel()} />
+        <div className="h-5 w-px bg-divider" />
+        <div className="min-w-0 flex-1 truncate">{breadcrumbs}</div>
+      </div>
       <form
         noValidate
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           e.stopPropagation();
-          onSubmit();
+          submitting.current = true;
+          try {
+            await onSubmit();
+          } finally {
+            submitting.current = false;
+          }
         }}
-        className="flex min-h-full flex-col"
+        onPointerDownCapture={touch}
+        onKeyDownCapture={touch}
+        className="flex min-h-0 flex-1 flex-col"
       >
-        <PageHeader title={title} description={description} breadcrumbs={breadcrumbs} />
-        <div className="flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 pb-10">{children}</div>
-        <div className="sticky bottom-0 z-10 flex justify-end gap-2 border-t border-divider bg-background/90 px-6 py-3 backdrop-blur">
-          {actions}
+        <main id="main" className="min-h-0 flex-1 overflow-y-auto">
+          <div className="mx-auto flex w-full max-w-4xl flex-col pb-10">
+            <PageHeader title={title} description={description} />
+            <div className="flex flex-col gap-8 px-6">{children}</div>
+          </div>
+        </main>
+        <div className="shrink-0 border-t border-divider bg-background">
+          <div className="mx-auto flex w-full max-w-4xl justify-end gap-2 px-6 py-3">
+            <Button variant="ghost" onClick={() => void onCancel()}>
+              {t("common.cancel")}
+            </Button>
+            <fieldset disabled={edit && !dirty} className="contents">
+              {actions}
+            </fieldset>
+          </div>
         </div>
       </form>
-    </Main>
+      <LeaveGuard dirty={dirty} submitting={submitting} />
+    </div>
+  );
+}
+
+/**
+ * Asks before leaving the page, or closing the window, while dirty: the
+ * changes of a form not saved. A navigation while submitting is the
+ * form's own and goes through.
+ */
+export function LeaveGuard({ dirty, submitting }: { dirty: boolean; submitting?: RefObject<boolean> }) {
+  const t = useT();
+  const blocker = useBlocker({
+    shouldBlockFn: ({ current, next }) => dirty && !submitting?.current && next.pathname !== current.pathname,
+    enableBeforeUnload: () => dirty && !submitting?.current,
+    withResolver: true,
+  });
+  return (
+    <Confirm
+      open={blocker.status === "blocked"}
+      onOpenChange={(open) => !open && blocker.status === "blocked" && blocker.reset()}
+      title={t("common.unsavedTitle")}
+      description={t("common.unsavedHint")}
+      confirmLabel={t("common.discard")}
+      cancelLabel={t("common.keepEditing")}
+      danger
+      onConfirm={() => blocker.status === "blocked" && blocker.proceed()}
+    />
   );
 }
 

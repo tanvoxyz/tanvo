@@ -16,6 +16,7 @@ import { useOrg } from "~/lib/org.tsx";
 import { feeTypeKey, invoiceNumber, MoneyOf } from "./-lib.tsx";
 
 export const Route = createFileRoute("/o/$org/invoices/$invoiceId_/regenerate")({
+  staticData: { focus: true },
   loader: ({ context, params }) =>
     ensure(context.queryClient, params.org, InvoiceService.method.getInvoice, { invoiceId: params.invoiceId }),
   component: RegenerateInvoice,
@@ -75,6 +76,8 @@ function RegenerateInvoice() {
   const number = invoiceNumber(inv);
   return (
     <FormPage
+      onCancel={back}
+      values={[lines, po]}
       title={t("invoices.regenerateTitle", { number })}
       description={t("invoices.regenerateHint")}
       breadcrumbs={
@@ -93,9 +96,6 @@ function RegenerateInvoice() {
       onSubmit={submit}
       actions={
         <>
-          <Button variant="ghost" onClick={back}>
-            {t("common.cancel")}
-          </Button>
           <Button
             disabled={!valid}
             loading={regenerate.isPending && !preview}

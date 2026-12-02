@@ -1,10 +1,11 @@
 // The console's frame: the sidebar with the organization switcher and the
 // navigation, the top bar with search, and the user menu. While a settings
 // page is open the sidebar shows the settings' sections instead, under a
-// button back to the page open before them.
+// button back to the page open before them. A page in focus mode (a form)
+// replaces the sidebar and the top bar with its own bar.
 import { useMutation } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
+import { Link, useLocation, useMatches, useNavigate, useRouter } from "@tanstack/react-router";
 import { AuthService } from "@tanvo/proto/tanvo/access/v1/auth_pb";
 import { LifecycleState } from "@tanvo/proto/tanvo/cloud/v1/cloud_pb";
 import { Avatar } from "@tanvo/ui/avatar";
@@ -121,6 +122,7 @@ function Frame({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { inSettings, back } = useSettingsMode(org.id);
+  const focus = useMatches({ select: (ms) => ms.some((m) => m.staticData?.focus) });
   const settingsSections = useSettingsSections();
   const wide = useWide();
   const [collapsedPref, setCollapsed] = useState(false);
@@ -282,6 +284,28 @@ function Frame({ children }: { children: ReactNode }) {
     </>
   );
 
+  const readOnly = org.cloud?.state === LifecycleState.READ_ONLY && (
+    <div
+      role="status"
+      className="flex shrink-0 items-center gap-2 border-b border-border bg-warning-subtle px-4 py-2 text-callout text-warning-fg"
+    >
+      <Icon name="warning" size={16} className="shrink-0" />
+      <span>{t("cloud.maintenance")}</span>
+    </div>
+  );
+
+  if (focus)
+    return (
+      <PaletteContext.Provider value={{ open: () => setPaletteOpen(true), setExtra }}>
+        <div className="flex h-dvh flex-col overflow-hidden bg-background">
+          {readOnly}
+          {children}
+          <DevtoolsPanel />
+        </div>
+        <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} />
+      </PaletteContext.Provider>
+    );
+
   return (
     <PaletteContext.Provider value={{ open: () => setPaletteOpen(true), setExtra }}>
       <a
@@ -322,15 +346,7 @@ function Frame({ children }: { children: ReactNode }) {
           <div className="flex-1" />
           <UserMenu />
         </div>
-        {org.cloud?.state === LifecycleState.READ_ONLY && (
-          <div
-            role="status"
-            className="flex shrink-0 items-center gap-2 border-b border-border bg-warning-subtle px-4 py-2 text-callout text-warning-fg"
-          >
-            <Icon name="warning" size={16} className="shrink-0" />
-            <span>{t("cloud.maintenance")}</span>
-          </div>
-        )}
+        {readOnly}
         {children}
       </Shell>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} />

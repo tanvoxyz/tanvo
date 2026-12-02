@@ -10,6 +10,7 @@ import { DescriptionList } from "@tanvo/ui/page";
 import { toast } from "@tanvo/ui/toast";
 import { useMemo } from "react";
 import { ServerErrors, useServerErrors } from "~/components/form.tsx";
+import { LeaveGuard } from "~/components/page.tsx";
 import { useOrg } from "~/lib/org.tsx";
 import { TabForm } from "../../-layout.tsx";
 import { str } from "../../-lib.ts";
@@ -55,6 +56,7 @@ function SettingsForm() {
         },
         updateMask: { paths },
       });
+      form.reset(v);
       await queryClient.invalidateQueries();
       toast(t("common.saved"), { type: "success" });
     } catch (err) {
@@ -100,6 +102,7 @@ function SettingsForm() {
             />
           </Card>
         </Section>
+        <LeaveGuard dirty={dirty} />
       </TabForm>
     </ServerErrors>
   );

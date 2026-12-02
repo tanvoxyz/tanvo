@@ -40,6 +40,7 @@ import {
 type NewSubscriptionSearch = { customerId?: string };
 
 export const Route = createFileRoute("/o/$org/subscriptions/new")({
+  staticData: { focus: true },
   validateSearch: (s: Record<string, unknown>): NewSubscriptionSearch => ({
     customerId: typeof s.customerId === "string" && s.customerId ? s.customerId : undefined,
   }),
@@ -128,6 +129,8 @@ function NewSubscription() {
 
   return (
     <FormPage
+      onCancel={back}
+      values={[customer?.id, picked?.id, externalId, settings, overrides]}
       title={t("subscriptions.new")}
       description={t("subscriptions.newHint")}
       breadcrumbs={
@@ -148,14 +151,9 @@ function NewSubscription() {
       }
       onSubmit={submit}
       actions={
-        <>
-          <Button variant="ghost" onClick={back}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="submit" variant="primary" loading={create.isPending} disabled={tried && !valid}>
-            {t("subscriptions.create")}
-          </Button>
-        </>
+        <Button type="submit" variant="primary" loading={create.isPending} disabled={tried && !valid}>
+          {t("subscriptions.create")}
+        </Button>
       }
     >
       <FormSection title={t("subscriptions.planSection")} description={t("subscriptions.planSectionHint")}>

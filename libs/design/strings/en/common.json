@@ -50,6 +50,7 @@
   "common.unsavedTitle": {"message": "Discard changes?", "description": "Title of the dialog shown when leaving a form with changes."},
   "common.unsavedHint": {"message": "The changes you made will be lost.", "description": "Description of the dialog shown when leaving a form with changes."},
   "common.discard": {"message": "Discard", "description": "Button leaving a form without saving its changes."},
+  "common.keepEditing": {"message": "Keep editing", "description": "Button of the dialog shown when leaving a form with changes: it stays on the form."},
   "common.saved": {"message": "Saved", "description": "Toast confirming that changes were saved."},
   "common.deleted": {"message": "Deleted", "description": "Toast confirming that an object was deleted."},
   "common.deleteTitle": {"message": "Delete {name}?", "description": "Title of the dialog confirming a deletion; name is the object's."},

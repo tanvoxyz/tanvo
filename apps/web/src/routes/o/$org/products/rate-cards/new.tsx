@@ -1,7 +1,6 @@
 import { useMutation } from "@connectrpc/connect-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { RateCardService } from "@tanvo/proto/tanvo/catalog/v1/rate_card_pb";
-import { Button } from "@tanvo/ui/button";
 import { useT } from "@tanvo/ui/i18n";
 import { Breadcrumbs } from "@tanvo/ui/page";
 import { toast } from "@tanvo/ui/toast";
@@ -20,6 +19,7 @@ import {
 } from "./-form.tsx";
 
 export const Route = createFileRoute("/o/$org/products/rate-cards/new")({
+  staticData: { focus: true },
   validateSearch: (s: Record<string, unknown>): { productId?: string } =>
     typeof s.productId === "string" && s.productId ? { productId: s.productId } : {},
   component: NewRateCard,
@@ -52,6 +52,8 @@ function NewRateCard() {
   return (
     <ServerErrors value={server.value}>
       <FormPage
+        onCancel={back}
+        form={form}
         title={t("products.rateCards.new")}
         description={t("products.rateCards.formHint")}
         breadcrumbs={
@@ -66,14 +68,9 @@ function NewRateCard() {
         }
         onSubmit={() => form.handleSubmit()}
         actions={
-          <>
-            <Button variant="ghost" onClick={back}>
-              {t("common.cancel")}
-            </Button>
-            <form.AppForm>
-              <form.SubmitButton>{t("common.create")}</form.SubmitButton>
-            </form.AppForm>
-          </>
+          <form.AppForm>
+            <form.SubmitButton>{t("common.create")}</form.SubmitButton>
+          </form.AppForm>
         }
       >
         <RateCardFields form={form} editing={false} locked={false} />

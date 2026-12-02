@@ -1,7 +1,6 @@
 import { useMutation, useQuery } from "@connectrpc/connect-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { BillableMetricService } from "@tanvo/proto/tanvo/catalog/v1/metric_pb";
-import { Button } from "@tanvo/ui/button";
 import { useT } from "@tanvo/ui/i18n";
 import { Breadcrumbs } from "@tanvo/ui/page";
 import { toast } from "@tanvo/ui/toast";
@@ -13,6 +12,7 @@ import { useOrg } from "~/lib/org.tsx";
 import { MetricFields, metricFieldName, metricOf, metricValues, useMetricForm } from "./-form.tsx";
 
 export const Route = createFileRoute("/o/$org/billable-metrics/new")({
+  staticData: { focus: true },
   validateSearch: (s: Record<string, unknown>): { from?: string } =>
     typeof s.from === "string" && s.from ? { from: s.from } : {},
   loaderDeps: ({ search }) => ({ from: search.from }),
@@ -55,6 +55,8 @@ function NewMetric() {
   return (
     <ServerErrors value={server.value}>
       <FormPage
+        onCancel={back}
+        form={form}
         title={title}
         description={t("metrics.formDescription")}
         breadcrumbs={
@@ -69,14 +71,9 @@ function NewMetric() {
         }
         onSubmit={() => form.handleSubmit()}
         actions={
-          <>
-            <Button variant="ghost" onClick={back}>
-              {t("common.cancel")}
-            </Button>
-            <form.AppForm>
-              <form.SubmitButton>{t("common.create")}</form.SubmitButton>
-            </form.AppForm>
-          </>
+          <form.AppForm>
+            <form.SubmitButton>{t("common.create")}</form.SubmitButton>
+          </form.AppForm>
         }
       >
         <MetricFields form={form} editing={false} used={false} />

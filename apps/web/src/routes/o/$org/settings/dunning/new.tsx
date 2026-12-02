@@ -2,7 +2,6 @@ import { useMutation } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { DunningCampaignService } from "@tanvo/proto/tanvo/dunning/v1/dunning_pb";
-import { Button } from "@tanvo/ui/button";
 import { useT } from "@tanvo/ui/i18n";
 import { Breadcrumbs } from "@tanvo/ui/page";
 import { toast } from "@tanvo/ui/toast";
@@ -13,6 +12,7 @@ import { useOrg } from "~/lib/org.tsx";
 import { CampaignFields, campaignOf, campaignValues, useCampaignForm } from "./-form.tsx";
 
 export const Route = createFileRoute("/o/$org/settings/dunning/new")({
+  staticData: { focus: true },
   component: NewCampaign,
 });
 
@@ -38,6 +38,8 @@ function NewCampaign() {
   return (
     <ServerErrors value={server.value}>
       <FormPage
+        onCancel={back}
+        form={form}
         title={t("dunning.new")}
         breadcrumbs={
           <Breadcrumbs
@@ -51,14 +53,9 @@ function NewCampaign() {
         }
         onSubmit={() => form.handleSubmit()}
         actions={
-          <>
-            <Button variant="ghost" onClick={back}>
-              {t("common.cancel")}
-            </Button>
-            <form.AppForm>
-              <form.SubmitButton>{t("common.create")}</form.SubmitButton>
-            </form.AppForm>
-          </>
+          <form.AppForm>
+            <form.SubmitButton>{t("common.create")}</form.SubmitButton>
+          </form.AppForm>
         }
       >
         <CampaignFields form={form} editing={false} />

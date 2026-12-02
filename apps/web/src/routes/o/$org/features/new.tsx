@@ -1,7 +1,6 @@
 import { useMutation } from "@connectrpc/connect-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { FeatureService } from "@tanvo/proto/tanvo/catalog/v1/feature_pb";
-import { Button } from "@tanvo/ui/button";
 import { useT } from "@tanvo/ui/i18n";
 import { Breadcrumbs } from "@tanvo/ui/page";
 import { toast } from "@tanvo/ui/toast";
@@ -12,6 +11,7 @@ import { useOrg } from "~/lib/org.tsx";
 import { FeatureFields, featureFieldName, featureOf, featureValues, useFeatureForm } from "./-form.tsx";
 
 export const Route = createFileRoute("/o/$org/features/new")({
+  staticData: { focus: true },
   component: NewFeature,
 });
 
@@ -38,6 +38,8 @@ function NewFeature() {
   return (
     <ServerErrors value={server.value}>
       <FormPage
+        onCancel={back}
+        form={form}
         title={t("features.new")}
         description={t("features.formDescription")}
         breadcrumbs={
@@ -52,14 +54,9 @@ function NewFeature() {
         }
         onSubmit={() => form.handleSubmit()}
         actions={
-          <>
-            <Button variant="ghost" onClick={back}>
-              {t("common.cancel")}
-            </Button>
-            <form.AppForm>
-              <form.SubmitButton>{t("common.create")}</form.SubmitButton>
-            </form.AppForm>
-          </>
+          <form.AppForm>
+            <form.SubmitButton>{t("common.create")}</form.SubmitButton>
+          </form.AppForm>
         }
       >
         <FeatureFields form={form} editing={false} removed={[]} />

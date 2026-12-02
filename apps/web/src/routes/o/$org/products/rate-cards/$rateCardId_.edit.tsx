@@ -2,7 +2,6 @@ import { useMutation, useSuspenseQuery } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { RateCardService } from "@tanvo/proto/tanvo/catalog/v1/rate_card_pb";
-import { Button } from "@tanvo/ui/button";
 import { useT } from "@tanvo/ui/i18n";
 import { Breadcrumbs } from "@tanvo/ui/page";
 import { toast } from "@tanvo/ui/toast";
@@ -21,6 +20,7 @@ import {
 } from "./-form.tsx";
 
 export const Route = createFileRoute("/o/$org/products/rate-cards/$rateCardId_/edit")({
+  staticData: { focus: true },
   loader: ({ context, params }) =>
     ensure(context.queryClient, params.org, RateCardService.method.getRateCard, { rateCardId: params.rateCardId }),
   component: EditRateCard,
@@ -57,6 +57,9 @@ function EditRateCard() {
   return (
     <ServerErrors value={server.value}>
       <FormPage
+        onCancel={back}
+        form={form}
+        edit
         title={t("products.rateCards.edit")}
         breadcrumbs={
           <Breadcrumbs
@@ -73,14 +76,9 @@ function EditRateCard() {
         }
         onSubmit={() => form.handleSubmit()}
         actions={
-          <>
-            <Button variant="ghost" onClick={back}>
-              {t("common.cancel")}
-            </Button>
-            <form.AppForm>
-              <form.SubmitButton>{t("common.save")}</form.SubmitButton>
-            </form.AppForm>
-          </>
+          <form.AppForm>
+            <form.SubmitButton>{t("common.save")}</form.SubmitButton>
+          </form.AppForm>
         }
       >
         <RateCardFields form={form} editing locked={c.ratesCount > 0} />

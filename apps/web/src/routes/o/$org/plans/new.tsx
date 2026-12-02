@@ -2,7 +2,6 @@ import { useMutation, useQuery } from "@connectrpc/connect-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { EntitlementService } from "@tanvo/proto/tanvo/catalog/v1/feature_pb";
 import { PlanService } from "@tanvo/proto/tanvo/catalog/v1/plan_pb";
-import { Button } from "@tanvo/ui/button";
 import { useT } from "@tanvo/ui/i18n";
 import { Breadcrumbs } from "@tanvo/ui/page";
 import { Spinner } from "@tanvo/ui/spinner";
@@ -17,6 +16,7 @@ import { PlanFields, usePlanForm } from "./-form.tsx";
 import { entitlementsOf, type PlanValues, planFieldName, planOf, planValues } from "./-lib.ts";
 
 export const Route = createFileRoute("/o/$org/plans/new")({
+  staticData: { focus: true },
   validateSearch: (s: Record<string, unknown>): { from?: string } =>
     typeof s.from === "string" && s.from ? { from: s.from } : {},
   loaderDeps: ({ search }) => ({ from: search.from }),
@@ -83,6 +83,8 @@ function PlanCreate({ initial: start, duplicate }: { initial: PlanValues; duplic
   return (
     <ServerErrors value={server.value}>
       <FormPage
+        onCancel={back}
+        form={form}
         title={title}
         description={t("plans.formDescription")}
         breadcrumbs={
@@ -97,14 +99,9 @@ function PlanCreate({ initial: start, duplicate }: { initial: PlanValues; duplic
         }
         onSubmit={() => form.handleSubmit()}
         actions={
-          <>
-            <Button variant="ghost" onClick={back}>
-              {t("common.cancel")}
-            </Button>
-            <form.AppForm>
-              <form.SubmitButton>{t("common.create")}</form.SubmitButton>
-            </form.AppForm>
-          </>
+          <form.AppForm>
+            <form.SubmitButton>{t("common.create")}</form.SubmitButton>
+          </form.AppForm>
         }
       >
         <PlanFields form={form} editing={false} locked={false} />

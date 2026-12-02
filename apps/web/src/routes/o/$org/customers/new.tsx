@@ -1,7 +1,6 @@
 import { useMutation } from "@connectrpc/connect-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { CustomerService } from "@tanvo/proto/tanvo/customer/v1/customer_pb";
-import { Button } from "@tanvo/ui/button";
 import { useT } from "@tanvo/ui/i18n";
 import { Breadcrumbs } from "@tanvo/ui/page";
 import { toast } from "@tanvo/ui/toast";
@@ -12,6 +11,7 @@ import { useOrg } from "~/lib/org.tsx";
 import { CustomerFields, customerFieldName, customerOf, customerValues, useCustomerForm } from "./-form.tsx";
 
 export const Route = createFileRoute("/o/$org/customers/new")({
+  staticData: { focus: true },
   component: NewCustomer,
 });
 
@@ -38,6 +38,8 @@ function NewCustomer() {
   return (
     <ServerErrors value={server.value}>
       <FormPage
+        onCancel={back}
+        form={form}
         title={t("customers.new")}
         breadcrumbs={
           <Breadcrumbs
@@ -51,14 +53,9 @@ function NewCustomer() {
         }
         onSubmit={() => form.handleSubmit()}
         actions={
-          <>
-            <Button variant="ghost" onClick={back}>
-              {t("common.cancel")}
-            </Button>
-            <form.AppForm>
-              <form.SubmitButton>{t("common.create")}</form.SubmitButton>
-            </form.AppForm>
-          </>
+          <form.AppForm>
+            <form.SubmitButton>{t("common.create")}</form.SubmitButton>
+          </form.AppForm>
         }
       >
         <CustomerFields form={form} editing={false} currencyLocked={false} />

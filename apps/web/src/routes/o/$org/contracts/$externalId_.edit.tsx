@@ -29,6 +29,7 @@ import {
 import { contractName } from "./-lib.tsx";
 
 export const Route = createFileRoute("/o/$org/contracts/$externalId_/edit")({
+  staticData: { focus: true },
   loader: ({ context, params }) =>
     ensure(context.queryClient, params.org, ContractService.method.getContract, { externalId: params.externalId }),
   component: EditContract,
@@ -77,6 +78,9 @@ function EditContract() {
 
   return (
     <FormPage
+      onCancel={back}
+      values={v}
+      edit
       title={t("contracts.editTitle", { name: contractName(c) })}
       description={<CustomerName id={c.customerId} />}
       breadcrumbs={
@@ -94,14 +98,9 @@ function EditContract() {
       }
       onSubmit={submit}
       actions={
-        <>
-          <Button variant="ghost" onClick={back}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="submit" variant="primary" loading={update.isPending} disabled={!live}>
-            {t("common.save")}
-          </Button>
-        </>
+        <Button type="submit" variant="primary" loading={update.isPending} disabled={!live}>
+          {t("common.save")}
+        </Button>
       }
     >
       {!live && <Callout tone="warning">{t("contracts.notEditable")}</Callout>}

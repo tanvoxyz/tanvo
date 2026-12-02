@@ -2,7 +2,6 @@ import { useMutation, useSuspenseQuery } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { CustomerService } from "@tanvo/proto/tanvo/customer/v1/customer_pb";
-import { Button } from "@tanvo/ui/button";
 import { useT } from "@tanvo/ui/i18n";
 import { Breadcrumbs } from "@tanvo/ui/page";
 import { toast } from "@tanvo/ui/toast";
@@ -22,6 +21,7 @@ import {
 import { customerName } from "./-lib.ts";
 
 export const Route = createFileRoute("/o/$org/customers/$customerId_/edit")({
+  staticData: { focus: true },
   loader: ({ context, params }) =>
     ensure(context.queryClient, params.org, CustomerService.method.getCustomer, { customerId: params.customerId }),
   component: EditCustomer,
@@ -56,6 +56,9 @@ function EditCustomer() {
   return (
     <ServerErrors value={server.value}>
       <FormPage
+        onCancel={back}
+        form={form}
+        edit
         title={t("customers.edit")}
         breadcrumbs={
           <Breadcrumbs
@@ -72,14 +75,9 @@ function EditCustomer() {
         }
         onSubmit={() => form.handleSubmit()}
         actions={
-          <>
-            <Button variant="ghost" onClick={back}>
-              {t("common.cancel")}
-            </Button>
-            <form.AppForm>
-              <form.SubmitButton>{t("common.save")}</form.SubmitButton>
-            </form.AppForm>
-          </>
+          <form.AppForm>
+            <form.SubmitButton>{t("common.save")}</form.SubmitButton>
+          </form.AppForm>
         }
       >
         <CustomerFields form={form} editing currencyLocked={false} />

@@ -3,7 +3,6 @@ import { useStore } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { FeatureService } from "@tanvo/proto/tanvo/catalog/v1/feature_pb";
-import { Button } from "@tanvo/ui/button";
 import { useT } from "@tanvo/ui/i18n";
 import { Breadcrumbs } from "@tanvo/ui/page";
 import { toast } from "@tanvo/ui/toast";
@@ -23,6 +22,7 @@ import {
 } from "./-form.tsx";
 
 export const Route = createFileRoute("/o/$org/features/$featureId_/edit")({
+  staticData: { focus: true },
   loader: ({ context, params }) =>
     ensure(context.queryClient, params.org, FeatureService.method.getFeature, { featureId: params.featureId }),
   component: EditFeature,
@@ -63,6 +63,9 @@ function EditFeature() {
   return (
     <ServerErrors value={server.value}>
       <FormPage
+        onCancel={back}
+        form={form}
+        edit
         title={t("features.edit")}
         breadcrumbs={
           <Breadcrumbs
@@ -79,14 +82,9 @@ function EditFeature() {
         }
         onSubmit={() => form.handleSubmit()}
         actions={
-          <>
-            <Button variant="ghost" onClick={back}>
-              {t("common.cancel")}
-            </Button>
-            <form.AppForm>
-              <form.SubmitButton>{t("common.save")}</form.SubmitButton>
-            </form.AppForm>
-          </>
+          <form.AppForm>
+            <form.SubmitButton>{t("common.save")}</form.SubmitButton>
+          </form.AppForm>
         }
       >
         <FeatureFields form={form} editing removed={removed} />

@@ -15,6 +15,7 @@ import { useOrg } from "~/lib/org.tsx";
 import { CampaignFields, campaignChanges, campaignOf, campaignValues, useCampaignForm } from "./-form.tsx";
 
 export const Route = createFileRoute("/o/$org/settings/dunning/$campaignId")({
+  staticData: { focus: true },
   loader: ({ context, params }) =>
     ensure(context.queryClient, params.org, DunningCampaignService.method.getDunningCampaign, {
       dunningCampaignId: params.campaignId,
@@ -53,6 +54,9 @@ function EditCampaign() {
   return (
     <ServerErrors value={server.value}>
       <FormPage
+        onCancel={back}
+        form={form}
+        edit
         title={c.name}
         description={t("dunning.usedBy", { count: c.customersCount })}
         breadcrumbs={
@@ -73,9 +77,6 @@ function EditCampaign() {
                 {t("common.delete")}
               </Button>
             )}
-            <Button variant="ghost" onClick={back}>
-              {t("common.cancel")}
-            </Button>
             {canUpdate && (
               <form.AppForm>
                 <form.SubmitButton>{t("common.save")}</form.SubmitButton>

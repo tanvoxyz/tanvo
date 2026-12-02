@@ -3,7 +3,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { IntegrationService } from "@tanvo/proto/tanvo/integration/v1/integration_pb";
 import { Avatar } from "@tanvo/ui/avatar";
-import { Button } from "@tanvo/ui/button";
 import { Callout } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
 import { Breadcrumbs } from "@tanvo/ui/page";
@@ -20,6 +19,7 @@ import { type ProviderInfo, providerInfo, settingsOf } from "./-providers.ts";
 type Search = { provider: string };
 
 export const Route = createFileRoute("/o/$org/settings/integrations/new")({
+  staticData: { focus: true },
   validateSearch: (s: Record<string, unknown>): Search => ({
     provider: typeof s.provider === "string" ? s.provider : "",
   }),
@@ -78,6 +78,8 @@ function ConnectForm({ provider: p }: { provider: ProviderInfo }) {
   return (
     <ServerErrors value={server.value}>
       <FormPage
+        onCancel={back}
+        form={form}
         title={
           <span className="flex items-center gap-3">
             <Avatar name={p.label} size={32} square />
@@ -97,16 +99,11 @@ function ConnectForm({ provider: p }: { provider: ProviderInfo }) {
         }
         onSubmit={() => form.handleSubmit()}
         actions={
-          <>
-            <Button variant="ghost" onClick={back}>
-              {t("common.cancel")}
-            </Button>
-            <form.AppForm>
-              <form.SubmitButton>
-                {p.oauth ? t("integrations.continueOauth") : t("integrations.connect")}
-              </form.SubmitButton>
-            </form.AppForm>
-          </>
+          <form.AppForm>
+            <form.SubmitButton>
+              {p.oauth ? t("integrations.continueOauth") : t("integrations.connect")}
+            </form.SubmitButton>
+          </form.AppForm>
         }
       >
         {p.oauth && (

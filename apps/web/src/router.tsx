@@ -26,4 +26,8 @@ declare module "@tanstack/react-router" {
   interface Register {
     router: ReturnType<typeof getRouter>;
   }
+  interface StaticDataRouteOption {
+    /** A page in focus mode: the console's sidebar and top bar give way to the page's own bar. */
+    focus?: boolean;
+  }
 }

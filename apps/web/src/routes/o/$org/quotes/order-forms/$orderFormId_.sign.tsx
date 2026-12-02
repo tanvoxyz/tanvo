@@ -20,6 +20,7 @@ import { CustomerName } from "../../invoices/-lib.tsx";
 import { executionModeKey } from "../-lib.tsx";
 
 export const Route = createFileRoute("/o/$org/quotes/order-forms/$orderFormId_/sign")({
+  staticData: { focus: true },
   loader: ({ context, params }) =>
     ensure(context.queryClient, params.org, OrderFormService.method.getOrderForm, {
       orderFormId: params.orderFormId,
@@ -86,6 +87,8 @@ function SignOrderForm() {
 
   return (
     <FormPage
+      onCancel={back}
+      values={[mode, executeAt, file]}
       title={t("quotes.signTitle", { number: form.number })}
       description={<CustomerName id={form.customerId} />}
       breadcrumbs={
@@ -103,19 +106,14 @@ function SignOrderForm() {
       }
       onSubmit={submit}
       actions={
-        <>
-          <Button variant="ghost" onClick={back}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            loading={sign.isPending}
-            disabled={form.status !== OrderFormStatus.GENERATED}
-          >
-            {t("quotes.markSigned")}
-          </Button>
-        </>
+        <Button
+          type="submit"
+          variant="primary"
+          loading={sign.isPending}
+          disabled={form.status !== OrderFormStatus.GENERATED}
+        >
+          {t("quotes.markSigned")}
+        </Button>
       }
     >
       {form.status !== OrderFormStatus.GENERATED && <Callout tone="warning">{t("quotes.notSignable")}</Callout>}

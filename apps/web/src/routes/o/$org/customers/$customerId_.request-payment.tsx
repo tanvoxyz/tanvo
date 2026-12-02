@@ -25,6 +25,7 @@ import { invoiceNumber, MoneyOf } from "../invoices/-lib.tsx";
 import { customerName } from "./-lib.ts";
 
 export const Route = createFileRoute("/o/$org/customers/$customerId_/request-payment")({
+  staticData: { focus: true },
   loader: ({ context, params }) =>
     ensure(context.queryClient, params.org, CustomerService.method.getCustomer, { customerId: params.customerId }),
   component: RequestPayment,
@@ -64,6 +65,8 @@ function RequestPayment() {
 
   return (
     <FormPage
+      onCancel={back}
+      values={[picked, email]}
       title={t("customers.requestPayment")}
       description={t("customers.requestPaymentHint")}
       breadcrumbs={
@@ -91,14 +94,9 @@ function RequestPayment() {
         await back();
       }}
       actions={
-        <>
-          <Button variant="ghost" onClick={back}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="submit" variant="primary" icon="send" disabled={!valid} loading={create.isPending}>
-            {t("customers.sendRequest")}
-          </Button>
-        </>
+        <Button type="submit" variant="primary" icon="send" disabled={!valid} loading={create.isPending}>
+          {t("customers.sendRequest")}
+        </Button>
       }
     >
       <FormSection title={t("customers.overdueInvoices")} description={t("customers.overdueInvoicesHint")}>

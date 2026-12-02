@@ -25,6 +25,7 @@ import { reasonKey } from "./-lib.tsx";
 type NewCreditNoteSearch = { invoiceId: string };
 
 export const Route = createFileRoute("/o/$org/credit-notes/new")({
+  staticData: { focus: true },
   validateSearch: (s: Record<string, unknown>): NewCreditNoteSearch => ({
     invoiceId: typeof s.invoiceId === "string" ? s.invoiceId : "",
   }),
@@ -128,6 +129,8 @@ function NewCreditNote() {
   if (!invoiceId) return <Callout tone="danger">{t("creditNotes.noInvoice")}</Callout>;
   return (
     <FormPage
+      onCancel={back}
+      values={[items, reason, description, credit, refund, offset]}
       title={t("creditNotes.new")}
       description={inv ? t("creditNotes.newHint", { number: invoiceNumber(inv) }) : undefined}
       breadcrumbs={
@@ -145,14 +148,9 @@ function NewCreditNote() {
       }
       onSubmit={submit}
       actions={
-        <>
-          <Button variant="ghost" onClick={back}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="submit" variant="primary" loading={create.isPending} disabled={tried && !valid}>
-            {t("creditNotes.issue")}
-          </Button>
-        </>
+        <Button type="submit" variant="primary" loading={create.isPending} disabled={tried && !valid}>
+          {t("creditNotes.issue")}
+        </Button>
       }
     >
       <FormSection title={t("creditNotes.reasonLabel")}>

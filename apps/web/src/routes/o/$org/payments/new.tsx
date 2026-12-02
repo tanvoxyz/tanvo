@@ -20,6 +20,7 @@ import { CustomerName, invoiceNumber, MoneyOf } from "../invoices/-lib.tsx";
 type NewPaymentSearch = { invoiceId?: string };
 
 export const Route = createFileRoute("/o/$org/payments/new")({
+  staticData: { focus: true },
   validateSearch: (s: Record<string, unknown>): NewPaymentSearch => ({
     invoiceId: typeof s.invoiceId === "string" && s.invoiceId ? s.invoiceId : undefined,
   }),
@@ -103,6 +104,8 @@ function NewPayment() {
 
   return (
     <FormPage
+      onCancel={back}
+      values={[invoiceId, amount, reference, paidOn]}
       title={t("payments.new")}
       description={t("payments.newHint")}
       breadcrumbs={
@@ -117,14 +120,9 @@ function NewPayment() {
       }
       onSubmit={submit}
       actions={
-        <>
-          <Button variant="ghost" onClick={back}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="submit" variant="primary" loading={create.isPending} disabled={tried && !valid}>
-            {t("payments.record")}
-          </Button>
-        </>
+        <Button type="submit" variant="primary" loading={create.isPending} disabled={tried && !valid}>
+          {t("payments.record")}
+        </Button>
       }
     >
       <FormSection title={t("payments.invoice")}>

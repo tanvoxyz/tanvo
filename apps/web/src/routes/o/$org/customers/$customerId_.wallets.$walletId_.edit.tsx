@@ -16,6 +16,7 @@ import { ruleInit } from "./$customerId/-wallet.tsx";
 import { type WalletEdit, WalletFields, walletEdit, walletValid } from "./$customerId/-wallet-form.tsx";
 
 export const Route = createFileRoute("/o/$org/customers/$customerId_/wallets/$walletId_/edit")({
+  staticData: { focus: true },
   loader: ({ context, params }) =>
     ensure(context.queryClient, params.org, WalletService.method.getWallet, { walletId: params.walletId }),
   component: EditWallet,
@@ -50,6 +51,9 @@ function EditWallet() {
 
   return (
     <FormPage
+      onCancel={back}
+      values={value}
+      edit
       title={t("wallets.edit")}
       description={title}
       breadcrumbs={
@@ -101,19 +105,14 @@ function EditWallet() {
         await back();
       }}
       actions={
-        <>
-          <Button variant="ghost" onClick={back}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            loading={update.isPending || replaceRules.isPending}
-            disabled={tried && !valid}
-          >
-            {t("common.save")}
-          </Button>
-        </>
+        <Button
+          type="submit"
+          variant="primary"
+          loading={update.isPending || replaceRules.isPending}
+          disabled={tried && !valid}
+        >
+          {t("common.save")}
+        </Button>
       }
     >
       <WalletFields

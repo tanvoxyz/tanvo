@@ -3,7 +3,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { EntitlementService } from "@tanvo/proto/tanvo/catalog/v1/feature_pb";
 import { PlanService } from "@tanvo/proto/tanvo/catalog/v1/plan_pb";
-import { Button } from "@tanvo/ui/button";
 import { Checkbox } from "@tanvo/ui/checkbox";
 import { Confirm } from "@tanvo/ui/dialog";
 import { useT } from "@tanvo/ui/i18n";
@@ -28,6 +27,7 @@ import {
 } from "./-lib.ts";
 
 export const Route = createFileRoute("/o/$org/plans/$planId_/edit")({
+  staticData: { focus: true },
   loader: ({ context, params }) =>
     ensure(context.queryClient, params.org, PlanService.method.getPlan, { planId: params.planId }),
   component: EditPlan,
@@ -99,6 +99,9 @@ function PlanEdit({ entitlements }: { entitlements: Parameters<typeof planValues
   return (
     <ServerErrors value={server.value}>
       <FormPage
+        onCancel={back}
+        form={form}
+        edit
         title={t("plans.edit")}
         breadcrumbs={
           <Breadcrumbs
@@ -115,14 +118,9 @@ function PlanEdit({ entitlements }: { entitlements: Parameters<typeof planValues
         }
         onSubmit={() => form.handleSubmit()}
         actions={
-          <>
-            <Button variant="ghost" onClick={back}>
-              {t("common.cancel")}
-            </Button>
-            <form.AppForm>
-              <form.SubmitButton>{t("common.save")}</form.SubmitButton>
-            </form.AppForm>
-          </>
+          <form.AppForm>
+            <form.SubmitButton>{t("common.save")}</form.SubmitButton>
+          </form.AppForm>
         }
       >
         <PlanFields form={form} editing locked={p.activeSubscriptionsCount > 0} />
