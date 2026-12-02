@@ -103,11 +103,17 @@ jobs:
           TANVO_WEB_HOST: billing.example.com
           TANVO_API_HOST: api.billing.example.com
           TANVO_ACME_EMAIL: ops@example.com
+          TANVO_LICENSE_KEY: x
+          ANALYTICS_DB_PASSWORD: x
+          TANVO_SERVICE_TOKEN_KEYS: x
+          TANVO_ANALYTICS_TOKEN_KEYS: x
         run: |
           docker compose -f compose.yaml config -q
           docker compose -f compose.yaml -f compose.events.yaml config -q
           docker compose -f compose.yaml -f compose.https.yaml config -q
+          docker compose -f compose.yaml -f compose.analytics.yaml config -q
           docker compose -f compose.yaml -f compose.events.yaml -f compose.https.yaml config -q
+          docker compose -f compose.yaml -f compose.events.yaml -f compose.analytics.yaml -f compose.https.yaml config -q
       # Runs compose.yaml with compose.events.yaml on the images built
       # above, bootstraps an organization, calls the API, signs in through
       # the console and sends an event through Redpanda to ClickHouse.

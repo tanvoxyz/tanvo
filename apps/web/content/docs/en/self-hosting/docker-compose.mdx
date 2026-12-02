@@ -67,6 +67,7 @@ List the files to run in `COMPOSE_FILE` in `.env`, separated by `:`.
 | File | Adds |
 | :--- | :--- |
 | `compose.events.yaml` | Redpanda (Kafka), ClickHouse and Valkey: events go through Kafka to ClickHouse (`TANVO_INGEST_MODE=kafka`), the server also runs the consumer role, and the processes share a cache. Needs `CLICKHOUSE_PASSWORD`. Choose it before ingesting: events already in PostgreSQL are not moved |
+| `compose.analytics.yaml` | The Data API (Enterprise Edition): `tanvo-analytics`, which the console's reports and customer revenue read, a database role for it, and the grant of the export views to it after each migration. Needs `TANVO_LICENSE_KEY` (a license enabling `analytics`), `ANALYTICS_DB_PASSWORD`, `TANVO_SERVICE_TOKEN_KEYS` and `TANVO_ANALYTICS_TOKEN_KEYS`; generate the keys before listing the file, as its header shows. API clients reach it on `TANVO_ANALYTICS_BIND` (`127.0.0.1:8090`) |
 | `compose.https.yaml` | Caddy in front of the console and the API on ports 80 and 443, with Let's Encrypt certificates for `TANVO_WEB_HOST` and `TANVO_API_HOST`, which must resolve to the host. Needs `TANVO_ACME_EMAIL`. It sets the public URLs from the host names and publishes nothing else |
 
 For example, both:

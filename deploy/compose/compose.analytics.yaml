@@ -1,0 +1,98 @@
+# The Data API (Enterprise Edition): tanvo-analytics serves the revenue,
+# MRR, usage and credit reports beside the server, and the console's
+# reports and customer revenue read it. It needs a license key enabling
+# the analytics service. Set in .env, generating the keys before adding
+# this file to COMPOSE_FILE (compose.yaml:compose.analytics.yaml):
+#
+#   TANVO_LICENSE_KEY            the license key
+#   ANALYTICS_DB_PASSWORD        openssl rand -hex 24
+#   TANVO_SERVICE_TOKEN_KEYS     docker compose run --rm --no-deps tanvo admin service-token-key generate
+#   TANVO_ANALYTICS_TOKEN_KEYS   docker compose run --rm --no-deps -e TANVO_SERVICE_TOKEN_KEYS=<key> \
+#                                  tanvo admin service-token-key public
+#
+# The server signs the members' short-lived Data API tokens with the first
+# key of TANVO_SERVICE_TOKEN_KEYS (a secret); tanvo-analytics verifies
+# them with the public keys alone. The console calls the Data API through
+# its own server; API clients call tanvo-analytics, published on
+# TANVO_ANALYTICS_BIND, with a token from POST /v1/analytics/data_api_tokens.
+
+x-analytics-db: &analytics-db
+  ANALYTICS_DB_PASSWORD: ${ANALYTICS_DB_PASSWORD:?set ANALYTICS_DB_PASSWORD in .env}
+
+services:
+  tanvo:
+    environment:
+      TANVO_SERVICE_TOKEN_KEYS: ${TANVO_SERVICE_TOKEN_KEYS:?set TANVO_SERVICE_TOKEN_KEYS in .env}
+
+  # Creates the analytics service's database role, or updates its password,
+  # then exits.
+  analytics-role:
+    image: docker.io/library/postgres:18
+    restart: "no"
+    environment:
+      <<: *analytics-db
+      PGHOST: postgres
+      PGUSER: tanvo
+      PGDATABASE: tanvo
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    command:
+      - sh
+      - -c
+      - |
+        psql -v ON_ERROR_STOP=1 -v pw="$$ANALYTICS_DB_PASSWORD" <<'SQL'
+        SELECT 'CREATE ROLE tanvo_analytics LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'tanvo_analytics')\gexec
+        ALTER ROLE tanvo_analytics LOGIN PASSWORD :'pw';
+        SQL
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Grants the role the export views of the core schema, after each
+  # migration, then exits.
+  analytics-grant:
+    image: ${TANVO_IMAGE:-ghcr.io/tanvoxyz/tanvo}:${TANVO_VERSION:-latest}
+    build:
+      context: ../..
+      dockerfile: apps/server/Dockerfile
+    pull_policy: ${TANVO_PULL_POLICY:-missing}
+    restart: "no"
+    environment:
+      TANVO_DATABASE_URL: postgres://tanvo:${POSTGRES_PASSWORD}@postgres:5432/tanvo?sslmode=disable
+      TANVO_SECRET_KEY: ${TANVO_SECRET_KEY}
+      OTEL_SDK_DISABLED: "true"
+    command: ["admin", "grant-analytics", "tanvo_analytics"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      analytics-role:
+        condition: service_completed_successfully
+
+  analytics:
+    image: ${TANVO_ANALYTICS_IMAGE:-ghcr.io/tanvoxyz/tanvo-analytics}:${TANVO_VERSION:-latest}
+    # Built from this repository when the image is not pulled.
+    build:
+      context: ../..
+      dockerfile: ee/Dockerfile
+      args:
+        SERVICE: analytics
+    pull_policy: ${TANVO_PULL_POLICY:-missing}
+    restart: unless-stopped
+    command: ["serve"]
+    environment:
+      TANVO_ANALYTICS_DATABASE_URL: postgres://tanvo_analytics:${ANALYTICS_DB_PASSWORD}@postgres:5432/tanvo?sslmode=disable
+      TANVO_ANALYTICS_TOKEN_KEYS: ${TANVO_ANALYTICS_TOKEN_KEYS:?set TANVO_ANALYTICS_TOKEN_KEYS in .env}
+      TANVO_LICENSE_KEY: ${TANVO_LICENSE_KEY:?set TANVO_LICENSE_KEY in .env}
+      TANVO_ANALYTICS_REFRESH_INTERVAL: ${TANVO_ANALYTICS_REFRESH_INTERVAL:-5m}
+      OTEL_SDK_DISABLED: ${OTEL_SDK_DISABLED:-true}
+    depends_on:
+      analytics-grant:
+        condition: service_completed_successfully
+    ports:
+      - ${TANVO_ANALYTICS_BIND:-127.0.0.1:8090}:8090
+
+  web:
+    environment:
+      TANVO_ANALYTICS_URL: http://analytics:8090
+    depends_on:
+      analytics:
+        condition: service_started

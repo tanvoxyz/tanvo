@@ -67,6 +67,7 @@ docker compose exec tanvo tanvo admin bootstrap \
 | 文件 | 增加 |
 | :--- | :--- |
 | `compose.events.yaml` | Redpanda（Kafka）、ClickHouse 和 Valkey：事件经 Kafka 进入 ClickHouse（`TANVO_INGEST_MODE=kafka`），服务器同时运行 consumer 角色，各进程共享缓存。需要 `CLICKHOUSE_PASSWORD`。请在摄取事件之前选定：已存于 PostgreSQL 的事件不会迁移过去 |
+| `compose.analytics.yaml` | Data API（企业版）：控制台的报表和客户收入所读取的 `tanvo-analytics`、它的数据库角色，以及每次迁移后向它授予导出视图的权限。需要 `TANVO_LICENSE_KEY`（启用 `analytics` 的 license）、`ANALYTICS_DB_PASSWORD`、`TANVO_SERVICE_TOKEN_KEYS` 和 `TANVO_ANALYTICS_TOKEN_KEYS`；请在列出该文件之前按其文件头生成密钥。API 客户端通过 `TANVO_ANALYTICS_BIND`（`127.0.0.1:8090`）访问它 |
 | `compose.https.yaml` | 在 80 和 443 端口上，Caddy 位于控制台和 API 之前，为 `TANVO_WEB_HOST` 与 `TANVO_API_HOST` 申请 Let's Encrypt 证书，这两个域名必须解析到本主机。需要 `TANVO_ACME_EMAIL`。它根据域名设置公开 URL，不再对外发布其他端口 |
 
 例如两者都用：
