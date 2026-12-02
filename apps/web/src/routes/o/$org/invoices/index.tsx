@@ -12,6 +12,7 @@ import { Segmented } from "@tanvo/ui/tabs";
 import { toast } from "@tanvo/ui/toast";
 import { ExportButton } from "~/components/export.tsx";
 import { SearchField } from "~/components/search.tsx";
+import { prefetchList } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { enumKey, enumValues } from "~/lib/proto.ts";
 import { FilteredEmpty, InvoiceTable, invoiceTypeKey } from "./-lib.tsx";
@@ -37,15 +38,25 @@ export const Route = createFileRoute("/o/$org/invoices/")({
     view: typeof s.view === "string" && s.view in invoiceViews && s.view !== "all" ? (s.view as View) : undefined,
     type: typeof s.type === "string" && s.type ? s.type : undefined,
   }),
+  loaderDeps: ({ search }) => search,
+  loader: ({ context, params, deps }) =>
+    prefetchList(context.queryClient, params.org, InvoiceService.method.listInvoices, {
+      search: deps.q,
+      filter: invoiceFilter(deps),
+    }),
   component: Invoices,
 });
+
+/** The filter of the invoices list for the page's view and type. */
+const invoiceFilter = ({ view = "all", type }: InvoicesSearch) =>
+  [invoiceViews[view], type ? `invoice_type = "${type}"` : ""].filter(Boolean).join(" AND ");
 
 function Invoices() {
   const t = useT();
   const org = useOrg();
   const navigate = useNavigate({ from: Route.fullPath });
   const { q, view = "all", type } = Route.useSearch();
-  const filter = [invoiceViews[view], type ? `invoice_type = "${type}"` : ""].filter(Boolean).join(" AND ");
+  const filter = invoiceFilter({ view, type });
   const finalizeAll = useMutation(InvoiceService.method.finalizeAllInvoices);
   const retryAll = useMutation(InvoiceService.method.retryAllInvoices);
   const retryPayments = useMutation(InvoiceService.method.retryAllInvoicePayments);

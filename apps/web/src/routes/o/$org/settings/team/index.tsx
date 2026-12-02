@@ -21,6 +21,7 @@ import { useCallback, useMemo, useState } from "react";
 import { QueryError } from "~/components/page.tsx";
 import { SearchField, useListSearch } from "~/components/search.tsx";
 import { useList } from "~/lib/list.ts";
+import { prefetchList } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
 import { RowMenu } from "../-layout.tsx";
@@ -34,10 +35,19 @@ export const Route = createFileRoute("/o/$org/settings/team/")({
     q: typeof s.q === "string" && s.q ? s.q : undefined,
     role: typeof s.role === "string" && s.role ? s.role : undefined,
   }),
+  loaderDeps: ({ search }) => search,
+  loader: ({ context, params, deps }) =>
+    prefetchList(context.queryClient, params.org, MemberService.method.listMemberships, {
+      search: deps.q,
+      filter: roleFilter(deps.role),
+    }),
   component: Members,
 });
 
 const rows = (r: ListMembershipsResponse) => r.memberships;
+
+/** The filter of the members list for a role filter. */
+const roleFilter = (role?: string) => (role ? `role_id = ${quote(role)}` : undefined);
 
 function Members() {
   const t = useT();
@@ -47,11 +57,7 @@ function Members() {
   const q = useListSearch();
   const { role } = Route.useSearch();
   const { roles, byId } = useRoles();
-  const list = useList(
-    MemberService.method.listMemberships,
-    { search: q, filter: role ? `role_id = ${quote(role)}` : undefined },
-    rows,
-  );
+  const list = useList(MemberService.method.listMemberships, { search: q, filter: roleFilter(role) }, rows);
   const adminCount = list.data?.pages[0]?.adminCount ?? 0;
   const [editing, setEditing] = useState<Membership | null>(null);
   const [removing, setRemoving] = useState<Membership | null>(null);

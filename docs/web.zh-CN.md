@@ -49,7 +49,7 @@ apps/web/src/
 
 * **会话代理。** 浏览器从不持有会话的令牌。它调用控制台同源的 `/api/connect/<service>/<method>`；控制台服务器把调用转发给 API 服务器（`TANVO_API_URL`），并带上 `tanvo_access` Cookie 中的访问令牌（httpOnly，HTTPS 下为 Secure，SameSite Lax）。该 Cookie 比令牌早 30 秒过期；Cookie 不存在时，服务器用 `tanvo_session` Cookie 中的刷新令牌换取新的访问令牌（`AuthService.RefreshSession`，[Cloud §4.1](cloud.zh-CN.md#41-签名访问令牌)），刷新被拒绝时清除两个 Cookie。打开会话的 RPC（注册、密码登录、OIDC 登录、接受邀请、重置密码）的令牌会从响应移入 Cookie；SignOut 会清除它们。
 * **组织。** `/o/$org` 下的每个页面都在 `X-Tanvo-Organization` 中发送组织。组织布局一次性加载成员及其权限；页面隐藏成员角色未授予的操作，而服务器无论如何都会强制校验。
-* **服务端渲染。** 每个请求有自己的查询客户端；路由加载器以从控制台服务器直接调用 API 的传输获取页面所需数据（`ensure`），浏览器对同一缓存（按组织分键）进行水合，因此首次绘制即有数据，且不会重复请求。页面通过 `useSuspenseQuery` 读取缓存。
+* **服务端渲染。** 每个请求有自己的查询客户端；路由加载器以从控制台服务器直接调用 API 的传输获取页面所需数据（`ensure`），浏览器对同一缓存（按组织分键）进行水合，因此首次绘制即有数据，且不会重复请求。页面通过 `useSuspenseQuery` 读取缓存。列表页以同样方式预取首页（`prefetchList`），用页面自身使用的函数从 URL 的查询参数构造列表输入，并去掉输入中的空字段，使加载器与页面的查询共用同一个缓存条目。链接在悬停或获得焦点时预加载其路由，因此从控制台打开的页面通常在渲染前就已有数据。
 * **列表**使用 AIP 字段 `page_size`、`page_token` 与 `next_page_token` 分页；搜索与筛选保存在 URL 中，以便列表可以分享与恢复。
 * **写入**是变更后接失效刷新。更新只发送已更改字段的 `update_mask`。服务器校验错误（字段违规）显示在对应字段上，并按原因翻译；其他错误变为提示消息。
 * **客户门户。** 门户页面在 `X-Tanvo-Portal-Token` 中发送其链接的令牌；代理只把它作为 `CustomerPortalService` 调用的凭据转发。链接过期时显示专门的页面，而不是登录页。

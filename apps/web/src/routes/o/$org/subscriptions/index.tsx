@@ -1,10 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { SubscriptionService } from "@tanvo/proto/tanvo/subscription/v1/subscription_pb";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
 import { PageHeader, Toolbar } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
 import { Segmented } from "@tanvo/ui/tabs";
 import { SearchField } from "~/components/search.tsx";
+import { prefetchList } from "~/lib/loader.ts";
 import { FilteredEmpty } from "../invoices/-lib.tsx";
 import { SubscriptionTable } from "./-lib.tsx";
 
@@ -26,6 +28,12 @@ export const Route = createFileRoute("/o/$org/subscriptions/")({
     q: typeof s.q === "string" && s.q ? s.q : undefined,
     view: typeof s.view === "string" && s.view in views && s.view !== "current" ? (s.view as View) : undefined,
   }),
+  loaderDeps: ({ search }) => search,
+  loader: ({ context, params, deps }) =>
+    prefetchList(context.queryClient, params.org, SubscriptionService.method.listSubscriptions, {
+      search: deps.q,
+      filter: views[deps.view ?? "current"],
+    }),
   component: Subscriptions,
 });
 

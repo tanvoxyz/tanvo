@@ -5,7 +5,7 @@ import { Code } from "@connectrpc/connect";
 import { createInfiniteQueryOptions, createQueryOptions } from "@connectrpc/connect-query";
 import type { QueryClient } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
-import { listPageSize, nextPage } from "./list.ts";
+import { listInput, listPageSize, nextPage } from "./list.ts";
 import { isCode } from "./query.ts";
 import { createTransport } from "./transport.ts";
 
@@ -37,7 +37,7 @@ export async function prefetchList<I extends DescMessage, O extends DescMessage>
   pageSize = listPageSize,
 ): Promise<void> {
   await queryClient.prefetchInfiniteQuery(
-    createInfiniteQueryOptions(method, { pageSize, ...input, pageToken: "" } as never, {
+    createInfiniteQueryOptions(method, { pageSize, ...listInput(input), pageToken: "" } as never, {
       transport: createTransport(org),
       pageParamKey: "pageToken" as never,
       getNextPageParam: nextPage as never,

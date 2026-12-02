@@ -17,6 +17,7 @@ import { useMemo } from "react";
 import { ButtonLink } from "~/components/link.tsx";
 import { QueryError } from "~/components/page.tsx";
 import { useList } from "~/lib/list.ts";
+import { prefetchList } from "~/lib/loader.ts";
 import { countryName } from "~/lib/options.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
@@ -27,6 +28,11 @@ export const Route = createFileRoute("/o/$org/settings/billing-entities/")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     archived: s.archived === true || s.archived === "true" || undefined,
   }),
+  loaderDeps: ({ search }) => search,
+  loader: ({ context, params, deps }) =>
+    prefetchList(context.queryClient, params.org, BillingEntityService.method.listBillingEntities, {
+      filter: `archived = ${!!deps.archived}`,
+    }),
   component: BillingEntities,
 });
 
@@ -38,11 +44,7 @@ function BillingEntities() {
   const org = useOrg();
   const navigate = useNavigate({ from: Route.fullPath });
   const { archived } = Route.useSearch();
-  const list = useList(
-    BillingEntityService.method.listBillingEntities,
-    { filter: archived ? "archived = true" : "archived = false" },
-    rows,
-  );
+  const list = useList(BillingEntityService.method.listBillingEntities, { filter: `archived = ${!!archived}` }, rows);
   const col = columnsOf<BillingEntity>();
   const columns = useMemo(
     () => [

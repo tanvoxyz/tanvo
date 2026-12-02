@@ -253,14 +253,14 @@ export function ValuesInput({
 }
 
 /** The search params of a list with filters: q and each named filter. */
-export function filterSearch<K extends string>(keys: readonly K[]) {
-  return (search: Record<string, unknown>): { q?: string } & Partial<Record<K, string>> => {
+export function filterSearch<const K extends string>(keys: readonly K[]) {
+  return (search: Record<string, unknown>): { [P in "q" | K]?: string } => {
     const out: Record<string, string> = {};
     for (const k of ["q", ...keys]) {
       const v = search[k];
       if (typeof v === "string" && v) out[k] = v;
     }
-    return out as { q?: string } & Partial<Record<K, string>>;
+    return out as { [P in "q" | K]?: string };
   };
 }
 

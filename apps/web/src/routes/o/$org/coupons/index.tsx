@@ -17,18 +17,32 @@ import { ButtonLink } from "~/components/link.tsx";
 import { QueryError } from "~/components/page.tsx";
 import { SearchField, useListSearch } from "~/components/search.tsx";
 import { useList } from "~/lib/list.ts";
+import { prefetchList } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
 import { FilterSelect, filterSearch, useFilter } from "../plans/-kit.tsx";
 import { Discount, StatusBadge, useFrequency } from "./-lib.tsx";
 
+/** The search of the page: its filters. */
+const search = filterSearch(["status"]);
+
 export const Route = createFileRoute("/o/$org/coupons/")({
-  validateSearch: filterSearch(["status"]),
+  validateSearch: search,
+  loaderDeps: ({ search: s }) => search(s),
+  loader: ({ context, params, deps }) =>
+    prefetchList(context.queryClient, params.org, CouponService.method.listCoupons, {
+      search: deps.q,
+      filter: couponFilter(deps.status),
+    }),
   component: Coupons,
 });
 
 const rows = (r: ListCouponsResponse) => r.coupons;
 const statuses = ["active", "terminated"] as const;
+
+/** The filter of the coupons list for a status filter. */
+const couponFilter = (status = "") =>
+  (statuses as readonly string[]).includes(status) ? `status = "${status.toUpperCase()}"` : "";
 
 function Coupons() {
   const t = useT();
@@ -37,7 +51,7 @@ function Coupons() {
   const q = useListSearch();
   const status = useFilter("status");
   const frequency = useFrequency();
-  const filter = (statuses as readonly string[]).includes(status) ? `status = "${status.toUpperCase()}"` : "";
+  const filter = couponFilter(status);
   const list = useList(CouponService.method.listCoupons, { search: q, filter }, rows);
   const col = columnsOf<Coupon>();
   const columns = useMemo(

@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ContractService } from "@tanvo/proto/tanvo/subscription/v1/contract_pb";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
 import { PageHeader, Toolbar } from "@tanvo/ui/page";
@@ -6,6 +7,7 @@ import { Main } from "@tanvo/ui/shell";
 import { Segmented } from "@tanvo/ui/tabs";
 import { ButtonLink } from "~/components/link.tsx";
 import { SearchField } from "~/components/search.tsx";
+import { prefetchList } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { PlanCodePicker } from "../analytics/-filters.tsx";
 import { FilteredEmpty } from "../invoices/-lib.tsx";
@@ -21,21 +23,32 @@ export const Route = createFileRoute("/o/$org/contracts/")({
     overrides: s.overrides === "yes" || s.overrides === "no" ? s.overrides : undefined,
     plan: typeof s.plan === "string" && s.plan ? s.plan : undefined,
   }),
+  loaderDeps: ({ search }) => search,
+  loader: ({ context, params, deps }) =>
+    prefetchList(context.queryClient, params.org, ContractService.method.listContracts, {
+      search: deps.q,
+      filter: contractFilter(deps),
+    }),
   component: Contracts,
 });
 
-function Contracts() {
-  const t = useT();
-  const org = useOrg();
-  const navigate = useNavigate({ from: Route.fullPath });
-  const { q, view = "active", overrides, plan } = Route.useSearch();
-  const filter = [
+/** The filter of the contracts list for the page's view and filters. */
+function contractFilter({ view = "active", overrides, plan }: ContractsSearch): string {
+  return [
     contractViews[view],
     overrides && `has_rate_overrides = ${overrides === "yes" ? "true" : "false"}`,
     plan && `plan_code = ${JSON.stringify(plan)}`,
   ]
     .filter(Boolean)
     .join(" AND ");
+}
+
+function Contracts() {
+  const t = useT();
+  const org = useOrg();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const { q, view = "active", overrides, plan } = Route.useSearch();
+  const filter = contractFilter({ view, overrides, plan });
   const create = org.can("contracts:create") && (
     <ButtonLink to="/o/$org/contracts/new" params={{ org: org.id }} variant="primary" icon="add">
       {t("contracts.new")}

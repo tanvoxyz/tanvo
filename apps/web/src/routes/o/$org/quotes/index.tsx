@@ -1,19 +1,29 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { OrderType, QuoteVersionStatus } from "@tanvo/proto/tanvo/quote/v1/quote_pb";
+import { OrderType, QuoteService, QuoteVersionStatus } from "@tanvo/proto/tanvo/quote/v1/quote_pb";
 import { EmptyState } from "@tanvo/ui/empty";
 import { type MessageKey, useT } from "@tanvo/ui/i18n";
 import { PageHeader, Toolbar } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
 import { ButtonLink } from "~/components/link.tsx";
 import { SearchField, useListSearch } from "~/components/search.tsx";
+import { prefetchList } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { enumKey, enumValues } from "~/lib/proto.ts";
 import { FilteredEmpty } from "../invoices/-lib.tsx";
 import { FilterSelect, filterSearch, useFilter } from "../plans/-kit.tsx";
 import { filterOf, orderTypeKey, QuotesTabs, QuoteTable } from "./-lib.tsx";
 
+/** The search of the page: its filters. */
+const search = filterSearch(["status", "type"]);
+
 export const Route = createFileRoute("/o/$org/quotes/")({
-  validateSearch: filterSearch(["status", "type"]),
+  validateSearch: search,
+  loaderDeps: ({ search: s }) => search(s),
+  loader: ({ context, params, deps }) =>
+    prefetchList(context.queryClient, params.org, QuoteService.method.listQuotes, {
+      search: deps.q,
+      filter: filterOf({ status: deps.status, order_type: deps.type }),
+    }),
   component: Quotes,
 });
 

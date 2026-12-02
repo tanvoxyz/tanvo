@@ -11,6 +11,15 @@ export const nextPage = (page: { nextPageToken?: string }) => page.nextPageToken
 /** The page size of a list unless its page asks for another. */
 export const listPageSize = 50;
 
+/**
+ * The input of a list without its empty fields, which the API reads as
+ * unset anyway: the query key of a list is its input as written, so that
+ * a route loader and a page building it apart share one cache entry.
+ */
+export function listInput<T extends object>(input: T): T {
+  return Object.fromEntries(Object.entries(input).filter(([, v]) => v !== undefined && v !== "")) as T;
+}
+
 /** The rows of a list method's pages, and the props a DataTable needs to page through them. */
 export function useList<I extends DescMessage, O extends DescMessage, T>(
   method: DescMethodUnary<I, O>,
@@ -20,7 +29,7 @@ export function useList<I extends DescMessage, O extends DescMessage, T>(
 ) {
   const query = useInfiniteQuery(
     method,
-    { pageSize: options.pageSize ?? listPageSize, ...input, pageToken: "" } as never,
+    { pageSize: options.pageSize ?? listPageSize, ...listInput(input), pageToken: "" } as never,
     {
       pageParamKey: "pageToken",
       getNextPageParam: nextPage,

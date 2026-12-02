@@ -18,13 +18,23 @@ import { ButtonLink } from "~/components/link.tsx";
 import { QueryError } from "~/components/page.tsx";
 import { SearchField, useListSearch } from "~/components/search.tsx";
 import { useList } from "~/lib/list.ts";
+import { prefetchList } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
 import { FilterSelect, filterSearch, useFilter } from "../plans/-kit.tsx";
 import { aggregationKey, aggregationKeys } from "./-lib.ts";
 
+/** The search of the page: its filters. */
+const search = filterSearch(["aggregation", "type"]);
+
 export const Route = createFileRoute("/o/$org/billable-metrics/")({
-  validateSearch: filterSearch(["aggregation", "type"]),
+  validateSearch: search,
+  loaderDeps: ({ search: s }) => search(s),
+  loader: ({ context, params, deps }) =>
+    prefetchList(context.queryClient, params.org, BillableMetricService.method.listBillableMetrics, {
+      search: deps.q,
+      filter: metricFilter(deps),
+    }),
   component: BillableMetrics,
 });
 
@@ -39,6 +49,16 @@ const enumName: Record<string, string> = {
   weightedSum: AggregationType[AggregationType.WEIGHTED_SUM],
 };
 
+/** The filter of the metrics list for the page's filters. */
+function metricFilter({ aggregation, type }: { aggregation?: string; type?: string }): string {
+  return [
+    aggregation && enumName[aggregation] && `aggregation_type = "${enumName[aggregation]}"`,
+    type && `recurring = ${type === "recurring"}`,
+  ]
+    .filter(Boolean)
+    .join(" AND ");
+}
+
 function BillableMetrics() {
   const t = useT();
   const org = useOrg();
@@ -46,12 +66,7 @@ function BillableMetrics() {
   const q = useListSearch();
   const aggregation = useFilter("aggregation");
   const type = useFilter("type");
-  const filter = [
-    aggregation && enumName[aggregation] && `aggregation_type = "${enumName[aggregation]}"`,
-    type && `recurring = ${type === "recurring"}`,
-  ]
-    .filter(Boolean)
-    .join(" AND ");
+  const filter = metricFilter({ aggregation, type });
   const list = useList(BillableMetricService.method.listBillableMetrics, { search: q, filter }, rows);
   const col = columnsOf<BillableMetric>();
   const columns = useMemo(

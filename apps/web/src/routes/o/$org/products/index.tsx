@@ -14,6 +14,7 @@ import { useMemo, useState } from "react";
 import { QueryError } from "~/components/page.tsx";
 import { SearchField, useListSearch } from "~/components/search.tsx";
 import { useList } from "~/lib/list.ts";
+import { prefetchList } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
 import { FilterSelect, filterSearch, orDash, useFilter } from "../plans/-kit.tsx";
@@ -21,8 +22,17 @@ import { CatalogHeader } from "./-catalog.tsx";
 import { productTypeKey, productTypeKeys } from "./-lib.ts";
 import { ProductSheet } from "./-product-form.tsx";
 
+/** The search of the page: its filters. */
+const search = filterSearch(["type", "category"]);
+
 export const Route = createFileRoute("/o/$org/products/")({
-  validateSearch: filterSearch(["type", "category"]),
+  validateSearch: search,
+  loaderDeps: ({ search: s }) => search(s),
+  loader: ({ context, params, deps }) =>
+    prefetchList(context.queryClient, params.org, ProductService.method.listProducts, {
+      search: deps.q,
+      filter: productFilter(deps),
+    }),
   component: Products,
 });
 
@@ -30,6 +40,18 @@ const rows = (r: ListProductsResponse) => r.products;
 
 /** The category filter value of the products without a category. */
 const UNCATEGORIZED = "none";
+
+/** The filter of the products list for the page's filters. */
+function productFilter({ type = "", category = "" }: { type?: string; category?: string }): string {
+  return [
+    (productTypeKeys as readonly string[]).includes(type) && `product_type = "${type.toUpperCase()}"`,
+    category === UNCATEGORIZED
+      ? "without_product_category = true"
+      : category && `product_category_id = "${category.replace(/"/g, "")}"`,
+  ]
+    .filter(Boolean)
+    .join(" AND ");
+}
 
 function Products() {
   const t = useT();
@@ -48,14 +70,7 @@ function Products() {
     () => new Map((categories.data?.productCategories ?? []).map((c) => [c.id, c.name])),
     [categories.data],
   );
-  const filter = [
-    (productTypeKeys as readonly string[]).includes(type) && `product_type = "${type.toUpperCase()}"`,
-    category === UNCATEGORIZED
-      ? "without_product_category = true"
-      : category && `product_category_id = "${category.replace(/"/g, "")}"`,
-  ]
-    .filter(Boolean)
-    .join(" AND ");
+  const filter = productFilter({ type, category });
   const list = useList(ProductService.method.listProducts, { search: q, filter }, rows);
   const col = columnsOf<Product>();
   const columns = useMemo(

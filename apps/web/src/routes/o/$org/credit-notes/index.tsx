@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { CreditNoteService } from "@tanvo/proto/tanvo/creditnote/v1/credit_note_pb";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
 import { PageHeader, Toolbar } from "@tanvo/ui/page";
@@ -6,6 +7,7 @@ import { Main } from "@tanvo/ui/shell";
 import { Segmented } from "@tanvo/ui/tabs";
 import { ExportButton } from "~/components/export.tsx";
 import { SearchField } from "~/components/search.tsx";
+import { prefetchList } from "~/lib/loader.ts";
 import { FilteredEmpty } from "../invoices/-lib.tsx";
 import { CreditNoteTable } from "./-lib.tsx";
 
@@ -28,6 +30,12 @@ export const Route = createFileRoute("/o/$org/credit-notes/")({
     q: typeof s.q === "string" && s.q ? s.q : undefined,
     view: typeof s.view === "string" && s.view in views && s.view !== "all" ? (s.view as View) : undefined,
   }),
+  loaderDeps: ({ search }) => search,
+  loader: ({ context, params, deps }) =>
+    prefetchList(context.queryClient, params.org, CreditNoteService.method.listCreditNotes, {
+      search: deps.q,
+      filter: views[deps.view ?? "all"],
+    }),
   component: CreditNotes,
 });
 
