@@ -1,22 +1,20 @@
-import { useMutation, useSuspenseQuery } from "@connectrpc/connect-query";
+import { useSuspenseQuery } from "@connectrpc/connect-query";
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { AccountType, CustomerService, CustomerType } from "@tanvo/proto/tanvo/customer/v1/customer_pb";
 import { Avatar } from "@tanvo/ui/avatar";
 import { Badge } from "@tanvo/ui/badge";
 import { Button } from "@tanvo/ui/button";
 import { CopyValue } from "@tanvo/ui/copy";
-import { Confirm } from "@tanvo/ui/dialog";
 import { InTimeZone, useFormat, useT } from "@tanvo/ui/i18n";
-import { Menu, type MenuEntry } from "@tanvo/ui/menu";
+import { Menu } from "@tanvo/ui/menu";
 import { Breadcrumbs, PageHeader } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
-import { toast } from "@tanvo/ui/toast";
-import { useState } from "react";
 import { ButtonLink } from "~/components/link.tsx";
 import { LinkTabs } from "~/components/page.tsx";
 import { ensure } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
+import { useCustomerActions } from "../-actions.tsx";
 import { customerName } from "../-lib.ts";
 
 export const Route = createFileRoute("/o/$org/customers/$customerId")({
@@ -34,45 +32,10 @@ function CustomerLayout() {
   const { data } = useSuspenseQuery(CustomerService.method.getCustomer, { customerId });
   const c = data.customer!;
   const name = customerName(c);
-  const [deleting, setDeleting] = useState(false);
-  const portal = useMutation(CustomerService.method.generatePortalUrl);
-  const checkout = useMutation(CustomerService.method.generateCheckoutUrl);
-  const del = useMutation(CustomerService.method.deleteCustomer);
-
-  const copy = async (url: string, message: string) => {
-    await navigator.clipboard.writeText(url);
-    toast(message, { type: "success" });
-  };
   const params = { org: org.id, customerId };
-  const hasPayment = c.connections.some((x) => x.provider && x.isDefault);
-  const items: MenuEntry[] = [
-    ...(org.can("customers:update")
-      ? [
-          {
-            label: t("customers.portalLink"),
-            icon: "link" as const,
-            onClick: async () =>
-              copy((await portal.mutateAsync({ customerId })).portalUrl, t("customers.portalLinkCopied")),
-          },
-        ]
-      : []),
-    ...(hasPayment
-      ? [
-          {
-            label: t("customers.checkoutLink"),
-            icon: "payments" as const,
-            onClick: async () =>
-              copy((await checkout.mutateAsync({ customerId })).checkoutUrl, t("customers.checkoutLinkCopied")),
-          },
-        ]
-      : []),
-    ...(org.can("customers:delete")
-      ? ([
-          "separator",
-          { label: t("common.delete"), icon: "delete", danger: true, onClick: () => setDeleting(true) },
-        ] as MenuEntry[])
-      : []),
-  ];
+  const { items, dialogs } = useCustomerActions(c, {
+    onDeleted: () => navigate({ to: "/o/$org/customers", params: { org: org.id } }),
+  });
 
   return (
     <InTimeZone timeZone={c.applicableTimezone}>
@@ -169,19 +132,7 @@ function CustomerLayout() {
           ]}
         />
         <Outlet />
-        <Confirm
-          open={deleting}
-          onOpenChange={setDeleting}
-          danger
-          title={t("customers.deleteTitle", { name })}
-          description={t("customers.deleteHint")}
-          confirmLabel={t("common.delete")}
-          onConfirm={async () => {
-            await del.mutateAsync({ customerId });
-            toast(t("customers.deleted"), { type: "success" });
-            await navigate({ to: "/o/$org/customers", params: { org: org.id } });
-          }}
-        />
+        {dialogs}
       </Main>
     </InTimeZone>
   );

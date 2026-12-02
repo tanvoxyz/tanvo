@@ -21,6 +21,7 @@ import { prefetchList } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
 import { FilterSelect, filterSearch, useFilter } from "../plans/-kit.tsx";
+import { CouponRowMenu } from "./-actions.tsx";
 import { Discount, StatusBadge, useFrequency } from "./-lib.tsx";
 
 /** The search of the page: its filters. */
@@ -99,6 +100,11 @@ function Coupons() {
           ) : (
             <span className="text-fg-muted">{t("coupons.noExpiration")}</span>
           ),
+      }),
+      col.display({
+        id: "actions",
+        meta: { width: "3rem", align: "end" },
+        cell: ({ row: { original: c } }) => <CouponRowMenu coupon={c} />,
       }),
     ],
     [col, t, frequency],

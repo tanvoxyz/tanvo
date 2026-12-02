@@ -12,6 +12,7 @@ import { columnsOf, DataTable } from "@tanvo/ui/data-table";
 import { Confirm } from "@tanvo/ui/dialog";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
+import { RowMenu } from "@tanvo/ui/menu";
 import { DateTime, Money } from "@tanvo/ui/money";
 import { Toolbar } from "@tanvo/ui/page";
 import { toast } from "@tanvo/ui/toast";
@@ -20,7 +21,7 @@ import { QueryError } from "~/components/page.tsx";
 import { useList } from "~/lib/list.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
-import { FilterSelect, filterSearch, RowMenu, useFilter } from "../../plans/-kit.tsx";
+import { FilterSelect, filterSearch, useFilter } from "../../plans/-kit.tsx";
 import { StatusBadge, useFrequency } from "../-lib.tsx";
 
 export const Route = createFileRoute("/o/$org/coupons/$couponId/customers")({

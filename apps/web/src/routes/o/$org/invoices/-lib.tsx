@@ -26,6 +26,7 @@ import { useList } from "~/lib/list.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dayOf, enumKey } from "~/lib/proto.ts";
 import { customerName } from "../customers/-lib.ts";
+import { InvoiceRowMenu } from "./-actions.tsx";
 
 /** The amount of a Money, or undefined. */
 export const amountOf = (m: MoneyMsg | undefined) => m?.amount;
@@ -203,6 +204,11 @@ export function InvoiceTable({
         header: t("invoices.total"),
         meta: { width: "9rem", align: "end" },
         cell: ({ row: { original: i } }) => <MoneyOf m={i.totalAmount} currency={i.currency} />,
+      }),
+      col.display({
+        id: "actions",
+        meta: { width: "3rem", align: "end" },
+        cell: ({ row: { original: i } }) => <InvoiceRowMenu invoice={i} />,
       }),
     ],
     [col, t, hideCustomer],

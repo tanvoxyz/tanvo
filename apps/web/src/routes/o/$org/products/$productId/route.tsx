@@ -1,23 +1,19 @@
-import { useMutation, useSuspenseQuery } from "@connectrpc/connect-query";
-import { useQueryClient } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@connectrpc/connect-query";
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { ProductService } from "@tanvo/proto/tanvo/catalog/v1/product_pb";
 import { Badge } from "@tanvo/ui/badge";
 import { Button } from "@tanvo/ui/button";
 import { CopyValue } from "@tanvo/ui/copy";
-import { Confirm } from "@tanvo/ui/dialog";
 import { useT } from "@tanvo/ui/i18n";
 import { Icon } from "@tanvo/ui/icon";
 import { Menu } from "@tanvo/ui/menu";
 import { Breadcrumbs, PageHeader } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
-import { toast } from "@tanvo/ui/toast";
-import { useState } from "react";
 import { LinkTabs } from "~/components/page.tsx";
 import { ensure } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
+import { useProductActions } from "../-actions.tsx";
 import { productTypeKey } from "../-lib.ts";
-import { ProductSheet } from "../-product-form.tsx";
 
 export const Route = createFileRoute("/o/$org/products/$productId")({
   loader: ({ context, params }) =>
@@ -29,13 +25,12 @@ function ProductLayout() {
   const t = useT();
   const org = useOrg();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const { productId } = Route.useParams();
   const { data } = useSuspenseQuery(ProductService.method.getProduct, { productId });
   const p = data.product!;
-  const [editing, setEditing] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const del = useMutation(ProductService.method.deleteProduct);
+  const { startEdit, items, dialogs } = useProductActions(p, {
+    onDeleted: () => navigate({ to: "/o/$org/products", params: { org: org.id } }),
+  });
   const params = { org: org.id, productId };
   const type = productTypeKey(p.productType);
   return (
@@ -62,16 +57,11 @@ function ProductLayout() {
         actions={
           <>
             {org.can("products:update") && (
-              <Button icon="edit" onClick={() => setEditing(true)}>
+              <Button icon="edit" onClick={startEdit}>
                 {t("common.edit")}
               </Button>
             )}
-            {org.can("products:delete") && (
-              <Menu
-                trigger={<Button icon="more" aria-label={t("common.more")} />}
-                items={[{ label: t("common.delete"), icon: "delete", danger: true, onClick: () => setDeleting(true) }]}
-              />
-            )}
+            {items.length > 0 && <Menu trigger={<Button icon="more" aria-label={t("common.more")} />} items={items} />}
           </>
         }
       />
@@ -99,21 +89,7 @@ function ProductLayout() {
         ]}
       />
       <Outlet />
-      {editing && <ProductSheet product={p} onClose={() => setEditing(false)} />}
-      <Confirm
-        open={deleting}
-        onOpenChange={setDeleting}
-        danger
-        title={t("common.deleteTitle", { name: p.name })}
-        description={t("products.deleteHint")}
-        confirmLabel={t("common.delete")}
-        onConfirm={async () => {
-          await del.mutateAsync({ productId: p.id });
-          await queryClient.invalidateQueries();
-          toast(t("products.deleted"), { type: "success" });
-          await navigate({ to: "/o/$org/products", params: { org: org.id } });
-        }}
-      />
+      {dialogs}
     </Main>
   );
 }

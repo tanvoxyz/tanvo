@@ -1,21 +1,18 @@
-import { useMutation, useSuspenseQuery } from "@connectrpc/connect-query";
-import { useQueryClient } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@connectrpc/connect-query";
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { CouponService, CouponStatus } from "@tanvo/proto/tanvo/coupon/v1/coupon_pb";
 import { Button } from "@tanvo/ui/button";
 import { CopyValue } from "@tanvo/ui/copy";
-import { Confirm } from "@tanvo/ui/dialog";
 import { useT } from "@tanvo/ui/i18n";
 import { Icon } from "@tanvo/ui/icon";
-import { Menu, type MenuEntry } from "@tanvo/ui/menu";
+import { Menu } from "@tanvo/ui/menu";
 import { Breadcrumbs, PageHeader } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
-import { toast } from "@tanvo/ui/toast";
-import { useState } from "react";
 import { ButtonLink } from "~/components/link.tsx";
 import { LinkTabs } from "~/components/page.tsx";
 import { ensure } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
+import { useCouponActions } from "../-actions.tsx";
 import { StatusBadge } from "../-lib.tsx";
 
 export const Route = createFileRoute("/o/$org/coupons/$couponId")({
@@ -28,27 +25,14 @@ function CouponLayout() {
   const t = useT();
   const org = useOrg();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const { couponId } = Route.useParams();
   const { data } = useSuspenseQuery(CouponService.method.getCoupon, { couponId });
   const c = data.coupon!;
-  const [action, setAction] = useState<"terminate" | "delete" | null>(null);
-  const terminate = useMutation(CouponService.method.terminateCoupon);
-  const del = useMutation(CouponService.method.deleteCoupon);
+  const { items, dialogs } = useCouponActions(c, {
+    onDeleted: () => navigate({ to: "/o/$org/coupons", params: { org: org.id } }),
+  });
   const params = { org: org.id, couponId };
   const active = c.status !== CouponStatus.TERMINATED;
-  const canTerminate = active && org.can("coupons:update");
-  const items: MenuEntry[] = [
-    ...(canTerminate
-      ? [{ label: t("coupons.terminate"), icon: "stop" as const, onClick: () => setAction("terminate") }]
-      : []),
-    ...(org.can("coupons:delete")
-      ? ([
-          ...(canTerminate ? ["separator"] : []),
-          { label: t("common.delete"), icon: "delete", danger: true, onClick: () => setAction("delete") },
-        ] as MenuEntry[])
-      : []),
-  ];
   return (
     <Main>
       <PageHeader
@@ -96,33 +80,7 @@ function CouponLayout() {
         ]}
       />
       <Outlet />
-      <Confirm
-        open={action === "terminate"}
-        onOpenChange={(o) => !o && setAction(null)}
-        title={t("coupons.terminateTitle", { name: c.name })}
-        description={t("coupons.terminateHint")}
-        confirmLabel={t("coupons.terminate")}
-        onConfirm={async () => {
-          await terminate.mutateAsync({ couponId: c.id });
-          await queryClient.invalidateQueries();
-          toast(t("coupons.terminated"), { type: "success" });
-          setAction(null);
-        }}
-      />
-      <Confirm
-        open={action === "delete"}
-        onOpenChange={(o) => !o && setAction(null)}
-        danger
-        title={t("common.deleteTitle", { name: c.name })}
-        description={t("coupons.deleteHint")}
-        confirmLabel={t("common.delete")}
-        onConfirm={async () => {
-          await del.mutateAsync({ couponId: c.id });
-          await queryClient.invalidateQueries();
-          toast(t("coupons.deleted"), { type: "success" });
-          await navigate({ to: "/o/$org/coupons", params: { org: org.id } });
-        }}
-      />
+      {dialogs}
     </Main>
   );
 }

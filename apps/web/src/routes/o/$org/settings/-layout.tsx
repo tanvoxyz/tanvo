@@ -1,9 +1,6 @@
 // The small building blocks the settings pages share.
-import { Button } from "@tanvo/ui/button";
 import { cx } from "@tanvo/ui/cx";
 import { Dialog, DialogClose } from "@tanvo/ui/dialog";
-import { useT } from "@tanvo/ui/i18n";
-import { Menu, type MenuEntry } from "@tanvo/ui/menu";
 import type { ReactNode } from "react";
 
 /** A filled list of rows in a card: the settings' lists of a few items. */
@@ -93,18 +90,6 @@ export function TabForm({
         </div>
       )}
     </form>
-  );
-}
-
-/** A row's menu of actions, in a table cell or a row: clicks in it do not reach the row. */
-export function RowMenu({ items }: { items: readonly (MenuEntry | false | null | undefined)[] }) {
-  const t = useT();
-  if (!items.some((i) => i && i !== "separator")) return null;
-  return (
-    // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: stops the row's click.
-    <span onClick={(e) => e.stopPropagation()} className="inline-flex">
-      <Menu trigger={<Button size="sm" variant="ghost" icon="more" aria-label={t("common.more")} />} items={items} />
-    </span>
   );
 }
 

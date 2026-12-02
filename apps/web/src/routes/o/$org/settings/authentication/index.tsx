@@ -11,6 +11,7 @@ import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
 import { Icon } from "@tanvo/ui/icon";
 import { Loader } from "@tanvo/ui/loader";
+import { RowMenu } from "@tanvo/ui/menu";
 import { PageHeader } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
 import { toast } from "@tanvo/ui/toast";
@@ -19,7 +20,7 @@ import { ButtonLink } from "~/components/link.tsx";
 import { QueryError } from "~/components/page.tsx";
 import { ensure } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
-import { Row, RowList, RowMenu } from "../-layout.tsx";
+import { Row, RowList } from "../-layout.tsx";
 import { providerKey, providerName } from "./-form.tsx";
 
 export const Route = createFileRoute("/o/$org/settings/authentication/")({

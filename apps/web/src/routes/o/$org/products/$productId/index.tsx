@@ -10,6 +10,7 @@ import { Confirm } from "@tanvo/ui/dialog";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
 import { Loader } from "@tanvo/ui/loader";
+import { RowMenu } from "@tanvo/ui/menu";
 import { DateTime } from "@tanvo/ui/money";
 import { Code, DescriptionList } from "@tanvo/ui/page";
 import { toast } from "@tanvo/ui/toast";
@@ -17,7 +18,7 @@ import { useState } from "react";
 import { QueryError } from "~/components/page.tsx";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
-import { orDash, RowMenu } from "../../plans/-kit.tsx";
+import { orDash } from "../../plans/-kit.tsx";
 import { FilterSheet } from "../-filter-form.tsx";
 import { productTypeKey } from "../-lib.ts";
 

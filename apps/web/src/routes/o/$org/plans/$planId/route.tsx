@@ -1,23 +1,19 @@
-import { useMutation, useQuery, useSuspenseQuery } from "@connectrpc/connect-query";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@connectrpc/connect-query";
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { PlanService, PlanStatus } from "@tanvo/proto/tanvo/catalog/v1/plan_pb";
 import { Badge } from "@tanvo/ui/badge";
 import { Button } from "@tanvo/ui/button";
 import { CopyValue } from "@tanvo/ui/copy";
-import { Confirm } from "@tanvo/ui/dialog";
-import { Callout } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
 import { Icon } from "@tanvo/ui/icon";
-import { Menu, type MenuEntry } from "@tanvo/ui/menu";
+import { Menu } from "@tanvo/ui/menu";
 import { Breadcrumbs, PageHeader } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
-import { toast } from "@tanvo/ui/toast";
-import { useState } from "react";
 import { ButtonLink } from "~/components/link.tsx";
 import { LinkTabs } from "~/components/page.tsx";
 import { ensure } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
+import { usePlanActions } from "../-actions.tsx";
 import { intervalKey } from "../-lib.ts";
 
 export const Route = createFileRoute("/o/$org/plans/$planId")({
@@ -30,32 +26,15 @@ function PlanLayout() {
   const t = useT();
   const org = useOrg();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const { planId } = Route.useParams();
   const { data } = useSuspenseQuery(PlanService.method.getPlan, { planId });
   const p = data.plan!;
   const parent = useQuery(PlanService.method.getPlan, { planId: p.parentId }, { enabled: !!p.parentId }).data?.plan;
-  const [deleting, setDeleting] = useState(false);
-  const del = useMutation(PlanService.method.deletePlan);
+  const { items, dialogs } = usePlanActions(p, {
+    onDeleted: () => navigate({ to: "/o/$org/plans", params: { org: org.id } }),
+  });
   const params = { org: org.id, planId };
   const deletable = p.status === PlanStatus.ACTIVE;
-  const items: MenuEntry[] = [
-    ...(org.can("plans:create") && !p.parentId
-      ? [
-          {
-            label: t("common.duplicate"),
-            icon: "duplicate" as const,
-            render: <Link to="/o/$org/plans/new" params={{ org: org.id }} search={{ from: p.id }} />,
-          },
-        ]
-      : []),
-    ...(org.can("plans:delete") && deletable
-      ? ([
-          "separator",
-          { label: t("common.delete"), icon: "delete", danger: true, onClick: () => setDeleting(true) },
-        ] as MenuEntry[])
-      : []),
-  ];
 
   return (
     <Main>
@@ -122,24 +101,7 @@ function PlanLayout() {
         ]}
       />
       <Outlet />
-      <Confirm
-        open={deleting}
-        onOpenChange={setDeleting}
-        danger
-        title={t("common.deleteTitle", { name: p.name })}
-        description={t("plans.deleteHint")}
-        confirmLabel={t("common.delete")}
-        onConfirm={async () => {
-          await del.mutateAsync({ planId: p.id });
-          await queryClient.invalidateQueries();
-          toast(t("plans.deleted"), { type: "success" });
-          await navigate({ to: "/o/$org/plans", params: { org: org.id } });
-        }}
-      >
-        {p.activeSubscriptionsCount > 0 && (
-          <Callout tone="warning">{t("plans.deleteSubscriptions", { count: p.activeSubscriptionsCount })}</Callout>
-        )}
-      </Confirm>
+      {dialogs}
     </Main>
   );
 }

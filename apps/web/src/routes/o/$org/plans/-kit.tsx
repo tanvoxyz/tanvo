@@ -18,7 +18,6 @@ import { DialogClose, Sheet } from "@tanvo/ui/dialog";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useFormat, useT } from "@tanvo/ui/i18n";
 import { Input } from "@tanvo/ui/input";
-import { Menu, type MenuEntry } from "@tanvo/ui/menu";
 import { DateTime } from "@tanvo/ui/money";
 import { Code, DescriptionList } from "@tanvo/ui/page";
 import { type Option, Select } from "@tanvo/ui/select";
@@ -481,18 +480,5 @@ export function FormSheet({
         {children}
       </form>
     </Sheet>
-  );
-}
-
-/** A row's menu of actions in a table cell: clicks in it do not reach the row. */
-export function RowMenu({ items }: { items: readonly (MenuEntry | false | null | undefined)[] }) {
-  const t = useT();
-  const shown = items.filter((i): i is MenuEntry => !!i);
-  if (!shown.some((i) => i !== "separator")) return null;
-  return (
-    // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: stops the row's click.
-    <span onClick={(e) => e.stopPropagation()} className="inline-flex">
-      <Menu trigger={<Button size="sm" variant="ghost" icon="more" aria-label={t("common.more")} />} items={shown} />
-    </span>
   );
 }

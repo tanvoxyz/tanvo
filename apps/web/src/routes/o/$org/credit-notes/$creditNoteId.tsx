@@ -1,25 +1,22 @@
-import { useMutation, useQuery, useSuspenseQuery } from "@connectrpc/connect-query";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@connectrpc/connect-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CreditNoteErrorCode, CreditNoteService } from "@tanvo/proto/tanvo/creditnote/v1/credit_note_pb";
 import { InvoiceService } from "@tanvo/proto/tanvo/invoice/v1/invoice_pb";
 import { Button } from "@tanvo/ui/button";
 import { Card, Section } from "@tanvo/ui/card";
 import { CopyValue } from "@tanvo/ui/copy";
-import { Confirm } from "@tanvo/ui/dialog";
 import { Callout } from "@tanvo/ui/empty";
 import { useFormat, useT } from "@tanvo/ui/i18n";
-import { Menu, type MenuEntry } from "@tanvo/ui/menu";
+import { Menu } from "@tanvo/ui/menu";
 import { DateTime } from "@tanvo/ui/money";
 import { Breadcrumbs, DescriptionList, PageHeader } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
-import { toast } from "@tanvo/ui/toast";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { ensure } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf, dayOf } from "~/lib/proto.ts";
-import { ResendDialog } from "../invoices/-dialogs.tsx";
 import { CustomerName, feeTypeKey, isZero, MoneyOf } from "../invoices/-lib.tsx";
+import { useCreditNoteActions } from "./-actions.tsx";
 import { CreditNoteBadges, reasonKey, useCreditNoteDownload } from "./-lib.tsx";
 
 export const Route = createFileRoute("/o/$org/credit-notes/$creditNoteId")({
@@ -43,70 +40,15 @@ function CreditNoteDetail() {
   const t = useT();
   const f = useFormat();
   const org = useOrg();
-  const queryClient = useQueryClient();
   const { creditNoteId } = Route.useParams();
   const cn = useSuspenseQuery(CreditNoteService.method.getCreditNote, { creditNoteId }).data.creditNote!;
   const inv = useQuery(InvoiceService.method.getInvoice, { invoiceId: cn.invoiceId }, { enabled: !!cn.invoiceId }).data
     ?.invoice;
   const download = useCreditNoteDownload();
-  const voidCn = useMutation(CreditNoteService.method.voidCreditNote);
-  const resend = useMutation(CreditNoteService.method.resendCreditNote);
-  const retrySync = useMutation(CreditNoteService.method.retryCreditNoteSync);
-  const retryTax = useMutation(CreditNoteService.method.retryCreditNoteTaxReporting);
-  const [open, setOpen] = useState<"void" | "resend">();
   const currency = cn.totalAmount?.currency ?? inv?.currency ?? "";
-  const done = async (message: string) => {
-    await queryClient.invalidateQueries();
-    toast(message, { type: "success" });
-  };
+  const { items, dialogs } = useCreditNoteActions(cn);
   const fee = (id: string) => inv?.fees.find((x) => x.id === id);
 
-  const items: MenuEntry[] = [
-    ...(cn.xmlFileAvailable
-      ? [{ label: t("invoices.downloadXml"), icon: "download" as const, onClick: () => download.run(cn.id, "xml") }]
-      : []),
-    ...(org.can("credit_notes:send")
-      ? [{ label: t("creditNotes.resend"), icon: "send" as const, onClick: () => setOpen("resend") }]
-      : []),
-    ...(cn.integrationSyncable && org.can("credit_notes:update")
-      ? [
-          {
-            label: t("creditNotes.retrySync"),
-            icon: "integrations" as const,
-            onClick: async () => {
-              await retrySync.mutateAsync({ creditNoteId });
-              await done(t("invoices.syncQueued"));
-            },
-          },
-        ]
-      : []),
-    ...(cn.taxProviderSyncable && org.can("credit_notes:update")
-      ? [
-          {
-            label: t("creditNotes.retryTaxReporting"),
-            icon: "taxes" as const,
-            onClick: async () => {
-              await retryTax.mutateAsync({ creditNoteId });
-              await done(t("invoices.retried"));
-            },
-          },
-        ]
-      : []),
-    {
-      label: t("invoices.copyId"),
-      icon: "copy",
-      onClick: async () => {
-        await navigator.clipboard.writeText(cn.id);
-        toast(t("common.copied"), { type: "success" });
-      },
-    },
-    ...(cn.voidable && org.can("credit_notes:void")
-      ? ([
-          "separator",
-          { label: t("creditNotes.void"), icon: "void", danger: true, onClick: () => setOpen("void") },
-        ] as MenuEntry[])
-      : []),
-  ];
   const neg = (amount: string | undefined) => (isZero(amount) ? null : f.money(`-${amount}`, currency));
 
   return (
@@ -255,24 +197,7 @@ function CreditNoteDetail() {
           </Card>
         </Section>
       </div>
-      <Confirm
-        open={open === "void"}
-        onOpenChange={(o) => !o && setOpen(undefined)}
-        danger
-        title={t("creditNotes.voidTitle", { number: cn.number })}
-        description={t("creditNotes.voidHint")}
-        confirmLabel={t("creditNotes.void")}
-        onConfirm={async () => {
-          await voidCn.mutateAsync({ creditNoteId });
-          await done(t("creditNotes.voided"));
-        }}
-      />
-      <ResendDialog
-        open={open === "resend"}
-        onOpenChange={(o) => !o && setOpen(undefined)}
-        title={t("creditNotes.resend")}
-        onSend={(r) => resend.mutateAsync({ creditNoteId, ...r })}
-      />
+      {dialogs}
     </Main>
   );
 }

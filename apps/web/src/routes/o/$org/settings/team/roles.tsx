@@ -10,6 +10,7 @@ import { Confirm, DialogClose, Sheet } from "@tanvo/ui/dialog";
 import { Field } from "@tanvo/ui/field";
 import { useT } from "@tanvo/ui/i18n";
 import { Input } from "@tanvo/ui/input";
+import { RowMenu } from "@tanvo/ui/menu";
 import { Toolbar } from "@tanvo/ui/page";
 import { toast } from "@tanvo/ui/toast";
 import { useMemo, useState } from "react";
@@ -17,7 +18,6 @@ import { z } from "zod";
 import { ServerErrors, useAppForm, useServerErrors } from "~/components/form.tsx";
 import { FieldRow } from "~/components/page.tsx";
 import { useOrg } from "~/lib/org.tsx";
-import { RowMenu } from "../-layout.tsx";
 import { changedPaths, str } from "../-lib.ts";
 import { isAdmin, useRoles } from "./-roles.tsx";
 

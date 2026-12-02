@@ -13,6 +13,7 @@ import { columnsOf, DataTable } from "@tanvo/ui/data-table";
 import { Confirm } from "@tanvo/ui/dialog";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
+import { RowMenu } from "@tanvo/ui/menu";
 import { DateTime } from "@tanvo/ui/money";
 import { Toolbar } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
@@ -25,7 +26,7 @@ import { listSearch, SearchField, useListSearch } from "~/components/search.tsx"
 import { useList } from "~/lib/list.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
-import { changedPaths, codeOf, FormSheet, RowMenu, str } from "../plans/-kit.tsx";
+import { changedPaths, codeOf, FormSheet, str } from "../plans/-kit.tsx";
 import { CatalogHeader } from "./-catalog.tsx";
 
 export const Route = createFileRoute("/o/$org/products/categories")({

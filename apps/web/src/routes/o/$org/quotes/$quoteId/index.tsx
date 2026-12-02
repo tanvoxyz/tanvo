@@ -11,6 +11,7 @@ import {
 import { Card, Section } from "@tanvo/ui/card";
 import { columnsOf, DataTable } from "@tanvo/ui/data-table";
 import { useT } from "@tanvo/ui/i18n";
+import { RowMenu } from "@tanvo/ui/menu";
 import { DateTime } from "@tanvo/ui/money";
 import { DescriptionList } from "@tanvo/ui/page";
 import { useMemo } from "react";
@@ -19,7 +20,6 @@ import { useList } from "~/lib/list.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
 import { CustomerName } from "../../invoices/-lib.tsx";
-import { RowMenu } from "../../plans/-kit.tsx";
 import { useVersionActions } from "../-dialogs.tsx";
 import { Owners, orderTypeKey, SubscriptionRef, VersionStatusBadge, versionVoidReasonKey } from "../-lib.tsx";
 

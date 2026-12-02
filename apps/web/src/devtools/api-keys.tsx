@@ -11,6 +11,7 @@ import { Callout, EmptyState } from "@tanvo/ui/empty";
 import { Field } from "@tanvo/ui/field";
 import { useT } from "@tanvo/ui/i18n";
 import { Input } from "@tanvo/ui/input";
+import { RowMenu } from "@tanvo/ui/menu";
 import { DateTime } from "@tanvo/ui/money";
 import { Select } from "@tanvo/ui/select";
 import { Segmented } from "@tanvo/ui/tabs";
@@ -21,7 +22,6 @@ import { QueryError } from "~/components/page.tsx";
 import { useList } from "~/lib/list.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
-import { RowMenu } from "~/routes/o/$org/settings/-layout.tsx";
 import { durationOf, grantsOf, type Level, levelsOf, overlaps, resourceLabel, resources } from "./keys.ts";
 import { DevHeader, DevMain } from "./page.tsx";
 

@@ -22,6 +22,7 @@ import { useList } from "~/lib/list.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dayOf, enumKey } from "~/lib/proto.ts";
 import { CustomerName, isZero, MoneyOf, openUrl } from "../invoices/-lib.tsx";
+import { CreditNoteRowMenu } from "./-actions.tsx";
 
 /** The label of a credit note reason. */
 export const reasonKey = (r: CreditNoteReason) => `creditNotes.reason.${enumKey(CreditNoteReason, r)}` as MessageKey;
@@ -150,6 +151,11 @@ export function CreditNoteTable({
         header: t("creditNotes.total"),
         meta: { width: "9rem", align: "end" },
         cell: ({ row: { original: c } }) => <MoneyOf m={c.totalAmount} />,
+      }),
+      col.display({
+        id: "actions",
+        meta: { width: "3rem", align: "end" },
+        cell: ({ row: { original: c } }) => <CreditNoteRowMenu creditNote={c} />,
       }),
     ],
     [col, t, hideCustomer],

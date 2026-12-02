@@ -3,7 +3,7 @@
 import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { useMutation } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { type Quote, QuoteService, type QuoteVersion, QuoteVersionStatus } from "@tanvo/proto/tanvo/quote/v1/quote_pb";
 import { Button } from "@tanvo/ui/button";
 import { Confirm, Dialog, DialogClose } from "@tanvo/ui/dialog";
@@ -11,7 +11,7 @@ import { Callout } from "@tanvo/ui/empty";
 import { Field } from "@tanvo/ui/field";
 import { useT } from "@tanvo/ui/i18n";
 import { Input } from "@tanvo/ui/input";
-import type { MenuEntry } from "@tanvo/ui/menu";
+import { type MenuEntry, RowMenu } from "@tanvo/ui/menu";
 import { DescriptionList } from "@tanvo/ui/page";
 import { toast } from "@tanvo/ui/toast";
 import { type ReactNode, useState } from "react";
@@ -275,4 +275,28 @@ export function OwnersDialog({
       />
     </Dialog>
   );
+}
+
+/** The menu of a quote's row: preview, then the actions on its current version. */
+export function QuoteRowMenu({ quote }: { quote: Quote }) {
+  const t = useT();
+  const org = useOrg();
+  const current = quote.currentVersion;
+  const a = useVersionActions(quote, current);
+  const preview: MenuEntry[] = current
+    ? [
+        {
+          label: t("quotes.preview"),
+          icon: "show",
+          render: (
+            <Link
+              to="/o/$org/quotes/$quoteId/versions/$versionId"
+              params={{ org: org.id, quoteId: quote.id, versionId: current.id }}
+            />
+          ),
+        },
+        "separator",
+      ]
+    : [];
+  return <RowMenu items={[...preview, ...a.items]}>{a.dialogs}</RowMenu>;
 }

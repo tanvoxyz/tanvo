@@ -6,13 +6,14 @@ import { Badge } from "@tanvo/ui/badge";
 import { Card, Section } from "@tanvo/ui/card";
 import { Confirm } from "@tanvo/ui/dialog";
 import { useT } from "@tanvo/ui/i18n";
+import { RowMenu } from "@tanvo/ui/menu";
 import { DateTime } from "@tanvo/ui/money";
 import { Code, DescriptionList } from "@tanvo/ui/page";
 import { toast } from "@tanvo/ui/toast";
 import { useState } from "react";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
-import { orDash, RowMenu } from "../../plans/-kit.tsx";
+import { orDash } from "../../plans/-kit.tsx";
 import { valueTypeKey } from "../-form.tsx";
 
 export const Route = createFileRoute("/o/$org/features/$featureId/")({

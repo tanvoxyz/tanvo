@@ -8,6 +8,7 @@ import { columnsOf, DataTable } from "@tanvo/ui/data-table";
 import { Confirm, Dialog, DialogClose } from "@tanvo/ui/dialog";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useFormat, useT } from "@tanvo/ui/i18n";
+import { RowMenu } from "@tanvo/ui/menu";
 import { PageHeader, Toolbar } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
 import { Segmented } from "@tanvo/ui/tabs";
@@ -19,7 +20,6 @@ import { FieldRow, QueryError } from "~/components/page.tsx";
 import { SearchField, useListSearch } from "~/components/search.tsx";
 import { useList } from "~/lib/list.ts";
 import { useOrg } from "~/lib/org.tsx";
-import { RowMenu } from "./-layout.tsx";
 import { changedPaths, filterOf, str } from "./-lib.ts";
 
 type Search = { q?: string; auto?: boolean };

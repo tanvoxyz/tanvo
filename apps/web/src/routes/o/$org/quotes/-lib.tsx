@@ -36,6 +36,7 @@ import { useOrg } from "~/lib/org.tsx";
 import { dateOf, enumKey } from "~/lib/proto.ts";
 import { CustomerName } from "../invoices/-lib.tsx";
 import { subscriptionName } from "../subscriptions/-lib.tsx";
+import { QuoteRowMenu } from "./-dialogs.tsx";
 
 /** The label of an order type. */
 export const orderTypeKey = (v: OrderType) => `quotes.orderType.${enumKey(OrderType, v)}` as MessageKey;
@@ -261,6 +262,11 @@ export function QuoteTable({
         header: t("common.createdAt"),
         meta: { width: "9rem", align: "end" },
         cell: (c) => <DateTime value={c.getValue()} />,
+      }),
+      col.display({
+        id: "actions",
+        meta: { width: "3rem", align: "end" },
+        cell: ({ row: { original: q } }) => <QuoteRowMenu quote={q} />,
       }),
     ],
     [col, t, hideCustomer],

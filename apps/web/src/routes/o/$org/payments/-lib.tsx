@@ -1,7 +1,7 @@
 // Helpers of the payment pages, shared with the invoice and customer tabs
 // that list payments.
 import { useQuery } from "@connectrpc/connect-query";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { PaymentStatus } from "@tanvo/proto/tanvo/common/v1/enums_pb";
 import { InvoiceService } from "@tanvo/proto/tanvo/invoice/v1/invoice_pb";
 import {
@@ -15,7 +15,9 @@ import { Badge, type Tone } from "@tanvo/ui/badge";
 import { columnsOf, DataTable } from "@tanvo/ui/data-table";
 import { InTimeZone, type MessageKey, useT } from "@tanvo/ui/i18n";
 import { LoadingValue } from "@tanvo/ui/loader";
+import { RowMenu } from "@tanvo/ui/menu";
 import { DateTime } from "@tanvo/ui/money";
+import { toast } from "@tanvo/ui/toast";
 import { type ReactNode, useMemo } from "react";
 import { QueryError } from "~/components/page.tsx";
 import { useList } from "~/lib/list.ts";
@@ -157,6 +159,11 @@ export function PaymentTable({
         meta: { width: "9rem", align: "end" },
         cell: ({ row: { original: p } }) => <MoneyOf m={p.amount} />,
       }),
+      col.display({
+        id: "actions",
+        meta: { width: "3rem", align: "end" },
+        cell: ({ row: { original: p } }) => <PaymentRowMenu payment={p} />,
+      }),
     ],
     [col, t, hideCustomer, hideInvoice],
   );
@@ -169,6 +176,37 @@ export function PaymentTable({
       onRowClick={(p) => navigate({ to: "/o/$org/payments/$paymentId", params: { org: org.id, paymentId: p.id } })}
       empty={empty}
       {...list.table}
+    />
+  );
+}
+
+/** The menu of a payment's row: its invoice, its customer, and copying its ID. */
+function PaymentRowMenu({ payment: p }: { payment: Payment }) {
+  const t = useT();
+  const org = useOrg();
+  return (
+    <RowMenu
+      items={[
+        !!p.invoiceId && {
+          label: t("invoices.viewInvoice"),
+          icon: "invoices",
+          render: <Link to="/o/$org/invoices/$invoiceId" params={{ org: org.id, invoiceId: p.invoiceId }} />,
+        },
+        {
+          label: t("contracts.viewCustomer"),
+          icon: "customer",
+          render: <Link to="/o/$org/customers/$customerId" params={{ org: org.id, customerId: p.customerId }} />,
+        },
+        "separator",
+        {
+          label: t("invoices.copyId"),
+          icon: "copy",
+          onClick: async () => {
+            await navigator.clipboard.writeText(p.id);
+            toast(t("common.copied"), { type: "success" });
+          },
+        },
+      ]}
     />
   );
 }

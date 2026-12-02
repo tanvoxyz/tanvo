@@ -13,6 +13,7 @@ import { columnsOf, DataTable } from "@tanvo/ui/data-table";
 import { Confirm } from "@tanvo/ui/dialog";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
+import { RowMenu } from "@tanvo/ui/menu";
 import { PageHeader, Toolbar } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
 import { toast } from "@tanvo/ui/toast";
@@ -23,7 +24,7 @@ import { FieldRow, QueryError } from "~/components/page.tsx";
 import { listSearch, SearchField, useListSearch } from "~/components/search.tsx";
 import { useList } from "~/lib/list.ts";
 import { useOrg } from "~/lib/org.tsx";
-import { FormDialog, RowMenu } from "./-layout.tsx";
+import { FormDialog } from "./-layout.tsx";
 import { changedPaths, str } from "./-lib.ts";
 
 export const Route = createFileRoute("/o/$org/settings/attribution")({

@@ -22,6 +22,7 @@ import { prefetchList } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
 import { FilterSelect, filterSearch, useFilter } from "../plans/-kit.tsx";
+import { MetricRowMenu } from "./-actions.tsx";
 import { aggregationKey, aggregationKeys } from "./-lib.ts";
 
 /** The search of the page: its filters. */
@@ -106,6 +107,11 @@ function BillableMetrics() {
         header: t("common.createdAt"),
         meta: { width: "9rem", align: "end" },
         cell: (c) => <DateTime value={c.getValue()} />,
+      }),
+      col.display({
+        id: "actions",
+        meta: { width: "3rem", align: "end" },
+        cell: ({ row: { original: m } }) => <MetricRowMenu metric={m} />,
       }),
     ],
     [col, t],

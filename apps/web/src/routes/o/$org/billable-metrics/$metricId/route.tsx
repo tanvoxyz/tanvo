@@ -1,24 +1,20 @@
-import { useMutation, useSuspenseQuery } from "@connectrpc/connect-query";
-import { useQueryClient } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@connectrpc/connect-query";
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { BillableMetricService } from "@tanvo/proto/tanvo/catalog/v1/metric_pb";
 import { Badge } from "@tanvo/ui/badge";
 import { Button } from "@tanvo/ui/button";
 import { CopyValue } from "@tanvo/ui/copy";
-import { Confirm } from "@tanvo/ui/dialog";
-import { Callout } from "@tanvo/ui/empty";
 import { useFormat, useT } from "@tanvo/ui/i18n";
 import { Icon } from "@tanvo/ui/icon";
-import { Menu, type MenuEntry } from "@tanvo/ui/menu";
+import { Menu } from "@tanvo/ui/menu";
 import { Breadcrumbs, PageHeader } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
-import { toast } from "@tanvo/ui/toast";
-import { useState } from "react";
 import { ButtonLink } from "~/components/link.tsx";
 import { LinkTabs } from "~/components/page.tsx";
 import { ensure } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
+import { useMetricActions } from "../-actions.tsx";
 
 export const Route = createFileRoute("/o/$org/billable-metrics/$metricId")({
   loader: ({ context, params }) =>
@@ -33,30 +29,13 @@ function MetricLayout() {
   const f = useFormat();
   const org = useOrg();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const { metricId } = Route.useParams();
   const { data } = useSuspenseQuery(BillableMetricService.method.getBillableMetric, { billableMetricId: metricId });
   const m = data.billableMetric!;
-  const [deleting, setDeleting] = useState(false);
-  const del = useMutation(BillableMetricService.method.deleteBillableMetric);
+  const { items, dialogs } = useMetricActions(m, {
+    onDeleted: () => navigate({ to: "/o/$org/billable-metrics", params: { org: org.id } }),
+  });
   const params = { org: org.id, metricId };
-  const items: MenuEntry[] = [
-    ...(org.can("billable_metrics:create")
-      ? [
-          {
-            label: t("common.duplicate"),
-            icon: "duplicate" as const,
-            render: <Link to="/o/$org/billable-metrics/new" params={{ org: org.id }} search={{ from: m.id }} />,
-          },
-        ]
-      : []),
-    ...(org.can("billable_metrics:delete")
-      ? ([
-          "separator",
-          { label: t("common.delete"), icon: "delete", danger: true, onClick: () => setDeleting(true) },
-        ] as MenuEntry[])
-      : []),
-  ];
 
   return (
     <Main>
@@ -109,26 +88,7 @@ function MetricLayout() {
         ]}
       />
       <Outlet />
-      <Confirm
-        open={deleting}
-        onOpenChange={setDeleting}
-        danger
-        title={t("common.deleteTitle", { name: m.name })}
-        description={t("metrics.deleteHint")}
-        confirmLabel={t("common.delete")}
-        onConfirm={async () => {
-          await del.mutateAsync({ billableMetricId: m.id });
-          await queryClient.invalidateQueries();
-          toast(t("metrics.deleted"), { type: "success" });
-          await navigate({ to: "/o/$org/billable-metrics", params: { org: org.id } });
-        }}
-      >
-        {(m.plansCount > 0 || m.activeSubscriptionsCount > 0) && (
-          <Callout tone="warning">
-            {t("metrics.deleteUsed", { plans: m.plansCount, subscriptions: m.activeSubscriptionsCount })}
-          </Callout>
-        )}
-      </Confirm>
+      {dialogs}
     </Main>
   );
 }

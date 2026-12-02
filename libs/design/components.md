@@ -41,7 +41,7 @@ The frame of every page of an organization.
 ## Data Table
 
 * **Anatomy**: a header row (`typography.caption`, `color.fgMuted`, `color.surface`), rows separated by `color.divider`; the first and last cells aligned with the page margin; numbers right-aligned.
-* **Behavior**: sorting by a column where the API sorts, row selection with a checkbox column when actions apply to several rows, a row opens its entity on click, and a Load more button at the end fetches the next page.
+* **Behavior**: sorting by a column where the API sorts, row selection with a checkbox column when actions apply to several rows, a row opens its entity on click, and a Load more button at the end fetches the next page. The last column holds a quiet "more" button opening the row's actions — the main ones first (edit, record a payment), then the same entries as the entity page's menu — without opening the row; it is left out when no action applies.
 * **States**: a `Loader` in place of the rows while the first page loads; after a change of search, filter or sorting the rows shown stay, dimmed if the new ones take longer than a moment; an empty state with the primary action when there is nothing; a filtered-empty state saying nothing matches when a search or filter hides everything.
 * **Toolbar** above: the search field (debounced, kept in the URL as `?q=`), filters, and actions.
 

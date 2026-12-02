@@ -19,6 +19,7 @@ import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
 import { CustomerName } from "../invoices/-lib.tsx";
 import { PlanName, statusKey } from "../subscriptions/-lib.tsx";
+import { ContractRowMenu } from "./-actions.tsx";
 
 const tones: Record<SubscriptionStatus, Tone> = {
   [SubscriptionStatus.UNSPECIFIED]: "neutral",
@@ -154,6 +155,11 @@ export function ContractTable({
         meta: { width: "9rem" },
         cell: ({ row: { original: c } }) =>
           c.endedAt ? <DateTime value={dateOf(c.endedAt)} /> : <span className="text-fg-subtle">—</span>,
+      }),
+      col.display({
+        id: "actions",
+        meta: { width: "3rem", align: "end" },
+        cell: ({ row: { original: c } }) => <ContractRowMenu contract={c} />,
       }),
     ],
     [col, t, hideCustomer],

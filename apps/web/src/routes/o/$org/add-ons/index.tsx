@@ -15,6 +15,7 @@ import { useList } from "~/lib/list.ts";
 import { prefetchList } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
+import { AddOnRowMenu } from "./-actions.tsx";
 
 export const Route = createFileRoute("/o/$org/add-ons/")({
   validateSearch: listSearch,
@@ -61,6 +62,11 @@ function AddOns() {
         header: t("common.createdAt"),
         meta: { width: "9rem", align: "end" },
         cell: (c) => <DateTime value={c.getValue()} />,
+      }),
+      col.display({
+        id: "actions",
+        meta: { width: "3rem", align: "end" },
+        cell: ({ row: { original: a } }) => <AddOnRowMenu addOn={a} />,
       }),
     ],
     [col, t],

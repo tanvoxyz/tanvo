@@ -1,25 +1,22 @@
-import { useMutation, useSuspenseQuery } from "@connectrpc/connect-query";
-import { useQueryClient } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@connectrpc/connect-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { AddOnService } from "@tanvo/proto/tanvo/catalog/v1/add_on_pb";
 import { Badge } from "@tanvo/ui/badge";
 import { Button } from "@tanvo/ui/button";
 import { Card, Section } from "@tanvo/ui/card";
 import { CopyValue } from "@tanvo/ui/copy";
-import { Confirm } from "@tanvo/ui/dialog";
 import { useT } from "@tanvo/ui/i18n";
 import { Icon } from "@tanvo/ui/icon";
-import { Menu, type MenuEntry } from "@tanvo/ui/menu";
+import { Menu } from "@tanvo/ui/menu";
 import { DateTime, Money } from "@tanvo/ui/money";
 import { Breadcrumbs, Code, DescriptionList, PageHeader } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
-import { toast } from "@tanvo/ui/toast";
-import { useState } from "react";
 import { ButtonLink } from "~/components/link.tsx";
 import { ensure } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
 import { ActivityLogs, orDash, useTaxItems } from "../plans/-kit.tsx";
+import { useAddOnActions } from "./-actions.tsx";
 
 export const Route = createFileRoute("/o/$org/add-ons/$addOnId")({
   loader: ({ context, params }) =>
@@ -31,31 +28,14 @@ function AddOnPage() {
   const t = useT();
   const org = useOrg();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const taxes = useTaxItems();
   const { addOnId } = Route.useParams();
   const { data } = useSuspenseQuery(AddOnService.method.getAddOn, { addOnId });
   const a = data.addOn!;
-  const [deleting, setDeleting] = useState(false);
-  const del = useMutation(AddOnService.method.deleteAddOn);
+  const { items, dialogs } = useAddOnActions(a, {
+    onDeleted: () => navigate({ to: "/o/$org/add-ons", params: { org: org.id } }),
+  });
   const params = { org: org.id, addOnId };
-  const items: MenuEntry[] = [
-    ...(org.can("addons:create")
-      ? [
-          {
-            label: t("common.duplicate"),
-            icon: "duplicate" as const,
-            render: <Link to="/o/$org/add-ons/new" params={{ org: org.id }} search={{ from: a.id }} />,
-          },
-        ]
-      : []),
-    ...(org.can("addons:delete")
-      ? ([
-          "separator",
-          { label: t("common.delete"), icon: "delete", danger: true, onClick: () => setDeleting(true) },
-        ] as MenuEntry[])
-      : []),
-  ];
   return (
     <Main>
       <PageHeader
@@ -129,20 +109,7 @@ function AddOnPage() {
           </Section>
         )}
       </div>
-      <Confirm
-        open={deleting}
-        onOpenChange={setDeleting}
-        danger
-        title={t("common.deleteTitle", { name: a.name })}
-        description={t("addOns.deleteHint")}
-        confirmLabel={t("common.delete")}
-        onConfirm={async () => {
-          await del.mutateAsync({ addOnId: a.id });
-          await queryClient.invalidateQueries();
-          toast(t("addOns.deleted"), { type: "success" });
-          await navigate({ to: "/o/$org/add-ons", params: { org: org.id } });
-        }}
-      />
+      {dialogs}
     </Main>
   );
 }

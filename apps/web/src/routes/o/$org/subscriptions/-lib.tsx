@@ -22,6 +22,7 @@ import { useOrg } from "~/lib/org.tsx";
 import { dateOf, enumKey } from "~/lib/proto.ts";
 import { nextBilling } from "~/lib/subscription.ts";
 import { CustomerName } from "../invoices/-lib.tsx";
+import { SubscriptionRowMenu } from "./-actions.tsx";
 
 const tones: Record<SubscriptionStatus, Tone> = {
   [SubscriptionStatus.UNSPECIFIED]: "neutral",
@@ -145,6 +146,11 @@ export function SubscriptionTable({
         header: t("subscriptions.nextBilling"),
         meta: { width: "9rem" },
         cell: ({ row: { original: s } }) => <DateTime value={nextBilling(s)} />,
+      }),
+      col.display({
+        id: "actions",
+        meta: { width: "3rem", align: "end" },
+        cell: ({ row: { original: s } }) => <SubscriptionRowMenu subscription={s} />,
       }),
     ],
     [col, t, hideCustomer],

@@ -11,6 +11,7 @@ import { columnsOf, DataTable } from "@tanvo/ui/data-table";
 import { Confirm } from "@tanvo/ui/dialog";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
+import { RowMenu } from "@tanvo/ui/menu";
 import { DateTime } from "@tanvo/ui/money";
 import { toast } from "@tanvo/ui/toast";
 import { useMemo, useState } from "react";
@@ -18,7 +19,6 @@ import { QueryError } from "~/components/page.tsx";
 import { useDevtools } from "~/lib/devtools.tsx";
 import { useList } from "~/lib/list.ts";
 import { dateOf } from "~/lib/proto.ts";
-import { RowMenu } from "~/routes/o/$org/settings/-layout.tsx";
 import { EndpointSheet, SecretDialog } from "./endpoint.tsx";
 import { DevHeader, DevMain } from "./page.tsx";
 

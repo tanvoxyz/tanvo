@@ -16,6 +16,7 @@ import { QueryError } from "~/components/page.tsx";
 import { useList } from "~/lib/list.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf, enumKey } from "~/lib/proto.ts";
+import { SubscriptionRowMenu } from "../../subscriptions/-actions.tsx";
 import { FilterSelect, filterSearch, useFilter } from "../-kit.tsx";
 
 export const Route = createFileRoute("/o/$org/plans/$planId/subscriptions")({
@@ -85,6 +86,11 @@ function PlanSubscriptions() {
         header: t("plans.subscriptions.startedAt"),
         meta: { width: "9rem", align: "end" },
         cell: (c) => <DateTime value={c.getValue()} />,
+      }),
+      col.display({
+        id: "actions",
+        meta: { width: "3rem", align: "end" },
+        cell: ({ row: { original: s } }) => <SubscriptionRowMenu subscription={s} />,
       }),
     ],
     [col, t],

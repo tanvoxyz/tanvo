@@ -11,6 +11,7 @@ import { columnsOf, DataTable } from "@tanvo/ui/data-table";
 import { Confirm } from "@tanvo/ui/dialog";
 import { EmptyState } from "@tanvo/ui/empty";
 import { useFormat, useT } from "@tanvo/ui/i18n";
+import { RowMenu } from "@tanvo/ui/menu";
 import { Money } from "@tanvo/ui/money";
 import { PageHeader, Toolbar } from "@tanvo/ui/page";
 import { Main } from "@tanvo/ui/shell";
@@ -22,7 +23,6 @@ import { listSearch, SearchField, useListSearch } from "~/components/search.tsx"
 import { useList } from "~/lib/list.ts";
 import { prefetchList } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
-import { RowMenu } from "../-layout.tsx";
 
 export const Route = createFileRoute("/o/$org/settings/dunning/")({
   validateSearch: listSearch,

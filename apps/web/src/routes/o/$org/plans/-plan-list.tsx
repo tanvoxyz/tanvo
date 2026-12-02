@@ -13,6 +13,7 @@ import { QueryError } from "~/components/page.tsx";
 import { useList } from "~/lib/list.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
+import { PlanRowMenu } from "./-actions.tsx";
 import { intervalKey } from "./-lib.ts";
 
 const rows = (r: ListPlansResponse) => r.plans;
@@ -79,6 +80,11 @@ export function PlanTable({
         header: t("common.createdAt"),
         meta: { width: "9rem", align: "end" },
         cell: (c) => <DateTime value={c.getValue()} />,
+      }),
+      col.display({
+        id: "actions",
+        meta: { width: "3rem", align: "end" },
+        cell: ({ row: { original: p } }) => <PlanRowMenu plan={p} />,
       }),
     ],
     [col, t],
