@@ -61,8 +61,13 @@ export type DataTableProps<T extends RowData> = {
   columns: readonly Column<T>[];
   data: readonly T[] | undefined;
   getRowId: (row: T) => string;
-  /** The first page is loading: placeholder rows are shown. */
+  /** The first page is loading: a Loader is shown in place of the rows. */
   loading?: boolean;
+  /**
+   * Other rows are loading, after a change of search, filter or sorting:
+   * the rows shown stay, dimmed if it takes longer than a moment.
+   */
+  refreshing?: boolean;
   /** Called with a row clicked or opened with Enter. */
   onRowClick?: (row: T) => void;
   /** Sorting done by the server: the table shows and changes it. */
@@ -94,6 +99,7 @@ export function DataTable<T extends RowData>({
   data,
   getRowId,
   loading,
+  refreshing,
   onRowClick,
   sorting,
   onSortingChange,
@@ -202,7 +208,10 @@ export function DataTable<T extends RowData>({
             </tr>
           ))}
         </thead>
-        <tbody>
+        <tbody
+          aria-busy={refreshing || undefined}
+          className={cx("transition-opacity", refreshing ? "opacity-50 delay-300 duration-200" : "duration-150")}
+        >
           {loading && (
             <tr>
               <td colSpan={visible.length}>

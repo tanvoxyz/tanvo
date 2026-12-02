@@ -1,7 +1,15 @@
-// Lists of the API: AIP pages read on demand into one array of rows.
+// Lists of the API: AIP pages read on demand into one array of rows. A
+// change of the input keeps the rows shown until the new ones arrive.
 import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } from "@bufbuild/protobuf";
 import { useInfiniteQuery } from "@connectrpc/connect-query";
+import { keepPreviousData } from "@tanstack/react-query";
 import { useMemo } from "react";
+
+/** The page token of the page after page, if any. */
+export const nextPage = (page: { nextPageToken?: string }) => page.nextPageToken || undefined;
+
+/** The page size of a list unless its page asks for another. */
+export const listPageSize = 50;
 
 /** The rows of a list method's pages, and the props a DataTable needs to page through them. */
 export function useList<I extends DescMessage, O extends DescMessage, T>(
@@ -12,11 +20,12 @@ export function useList<I extends DescMessage, O extends DescMessage, T>(
 ) {
   const query = useInfiniteQuery(
     method,
-    { pageSize: options.pageSize ?? 50, ...input, pageToken: "" } as never,
+    { pageSize: options.pageSize ?? listPageSize, ...input, pageToken: "" } as never,
     {
       pageParamKey: "pageToken",
-      getNextPageParam: (page: { nextPageToken?: string }) => page.nextPageToken || undefined,
+      getNextPageParam: nextPage,
       enabled: options.enabled,
+      placeholderData: keepPreviousData,
     } as never,
   );
   const data = useMemo(() => query.data?.pages.flatMap((p) => rows(p as MessageShape<O>)) ?? [], [query.data, rows]);
@@ -26,6 +35,7 @@ export function useList<I extends DescMessage, O extends DescMessage, T>(
     table: {
       data,
       loading: query.isPending && options.enabled !== false,
+      refreshing: query.isPlaceholderData,
       hasMore: query.hasNextPage,
       loadingMore: query.isFetchingNextPage,
       onLoadMore: () => void query.fetchNextPage(),
