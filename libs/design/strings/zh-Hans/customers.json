@@ -188,5 +188,6 @@
   "customers.overdueCount": "{count, plural, other {# 张逾期发票}}",
   "customers.overdueCountMore": "超过 {count} 张逾期发票",
   "customers.currentSubscriptions": "当前订阅",
-  "customers.activeContracts": "生效中的合同"
+  "customers.activeContracts": "生效中的合同",
+  "customers.tabActivity": "活动"
 }

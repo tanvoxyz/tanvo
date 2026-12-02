@@ -109,5 +109,6 @@
   "common.any": "任意",
   "common.viewAll": "查看全部",
   "common.noChanges": "没有需要保存的更改",
-  "common.allAdded": "可添加的项已全部添加"
+  "common.allAdded": "可添加的项已全部添加",
+  "common.activityHint": "在控制台、通过 API 或由 Tanvo 自身做出的更改会显示在这里。"
 }

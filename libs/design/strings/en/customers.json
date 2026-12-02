@@ -188,5 +188,6 @@
   "customers.overdueCount": {"message": "{count, plural, one {# overdue invoice} other {# overdue invoices}}", "description": "Hint under the overdue balance."},
   "customers.overdueCountMore": {"message": "More than {count} overdue invoices", "description": "Hint under the overdue balance when there are more than one page of them."},
   "customers.currentSubscriptions": {"message": "Current subscriptions", "description": "Customer overview section listing the subscriptions not ended."},
-  "customers.activeContracts": {"message": "Active contracts", "description": "Customer overview section listing the active contracts."}
+  "customers.activeContracts": {"message": "Active contracts", "description": "Customer overview section listing the active contracts."},
+  "customers.tabActivity": {"message": "Activity", "description": "Customer page tab listing the activity logs of the customer."}
 }

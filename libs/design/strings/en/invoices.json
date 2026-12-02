@@ -195,5 +195,6 @@
   "invoices.skipAutomaticPayment": {"message": "Skip automatic payment", "description": "Switch."},
   "invoices.skipAutomaticPaymentHint": {"message": "Do not charge the customer's payment method for this invoice.", "description": "Switch hint."},
   "invoices.searchCustomer": {"message": "Search customers", "description": "Placeholder."},
-  "invoices.searchAddOn": {"message": "Search add-ons", "description": "Placeholder."}
+  "invoices.searchAddOn": {"message": "Search add-ons", "description": "Placeholder."},
+  "invoices.tabActivity": {"message": "Activity", "description": "Invoice page tab listing the activity logs of the invoice."}
 }

@@ -195,5 +195,6 @@
   "invoices.skipAutomaticPayment": "略過自動付款",
   "invoices.skipAutomaticPaymentHint": "不對此發票向客戶的付款方式扣款。",
   "invoices.searchCustomer": "搜尋客戶",
-  "invoices.searchAddOn": "搜尋附加項"
+  "invoices.searchAddOn": "搜尋附加項",
+  "invoices.tabActivity": "活動"
 }

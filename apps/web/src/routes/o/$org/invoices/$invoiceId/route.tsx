@@ -119,6 +119,12 @@ function InvoiceLayout() {
             label: t("invoices.tabCreditNotes"),
             hidden: draft || !can("credit_notes:read"),
           },
+          {
+            to: "/o/$org/invoices/$invoiceId/activity",
+            params,
+            label: t("invoices.tabActivity"),
+            hidden: !can("audit_logs:read"),
+          },
         ]}
       />
       <Outlet />

@@ -125,6 +125,12 @@ function CustomerLayout() {
               hidden: !org.can("subscriptions:read"),
             },
             {
+              to: "/o/$org/customers/$customerId/activity",
+              params,
+              label: t("customers.tabActivity"),
+              hidden: !org.can("audit_logs:read"),
+            },
+            {
               to: "/o/$org/customers/$customerId/settings",
               params,
               label: t("customers.tabSettings"),

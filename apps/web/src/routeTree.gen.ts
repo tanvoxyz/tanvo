@@ -101,6 +101,7 @@ import { Route as OOrgCouponsCouponIdActivityRouteImport } from './routes/o/$org
 import { Route as OOrgCouponsCouponIdCustomersRouteImport } from './routes/o/$org/coupons/$couponId/customers'
 import { Route as OOrgCouponsCouponIdEditRouteImport } from './routes/o/$org/coupons/$couponId_.edit'
 import { Route as OOrgCustomersCustomerIdIndexRouteImport } from './routes/o/$org/customers/$customerId/index'
+import { Route as OOrgCustomersCustomerIdActivityRouteImport } from './routes/o/$org/customers/$customerId/activity'
 import { Route as OOrgCustomersCustomerIdContractsRouteImport } from './routes/o/$org/customers/$customerId/contracts'
 import { Route as OOrgCustomersCustomerIdCreditNotesRouteImport } from './routes/o/$org/customers/$customerId/credit-notes'
 import { Route as OOrgCustomersCustomerIdInvoicesRouteImport } from './routes/o/$org/customers/$customerId/invoices'
@@ -115,6 +116,7 @@ import { Route as OOrgFeaturesFeatureIdIndexRouteImport } from './routes/o/$org/
 import { Route as OOrgFeaturesFeatureIdActivityRouteImport } from './routes/o/$org/features/$featureId/activity'
 import { Route as OOrgFeaturesFeatureIdEditRouteImport } from './routes/o/$org/features/$featureId_.edit'
 import { Route as OOrgInvoicesInvoiceIdIndexRouteImport } from './routes/o/$org/invoices/$invoiceId/index'
+import { Route as OOrgInvoicesInvoiceIdActivityRouteImport } from './routes/o/$org/invoices/$invoiceId/activity'
 import { Route as OOrgInvoicesInvoiceIdCreditNotesRouteImport } from './routes/o/$org/invoices/$invoiceId/credit-notes'
 import { Route as OOrgInvoicesInvoiceIdPaymentsRouteImport } from './routes/o/$org/invoices/$invoiceId/payments'
 import { Route as OOrgInvoicesInvoiceIdRegenerateRouteImport } from './routes/o/$org/invoices/$invoiceId_.regenerate'
@@ -681,6 +683,12 @@ const OOrgCustomersCustomerIdIndexRoute =
     path: '/',
     getParentRoute: () => OOrgCustomersCustomerIdRouteRoute,
   } as any)
+const OOrgCustomersCustomerIdActivityRoute =
+  OOrgCustomersCustomerIdActivityRouteImport.update({
+    id: '/activity',
+    path: '/activity',
+    getParentRoute: () => OOrgCustomersCustomerIdRouteRoute,
+  } as any)
 const OOrgCustomersCustomerIdContractsRoute =
   OOrgCustomersCustomerIdContractsRouteImport.update({
     id: '/contracts',
@@ -763,6 +771,12 @@ const OOrgInvoicesInvoiceIdIndexRoute =
   OOrgInvoicesInvoiceIdIndexRouteImport.update({
     id: '/',
     path: '/',
+    getParentRoute: () => OOrgInvoicesInvoiceIdRouteRoute,
+  } as any)
+const OOrgInvoicesInvoiceIdActivityRoute =
+  OOrgInvoicesInvoiceIdActivityRouteImport.update({
+    id: '/activity',
+    path: '/activity',
     getParentRoute: () => OOrgInvoicesInvoiceIdRouteRoute,
   } as any)
 const OOrgInvoicesInvoiceIdCreditNotesRoute =
@@ -1283,6 +1297,7 @@ export interface FileRoutesByFullPath {
   '/o/$org/coupons/$couponId/activity': typeof OOrgCouponsCouponIdActivityRoute
   '/o/$org/coupons/$couponId/customers': typeof OOrgCouponsCouponIdCustomersRoute
   '/o/$org/coupons/$couponId/edit': typeof OOrgCouponsCouponIdEditRoute
+  '/o/$org/customers/$customerId/activity': typeof OOrgCustomersCustomerIdActivityRoute
   '/o/$org/customers/$customerId/contracts': typeof OOrgCustomersCustomerIdContractsRoute
   '/o/$org/customers/$customerId/credit-notes': typeof OOrgCustomersCustomerIdCreditNotesRoute
   '/o/$org/customers/$customerId/invoices': typeof OOrgCustomersCustomerIdInvoicesRoute
@@ -1295,6 +1310,7 @@ export interface FileRoutesByFullPath {
   '/o/$org/customers/$customerId/request-payment': typeof OOrgCustomersCustomerIdRequestPaymentRoute
   '/o/$org/features/$featureId/activity': typeof OOrgFeaturesFeatureIdActivityRoute
   '/o/$org/features/$featureId/edit': typeof OOrgFeaturesFeatureIdEditRoute
+  '/o/$org/invoices/$invoiceId/activity': typeof OOrgInvoicesInvoiceIdActivityRoute
   '/o/$org/invoices/$invoiceId/credit-notes': typeof OOrgInvoicesInvoiceIdCreditNotesRoute
   '/o/$org/invoices/$invoiceId/payments': typeof OOrgInvoicesInvoiceIdPaymentsRoute
   '/o/$org/invoices/$invoiceId/regenerate': typeof OOrgInvoicesInvoiceIdRegenerateRoute
@@ -1444,6 +1460,7 @@ export interface FileRoutesByTo {
   '/o/$org/coupons/$couponId/activity': typeof OOrgCouponsCouponIdActivityRoute
   '/o/$org/coupons/$couponId/customers': typeof OOrgCouponsCouponIdCustomersRoute
   '/o/$org/coupons/$couponId/edit': typeof OOrgCouponsCouponIdEditRoute
+  '/o/$org/customers/$customerId/activity': typeof OOrgCustomersCustomerIdActivityRoute
   '/o/$org/customers/$customerId/contracts': typeof OOrgCustomersCustomerIdContractsRoute
   '/o/$org/customers/$customerId/credit-notes': typeof OOrgCustomersCustomerIdCreditNotesRoute
   '/o/$org/customers/$customerId/invoices': typeof OOrgCustomersCustomerIdInvoicesRoute
@@ -1456,6 +1473,7 @@ export interface FileRoutesByTo {
   '/o/$org/customers/$customerId/request-payment': typeof OOrgCustomersCustomerIdRequestPaymentRoute
   '/o/$org/features/$featureId/activity': typeof OOrgFeaturesFeatureIdActivityRoute
   '/o/$org/features/$featureId/edit': typeof OOrgFeaturesFeatureIdEditRoute
+  '/o/$org/invoices/$invoiceId/activity': typeof OOrgInvoicesInvoiceIdActivityRoute
   '/o/$org/invoices/$invoiceId/credit-notes': typeof OOrgInvoicesInvoiceIdCreditNotesRoute
   '/o/$org/invoices/$invoiceId/payments': typeof OOrgInvoicesInvoiceIdPaymentsRoute
   '/o/$org/invoices/$invoiceId/regenerate': typeof OOrgInvoicesInvoiceIdRegenerateRoute
@@ -1626,6 +1644,7 @@ export interface FileRoutesById {
   '/o/$org/coupons/$couponId/activity': typeof OOrgCouponsCouponIdActivityRoute
   '/o/$org/coupons/$couponId/customers': typeof OOrgCouponsCouponIdCustomersRoute
   '/o/$org/coupons/$couponId_/edit': typeof OOrgCouponsCouponIdEditRoute
+  '/o/$org/customers/$customerId/activity': typeof OOrgCustomersCustomerIdActivityRoute
   '/o/$org/customers/$customerId/contracts': typeof OOrgCustomersCustomerIdContractsRoute
   '/o/$org/customers/$customerId/credit-notes': typeof OOrgCustomersCustomerIdCreditNotesRoute
   '/o/$org/customers/$customerId/invoices': typeof OOrgCustomersCustomerIdInvoicesRoute
@@ -1638,6 +1657,7 @@ export interface FileRoutesById {
   '/o/$org/customers/$customerId_/request-payment': typeof OOrgCustomersCustomerIdRequestPaymentRoute
   '/o/$org/features/$featureId/activity': typeof OOrgFeaturesFeatureIdActivityRoute
   '/o/$org/features/$featureId_/edit': typeof OOrgFeaturesFeatureIdEditRoute
+  '/o/$org/invoices/$invoiceId/activity': typeof OOrgInvoicesInvoiceIdActivityRoute
   '/o/$org/invoices/$invoiceId/credit-notes': typeof OOrgInvoicesInvoiceIdCreditNotesRoute
   '/o/$org/invoices/$invoiceId/payments': typeof OOrgInvoicesInvoiceIdPaymentsRoute
   '/o/$org/invoices/$invoiceId_/regenerate': typeof OOrgInvoicesInvoiceIdRegenerateRoute
@@ -1808,6 +1828,7 @@ export interface FileRouteTypes {
     | '/o/$org/coupons/$couponId/activity'
     | '/o/$org/coupons/$couponId/customers'
     | '/o/$org/coupons/$couponId/edit'
+    | '/o/$org/customers/$customerId/activity'
     | '/o/$org/customers/$customerId/contracts'
     | '/o/$org/customers/$customerId/credit-notes'
     | '/o/$org/customers/$customerId/invoices'
@@ -1820,6 +1841,7 @@ export interface FileRouteTypes {
     | '/o/$org/customers/$customerId/request-payment'
     | '/o/$org/features/$featureId/activity'
     | '/o/$org/features/$featureId/edit'
+    | '/o/$org/invoices/$invoiceId/activity'
     | '/o/$org/invoices/$invoiceId/credit-notes'
     | '/o/$org/invoices/$invoiceId/payments'
     | '/o/$org/invoices/$invoiceId/regenerate'
@@ -1969,6 +1991,7 @@ export interface FileRouteTypes {
     | '/o/$org/coupons/$couponId/activity'
     | '/o/$org/coupons/$couponId/customers'
     | '/o/$org/coupons/$couponId/edit'
+    | '/o/$org/customers/$customerId/activity'
     | '/o/$org/customers/$customerId/contracts'
     | '/o/$org/customers/$customerId/credit-notes'
     | '/o/$org/customers/$customerId/invoices'
@@ -1981,6 +2004,7 @@ export interface FileRouteTypes {
     | '/o/$org/customers/$customerId/request-payment'
     | '/o/$org/features/$featureId/activity'
     | '/o/$org/features/$featureId/edit'
+    | '/o/$org/invoices/$invoiceId/activity'
     | '/o/$org/invoices/$invoiceId/credit-notes'
     | '/o/$org/invoices/$invoiceId/payments'
     | '/o/$org/invoices/$invoiceId/regenerate'
@@ -2150,6 +2174,7 @@ export interface FileRouteTypes {
     | '/o/$org/coupons/$couponId/activity'
     | '/o/$org/coupons/$couponId/customers'
     | '/o/$org/coupons/$couponId_/edit'
+    | '/o/$org/customers/$customerId/activity'
     | '/o/$org/customers/$customerId/contracts'
     | '/o/$org/customers/$customerId/credit-notes'
     | '/o/$org/customers/$customerId/invoices'
@@ -2162,6 +2187,7 @@ export interface FileRouteTypes {
     | '/o/$org/customers/$customerId_/request-payment'
     | '/o/$org/features/$featureId/activity'
     | '/o/$org/features/$featureId_/edit'
+    | '/o/$org/invoices/$invoiceId/activity'
     | '/o/$org/invoices/$invoiceId/credit-notes'
     | '/o/$org/invoices/$invoiceId/payments'
     | '/o/$org/invoices/$invoiceId_/regenerate'
@@ -2900,6 +2926,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OOrgCustomersCustomerIdIndexRouteImport
       parentRoute: typeof OOrgCustomersCustomerIdRouteRoute
     }
+    '/o/$org/customers/$customerId/activity': {
+      id: '/o/$org/customers/$customerId/activity'
+      path: '/activity'
+      fullPath: '/o/$org/customers/$customerId/activity'
+      preLoaderRoute: typeof OOrgCustomersCustomerIdActivityRouteImport
+      parentRoute: typeof OOrgCustomersCustomerIdRouteRoute
+    }
     '/o/$org/customers/$customerId/contracts': {
       id: '/o/$org/customers/$customerId/contracts'
       path: '/contracts'
@@ -2996,6 +3029,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/o/$org/invoices/$invoiceId/'
       preLoaderRoute: typeof OOrgInvoicesInvoiceIdIndexRouteImport
+      parentRoute: typeof OOrgInvoicesInvoiceIdRouteRoute
+    }
+    '/o/$org/invoices/$invoiceId/activity': {
+      id: '/o/$org/invoices/$invoiceId/activity'
+      path: '/activity'
+      fullPath: '/o/$org/invoices/$invoiceId/activity'
+      preLoaderRoute: typeof OOrgInvoicesInvoiceIdActivityRouteImport
       parentRoute: typeof OOrgInvoicesInvoiceIdRouteRoute
     }
     '/o/$org/invoices/$invoiceId/credit-notes': {
@@ -3779,6 +3819,7 @@ const OOrgCouponsCouponIdRouteRouteWithChildren =
   )
 
 interface OOrgCustomersCustomerIdRouteRouteChildren {
+  OOrgCustomersCustomerIdActivityRoute: typeof OOrgCustomersCustomerIdActivityRoute
   OOrgCustomersCustomerIdContractsRoute: typeof OOrgCustomersCustomerIdContractsRoute
   OOrgCustomersCustomerIdCreditNotesRoute: typeof OOrgCustomersCustomerIdCreditNotesRoute
   OOrgCustomersCustomerIdInvoicesRoute: typeof OOrgCustomersCustomerIdInvoicesRoute
@@ -3794,6 +3835,7 @@ interface OOrgCustomersCustomerIdRouteRouteChildren {
 
 const OOrgCustomersCustomerIdRouteRouteChildren: OOrgCustomersCustomerIdRouteRouteChildren =
   {
+    OOrgCustomersCustomerIdActivityRoute: OOrgCustomersCustomerIdActivityRoute,
     OOrgCustomersCustomerIdContractsRoute:
       OOrgCustomersCustomerIdContractsRoute,
     OOrgCustomersCustomerIdCreditNotesRoute:
@@ -3834,6 +3876,7 @@ const OOrgFeaturesFeatureIdRouteRouteWithChildren =
   )
 
 interface OOrgInvoicesInvoiceIdRouteRouteChildren {
+  OOrgInvoicesInvoiceIdActivityRoute: typeof OOrgInvoicesInvoiceIdActivityRoute
   OOrgInvoicesInvoiceIdCreditNotesRoute: typeof OOrgInvoicesInvoiceIdCreditNotesRoute
   OOrgInvoicesInvoiceIdPaymentsRoute: typeof OOrgInvoicesInvoiceIdPaymentsRoute
   OOrgInvoicesInvoiceIdIndexRoute: typeof OOrgInvoicesInvoiceIdIndexRoute
@@ -3841,6 +3884,7 @@ interface OOrgInvoicesInvoiceIdRouteRouteChildren {
 
 const OOrgInvoicesInvoiceIdRouteRouteChildren: OOrgInvoicesInvoiceIdRouteRouteChildren =
   {
+    OOrgInvoicesInvoiceIdActivityRoute: OOrgInvoicesInvoiceIdActivityRoute,
     OOrgInvoicesInvoiceIdCreditNotesRoute:
       OOrgInvoicesInvoiceIdCreditNotesRoute,
     OOrgInvoicesInvoiceIdPaymentsRoute: OOrgInvoicesInvoiceIdPaymentsRoute,

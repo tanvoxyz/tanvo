@@ -12,7 +12,7 @@ import { EmptyState } from "@tanvo/ui/empty";
 import { type MessageKey, useT } from "@tanvo/ui/i18n";
 import { DateTime } from "@tanvo/ui/money";
 import { DescriptionList, Toolbar } from "@tanvo/ui/page";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { QueryError } from "~/components/page.tsx";
 import { useDevtoolsSearch } from "~/lib/devtools.tsx";
 import { useList } from "~/lib/list.ts";
@@ -70,69 +70,14 @@ export function ActivityLogs() {
   const t = useT();
   const [search, set] = useDevtoolsSearch(validate);
   const [now, refresh] = useNow();
-  const list = useList(
-    LogService.method.listActivityLogs,
-    {
-      filter: filterOf([
-        search.source && `activity_source = ${quote(search.source)}`,
-        search.type && `activity_type = ${quote(search.type)}`,
-        search.resource && `resource_type = ${quote(search.resource)}`,
-        search.user && `user_email = ${quote(search.user)}`,
-        search.customer && `external_customer_id = ${quote(search.customer)}`,
-        periodFilter("logged_at", search.period, now),
-      ]),
-    },
-    rows,
-  );
-  const [shown, setShown] = useState<ActivityLog | null>(null);
-  const col = columnsOf<ActivityLog>();
-  const columns = useMemo(
-    () => [
-      col.accessor("activityType", {
-        header: t("developers.activity"),
-        cell: (c) => <span className="font-mono text-callout text-fg">{c.getValue()}</span>,
-      }),
-      col.display({
-        id: "resource",
-        header: t("developers.resource"),
-        meta: { truncate: true },
-        cell: ({ row: { original: l } }) => (
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate text-callout">{l.resourceType || "—"}</span>
-            {(l.externalCustomerId || l.externalSubscriptionId) && (
-              <span className="truncate font-mono text-caption text-fg-subtle">
-                {l.externalSubscriptionId || l.externalCustomerId}
-              </span>
-            )}
-          </span>
-        ),
-      }),
-      col.accessor("activitySource", {
-        header: t("developers.source"),
-        meta: { width: "8rem" },
-        cell: (c) => <SourceBadge source={c.getValue()} />,
-      }),
-      col.display({
-        id: "actor",
-        header: t("developers.actor"),
-        meta: { truncate: true, width: "14rem" },
-        cell: ({ row: { original: l } }) =>
-          l.userEmail ||
-          (l.apiKeyId ? (
-            <span className="font-mono text-caption">{t("developers.apiKeyActor")}</span>
-          ) : (
-            <span className="text-fg-subtle">—</span>
-          )),
-      }),
-      col.accessor((l) => dateOf(l.loggedAt), {
-        id: "loggedAt",
-        header: t("developers.loggedAt"),
-        meta: { width: "11rem", align: "end" },
-        cell: (c) => <DateTime value={c.getValue()} time />,
-      }),
-    ],
-    [col, t],
-  );
+  const filter = filterOf([
+    search.source && `activity_source = ${quote(search.source)}`,
+    search.type && `activity_type = ${quote(search.type)}`,
+    search.resource && `resource_type = ${quote(search.resource)}`,
+    search.user && `user_email = ${quote(search.user)}`,
+    search.customer && `external_customer_id = ${quote(search.customer)}`,
+    periodFilter("logged_at", search.period, now),
+  ]);
   const filtered = !!(search.source || search.type || search.resource || search.user || search.customer);
   return (
     <DevMain>
@@ -164,22 +109,99 @@ export function ActivityLogs() {
           />
         </div>
       </Toolbar>
+      <ActivityLogTable
+        label={t("developers.activityLogs")}
+        filter={filter}
+        empty={
+          <EmptyState
+            compact
+            icon={filtered ? "search" : "logs"}
+            title={filtered ? t("common.noResults") : t("developers.noActivity")}
+            description={t("developers.noLogsHint")}
+          />
+        }
+      />
+    </DevMain>
+  );
+}
+
+/**
+ * The activity logs of a filter, newest first; a row opens the log's
+ * details in a sheet. hideCustomer leaves out the customer of each log.
+ */
+export function ActivityLogTable({
+  filter,
+  label,
+  empty,
+  hideCustomer,
+}: {
+  filter?: string;
+  label: string;
+  empty: ReactNode;
+  hideCustomer?: boolean;
+}) {
+  const t = useT();
+  const list = useList(LogService.method.listActivityLogs, { filter: filter || undefined }, rows);
+  const [shown, setShown] = useState<ActivityLog | null>(null);
+  const col = columnsOf<ActivityLog>();
+  const columns = useMemo(
+    () => [
+      col.accessor("activityType", {
+        header: t("developers.activity"),
+        cell: (c) => <span className="font-mono text-callout text-fg">{c.getValue()}</span>,
+      }),
+      col.display({
+        id: "resource",
+        header: t("developers.resource"),
+        meta: { truncate: true },
+        cell: ({ row: { original: l } }) => (
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-callout">{l.resourceType || "—"}</span>
+            {(l.externalSubscriptionId || (!hideCustomer && l.externalCustomerId)) && (
+              <span className="truncate font-mono text-caption text-fg-subtle">
+                {l.externalSubscriptionId || l.externalCustomerId}
+              </span>
+            )}
+          </span>
+        ),
+      }),
+      col.accessor("activitySource", {
+        header: t("developers.source"),
+        meta: { width: "8rem" },
+        cell: (c) => <SourceBadge source={c.getValue()} />,
+      }),
+      col.display({
+        id: "actor",
+        header: t("developers.actor"),
+        meta: { truncate: true, width: "14rem" },
+        cell: ({ row: { original: l } }) =>
+          l.userEmail ||
+          (l.apiKeyId ? (
+            <span className="font-mono text-caption">{t("developers.apiKeyActor")}</span>
+          ) : (
+            <span className="text-fg-subtle">—</span>
+          )),
+      }),
+      col.accessor((l) => dateOf(l.loggedAt), {
+        id: "loggedAt",
+        header: t("developers.loggedAt"),
+        meta: { width: "11rem", align: "end" },
+        cell: (c) => <DateTime value={c.getValue()} time />,
+      }),
+    ],
+    [col, t, hideCustomer],
+  );
+  return (
+    <>
       {list.isError ? (
         <QueryError error={list.error} retry={() => list.refetch()} />
       ) : (
         <DataTable
-          aria-label={t("developers.activityLogs")}
+          aria-label={label}
           columns={columns}
           getRowId={(l) => l.activityId}
           onRowClick={setShown}
-          empty={
-            <EmptyState
-              compact
-              icon={filtered ? "search" : "logs"}
-              title={filtered ? t("common.noResults") : t("developers.noActivity")}
-              description={t("developers.noLogsHint")}
-            />
-          }
+          empty={empty}
           {...list.table}
         />
       )}
@@ -219,6 +241,6 @@ export function ActivityLogs() {
           </div>
         </Sheet>
       )}
-    </DevMain>
+    </>
   );
 }
