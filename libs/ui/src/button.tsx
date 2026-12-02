@@ -1,9 +1,10 @@
 // Buttons: the ink primary, the jade accent, outlined, ghost and danger.
 import { Button as BaseButton } from "@base-ui/react/button";
-import { type ComponentProps, forwardRef } from "react";
+import { type ComponentProps, forwardRef, type ReactNode } from "react";
 import { cx } from "./cx.tsx";
 import { Icon, type IconName } from "./icon.tsx";
 import { Spinner } from "./spinner.tsx";
+import { DisabledReason, Tooltip } from "./tooltip.tsx";
 
 export type ButtonVariant = "primary" | "accent" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -47,10 +48,17 @@ export type ButtonProps = Omit<ComponentProps<typeof BaseButton>, "className" | 
   iconEnd?: IconName;
   /** Shows a spinner and disables the button. */
   loading?: boolean;
+  /** A tooltip; an icon-only button shows its aria-label unless this is false. */
+  tooltip?: ReactNode | false;
+  /** Why the button is disabled, shown in a tooltip while it is. */
+  disabledReason?: ReactNode;
   className?: string;
 };
 
-/** A button. With an icon and no children, label it with aria-label. */
+/**
+ * A button. With an icon and no children, label it with aria-label: it
+ * shows in a tooltip too.
+ */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
     variant = "secondary",
@@ -62,13 +70,16 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     className,
     children,
     type = "button",
+    tooltip,
+    disabledReason,
     ...props
   },
   ref,
 ) {
   const only = icon && !children;
   const s = size === "sm" ? 14 : 16;
-  return (
+  const tip = tooltip === false ? undefined : (tooltip ?? (only ? props["aria-label"] : undefined));
+  const button = (
     <BaseButton
       ref={ref}
       type={type}
@@ -83,4 +94,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {iconEnd && <Icon name={iconEnd} size={s} className="-mr-0.5 opacity-70" />}
     </BaseButton>
   );
+  if (disabled && !loading && disabledReason) return <DisabledReason reason={disabledReason}>{button}</DisabledReason>;
+  return <Tooltip content={tip}>{button}</Tooltip>;
 });

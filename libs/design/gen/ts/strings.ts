@@ -449,6 +449,8 @@ export type MessageKey =
   | 'common.max'
   | 'common.any'
   | 'common.viewAll'
+  | 'common.noChanges'
+  | 'common.allAdded'
   | 'contracts.title'
   | 'contracts.description'
   | 'contracts.new'

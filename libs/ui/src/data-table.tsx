@@ -22,6 +22,7 @@ import { cx } from "./cx.tsx";
 import { useT } from "./i18n.tsx";
 import { Icon } from "./icon.tsx";
 import { Loader } from "./loader.tsx";
+import { Truncate } from "./tooltip.tsx";
 
 declare module "@tanstack/react-table" {
   interface ColumnMeta<
@@ -253,12 +254,18 @@ export function DataTable<T extends RowData>({
                       className={cx(
                         "h-(--tanvo-row) border-b border-divider px-3 text-fg first:pl-6 last:pr-6",
                         meta?.align === "end" && "text-right tabular",
-                        meta?.truncate && "max-w-0 truncate",
+                        meta?.truncate && "max-w-0",
                         // Without a width, a truncated column shares the space left, but never less than this.
                         meta?.truncate && !meta.width && "min-w-32",
                       )}
                     >
-                      <table.FlexRender cell={cell} />
+                      {meta?.truncate ? (
+                        <Truncate className="block">
+                          <table.FlexRender cell={cell} />
+                        </Truncate>
+                      ) : (
+                        <table.FlexRender cell={cell} />
+                      )}
                     </td>
                   );
                 })}

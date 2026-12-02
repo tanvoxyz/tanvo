@@ -54,7 +54,13 @@ export function AppliedList({
   const byId = new Map(available.map((a) => [a.id, a]));
   const rest = available.filter((a) => !applied.includes(a.id));
   const add = canUpdate && (
-    <Button size="sm" icon="add" disabled={rest.length === 0} onClick={() => setOpen(true)}>
+    <Button
+      size="sm"
+      icon="add"
+      disabled={rest.length === 0}
+      disabledReason={t("common.allAdded")}
+      onClick={() => setOpen(true)}
+    >
       {addLabel}
     </Button>
   );

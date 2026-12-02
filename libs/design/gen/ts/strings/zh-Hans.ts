@@ -439,6 +439,8 @@ export const messages: Messages = {
   "common.max": "最大",
   "common.any": "任意",
   "common.viewAll": "查看全部",
+  "common.noChanges": "没有需要保存的更改",
+  "common.allAdded": "可添加的项已全部添加",
   "contracts.title": "合同",
   "contracts.description": "按所应用的费率卡定价的订阅。",
   "contracts.new": "新建合同",

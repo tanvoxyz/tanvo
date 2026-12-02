@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx.tsx";
 import { Icon } from "./icon.tsx";
+import { Truncate } from "./tooltip.tsx";
 
 /** The header of a page: its title, a description, badges and the main actions. */
 export function PageHeader({
@@ -30,7 +31,9 @@ export function PageHeader({
           {avatar}
           <div className="flex min-w-0 flex-col gap-1">
             <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-              <h1 className="truncate text-title-1 text-fg">{title}</h1>
+              <h1 className="min-w-0 text-title-1 text-fg">
+                <Truncate className="block">{title}</Truncate>
+              </h1>
               {badges}
             </div>
             {description && <p className="text-callout text-fg-muted">{description}</p>}

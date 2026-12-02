@@ -73,7 +73,9 @@ function SettingsForm() {
         actions={
           canUpdate && (
             <form.AppForm>
-              <form.SubmitButton disabled={!dirty}>{t("common.save")}</form.SubmitButton>
+              <form.SubmitButton disabled={!dirty} disabledReason={t("common.noChanges")}>
+                {t("common.save")}
+              </form.SubmitButton>
             </form.AppForm>
           )
         }

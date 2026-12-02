@@ -4,28 +4,27 @@ import { Button } from "./button.tsx";
 import { cx } from "./cx.tsx";
 import { useT } from "./i18n.tsx";
 import { Icon } from "./icon.tsx";
-import { Tooltip } from "./tooltip.tsx";
+import { Truncate } from "./tooltip.tsx";
 
 /** A small button copying value. */
 export function CopyButton({ value, className }: { value: string; className?: string }) {
   const t = useT();
   const [done, setDone] = useState(false);
   return (
-    <Tooltip content={done ? t("common.copied") : t("common.copy")}>
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={done ? "check" : "copy"}
-        aria-label={t("common.copy")}
-        className={className}
-        onClick={async (e) => {
-          e.stopPropagation();
-          await navigator.clipboard.writeText(value);
-          setDone(true);
-          setTimeout(() => setDone(false), 1500);
-        }}
-      />
-    </Tooltip>
+    <Button
+      variant="ghost"
+      size="sm"
+      icon={done ? "check" : "copy"}
+      aria-label={t("common.copy")}
+      tooltip={done ? t("common.copied") : t("common.copy")}
+      className={className}
+      onClick={async (e) => {
+        e.stopPropagation();
+        await navigator.clipboard.writeText(value);
+        setDone(true);
+        setTimeout(() => setDone(false), 1500);
+      }}
+    />
   );
 }
 
@@ -33,7 +32,7 @@ export function CopyButton({ value, className }: { value: string; className?: st
 export function CopyValue({ value, display, className }: { value: string; display?: string; className?: string }) {
   return (
     <span className={cx("inline-flex min-w-0 items-center gap-1", className)}>
-      <span className="truncate font-mono text-callout text-fg">{display ?? value}</span>
+      <Truncate className="font-mono text-callout text-fg">{display ?? value}</Truncate>
       <CopyButton value={value} className="-my-1 size-6" />
     </span>
   );

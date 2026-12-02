@@ -6,6 +6,7 @@ import { useT } from "./i18n.tsx";
 import { Icon } from "./icon.tsx";
 import { Input } from "./input.tsx";
 import { Popover } from "./popover.tsx";
+import { Truncate } from "./tooltip.tsx";
 
 /** The Filters button, counting the active filters, and the popover of their fields. */
 export function FilterPopover({
@@ -56,7 +57,7 @@ export function FilterChip({ label, value, onRemove }: { label: string; value: R
   return (
     <span className="inline-flex h-control-small max-w-full items-center gap-1 rounded-full border border-border bg-surface-raised pr-1 pl-2.5 text-caption shadow-sm">
       <span className="shrink-0 text-fg-muted">{label}</span>
-      <span className="min-w-0 max-w-48 truncate font-medium text-fg">{value}</span>
+      <Truncate className="max-w-48 font-medium text-fg">{value}</Truncate>
       <button
         type="button"
         onClick={onRemove}

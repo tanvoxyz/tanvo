@@ -8,6 +8,7 @@ import { Confirm } from "@tanvo/ui/dialog";
 import { Callout } from "@tanvo/ui/empty";
 import { useT } from "@tanvo/ui/i18n";
 import { PageHeader } from "@tanvo/ui/page";
+import { DisabledReason } from "@tanvo/ui/tooltip";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
 import { errorMessage } from "~/lib/query.ts";
 
@@ -147,9 +148,15 @@ export function FormPage({
             <Button variant="ghost" onClick={() => void onCancel()}>
               {t("common.cancel")}
             </Button>
-            <fieldset disabled={edit && !dirty} className="contents">
-              {actions}
-            </fieldset>
+            {edit && !dirty ? (
+              <DisabledReason reason={t("common.noChanges")}>
+                <fieldset disabled className="contents">
+                  {actions}
+                </fieldset>
+              </DisabledReason>
+            ) : (
+              actions
+            )}
           </div>
         </div>
       </form>

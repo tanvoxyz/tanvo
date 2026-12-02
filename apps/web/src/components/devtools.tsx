@@ -9,7 +9,6 @@ import { useT } from "@tanvo/ui/i18n";
 import { Icon } from "@tanvo/ui/icon";
 import { Spinner } from "@tanvo/ui/spinner";
 import { toast } from "@tanvo/ui/toast";
-import { Tooltip } from "@tanvo/ui/tooltip";
 import { Component, type CSSProperties, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { ActivityLogs } from "~/devtools/activity-logs.tsx";
 import { ApiKeys } from "~/devtools/api-keys.tsx";
@@ -113,32 +112,26 @@ export function DevtoolsPanel() {
             <SectionTab key={s.path} section={s} active={s === section} onClick={() => dev.go(s.path)} />
           ))}
         </nav>
-        <Tooltip content={t("developers.panelCopyLink")}>
-          <Button
-            size="sm"
-            variant="ghost"
-            icon="link"
-            aria-label={t("developers.panelCopyLink")}
-            onClick={async () => {
-              await navigator.clipboard.writeText(dev.link());
-              toast(t("developers.panelLinkCopied"), { type: "success" });
-            }}
-          />
-        </Tooltip>
-        <Tooltip content={dev.full ? t("developers.panelRestore") : t("developers.panelMaximize")}>
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={dev.full ? "restore" : "maximize"}
-            aria-label={dev.full ? t("developers.panelRestore") : t("developers.panelMaximize")}
-            aria-pressed={dev.full}
-            className="max-md:hidden"
-            onClick={() => dev.setFull(!dev.full)}
-          />
-        </Tooltip>
-        <Tooltip content={t("developers.panelClose")}>
-          <Button size="sm" variant="ghost" icon="close" aria-label={t("developers.panelClose")} onClick={dev.close} />
-        </Tooltip>
+        <Button
+          size="sm"
+          variant="ghost"
+          icon="link"
+          aria-label={t("developers.panelCopyLink")}
+          onClick={async () => {
+            await navigator.clipboard.writeText(dev.link());
+            toast(t("developers.panelLinkCopied"), { type: "success" });
+          }}
+        />
+        <Button
+          size="sm"
+          variant="ghost"
+          icon={dev.full ? "restore" : "maximize"}
+          aria-label={dev.full ? t("developers.panelRestore") : t("developers.panelMaximize")}
+          aria-pressed={dev.full}
+          className="max-md:hidden"
+          onClick={() => dev.setFull(!dev.full)}
+        />
+        <Button size="sm" variant="ghost" icon="close" aria-label={t("developers.panelClose")} onClick={dev.close} />
       </div>
       <ListSearchContext.Provider
         value={{ q: dev.place.search.q ?? "", setQ: (q) => dev.setSearch({ q: q || undefined }) }}

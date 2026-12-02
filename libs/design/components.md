@@ -75,6 +75,7 @@ A badge is a short label on `color.*Subtle` with `color.*Fg` text and a 1 px ins
 ## Feedback
 
 * **Callout**: a tinted block with an icon for page-level information, warnings and errors.
+* **Tooltips**: dark (`color.button`) labels after a short hover or on keyboard focus. Every icon-only button shows its name in one; a disabled button says why it is disabled ("No changes to save"); text cut with an ellipsis — truncated table cells, page titles, IDs, filter chips — shows its whole when cut. Tooltips only repeat or explain: nothing is reachable only through one.
 * **Toast**: bottom-right, for the outcome of an action, dismissed after a few seconds.
 * **Dialog**: a centered `color.overlay` panel (`radius.xl`, `elevation.lg`) over `color.scrim` for short tasks; **Sheet** slides from the end (`layout.drawer`) for details and longer forms; **Confirm** states the consequence and names the destructive action on a danger button.
 * **Empty state**: an icon in the accent color on a raised tile over a faint `color.accentSubtle` disc, a title (`typography.title3`), one sentence, and the primary action, centered; inside a card it is compact, without the disc. A chart without data keeps its frame: dashed gridlines and faint ghost columns, the message on a raised tile over them.

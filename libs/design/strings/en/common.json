@@ -107,5 +107,7 @@
   "common.min": {"message": "Min", "description": "The lower bound of a range of numbers."},
   "common.max": {"message": "Max", "description": "The upper bound of a range of numbers."},
   "common.any": {"message": "Any", "description": "Option of a filter that keeps everything."},
-  "common.viewAll": {"message": "View all", "description": "Link from a short list to the full one."}
+  "common.viewAll": {"message": "View all", "description": "Link from a short list to the full one."},
+  "common.noChanges": {"message": "No changes to save", "description": "Tooltip of a disabled save button: nothing was changed."},
+  "common.allAdded": {"message": "Everything available is already added", "description": "Tooltip of a disabled add button: nothing is left to add."}
 }

@@ -439,6 +439,8 @@ export const messages: Messages = {
   "common.max": "Max",
   "common.any": "Any",
   "common.viewAll": "View all",
+  "common.noChanges": "No changes to save",
+  "common.allAdded": "Everything available is already added",
   "contracts.title": "Contracts",
   "contracts.description": "Subscriptions priced by the rate cards applied to them.",
   "contracts.new": "New contract",
