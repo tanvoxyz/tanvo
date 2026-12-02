@@ -19,7 +19,7 @@ The components of the console ([Web §4](../../docs/web.md#4-design-system)), im
 | Focused | Keyboard focus: a 2 px `color.focus` ring outside the control, never removed. Text controls, on any focus: a `color.accent` border and a 4 px `color.focusRing` halo |
 | Pressed | `color.fillStrong`; buttons also shrink to 98% |
 | Selected | Destinations: raised on `color.surfaceRaised` with `elevation.sm` and a `color.accent` icon; tabs: `color.fg` text over a 2 px `color.fg` indicator; table rows: `color.accentSubtle` |
-| Loading | `Loader`: the blueprint of the mark, an accent-hatched T whose bars rise among dashed construction circles that turn, over "Loading" and three dots appearing in turn, centered in the space the content will take; `LoadingValue`: the dots alone, in the place of a single value |
+| Loading | `Loader`: the blueprint of the mark, an accent-hatched T whose bars rise among dashed construction circles that turn, over "Loading" and three dots appearing in turn, centered in the space the content will take; `LoadingValue`: the dots alone, in the place of a single value. Both appear only after 300 ms, fading in, so that content arriving sooner never shows them |
 | Disabled | Content in `color.fgDisabled`, no hover |
 | Invalid | `color.danger` border, the first error under the control in `color.dangerFg` |
 

@@ -75,7 +75,22 @@
   }
 }
 
-/* The loading indicators' motion (loader.tsx). */
+/* The loading indicators' motion (loader.tsx). They appear only after a
+   delay and fade in, so that content arriving quickly, from a cache or a
+   nearby server, replaces nothing visible instead of a flash. */
+@keyframes tanvo-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@utility loading-appear {
+  animation: tanvo-appear 200ms ease-out 300ms both;
+}
+
 @keyframes tanvo-turn {
   to {
     transform: rotate(360deg);

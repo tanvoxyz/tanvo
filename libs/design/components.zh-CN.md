@@ -19,7 +19,7 @@
 | 聚焦 | 键盘聚焦：控件外 2 px 的 `color.focus` 环，从不移除。文本控件在任何聚焦下：`color.accent` 边框与 4 px 的 `color.focusRing` 光晕 |
 | 按下 | `color.fillStrong`；按钮同时缩小到 98% |
 | 选中 | 导航目的地：以 `elevation.sm` 浮起在 `color.surfaceRaised` 上，图标为 `color.accent`；标签页：`color.fg` 文字与 2 px 的 `color.fg` 指示条；表格行：`color.accentSubtle` |
-| 加载 | `Loader`：标志的蓝图——强调色斜线填充的 T，两根竖条起伏，周围是转动的虚线构造圆，下方是“正在加载”和依次出现的三个点，居中于内容将占据的空间；`LoadingValue`：只有这三个点，放在单个值的位置 |
+| 加载 | `Loader`：标志的蓝图——强调色斜线填充的 T，两根竖条起伏，周围是转动的虚线构造圆，下方是“正在加载”和依次出现的三个点，居中于内容将占据的空间；`LoadingValue`：只有这三个点，放在单个值的位置。两者都在 300 毫秒后才淡入出现，更快到达的内容不会让它们闪现 |
 | 禁用 | 内容为 `color.fgDisabled`，无悬停 |
 | 无效 | `color.danger` 边框，控件下方以 `color.dangerFg` 显示第一条错误 |
 

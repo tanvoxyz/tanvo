@@ -1,7 +1,8 @@
 // Loading indicators: the blueprint of the Tanvo mark, a hatched T and
 // its two bars among dashed construction circles that turn, over
 // "Loading" and three dots appearing in turn; and the dots alone for a
-// value loading inside text.
+// value loading inside text. Both appear only after 300 ms, fading in, so
+// that content arriving sooner never shows them.
 import { useId } from "react";
 import { cx } from "./cx.tsx";
 import { useT } from "./i18n.tsx";
@@ -43,7 +44,7 @@ export function LoadingDots({ className }: { className?: string }) {
 export function LoadingValue({ className }: { className?: string }) {
   const t = useT();
   return (
-    <span role="status" aria-label={t("common.loading")} className={cx("text-fg-subtle", className)}>
+    <span role="status" aria-label={t("common.loading")} className={cx("loading-appear text-fg-subtle", className)}>
       <LoadingDots />
     </span>
   );
@@ -60,7 +61,7 @@ export function Loader({ className, compact }: { className?: string; compact?: b
     <div
       role="status"
       aria-label={t("common.loading")}
-      className={cx("flex flex-col items-center justify-center gap-1 py-6", className)}
+      className={cx("loading-appear flex flex-col items-center justify-center gap-1 py-6", className)}
     >
       <svg viewBox="0 0 240 150" className={cx("h-auto shrink-0", compact ? "w-36" : "w-56")} aria-hidden fill="none">
         <defs>
