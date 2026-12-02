@@ -18,12 +18,16 @@ import { ButtonLink } from "~/components/link.tsx";
 import { QueryError } from "~/components/page.tsx";
 import { listSearch, SearchField, useListSearch } from "~/components/search.tsx";
 import { useList } from "~/lib/list.ts";
+import { prefetchList } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
 import { customerName } from "./-lib.ts";
 
 export const Route = createFileRoute("/o/$org/customers/")({
   validateSearch: listSearch,
+  loaderDeps: ({ search }) => ({ q: search.q ?? "" }),
+  loader: ({ context, params, deps }) =>
+    prefetchList(context.queryClient, params.org, CustomerService.method.listCustomers, { search: deps.q }),
   component: Customers,
 });
 

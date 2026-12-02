@@ -12,11 +12,15 @@ import { ButtonLink } from "~/components/link.tsx";
 import { QueryError } from "~/components/page.tsx";
 import { listSearch, SearchField, useListSearch } from "~/components/search.tsx";
 import { useList } from "~/lib/list.ts";
+import { prefetchList } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
 
 export const Route = createFileRoute("/o/$org/add-ons/")({
   validateSearch: listSearch,
+  loaderDeps: ({ search }) => ({ q: search.q ?? "" }),
+  loader: ({ context, params, deps }) =>
+    prefetchList(context.queryClient, params.org, AddOnService.method.listAddOns, { search: deps.q }),
   component: AddOns,
 });
 

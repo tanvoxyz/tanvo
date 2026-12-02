@@ -20,11 +20,17 @@ import { ButtonLink } from "~/components/link.tsx";
 import { QueryError } from "~/components/page.tsx";
 import { listSearch, SearchField, useListSearch } from "~/components/search.tsx";
 import { useList } from "~/lib/list.ts";
+import { prefetchList } from "~/lib/loader.ts";
 import { useOrg } from "~/lib/org.tsx";
 import { RowMenu } from "../-layout.tsx";
 
 export const Route = createFileRoute("/o/$org/settings/dunning/")({
   validateSearch: listSearch,
+  loaderDeps: ({ search }) => ({ q: search.q ?? "" }),
+  loader: ({ context, params, deps }) =>
+    prefetchList(context.queryClient, params.org, DunningCampaignService.method.listDunningCampaigns, {
+      search: deps.q,
+    }),
   component: DunningCampaigns,
 });
 
