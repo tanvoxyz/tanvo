@@ -23,6 +23,7 @@ import { dayOf } from "~/lib/proto.ts";
 import { add } from "../invoices/-decimal.ts";
 import { invoiceNumber, MoneyOf } from "../invoices/-lib.tsx";
 import { customerName } from "./-lib.ts";
+import { overdueFilter } from "./$customerId/-summary.tsx";
 
 export const Route = createFileRoute("/o/$org/customers/$customerId_/request-payment")({
   staticData: { focus: true },
@@ -40,7 +41,7 @@ function RequestPayment() {
   const c = useSuspenseQuery(CustomerService.method.getCustomer, { customerId }).data.customer!;
   const q = useQuery(InvoiceService.method.listInvoices, {
     customerId,
-    filter: 'status = "finalized" AND payment_overdue = true',
+    filter: overdueFilter,
     pageSize: 100,
   });
   const invoices = q.data?.invoices ?? [];

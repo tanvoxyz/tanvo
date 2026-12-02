@@ -180,5 +180,13 @@
   "customers.deletePaymentMethodHint": "將無法再用於發票收款。",
   "customers.paymentMethodDeleted": "付款方式已刪除",
   "customers.tabQuotes": "報價",
-  "customers.tabContracts": "合約"
+  "customers.tabContracts": "合約",
+  "customers.grossRevenue": "總收入",
+  "customers.grossRevenueHint": "自客戶建立以來開立的發票",
+  "customers.grossRevenueUnavailable": "收入報表暫不可用",
+  "customers.overdueBalance": "逾期餘額",
+  "customers.overdueCount": "{count, plural, other {# 張逾期發票}}",
+  "customers.overdueCountMore": "超過 {count} 張逾期發票",
+  "customers.currentSubscriptions": "目前訂閱",
+  "customers.activeContracts": "生效中的合約"
 }

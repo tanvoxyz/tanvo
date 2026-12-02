@@ -106,5 +106,6 @@
   "common.to": {"message": "To", "description": "The last bound of a range of dates."},
   "common.min": {"message": "Min", "description": "The lower bound of a range of numbers."},
   "common.max": {"message": "Max", "description": "The upper bound of a range of numbers."},
-  "common.any": {"message": "Any", "description": "Option of a filter that keeps everything."}
+  "common.any": {"message": "Any", "description": "Option of a filter that keeps everything."},
+  "common.viewAll": {"message": "View all", "description": "Link from a short list to the full one."}
 }

@@ -1,6 +1,6 @@
 import { isFieldSet } from "@bufbuild/protobuf";
 import { useQuery, useSuspenseQuery } from "@connectrpc/connect-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import type { Address } from "@tanvo/proto/tanvo/common/v1/types_pb";
 import {
   CustomerErrorCode,
@@ -9,14 +9,23 @@ import {
   CustomerType,
 } from "@tanvo/proto/tanvo/customer/v1/customer_pb";
 import { BillingEntityService } from "@tanvo/proto/tanvo/organization/v1/billing_entity_pb";
+import { ContractService } from "@tanvo/proto/tanvo/subscription/v1/contract_pb";
 import { Badge } from "@tanvo/ui/badge";
 import { Card, Section } from "@tanvo/ui/card";
-import { Callout } from "@tanvo/ui/empty";
+import { Callout, EmptyState } from "@tanvo/ui/empty";
 import { useI18n, useT } from "@tanvo/ui/i18n";
 import { DateTime } from "@tanvo/ui/money";
 import { DescriptionList } from "@tanvo/ui/page";
+import { ButtonLink } from "~/components/link.tsx";
 import { countryName } from "~/lib/options.ts";
+import { useOrg } from "~/lib/org.tsx";
 import { dateOf } from "~/lib/proto.ts";
+import { ContractTable } from "../../contracts/-lib.tsx";
+import { SubscriptionTable } from "../../subscriptions/-lib.tsx";
+import { CustomerSummary } from "./-summary.tsx";
+
+/** The subscriptions the overview lists: those not ended. */
+const currentSubscriptions = 'status = "active" OR status = "pending" OR status = "incomplete"';
 
 export const Route = createFileRoute("/o/$org/customers/$customerId/")({
   component: CustomerOverview,
@@ -39,6 +48,7 @@ function AddressBlock({ a }: { a: Address | undefined }) {
 function CustomerOverview() {
   const t = useT();
   const { locale } = useI18n();
+  const org = useOrg();
   const { customerId } = Route.useParams();
   const { data } = useSuspenseQuery(CustomerService.method.getCustomer, { customerId });
   const c = data.customer!;
@@ -49,6 +59,11 @@ function CustomerOverview() {
   ).data?.billingEntity;
   const days = (field: "netPaymentTermDays" | "invoiceGracePeriodDays") =>
     isFieldSet(c, CustomerSchema.field[field]) ? t("common.days", { count: c[field] }) : undefined;
+  const params = { org: org.id, customerId };
+  const contractFilter = `external_customer_id = ${JSON.stringify(c.externalId)}`;
+  const hasContracts =
+    (useQuery(ContractService.method.listContracts, { filter: contractFilter, pageSize: 1 }).data?.contracts.length ??
+      0) > 0;
   const language = (l: string) => (l ? new Intl.DisplayNames([locale], { type: "language" }).of(l) : undefined);
 
   return (
@@ -56,6 +71,61 @@ function CustomerOverview() {
       <div className="flex min-w-0 flex-col gap-6">
         {c.errors.some((e) => e.code === CustomerErrorCode.TAX_ERROR) && (
           <Callout tone="warning">{t("customers.taxError")}</Callout>
+        )}
+        <CustomerSummary customer={c} />
+        <Section
+          title={t("customers.currentSubscriptions")}
+          actions={
+            <Link
+              to="/o/$org/customers/$customerId/subscriptions"
+              params={params}
+              className="text-callout text-accent-fg hover:underline"
+            >
+              {t("common.viewAll")}
+            </Link>
+          }
+        >
+          <SubscriptionTable
+            label={t("customers.currentSubscriptions")}
+            customerId={customerId}
+            filter={currentSubscriptions}
+            hideCustomer
+            empty={
+              <EmptyState
+                icon="subscriptions"
+                title={t("subscriptions.emptyTitle")}
+                description={t("subscriptions.emptyHint")}
+                actions={
+                  org.can("subscriptions:create") && (
+                    <ButtonLink
+                      icon="add"
+                      to="/o/$org/subscriptions/new"
+                      params={{ org: org.id }}
+                      search={{ customerId }}
+                    >
+                      {t("subscriptions.new")}
+                    </ButtonLink>
+                  )
+                }
+              />
+            }
+          />
+        </Section>
+        {hasContracts && (
+          <Section
+            title={t("customers.activeContracts")}
+            actions={
+              <Link
+                to="/o/$org/customers/$customerId/contracts"
+                params={params}
+                className="text-callout text-accent-fg hover:underline"
+              >
+                {t("common.viewAll")}
+              </Link>
+            }
+          >
+            <ContractTable label={t("customers.activeContracts")} filter={contractFilter} hideCustomer empty={null} />
+          </Section>
         )}
         <Section title={t("common.details")}>
           <Card>

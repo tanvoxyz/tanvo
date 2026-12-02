@@ -180,5 +180,13 @@
   "customers.deletePaymentMethodHint": {"message": "It can no longer be used to collect invoices.", "description": "Confirm description."},
   "customers.paymentMethodDeleted": {"message": "Payment method deleted", "description": "Toast."},
   "customers.tabQuotes": {"message": "Quotes", "description": "Customer page tab listing the customer's quotes."},
-  "customers.tabContracts": {"message": "Contracts", "description": "Customer page tab listing the customer's contracts."}
+  "customers.tabContracts": {"message": "Contracts", "description": "Customer page tab listing the customer's contracts."},
+  "customers.grossRevenue": {"message": "Gross revenue", "description": "Customer overview statistic: invoiced revenue before deductions."},
+  "customers.grossRevenueHint": {"message": "Invoiced since the customer was created", "description": "Hint under the gross revenue statistic."},
+  "customers.grossRevenueUnavailable": {"message": "Revenue reports are unavailable", "description": "Hint when the revenue statistic could not load."},
+  "customers.overdueBalance": {"message": "Overdue balance", "description": "Customer overview statistic: the amount due on overdue invoices."},
+  "customers.overdueCount": {"message": "{count, plural, one {# overdue invoice} other {# overdue invoices}}", "description": "Hint under the overdue balance."},
+  "customers.overdueCountMore": {"message": "More than {count} overdue invoices", "description": "Hint under the overdue balance when there are more than one page of them."},
+  "customers.currentSubscriptions": {"message": "Current subscriptions", "description": "Customer overview section listing the subscriptions not ended."},
+  "customers.activeContracts": {"message": "Active contracts", "description": "Customer overview section listing the active contracts."}
 }
