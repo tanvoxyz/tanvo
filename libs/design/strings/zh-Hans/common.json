@@ -99,5 +99,12 @@
   "common.exportCreditNoteItemsHint": "每张贷项通知单的每个条目一行。",
   "common.exportGenerate": "生成导出",
   "common.exportStarted": "正在导出，请查收邮件。",
-  "common.loadingText": "正在加载"
+  "common.loadingText": "正在加载",
+  "common.filters": "筛选",
+  "common.removeFilter": "移除“{name}”筛选",
+  "common.from": "起",
+  "common.to": "止",
+  "common.min": "最小",
+  "common.max": "最大",
+  "common.any": "任意"
 }

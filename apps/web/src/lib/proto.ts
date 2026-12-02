@@ -24,6 +24,11 @@ export function enumKey(names: Record<number, string>, value: number): string {
   return (names[value] ?? "unspecified").toLowerCase().replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
 }
 
+/** An enum value's name in lower snake case, as filters take it: InvoiceType.ONE_OFF → one_off. */
+export function enumName(names: Record<number, string>, value: number): string {
+  return (names[value] ?? "unspecified").toLowerCase();
+}
+
 /** The values of an enum other than UNSPECIFIED, in order. */
 export function enumValues(names: Record<string, string | number>): number[] {
   return Object.values(names).filter((v): v is number => typeof v === "number" && v !== 0);
