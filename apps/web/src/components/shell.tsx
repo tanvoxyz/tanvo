@@ -1,5 +1,7 @@
 // The console's frame: the sidebar with the organization switcher and the
-// navigation, the top bar with search, and the user menu.
+// navigation, the top bar with search, and the user menu. While a settings
+// page is open the sidebar shows the settings' sections instead, under a
+// button back to the page open before them.
 import { useMutation } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
@@ -13,9 +15,10 @@ import { Icon } from "@tanvo/ui/icon";
 import { Menu } from "@tanvo/ui/menu";
 import { Kbd } from "@tanvo/ui/page";
 import { NavGroup, NavItem, Shell, SidebarToggle } from "@tanvo/ui/shell";
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { DevtoolsPanel } from "~/components/devtools.tsx";
 import { type Destination, footerNavigation, navigation } from "~/components/nav.ts";
+import { useSettingsSections } from "~/components/settings-nav.ts";
 import { useDeveloperSections } from "~/devtools/sections.ts";
 import { DevtoolsProvider, useDevtools } from "~/lib/devtools.tsx";
 import { useOrg } from "~/lib/org.tsx";
@@ -54,6 +57,39 @@ function visible(items: Destination[], can: (p: string) => boolean) {
 /** The path of the developers area: a nav item opening the developers panel. */
 const developersPath = "/o/$org/developers";
 
+const backKey = "tanvo.settings.back";
+
+/**
+ * Whether a settings page is open, and the URL the settings' back button
+ * returns to: the last console page open before them, kept for the
+ * browser tab so that reloading a settings page keeps it; else home.
+ */
+function useSettingsMode(org: string): { inSettings: boolean; back: string } {
+  const location = useLocation();
+  const base = `/o/${org}/settings`;
+  const inSettings = location.pathname === base || location.pathname.startsWith(`${base}/`);
+  const home = `/o/${org}`;
+  const back = useRef(home);
+  const [backHref, setBackHref] = useState(home);
+  useEffect(() => {
+    if (!inSettings) {
+      back.current = location.href;
+      try {
+        sessionStorage.setItem(backKey, JSON.stringify({ org, href: location.href }));
+      } catch {}
+      return;
+    }
+    if (back.current === home) {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(backKey) ?? "null") as { org: string; href: string } | null;
+        if (saved?.org === org) back.current = saved.href;
+      } catch {}
+    }
+    setBackHref(back.current);
+  }, [inSettings, location.href, org, home]);
+  return { inSettings, back: inSettings ? backHref : home };
+}
+
 /** Whether the window is at least the md breakpoint (the sidebar a column, not a drawer). */
 function useWide(): boolean {
   const [wide, setWide] = useState(true);
@@ -84,6 +120,8 @@ function Frame({ children }: { children: ReactNode }) {
   const devSections = useDeveloperSections();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { inSettings, back } = useSettingsMode(org.id);
+  const settingsSections = useSettingsSections();
   const wide = useWide();
   const [collapsedPref, setCollapsed] = useState(false);
   // The rail of icons is the wide sidebar's; the phones' drawer is always full.
@@ -144,7 +182,43 @@ function Frame({ children }: { children: ReactNode }) {
     ];
   }, [org.can, org.id, navigate, t, extra, dev.show, devSections]);
 
-  const sidebar = (
+  const settingsSidebar = (
+    <>
+      <div className="flex h-header shrink-0 items-center px-3">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <NavItem
+            icon="arrowLeft"
+            label={t("nav.exitSettings")}
+            collapsed={collapsed}
+            link={<button type="button" onClick={() => void navigate({ href: back })} />}
+          />
+        </div>
+      </div>
+      <nav
+        aria-label={t("nav.settingsNavigation")}
+        className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 pb-3"
+      >
+        {!collapsed && <div className="px-2.5 pt-1 text-title-3 text-fg">{t("nav.settings")}</div>}
+        {settingsSections.map((group) => (
+          <NavGroup key={group.label} label={group.label}>
+            {group.items.map((item) => (
+              <NavItem
+                key={item.to}
+                icon={item.icon}
+                label={item.label}
+                collapsed={collapsed}
+                link={<Link to={item.to} params={{ org: org.id }} activeOptions={{ exact: false }} />}
+              />
+            ))}
+          </NavGroup>
+        ))}
+      </nav>
+    </>
+  );
+
+  const sidebar = inSettings ? (
+    settingsSidebar
+  ) : (
     <>
       <div className="flex h-header shrink-0 items-center gap-1 px-3">
         <OrgSwitcher collapsed={collapsed} />

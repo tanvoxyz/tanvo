@@ -1677,6 +1677,8 @@ export const messages: Messages = {
   "nav.revenueRecognition": "收入确认",
   "nav.developers": "开发者",
   "nav.settings": "设置",
+  "nav.exitSettings": "返回",
+  "nav.settingsNavigation": "设置导航",
   "nav.docs": "文档",
   "nav.collapseSidebar": "收起侧边栏",
   "nav.expandSidebar": "展开侧边栏",

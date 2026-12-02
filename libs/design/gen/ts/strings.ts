@@ -1687,6 +1687,8 @@ export type MessageKey =
   | 'nav.revenueRecognition'
   | 'nav.developers'
   | 'nav.settings'
+  | 'nav.exitSettings'
+  | 'nav.settingsNavigation'
   | 'nav.docs'
   | 'nav.collapseSidebar'
   | 'nav.expandSidebar'

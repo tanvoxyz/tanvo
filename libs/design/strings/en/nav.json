@@ -20,6 +20,8 @@
   "nav.revenueRecognition": {"message": "Revenue recognition", "description": "Destination: invoiced, recognized and deferred revenue."},
   "nav.developers": {"message": "Developers", "description": "Destination: API keys, webhooks, events and logs."},
   "nav.settings": {"message": "Settings", "description": "Destination: the organization's settings."},
+  "nav.exitSettings": {"message": "Back", "description": "Leaves the settings for the console page open before them."},
+  "nav.settingsNavigation": {"message": "Settings navigation", "description": "Accessible name of the sidebar's list of settings sections."},
   "nav.docs": {"message": "Documentation", "description": "Link to the documentation."},
   "nav.collapseSidebar": {"message": "Collapse sidebar", "description": "Button collapsing the sidebar to a rail of icons."},
   "nav.expandSidebar": {"message": "Expand sidebar", "description": "Button expanding the sidebar."},

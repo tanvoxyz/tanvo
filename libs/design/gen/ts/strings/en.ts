@@ -1677,6 +1677,8 @@ export const messages: Messages = {
   "nav.revenueRecognition": "Revenue recognition",
   "nav.developers": "Developers",
   "nav.settings": "Settings",
+  "nav.exitSettings": "Back",
+  "nav.settingsNavigation": "Settings navigation",
   "nav.docs": "Documentation",
   "nav.collapseSidebar": "Collapse sidebar",
   "nav.expandSidebar": "Expand sidebar",
