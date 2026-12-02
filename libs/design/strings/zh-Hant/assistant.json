@@ -30,5 +30,9 @@
   "assistant.unavailable": "助理無法使用",
   "assistant.unavailableHint": "助理服務未部署或未取得授權，請聯絡管理員。",
   "assistant.busy": "助理仍在此對話中回答（可能在另一個分頁）。",
-  "assistant.options": "對話選項"
+  "assistant.options": "對話選項",
+  "assistant.askAssistant": "就此頁面詢問助理",
+  "assistant.openPage": "在完整頁面中開啟",
+  "assistant.closePanel": "關閉助理",
+  "assistant.panelEmptyHint": "詢問你在這裡看到的內容：「這張發票為什麼逾期？」或「這個客戶欠多少錢？」"
 }

@@ -31,7 +31,7 @@ const motionMs = 200;
  * risen, and moving while it rises, sinks or is maximized or restored, so
  * that its height follows a dragged handle without delay otherwise.
  */
-function usePresence(open: boolean, full: boolean) {
+export function usePresence(open: boolean, full = false) {
   const [mounted, setMounted] = useState(open);
   const [shown, setShown] = useState(open);
   const [moving, setMoving] = useState(false);

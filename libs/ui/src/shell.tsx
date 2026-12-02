@@ -15,6 +15,7 @@ export function Shell({
   children,
   collapsed,
   panel,
+  aside,
   drawerOpen = false,
   onDrawerClose,
   drawerLabel,
@@ -23,6 +24,8 @@ export function Shell({
   children: ReactNode;
   collapsed?: boolean;
   panel?: ReactNode;
+  /** A panel at the end of the page, beside it, such as the assistant. */
+  aside?: ReactNode;
   drawerOpen?: boolean;
   onDrawerClose?: () => void;
   /** The accessible name of the backdrop closing the drawer. */
@@ -56,6 +59,7 @@ export function Shell({
           {sidebar}
         </aside>
         <div className="flex min-w-0 flex-1 flex-col bg-background">{children}</div>
+        {aside}
       </div>
       {panel}
     </div>

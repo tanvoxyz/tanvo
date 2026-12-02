@@ -9,6 +9,7 @@ import { Link, useLocation, useMatches, useNavigate, useRouter } from "@tanstack
 import { AuthService } from "@tanvo/proto/tanvo/access/v1/auth_pb";
 import { LifecycleState } from "@tanvo/proto/tanvo/cloud/v1/cloud_pb";
 import { Avatar } from "@tanvo/ui/avatar";
+import { Button } from "@tanvo/ui/button";
 import { type Command, CommandPalette, useHotkey } from "@tanvo/ui/command";
 import { cx } from "@tanvo/ui/cx";
 import { useI18n, useT } from "@tanvo/ui/i18n";
@@ -17,10 +18,12 @@ import { Menu } from "@tanvo/ui/menu";
 import { Kbd } from "@tanvo/ui/page";
 import { NavGroup, NavItem, Shell, SidebarToggle } from "@tanvo/ui/shell";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { AssistantPanel } from "~/components/assistant-panel.tsx";
 import { DevtoolsPanel } from "~/components/devtools.tsx";
 import { type Destination, footerNavigation, navigation } from "~/components/nav.ts";
 import { useSettingsSections } from "~/components/settings-nav.ts";
 import { useDeveloperSections } from "~/devtools/sections.ts";
+import { AssistantProvider, useAssistantPanel } from "~/lib/assistant.tsx";
 import { DevtoolsProvider, useDevtools } from "~/lib/devtools.tsx";
 import { useOrg } from "~/lib/org.tsx";
 import {
@@ -109,7 +112,9 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   const org = useOrg();
   return (
     <DevtoolsProvider org={org.id}>
-      <Frame>{children}</Frame>
+      <AssistantProvider org={org.id}>
+        <Frame>{children}</Frame>
+      </AssistantProvider>
     </DevtoolsProvider>
   );
 }
@@ -318,6 +323,7 @@ function Frame({ children }: { children: ReactNode }) {
         sidebar={sidebar}
         collapsed={collapsed}
         panel={<DevtoolsPanel />}
+        aside={<AssistantPanel />}
         drawerOpen={drawer}
         onDrawerClose={() => setDrawer(false)}
         drawerLabel={t("nav.closeNavigation")}
@@ -344,6 +350,7 @@ function Frame({ children }: { children: ReactNode }) {
             <Kbd>⌘K</Kbd>
           </button>
           <div className="flex-1" />
+          <AssistantToggle />
           <UserMenu />
         </div>
         {readOnly}
@@ -503,5 +510,26 @@ function UserMenu() {
         },
       ]}
     />
+  );
+}
+
+/** The top bar's button opening and closing the assistant beside the page. */
+function AssistantToggle() {
+  const t = useT();
+  const org = useOrg();
+  const panel = useAssistantPanel();
+  const { pathname } = useLocation();
+  if (!org.can("ai_conversations:create") || pathname.startsWith(`/o/${org.id}/assistant`)) return null;
+  return (
+    <Button
+      size="sm"
+      variant={panel.open ? "secondary" : "ghost"}
+      icon="sparkle"
+      aria-pressed={panel.open}
+      tooltip={`${t("assistant.askAssistant")} (⌘J)`}
+      onClick={panel.toggle}
+    >
+      {t("assistant.title")}
+    </Button>
   );
 }

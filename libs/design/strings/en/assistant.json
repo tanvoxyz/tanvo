@@ -30,5 +30,9 @@
   "assistant.unavailable": {"message": "The assistant is not available", "description": "Title when the service does not answer."},
   "assistant.unavailableHint": {"message": "The assistant service is not deployed or not licensed. Ask an administrator.", "description": "Description when the service does not answer."},
   "assistant.busy": {"message": "The assistant is still answering in this conversation, perhaps in another tab.", "description": "Error of a busy conversation."},
-  "assistant.options": {"message": "Conversation options", "description": "Accessible name of a conversation's menu."}
+  "assistant.options": {"message": "Conversation options", "description": "Accessible name of a conversation's menu."},
+  "assistant.askAssistant": {"message": "Ask the assistant about this page", "description": "Tooltip of the top bar's button opening the assistant panel."},
+  "assistant.openPage": {"message": "Open in full page", "description": "Button of the assistant panel opening the conversation on the assistant's page."},
+  "assistant.closePanel": {"message": "Close the assistant", "description": "Button closing the assistant panel."},
+  "assistant.panelEmptyHint": {"message": "Ask about what you see here: “Why is this invoice overdue?” or “What does this customer owe?”", "description": "Empty conversation description in the assistant panel."}
 }
